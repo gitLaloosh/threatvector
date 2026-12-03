@@ -1,6 +1,6 @@
 # Group Analyzer: a fight is one place, one burst (075 follow-up)
 
-Status: BUILT 2026-12-03 as v2026.12.03.3 (build queue 077, branch `077-group-fights`; "Built (077)" at the end). Was: PLAN READY 2026-12-02 (research session), written against main 0d91b1e (v2026.12.03.1). QUEUED as build queue 077 on 2026-12-02 (`claude/build-queue/077-group-fights.md`; the owner: "yes"). Backlog: BUG "Group Analyzer: one "fight" swallows a whole day" in `areas/dscan-backlog-10.md`. No mockup (owner's choice). **Build after 076 is merged** (076, the Group Analyzer's ways in, is in build on branch `076-group-analyzer-ways-in` and also changes `index.html`).
+Status: BUILT 2026-12-03 as v2026.12.03.3 (build queue 077, branch `077-group-fights`, pull request #92; "Built (077)" at the end). Was: PLAN READY 2026-12-02 (research session), written against main 0d91b1e (v2026.12.03.1). QUEUED as build queue 077 on 2026-12-02 (`claude/build-queue/077-group-fights.md`; the owner: "yes"). Backlog: BUG "Group Analyzer: one "fight" swallows a whole day" in `areas/dscan-backlog-10.md`. No mockup (owner's choice). **Build after 076 is merged** (076, the Group Analyzer's ways in, is in build on branch `076-group-analyzer-ways-in` and also changes `index.html`).
 
 ## 1. What the owner asked
 
@@ -129,7 +129,7 @@ Sources: none (no outside facts). The jump test uses the page's own stargate tab
 
 ## Built (077)
 
-v2026.12.03.3, branch `077-group-fights` (build queue 077), against main c4715fe (076 merged). Line numbers above are 0d91b1e's; 076 moved them about 50 lines down.
+v2026.12.03.3, branch `077-group-fights`, pull request #92 (build queue 077), against main c4715fe (076 merged). Line numbers above are 0d91b1e's; 076 moved them about 50 lines down.
 
 - **As planned:** `gdFights` rewritten in place with D1–D4 (`itNeighbours` per anchor, cached per call); `GD_FIGHT_GAP_MS`, `GD_FIGHT_JOIN_MIN` beside it; `gdStopWhy(pages)` without the fight count (the argument dropped); `inSpan` and `o.cut` on `GD_FIGHT_GAP_MS`; the head's ⓘ; `CARD_INFO.gdossier` [Fights] and [How far back]; METHODOLOGY.md.
 - **Differed from the plan, at the build review (the owner: "yes"):** the info text says "within about 1 jump" (section 7) and the hand test's step 1 no longer promises "+1 system" at most (section 10): D3 can bring a merged fight's kills a second jump from its first system. On the research simulation the page's own `gdFights` gives 82.1 fights a day, widest 6 systems / 4.5 h, and 4 fights in 20 days reaching past 1 jump of their first system.
