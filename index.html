@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DNwfBk7Zho/toRWbKkph3JXSEutJxiTxmzLXN9nvb9s='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qMuu7K9zxZxjxB7lD1ynsfQlg1P5y3wm1IYLi7eFUiY='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3961,11 +3961,11 @@ const CARD_INFO = {
  "hostile": [
   "With your corporation's and alliance's EVE standings in use, hostile is a negative standing there and nothing else; otherwise: pilots in an alliance or corporation on your hostile list, then groups that killed your side lately (your alliance's, or corporation's, losses on zKillboard in the past 7 days, the newest 50 read). Your lists win: a group you list as friendly is never hostile.",
   "Grouped by alliance, then corporation (a corporation with no alliance stands alone), largest first.",
-  "[Group Analyzer] An opened group's first line, and each corporation's name, open it in the {card:group}."
+  "[Open a group] An opened group's first line, and each corporation's name, open it in the {card:group}."
  ],
  "neutral": [
   "Neutral: everyone in Local who isn't friendly or hostile. Pilots in NPC corporations (starter corporations, often new pilots and alts) are one group. With more than 6 groups, the groups of 1 or 2 pilots share one row.",
-  "[Group Analyzer] An opened group's first line, and each group's or corporation's name, open it in the {card:group} (not the NPC group's)."
+  "[Open a group] An opened group's first line, and each group's or corporation's name, open it in the {card:group} (not the NPC group's)."
  ],
  "pilots": [
   "With up to your “pilot rows up to” number of hostile + neutral pilots in Local, each gets a row; above it, the Groups columns.",
@@ -28058,7 +28058,7 @@ async function gdPodsSet(on){
   btn.addEventListener('click', () => switchTab('group'));
   panel.addEventListener('click', (ev) => { const t = ev.target.closest('button'); if(t && panel.contains(t)) gdPress(t); });
   panel.addEventListener('change', (ev) => { if(ev.target.matches('[data-gd-pods]')) gdPodsSet(ev.target.checked); });
-  document.addEventListener('click', (ev) => { const t = ev.target.closest && ev.target.closest('button[data-gd-go]'); if(t && !panel.contains(t)) gdGoPress(t); });   // 076: the ways in
+  if(typeof document.addEventListener === 'function') document.addEventListener('click', (ev) => { const t = ev.target.closest && ev.target.closest('button[data-gd-go]'); if(t && !panel.contains(t)) gdGoPress(t); });   // 076: the ways in (LESSON #36: the suites' stub DOM)
   document.getElementById('groupName').addEventListener('keydown', (e) => { if(e.key === 'Enter') gdSearch(); });
 })();
 

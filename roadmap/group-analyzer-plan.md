@@ -230,7 +230,7 @@ The build lists every class and function it adds in the pull request with why no
   - The ticker menu: `itGrpMenu`, `itGrpHold*`, `itGrpEat` and `itGrpContext` on the Intel card. The shared menu: `ctxMenuOpen` / `ctxMenuClose` / `ctxMenuKey`, `.it-rp-menu.ctx-menu`. A scroll closes it only when its opener moved.
   - Selected names: `runPilotFromLink({name, fromSel})`, `gdPickIds` (shared with `gdFind`), `runFitCheck`'s `opts.ids`, `TOOL_NAME_MAX` 100, new error **SHARE-04**; SHARE-03's trigger text updated.
   - Extension 1.2.0: `eta-corp-link`, `eta-corp-page`, `eta-alliance-link`, `eta-alliance-page`; a selected group link; `MAX_NAME` 100.
-- **Info text:** `aff` (press either name), `hostile` and `neutral` (a folded "[Group Analyzer]" line). `intel`: none (it doesn't describe ticker presses).
+- **Info text:** `aff` (press either name), `hostile` and `neutral` (a folded "[Open a group]" line). `intel`: none (it doesn't describe ticker presses).
 - **Checks:** `extension_check.py`, `pilot_chip_check.py`, `system_analyzer_check.py` and `affiliation_check.py` cases; 5 mutants, all caught.
 
 ## Sources
