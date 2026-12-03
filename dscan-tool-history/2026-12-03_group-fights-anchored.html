@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-03 — Group Analyzer: a fight is one place, one burst</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Group Analyzer: a fight is one place, one burst</h1>
+<p><span class="tag">Page</span><span class="tag">Group Analyzer</span> 2026-12-03 &middot; <code>v2026.12.03.3</code> &middot; branch <code>077-group-fights</code> &middot; build queue 077 (plan <code>roadmap/group-fights-anchored-plan.md</code>; no mockup, the owner's choice)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner, with a live fight row of 6 h 40 over 41 systems, 224 pilots: "i'd like you to figure out how we avoid calling this many kills over this many systems, one fight." 075's rule joined any two kills within 3 hours that shared pilots, wherever they happened, and the joins chained: a big alliance's day of gangs, reshipped pilots and members dying to the same roaming fleet became one fight.</li>
+<li>His answers (all the recommended option): "One place, one burst"; "30 min quiet, 1 jump" (wormholes: the same system); "3 pages or a year" (no fight count for a group's read); "Group Analyzer now" (the Pilot Dossier and the Fleet tab later); "No mockup"; after his second console check, "Yes, 3+ each" (fights in one system at once join with no pilot in common when each has 3 or more kills or losses).</li>
+<li>The build review, the owner: "yes" to two corrections. A killmail that links two nearby fights joins them, so a fight can now and then reach a second jump: the info panel says "within about 1 jump" and the hand test doesn't promise "+1 system" at most.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b><code>gdFights</code></b> rewritten in place (same inputs and output). Kills and losses in time order; a fight is anchored to its first killmail's system; a killmail joins an open fight (last killmail at most <code>GD_FIGHT_GAP_MS</code>, 30 min, before) when it is in the anchor or a gate neighbour (<code>itNeighbours</code>: none for a wormhole or a system outside the stargate table, so there the same system only) and links to one of the fight's killmails of the past 30 min by 075's rules (shared group pilots, a loss through its victim, losses to the same enemies). One linking several open fights joins the biggest with those anchored there or next door (D3). Last pass (D4): fights with the same anchor whose times overlap join when each has <code>GD_FIGHT_JOIN_MIN</code> (3) items or more.</li>
+<li><b>The read</b> (<code>gdStopWhy</code>): no 15-fight stop; a year back, 3 pages of 200 kills, a short page or a big page. The 15 rows shown first and Show more are unchanged. <code>gdOlderHtml</code> no longer looks for the 'fights' stop.</li>
+<li>Losses inside the span the kills cover (<code>inSpan</code>) and the oldest fight's "may be cut off" use <code>GD_FIGHT_GAP_MS</code>.</li>
+<li>Text: the heading's ⓘ ("Read from zKillboard until a year back or 3 pages…"), <code>CARD_INFO.gdossier</code> [Fights] and [How far back], METHODOLOGY.md's Group Analyzer section.</li>
+<li>Not touched: the Pilot Dossier (<code>pdFights</code>, its 15-fight stop, <code>PD_FIGHT_GAP_MS</code>), the Fleet tab (<code>fkGroupKills</code>).</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>group_analyzer_check.py</code>: F3 (2 kills 50 min and 7 jumps apart) now two fights; F4's losses 20 min apart; the filler 130 gangs, so the read takes 3 pages ("stopped at 3 pages") and Read older reads page 4.</li>
+<li>New case <code>s_rule</code>: <code>gdFights</code> on made-up items in real neighbouring systems from the page's table and two wormhole systems. A roam walking 4 systems never reaches past 1 jump of a fight's first system; a 4-hour brawl is one fight; 40 min of quiet makes two; one pilot's 2 kills 20 min apart next door are one; a loss joins its pilot's fight; losses to the same enemies join; two fleets with no pilot in common in one system at once join with 3 each, not with 2, not next door; a kill linking two nearby fights joins them; wormholes: two systems two fights, one system one; 800 kills and 200 losses in one system build in under 150 ms.</li>
+<li>Mutants, each caught: the anchor test removed, the window back to 3 h, the last pass removed, the last pass without its minimum, plus 075's (the loss-victim join, the capsule filter, the filter reset, the trim). 075's 15-fight-stop mutant went with the stop.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<ul>
+<li>LESSON #187. A rule that joins pairs (union-find) chains: a limit on each link (a shorter window, a jump limit) doesn't stop a gang that moves one step at a time from walking the chain. Anchor the group to where it began, and check the limit against the anchor, not the last step.</li>
+</ul>
+</body>
+</html>

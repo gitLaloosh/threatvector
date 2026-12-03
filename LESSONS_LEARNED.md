@@ -231,6 +231,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #148 Stopping a reader must also stop what it already queued at the gate: check whether the reader still runs after the wait, not only before. See also #106.
 - #149 A check runner that compares with the wrong starting point passes by testing nothing: compare with where the branch left main, and say what was compared. See also #115.
 - #153 Read only the parts of an outside file you use, and expect any part to change form: a table you never needed stopped the whole report. See also #89, #147.
+- #187 Joining pairs chains: limit the group, not the link. A limit on each link (a shorter window, a jump limit) does not stop a gang moving one step at a time from walking the chain into one "fight": anchor the group to where it began and test the limit against the anchor.
 
 **Delivery, privacy and the repository**
 
@@ -3051,3 +3052,13 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **Do this instead:** for each place a plan names, find the builder that draws that place today and confirm it draws the thing (search
   for the chip's builder, here `itPilotChip`, and list its callers). Tell the owner when a place no longer has it, before building.
 
+## 187. Joining pairs chains: limit the group, not the link
+
+- **What happened (build queue 075, found 2026-12-02, fixed in 077):** the Group Analyzer's fights joined any two of a group's killmails
+  within 3 hours that shared pilots (union-find), wherever they happened. Joins chain: A-B, B-C, C-D. On a big alliance's real data one
+  "fight" ran 6 h 40 over 42 systems with 146 kills and 167 losses.
+- **How it was caught:** the owner, from a live fight row ("+40 systems"). The research session's simulation then showed that a shorter
+  window or a jump limit on each link alone still chained (a roaming gang walks it one step at a time: 22-24 systems wide).
+- **Do this instead:** when a rule groups events by linking pairs, ask what stops the chain. Give each group an anchor (here its first
+  system) and test the limit against the anchor and the group's end, not the last link; close a group after a quiet spell. Check it with
+  a case that moves one step at a time (the page check's roam walking 4 systems in a line).
