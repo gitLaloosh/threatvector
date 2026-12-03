@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qMuu7K9zxZxjxB7lD1ynsfQlg1P5y3wm1IYLi7eFUiY='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lCWRsEh7+Zt2K5ItzcdFcb9BLQkcOo350UzHuTpHcPg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3591,7 +3591,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.03.2</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.03.3</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4024,11 +4024,11 @@ const CARD_INFO = {
  ],
  "gdossier": [
   "A corporation's or alliance's newest kills and losses on zKillboard, fight by fight: when and where, how many of them in what, who was with them and against them, and how it went. Open a fight for its pilots, their fits and the {card:fleet} tab.",
-  "[Fights] Kills that share 2 of the group’s pilots within 3 hours are one fight (1 when a kill had only 1 or 2 of them); a loss joins its pilot’s fight, and losses to the same enemies join each other.",
+  "[Fights] A fight stays within about 1 jump of where it began and ends after 30 quiet minutes. Kills join through 2 of the group’s pilots (1 for a kill with only 1 or 2), losses through their pilot or the same enemies; fights in one system at once are one.",
   "[Filters] They bring sorts the fights by their main hull (logistics, interdictors, command ships and scouts left out) and size; They kill sorts their victims by class and hull. Press any to show only those fights.",
   "[Pilots and fits] A name opens that pilot in the Pilot Analyzer on that hull; Fit › analyzes that loss’s fit; Open in the {card:fleet} tab reads the fight’s killmails (50 at most) and looks at every pilot on them.",
   "[Capsules] Left out of every count unless Count capsules is on.",
-  "[How far back] As the {card:dossier}: until 15 fights, a year back or 3 pages of 200 kills; Read older reads the next page. Losses: one page, inside the same span."
+  "[How far back] A year back or 3 pages of 200 kills; Read older reads the next page. Losses: one page, inside the same span."
  ],
  "dossier": [
   "What they fly, from their zKillboard kills back to 15 fights and their losses, a year at most: one row per hull, last used first (in a gang size, by its newest kill there). A row shows their losses in it, or their alliance's (or corporation's) common fit, said as not theirs.",
@@ -27336,45 +27336,72 @@ async function gdResolve(list, trim){
   rs.forEach((r, i) => { const k = r && !r.error && r.km ? trim({...r.km, zkb: need[i].zkb}) : null; if(ok(k)) fixed.set(need[i].killmail_id, k); });
   return list.map(x => ok(x) ? x : fixed.get(x && x.killmail_id)).filter(Boolean);
 }
-// Fights (D4): the Pilot Dossier's rule (pdFights) on the group's own pilots: two items within PD_FIGHT_GAP_MS share 2 of the group's pilots
-// (1 when either had only 1 or 2 of them); a loss's group pilot is its victim; then two losses to the same enemies (2 shared attackers, 1
-// when either had only 1 or 2) join. Victims never link kills. Returns the fights, each a list of {k, t, loss}.
+// A fight is one place, one burst (build queue 077, roadmap/group-fights-anchored-plan.md; the owner: "One place, one burst", "30 min quiet,
+// 1 jump", "Yes, 3+ each"): the Group Analyzer's own window (PD_FIGHT_GAP_MS stays the Pilot Dossier's) and the last pass's minimum (D4)
+const GD_FIGHT_GAP_MS = 30 * 60 * 1000, GD_FIGHT_JOIN_MIN = 3;
+// Fights (077 D1-D4, replacing 075's D4 chain): the group's kills and losses in time order. An item joins an open fight when the fight's last
+// item is at most GD_FIGHT_GAP_MS before it, its system is the fight's anchor (its first item's system) or a gate neighbour of it (itNeighbours:
+// none for a wormhole or a system not in the stargate table, so there the same system only), and it links to one of the fight's items from the
+// last GD_FIGHT_GAP_MS by 075's rules: 2 shared group pilots (1 when either had only 1 or 2 of them; a loss's group pilot is its victim), or two
+// losses to the same enemies (2 shared attackers, 1 when either had only 1 or 2). Victims never link kills. An item linking several open fights
+// joins the biggest, with those whose anchor is the biggest's or next to it (D3). Last pass (D4): fights with the same anchor whose times
+// overlap join when each has GD_FIGHT_JOIN_MIN items or more. Returns the fights, each a list of {k, t, loss}, in no particular order. LESSON #187
 function gdFights(kills, losses){
   const items = [];
-  for(const k of kills) if(k.ids && k.ids.length) items.push({k, gp: k.ids, c: k.mem.length, t: Date.parse(k.killmail_time), loss: false});
-  for(const l of losses) if(l.victim && l.victim.character_id) items.push({k: l, gp: [l.victim.character_id], c: 1, t: Date.parse(l.killmail_time), loss: true});
-  const n = items.length, parent = items.map((_, i) => i), find = (i) => { while(parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
-  const on = new Map(); items.forEach((it, i) => { for(const c of it.gp){ const l = on.get(c); if(l) l.push(i); else on.set(c, [i]); } });
-  const shared = new Map();
-  for(const ks of on.values()){
-    if(ks.length < 2) continue;
-    ks.sort((a, b) => items[a].t - items[b].t);
-    for(let x = 0; x < ks.length; x++) for(let y = x + 1; y < ks.length; y++){
-      const i = ks[x], j = ks[y];
-      if(items[j].t - items[i].t > PD_FIGHT_GAP_MS) break;
-      if(find(i) === find(j)) continue;
-      const key = Math.min(i, j) * n + Math.max(i, j), c = (shared.get(key) || 0) + 1;
-      shared.set(key, c);
-      if(c >= (Math.min(items[i].c, items[j].c) <= 2 ? 1 : 2)) parent[find(i)] = find(j);
+  for(const k of kills) if(k.ids && k.ids.length) items.push({k, gp: new Set(k.ids), c: k.mem.length, t: Date.parse(k.killmail_time), s: k.solar_system_id, loss: false});
+  for(const l of losses) if(l.victim && l.victim.character_id) items.push({k: l, gp: new Set([l.victim.character_id]), c: 1, t: Date.parse(l.killmail_time),
+    s: l.solar_system_id, loss: true, a: new Set((l.attackers || []).map(a => a.character_id).filter(Boolean))});
+  items.sort((x, y) => x.t - y.t);
+  const nb = new Map(), near = (a, s) => { if(a === s) return true; let n = nb.get(a); if(!n){ n = new Set(itNeighbours(a)); nb.set(a, n); } return n.has(s); };
+  const pilots = (x, y) => { let c = 0; for(const p of x.gp) if(y.gp.has(p)) c++; return c > 0 && c >= (Math.min(x.c, y.c) <= 2 ? 1 : 2); };
+  const foes = (x, y) => { if(!x.loss || !y.loss) return false; let c = 0; for(const p of x.a) if(y.a.has(p)) c++; return c > 0 && c >= (Math.min(x.a.size, y.a.size) <= 2 ? 1 : 2); };
+  const links = (f, it) => { for(let i = f.items.length - 1; i >= 0; i--){ const y = f.items[i]; if(it.t - y.t > GD_FIGHT_GAP_MS) return false; if(pilots(it, y) || foes(it, y)) return true; } return false; };
+  let open = [];
+  const done = [];
+  for(const it of items){
+    if(open.length) open = open.filter(f => { if(it.t - f.last > GD_FIGHT_GAP_MS){ done.push(f); return false; } return true; });
+    const c = open.filter(f => near(f.anchor, it.s) && links(f, it));
+    if(!c.length){ open.push({anchor: it.s, last: it.t, items: [it]}); continue; }
+    c.sort((x, y) => y.items.length - x.items.length);
+    const f = c[0];
+    if(c.length > 1){
+      const join = c.slice(1).filter(g => near(f.anchor, g.anchor));
+      if(join.length){
+        for(const g of join){ f.items.push(...g.items); f.last = Math.max(f.last, g.last); }
+        f.items.sort((x, y) => x.t - y.t);   // links() walks back from the newest
+        open = open.filter(g => !join.includes(g));
+      }
     }
+    f.items.push(it); f.last = it.t;
   }
-  const L = [];
-  items.forEach((it, i) => { if(it.loss) L.push({i, t: it.t, a: new Set((it.k.attackers || []).map(a => a.character_id).filter(Boolean))}); });
-  for(let x = 0; x < L.length; x++) for(let y = x + 1; y < L.length; y++){
-    if(Math.abs(L[x].t - L[y].t) > PD_FIGHT_GAP_MS || find(L[x].i) === find(L[y].i)) continue;
-    let c = 0; for(const a of L[x].a) if(L[y].a.has(a)) c++;
-    if(c && c >= (Math.min(L[x].a.size, L[y].a.size) <= 2 ? 1 : 2)) parent[find(L[x].i)] = find(L[y].i);
+  const byA = new Map();
+  for(const f of done.concat(open)){ const l = byA.get(f.anchor); if(l) l.push(f); else byA.set(f.anchor, [f]); }
+  const out = [];
+  for(const fs of byA.values()){
+    let again = fs.length > 1;
+    while(again){
+      again = false;
+      fs.sort((x, y) => x.items[0].t - y.items[0].t);
+      for(let i = 0; i < fs.length && !again; i++){
+        if(fs[i].items.length < GD_FIGHT_JOIN_MIN) continue;
+        for(let j = i + 1; j < fs.length; j++){
+          if(fs[j].items[0].t > fs[i].last) break;   // sorted by start: none after it overlaps (touching counts)
+          if(fs[j].items.length < GD_FIGHT_JOIN_MIN) continue;
+          fs[i].items.push(...fs[j].items); fs[i].items.sort((x, y) => x.t - y.t); fs[i].last = Math.max(fs[i].last, fs[j].last);
+          fs.splice(j, 1); again = true; break;
+        }
+      }
+    }
+    for(const f of fs) out.push(f.items);
   }
-  const by = new Map(); items.forEach((it, i) => { const r = find(i); if(!by.has(r)) by.set(r, []); by.get(r).push(it); });
-  return [...by.values()];
+  return out;
 }
-// The read's stop (D5, the Pilot Dossier's rule): null reads the next page
-function gdStopWhy(pages, kills){
+// The read's stop (D5; 077 D5: no fight count for a group, the owner: "3 pages or a year"): null reads the next page
+function gdStopWhy(pages){
   const p = pages[pages.length - 1];
   if(!p) return 'err';
   if(p.n < PD_PAGE_N) return 'all';
   if(p.oldest !== null && Date.now() - p.oldest > PD_YEAR_MS) return 'year';
-  if(gdFights(kills, []).length > PD_FIGHTS) return 'fights';   // PD_FIGHTS whole fights and one more started (the oldest may be cut off)
   if(p.big) return 'big';
   if(pages.length >= PD_PAGES) return 'pages';
   return null;
@@ -27454,7 +27481,7 @@ async function gdOpen(g, parent, force){
       const have = new Set(s.kills.map(k => k.killmail_id));
       s.kills.push(...(await gdResolve(p.data, (x) => gdTrimKill(x, g))).filter(k => !have.has(k.killmail_id)));
       if(gen !== gd.gen) return;
-      s.stop = gdStopWhy(s.pages, pdYearCut(s.kills, []).kills);
+      s.stop = gdStopWhy(s.pages);
       if(!s.stop) setStatus(st, `Reading ${g.name}'s kills from zKillboard: page ${s.pages.length + 1}…`);
     }
   }catch(e){
@@ -27509,7 +27536,7 @@ async function gdMake(gen){
 async function gdBuild(g, allKills, allLosses, stop){
   const isPod = (k) => !!k.victim && gd.podIds.has(k.victim.ship_type_id);
   const kOld = allKills.length ? Math.min(...allKills.map(k => Date.parse(k.killmail_time))) : 0;
-  const inSpan = (k) => stop === 'all' || Date.parse(k.killmail_time) >= kOld - PD_FIGHT_GAP_MS;   // losses inside the span the kills cover
+  const inSpan = (k) => stop === 'all' || Date.parse(k.killmail_time) >= kOld - GD_FIGHT_GAP_MS;   // losses inside the span the kills cover (077 D7)
   const lossesRead = allLosses.filter(inSpan);
   const count = (k) => gd.pods || !isPod(k);   // D8: capsules out of every count unless Count capsules is on; fights form from every kill either way
   const raw = gdFights(allKills, lossesRead);
@@ -27581,7 +27608,7 @@ async function gdBuild(g, allKills, allLosses, stop){
     const gk = gdGrpKey(k.victim); if(gk) vgrp.set(gk, (vgrp.get(gk) || 0) + 1);
   }
   for(const r of vcls.values()) r.top = [...r.hulls].sort((a, b) => b[1] - a[1]);
-  if(stop !== 'all' && F.length){ const o = F[F.length - 1]; o.cut = o.t0 - kOld < PD_FIGHT_GAP_MS; }   // the oldest may be cut off where the read stopped
+  if(stop !== 'all' && F.length){ const o = F[F.length - 1]; o.cut = o.t0 - kOld < GD_FIGHT_GAP_MS; }   // the oldest may be cut off where the read stopped (077 D7)
   const types = new Map();
   for(const f of F){
     if(!f.type) continue;
@@ -27881,7 +27908,7 @@ function gdActHtml(d){
 function gdHeadCtxHtml(d){
   const span = d.from ? `, ${gdDay(d.from)} – ${gdDay(d.to)}` : '', s = gd.st, why = gd.older ? 'reading older kills now' : `stopped at ${PD_STOP_WHY[d.stop] || PD_STOP_WHY.all}`;
   const text = `${pdPl(d.F.length, 'fight')} · ${pdPl(d.nKills, 'kill')}, ${pdPl(d.nLosses, 'loss')}${span}${d.old ? ' (none in the past year)' : ''}${gd.older ? ' · reading older kills…' : ''}`;
-  const full = `Read from zKillboard until ${PD_FIGHTS} fights, a year back or ${PD_PAGES} pages of ${PD_PAGE_N} kills, whichever came first: ${why} (${pdPl(s.pages.length, 'page')} read). Losses: one page, those inside the same span.`;
+  const full = `Read from zKillboard until a year back or ${PD_PAGES} pages of ${PD_PAGE_N} kills, whichever came first: ${why} (${pdPl(s.pages.length, 'page')} read). Losses: one page, those inside the same span.`;
   return ctxHtml(text, '', full);
 }
 function gdBodyHtml(d){
@@ -27902,7 +27929,7 @@ function gdBodyHtml(d){
   return h;
 }
 function gdOlderHtml(d){
-  if(d.stop !== 'fights' && d.stop !== 'pages' && d.stop !== 'big') return '';
+  if(d.stop !== 'pages' && d.stop !== 'big') return '';
   return `<button type="button" data-gd-older="1"${escapeHtml(gd.older ? ' disabled' : '')}>${gdSpinHtml(gd.older)}${escapeHtml(gd.older ? 'Reading…' : 'Read older')}</button>`;
 }
 function gdCardHtml(d){

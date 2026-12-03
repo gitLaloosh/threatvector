@@ -11,13 +11,14 @@ whole killmail plus its zkb object, 200 a page, newest first, /page/N/). Every p
       F1 a Ferox fleet (20 pilots: 12 Ferox, 4 Scimitar, 2 Sabre, 2 Vulture), 10 kills in 30 min with a third party (Mockup Friends) on
          each, a pod kill after the first, and 2 of its pilots lost there to Mockup Coalition (a loss joins its pilot's fight);
       F2 a Svipul gang (3 Svipul, 1 Scimitar), 3 kills, 5 h before F1;
-      F3 a solo roam: one pilot's 2 kills 50 min apart (1 shared pilot joins kills of 1-2 of them);
-      F4 two of theirs lost 40 min apart to the same 3 enemies, no kill (losses to the same enemies join);
+      F3 a solo roam: one pilot's 2 kills 50 min apart, Amamake then Turnur (077: over 30 min and 7 jumps apart, two fights);
+      F4 two of theirs lost 20 min apart to the same 3 enemies, no kill (losses to the same enemies join);
       F5/F6 one pilot pair's kills 4 h apart (3 h+ apart: two fights);
       F7/F8 two kills an hour apart with no shared pilot but the same victim (victims never link kills);
       F9 a gang of 3 Scimitar and 2 Ferox (Scimitar the most, but logistics is never the main hull: a Ferox gang);
-      then 40 Hurricane gangs of 5 kills each (filler), so page 1 (200 kills) holds over 15 fights and page 2 has the rest:
-      the read stops at 15 fights after page 1 ("stopped at 15 fights"), Read older reads page 2 (short: "all their kills");
+      then 130 Hurricane gangs of 5 kills each (filler), so 3 pages of 200 kills are full and page 4 has the rest: the read no
+      longer stops at 15 fights (077, the owner: "3 pages or a year"): it reads 3 pages ("stopped at 3 pages"), 15 rows still
+      shown first, Read older reads page 4 (short: "all their kills");
   * the lists are trimmed as they arrive (B1): kept under 't:' + the address, no attackers list, a kill with 1,500 attackers small;
   * Count capsules: off by default (F1 10 kills), on: 11, remembered over a reload; fights the same either way;
   * filters: a fleet, a class, a hull, a size; AND; Intel's Feed chips with × and Clear all; reset on another group; the read's buttons;
@@ -28,8 +29,15 @@ whole killmail plus its zkb object, 200 a page, newest first, /page/N/). Every p
   * search: a full name, a zKillboard link, a name nobody has (GRP-01);
   * Hulls view: Who flew it, Show all;
   * phone (390): Filters · N folds the column; 44 px; no sideways scroll; no page errors at either width.
-  * mutants, each must fail: the loss-victim join removed; the capsule filter removed; filters not reset; the 15-fight stop removed;
-    whole killmails kept (the trim skipped).
+  * the fight rule itself (build queue 077, roadmap/group-fights-anchored-plan.md D1-D4; the owner: "One place, one burst", "30 min quiet,
+    1 jump", "Yes, 3+ each"), gdFights called on made-up trimmed items in real neighbouring systems (itNeighbours) and wormhole systems: a
+    roam walking 4 systems in a line never reaches past 1 jump of a fight's first system; a 4-hour brawl in one system, a kill every 10
+    min, is one fight; the same gang 40 min apart is two; one pilot's 2 kills 20 min apart next door are one; a loss joins its pilot's
+    fight; losses to the same enemies 20 min apart join; two fleets with no pilot in common in one system at once join with 3+ kills each,
+    not with 2, not in neighbouring systems; an item linking two nearby fights joins them; wormholes: two systems two fights, one system
+    one; 800 kills and 200 losses in one system build fast;
+  * mutants, each must fail: the loss-victim join removed; the capsule filter removed; filters not reset; whole killmails kept (the trim
+    skipped); the anchor test removed; the window back to 3 h; the last pass removed; the last pass without its minimum of 3.
 v2026.11.26.3 fails (no Group Analyzer).
 """
 import sys, os, re, json, time, hashlib, tempfile
@@ -88,9 +96,9 @@ for i in range(3): kill(F2T + i * 300, [(P[20], 'Svipul'), (P[21], 'Svipul'), (P
 # F3: a solo roam, 2 kills 50 min apart
 F3T = F2T - 5 * H
 kill(F3T, [(P[24], 'Retribution')], SY[3], 'Rifter'); kill(F3T + 50 * 60, [(P[24], 'Retribution')], SY[2], 'Rifter')
-# F4: two losses to the same 3 enemies, 40 min apart, no kill
+# F4: two losses to the same 3 enemies, 20 min apart, no kill
 F4T = F3T - 5 * H
-loss(F4T, P[25], 'Ferox', EN[10:13], SY[1]); loss(F4T + 40 * 60, P[26], 'Ferox', EN[10:13], SY[1])
+loss(F4T, P[25], 'Ferox', EN[10:13], SY[1]); loss(F4T + 20 * 60, P[26], 'Ferox', EN[10:13], SY[1])
 # F5/F6: one pair's kills 4 h apart
 F5T = F4T - 6 * H
 kill(F5T, [(P[27], 'Svipul'), (P[28], 'Svipul')], SY[2]); kill(F5T - 4 * H, [(P[27], 'Svipul'), (P[28], 'Svipul')], SY[2])
@@ -104,8 +112,8 @@ for i in range(2): kill(F9T + i * 300, [(P[31], 'Scimitar'), (P[32], 'Scimitar')
 BIGT = F9T - 6 * H
 BIG_ATT = [(P[36], 'Hurricane'), (P[37], 'Hurricane')] + [(96000000 + i, 'Typhoon') for i in range(1498)]
 kill(BIGT, BIG_ATT, SY[1], 'Raven')
-# filler: 40 Hurricane gangs of 5 kills, 6 h apart
-for g in range(40):
+# filler: 130 Hurricane gangs of 5 kills, 6 h apart (3 full pages, page 4 the rest)
+for g in range(130):
     t = BIGT - (g + 1) * 6 * H
     for i in range(5): kill(t + i * 240, [(P[38 + g % 20], 'Hurricane'), (P[38 + (g + 1) % 20], 'Hurricane')], SY[4])
 EVENTS.sort(key=lambda e: e[0])
@@ -226,9 +234,9 @@ def s_main(b, html, w):
     rows = pg.locator('#groupDossier .pd-rw').count()
     if rows != 15: out.append(f'15 fight rows first, got {rows}')
     tip = pg.get_attribute('#groupDossier .pd-head .ctx', 'title') or ''
-    if 'stopped at 15 fights' not in tip: out.append(f'the heading says it stopped at 15 fights: {tip!r}')
+    if 'stopped at 3 pages' not in tip or 'fights,' in tip.split(':')[0]: out.append(f'the heading says it stopped at 3 pages, no fight count: {tip!r}')
     kp = sorted(p for k, gk, gid, p in CALLS if k == 'kills')
-    if kp != [1]: out.append(f'kill pages read on open: {kp} (want [1])')
+    if kp != [1, 2, 3]: out.append(f'kill pages read on open: {kp} (want [1, 2, 3]: no 15-fight stop)')
     if len([c for c in CALLS if c[0] == 'losses']) != 1: out.append('losses: one page')
     if pg.evaluate('location.hash') != f'#alliance={ALLY}': out.append(f'the address shows the alliance: {pg.evaluate("location.hash")}')
     if pg.inner_text('#groupTitle') != 'Group Analyzer' or not pg.is_visible('#tabGroup'): out.append('the tab and its heading')
@@ -246,10 +254,10 @@ def s_main(b, html, w):
     elif f1['main'] != 'Ferox' or not f1['type'].endswith(':fleet'): out.append(f'F1 is a Ferox fleet: {f1}')
     f2 = fight_at(fs, F2T + 60)
     if not f2 or (f2['k'], f2['l']) != (3, 0) or f2 is f1: out.append(f'F2: its own fight of 3 kills: {f2}')
-    f3 = fight_at(fs, F3T + 60)
-    if not f3 or f3['k'] != 2: out.append(f'F3: one pilot\'s 2 kills 50 min apart are one fight: {f3}')
+    f3, f3b = fight_at(fs, F3T, 5), fight_at(fs, F3T + 50 * 60, 5)
+    if not f3 or not f3b or f3 == f3b or f3['k'] != 1 or f3b['k'] != 1: out.append(f'F3: one pilot\'s 2 kills 50 min and 7 jumps apart are two fights: {f3} {f3b}')
     f4 = fight_at(fs, F4T + 60)
-    if not f4 or (f4['k'], f4['l']) != (0, 2): out.append(f'F4: two losses to the same enemies are one fight: {f4}')
+    if not f4 or (f4['k'], f4['l']) != (0, 2): out.append(f'F4: two losses to the same enemies 20 min apart are one fight: {f4}')
     f5, f6 = fight_at(fs, F5T, 5), fight_at(fs, F5T - 4 * H, 5)
     if not f5 or not f6 or f5 == f6 or f5['k'] != 1 or f6['k'] != 1: out.append(f'F5/F6: kills 4 h apart are two fights: {f5} {f6}')
     f7, f8 = fight_at(fs, F7T, 5), fight_at(fs, F7T - H, 5)
@@ -310,7 +318,7 @@ def s_main(b, html, w):
     if pg.locator('#groupDossier .gd-x .gd-l').count() != 2: out.append('F1: its 2 losses with Fit ›')
     sw = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
     if sw > 0: out.append(f'no sideways scroll with a fight open ({sw})')
-    i3 = pg.evaluate(f"() => gd.d.F.findIndex(f => f.t0 <= {ms(F3T + 60)} && f.t1 >= {ms(F3T + 60)})")
+    i3 = pg.evaluate(f"() => gd.d.F.findIndex(f => f.t0 <= {ms(F3T)} && f.t1 >= {ms(F3T)})")
     if 0 <= i3 < 15:
         pg.click(f'#groupDossier button.gd-frow[data-gd-f="{i3}"]')
         if pg.locator('#groupDossier .gd-hgl').count() != 1: out.append('a one-hull fight opens with its hull group open')
@@ -387,8 +395,76 @@ def s_corps(b, html):
     if pg.locator('#groupDossier .gd-x .gd-p').count() == 0: out.append('Who flew it')
     CALLS.clear(); pg.click('#groupDossier [data-gd-older]')
     pg.wait_for_function("() => gd.d && !gd.older && gd.d.stop === 'all'", timeout=60000)
-    if [p for k, gk, gid, p in CALLS if k == 'kills'] != [2]: out.append(f'Read older reads page 2: {CALLS}')
+    if [p for k, gk, gid, p in CALLS if k == 'kills'] != [4]: out.append(f'Read older reads page 4: {CALLS}')
     ctx.close()
+    if errs: out.append(f'page errors: {errs[:3]}')
+    return out
+
+# The fight rule (077 D1-D4) on made-up trimmed items, gdFights called directly. Systems come from the page's own stargate table: a line
+# A-B-C-D (each the next one's neighbour, none next to the one two along), a neighbour B of A; J1, J2 not in the table (wormholes).
+RULE_JS = r"""() => {
+  const g = itGraphGet(), nb = (s) => new Set(itNeighbours(s));
+  let line = null;
+  for(const A of g.ids){
+    for(const B of itNeighbours(A)){ for(const C of itNeighbours(B)){ if(C === A || nb(A).has(C)) continue;
+      for(const D of itNeighbours(C)){ if(D === B || D === A || nb(B).has(D) || nb(A).has(D)) continue; line = [A, B, C, D]; break; } if(line) break; } if(line) break; }
+    if(line) break;
+  }
+  const J = [31000005, 31000006].filter(s => !g.at.has(s));
+  const [A, B, C, D] = line, M = 60000, T0 = Date.UTC(2026, 10, 20, 12);
+  let kid = 1;
+  const kill = (t, pilots, sys) => ({killmail_id: kid++, killmail_time: new Date(T0 + t * M).toISOString(), solar_system_id: sys, ids: [...pilots].sort((a, b) => a - b),
+    mem: pilots.map(p => [p, 1, 1]), victim: {character_id: 900000 + kid}, n: pilots.length + 1});
+  const loss = (t, pilot, foes, sys) => ({killmail_id: kid++, killmail_time: new Date(T0 + t * M).toISOString(), solar_system_id: sys, victim: {character_id: pilot},
+    attackers: foes.map(f => ({character_id: f}))});
+  const gang = (a, n) => Array.from({length: n}, (_, i) => a + i);
+  const sh = (fs) => fs.map(f => ({n: f.length, sys: [...new Set(f.map(i => i.k.solar_system_id))], first: f.reduce((a, b) => a.t <= b.t ? a : b).k.solar_system_id}))
+    .sort((a, b) => b.n - a.n);
+  const run = (k, l) => sh(gdFights(k, l || []));
+  const G = gang(100, 5), H = gang(200, 5), R = {line, J};
+  R.walk = run([kill(0, G, A), kill(15, G, B), kill(30, G, C), kill(45, G, D)]);
+  R.walkFar = R.walk.filter(f => f.sys.some(s => s !== f.first && !nb(f.first).has(s))).length;
+  R.brawl = run(Array.from({length: 25}, (_, i) => kill(i * 10, G, A)));
+  R.quiet = run([kill(0, G, A), kill(40, G, A)]);
+  R.nextDoor = run([kill(0, [300], A), kill(20, [300], B)]);
+  R.lossJoin = run([kill(0, G, A)], [loss(10, G[0], [700, 701, 702], A)]);
+  R.sameFoes = run([], [loss(0, 400, [700, 701, 702], A), loss(20, 401, [700, 701, 702], A)]);
+  R.pass3 = run([kill(0, G, A), kill(5, G, A), kill(10, G, A), kill(2, H, A), kill(7, H, A), kill(12, H, A)]);
+  R.pass2 = run([kill(0, G, A), kill(5, G, A), kill(10, G, A), kill(2, H, A), kill(7, H, A)]);
+  R.passNb = run([kill(0, G, A), kill(5, G, A), kill(10, G, A), kill(2, H, B), kill(7, H, B), kill(12, H, B)]);
+  R.bridge = run([kill(0, G, A), kill(5, G, A), kill(1, H, B), kill(6, H, B), kill(10, [...G, ...H], A)]);
+  R.whTwo = J.length === 2 ? run([kill(0, G, J[0]), kill(10, G, J[1])]) : null;
+  R.whOne = J.length === 2 ? run([kill(0, G, J[0]), kill(10, G, J[0])]) : null;
+  // the worst case: 800 kills and 200 losses in one system, gangs of 20 from a pool of 100, a kill every 30 s
+  const K = Array.from({length: 800}, (_, i) => kill(i / 2, gang(1000 + (i * 7) % 80, 20), A));
+  const L = Array.from({length: 200}, (_, i) => loss(i * 2, 1000 + (i * 13) % 100, gang(5000 + (i % 10) * 3, 6), A));
+  let best = Infinity; for(let r = 0; r < 3; r++){ const t = performance.now(); gdFights(K, L); best = Math.min(best, performance.now() - t); }
+  R.ms = best;
+  return R;
+}"""
+def s_rule(b, html, w=1440):
+    """The fight rule (077 D1-D4), gdFights on made-up items."""
+    out, errs = [], []
+    ctx = new_ctx(b, errs); pg = ctx.new_page()
+    pg.goto('file://' + html); pg.wait_for_function("() => typeof gdFights === 'function' && typeof itNeighbours === 'function'", timeout=60000)
+    R = pg.evaluate(RULE_JS)
+    ctx.close()
+    if not R.get('line'): return ['no line of 4 systems found in the stargate table']
+    n = lambda k: len(R[k]) if R.get(k) is not None else None
+    if n('walk') < 2 or R['walkFar']: out.append(f'a roam walking 4 systems: 2+ fights, none past 1 jump of its first system: {R["walk"]}')
+    if n('brawl') != 1: out.append(f'a 4-hour brawl in one system, a kill every 10 min: one fight: {R["brawl"]}')
+    if n('quiet') != 2: out.append(f'the same gang 40 min apart: two fights: {R["quiet"]}')
+    if n('nextDoor') != 1: out.append(f'one pilot\'s 2 kills 20 min apart next door: one fight: {R["nextDoor"]}')
+    if n('lossJoin') != 1: out.append(f'a loss joins its pilot\'s fight: {R["lossJoin"]}')
+    if n('sameFoes') != 1: out.append(f'losses to the same enemies 20 min apart: one fight: {R["sameFoes"]}')
+    if n('pass3') != 1: out.append(f'two fleets in one system at once, 3 kills each: one fight: {R["pass3"]}')
+    if n('pass2') != 2: out.append(f'the same with one side at 2 kills: two fights: {R["pass2"]}')
+    if n('passNb') != 2: out.append(f'the same in neighbouring systems: two fights: {R["passNb"]}')
+    if n('bridge') != 1: out.append(f'a kill linking two nearby fights joins them: {R["bridge"]}')
+    if R.get('whTwo') is None: out.append(f'no wormhole system outside the stargate table: {R["J"]}')
+    elif n('whTwo') != 2 or n('whOne') != 1: out.append(f'wormholes: two systems two fights, one system one: {R["whTwo"]} {R["whOne"]}')
+    if R['ms'] > 150: out.append(f'800 kills and 200 losses in one system: {R["ms"]:.0f} ms (want under 150)')
+    print(f'     (rule: line {R["line"]}, worst case {R["ms"]:.1f} ms)')
     if errs: out.append(f'page errors: {errs[:3]}')
     return out
 
@@ -396,11 +472,14 @@ def mutate(src, old, new):
     assert src.count(old) == 1, old
     return src.replace(old, new)
 MUTANTS = [
-    ('the loss-victim join removed', "items.push({k: l, gp: [l.victim.character_id], c: 1,", "items.push({k: l, gp: [], c: 1,", s_main),
+    ('the loss-victim join removed', "gp: new Set([l.victim.character_id]), c: 1,", "gp: new Set(), c: 1,", s_main),
     ('the capsule filter removed', "const count = (k) => gd.pods || !isPod(k);", "const count = (k) => true;", s_main),
     ('filters not reset on another group', "  gdFiltersReset();\n  gdHashSet(g);", "  gdHashSet(g);", s_corps),
-    ('the 15-fight stop removed', "  if(gdFights(kills, []).length > PD_FIGHTS) return 'fights';", "", s_main),
     ('whole killmails kept', "trim: kind === 'kills' ? (x) => gdTrimKill(x, g) : pdTrimLoss", "trim: kind === 'kills' ? (x) => Object.assign(gdTrimKill(x, g), {attackers: x.attackers}) : pdTrimLoss", s_main),
+    ('the anchor test removed (077 D1)', "const c = open.filter(f => near(f.anchor, it.s) && links(f, it));", "const c = open.filter(f => links(f, it));", s_rule),
+    ('the window back to 3 h (077 D1)', "const GD_FIGHT_GAP_MS = 30 * 60 * 1000,", "const GD_FIGHT_GAP_MS = 3 * 3600 * 1000,", s_rule),
+    ('the last pass removed (077 D4)', "    let again = fs.length > 1;", "    let again = false;", s_rule),
+    ('the last pass without its minimum (077 D4)', "GD_FIGHT_JOIN_MIN = 3;", "GD_FIGHT_JOIN_MIN = 0;", s_rule),
 ]
 
 def run(case, *a):   # a case that stops (a wait that never comes) counts as failed, with the first line of why
@@ -412,6 +491,7 @@ if __name__ == '__main__':
         b = p.chromium.launch()
         for w in (1440, 390):
             r = run(s_main, b, HTML, w); check(not r, f'[{w}] the alliance by link: read, trim, fights, capsules, filters, a fight' + (f': {r}' if r else ''))
+        r = run(s_rule, b, HTML); check(not r, 'the fight rule: one place, one burst (077)' + (f': {r}' if r else ''))
         r = run(s_handoffs, b, HTML); check(not r, 'handoffs: Fit ›, a pilot, Open in the Fleet tab and back' + (f': {r}' if r else ''))
         r = run(s_corps, b, HTML); check(not r, 'corporations, the crumb, #corp=, search, Hulls view, Read older' + (f': {r}' if r else ''))
         if not NO_MUT:
@@ -420,7 +500,7 @@ if __name__ == '__main__':
                 d = tempfile.mkdtemp(); f = os.path.join(d, 'index.html')
                 open(f, 'w', encoding='utf-8').write(mutate(src, old, new))
                 globals()['HTML'] = f
-                r = run(case, b, f, 1440) if case is s_main else run(case, b, f)
+                r = run(case, b, f, 1440) if case in (s_main, s_rule) else run(case, b, f)
                 check(bool(r), f'mutant caught: {name}' + (f' ({r[0][:90]})' if r else ''))
             globals()['HTML'] = os.path.abspath(next((a for a in sys.argv[1:] if not a.startswith('--')), os.path.join(HERE, '..', '..', 'index.html')))
         b.close()

@@ -371,17 +371,24 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
 - **Finding the group:** a name is looked up on ESI's /universe/ids/ (an alliance first when a corporation has the same
   name), or a zKillboard corporation or alliance link is read for its id. `#corp=<id>` and `#alliance=<id>` in the address
   open it, and show while a group is open.
-- **How far back:** as the Pilot Dossier. zKillboard's kill pages for the group, 200 kills each, newest first, until their
-  kills make more than 15 fights, the oldest kill on a page is over a year old, 3 pages are read, a page holds fewer than
-  200 or a page is over 20 MB of data. Read older reads the next page. Losses: one page, and only those inside the span the
-  kills cover (from 3 hours before the oldest kill read).
+- **How far back:** zKillboard's kill pages for the group, 200 kills each, newest first, until the oldest kill on a page is
+  over a year old, 3 pages are read, a page holds fewer than 200 or a page is over 20 MB of data (no count of fights, unlike
+  the Pilot Dossier: build queue 077). Read older reads the next page. Losses: one page, and only those inside the span the
+  kills cover (from 30 minutes before the oldest kill read).
 - **Kept small:** each list is cut down as it arrives and kept for an hour in this browser: a kill keeps the victim, each
   of the group's pilots on it (character, corporation, ship), the number of players on it, the 20 busiest other groups on
   it and its value; a loss keeps the victim and its fit and the 20 top attackers. No whole killmail of a group is stored.
-- **Fights:** two of the group's kills are one fight when they share 2 of the group's pilots (1 when either kill had only
-  1 or 2 of them) and are within 3 hours of each other; chains of those are one fight. A loss joins a fight its pilot is
-  on; two losses join when they share 2 attackers (1 when either had only 1 or 2) within 3 hours. Each fight's sharing is
-  worked out from up to the 100 lowest pilot ids of the group's on each kill.
+- **Fights** (one place, one burst; build queue 077): the group's kills and losses are taken in time order. Each fight is
+  anchored to the system of its first killmail. A killmail joins a fight that is still open (its last killmail at most 30
+  minutes before) when it happened in the fight's anchor or a system one stargate jump from it, and it links to one of the
+  fight's killmails from the past 30 minutes: two kills share 2 of the group's pilots (1 when either had only 1 or 2 of
+  them); a loss links through its pilot; two losses share 2 attackers (1 when either had only 1 or 2). Otherwise it starts
+  a fight of its own. A wormhole system, or any system without stargates, only joins fights anchored in that same system.
+  A killmail that links to several open fights joins the biggest, together with those of the others anchored in the same
+  system or one jump from it (so a fight can now and then reach a second jump). Last, fights anchored in the same system
+  whose times overlap join, even with no pilot in common, when each has at least 3 kills or losses. A fight ends after 30
+  minutes with nothing new, so a long roam shows as several fights. Each kill's sharing is worked out from up to the 100
+  lowest pilot ids of the group's on it.
 - **A fight's row:** when (the first and last killmail), where, the group's pilots
   (each counted once, in the ship of their newest kill or the ship they lost), its size (the most players on any of its
   kills: solo 1, small gang 2–10, fleet 11 or more; a fight of losses only by the group's pilots), who was with them (other
