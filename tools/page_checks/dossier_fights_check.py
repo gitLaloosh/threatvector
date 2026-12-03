@@ -340,12 +340,12 @@ def s_store(b, html, old):
 
 SCEN = {'war': s_war, 'pages': s_pages, 'big': s_big, 'rule': s_rule, 'first': s_first, 'sa': s_sa}
 MUTANTS = [
-    ('whole killmails kept', "    const data = list.map(x => kind === 'kills' ? pdTrimKill(x, charId) : pdTrimLoss(x)).filter(Boolean);", "    const data = list;", 'big'),
+    ('whole killmails kept', "    const data = list.map(x => o.trim ? o.trim(x) : kind === 'kills' ? pdTrimKill(x, charId) : pdTrimLoss(x)).filter(Boolean);", "    const data = list;", 'big'),
     ('the pilot counted among his wingmates', "    if(a === me) continue;\n    ids.push(a.character_id);", "    ids.push(a.character_id);", 'rule'),
     ('no 3-hour window', "      if(t[j] - t[i] > PD_FIGHT_GAP_MS) break;\n", "", 'rule'),
     ('50 kills read', "  const st = {want, kills: kr.kills, losses:", "  const st = {want, kills: kr.kills.slice(0, 50), losses:", 'war'),
     ('an ESI read despite a whole item', "function zkbWholeKm(x){ return kmWhole(x) &&", "function zkbWholeKm(x){ return false &&", 'war'),
-    ('no size stop', "  if(p.big) return 'big';", "", 'big'),
+    ('no size stop', "  if(p.big) return 'big';   // Q5", "  // Q5", 'big'),
     ('no year limit', "  const k = kills.filter(inYear), l = losses.filter(inYear);", "  const k = kills, l = losses;", 'pages'),
 ]
 

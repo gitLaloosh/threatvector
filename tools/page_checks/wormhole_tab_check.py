@@ -175,7 +175,7 @@ def cases(b, html, parts=('table', 'path', 'loc', 'panel', 'add', 'map', 'phone'
         if r[1] != 1 or not r[2]: out.append(f'390: one tab row, no sideways scroll {r}')
         pg.tap('.tab-more'); pg.wait_for_timeout(150)
         items = pg.evaluate("[...document.querySelectorAll('.tab-more-panel [data-tm]')].map(b => [b.dataset.tm, b.getBoundingClientRect().height >= 44])")
-        if [i[0] for i in items] != ['tabBtnDscan', 'tabBtnPilot', 'tabBtnFit'] or not all(i[1] for i in items): out.append(f'390: More lists System, Pilot and Fit, 44 px each: {items}')
+        if [i[0] for i in items] != ['tabBtnDscan', 'tabBtnGroup', 'tabBtnPilot', 'tabBtnFit'] or not all(i[1] for i in items): out.append(f'390: More lists System, Group, Pilot and Fit, 44 px each: {items}')
         pg.tap('.tab-more-panel [data-tm="tabBtnPilot"]'); pg.wait_for_timeout(150)
         st = pg.evaluate("[whTabNow(), document.querySelector('.tab-more-panel').hidden, document.getElementById('tabBtnPilot').offsetParent !== null, document.getElementById('tabBtnPilot').textContent.trim()]")
         if st != ['pilot', True, True, 'Pilot']: out.append(f'390: a pick switches, closes the panel and shows the tab by its short name: {st}')

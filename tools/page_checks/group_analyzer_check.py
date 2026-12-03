@@ -1,0 +1,428 @@
+"""The Group Analyzer (build queue 075; Project doc roadmap/group-analyzer-plan.md, its sections 4 and 11, B1 and B2 of the build review).
+
+    PYFA_SRC=/path/to/pyfa python3 -I tools/page_checks/group_analyzer_check.py [index.html] [--no-mutants]   -> 'FAILURES: N' (must be 0)
+
+The owner, 2026-12-02: "I'd like to add something similar to the pilot dossier but applied to a corp or alliance", then "rather than a
+list of hulls, should we be looking at a list of fleets? or maybe a list of "fights"". The real page, its ESI answered here and from
+esi_from_sde.py (types and groups from pyfa's SDE copy), zKillboard's group lists answered the way zKillboard answers (each item the
+whole killmail plus its zkb object, 200 a page, newest first, /page/N/). Every pilot, corporation and alliance is made up ("Mk ...",
+"Mockup ..."); killmail ids grow with time (LESSON #129). The expected numbers are worked out here from the made-up ops:
+  * an alliance of 8 corporations (Mockup Raiders), 60 pilots; its kills newest first:
+      F1 a Ferox fleet (20 pilots: 12 Ferox, 4 Scimitar, 2 Sabre, 2 Vulture), 10 kills in 30 min with a third party (Mockup Friends) on
+         each, a pod kill after the first, and 2 of its pilots lost there to Mockup Coalition (a loss joins its pilot's fight);
+      F2 a Svipul gang (3 Svipul, 1 Scimitar), 3 kills, 5 h before F1;
+      F3 a solo roam: one pilot's 2 kills 50 min apart (1 shared pilot joins kills of 1-2 of them);
+      F4 two of theirs lost 40 min apart to the same 3 enemies, no kill (losses to the same enemies join);
+      F5/F6 one pilot pair's kills 4 h apart (3 h+ apart: two fights);
+      F7/F8 two kills an hour apart with no shared pilot but the same victim (victims never link kills);
+      F9 a gang of 3 Scimitar and 2 Ferox (Scimitar the most, but logistics is never the main hull: a Ferox gang);
+      then 40 Hurricane gangs of 5 kills each (filler), so page 1 (200 kills) holds over 15 fights and page 2 has the rest:
+      the read stops at 15 fights after page 1 ("stopped at 15 fights"), Read older reads page 2 (short: "all their kills");
+  * the lists are trimmed as they arrive (B1): kept under 't:' + the address, no attackers list, a kill with 1,500 attackers small;
+  * Count capsules: off by default (F1 10 kills), on: 11, remembered over a reload; fights the same either way;
+  * filters: a fleet, a class, a hull, a size; AND; Intel's Feed chips with × and Clear all; reset on another group; the read's buttons;
+  * a fight opens: hull groups closed (one hull: open), Open all; a pilot → the Pilot Analyzer with the name and hull; Fit › → the Fit
+    Analyzer with that loss's fit (its modules) analyzed; Open in the Fleet tab → its killmails read from ESI (B2), its kills as picks,
+    the heading names the group, Close comes back;
+  * corporations: the busiest 6, Show 2 more; a corporation's dossier with the crumb "In Mockup Raiders" back; #corp= / #alliance=;
+  * search: a full name, a zKillboard link, a name nobody has (GRP-01);
+  * Hulls view: Who flew it, Show all;
+  * phone (390): Filters · N folds the column; 44 px; no sideways scroll; no page errors at either width.
+  * mutants, each must fail: the loss-victim join removed; the capsule filter removed; filters not reset; the 15-fight stop removed;
+    whole killmails kept (the trim skipped).
+v2026.11.26.3 fails (no Group Analyzer).
+"""
+import sys, os, re, json, time, hashlib, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
+from playwright.sync_api import sync_playwright
+from esi_from_sde import handle as esi_sde, byname as B
+from pyfa_sde import types as SDE_TYPES, _en
+
+HTML = os.path.abspath(next((a for a in sys.argv[1:] if not a.startswith('--')), os.path.join(HERE, '..', '..', 'index.html')))
+NO_MUT = '--no-mutants' in sys.argv
+fails = 0
+def check(ok, msg):
+    global fails
+    print(('OK   ' if ok else 'FAIL ') + msg); fails += not ok
+NOW = time.time(); H = 3600; DAY = 86400
+def iso(t): return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(t))
+
+# ---- made-up groups and pilots ----
+ALLY, ENEMY, FRIEND = 99300001, 99200001, 99400001
+CORPS = [98300001 + i for i in range(8)]
+ORGS = {ALLY: ('alliance', 'Mockup Raiders', 'MKRD', None), ENEMY: ('alliance', 'Mockup Coalition', 'MKCO', None), FRIEND: ('alliance', 'Mockup Friends', 'MKFR', None),
+        98200001: ('corporation', 'Mockup Line Corp', 'MKLC', ENEMY), 98400001: ('corporation', 'Mockup Friends Inc', 'MKFI', FRIEND)}
+for i, c in enumerate(CORPS): ORGS[c] = ('corporation', f'Mockup Wing {chr(65 + i)}', f'MKW{chr(65 + i)}', ALLY)
+WORDS = ['Ash', 'Bex', 'Cole', 'Dara', 'Eno', 'Fitz', 'Gale', 'Hale', 'Isk', 'Jory', 'Kael', 'Lio', 'Mace', 'Nyx', 'Oren', 'Pax', 'Quin', 'Rook', 'Sable', 'Tarn']
+PILOTS = {}   # id: (name, corp)
+for i in range(60): PILOTS[95300001 + i] = (f'Mk {WORDS[i % 20]} {["Vale", "Rho", "Kade"][i // 20]}', CORPS[(i * 3) % 8] if i >= 8 else CORPS[0])
+for i in range(40): PILOTS[95200001 + i] = (f'Mk Coal {i}', 98200001)
+for i in range(6): PILOTS[95400001 + i] = (f'Mk Friend {i}', 98400001)
+P = list(k for k in PILOTS if 95300001 <= k < 95300061)
+EN = [k for k in PILOTS if 95200001 <= k < 95200041]
+FR = [k for k in PILOTS if 95400001 <= k < 95400007]
+NAME_ID = {v[0].lower(): k for k, v in PILOTS.items()}
+def org_of(cid): c = PILOTS[cid][1]; return c, ORGS[c][3]
+SYS = {30004759: '1DQ1-A', 30004712: 'NOL-M9', 30002086: 'Turnur', 30002537: 'Amamake', 30002053: 'Hek', 30000142: 'Jita'}
+SY = list(SYS)
+POD = B['Capsule']
+FIT_ITEMS = [(B['Damage Control II'], 11), (B['50MN Microwarpdrive II'], 19), (B['Large Shield Extender II'], 20)]
+
+EVENTS = []   # (t, kind 'k'|'l', attackers [(cid, hull)], victim (cid, corp, alliance, hull), sys, isk, items)
+def kill(t, mem, sys_, victim_hull='Caracal', victim=None, extra=()):
+    v = victim or EN[int(t) % 40]
+    EVENTS.append((t, 'k', [(c, h) for c, h in mem] + list(extra), (v, *org_of(v), B[victim_hull]), sys_, 40e6))
+def loss(t, cid, hull, killers, sys_):
+    EVENTS.append((t, 'l', [(c, 'Muninn') for c in killers], (cid, *org_of(cid), B[hull]), sys_, 120e6))
+# F1: a Ferox fleet, 20 pilots, 10 kills in 30 min with a third party; a pod after the first; 2 of theirs lost
+F1T = NOW - 2 * H
+F1 = [(P[i], 'Ferox') for i in range(12)] + [(P[12 + i], 'Scimitar') for i in range(4)] + [(P[16], 'Sabre'), (P[17], 'Sabre'), (P[18], 'Vulture'), (P[19], 'Vulture')]
+for i in range(10): kill(F1T + i * 180, F1, SY[0], extra=[(FR[0], 'Ferox'), (FR[1], 'Ferox')])
+POD_VICTIM = EN[int(F1T) % 40]
+EVENTS.append((F1T + 30, 'k', F1[:6], (POD_VICTIM, *org_of(POD_VICTIM), POD), SY[0], 2e4))
+loss(F1T + 600, P[3], 'Ferox', EN[:5], SY[0]); loss(F1T + 900, P[13], 'Scimitar', EN[:5], SY[0])
+# F2: a Svipul gang, 5 h before
+F2T = F1T - 5 * H
+for i in range(3): kill(F2T + i * 300, [(P[20], 'Svipul'), (P[21], 'Svipul'), (P[22], 'Svipul'), (P[23], 'Scimitar')], SY[2])
+# F3: a solo roam, 2 kills 50 min apart
+F3T = F2T - 5 * H
+kill(F3T, [(P[24], 'Retribution')], SY[3], 'Rifter'); kill(F3T + 50 * 60, [(P[24], 'Retribution')], SY[2], 'Rifter')
+# F4: two losses to the same 3 enemies, 40 min apart, no kill
+F4T = F3T - 5 * H
+loss(F4T, P[25], 'Ferox', EN[10:13], SY[1]); loss(F4T + 40 * 60, P[26], 'Ferox', EN[10:13], SY[1])
+# F5/F6: one pair's kills 4 h apart
+F5T = F4T - 6 * H
+kill(F5T, [(P[27], 'Svipul'), (P[28], 'Svipul')], SY[2]); kill(F5T - 4 * H, [(P[27], 'Svipul'), (P[28], 'Svipul')], SY[2])
+# F7/F8: same victim, no shared pilot, an hour apart
+F7T = F5T - 10 * H
+kill(F7T, [(P[29], 'Enyo')], SY[3], 'Rifter', victim=EN[20]); kill(F7T - H, [(P[30], 'Enyo')], SY[3], 'Rifter', victim=EN[20])
+# F9: 3 Scimitar + 2 Ferox
+F9T = F7T - 6 * H
+for i in range(2): kill(F9T + i * 300, [(P[31], 'Scimitar'), (P[32], 'Scimitar'), (P[33], 'Scimitar'), (P[34], 'Ferox'), (P[35], 'Ferox')], SY[1])
+# a kill with 1,500 attackers (a structure: the trim keeps it small)
+BIGT = F9T - 6 * H
+BIG_ATT = [(P[36], 'Hurricane'), (P[37], 'Hurricane')] + [(96000000 + i, 'Typhoon') for i in range(1498)]
+kill(BIGT, BIG_ATT, SY[1], 'Raven')
+# filler: 40 Hurricane gangs of 5 kills, 6 h apart
+for g in range(40):
+    t = BIGT - (g + 1) * 6 * H
+    for i in range(5): kill(t + i * 240, [(P[38 + g % 20], 'Hurricane'), (P[38 + (g + 1) % 20], 'Hurricane')], SY[4])
+EVENTS.sort(key=lambda e: e[0])
+KM, KLIST, LLIST, H_OF = {}, [], [], {}
+kid = 131000000
+for t, kind, att, v, sys_, isk in EVENTS:
+    kid += 1
+    attackers = []
+    for j, (c, hull) in enumerate(att):
+        if c in PILOTS: corp, al = org_of(c); a = {'character_id': c, 'corporation_id': corp, 'ship_type_id': B[hull], 'weapon_type_id': B[hull], 'damage_done': 900, 'final_blow': j == 0, 'security_status': 0}
+        else: a = {'character_id': c, 'corporation_id': 98200001, 'alliance_id': ENEMY, 'ship_type_id': B[hull], 'damage_done': 1, 'final_blow': False, 'security_status': 0}; al = None
+        if c in PILOTS and al: a['alliance_id'] = al
+        attackers.append(a)
+    vc, vcorp, val, vhull = v
+    victim = {'character_id': vc, 'corporation_id': vcorp, 'ship_type_id': vhull, 'damage_taken': 9000, 'position': {'x': 0, 'y': 0, 'z': 0},
+              'items': [{'item_type_id': it, 'flag': fl, 'quantity_destroyed': 1, 'singleton': 0} for it, fl in FIT_ITEMS] if kind == 'l' else []}
+    if val: victim['alliance_id'] = val
+    km = {'killmail_id': kid, 'killmail_time': iso(t), 'solar_system_id': sys_, 'victim': victim, 'attackers': attackers}
+    KM[kid] = km; H_OF[kid] = hashlib.sha1(str(kid).encode()).hexdigest()
+    (LLIST if kind == 'l' else KLIST).append((kid, isk))
+KLIST.reverse(); LLIST.reverse()   # newest first, as zKillboard lists them
+def item(kid, isk): return dict(KM[kid], zkb={'hash': H_OF[kid], 'totalValue': isk, 'npc': False, 'solo': False, 'awox': False, 'labels': []})
+def member(km, kind, gid):
+    return any(a.get('character_id') in PILOTS and (a.get('alliance_id') if kind == 'allianceID' else a.get('corporation_id')) == gid for a in km['attackers'])
+def lost_by(km, kind, gid): v = km['victim']; return (v.get('alliance_id') if kind == 'allianceID' else v.get('corporation_id')) == gid
+CALLS, ESI_KM = [], []
+def zkb(route):
+    url = route.request.url
+    cors = {'access-control-allow-origin': '*'}
+    out = lambda body: route.fulfill(status=200, content_type='application/json', headers=cors, body=json.dumps(body, separators=(',', ':')))
+    m = re.search(r'/(kills|losses)/(allianceID|corporationID)/(\d+)/(?:page/(\d+)/)?$', url)
+    if m:
+        kind, gk, gid, page = m.group(1), m.group(2), int(m.group(3)), int(m.group(4) or 1)
+        CALLS.append((kind, gk, gid, page))
+        src = KLIST if kind == 'kills' else LLIST
+        lst = [(k, isk) for k, isk in src if (member(KM[k], gk, gid) if kind == 'kills' else lost_by(KM[k], gk, gid))]
+        return out([item(k, isk) for k, isk in lst[(page - 1) * 200: page * 200]])
+    m = re.search(r'/stats/(allianceID|corporationID)/(\d+)/', url)
+    if m:
+        CALLS.append(('stats', m.group(1), int(m.group(2)), 1))
+        return out({'type': m.group(1), 'id': int(m.group(2)), 'shipsDestroyed': 41250, 'shipsLost': 9870, 'iskDestroyed': 2.9e12, 'dangerRatio': 81, 'gangRatio': 88, 'avgGangSize': 14.2})
+    if re.search(r'/(kills|losses)/characterID/', url): return out([])
+    if '/stats/characterID/' in url: return out({'info': {}})
+    return out([])
+def esi(route):
+    url, body = route.request.url, route.request.post_data or ''
+    j = lambda o, st=200: route.fulfill(status=st, content_type='application/json', body=json.dumps(o))
+    m = re.search(r'/killmails/(\d+)/([^/]+)/', url)
+    if m:
+        k = int(m.group(1)); ESI_KM.append(k)
+        return j(KM[k]) if k in KM and H_OF[k] == m.group(2) else j({'error': 'Invalid killmail_id and/or killmail_hash'}, 422)
+    if '/universe/ids/' in url:
+        names = json.loads(body); res = {}
+        for n in names:
+            l = n.lower()
+            for oid, o in ORGS.items():
+                if o[1].lower() == l: res.setdefault('alliances' if o[0] == 'alliance' else 'corporations', []).append({'id': oid, 'name': o[1]})
+            if l in NAME_ID: res.setdefault('characters', []).append({'id': NAME_ID[l], 'name': PILOTS[NAME_ID[l]][0]})
+        if res or not any(n in B for n in names): return j(res)
+        return esi_sde(route)
+    if '/universe/names/' in url:
+        ids = json.loads(body); res = []
+        for i in ids:
+            if i in ORGS: res.append({'id': i, 'name': ORGS[i][1], 'category': ORGS[i][0]})
+            elif i in PILOTS: res.append({'id': i, 'name': PILOTS[i][0], 'category': 'character'})
+            elif i in SYS: res.append({'id': i, 'name': SYS[i], 'category': 'solar_system'})
+            elif 96000000 <= i < 96002000: res.append({'id': i, 'name': f'Mk Blob {i - 96000000}', 'category': 'character'})
+            elif str(i) in SDE_TYPES: res.append({'id': i, 'name': _en(SDE_TYPES[str(i)].get('typeName') or SDE_TYPES[str(i)].get('name')), 'category': 'inventory_type'})
+            else: return j({'error': 'Ensure all IDs are valid before resolving.'}, 404)
+        return j(res)
+    if '/characters/affiliation/' in url:
+        return j([dict({'character_id': i, 'corporation_id': PILOTS[i][1] if i in PILOTS else 98200001}, **({'alliance_id': org_of(i)[1]} if i in PILOTS and org_of(i)[1] else {})) for i in json.loads(body)])
+    m = re.search(r'/alliances/(\d+)/corporations/', url)
+    if m: return j([c for c, o in ORGS.items() if o[3] == int(m.group(1))])
+    m = re.search(r'/(alliances|corporations)/(\d+)/\?', url)
+    if m:
+        i = int(m.group(2))
+        if i not in ORGS: return j({'error': 'not found'}, 404)
+        o = ORGS[i]
+        return j(dict({'name': o[1], 'ticker': o[2], 'date_founded': '2020-08-03T10:00:00Z'}, **({'member_count': 30 + i % 50} if o[0] == 'corporation' else {}), **({'alliance_id': o[3]} if o[3] else {})))
+    m = re.search(r'/characters/(\d+)/(corporationhistory/)?\?', url)
+    if m:
+        i = int(m.group(1))
+        if i not in PILOTS: return j({'error': 'Character not found'}, 404)
+        if m.group(2): return j([{'corporation_id': PILOTS[i][1], 'record_id': 1, 'start_date': '2025-03-04T10:00:00Z'}])
+        c, a = org_of(i); return j(dict({'name': PILOTS[i][0], 'corporation_id': c, 'birthday': '2019-04-12T08:00:00Z', 'security_status': -1.0}, **({'alliance_id': a} if a else {})))
+    m = re.search(r'/universe/systems/(\d+)/', url)
+    if m and int(m.group(1)) in SYS: return j({'system_id': int(m.group(1)), 'name': SYS[int(m.group(1))], 'security_status': 0.4})
+    return esi_sde(route)
+def img(route): return route.fulfill(status=404, body='')
+def routes(ctx):
+    ctx.route(re.compile(r'https://zkillboard\.com/.*'), zkb)
+    ctx.route(re.compile(r'https://esi\.evetech\.net/.*'), esi)
+    ctx.route(re.compile(r'https://images\.evetech\.net/.*'), img)
+    ctx.route(re.compile(r'https://(login\.eveonline\.com|r2z2\.zkillboard\.com)/.*'), lambda r: r.fulfill(status=404, body=''))
+
+def new_ctx(b, errs, w=1440):
+    ctx = b.new_context(bypass_csp=True, viewport={'width': w, 'height': 1000}, has_touch=w < 600, is_mobile=w < 600)
+    ctx.on('page', lambda pg: pg.on('pageerror', lambda e: errs.append(str(e)))); routes(ctx); return ctx
+def ready(pg): pg.wait_for_function("() => typeof gd !== 'undefined' && gd.d && !document.querySelector('#groupDossier').hidden && (!gd.facts || gd.facts.zk.state !== 'wait')", timeout=120000); pg.wait_for_timeout(200)
+def open_link(pg, frag):
+    CALLS.clear(); ESI_KM.clear()
+    pg.goto('file://' + HTML + frag); ready(pg)
+FIGHTS = """() => gd.d.F.map(f => ({t0: f.t0, t1: f.t1, k: f.kills.length, l: f.losses.length, p: f.pilots.size, type: f.type, main: f.main && gdNm(f.main), sys: [...f.sys.keys()]}))"""
+def col(pg):   # a phone's filter column, opened when folded
+    if pg.is_visible('.gd-rtog') and not pg.is_visible('.gd-rin'): pg.click('[data-gd-rail]')
+def fight_at(fs, t, slack=60):
+    for f in fs:
+        if f['t0'] / 1000 - slack <= t <= f['t1'] / 1000 + slack: return f
+    return None
+def ms(s): return int(s * 1000)
+
+def s_main(b, html, w):
+    """The alliance by link: the read, trim, fights, capsules, filters, the read's buttons, a fight's parts and handoffs, corporations."""
+    out, errs = [], []
+    ctx = new_ctx(b, errs, w); pg = ctx.new_page()
+    open_link(pg, f'#alliance={ALLY}')
+    rows = pg.locator('#groupDossier .pd-rw').count()
+    if rows != 15: out.append(f'15 fight rows first, got {rows}')
+    tip = pg.get_attribute('#groupDossier .pd-head .ctx', 'title') or ''
+    if 'stopped at 15 fights' not in tip: out.append(f'the heading says it stopped at 15 fights: {tip!r}')
+    kp = sorted(p for k, gk, gid, p in CALLS if k == 'kills')
+    if kp != [1]: out.append(f'kill pages read on open: {kp} (want [1])')
+    if len([c for c in CALLS if c[0] == 'losses']) != 1: out.append('losses: one page')
+    if pg.evaluate('location.hash') != f'#alliance={ALLY}': out.append(f'the address shows the alliance: {pg.evaluate("location.hash")}')
+    if pg.inner_text('#groupTitle') != 'Group Analyzer' or not pg.is_visible('#tabGroup'): out.append('the tab and its heading')
+    # B1: the lists trimmed as they arrive
+    tr = pg.evaluate(f"""() => {{ const e = zkbPilotMem.get(`${{ZKB}}/kills/allianceID/{ALLY}/`); if(!e) return null;
+        return {{n: e.data.length, tg: e.data.every(x => x.tg && !x.attackers && !kmWhole(x)), big: Math.max(...e.data.map(x => JSON.stringify(x).length))}}; }}""")
+    if not tr or not tr['tg']: out.append(f'the kill list kept trimmed (tg, no attackers): {tr}')
+    elif tr['big'] > 4000: out.append(f'a 1,500-attacker kill kept small: {tr["big"]} bytes')
+    ls = pg.evaluate(f"() => {{ const e = zkbPilotMem.get(`${{ZKB}}/losses/allianceID/{ALLY}/`); return e ? e.data.every(x => x.tl && x.attackers.length <= PD_LOSS_ATT) : null; }}")
+    if not ls: out.append(f'the loss list kept as pdTrimLoss keeps it: {ls}')
+    # fights
+    fs = pg.evaluate(FIGHTS)
+    f1 = fight_at(fs, F1T + 300)
+    if not f1 or (f1['k'], f1['l'], f1['p']) != (10, 2, 20): out.append(f'F1: 10 kills (the pod not counted), 2 losses joined, 20 pilots: {f1}')
+    elif f1['main'] != 'Ferox' or not f1['type'].endswith(':fleet'): out.append(f'F1 is a Ferox fleet: {f1}')
+    f2 = fight_at(fs, F2T + 60)
+    if not f2 or (f2['k'], f2['l']) != (3, 0) or f2 is f1: out.append(f'F2: its own fight of 3 kills: {f2}')
+    f3 = fight_at(fs, F3T + 60)
+    if not f3 or f3['k'] != 2: out.append(f'F3: one pilot\'s 2 kills 50 min apart are one fight: {f3}')
+    f4 = fight_at(fs, F4T + 60)
+    if not f4 or (f4['k'], f4['l']) != (0, 2): out.append(f'F4: two losses to the same enemies are one fight: {f4}')
+    f5, f6 = fight_at(fs, F5T, 5), fight_at(fs, F5T - 4 * H, 5)
+    if not f5 or not f6 or f5 == f6 or f5['k'] != 1 or f6['k'] != 1: out.append(f'F5/F6: kills 4 h apart are two fights: {f5} {f6}')
+    f7, f8 = fight_at(fs, F7T, 5), fight_at(fs, F7T - H, 5)
+    if not f7 or not f8 or f7 == f8: out.append(f'F7/F8: the same victim doesn\'t link kills: {f7} {f8}')
+    f9 = fight_at(fs, F9T + 60)
+    if not f9 or f9['main'] != 'Ferox': out.append(f'F9: logistics never the main hull (3 Scimitar, 2 Ferox → Ferox): {f9}')
+    # phone: the column folds behind Filters · N (checked here, then opened for the rest)
+    if w < 600:
+        if pg.is_visible('.gd-rin'): out.append('phone: the filter column starts folded')
+        col(pg)
+        if not pg.is_visible('.gd-rin'): out.append('phone: Filters opens the column')
+        bad = pg.evaluate("() => [...document.querySelectorAll('#groupDossier button.gd-row, #groupDossier .gd-rtog')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 44).length")
+        if bad: out.append(f'phone: {bad} filter buttons under 44 px')
+    # capsules: off by default, on adds F1's pod kill, remembered over a reload
+    if pg.is_checked('[data-gd-pods]'): out.append('Count capsules starts off')
+    n0 = len(fs)
+    pg.click('[data-gd-pods]'); pg.wait_for_function("() => gd.d && gd.pods && document.querySelector('[data-gd-pods]').checked", timeout=30000); pg.wait_for_timeout(500)
+    if not pg.evaluate("() => gd.d.F.some(f => f.kills.length === 11)"): out.append('Count capsules on: F1 counts its pod kill (11)')
+    if len(pg.evaluate(FIGHTS)) != n0: out.append('Count capsules changes no fight')
+    pg.reload(); ready(pg); col(pg)
+    if not pg.is_checked('[data-gd-pods]') or not pg.evaluate("() => gd.d.F.some(f => f.kills.length === 11)"): out.append('Count capsules remembered over a reload')
+    pg.click('[data-gd-pods]'); pg.wait_for_function("() => gd.d && !gd.pods && !document.querySelector('[data-gd-pods]').checked", timeout=30000); pg.wait_for_timeout(500)
+    # filters
+    pg.click('#groupDossier .gd-rail [data-gd-type] >> nth=0')
+    key = pg.evaluate('gd.fleet')
+    bad = pg.evaluate("() => [...document.querySelectorAll('#groupDossier button.gd-frow')].filter(b => gd.d.F[Number(b.dataset.gdF)].type !== gd.fleet).length")
+    if not key or bad: out.append(f'a fleet filter shows only its fights ({key}, {bad} others)')
+    cls = pg.get_attribute('#groupDossier .gd-rail [data-gd-vc] >> nth=0', 'data-gd-vc')
+    pg.click('#groupDossier .gd-rail [data-gd-vc] >> nth=0')
+    bad = pg.evaluate("() => [...document.querySelectorAll('#groupDossier button.gd-frow')].filter(b => { const f = gd.d.F[Number(b.dataset.gdF)]; return f.type !== gd.fleet || !f.kills.some(k => k.vcls === gd.vclass); }).length")
+    if bad: out.append(f'fleet AND class: {bad} rows break one of them')
+    if pg.locator('#groupDossier .it-fchips .it-fc').count() != 2 or not pg.is_visible('#groupDossier .it-fc-all'): out.append('the filters in force as two Feed chips with Clear all')
+    pg.click('#groupDossier .it-fc-x >> nth=0')
+    if pg.locator('#groupDossier .it-fc').count() != 1: out.append('× removes one chip')
+    pg.click('#groupDossier .gd-rail [data-gd-mode="solo"]')
+    bad = pg.evaluate("() => [...document.querySelectorAll('#groupDossier button.gd-frow')].filter(b => gd.d.F[Number(b.dataset.gdF)].size !== 'solo').length")
+    if bad: out.append(f'Solo shows only solo fights ({bad} others)')
+    pg.click('#groupDossier .it-fc-all')
+    if pg.evaluate("[gd.mode, gd.fleet, gd.vclass, gd.vhull].join()") != 'all,,,': out.append('Clear all clears every filter')
+    if pg.locator('#groupDossier p.gd-read [data-gd-type]').count():
+        pg.click('#groupDossier p.gd-read [data-gd-type] >> nth=0')
+        if not pg.evaluate('gd.fleet'): out.append("the read's fleet button filters")
+        pg.click('#groupDossier .it-fc-x >> nth=0')
+    else: out.append('the read names a fleet')
+    # a hull filter: open a class, press a hull
+    pg.click('#groupDossier [data-gd-vkx] >> nth=0'); pg.click('#groupDossier .gd-hl [data-gd-vh] >> nth=0')
+    hid = pg.evaluate('gd.vhull')
+    bad = pg.evaluate("() => [...document.querySelectorAll('#groupDossier button.gd-frow')].filter(b => !gd.d.F[Number(b.dataset.gdF)].kills.some(k => k.victim.ship_type_id === gd.vhull)).length")
+    if not hid or bad: out.append(f'a victim hull shows only fights with that hull killed ({hid}, {bad})')
+    pg.click('#groupDossier .it-fc-x >> nth=0')
+    # a fight opens: hull groups closed, Open all; F2 (Svipul + Scimitar) has two hulls; F3 one hull, open
+    i1 = pg.evaluate(f"() => gd.d.F.findIndex(f => f.t0 <= {ms(F1T + 300)} && f.t1 >= {ms(F1T + 300)})")
+    pg.click(f'#groupDossier button.gd-frow[data-gd-f="{i1}"]')
+    hg = pg.locator('#groupDossier .gd-hgb')
+    if hg.count() != 4 or pg.locator('#groupDossier .gd-hgl').count(): out.append(f'F1 open: 4 hull groups, all closed ({hg.count()})')
+    pg.click(f'#groupDossier [data-gd-hall="{i1}"]')
+    if pg.locator('#groupDossier .gd-hgl').count() != 4: out.append('Open all opens every hull group')
+    if pg.locator('#groupDossier .gd-x .gd-l').count() != 2: out.append('F1: its 2 losses with Fit ›')
+    sw = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
+    if sw > 0: out.append(f'no sideways scroll with a fight open ({sw})')
+    i3 = pg.evaluate(f"() => gd.d.F.findIndex(f => f.t0 <= {ms(F3T + 60)} && f.t1 >= {ms(F3T + 60)})")
+    if 0 <= i3 < 15:
+        pg.click(f'#groupDossier button.gd-frow[data-gd-f="{i3}"]')
+        if pg.locator('#groupDossier .gd-hgl').count() != 1: out.append('a one-hull fight opens with its hull group open')
+    ctx.close()
+    if errs: out.append(f'page errors: {errs[:3]}')
+    return out
+
+def s_handoffs(b, html):
+    """A pilot → Pilot Analyzer on that hull; Fit › → Fit Analyzer analyzes that loss's fit; Open in the Fleet tab (B2) and back."""
+    out, errs = [], []
+    ctx = new_ctx(b, errs); pg = ctx.new_page()
+    open_link(pg, f'#alliance={ALLY}')
+    i1 = pg.evaluate(f"() => gd.d.F.findIndex(f => f.t0 <= {ms(F1T + 300)} && f.t1 >= {ms(F1T + 300)})")
+    pg.click(f'#groupDossier button.gd-frow[data-gd-f="{i1}"]')
+    # Fit ›: the newest loss of F1 (P[13] in a Scimitar)
+    pg.click('#groupDossier .gd-x .gd-l button.gd-fit >> nth=0')
+    pg.wait_for_function("() => document.querySelector('#fitAnalyzerInput').value.startsWith('[') && /Group Dossier/.test(document.querySelector('#fitAnalyzerStatus').textContent)", timeout=60000)
+    txt = pg.input_value('#fitAnalyzerInput'); st = pg.inner_text('#fitAnalyzerStatus')
+    if not pg.is_visible('#tabFit') or not txt.startswith('[Scimitar, Mk ') or 'Damage Control II' not in txt or '50MN Microwarpdrive II' not in txt: out.append(f'Fit › puts that loss\'s fit in the Fit Analyzer: {txt[:120]!r}')
+    if 'Mockup Raiders' not in st: out.append(f'the Fit Analyzer says whose loss: {st!r}')
+    if not pg.evaluate("() => document.querySelector('#fitAnalyzerResults').innerHTML.length > 200"): out.append('the fit analyzed')
+    # a pilot → Pilot Analyzer, name and hull
+    pg.click('#tabBtnGroup')
+    pg.click('#groupDossier .gd-x .gd-hgb >> nth=0')
+    name = pg.inner_text('#groupDossier .gd-x .gd-hgl button.gd-pl >> nth=0')
+    pg.click('#groupDossier .gd-x .gd-hgl button.gd-pl >> nth=0')
+    if not pg.is_visible('#tabPilot') or pg.input_value('#pilotName') != name or pg.input_value('#manualShip') != 'Ferox': out.append(f'a pilot opens the Pilot Analyzer on that hull: {pg.input_value("#pilotName")!r} {pg.input_value("#manualShip")!r}')
+    # Open in the Fleet tab: its 10 killmails read from ESI, the kills as picks, the heading names the group; Close comes back
+    pg.click('#tabBtnGroup'); ESI_KM.clear()
+    pg.click(f'#groupDossier [data-gd-fleet="{i1}"]')
+    pg.wait_for_function("() => typeof fk !== 'undefined' && fk.km && document.querySelector('#tabFleet').style.display === 'block'", timeout=60000)
+    pg.wait_for_timeout(500)
+    kms = set(ESI_KM)   # the first kill page's newest kill is kept whole as it arrives (zkbPilotList), so it needs no read
+    picks = pg.evaluate("() => (fk.picks || []).map(p => p.id)")
+    if len(picks) != 10 or not kms or not kms <= set(picks) or len(kms) < 9: out.append(f'B2: F1\'s 10 kills (the pod only with Count capsules on) as picks, read from ESI first: {len(picks)} picks, {len(kms)} read')
+    sub, ph = pg.text_content('#fleetPanel .fk-sub'), pg.text_content('#fleetPanel .fk-pk-h')
+    if "From Mockup Raiders's Group Dossier" not in sub or 'in this fight' not in ph or '1 fleet by shared pilots' not in ph: out.append(f'the Fleet tab names the group and sorts the kills into fleets: {sub[:80]!r} {ph!r}')
+    pg.evaluate('fkClose()')
+    if not pg.is_visible('#tabGroup'): out.append('Close comes back to the Group Analyzer')
+    ctx.close()
+    if errs: out.append(f'page errors: {errs[:3]}')
+    return out
+
+def s_corps(b, html):
+    """Corporations: 6 + Show 2 more; a corporation's dossier, the crumb back; filters reset; #corp=; search by name, link, unknown."""
+    out, errs = [], []
+    ctx = new_ctx(b, errs); pg = ctx.new_page()
+    open_link(pg, f'#alliance={ALLY}')
+    n = pg.locator('#groupDossier [data-gd-corp]').count()
+    if n != 6: out.append(f'the busiest 6 corporations first: {n}')
+    pg.click('#groupDossier [data-gd-corps="1"]')
+    if pg.locator('#groupDossier [data-gd-corp]').count() != 8: out.append('Show 2 more corporations')
+    pg.click('#groupDossier .gd-rail [data-gd-type] >> nth=0')
+    cid = int(pg.get_attribute('#groupDossier [data-gd-corp] >> nth=0', 'data-gd-corp'))
+    pg.click('#groupDossier [data-gd-corp] >> nth=0')
+    pg.wait_for_function(f"() => gd.g && gd.g.id === {cid} && gd.d", timeout=60000); pg.wait_for_timeout(200)
+    if pg.evaluate('gd.fleet') is not None: out.append('filters reset when another group opens')
+    if 'Mockup Raiders' not in pg.inner_text('#gdCrumb') or pg.is_hidden('#gdCrumb'): out.append('the crumb back to the alliance')
+    if pg.evaluate('location.hash') != f'#corp={cid}': out.append(f'the address shows the corporation: {pg.evaluate("location.hash")}')
+    if pg.locator('#groupDossier [data-gd-corp]').count(): out.append('a corporation has no Corporations section')
+    pg.click('#gdCrumb button')
+    pg.wait_for_function(f"() => gd.g && gd.g.id === {ALLY} && gd.d", timeout=60000)
+    # search: a full name, a zKillboard link, a name nobody has
+    pg.fill('#groupName', 'Mockup Wing C'); pg.click('#groupBtn')
+    pg.wait_for_function(f"() => gd.g && gd.g.id === {CORPS[2]} && gd.d", timeout=60000)
+    pg.fill('#groupName', f'https://zkillboard.com/alliance/{ALLY}/'); pg.click('#groupBtn')
+    pg.wait_for_function(f"() => gd.g && gd.g.id === {ALLY} && gd.d", timeout=60000)
+    pg.fill('#groupName', 'Nobody By This Name'); pg.click('#groupBtn')
+    pg.wait_for_function("() => /GRP-01/.test(document.querySelector('#groupStatus').textContent)", timeout=30000)
+    # Hulls view: Who flew it, Show all; Read older: page 2, short ("all their kills")
+    pg.click('#groupDossier [data-gd-view="hulls"]')
+    if pg.locator('#groupDossier button.pd-row').count() < 5: out.append('the Hulls view lists hulls')
+    pg.click('#groupDossier button.pd-row >> nth=0')
+    if pg.locator('#groupDossier .gd-x .gd-p').count() == 0: out.append('Who flew it')
+    CALLS.clear(); pg.click('#groupDossier [data-gd-older]')
+    pg.wait_for_function("() => gd.d && !gd.older && gd.d.stop === 'all'", timeout=60000)
+    if [p for k, gk, gid, p in CALLS if k == 'kills'] != [2]: out.append(f'Read older reads page 2: {CALLS}')
+    ctx.close()
+    if errs: out.append(f'page errors: {errs[:3]}')
+    return out
+
+def mutate(src, old, new):
+    assert src.count(old) == 1, old
+    return src.replace(old, new)
+MUTANTS = [
+    ('the loss-victim join removed', "items.push({k: l, gp: [l.victim.character_id], c: 1,", "items.push({k: l, gp: [], c: 1,", s_main),
+    ('the capsule filter removed', "const count = (k) => gd.pods || !isPod(k);", "const count = (k) => true;", s_main),
+    ('filters not reset on another group', "  gdFiltersReset();\n  gdHashSet(g);", "  gdHashSet(g);", s_corps),
+    ('the 15-fight stop removed', "  if(gdFights(kills, []).length > PD_FIGHTS) return 'fights';", "", s_main),
+    ('whole killmails kept', "trim: kind === 'kills' ? (x) => gdTrimKill(x, g) : pdTrimLoss", "trim: kind === 'kills' ? (x) => Object.assign(gdTrimKill(x, g), {attackers: x.attackers}) : pdTrimLoss", s_main),
+]
+
+def run(case, *a):   # a case that stops (a wait that never comes) counts as failed, with the first line of why
+    try: return case(*a)
+    except Exception as e: return [f'stopped: {str(e).splitlines()[0][:160]}']
+
+if __name__ == '__main__':
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for w in (1440, 390):
+            r = run(s_main, b, HTML, w); check(not r, f'[{w}] the alliance by link: read, trim, fights, capsules, filters, a fight' + (f': {r}' if r else ''))
+        r = run(s_handoffs, b, HTML); check(not r, 'handoffs: Fit ›, a pilot, Open in the Fleet tab and back' + (f': {r}' if r else ''))
+        r = run(s_corps, b, HTML); check(not r, 'corporations, the crumb, #corp=, search, Hulls view, Read older' + (f': {r}' if r else ''))
+        if not NO_MUT:
+            src = open(HTML, encoding='utf-8').read()
+            for name, old, new, case in MUTANTS:
+                d = tempfile.mkdtemp(); f = os.path.join(d, 'index.html')
+                open(f, 'w', encoding='utf-8').write(mutate(src, old, new))
+                globals()['HTML'] = f
+                r = run(case, b, f, 1440) if case is s_main else run(case, b, f)
+                check(bool(r), f'mutant caught: {name}' + (f' ({r[0][:90]})' if r else ''))
+            globals()['HTML'] = os.path.abspath(next((a for a in sys.argv[1:] if not a.startswith('--')), os.path.join(HERE, '..', '..', 'index.html')))
+        b.close()
+    print(f'FAILURES: {fails}')
+    sys.exit(1 if fails else 0)
