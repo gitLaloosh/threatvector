@@ -172,6 +172,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #184 A control added to a list that wraps is checked at the sizes people use, on every kind of screen: a plan that sized the phone's column missed that a 1440 x 1000 window's column now wraps too.
 - #185 A mockup that wraps a page function can hide what the page does around that call: a wrapper that put the view back after a jump hid whPaint's own re-centring in the middle of a drag. Re-check each wrapped path on the real page.
 - #186 A function that still handles a place doesn't mean the place still draws the thing: a Near You branch outlived Near You's tickers. Before building on a plan's anchor, check that the builder for that place draws it today.
+- #188 A menu drawn in <body> is outside every panel: a panel that closes on an outside press closes under its own menu. When a panel opens the shared menu (ctxMenuOpen), its outside-press rule must skip `.ctx-menu`; test it with a real pointer press, not `element.click()`.
 
 **Checks and test machinery**
 
@@ -3062,3 +3063,15 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **Do this instead:** when a rule groups events by linking pairs, ask what stops the chain. Give each group an anchor (here its first
   system) and test the limit against the anchor and the group's end, not the last link; close a group after a quiet spell. Check it with
   a case that moves one step at a time (the page check's roam walking 4 systems in a line).
+
+## 188. A menu drawn in <body> is outside every panel
+
+- **What happened (build queue 078, found in the mockup 2026-12-03):** the Mass panel's More… opens the shared menu (`ctxMenuOpen`, 076),
+  which is placed in `<body>` so it can sit over anything. The Wormholes tab closes an open popover on any press outside it (whWire's
+  document `pointerdown`). Pressing a menu item was "outside", so the panel closed under the menu before the item ran: + Finisher opened
+  nothing.
+- **How it was caught:** the research session's mockup, pressing the menu with a real pointer (an `element.click()` in a check sends no
+  `pointerdown` and passes).
+- **Do this instead:** a panel that closes on an outside press and opens the shared menu adds `!ev.target.closest('.ctx-menu')` to its rule
+  (078 did for the Wormholes popovers). Check it with Playwright's own `page.click` on the menu item, and keep a mutant that removes the
+  exception (wormhole_mass_check.py: "the outside press closing the panel under More…").

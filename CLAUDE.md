@@ -694,6 +694,15 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   picks a group (the way back counted, the finisher held, polarization), `hmApply` takes an answer; answers set the connection's Mass, Undo puts
   it back; It's gone asks before `whLinksDel` (the System panel's delete too). The phone toolbar wraps (44 x 44). + Add's Linked to is built by
   `whAddLinkList`, on opening and after every Add (070's bug). `wormhole_mass_check.py` (the steps replayed against holes, the exact range).
+  Build queue 078 (v2026.12.03.4; roadmap/mass-redesign-plan.md, mockup `Claude outputs/mass_redesign_mockup.html`, layout F; the owner: "really focus
+  on making the UI clean"): only the drawing changed (`hmNext`, `hmApply`, `hmPreview`, `tvWhMass`, `tvWhMassRuns` as they were). A run: the pinned
+  line with Undo and More… (the shared `ctxMenuOpen`: + Finisher, Ship lost, Change, Start over, Saved runs, Delete this run; the popovers' outside
+  press skips `.ctx-menu`, LESSON #188); the gauge (`hmGaugeHtml`: Gone left, Fresh right, < 10% / < 50% / > 50% at 10 / 40 / 50% of the width,
+  rows Now, After, Return as markers, by each possible hole's own total); the status line; one step card (`.hm-now`, its edge in the verdict's
+  colour) or two way cards side by side (`hmWaysOf`: the faster step in use, a faster step whose plan is faster (`hmFaster`, D16), or a finisher
+  that could go safely; never one inside the other); the answers Gone, < 10%, < 50%, > 50% in Show Info's colours (the owner's exception to rule A)
+  with the next jump under each; Details and Steps so far folded. The setup's choices are `.dmg-seg`, the Finisher a `.dmg-chip`, the estimate
+  before you start (`hmPreHtml`). "> 50%" is cyan in the panel and the connection list (D17). A phone's sheet is 90% during a run (`hm-run`).
   Build queue 073 (v2026.11.26.2; roadmap/wh-tree-layout-plan.md, mockup `Claude outputs/wh_tree_mockup.html`; the owner: "ideally, i'd like to be
   able to move a system w/out it automatically moving any others"): a tree per chain from Home (else your first k-space entry; `whLayout`, Home first,
   a parent centred on its children); placed systems (moved, locked or pinned) never move, every other one grows from the nearest placed system above

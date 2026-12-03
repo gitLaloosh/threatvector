@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lCWRsEh7+Zt2K5ItzcdFcb9BLQkcOo350UzHuTpHcPg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4whSzE89jNZi7Cgkys56k6YS2f+nuHJ8bntso8J667o='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3462,16 +3462,43 @@
   .wh-pop .wh-addf button[type="submit"]{grid-column:1/-1; min-height:36px; font-weight:700;}
   /* 070: the Mass panel (crit or roll a hole) */
   .hm-pop .hm-hr{display:inline-flex; gap:6px; align-items:center;} .hm-pop .hm-hl{line-height:1.45;} .hm-pop .hm-hl b{color:var(--amber);}
-  .hm-ship{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) auto; gap:6px 8px; align-items:center;} .hm-ship .hm-w2{grid-column:1/3;} .hm-ship .x-close{grid-column:3; position:static;}
-  .hm-ship .hm-m, .hm-ship .hm-fk{grid-column:1/-1;} .hm-ship .hm-fk{display:inline-flex; gap:6px; align-items:center;}
+  .hm-ship{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) auto auto; gap:6px 8px; align-items:center;} .hm-ship .hm-w2{grid-column:1/3;} .hm-ship .dmg-chip{grid-column:3; min-height:32px; padding:0 10px; font-size:12px;} .hm-ship .x-close{grid-column:4; position:static;}
+  .hm-ship .hm-m, .hm-ship .wh-lnk{grid-column:1/-1;}   /* 078: the Finisher chip (D7) */
+  .hm-seg{margin-top:0;} .hm-seg button{display:inline-flex; align-items:center; justify-content:center; gap:6px;} .hm-seg button.hm-c{color:var(--lc);} .hm-seg i, .hm-ans i{width:8px; height:8px; border-radius:2px; flex:none; background:var(--lc);}
   .hm-sum{position:sticky; top:-10px; z-index:1; box-shadow:0 -10px 0 var(--panel-2); display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; padding:6px 8px; background:var(--panel); border:1px solid var(--line); border-radius:6px;}
   .hm-sum > span:first-child{flex:1 1 200px; min-width:0;} .hm-sum .hm-sb{display:inline-flex; flex-wrap:wrap; gap:6px; flex:0 1 auto; max-width:100%;}   /* 072: five buttons wrap instead of running past the panel */
   .hm-steps{display:flex; flex-direction:column; gap:8px;}
-  .hm-done{margin:0; padding-left:22px; font:12px var(--sans); color:var(--text-dim);} .hm-done li{margin:2px 0;} .hm-done .hm-old{list-style:none; margin-left:-22px;}
-  span.hm-c{color:var(--lc); font-weight:600;}
-  .hm-now{font:14px/1.45 var(--sans); color:var(--heading); padding:8px 10px; background:var(--panel); border:1px solid var(--line); border-radius:6px;}
-  .hm-now .hm-n{color:var(--cyan); font-weight:700;} .hm-now .d{color:var(--text-dim);} .hm-now .hm-how{font-size:12px;} .hm-now.hm-end{color:var(--cyan); font-weight:600;}
-  .hm-ans{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;} .hm-ans button{display:inline-flex; gap:8px; align-items:center; justify-content:flex-start; min-height:36px;} .hm-ans i{width:8px; height:8px; border-radius:2px; flex:none; background:var(--lc);}
+  .hm-done{margin:0; padding-left:22px; font:12px var(--sans); color:var(--text-dim);} .hm-done li{margin:2px 0;} .hm-done[hidden]{display:none;}
+  span.hm-c, b.hm-c{color:var(--lc); font-weight:600;}
+  /* 078 (roadmap/mass-redesign-plan.md, layout F): a step card or two way cards, the edge in the verdict's colour (D15); the gauge (D9) */
+  .hm-v-safe{--vc:var(--cyan);} .hm-v-slow{--vc:var(--amber);} .hm-v-risky{--vc:var(--danger);}
+  .hm-now{display:flex; flex-direction:column; gap:6px; font:13px/1.45 var(--sans); color:var(--text); padding:10px 12px; background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--vc, var(--line)); border-radius:6px;}
+  .hm-now.hm-v-risky{border-color:color-mix(in srgb, var(--danger) 60%, var(--line)); border-left-color:var(--danger);}
+  .hm-top{display:flex; align-items:center; justify-content:space-between; gap:8px; font:12px var(--sans); color:var(--text-dim);} .hm-top .it-gtag{margin-left:0;}
+  .hm-do{font:600 18px/1.3 var(--sans); color:var(--heading);} .hm-do .d{font-size:13px; font-weight:400; color:var(--text-dim);}
+  .hm-dw{color:var(--cyan); font-weight:700; text-transform:uppercase; font-size:.84em; letter-spacing:.4px;} .hm-dw.hm-mw{color:var(--text);}
+  .hm-sub{font:12px/1.45 var(--sans); color:var(--text-dim);} .hm-ord{font:600 12px/1.45 var(--sans); color:var(--heading);} .hm-why{font:13px/1.45 var(--sans); color:var(--text);}
+  .hm-v-risky .hm-why{color:color-mix(in srgb, var(--danger) 70%, var(--heading));} .hm-v-slow .hm-why{color:var(--amber);}
+  .hm-ways{display:flex; flex-direction:column; gap:6px;} .hm-wg{display:grid; grid-template-columns:repeat(var(--n, 2), minmax(0, 1fr)); gap:8px;}
+  button.hm-way{display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:5px; min-height:0; padding:10px 12px; text-align:left; font:13px/1.35 var(--sans); letter-spacing:0; text-transform:none; color:var(--text); background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--vc, var(--line)); border-radius:6px; cursor:pointer;}
+  button.hm-way:hover, button.hm-way:focus-visible{color:var(--text); background:var(--tag-fill-hover); border-color:var(--accent-edge); border-top-color:var(--vc, var(--line));}
+  button.hm-way[aria-pressed="true"]{background:color-mix(in srgb, var(--vc) 10%, var(--panel)); border-color:color-mix(in srgb, var(--vc) 70%, var(--line)); cursor:default;}
+  .hm-way .hm-top{font-size:11px;} .hm-way .hm-pk{font:600 11px var(--sans); color:var(--text-dim); white-space:nowrap;} .hm-way[aria-pressed="true"] .hm-pk{color:var(--heading);}
+  .hm-way .hm-do{font-size:16px;} .hm-way .hm-pl{font:12px var(--sans); color:var(--text);} .hm-way .hm-wt{font:600 12px var(--sans); color:var(--amber);} .hm-way .hm-why{font-size:12px;}
+  .hm-stat{display:flex; flex-wrap:wrap; gap:4px 12px;} .hm-stat b{color:var(--text); font-weight:600;} .hm-stat b.hm-c{color:var(--lc); font-weight:700;}
+  .hm-gauge{display:flex; flex-direction:column; gap:6px;} .hm-gauge .hg-row{display:flex; align-items:center; gap:8px;} .hm-gauge .hg-k{width:44px; flex:none; font:12px var(--sans); color:var(--text-dim); text-align:right;}
+  .hm-gauge .hg-lab{flex:1; display:grid; grid-template-columns:10fr 40fr 50fr; font:600 11px var(--sans);} .hg-lab span{text-align:center; white-space:nowrap;} .hg-lab .lo{text-align:left; color:var(--danger);} .hg-lab .mid{color:var(--amber);} .hg-lab .hi{color:var(--cyan);}
+  .hm-gauge .hg-ends{flex:1; display:flex; justify-content:space-between; margin-top:-2px; font:11px var(--sans); color:var(--text-dim);}
+  .hm-gauge .hg-tr{position:relative; flex:1; height:14px; background:linear-gradient(90deg, color-mix(in srgb, var(--danger) 15%, transparent) 0 10%, color-mix(in srgb, var(--amber) 13%, transparent) 10% 50%, color-mix(in srgb, var(--cyan) 13%, transparent) 50% 100%); border-left:2px solid var(--text-dim); border-right:2px solid var(--text-faint);}
+  .hm-gauge .hg-tr.cl{border-left-color:var(--danger); box-shadow:-2px 0 0 color-mix(in srgb, var(--danger) 40%, transparent);}
+  .hm-gauge .hg-rg{position:absolute; top:0; bottom:0;} .hg-rg.lo{background:color-mix(in srgb, var(--danger) 60%, transparent);} .hg-rg.mid{background:color-mix(in srgb, var(--amber) 55%, transparent);} .hg-rg.hi{background:color-mix(in srgb, var(--cyan) 55%, transparent);}
+  .hm-gauge .hg-mk{position:absolute; top:-3px; bottom:-3px; width:2px; margin-left:-1px; background:var(--heading); border-radius:1px;}
+  .hm-gauge .hg-say{margin-left:52px; font:12px var(--sans); color:color-mix(in srgb, var(--danger) 70%, var(--heading));}
+  .hm-pre{display:flex; flex-wrap:wrap; align-items:center; gap:8px; color:var(--text);} .hm-pre .it-gtag{margin-left:0;}
+  .hm-ans{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;} .hm-ans button{display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; min-height:36px; padding:6px 10px; text-align:left;}
+  .hm-ans .hm-aw{display:flex; gap:8px; align-items:center; color:var(--lc);}   /* the owner's exception to rule A (D10): the words in Show Info's colours */
+  .hm-ans .d{font:11px var(--sans); color:var(--text-dim); letter-spacing:0; text-transform:none;}
+  @media (min-width:641px){ .hm-ans{grid-template-columns:repeat(4, minmax(0, 1fr));} }
   .hm-br{margin:0; padding:0 0 0 18px; font:12px/1.6 var(--sans); color:var(--text);} .hm-br[hidden]{display:none;} .hm-pop button.it-whp-xb{align-self:flex-start;} .hm-f select{min-width:0; max-width:100%;}
   /* 072: WH-01 inside the pinned line (the page's warning row, sa-warn, in the danger box above); the + Finisher and Ship lost rows as one group;
      Saved runs (no list on the page has a wrapping text line with Open / Delete: My Fits' rows are built around one main button) */
@@ -3540,7 +3567,7 @@
   .wh-lr[data-wh-lr]{background:var(--panel-2); border-radius:3px; cursor:pointer; outline-offset:-1px;} .wh-lr[data-wh-lr]:hover{background:color-mix(in srgb, var(--cyan) 7%, var(--panel-2));}
   .wh-lr[aria-selected="true"]{background:color-mix(in srgb, var(--cyan) 18%, var(--panel-2)); box-shadow:inset 2px 0 0 var(--cyan);}
   .wh-lr.b0{--lc:var(--danger);} .wh-lr.b1{--lc:var(--amber);} .wh-lr.b2{--lc:var(--exp);} .wh-lr.b3{--lc:var(--it-clear);}   /* the game's signal colours */
-  .wh-lr.cm0, .hm-c.cm0{--lc:var(--text);} .wh-lr.cm1, .hm-c.cm1{--lc:var(--amber);} .wh-lr.cm2, .hm-c.cm2{--lc:var(--danger);} .hm-c.cmx{--lc:var(--text-dim);}   /* a connection by mass; 070: the Mass panel's answers in the same colours */
+  .wh-lr.cm0, .hm-c.cm0{--lc:var(--cyan);} .wh-lr.cm1, .hm-c.cm1{--lc:var(--amber);} .wh-lr.cm2, .hm-c.cm2{--lc:var(--danger);} .hm-c.cmx{--lc:var(--text-dim);}   /* a connection by mass; 070: the Mass panel's answers in the same colours */
   .wh-lr .ic{display:grid; place-items:center; color:var(--lc);} .wh-lr .id{font:600 12px var(--mono, monospace); color:var(--lc);} .wh-lr.b0 .r:not(.ag), .wh-lr.b1 .r:not(.ag), .wh-lr.b2 .r:not(.ag), .wh-lr.b3 .r:not(.ag){color:var(--lc); font:11px var(--mono, monospace);}
   .wh-lr .nm{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text);} .wh-lt.cn .nm{display:flex; align-items:center; gap:4px;} .wh-lnm{min-width:0; overflow:hidden; text-overflow:ellipsis;}
   .wh-lty{color:var(--text-dim); font:11px var(--mono, monospace);} .wh-lr .id.wh-lnone{color:var(--text-dim);} .wh-llf{font:600 10px var(--sans); color:var(--drain); white-space:nowrap;}
@@ -3557,8 +3584,9 @@
     .wh-box .wh-rail{top:60px; left:8px;} .wh-pnl{top:var(--whCtlB, 60px); left:60px; right:8px; bottom:8px; width:auto; padding:8px 10px 10px;}   /* 056: the sheet beside the rail (the owner: "Sheet beside the rail") */
     .wh-box:has(.wh-pnl:not([hidden])) .wh-mini, .wh-box:has(.wh-pnl:not([hidden])) .wh-topl{display:none;}
     .wh-ctl{left:8px; right:8px; justify-content:flex-end; gap:6px; flex-wrap:wrap; pointer-events:none;} .wh-ctl > *{flex:none; pointer-events:auto;}   /* 070 (Q11, the owner: "Wrap to two rows (Recommended)"): every control 44 x 44, two rows when they don't fit one */
-    .hm-pop .hm-f{grid-template-columns:minmax(0, 1fr);} .hm-ans button, .hm-sum button, .hm-pop .wh-acts button, .hm-pop .wh-note button{min-height:44px;}
-    .hm-sum .hm-sb{flex:1 1 100%; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr));} .hm-sum .hm-sb button{padding-inline:4px; white-space:nowrap;}   /* 072: five buttons, 3 columns, two rows */
+    .hm-pop .hm-f{grid-template-columns:minmax(0, 1fr);} .hm-sum button, .hm-pop .wh-acts button, .hm-pop .wh-note button, .hm-pop button.it-whp-xb, .hm-pop button.hm-way, .hm-seg button, .hm-ship .dmg-chip{min-height:44px;} .hm-ans button{min-height:48px;}
+    .wh-pop.hm-pop.hm-run{max-height:90%;} .hm-wg{gap:6px;} .hm-pop button.hm-way{padding:8px;} .hm-way .hm-sub{display:none;} .hm-way .hm-do{font-size:15px;} .hm-way .hm-top{flex-wrap:wrap;} .hm-way .it-gtag{white-space:normal; max-width:100%;}   /* 078: the taller sheet during a run (D4); two ways side by side without the mass and route line */
+    .hm-do{font-size:17px;}
     .wh-ctl .wh-zoom [data-wh-z="in"], .wh-ctl .wh-zoom [data-wh-z="out"]{display:none;}   /* a phone zooms by pinching, as the Intel map */
     .wh-ctl button.wh-tb{width:44px; height:44px; min-height:44px; padding:0; justify-content:center;} .wh-ctl button.wh-tb span{display:none;} .wh-ctl button.it-gear, .wh-ctl summary.info-btn{width:44px; height:44px;}
     .wh-pop{top:auto; bottom:0; right:0; left:0; width:auto; max-height:72%; border-radius:12px 12px 0 0;}
@@ -3591,7 +3619,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.03.3</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.03.4</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4049,10 +4077,11 @@ const CARD_INFO = {
  ],
  "whmap#mass": [
   "Works out, step by step, how to crit a hole (under 10%) or roll it (close it) with your ships, leaving everyone on the side you choose.",
+  "[The bar] Gone left, fresh right; the Show Info states at their true widths. Markers: where the hole could be now, after this jump, after a way back. Red left end: it can close.",
   "[The numbers] Each type’s total mass and mass per jump are CCP’s; a new hole’s total is within ±10% of it.",
-  "[In, out, hot, cold] Out is toward the side you don’t finish on; in, toward the side you do. Mass counts as you press jump: hot is the MWD (or AB) on, cold off. Ships that can jump together are one step, then one look at Show Info. + Finisher adds a light ship, kept for the end.",
-  "[Safety] A jump that could close the hole is shown only when everyone then ends on your side. Otherwise you see the odds of a ship stuck on the far side and, for a crit, of the hole closing on the way home. A safe plan over 30 minutes also offers a faster risky jump. Polarization: no ship jumps the same way twice within 5 minutes.",
-  "[Ship lost] If it jumped, answer first; its pod can get a step home.",
+  "[In, out, hot, cold] Out is toward the side you don’t finish on; in, toward the side you do. Hot: the MWD (or AB) on as you press jump; cold: off. Ships jumping together are one jump. + Finisher adds a light ship, kept for the end.",
+  "[Safety] Only a jump that leaves everyone on your side may close the hole; otherwise you see the odds of a ship stuck or, for a crit, of closing on the way home. No ship jumps the same way twice within 5 minutes.",
+  "[Ship lost] If it jumped, answer first; its pod can get a jump home.",
   "[Saved runs] Kept in this browser until you delete them.",
   "[For reference] Nothing is sent to EVE. Answers set the connection’s Mass."
  ]
@@ -37662,7 +37691,7 @@ const WH_MASS_SVG = '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden
 function hmState(){
   const S = whS;
   // run: the saved run open (072); addF / lostF: the + Finisher and Ship lost rows while open; delAsk: the run whose Delete asks; saveErr: WH-01
-  if(!S.hm){ S.hm = {ships: hmRead(), link: null, ty: '', st: 'stable', goal: 'roll', fin: 'this', pl: null, run: null, prev: null, open: true, rs: false, ask: null, pv: null, pvSafe: null, fast: false, step: null, sm: new Map(), timer: 0, addF: null, lostF: null, delAsk: null, runsOpen: undefined, saveErr: false}; }
+  if(!S.hm){ S.hm = {ships: hmRead(), link: null, ty: '', st: 'stable', goal: 'roll', fin: 'this', pl: null, run: null, prev: null, det: false, hist: false, rs: false, ask: null, pv: null, pvSafe: null, fast: false, step: null, sm: new Map(), timer: 0, addF: null, lostF: null, delAsk: null, runsOpen: undefined, saveErr: false}; }
   return S.hm;
 }
 function hmRead(){ try{ const o = JSON.parse(localStorage.getItem(WH_MASS_KEY) || 'null'); if(o && o.v === 1 && Array.isArray(o.ships)) return o.ships.filter(r => r && typeof r === 'object' && (typeof r.fit === 'string' || typeof r.hull === 'string')).slice(0, WH_MASS_MAX).map(r => r.fit ? {fit: r.fit, ...(r.fin ? {fin: true} : {})} : {hull: r.hull.slice(0, 40), ...(r.fin ? {fin: true} : {})}); }catch(e){ } return []; }
@@ -37898,14 +37927,17 @@ function hmOneMode(st){ return new Set(st.g.map(x => x.mo.k)).size === 1; }
 function hmNm(e){ return e.n > 1 ? `${e.nm} ×${e.n}` : e.nm; }
 function hmWho(pl, st){ return hmGroups(pl, st).map(hmNm).join(', '); }
 function hmModesOf(e){ return e.modes.size === 1 ? (e.n > 1 ? `all ${[...e.modes.keys()][0]}` : [...e.modes.keys()][0]) : [...e.modes].map(([k, n]) => `${n} ${k}`).join(', '); }
-function hmStepHtml(pl, st){
-  const G = hmGroups(pl, st), one = hmOneMode(st), n = st.g.length, d = hmDirWord(pl, st);
-  const from = st.dir === 'out' ? `${pl.here} → ${pl.there}` : `${pl.there} → ${pl.here}`;
-  const how = [...new Set(st.g.map(x => hmModeHow(x.mo)))].join(' · ');
-  const order = !st.part && n > 1 && hmShare(pl.P, st.m) > 0 ? ` This can close it: jump lightest first, ${pl.ships[st.g[n - 1].i].name} (${hmModeWord(st.g[n - 1].mo)}) last.` : '';
-  return `${hmStepWhoHtml(pl, st)} <b>${escapeHtml(one ? `${d} ${hmModeWord(st.g[0].mo)}` : d)}</b> <span class="d">· ${escapeHtml(from)} · ${escapeHtml(hmT(st.m))}</span><br><span class="d hm-how">${escapeHtml(how.charAt(0).toUpperCase() + how.slice(1) + '.' + order)}</span>`;
+// the instruction: who, then the direction and the prop as words ("Thorax OUT HOT"; mixed modes named per ship)
+function hmDoHtml(pl, st){
+  const d = hmDirWord(pl, st), G = hmGroups(pl, st);
+  if(hmOneMode(st)) return `${escapeHtml(G.map(hmNm).join(', '))} <span class="hm-dw">${escapeHtml(d)}</span> <span class="hm-dw hm-mw">${escapeHtml(hmModeWord(st.g[0].mo))}</span>`;
+  return `${hmDoPartsHtml(G)} <span class="hm-dw">${escapeHtml(d)}</span>`;
 }
-function hmStepWhoHtml(pl, st){ const one = hmOneMode(st); return hmGroups(pl, st).map(e => `<b>${escapeHtml(hmNm(e))}</b>${escapeHtml(one ? '' : ` (${hmModesOf(e)})`)}`).join(one ? ', ' : ' and '); }
+function hmDoPartsHtml(G){ return G.map(e => `${escapeHtml(hmNm(e))} <span class="d">(${escapeHtml(hmModesOf(e))})</span>`).join(' + '); }
+function hmSubTxt(pl, st){   // the prop, the mass and the route
+  const from = st.dir === 'out' ? `${pl.here} → ${pl.there}` : `${pl.there} → ${pl.here}`, how = [...new Set(st.g.map(x => x.mo.k === 'hot' ? `${x.mo.lab} as you jump` : x.mo.k === 'zpme' ? 'ZPME on, prop off' : 'prop module off'))].join(' · ');
+  return `${how.charAt(0).toUpperCase() + how.slice(1)} · ${hmT(st.m)} · ${from}`;
+}
 function hmShortTxt(pl, st){ const d = hmDirWord(pl, st); return hmOneMode(st) ? `${hmWho(pl, st)} ${d} ${hmModeWord(st.g[0].mo)}` : `${hmGroups(pl, st).map(e => `${hmNm(e)} (${hmModesOf(e)})`).join(' + ')} ${d}`; }
 function hmRiskTxt(r){ return r >= 0.5 ? `${Math.round(r * 100)}%` : `about 1 in ${Math.max(2, Math.round(1 / r))}`; }
 // 072 (plan section 4): the odds named by side, one helper for the three notes: stuck, and (Crit) gone, not crit
@@ -37915,7 +37947,7 @@ function hmRiskWords(pl, st){
   const b = st.col > 0 ? `${hmRiskTxt(st.col)} that it closes on ${st.lastIn}’s jump in: everyone’s home, but the hole is gone, not crit` : '';
   return a && b ? `${a}; ${b}.` : a ? a + '.' : `no one can be left behind, but ${b}.`;
 }
-function hmRiskShort(st){ return [st.stuck > 0 ? `${hmRiskTxt(st.stuck)} stuck` : '', st.col > 0 ? `${hmRiskTxt(st.col)} gone, not crit` : ''].filter(Boolean).join(', '); }   // What's next
+function hmRiskShort(st){ return [st.stuck > 0 ? `${hmRiskTxt(st.stuck)} stuck` : '', st.col > 0 ? `${hmRiskTxt(st.col)} gone, not crit` : ''].filter(Boolean).join(', '); }   // a way card's odds
 // the safe mass (plan section 5): only with everyone home (coming in, only the ships that are out can make the trip)
 function hmSafeTxt(pl, st, last){
   if(!st.home) return '';
@@ -37938,7 +37970,7 @@ function hmPvTimeTxt(pv){
   const t = a === b ? over + b : pv.cap ? `${a} to over ${b}` : mins(a) && mins(b) ? `${a.split(' ')[0]}–${b}` : `${a}–${b}`;
   return t + (pv.waited ? ' with polarization' : '');
 }
-function hmPvAllTxt(pv){ return `about ${hmPvTxt(pv)} step${pv.hi === 1 ? '' : 's'}, ${hmPvTimeTxt(pv)}`; }
+function hmPvAllTxt(pv){ return `about ${hmPvTxt(pv)} jump${pv.hi === 1 ? '' : 's'}, ${hmPvTimeTxt(pv)}`; }   // 078: jumps (D11)
 // ---- the panel
 function hmLinksHtml(n){
   const H = hmState(), cur = H.link ? whLinkKey(H.link.a, H.link.b) : '';
@@ -37966,27 +37998,40 @@ function hmShipRowHtml(r, i, h){
   const s = hmShipOf(r), lab = 'Ship ' + (i + 1);
   return `<div class="hm-ship" role="group" aria-label="${escapeHtml(lab)}"><select data-hm-ship="${Number(i)}"${escapeHtml(r.fit ? ' class="hm-w2"' : '')} aria-label="${escapeHtml(lab)}">${hmFitOptsHtml(r)}<option value="hull"${escapeHtml(r.fit ? '' : ' selected')}>Type a hull…</option></select>`
     + (r.fit ? '' : `<input type="text" data-hm-hull="${Number(i)}" value="${escapeHtml(r.hull || '')}" placeholder="Hull, e.g. Megathron" aria-label="Hull" list="whMassHullDl" maxlength="40" spellcheck="false">`)
+    + `<button type="button" class="dmg-chip" data-hm-fin="${Number(i)}" aria-pressed="${escapeHtml(String(!!r.fin))}" title="Kept for the end, offered when it’s the safe choice">Finisher</button>`   // 078: a chip (D7)
     + `<button type="button" class="x-close" data-hm-rm="${Number(i)}" aria-label="${escapeHtml('Remove ' + lab.toLowerCase())}" title="Remove">×</button>`
-    + `<span class="wh-note hm-m">${hmShipLineHtml(r, s, h)}</span>`
-    + `<label class="wh-note hm-fk"><input type="checkbox" data-hm-fin="${Number(i)}"${escapeHtml(r.fin ? ' checked' : '')}> Finisher: kept for the end, offered when it’s the safe choice</label>${hmAtHtml(r, i)}</div>`;
+    + `<span class="wh-note hm-m">${hmShipLineHtml(r, s, h)}</span>${hmAtHtml(r, i)}</div>`;
 }
 // 072: a ship new to a run carried on (a replacement, say) asks which side it's in (the owner: "just ask which system it's being added in")
 function hmAtHtml(r, i){ const pv = hmState().prev; return pv && r.nw ? hmSideSelHtml(pv, 'data-hm-at', String(i), `Ship ${i + 1} is in`, r.at || pv.fin) : ''; }
 function hmSideSelHtml(pl, an, av, lab, v){ const far = pl.fin === 'this' ? 'other' : 'this', nm = (at) => at === 'this' ? pl.here : pl.there;
   return `<label class="wh-lnk wide">It’s in <select ${escapeHtml(an)}="${escapeHtml(av)}" aria-label="${escapeHtml(lab)}">${whOptsHtml([[pl.fin, `${nm(pl.fin)} (where you finish)`], [far, nm(far)]], v)}</select></label>`; }
 function hmHullDlHtml(){ return Object.values(INTEL_SHIPS).map(v => v[0]).filter(Boolean).sort().map(nm => `<option value="${escapeHtml(nm)}"></option>`).join(''); }
-function hmSelHtml(k, lab, opts, wide){ const H = hmState(); return `<label class="${escapeHtml(wide ? 'wh-lnk wide' : 'wh-lnk')}">${escapeHtml(lab)} <select data-hm="${escapeHtml(k)}" aria-label="${escapeHtml(lab)}">${whOptsHtml(opts, H[k])}</select></label>`; }
+function hmSegHtml(k, lab, opts, wide){   // 078: one-tap choices (D7); Show Info's words in their colours (D14)
+  const H = hmState();
+  return `<div class="${escapeHtml(wide ? 'wh-lnk wide' : 'wh-lnk')}" role="group" aria-label="${escapeHtml(lab)}"><span>${escapeHtml(lab)}</span><span class="dmg-seg hm-seg">${hmSegBtnsHtml(k, opts, H[k])}</span></div>`;
+}
+function hmSegBtnsHtml(k, opts, cur){ return opts.map(([v, t, cm]) => `<button type="button" class="${escapeHtml(cm ? 'hm-c ' + cm : '')}" data-hm-set="${escapeHtml(k)}" data-v="${escapeHtml(v)}" aria-pressed="${escapeHtml(String(cur === v))}">${hmDotHtml(cm)}${escapeHtml(t)}</button>`).join(''); }
+function hmDotHtml(cm){ return cm ? '<i></i>' : ''; }
 function hmHeadHtml(){ return `<div class="wh-poph">Crit or roll a hole<span class="hm-hr">${infoBtnHtml('whmap#mass')}<button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></span></div>`; }
 // the run's pinned line: Undo · + Finisher · Ship lost · Change · Start over (072), and WH-01 inside it, so it stays in view while the steps scroll
-function hmSumHtml(pl){
-  const H = hmState(), n = H.run ? H.run.log.length : 0, full = pl.ships.filter(s => !s.lost && !s.pod).length >= WH_MASS_MAX, fr = new Set(pl.free || []);
-  const who = pl.ships.map((s, i) => s.name + (s.lost ? (s.podHome ? ' (home)' : ' (lost)') : s.fin ? (fr.has(i) ? ' (finisher, sent)' : ' (finisher)') : '')).join(', ');
-  return `<div class="wh-note hm-sum"><span>${escapeHtml(`${pl.H.code} to ${pl.there} · ${pl.goal === 'roll' ? 'roll it' : 'crit it'}, finish in ${pl.fin === 'this' ? pl.here : pl.there} · ${who}`)}</span><span class="hm-sb">`
+function hmSumHtml(pl){   // 078: the hole, the goal, Undo and More… (D8; the ships are in Details)
+  const H = hmState(), n = H.run ? H.run.log.length : 0;
+  return `<div class="wh-note hm-sum"><span><b>${escapeHtml(pl.H.code)}</b> ${escapeHtml(`${pl.here} ↔ ${pl.there} · ${pl.goal === 'roll' ? 'Roll' : 'Crit'}, end in ${pl.fin === 'this' ? pl.here : pl.there}`)}</span><span class="hm-sb">`
     + `<button type="button" data-hm="undo"${escapeHtml(n ? '' : ' disabled')} title="Take the last change back (as far as the start of the run)">Undo</button>`
-    + `<button type="button" data-hm="af" aria-expanded="${escapeHtml(String(!!H.addF))}"${escapeHtml(full || pl.done ? ' disabled' : '')} title="${escapeHtml(full ? `${WH_MASS_MAX} ships at most` : 'Add a light ship that waits for the end')}">+ Finisher</button>`
-    + `<button type="button" data-hm="lf" aria-expanded="${escapeHtml(String(!!H.lostF))}"${escapeHtml(pl.done || !pl.ships.some(x => !x.lost) ? ' disabled' : '')} title="A ship was lost: the steps carry on with the rest">Ship lost</button>`
-    + `<button type="button" data-hm="edit">Change</button><button type="button" data-hm="reset">Start over</button></span>${hmErrHtml()}</div>`
+    + `<button type="button" data-hm="more" aria-haspopup="menu" title="+ Finisher, Ship lost, Change, Start over, Saved runs">More…</button></span>${hmErrHtml()}</div>`
     + (H.rs ? whAskHtml(`Start over? The ${pl.hist.length} step${pl.hist.length === 1 ? '' : 's'} so far are forgotten; the hole starts from what it says now.`, [['hm-rs', 'Start over'], ['hm-rs-no', 'Keep going']]) : '');
+}
+// More…'s items, each the action its button did before (the shared menu, ctxMenuOpen, 076)
+function hmMoreOpen(b){
+  const H = hmState(), pl = H.pl; if(!pl) return;
+  const full = pl.ships.filter(s => !s.lost && !s.pod).length >= WH_MASS_MAX, runs = hmRunsRead().length, go = (ds) => () => { const f = document.createElement('button'); Object.assign(f.dataset, ds); hmClick(f); }, items = [];
+  if(!pl.done && !full) items.push({label: '+ Finisher', title: 'Add a light ship that waits for the end', act: go({hm: 'af'})});
+  if(!pl.done && pl.ships.some(x => !x.lost)) items.push({label: 'Ship lost', title: 'A ship was lost: the steps carry on with the rest', act: go({hm: 'lf'})});
+  items.push({label: 'Change ships or goal', act: go({hm: 'edit'})}, {label: 'Start over', act: go({hm: 'reset'})});
+  if(runs) items.push({label: `Saved runs (${runs})`, act: () => { H.runsOpen = true; hmPaint(); }});
+  items.push({label: 'Delete this run', act: go({hm: 'delcur'})});
+  const r = b.getBoundingClientRect(); ctxMenuOpen({name: 'This run', items, x: r.right - 200, y: r.bottom + 4, opener: b});
 }
 function hmTypeBoxHtml(n, l, lt, o){
   const lab = l && !lt.code ? `K162: what’s the type on the other side (${whName(o)})?` : 'Type';
@@ -38000,14 +38045,21 @@ function hmActsHtml(h){
 function hmAddBtnHtml(){ return hmState().ships.length < WH_MASS_MAX ? '<button type="button" data-hm="add">+ Ship</button>' : ''; }   // while there's room for one more
 function hmPanelHtml(){
   const H = hmState(), n = whFocus(), l = H.link, lt = l ? hmLinkType(l, n) : null, o = l ? (l.a === n ? l.b : l.a) : null, h = hmHole(H.ty);
-  if(H.pl) return hmHeadHtml() + hmSumHtml(H.pl) + hmAddFHtml() + hmLostHtml() + hmRunsHtml() + `<div class="hm-steps" aria-live="polite">${hmStepsHtml()}</div>`;   // steps under way: the setup folds to one line pinned at the top
+  if(H.pl) return hmHeadHtml() + hmSumHtml(H.pl) + hmAddFHtml() + hmLostHtml() + (hmRunsOpen() ? hmRunsHtml() : '') + `<div class="hm-steps" aria-live="polite">${hmStepsHtml()}</div>`;   // steps under way: the setup folds to one line pinned at the top; Saved runs from More… (078)
   return hmHeadHtml() + hmErrHtml() + hmRunsHtml() + `<div class="wh-addf hm-f"><label class="wh-lnk wide">Hole <select data-hm="link" aria-label="Hole">${hmLinksHtml(n)}</select></label>`
     + (!l || !lt.code ? hmTypeBoxHtml(n, l, lt, o) : '')
     + `<div class="wh-note wide hm-hl">${hmHoleLineHtml(h, H.ty)}</div>`
-    + hmSelHtml('st', 'It says now', [['fresh', 'Fresh (nothing through yet)'], ['stable', 'More than 50%'], ['reduced', 'Less than 50%'], ['critical', 'Less than 10%']])
-    + hmSelHtml('goal', 'Goal', [['roll', 'Roll it (close it)'], ['crit', 'Crit it (under 10%, still open)']])
-    + hmSelHtml('fin', 'Finish in', [['this', `this side: ${n !== null ? whName(n) : 'here'}`], ['other', `the other side: ${o !== null ? whName(o) : 'the other side'}`]], true) + '</div>'
-    + `<div class="wh-sub">Ships</div>${hmShipsHtml(h)}<datalist id="whMassHullDl">${hmHullDlHtml()}</datalist>` + hmActsHtml(h);
+    + hmSegHtml('st', 'Show Info says now', ['critical', 'reduced', 'stable', 'fresh'].map(k => [k, HM_SHORT[k], WH_MASS_CM[k] || 'cm0']), true)
+    + hmSegHtml('goal', 'Goal', [['roll', 'Roll it'], ['crit', 'Crit it']])
+    + hmSegHtml('fin', 'End up in', [['this', n !== null ? whName(n) : 'here'], ['other', o !== null ? whName(o) : 'the other side']]) + '</div>'
+    + `<div class="wh-sub">Ships</div>${hmShipsHtml(h)}<datalist id="whMassHullDl">${hmHullDlHtml()}</datalist>` + hmPreHtml(h) + hmActsHtml(h);
+}
+function hmPreHtml(h){   // 078 (D7): the estimate before you start, from the same quick run the steps use
+  const H = hmState(); if(!h || h.regen || H.prev) return '';
+  const rs = hmRowShips(); if(!rs.length || H.ships.some(r => !hmShipOf(r))) return '';
+  let pv; try{ pv = hmPreview(hmNew(H, rs.map(x => x.s))); }catch(e){ return ''; }
+  const k = pv.risky ? 'whhi' : hmSlow(pv) ? 'whmid' : 'whlo';
+  return `<div class="wh-note hm-pre"><span class="${escapeHtml('it-gtag ' + k)}">${escapeHtml(pv.risky ? 'May need a risky trip' : hmSlow(pv) ? 'Safe · slow' : 'Safe')}</span> ${escapeHtml(`About ${hmPvTxt(pv)} jump${pv.hi === 1 ? '' : 's'} · ${hmPvTimeTxt(pv)}`)}</div>`;
 }
 function hmShipsHtml(h){ return hmState().ships.map((r, i) => hmShipRowHtml(r, i, h)).join(''); }
 // 072 decision 3: + Finisher opens one ship row inline (the setup row's picker), its side asked (the finish side picked); Add puts it in the run
@@ -38053,74 +38105,156 @@ function hmRunOpenHtml(r, cur){ return r.id === cur && hmState().pl ? '<span cla
 function hmRunAskHtml(r, cur){ const H = hmState(); return H.delAsk === r.id && !(r.id === cur && H.pl && H.pl.done) ? hmRunDelAskHtml(r) : ''; }   // the finished run shown asks under its end note
 // WH-01 (the owner: "Please make the "storage full" message into an actual warning that stands out."): the page's warning row in a red box
 function hmErrHtml(){ return hmState().saveErr ? `<div class="sa-warn" role="alert"><span class="ewar-badge danger">!</span><span class="warn-text"><span class="warn-title">This run isn’t saved</span>${ctxHtml(withCode('Storage full: delete a saved run', 'WH-01'), '', withCode(HM_FULL_TXT, 'WH-01'))}</span></div>` : ''; }
-function hmStepsHeadHtml(pl, pv, stuck){ return `<div class="wh-sub">${escapeHtml(`Steps${stuck ? ' · no safe step left' : pv ? ` · about ${hmPvTxt(pv)}${pl.hist.length ? ' more' : ''} step${pv.hi === 1 ? '' : 's'}, ${hmPvTimeTxt(pv)}${pv.risky ? ' · may need a risky trip' : ''}` : ''}`)}</div>`; }
-function hmDoneItemsHtml(pl){
-  const old = Math.max(0, pl.hist.length - 3);   // the last three steps; the earlier ones fold into a line
-  return (old ? `<li class="hm-old">${escapeHtml(`${old} earlier step${old === 1 ? '' : 's'}`)}</li>` : '') + pl.hist.slice(old).map((x, k) => `<li value="${Number(old + k + 1)}"><span>${escapeHtml(x.short)}</span> ${hmSaidHtml(x.obs)}</li>`).join('');
+// ---- 078 (roadmap/mass-redesign-plan.md, layout F; mockup Claude outputs/mass_redesign_mockup.html; the owner: "really focus on making the UI
+// clean. bring information they need to know to the forefront. keep info to the point but give them access to the details."): the gauge on top,
+// the status line, one step card or two ways side by side (never one inside the other), the answers in the gauge's order with the next jump
+// under each, Details and Steps so far folded
+const HM_SHORT = {gone: 'Gone', critical: '< 10%', reduced: '< 50%', stable: '> 50%', fresh: 'Fresh'};   // D10, D14: the gauge's words, its order
+const HM_ANS = ['gone', 'critical', 'reduced', 'stable'];   // D10: left to right as on the gauge
+const HM_TAG = {safe: 'whlo', slow: 'whmid', risky: 'whhi'};   // the Wormholes tags: cyan, amber, red
+const HM_DONE_SHORT = {rolled: 'rolled', crit: 'crit: done', stranded: 'closed: someone stuck', closed: 'closed (not crit)'};
+function hmSlow(pv){ return !!(pv && (pv.cap || pv.thi >= WH_MASS_SLOW_MS)); }
+// D16 (the owner: "sounds good"): the faster way is offered only when its plan takes fewer jumps or less time than the safe one's
+function hmFaster(f, s){ return !!(f && s && ((s.cap && !f.cap) || f.hi < s.hi || f.thi < s.thi)); }
+function hmVerdict(pl, st, pv){   // D2, D3: a way's tag
+  if(st.part) return {k: 'safe', tag: 'Part step'};
+  if(st.isFast || st.risk > 0) return {k: 'risky', tag: `Risky · ${st.stuck > 0 ? 'can strand' : 'can close early'}`};
+  return hmSlow(pv) ? {k: 'slow', tag: 'Safe · slow'} : {k: 'safe', tag: 'Safe'};
 }
-function hmDoneListHtml(pl){ return pl.hist.length ? `<ol class="hm-done">${hmDoneItemsHtml(pl)}</ol>` : ''; }
-function hmWaitHtml(pl, st){ return st.wait ? `<div class="wh-note it-warn">${escapeHtml(`Wait until ${new Date(st.wait).toTimeString().slice(0, 5)} first: ${hmWho(pl, st)} jumped ${hmDirWord(pl, st)} less than 5 minutes ago (polarized).`)}</div>` : ''; }
-function hmRiskHtml(pl, st){
-  if(st.part) return '<div class="wh-note"><b>Part of this step:</b> a ship in it was lost before it jumped, so only the ships that jumped are counted. Show Info on the hole, as for any step.</div>';   // 6b
-  if(st.isFast) return hmFastHtml(pl, st);
-  if(!(st.risk > 0)) return hmSlowHtml(pl, st);
-  return `<div class="wh-note it-warn"><b>No fully safe jump:</b> ${escapeHtml(`${hmRiskWords(pl, st)} ${hmSafeTxt(pl, st)}`.trim())}${hmFinAltHtml(pl, st)}</div>`;
+function hmWhyTxt(pl, st, pv){   // the step card's one line; the rest is under Details
+  if(st.part) return 'Part of this step: a ship in it was lost before it jumped, so only the ships that jumped are counted. Show Info, as for any step.';
+  if(st.risk > 0){ const w = hmRiskWords(pl, st); return w.charAt(0).toUpperCase() + w.slice(1); }
+  if(hmSlow(pv)) return `Small trips to stay safe: ${hmPvAllTxt(pv)}.`;
+  return hmOrderTxt(pl, st) ? 'This can close it, as planned.' : 'This jump can’t close the hole.';
 }
-// each finisher that could go safely instead: offered, lightest first, never chosen (the owner: "shouldn't the heron be saved until the end in
-// this case?"); pressing one frees that ship only (072 decision 6)
-function hmFinAltHtml(pl, st){
-  if(!st.finAlt) return '';
-  const fr = new Set(pl.free || []), names = pl.ships.filter((s, i) => s.fin && !s.lost && !fr.has(i)).map(s => s.name);
-  return ` ${escapeHtml(`${names.join(', ')} (finisher${names.length > 1 ? 's' : ''}) ${names.length > 1 ? 'are' : 'is'} kept for the end.`)} `
-    + st.finAlt.map(i => { const q = hmClone(pl); q.free = (pl.free || []).concat([i]); return `<button type="button" data-hm="finnow" data-hm-f="${Number(i)}">${escapeHtml(`Send ${pl.ships[i].name} instead: safe, ${hmPvAllTxt(hmPreview(q))}`)}</button>`; }).join(' ');
+function hmOrderHtml(pl, st, span){ const t = hmOrderTxt(pl, st); return !t ? '' : span ? `<span class="hm-ord">${escapeHtml(t)}</span>` : `<div class="hm-ord">${escapeHtml(t)}</div>`; }
+function hmOrderTxt(pl, st){   // who goes last when the jump can close the hole: an instruction, so beside the step, not under Details
+  const n = st.g.length; return !st.part && n > 1 && hmShare(pl.P, st.m) > 0 ? `Jump lightest first, ${pl.ships[st.g[n - 1].i].name} (${hmModeWord(st.g[n - 1].mo)}) last.` : '';
 }
-// a safe step whose plan is slow: the faster risky jump beside it, with its odds (the owner: "i agree"; offered, never chosen for you)
-function hmSlowHtml(pl, st){   // LESSON #178
-  const H = hmState(), pv = H.pv;
-  if(!st.fast || !pv || !(pv.cap || pv.thi >= WH_MASS_SLOW_MS)) return '';
-  const f = st.fast, pf = hmPreview(pl, true);
-  return `<div class="wh-note it-warn"><b>Safe but slow:</b> ${escapeHtml(`${hmPvAllTxt(pv)}.`)} <button type="button" data-hm="fast">${escapeHtml(`Send ${hmShortTxt(pl, f)} instead (${hmRiskShort(f)}); ${hmPvAllTxt(pf)} taking the faster jumps`)}</button></div>`;
+function hmWaitHtml(pl, st){ return st.wait ? `<div class="wh-note it-warn">${escapeHtml(`Wait until ${new Date(st.wait).toTimeString().slice(0, 5)}: polarized`)}</div>` : ''; }
+// ---- the gauge (D9; the owner: "\"gone\" and \"fresh\" would be the two extreme ends of the spectrum ... current range can be denoted without a solid
+// forecolor, just use that range's background color and place markers to represent the range", "make the 10% portion of the bar actually 10% of the
+// width", "flip the bar so gone is on the left please"): Gone left, Fresh right, < 10% / < 50% / > 50% at 10 / 40 / 50% of the width; a row's range
+// as fractions of each possible hole's own total (a hole's total is known to ±10% only), so Now sits in the section Show Info said
+function hmGaugeSpan(P, d){ let lo = Infinity, hi = -Infinity; for(const c of P){ const a = (c[1] - c[3] - d) / (c[0] + c[2]), b = (c[1] + c[3] - d) / (c[0] - c[2]); if(a < lo) lo = a; if(b > hi) hi = b; } return [lo, hi]; }
+const HM_GZ = [[0, 10, 'lo'], [10, 50, 'mid'], [50, 100, 'hi']];
+function hmGaugeSegsHtml(a, b){ return HM_GZ.map(([p, q, c]) => { const l = Math.max(a, p), r = Math.min(b, q); return r > l ? `<b class="${escapeHtml('hg-rg ' + c)}" style="left:${Number(l.toFixed(2))}%; width:${Number((r - l).toFixed(2))}%"></b>` : ''; }).join(''); }
+function hmGaugeRowHtml(k, lo, hi, tip){
+  const x = (v) => Math.max(0, Math.min(100, v * 100)), a = x(lo), b = Math.max(x(hi), a + 0.8);
+  return `<div class="hg-row" title="${escapeHtml(tip)}"><span class="hg-k">${escapeHtml(k)}</span><span class="${escapeHtml(lo <= 0 ? 'hg-tr cl' : 'hg-tr')}">${hmGaugeSegsHtml(a, b)}<i class="hg-mk" style="left:${Number(a.toFixed(2))}%"></i><i class="hg-mk" style="left:${Number(Math.min(100, b).toFixed(2))}%"></i></span></div>`;
 }
-// the faster step, chosen: its odds, and the way back to the safe one with that plan's time
-function hmFastHtml(pl, st){
-  const H = hmState(), s = st.slow, pv = H.pvSafe;
-  return `<div class="wh-note it-warn"><b>Faster, not safe:</b> ${escapeHtml(hmRiskWords(pl, st))} <button type="button" data-hm="safe">${escapeHtml(`Back to the safe way: ${hmShortTxt(pl, s)}${pv ? `, ${hmPvAllTxt(pv)}` : ''}`)}</button></div>`;
+function hmGaugeRows(P, st){   // [label, tip, mass through, what to say if it can close]; Return only when the step comes back
+  const m = st && !st.none ? st.m : 0, back = st && !st.none && st.need > st.m + 1 ? st.need : 0;
+  return [['Now', 'Where the hole could be now', 0, ''], m ? ['After', 'After this jump: what Show Info should say next', m, 'This jump can close it.'] : null, back ? ['Return', 'After the way back', back, 'The way back can close it.'] : null].filter(Boolean);
 }
-function hmBranchesHtml(pl, st, now){
-  return hmPossibleSays(pl, st).map(k => { const q = hmClone(pl); hmApply(q, st, k, now + 60e3); const nx = hmNext(q, now + 60e3);
-    return `<li>${hmSaidHtml(k, true)} ${escapeHtml(q.done ? hmDoneTxt(q) : nx && !nx.none ? hmShortTxt(q, nx) + (nx.risk > 0 ? ` (risky: ${hmRiskShort(nx)})` : '') + (nx.wait ? ', after a wait' : '') : 'no safe step')}</li>`; }).join('');
+function hmGaugeRowsHtml(P, st){ return hmGaugeRows(P, st).map(([k, tip, d]) => { const [a, b] = hmGaugeSpan(P, d); return hmGaugeRowHtml(k, a, b, tip); }).join(''); }
+function hmGaugeHtml(pl, st){
+  const P = pl.P; if(!P.length) return '';
+  const says = hmGaugeRows(P, st).filter(r => r[3] && hmGaugeSpan(P, r[2])[0] <= 0).map(r => r[3]);
+  return `<div class="hm-gauge" role="img" aria-label="${escapeHtml(says.length ? says.join(' ') : 'Where the hole could be now and after this jump: it can’t close')}"><div class="hg-row"><span class="hg-k"></span><span class="hg-lab"><span class="lo">&lt; 10%</span><span class="mid">&lt; 50%</span><span class="hi">&gt; 50%</span></span></div>`
+    + hmGaugeRowsHtml(P, st) + '<div class="hg-row"><span class="hg-k"></span><span class="hg-ends"><span>◂ Gone</span><span>Fresh ▸</span></span></div>' + (says.length ? `<div class="hg-say">${escapeHtml(says.join(' '))}</div>` : '') + '</div>';
 }
-function hmAnsHtml(){ return ['stable', 'reduced', 'critical', 'gone'].map(k => `<button type="button" class="${escapeHtml('hm-c ' + WH_MASS_CM[k])}" data-hm-say="${escapeHtml(k)}"><i></i>${escapeHtml(WH_MASS_SAYS[k])}</button>`).join(''); }   // 44 px on a phone
-function hmStepNowHtml(pl, st, now){
-  const H = hmState();
-  return (pl.reset ? '<div class="wh-note it-warn">That answer doesn’t fit these masses, so the steps start again from what it says now. Check the ships or the type.</div>' : '')
-    + `<div class="hm-now"><span class="hm-n">${Number(pl.hist.length + 1)}.</span> ${hmStepHtml(pl, st)}</div>${hmWaitHtml(pl, st)}${hmRiskHtml(pl, st)}`
-    + '<div class="wh-note">Then Show Info on the hole: what does it say?</div>'
-    + `<div class="hm-ans">${hmAnsHtml()}</div>`
-    + `<button type="button" class="it-whp-xb" data-hm="br" aria-expanded="${escapeHtml(String(H.open))}" aria-controls="whMassBr">${IT_CHEV}What’s next</button>`
-    + `<ul class="hm-br" id="whMassBr"${escapeHtml(H.open ? '' : ' hidden')}>${hmBranchesHtml(pl, st, now)}</ul>`;
+// D11 (the owner: "Status: <status with color based on status> Trips Remaining: <N-N> Time: N-N min with polarization", then "Jumps remaining")
+function hmStatHtml(pl, H, short){
+  return `<div class="wh-note hm-stat"><span>Status: <b class="${escapeHtml('hm-c ' + (WH_MASS_CM[pl.obs] || 'cm0'))}">${escapeHtml(HM_SHORT[pl.obs] || '')}</b></span>`
+    + (!short && H.pv ? `<span>Jumps remaining: <b>${escapeHtml(hmPvTxt(H.pv))}</b></span><span>Time: <b>${escapeHtml(hmPvTimeTxt(H.pv))}</b></span>` : '') + '</div>';
+}
+function hmDetHtml(pl, st, H, lab){
+  const li = [`How: ${[...new Set(st.g.map(x => hmModeHow(x.mo)))].join(' · ')}.`], fr = new Set(pl.free || []);
+  if(st.wait) li.push(`${hmWho(pl, st)} jumped ${hmDirWord(pl, st)} less than 5 minutes ago: the hole is polarized for them until ${new Date(st.wait).toTimeString().slice(0, 5)}.`);
+  if(st.risk > 0) li.push(`Odds: ${hmRiskWords(pl, st)}`);
+  const sf = st.risk > 0 ? hmSafeTxt(pl, st) : ''; if(sf) li.push(sf);
+  if(st.finAlt){ const nm = pl.ships.filter((s, i) => s.fin && !s.lost && !fr.has(i)).map(s => s.name); if(nm.length) li.push(`${nm.join(', ')} (finisher${nm.length > 1 ? 's' : ''}) ${nm.length > 1 ? 'are' : 'is'} kept for the end.`); }
+  if(H.pv) li.push(`Plan: ${hmPvAllTxt(H.pv)}${H.pv.risky ? ', may need a risky trip' : ''}.`);
+  li.push(`Ships: ${pl.ships.map((s, i) => s.name + (s.lost ? (s.podHome ? ' (home)' : ' (lost)') : s.fin ? (fr.has(i) ? ' (finisher, sent)' : ' (finisher)') : '')).join(', ')}.`);
+  li.push(`Hole: ${pl.H.code}, ${hmT(pl.H.M0)} (±10%), up to ${hmT(pl.H.J)} a jump. Goal: ${pl.goal === 'roll' ? 'roll it' : 'crit it'}, finish in ${pl.fin === 'this' ? pl.here : pl.there}.`);
+  return `<button type="button" class="it-whp-xb wh-sect" data-hm="det" aria-expanded="${escapeHtml(String(!!H.det))}" aria-controls="whMassDet">${IT_CHEV}${escapeHtml(lab)}</button>`
+    + `<ul class="hm-br" id="whMassDet"${escapeHtml(H.det ? '' : ' hidden')}>${hmLiHtml(li)}</ul>`;
+}
+function hmLiHtml(xs){ return xs.map(x => `<li>${escapeHtml(x)}</li>`).join(''); }
+function hmHistItemsHtml(pl){ return pl.hist.map(x => `<li><span>${escapeHtml(x.short)}</span> ${hmSaidHtml(x.obs)}</li>`).join('');
+}
+function hmHistHtml(pl){
+  const H = hmState(); if(!pl.hist.length) return '';
+  return `<button type="button" class="it-whp-xb wh-sect" data-hm="hist" aria-expanded="${escapeHtml(String(!!H.hist))}" aria-controls="whMassHist">${IT_CHEV}${escapeHtml(`Steps so far (${pl.hist.length})`)}</button>`
+    + `<ol class="hm-done" id="whMassHist"${escapeHtml(H.hist ? '' : ' hidden')}>${hmHistItemsHtml(pl)}</ol>`;
+}
+// one way: the step card, its edge in the verdict's colour (D15: red when the jump isn't safe)
+function hmCardHtml(pl, st, H){
+  const v = hmVerdict(pl, st, H.pv);
+  return `<div class="${escapeHtml('hm-now hm-v-' + v.k)}"><div class="hm-top"><span class="${escapeHtml('it-gtag ' + HM_TAG[v.k])}">${escapeHtml(v.tag)}</span><span>${escapeHtml(`Step ${pl.hist.length + 1}`)}</span></div>`
+    + `<div class="hm-do">${hmDoHtml(pl, st)}</div><div class="hm-sub">${escapeHtml(hmSubTxt(pl, st))}</div>${hmOrderHtml(pl, st, false)}${hmWaitHtml(pl, st)}<div class="hm-why">${escapeHtml(hmWhyTxt(pl, st, H.pv))}</div>`
+    + hmDetHtml(pl, st, H, 'Details') + '</div>';
+}
+// two ways (D1; the owner: "i'd like to see an option that separates the two options rather than nesting one inside the other."): the faster step in
+// use (the safe one beside it), a faster step that is faster (D16), or a risky step with a finisher that could go safely; the safe way on the left.
+// Offered, never picked for you (LESSON #178)
+function hmWaysOf(pl, st, H, now){
+  const W = (x, q, pv, pick, on) => ({st: x, pl: q, pv, pick, on});
+  if(st.isFast) return [W(st.slow, pl, H.pvSafe, {hm: 'safe'}, false), W(st, pl, H.pv, null, true)];
+  if(st.fast){ const pf = hmPreview(pl, true); if(hmFaster(pf, H.pv)) return [W(st, pl, H.pv, null, true), W(st.fast, pl, pf, {hm: 'fast'}, false)]; }
+  if(st.risk > 0 && st.finAlt){
+    const ws = st.finAlt.slice(0, 2).map(i => { const q = hmClone(pl); q.free = (pl.free || []).concat([i]); const s2 = hmNext(q, now); return s2 && !s2.none ? W(s2, q, hmPreview(q), {hm: 'finnow', f: i}, false) : null; }).filter(Boolean);
+    if(ws.length) return ws.concat([W(st, pl, H.pv, null, true)]);
+  }
+  return null;
+}
+function hmWayHtml(w){
+  const x = w.st, v = hmVerdict(w.pl, x, w.pv), fin = !!(w.pick && w.pick.hm === 'finnow');
+  const title = w.on ? 'The way in use' : fin ? 'Use this way: the finisher goes now (Undo takes it back)' : 'Use this way for this step';
+  return `<button type="button" class="${escapeHtml('hm-way hm-v-' + v.k)}" aria-pressed="${escapeHtml(String(!!w.on))}"${hmWayAttrHtml(w)} title="${escapeHtml(title)}"><span class="hm-top"><span class="${escapeHtml('it-gtag ' + HM_TAG[v.k])}">${escapeHtml(v.tag)}</span><span class="hm-pk">${escapeHtml(w.on ? '✓ In use' : 'Use this')}</span></span>`
+    + `<span class="hm-do">${hmDoHtml(w.pl, x)}</span><span class="hm-sub">${escapeHtml(hmSubTxt(w.pl, x))}</span>${hmOrderHtml(w.pl, x, true)}`
+    + (x.wait ? `<span class="hm-wt">${escapeHtml(`Wait until ${new Date(x.wait).toTimeString().slice(0, 5)}`)}</span>` : '')
+    + (w.pv ? `<span class="hm-pl">${escapeHtml(`About ${hmPvTxt(w.pv)} jump${w.pv.hi === 1 ? '' : 's'} · ${hmPvTimeTxt(w.pv).replace(' with polarization', '')}`)}</span>` : '')
+    + (x.isFast || x.risk > 0 ? `<span class="hm-why">${escapeHtml(hmRiskShort(x).replace(/^./, c => c.toUpperCase()))}</span>` : fin ? '<span class="hm-sub">Sends the finisher now</span>' : '') + '</button>';
+}
+function hmWayAttrHtml(w){ return !w.pick ? ' data-hm="on"' : w.pick.hm === 'finnow' ? ` data-hm="finnow" data-hm-f="${Number(w.pick.f)}"` : ` data-hm="${escapeHtml(w.pick.hm)}"`; }
+function hmWayCardsHtml(ws){ return ws.map(hmWayHtml).join(''); }
+function hmWaysHtml(pl, st, H, ws){
+  return `<div class="hm-ways"><div class="wh-note">${escapeHtml(`Step ${pl.hist.length + 1}: two ways. Pick one, then jump.`)}</div><div class="hm-wg" style="--n:${Number(ws.length)}">${hmWayCardsHtml(ws)}</div></div>`
+    + hmDetHtml(pl, st, H, 'Details of the way in use');
+}
+// the answers (D5, D10, D12): Gone, < 10%, < 50%, > 50% in their status colours (the owner's exception to rule A for these four), the next jump under each
+function hmAnsNextTxt(pl, st, k, now, can){
+  if(!can.has(k)) return 'not expected';
+  const q = hmClone(pl); hmApply(q, st, k, now + 60e3); if(q.done) return HM_DONE_SHORT[q.done] || 'done';
+  const n = hmNext(q, now + 60e3); return n && !n.none ? `then ${hmShortTxt(q, n)}${n.risk > 0 ? ' · risky' : ''}` : 'no safe step';
+}
+function hmAnsHtml(pl, st, now){
+  const can = new Set(hmPossibleSays(pl, st));
+  return HM_ANS.map(k => `<button type="button" class="${escapeHtml('hm-c ' + WH_MASS_CM[k])}" data-hm-say="${escapeHtml(k)}" title="${escapeHtml('Show Info says: ' + WH_MASS_SAYS[k])}"><span class="hm-aw"><i></i>${escapeHtml(HM_SHORT[k])}</span><span class="d">${escapeHtml(hmAnsNextTxt(pl, st, k, now, can))}</span></button>`).join('');   // 44 px on a phone
+}
+function hmEndHtml(pl){
+  const H = hmState(), bad = pl.done === 'stranded' || (pl.done === 'closed' && pl.goal === 'crit'), tag = {rolled: 'Rolled', crit: 'Crit', stranded: 'Ships stuck', closed: 'Closed early'}[pl.done] || 'Done';
+  return `<div class="${escapeHtml('hm-now hm-end hm-v-' + (bad ? 'risky' : 'safe'))}"><div class="hm-top"><span class="${escapeHtml('it-gtag ' + (bad ? 'whhi' : 'whlo'))}">${escapeHtml(tag)}</span><span>${escapeHtml(`${pl.hist.length} step${pl.hist.length === 1 ? '' : 's'}`)}</span></div><div class="hm-why">${escapeHtml(hmDoneTxt(pl))}</div></div>`
+    + (H.ask ? whAskHtml(H.ask, [['hm-rm', 'Remove'], ['hm-rm-no', 'Keep it']]) : '') + hmHistHtml(pl)
+    + '<div class="wh-acts"><button type="button" data-hm="delcur">Delete this run</button></div>' + (H.delAsk && H.run && H.delAsk === H.run.id ? hmRunDelAskHtml(H.run) : '');   // a finished run stays until deleted
+}
+function hmStuckHtml(pl, st){
+  const full = pl.ships.filter(s => !s.lost && !s.pod).length >= WH_MASS_MAX;
+  return `<div class="hm-now hm-v-risky"><div class="hm-top"><span class="it-gtag whhi">No safe step</span><span>${escapeHtml(`Step ${pl.hist.length + 1}`)}</span></div>`
+    + `<div class="hm-why">${escapeHtml(`No safe step left with these ships: the next jump ${hmDirWord(pl, st)} would close the hole with ${hmWho(pl, st)} stuck in ${hmFarSide(pl)}.`)}</div>`
+    + `<div class="wh-note">${escapeHtml(`${hmSafeTxt(pl, st, true)} Or leave it here: it says ${WH_MASS_SAYS[pl.obs].toLowerCase()}.`.trim())}</div>`
+    + `<div class="wh-acts"><button type="button" data-hm="af"${escapeHtml(full ? ' disabled' : '')}>+ Finisher</button></div></div>`;
 }
 function hmStepsHtml(){
   const H = hmState(), pl = H.pl, now = Date.now(); let st = pl.done ? null : hmNext(pl, now);
-  if(H.fast && st && st.fast) st = st.fast; else H.fast = false;   // the faster step, when it was picked (hmSlowHtml)
+  if(H.fast && st && st.fast) st = st.fast; else H.fast = false;   // the faster step, when it was picked
   const stuck = !!(st && !st.none && st.risk >= 0.99);
   H.step = st;
-  return hmStepsHeadHtml(pl, H.pv, stuck) + hmDoneListHtml(pl) + hmStepsBodyHtml(pl, st, stuck, now);
-}
-function hmStepsBodyHtml(pl, st, stuck, now){
-  const H = hmState();
-  if(pl.done) return `<div class="hm-now hm-end">${escapeHtml(hmDoneTxt(pl))}</div>` + (H.ask ? whAskHtml(H.ask, [['hm-rm', 'Remove'], ['hm-rm-no', 'Keep it']]) : '')
-    + '<div class="wh-acts"><button type="button" data-hm="delcur">Delete this run</button></div>' + (H.delAsk && H.run && H.delAsk === H.run.id ? hmRunDelAskHtml(H.run) : '');   // a finished run stays until deleted
-  if(!st || st.none) return `<div class="hm-now">${escapeHtml(pl.ships.some(x => x.lost && !x.podHome) ? 'No ships left: add one with + Finisher, or with Change.' : 'No ship here can jump this hole.')}</div>`;
-  if(stuck) return `<div class="hm-now">${escapeHtml(`No safe step left with these ships: the next jump ${hmDirWord(pl, st)} would close the hole with ${hmWho(pl, st)} stuck in ${hmFarSide(pl)}.`)}</div>`
-    + `<div class="wh-note it-warn">${escapeHtml(`${hmSafeTxt(pl, st, true)} Or leave it here: it says ${WH_MASS_SAYS[pl.obs].toLowerCase()}.`.trim())}</div>`;
-  return hmStepNowHtml(pl, st, now);
+  if(pl.done) return hmEndHtml(pl);
+  if(!st || st.none) return `<div class="hm-now hm-v-risky"><div class="hm-why">${escapeHtml(pl.ships.some(x => x.lost && !x.podHome) ? 'No ships left: add one with + Finisher, or with Change.' : 'No ship here can jump this hole.')}</div></div>` + hmHistHtml(pl);
+  const reset = pl.reset ? '<div class="wh-note it-warn">That answer doesn’t fit these masses, so the steps start again from what it says now. Check the ships or the type.</div>' : '';
+  if(stuck) return hmGaugeHtml(pl, st) + hmStatHtml(pl, H, true) + reset + hmStuckHtml(pl, st) + hmHistHtml(pl);
+  const ws = hmWaysOf(pl, st, H, now);
+  return hmGaugeHtml(pl, st) + hmStatHtml(pl, H, !!ws) + reset + (ws ? hmWaysHtml(pl, st, H, ws) : hmCardHtml(pl, st, H))
+    + `<div class="wh-note">Status after this jump:</div><div class="hm-ans">${hmAnsHtml(pl, st, now)}</div>` + hmHistHtml(pl);
 }
 function hmPop(){ return whS.el ? whS.el.querySelector('.wh-pop[data-pop="mass"]') : null; }
 function hmPaint(){
   const p = hmPop(); if(!p || p.hidden) return; const H = hmState(), y = p.scrollTop;
-  p.innerHTML = hmPanelHtml(); p.scrollTop = y;
-  const nw = p.querySelector('.hm-now'); if(nw){ const top = nw.offsetTop - 120; if(nw.offsetTop + 160 > p.scrollTop + p.clientHeight || top < p.scrollTop) p.scrollTop = Math.max(0, top); }
+  p.classList.toggle('hm-run', !!H.pl); p.innerHTML = hmPanelHtml(); p.scrollTop = y;   // 078: the taller phone sheet while steps show (D4)
+  const nw = p.querySelector('.hm-now, .hm-ways'); if(nw){ const top = nw.offsetTop - 120; if(nw.offsetTop + 160 > p.scrollTop + p.clientHeight || top < p.scrollTop) p.scrollTop = Math.max(0, top); }
   clearTimeout(H.timer); H.timer = 0;   // a polarization wait: drawn again once when it's over (only while the panel is open)
   if(H.step && !H.step.none && H.step.wait > Date.now()) H.timer = setTimeout(() => { H.timer = 0; hmPaint(); }, Math.min(H.step.wait - Date.now() + 500, 6e5));
 }
@@ -38215,7 +38349,12 @@ function hmClick(b){   // from whWire's click handler, for buttons inside the pa
   else if(d.hmRm !== undefined){ H.ships.splice(Number(d.hmRm), 1); hmSave(); }
   else if(d.hm === 'go') hmGo(false);
   else if(d.hm === 'goon') hmGo(true);
-  else if(d.hm === 'br') H.open = !H.open;
+  else if(d.hm === 'det') H.det = !H.det;   // 078: Details, Steps so far
+  else if(d.hm === 'hist') H.hist = !H.hist;
+  else if(d.hm === 'on') return true;   // the way in use: nothing to do
+  else if(d.hm === 'more'){ hmMoreOpen(b); return true; }
+  else if(d.hmSet){ if(d.hmSet === 'st') H.prev = null; H[d.hmSet] = d.v; }   // the setup's segments (as hmChange's selects did)
+  else if(d.hmFin !== undefined){ const r = H.ships[Number(d.hmFin)]; if(r){ if(r.fin) delete r.fin; else r.fin = true; hmSave(); } }   // the Finisher chip
   else if(d.hm === 'undo') hmUndo();
   else if(d.hm === 'finnow'){ if(H.run && H.pl && d.hmF !== undefined){ H.run.log.push({t: 'free', i: Number(d.hmF)}); H.pl = hmRunPl(H.run); H.fast = false; H.pv = hmPreview(H.pl); hmRunSave(); } }   // that finisher for the rest of the run; Undo takes it back
   else if(d.hm === 'fast'){ if(H.pl && !H.fast){ H.pvSafe = H.pv; H.fast = true; H.pv = hmPreview(H.pl, true); } }   // this step only: the next one is safe again unless picked
@@ -38240,8 +38379,8 @@ function hmClick(b){   // from whWire's click handler, for buttons inside the pa
   else if(d.whAsk === 'hm-del'){ hmRunDel(H.delAsk); H.delAsk = null; }
   else if(d.whAsk === 'hm-del-no') H.delAsk = null;
   else return false;
-  const f = b.dataset.hm || ''; hmPaint();
-  const p = hmPop(), bs = p ? [...p.querySelectorAll('button')] : [], again = bs.find(x => f && x.dataset.hm === f && !x.disabled) || bs.find(x => x.dataset.hmSay) || bs.find(x => !x.disabled && (x.dataset.hm === 'go' || x.dataset.hm === 'add'));
+  const key = (x) => [x.dataset.hm, x.dataset.hmSet, x.dataset.v, x.dataset.hmFin].join('|'), k0 = key(b); hmPaint();
+  const p = hmPop(), bs = p ? [...p.querySelectorAll('button')] : [], again = bs.find(x => k0 !== '|||' && key(x) === k0 && !x.disabled) || bs.find(x => x.dataset.hmSay) || bs.find(x => !x.disabled && (x.dataset.hm === 'go' || x.dataset.hm === 'add'));
   if(again) again.focus({preventScroll: true});   // the focus stays in the panel after it's drawn again
   return true;
 }
@@ -38258,9 +38397,7 @@ function hmChange(t){   // from whWire's change handler, for the panel's fields
   if(['link', 'ty', 'st'].includes(d.hm)) H.prev = null;   // another hole, or what it says now: a fresh start
   if(d.hm === 'link'){ H.link = t.value ? whS.st.links.find(l => whLinkKey(l.a, l.b) === t.value) || null : null; hmFromLink(n); }
   else if(d.hm === 'ty') H.ty = t.value.trim().toUpperCase();
-  else if(d.hm === 'st' || d.hm === 'goal' || d.hm === 'fin') H[d.hm] = t.value;
   else if(d.hmShip !== undefined){ const i = Number(d.hmShip), o = H.ships[i] || {}; H.ships[i] = t.value === 'hull' ? {hull: ''} : {fit: t.value.slice(4)}; if(o.fin) H.ships[i].fin = true; if(o.nw){ H.ships[i].nw = true; if(o.at) H.ships[i].at = o.at; } hmSave(); }
-  else if(d.hmFin !== undefined){ const r = H.ships[Number(d.hmFin)]; if(r){ if(t.checked) r.fin = true; else delete r.fin; hmSave(); } }
   else if(d.hmHull !== undefined){ const i = Number(d.hmHull), o = H.ships[i] || {}, s = hmShipId(t.value); H.ships[i] = {hull: s ? s[1] : t.value.trim().slice(0, 40)}; if(o.fin) H.ships[i].fin = true; if(o.nw){ H.ships[i].nw = true; if(o.at) H.ships[i].at = o.at; } hmSave(); }
   else return;
   H.pl = null; H.ask = null;
@@ -38354,7 +38491,7 @@ function whWire(el){
   document.addEventListener('pointerdown', (ev) => {
     if(!whS.el) return; const m = whS.el.querySelector('.wh-hmenu'); if(!m.hidden && !m.contains(ev.target) && ev.button !== 2) whHereClose();
     const sm = whS.el.querySelector('.wh-smenu'); if(!sm.hidden && !sm.contains(ev.target) && !(ev.button === 2 && ev.target === whCv())) whMenuClose(false);   // a right-click on the map opens the next one
-    const p = [...whS.el.querySelectorAll('.wh-pop')].find(x => !x.hidden); if(p && !p.contains(ev.target) && !ev.target.closest('[data-wh-pop]')) whPopClose();
+    const p = [...whS.el.querySelectorAll('.wh-pop')].find(x => !x.hidden); if(p && !p.contains(ev.target) && !ev.target.closest('[data-wh-pop]') && !ev.target.closest('.ctx-menu')) whPopClose();   // 078: More…'s menu is in <body> (LESSON #188)
   }, true);
   whWireMap(el);
 }
