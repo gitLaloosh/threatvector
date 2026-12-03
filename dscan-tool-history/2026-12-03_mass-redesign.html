@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-03 — Wormholes Mass panel redesign</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Wormholes Mass panel redesign</h1>
+<p><span class="tag">Page</span><span class="tag">Wormholes</span> 2026-12-03 &middot; <code>v2026.12.03.4</code> &middot; branch <code>078-mass-redesign</code> &middot; build queue 078 (plan <code>roadmap/mass-redesign-plan.md</code>; mockup <code>Claude outputs/mass_redesign_mockup.html</code>, layout F, scripts in <code>roadmap/mass-redesign-mockup/</code>)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner first asked for a red border on the step when the jump isn't safe, then: "the tool often feels like it adds a lot of trips in smaller ships to avoid risk. that's fine but we should make it more obvious with some color coding.", then: "take some time to think about a re-design of the UI for it. ... really focus on making the UI clean. bring information they need to know to the forefront. keep info to the point but give them access to the details."</li>
+<li>Five mockup rounds. He picked two ways side by side ("i'd like to see an option that separates the two options rather than nesting one inside the other."), drew the gauge himself (Gone a threshold at the left end, Fresh at the right, the sections at their true widths, ranges as markers) and approved coloured answer words as an exception to rule A ("i do believe it's worth breaking the rule in this case.").</li>
+<li>At the build review: "sounds good" to offering the faster way only when its plan is faster (D16: <code>hmNext</code> offers a faster group beside nearly every safe step, and nothing compared the two plans), and "your recommendation is fine" to "&gt; 50%" cyan in the connection list too (D17).</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>Only the drawing.</b> <code>hmNext</code>, <code>hmApply</code>, <code>hmPreview</code>, <code>hmPoss</code> and the stored rows and runs (<code>tvWhMass</code>, <code>tvWhMassRuns</code>) are unchanged; no new storage key.</li>
+<li><b>The pinned line</b> (<code>hmSumHtml</code>): the hole and the goal, Undo and More…. More… opens the shared menu (<code>hmMoreOpen</code> → <code>ctxMenuOpen</code>): + Finisher, Ship lost, Change ships or goal, Start over, Saved runs (n), Delete this run, each doing what its button did. The ships list moved into Details.</li>
+<li><b>The gauge</b> (<code>hmGaugeHtml</code>, <code>.hm-gauge</code>, <code>.hg-*</code>): Gone left, Fresh right, &lt; 10% red / &lt; 50% amber / &gt; 50% cyan at 10 / 40 / 50% of the width; rows Now, After (this jump), Return (when the step comes back), each a range between two markers over its sections' colours, worked out per possible hole as a fraction of its own total (<code>hmGaugeSpan</code>), so Now sits in the section Show Info said. A row that can reach 0 turns the Gone line red with "This jump can close it." / "The way back can close it."</li>
+<li><b>The status line</b> (<code>hmStatHtml</code>): Status in its colour, Jumps remaining, Time (only Status when two ways show: each card has its own plan).</li>
+<li><b>One step card or two ways.</b> The step card (<code>hmCardHtml</code>, <code>.hm-now</code>, its left edge in the verdict's colour, red all round when risky): tag, the instruction ("Thorax OUT HOT"), prop / mass / route, who goes last when it can close the hole (<code>hmOrderTxt</code>), the wait, one line why, Details. Two ways (<code>hmWaysOf</code>, <code>hmWayHtml</code>, <code>button.hm-way</code>) side by side, safe on the left: the faster step in use, a faster step whose plan is faster (<code>hmFaster</code>, D16), or a risky step with a finisher that could go safely; the one in use pressed, the other "Use this"; nothing nested.</li>
+<li><b>Tags</b> (<code>hmVerdict</code>): Safe, Safe · slow (plan 30+ min), Risky · can strand, Risky · can close early, on the Wormholes tags.</li>
+<li><b>Answers</b> (<code>hmAnsHtml</code>): "Status after this jump:" then Gone, &lt; 10%, &lt; 50%, &gt; 50% (four in a row, 2 × 2 on a phone), the words in Show Info's colours, the next jump under each or "not expected". The What's next fold is gone.</li>
+<li><b>Setup</b>: Show Info says now (&lt; 10% · &lt; 50% · &gt; 50% · Fresh), Goal and End up in as segments (<code>hmSegHtml</code>, <code>.dmg-seg</code>); the Finisher a chip (<code>.dmg-chip</code>, same <code>fin</code> in <code>tvWhMass</code>); the estimate before you start (<code>hmPreHtml</code>).</li>
+<li><b>Small changes</b>: the Wormholes popovers' outside press skips <code>.ctx-menu</code> (LESSON #188); a phone's sheet is 90% of the map during a run (<code>hm-run</code>); "&gt; 50%" is cyan in the panel and the connection list (D17); steps are counted as jumps in the words (D11).</li>
+<li><b>Info text</b>: <code>whmap#mass</code> rewritten (the bar; the faster offer's 30-minute rule gone).</li>
+<li><b>Checks</b>: <code>wormhole_mass_check.py</code>'s panel cases use the new controls; new cases for the gauge (every step of a run and holes of other sizes), the status line, the tags, the answers, the setup, More… with a real press, D16 and D17; mutants for the gauge in tonnes, the outside-press exception, the faster way missing or always offered, the answers' order, the list's colour, the phone sheet.</li>
+<li>The redraw with 5 ships and 3 finishers: 150–158 ms against 171–201 ms on main (headless Chromium, the check's TIME line).</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<p>LESSON #188: a menu drawn in <code>&lt;body&gt;</code> is outside every panel. A panel that closes on an outside press closes under its own menu, and a check that presses the item with <code>element.click()</code> sends no <code>pointerdown</code> and passes. Skip <code>.ctx-menu</code> in the rule and test with a real pointer press.</p>
+</body>
+</html>
