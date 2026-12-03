@@ -17,6 +17,10 @@ worked out here, in Python, from the same data -- not read back from the page. C
   * suggested friendlies: co-attackers on 2+ of your kills, not already listed; Add puts one on the friendly list;
   * the zKillboard queue (D4): requests at least ~1 s apart; past the budget, ZKB-04 instead of a request;
   * a pilot's name opens the Pilot Analyzer, with the Friendly / Hostile tag beside the name;
+  * v2026.12.03.2 (build queue 076, D16; the owner at the review: "your recommendations are fine"): an opened group's first line is
+    "Open <group> in the Group Analyzer ›" (outside its <summary>), each corporation's name a button opening that corporation; the NPC
+    group has none; in the row of small groups each line's group and, after its "·", its corporation; Friendly's groups too; pressed,
+    the Group Analyzer opens on it (the tab, the name, the address);
   * at 390 px nothing runs off the page; no page errors.
 v2026.10.14.80 fails (no System Analyzer).
 """
@@ -214,6 +218,33 @@ with sync_playwright() as p:
     pg.wait_for_function("() => /Hostile/.test(document.querySelector('#pilotSideTag').textContent)", timeout=30000)
     t2 = pg.evaluate("() => [...document.querySelectorAll('#pilotSideTag .side-tag > :not(.sa-mark)')].map(e => e.textContent).join(' ')")
     check('Hostile · your hostile list' in t2, f'a hostile corp inside a friendly alliance: tagged Hostile ({t2!r})')
+    # 076: the ways into the Group Analyzer
+    GO = """() => [...document.querySelectorAll('#saResults details.sa-g')].map(d => ({k: d.dataset.saG, npc: (d.querySelector('summary .sa-logo') || {}).textContent === 'NPC',
+      small: /^\\+\\d+$/.test((d.querySelector('summary .sa-logo') || {}).textContent || ''), inSum: !!d.querySelector('summary [data-gd-go]'),
+      first: (d.querySelector('.sa-gbody > button[data-gd-go]') || {}).textContent || '', firstGo: (d.querySelector('.sa-gbody > button[data-gd-go]') || {dataset: {}}).dataset.gdGo || '',
+      lines: [...d.querySelectorAll('.sa-corp > span:first-child')].map(sp => [...sp.querySelectorAll('button.gd-go')].map(b => b.dataset.gdGo))}))"""
+    analyze(pg, M.LOCAL)   # Local again (the pilot tag step analyzed a typed pilot), the groups opened earlier kept open
+    if not pg.evaluate("(k) => !!document.querySelector(`details.sa-g[data-sa-g=\"${k}\"][open]`)", 'h:a%d' % M.CRTS): pg.click('details.sa-g[data-sa-g="h:a%d"] > summary' % M.CRTS); pg.wait_for_timeout(100)
+    gs = pg.evaluate(GO)
+    crg = next((g for g in gs if g['k'] == 'h:a%d' % M.CRTS), None)
+    npc = [g for g in gs if g['npc']]; sm = [g for g in gs if g['small']]
+    reg = [g for g in gs if not g['npc'] and not g['small'] and g['k'] != 'friendly']
+    check(crg and crg['first'] == 'Open Crimson Tide Syndicate in the Group Analyzer ›' and crg['firstGo'] == 'alliance:%d' % M.CRTS
+          and all(len(l) == 1 and l[0].startswith('corporation:') for l in crg['lines']) and not any(g['inSum'] for g in gs)
+          and all(g['first'] and all(len(l) == 1 for l in g['lines']) for g in reg) and any(k.startswith('f:') for k in [g['k'] for g in reg]),
+          f"an opened group's first line opens it in the Group Analyzer, each corporation's name opens it; none in a <summary>; Friendly's groups too {crg} ({len(reg)} groups)")
+    check(npc and all(not g['first'] and all(not l for l in g['lines']) for g in npc), f'the NPC group: no Group Analyzer line or buttons {npc[:1]}')
+    check(sm and all(not g['first'] and g['lines'] and all(1 <= len(l) <= 2 and (len(l) == 1 or (l[0].startswith('alliance:') and l[1].startswith('corporation:'))) for l in g['lines']) for g in sm)
+          , f"the row of small groups: each line's group, and its corporation after the \"·\" {sm[:1]}")
+    cbtn = pg.evaluate("(k) => { const b = document.querySelector(`details.sa-g[data-sa-g=\"${k}\"] .sa-corp button.gd-go`); return [b.dataset.gdGo, b.dataset.gdNm]; }", 'h:a%d' % M.CRTS)
+    pg.click('details.sa-g[data-sa-g="h:a%d"] .sa-corp button.gd-go >> nth=0' % M.CRTS); pg.wait_for_timeout(600)
+    g1 = pg.evaluate("() => [document.getElementById('tabGroup').style.display !== 'none', gd.g ? `${gd.g.kind}:${gd.g.id}` : '', gd.g ? gd.g.name : '', location.hash]")
+    pg.eval_on_selector('#tabBtnDscan', 'b => b.click()'); pg.wait_for_timeout(300)
+    pg.click('details.sa-g[data-sa-g="h:a%d"] .sa-gbody > button[data-gd-go]' % M.CRTS); pg.wait_for_timeout(600)
+    g2 = pg.evaluate("() => [document.getElementById('tabGroup').style.display !== 'none', gd.g ? `${gd.g.kind}:${gd.g.id}` : '', location.hash]")
+    pg.eval_on_selector('#tabBtnDscan', 'b => b.click()'); pg.wait_for_timeout(300)
+    check(g1 == [True, cbtn[0], cbtn[1], '#corp=' + cbtn[0].split(':')[1]] and g2 == [True, 'alliance:%d' % M.CRTS, '#alliance=%d' % M.CRTS],
+          f'pressed: a corporation\'s name and the first line open the Group Analyzer on it, its name, its link {g1} {g2}')
     # --- phone ---
     pg.set_viewport_size({'width': 390, 'height': 844}); pg.eval_on_selector('#tabBtnDscan', 'b => b.click()'); pg.wait_for_timeout(300)
     over = pg.evaluate("() => [document.documentElement.scrollWidth, [...document.querySelectorAll('#tabDscan *, #profile')].filter(e => { const r = e.getBoundingClientRect(); return e.checkVisibility() && r.width && (r.right > innerWidth + 1 || r.left < -1); }).map(e => [e.className || e.tagName, e.parentElement.className, Math.round(e.getBoundingClientRect().left), Math.round(e.getBoundingClientRect().right), e.closest('details') && e.closest('details').open]).slice(0, 5)]")

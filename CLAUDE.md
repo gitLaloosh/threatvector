@@ -290,6 +290,12 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   Analyzer), corporation (logo + [TICKER]) and alliance (logo + <TICKER>) as separate parts; a group pressed filters the Feed by it
   (a filter chip since v2026.11.07.1; the search box stays the user's); hover: outline + dividers, the part under the pointer filled
   white; without hover the first tap shows the parts. `pilot_chip_check.py`.
+  The ticker menu (v2026.12.03.2, build queue 076, D16/D17; roadmap/group-analyzer-plan.md section 5): a right-click on a chip's corporation or
+  alliance, or a 500 ms press and hold without hover (`itGrpHold*`; the tap that ends it is dropped, `itGrpEat`), opens "Show only this <kind> in
+  the Feed" and "Open in the Group Analyzer". It is the one shared menu for a press on a thing, `ctxMenuOpen({opener, x, y, name, sub, items})`
+  (the map menu's look, `.it-rp-menu.ctx-menu`, fixed to the window; no close button; a scroll closes it only when its opener moved): a new
+  menu of that kind (the planned Pilot watch list) adds items to it, never a menu of its own. Names elsewhere that open a group are
+  `gdGoBtnHtml` (`button.gd-go`, one listener in `gdInit`). Near You has no tickers since layout D (LESSON #186).
   Feed filter chips (v2026.11.07.1, build queue 010; roadmap/near-you-height-plan.md "Additions"; mockup `Claude outputs/
   intel_filters_mockup.html`): pressing a system, corporation, alliance or ship (ship chips in the Feed, ship names in Near You's rows)
   adds a chip (`it.fl`, `itFlToggle`) on its own line under the filter bar ("Only" · chips · "Clear all" with 2+); pressed again

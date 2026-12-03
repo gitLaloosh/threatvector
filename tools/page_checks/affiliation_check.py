@@ -16,7 +16,9 @@ pilots' ESI character records and corporation histories; zKillboard stats for on
   * ESI's character record failing: no zKillboard stats request; a name that isn't a pilot (PILOT-01): no box;
   * 1480 px: the box at the top right, beside the inputs and the pilot line (no overlap), above the loss tabs;
     1100 px and 390 px: under the pilot line, nothing off the page; no page errors.
-v2026.10.14.86 fails (no box).
+  * v2026.12.03.2 (build queue 076, D16): the corporation and alliance names are buttons (their hover "Open <name> in the Group
+    Analyzer"), cyan when hovered; pressed, the Group Analyzer opens on that group (the tab, its name, #corp= / #alliance=); 44 px on a phone.
+v2026.10.14.86 fails (no box). v2026.12.03.1 fails the names (plain text).
 """
 import sys, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -74,6 +76,16 @@ with sync_playwright() as p:
     bx, pn = L['box'], L['panel']
     beside = all(x is not None and x[2] <= bx[0] for x in (L['row'], L['head'], L['btn']))
     check(abs(pn[2] - bx[2] - 20) <= 2 and bx[1] - pn[1] < 30 and beside and L['tabs'][1] >= bx[3], f"1480 px: top right of the panel, beside the inputs and pilot line, above the loss tabs {L}")
+    # 076: the names open the Group Analyzer
+    gb = pg.evaluate("""() => [...document.querySelectorAll('#pilotAff .pa-org button.nm.gd-go')].map(b => [b.dataset.gdGo, b.title, b.textContent])""")
+    cid = M.PILOTS[VED][1]
+    check(gb == [[f'corporation:{cid}', f'Open {corp[1]} in the Group Analyzer', f'{corp[1]}[{corp[2]}]'], [f'alliance:{M.CRTS}', f'Open {alli[1]} in the Group Analyzer', f'{alli[1]}<{alli[2]}>']],
+          f"the corporation's and alliance's names are buttons opening the Group Analyzer {gb}")
+    pg.hover('#pilotAff .pa-org[data-pa-org=alliance] button.gd-go'); pg.wait_for_timeout(200)
+    hv = pg.evaluate("() => [getComputedStyle(document.querySelector('#pilotAff .pa-org[data-pa-org=alliance] button.gd-go')).color, getComputedStyle(document.documentElement).getPropertyValue('--cyan').trim()]")
+    pg.click('#pilotAff .pa-org[data-pa-org=alliance] button.gd-go'); pg.wait_for_timeout(600)
+    ga = pg.evaluate("() => [document.getElementById('tabGroup').style.display !== 'none', gd.g ? `${gd.g.kind}:${gd.g.id}` : '', gd.g ? gd.g.name : '', location.hash]")
+    check(hv[0] != 'rgb(0, 0, 0)' and ga == [True, f'alliance:{M.CRTS}', alli[1], f'#alliance={M.CRTS}'], f"pressed: the Group Analyzer on that alliance, its name, its link {hv} {ga}")
     # the same pilot again: no new stats request (kept an hour)
     M.ZKB_CALLS.clear()
     analyze(pg, NAME); settled(pg)

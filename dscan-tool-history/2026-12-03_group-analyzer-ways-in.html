@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-03 — Group Analyzer: the ways in, the ticker menu, extension 1.2.0</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Group Analyzer: the ways in, the ticker menu, extension 1.2.0</h1>
+<p><span class="tag">Page</span><span class="tag">Group Analyzer</span><span class="tag">Intel</span><span class="tag">Extension</span> 2026-12-03 &middot; <code>v2026.12.03.2</code> &middot; branch <code>076-group-analyzer-ways-in</code> &middot; build queue 076, delivery 2 of 2 (plan <code>roadmap/group-analyzer-plan.md</code> section 5; mockup <code>Claude outputs/group_analyzer_mockup.html</code>)</p>
+
+<h2>Why</h2>
+<ul>
+<li>Delivery 1 (075) added the Group Analyzer. This delivery adds the ways into it from the rest of the page (D16), the ticker menu that the planned Pilot watch list can add to (D17), and the browser extension's corporation and alliance items (D18; the owner: "let's include an update to the chrome extension for the tool that allows you to send a corp or alliance to the tool from zkillboard").</li>
+<li>Build review, the owner's answers ("your recommendations are fine"):
+<ul>
+<li>The System Analyzer's NPC group gets no Group Analyzer buttons, since starter corporations hold years of new pilots' kills.</li>
+<li>In the row of small groups, each line's group opens, and so does its corporation after the "·".</li>
+<li>A selected plain name is tried as a pilot, then an alliance, then a corporation: the Group Analyzer's search order, so the same name always opens the same group.</li>
+<li>The new menu function is shared but serves the ticker menu only for now; the map's and the Wormholes tab's menus stay as they are.</li>
+</ul></li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>Pilot Analyzer:</b> the side panel's corporation and alliance names are buttons (<code>paAffOrgHtml(…, go)</code>, <code>paAffOrgsHtml</code>) opening the group in the Group Analyzer. The Group Analyzer's own strip keeps the plain name.</li>
+<li><b>System Analyzer:</b> an opened group's first line is "Open &lt;group&gt; in the Group Analyzer ›" (<code>saGroupGoHtml</code>, outside its <code>&lt;summary&gt;</code>). Each corporation's name is a button (<code>saCorpLinesHtml</code>, <code>saCorpNameHtml</code>). The NPC group has none. The unused <code>data-org</code> attribute is gone.</li>
+<li>One builder and one listener for all of them: <code>gdGoBtnHtml</code> (class <code>gd-go</code>, <code>data-gd-go="kind:id"</code>) and <code>gdGoPress</code> → <code>gdOpenLink(kind, id, name)</code>.</li>
+<li><b>The ticker menu (the Feed):</b>
+<ul>
+<li>A right-click on a pilot chip's corporation or alliance opens a menu: "Show only this &lt;kind&gt; in the Feed" (what a plain press does) and "Open in the Group Analyzer". On a phone, a 500 ms press and hold opens it (<code>IT_GRP_HOLD_MS</code>).</li>
+<li>The plain press is unchanged, and the first tap on a phone still arms the chip. The tap that ends a press and hold is dropped (<code>itGrpEat</code>, LESSON #167). Android's own contextmenu during a hold opens one menu, not two.</li>
+<li>The menu is <code>ctxMenuOpen({opener, x, y, name, sub, items})</code>: the map menu's look (<code>.it-rp-menu</code>), fixed to the window (<code>.ctx-menu</code>). Esc puts the focus back on the ticker. Arrows, Home and End move between items. Tab, a press outside, or a scroll that moves its ticker closes it.</li>
+</ul></li>
+<li><b>Near You has no tickers</b> since layout D: its rows show pilot names, and an opened row shows the reports as typed. The plan's "Near You too" has nothing to attach to, so the ticker menu is the Feed's. <code>itGrpPress</code>'s Near You branch stays for its focus handling.</li>
+<li><b>Selected names</b> (<code>#pilotname=</code> from the extension): looked up once (<code>resolveNamesToIds</code>). A pilot runs the Pilot Analyzer as before, handed the lookup so ESI is asked once (<code>runFitCheck</code>'s <code>opts.ids</code>). Otherwise <code>gdPickIds</code> picks an alliance before a corporation and opens the Group Analyzer. None of the three: <b>SHARE-04</b>. Names up to 100 characters (<code>TOOL_NAME_MAX</code>); SHARE-03's text says so.</li>
+<li><b>Browser extension 1.2.0:</b> four items for zKillboard corporation and alliance links and pages (<code>#corp=</code>, <code>#alliance=</code>). A selected corporation or alliance link opens that. A selection up to 100 characters is sent as a name. No new permissions. README table and version.</li>
+<li>Info text: <code>aff</code> (press either name), <code>hostile</code> and <code>neutral</code> (a folded "[Open a group]" line).</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>extension_check.py</code>:
+<ul>
+<li>nine menu items and their links;</li>
+<li>end to end, a corporation link and an alliance page open the Group Analyzer on them;</li>
+<li>a selected name that's no pilot opens the alliance of that name before the corporation that shares it, else the corporation, else SHARE-04 (made-up names and IDs).</li>
+</ul></li>
+<li><code>pilot_chip_check.py</code>:
+<ul>
+<li>a right-click opens the menu (name, ticker, two items, the first focused, inside the window) and filters nothing; arrows and Esc work;</li>
+<li>the first item filters as a plain press, then reads "Take this filter off the Feed";</li>
+<li>a press outside, or a scroll that moves the ticker, closes it; "Open in the Group Analyzer" opens the alliance with its name and link;</li>
+<li>without hover: a press and hold opens it and its ending tap does nothing else, a short tap still arms the chip, and Android's contextmenu during a hold opens one menu.</li>
+</ul></li>
+<li><code>system_analyzer_check.py</code>: the first line and the corporation buttons (none in a <code>&lt;summary&gt;</code>), none on the NPC group, the row of small groups, Friendly's groups. A press opens the Group Analyzer.</li>
+<li><code>affiliation_check.py</code>: the names are buttons opening the Group Analyzer.</li>
+<li>Mutants, each caught: the dropped tap kept, the right-click removed, the NPC group given buttons, a corporation before an alliance for a selected name, the Pilot Analyzer's names plain again.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<ul>
+<li>A plan's "where to look" is a snapshot. The plan named Near You's tickers from <code>itGrpPress</code>'s Near You branch, a leftover from before layout D. Check that what a plan attaches to is still drawn (here: no chip builder in <code>itNearRowHtml</code>) before building on it, and tell the owner when it isn't.</li>
+<li>A menu laid over the page should close on a scroll only when its opener moved. Closing on every scroll event, inner lists included, shut it straight after a phone's press and hold in the check.</li>
+</ul>
+</body>
+</html>

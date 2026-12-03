@@ -16,8 +16,16 @@ start (its made-up Chatlogs folder, ESI and groups; you in 1DQ1-A), then made-up
   * without hover (a phone; matchMedia stubbed): the first tap shows the parts and does nothing else (kept when the lists redraw), the second does what the part
     says, a tap elsewhere puts the chip back; 390 px: nothing off the page, no name on two lines (the groups go under it);
   * reduced motion: no transitions;
+  * the ticker menu (v2026.12.03.2, build queue 076, D16/D17): a right-click on a corporation or alliance opens a menu (role menu, the
+    group's name and ticker, "Show only this <kind> in the Feed" and "Open in the Group Analyzer"; the first item focused; inside the
+    window) and filters nothing; arrows move, Esc closes with the focus back on the ticker, a press outside or a scroll that moves the
+    ticker closes it; its
+    first item does what a plain press does (and then reads "Take this filter off the Feed"); "Open in the Group Analyzer" on an
+    alliance opens it there (the tab, its name, the address); without hover a 500 ms press and hold opens it and the tap that ends the hold
+    does nothing else (no filter, the chip not armed), a short tap still arms the chip, and Android's contextmenu during a hold opens one
+    menu, not two;
   * no page errors.
-v2026.11.01.1 fails (the chip is one button).
+v2026.11.01.1 fails (the chip is one button). v2026.12.03.1 fails the ticker menu (a right-click does nothing).
 """
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -92,6 +100,71 @@ _tail = r'''
     pg.click(sel(P_RLH, 'st')); tick(pg, 400)
     q1 = pg.evaluate("() => [[...document.querySelectorAll('#intelPanel .it-fchips .it-fc .tk')].map(t => t.textContent).join(' '), document.getElementById('tabIntel').style.display]")
     check(q0 == q1 == ['', q0[1]], f'the standing pressed: nothing happens {q0} {q1}')
+    # build queue 076: the ticker menu
+    MENU = """() => { const m = document.querySelector('.ctx-menu'); if(!m) return null; const r = m.getBoundingClientRect();
+      return {n: document.querySelectorAll('.ctx-menu').length, role: m.getAttribute('role'), head: (m.querySelector('.it-rp-mh') || {}).textContent || '',
+        items: [...m.querySelectorAll('button[role=menuitem]')].map(b => b.textContent), focus: document.activeElement && document.activeElement.closest('.ctx-menu') ? document.activeElement.textContent : '',
+        inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, pos: getComputedStyle(m).position}; }"""
+    FOC = "() => { const a = document.activeElement; return a && a.dataset ? (a.dataset.itGrp || '') : ''; }"
+    FL = "() => [...document.querySelectorAll('#intelPanel .it-fchips .it-fc .tk')].map(t => t.textContent).join(' ')"
+    rlh = pg.evaluate("(name) => [...document.querySelectorAll('#itFeedList .it-chip.p')].find(x => x.querySelector('.nm').textContent === name).querySelector('.grp.co').dataset.itGrp", P_RLH)
+    pg.click(sel(P_RLH, 'co'), button='right'); tick(pg, 300)
+    m1 = pg.evaluate(MENU); f1 = pg.evaluate(FL)
+    check(m1 and m1['n'] == 1 and m1['role'] == 'menu' and 'Red Ledger Holdings' in m1['head'] and '[RLH]' in m1['head']
+          and m1['items'] == ['Show only this corporation in the Feed', 'Open in the Group Analyzer'] and m1['focus'] == m1['items'][0] and m1['inside'] and m1['pos'] == 'fixed' and f1 == '',
+          f'a right-click on [RLH]: a menu with its name and ticker and two items, the first focused, inside the window; nothing filtered {m1} {f1!r}')
+    pg.keyboard.press('ArrowDown'); tick(pg, 100)
+    m2 = pg.evaluate(MENU)
+    pg.keyboard.press('Escape'); tick(pg, 200)
+    check(m2 and m2['focus'] == 'Open in the Group Analyzer' and pg.evaluate(MENU) is None and pg.evaluate(FOC) == rlh, f'ArrowDown moves to the next item; Esc closes it, the focus back on [RLH] {m2}')
+    pg.click(sel(P_RLH, 'co'), button='right'); tick(pg, 300)
+    pg.click('.ctx-menu button[role=menuitem] >> nth=0'); tick(pg, 400)
+    f2 = pg.evaluate(FL)
+    pg.click(sel(P_RLH, 'co'), button='right'); tick(pg, 300)
+    m3 = pg.evaluate(MENU)
+    pg.mouse.click(5, 5); tick(pg, 200)
+    m4 = pg.evaluate(MENU)
+    check(f2 == '[RLH]' and m3 and m3['items'][0] == 'Take this filter off the Feed' and m4 is None,
+          f'its first item filters the Feed as a plain press; with the filter on it reads "Take this filter off the Feed"; a press outside closes it {f2!r} {m3} {m4}')
+    pg.evaluate("() => { it.fl = []; itRender(true); }"); tick(pg, 300)
+    pg.click(sel(P_RLH, 'co'), button='right'); tick(pg, 300)
+    pg.evaluate("() => window.dispatchEvent(new Event('scroll'))"); tick(pg, 200)
+    sc0 = pg.evaluate(MENU)
+    pg.evaluate("() => { document.body.style.paddingTop = '40px'; window.dispatchEvent(new Event('scroll')); }"); tick(pg, 200)
+    sc1 = pg.evaluate(MENU); pg.evaluate("() => { document.body.style.paddingTop = ''; ctxMenuClose(false); }")
+    check(sc0 is not None and sc1 is None, f'a scroll that leaves its ticker in place keeps it; one that moves the ticker closes it {bool(sc0)} {sc1}')
+    # the alliance's "Open in the Group Analyzer" (Near You has no tickers since layout D: its rows show pilot names, an opened row the
+    # lines as typed; the menu is the Feed's)
+    crts = pg.evaluate("(name) => [...document.querySelectorAll('#itFeedList .it-chip.p')].find(x => x.querySelector('.nm').textContent === name).querySelector('.grp.al').dataset.itGrp", P_BLDF)
+    pg.click(sel(P_BLDF, 'al'), button='right'); tick(pg, 300)
+    m5 = pg.evaluate(MENU)
+    pg.click('.ctx-menu button[role=menuitem] >> nth=1'); tick(pg, 800)
+    g5 = pg.evaluate("() => [document.getElementById('tabGroup').style.display !== 'none', gd.g ? `${gd.g.kind}:${gd.g.id}` : '', location.hash, gd.g ? gd.g.name : '']")
+    check(m5 and m5['items'] == ['Show only this alliance in the Feed', 'Open in the Group Analyzer'] and g5[:3] == [True, crts, '#' + crts.replace(':', '=')] and g5[3] == 'Crimson Tide Syndicate',
+          f'<CRTS>: the alliance\'s menu; "Open in the Group Analyzer" opens it there with its name, the address its link {m5} {g5}')
+    pg.evaluate("() => switchTab('intel')"); tick(pg, 500)
+    # without hover (a phone): a press and hold opens it; the tap that ends it does nothing else; a short tap still arms the chip
+    pg.set_viewport_size({'width': 390, 'height': 900}); pg.evaluate("() => { window.__nh = itNoHover; window.itNoHover = () => true; it.armed = null; itRenderLists(); }"); tick(pg, 300)
+    TOUCH = """async ([name, ms, android]) => { const b = [...document.querySelectorAll('#itFeedList .it-chip.p')].find(x => x.querySelector('.nm').textContent === name).querySelector('.grp.co');
+      b.scrollIntoView({block: 'center'}); const r = b.getBoundingClientRect(), o = {bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, clientX: r.left + 4, clientY: r.top + 4};
+      b.dispatchEvent(new PointerEvent('pointerdown', o));
+      if(android){ await new Promise(r => setTimeout(r, 200)); b.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: o.clientX, clientY: o.clientY})); }
+      await new Promise(r => setTimeout(r, ms));
+      const n = document.querySelectorAll('.ctx-menu').length;
+      b.dispatchEvent(new PointerEvent('pointerup', o)); b.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, detail: 1, clientX: o.clientX, clientY: o.clientY}));
+      await new Promise(r => setTimeout(r, 100));
+      const c = b.isConnected ? b.closest('.it-chip') : [...document.querySelectorAll('#itFeedList .it-chip.p')].find(x => x.querySelector('.nm').textContent === name);
+      return {open: n, after: document.querySelectorAll('.ctx-menu').length, armed: !!(c && c.classList.contains('armed')), fl: [...document.querySelectorAll('#intelPanel .it-fchips .it-fc .tk')].map(t => t.textContent).join(' ')}; }"""
+    t1 = pg.evaluate(TOUCH, [P_RLH, 650, False])
+    pg.evaluate("() => ctxMenuClose(false)"); tick(pg, 100)
+    t2 = pg.evaluate(TOUCH, [P_RLH, 100, False])
+    pg.evaluate("() => { it.armed = null; itRenderLists(); }"); tick(pg, 200)
+    t3 = pg.evaluate(TOUCH, [P_RLH, 650, True])
+    pg.evaluate("() => ctxMenuClose(false)"); tick(pg, 100)
+    check(t1['open'] == 1 and t1['after'] == 1 and not t1['armed'] and t1['fl'] == '' and t2['open'] == 0 and t2['armed'] and t2['fl'] == ''
+          and t3['open'] == 1 and t3['after'] == 1 and t3['fl'] == '',
+          f'without hover: a press and hold opens the menu and its ending tap does nothing else; a short tap arms the chip; Android\'s contextmenu during a hold: one menu {t1} {t2} {t3}')
+    pg.evaluate("() => { window.itNoHover = window.__nh; it.armed = null; }"); pg.set_viewport_size({'width': 1440, 'height': 1000}); pg.evaluate("() => itRenderLists()"); tick(pg, 300)
     # reduced motion: no transitions
     pg.emulate_media(reduced_motion='reduce'); tick(pg, 100)
     rm = pg.evaluate("(name) => { const c = [...document.querySelectorAll('#itFeedList .it-chip.p')].find(x => x.querySelector('.nm').textContent === name); return [getComputedStyle(c).transitionDuration, getComputedStyle(c.querySelector('.grp')).transitionDuration]; }", P_RLH)

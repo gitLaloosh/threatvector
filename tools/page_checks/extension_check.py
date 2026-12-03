@@ -19,6 +19,11 @@ v2026.10.14.79 fails (the tool doesn't read #zkill= / #pilot= / #pilotname=).
 v1.1.0 (v2026.11.06.2, build queue 013): named "Threat Vector for zKillboard", the menus "... in Threat Vector", the default address
 https://threatvector.space/; a saved address equal to the old default (https://gitlaloosh.github.io/dscan-tool/) opens the new one
 and the options page shows the new one; any other saved address is kept.
+v1.2.0 (v2026.12.03.2, build queue 076, D18): four more items, corporation and alliance links and pages (#corp=<id>, #alliance=<id>);
+a selected corporation or alliance link opens that; a selection up to 100 characters is a name; end to end a corporation link and an
+alliance page open the Group Analyzer on that group (the address keeps its link), and a selected name that isn't a pilot opens the
+alliance of that name (an alliance wins a name it shares with a corporation), else the corporation, else SHARE-04 (made-up names and
+IDs only, answered here for /universe/ids/).
 """
 import sys, os, time, re, json, tempfile, threading, http.server, functools
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,8 +54,8 @@ def check(ok, msg):
 man = json.load(open(os.path.join(EXT, 'manifest.json')))
 check(man.get('manifest_version') == 3 and sorted(man.get('permissions', [])) == ['contextMenus', 'storage'] and not man.get('host_permissions')
       and not man.get('content_scripts') and not man.get('optional_permissions'), f"manifest: V3, contextMenus + storage only, no host permissions or content scripts ({man.get('permissions')})")
-check(man.get('name') == 'Threat Vector for zKillboard' and man.get('short_name') == 'Threat Vector' and man.get('version') == '1.1.0'
-      and 'Threat Vector' in man.get('description', '') and 'EVE Threat Assessment' not in json.dumps(man), f"manifest: the new name, version 1.1.0 ({man.get('name')}, {man.get('version')})")
+check(man.get('name') == 'Threat Vector for zKillboard' and man.get('short_name') == 'Threat Vector' and man.get('version') == '1.2.0'
+      and 'Threat Vector' in man.get('description', '') and 'EVE Threat Assessment' not in json.dumps(man), f"manifest: the new name, version 1.2.0 ({man.get('name')}, {man.get('version')})")
 
 def wait_idle(pg):
     pg.wait_for_function("() => document.querySelector('#pilotBusy') && document.querySelector('#pilotBusy').hidden", timeout=90000); pg.wait_for_timeout(300)
@@ -93,9 +98,11 @@ with sync_playwright() as p:
         menus = sw.evaluate("""() => Promise.all(ETA.MENUS.map(m => new Promise(r => chrome.contextMenus.update(m.id, {}, () => r([m.id, chrome.runtime.lastError ? chrome.runtime.lastError.message : 'ok', m.contexts.join(','), (m.targetUrlPatterns || m.documentUrlPatterns || []).join(' ')])))))""")
         if all(m[1] == 'ok' for m in menus): break
         time.sleep(0.5)
-    check([m[0] for m in menus] == ['eta-kill-link', 'eta-kill-page', 'eta-pilot-link', 'eta-pilot-page', 'eta-pilot-name'] and all(m[1] == 'ok' for m in menus)
-          and all('zkillboard.com/kill/*' in m[3] for m in menus[:2]) and all('zkillboard.com/character/*' in m[3] for m in menus[2:4]) and menus[4][2] == 'selection',
-          f'the five menu items exist with their zKillboard patterns ({[(m[0], m[1], m[2]) for m in menus]})')
+    check([m[0] for m in menus] == ['eta-kill-link', 'eta-kill-page', 'eta-pilot-link', 'eta-pilot-page', 'eta-corp-link', 'eta-corp-page', 'eta-alliance-link', 'eta-alliance-page', 'eta-pilot-name']
+          and all(m[1] == 'ok' for m in menus) and all('zkillboard.com/kill/*' in m[3] for m in menus[:2]) and all('zkillboard.com/character/*' in m[3] for m in menus[2:4])
+          and all('zkillboard.com/corporation/*' in m[3] for m in menus[4:6]) and all('zkillboard.com/alliance/*' in m[3] for m in menus[6:8])
+          and [m[2] for m in menus[4:8]] == ['link', 'page', 'link', 'page'] and menus[8][2] == 'selection',
+          f'the nine menu items exist with their zKillboard patterns ({[(m[0], m[1], m[2]) for m in menus]})')
     CASES = [({'menuItemId': 'eta-kill-link', 'linkUrl': 'https://zkillboard.com/kill/9100003/'}, '#zkill=9100003'),
              ({'menuItemId': 'eta-kill-page', 'pageUrl': 'https://zkillboard.com/kill/9100003/'}, '#zkill=9100003'),
              ({'menuItemId': 'eta-pilot-link', 'linkUrl': 'https://zkillboard.com/character/90000001/'}, '#pilot=90000001'),
@@ -103,7 +110,15 @@ with sync_playwright() as p:
              ({'menuItemId': 'eta-pilot-name', 'selectionText': '  Test \n Pilot '}, '#pilotname=Test%20Pilot'),
              ({'menuItemId': 'eta-pilot-name', 'selectionText': "Chribba's Alt"}, "#pilotname=Chribba's%20Alt"),
              ({'menuItemId': 'eta-pilot-name', 'selectionText': 'see https://zkillboard.com/kill/9100003/'}, '#zkill=9100003'),
-             ({'menuItemId': 'eta-pilot-name', 'selectionText': 'x' * 38}, None),
+             ({'menuItemId': 'eta-corp-link', 'linkUrl': 'https://zkillboard.com/corporation/98300001/'}, '#corp=98300001'),
+             ({'menuItemId': 'eta-corp-page', 'pageUrl': 'https://zkillboard.com/corporation/98300001/losses/'}, '#corp=98300001'),
+             ({'menuItemId': 'eta-alliance-link', 'linkUrl': 'https://zkillboard.com/alliance/99300001/'}, '#alliance=99300001'),
+             ({'menuItemId': 'eta-alliance-page', 'pageUrl': 'https://zkillboard.com/alliance/99300001/'}, '#alliance=99300001'),
+             ({'menuItemId': 'eta-corp-link', 'linkUrl': 'https://zkillboard.com/alliance/99300001/'}, None),
+             ({'menuItemId': 'eta-pilot-name', 'selectionText': 'https://zkillboard.com/corporation/98300001/'}, '#corp=98300001'),
+             ({'menuItemId': 'eta-pilot-name', 'selectionText': 'zkillboard.com/alliance/99300001/'}, '#alliance=99300001'),
+             ({'menuItemId': 'eta-pilot-name', 'selectionText': 'Mockup Raiders Holding Company Of Long Names'}, '#pilotname=Mockup%20Raiders%20Holding%20Company%20Of%20Long%20Names'),
+             ({'menuItemId': 'eta-pilot-name', 'selectionText': 'x' * 101}, None),
              ({'menuItemId': 'eta-pilot-name', 'selectionText': '   '}, None),
              ({'menuItemId': 'eta-kill-link', 'linkUrl': 'https://zkillboard.com/related/123/'}, None)]
     got = sw.evaluate("(cases) => cases.map(c => ETA.etaLinkFor(c))", [c for c, _ in CASES])
@@ -147,6 +162,45 @@ with sync_playwright() as p:
     except Exception: pass
     wait_idle(pg); h = pg.evaluate(HEAD)
     check(url == TOOL + '#pilotname=Test%20Pilot' and h['name'] == 'Test Pilot' and h['tabs'] >= 1, f"a selected name runs the Pilot Analyzer ({h['name']!r}, {h['tabs']}, {h['status']!r})")
+    pg.close()
+    # v1.2.0 (076): groups. /universe/ids/ answered here for made-up names (a later route wins over killmail_mocks' esi)
+    GIDS = {'Mockup Raiders': {'alliances': [{'id': 99300001, 'name': 'Mockup Raiders'}], 'corporations': [{'id': 98300009, 'name': 'Mockup Raiders'}]},
+            'Mockup Deep Core': {'corporations': [{'id': 98300001, 'name': 'Mockup Deep Core'}]}, 'Nobody Mocked': {}}
+    def gids(route):
+        body = route.request.post_data or ''
+        for k, v in GIDS.items():
+            if '/universe/ids/' in route.request.url and f'"{k}"' in body: return route.fulfill(status=200, content_type='application/json', body=json.dumps(v))
+        return route.fallback()
+    ctx.route(re.compile(r'https://esi\.evetech\.net/.*universe/ids/.*'), gids)
+    GROUP = "() => ({tab: document.getElementById('tabGroup').style.display !== 'none', g: gd.g ? `${gd.g.kind}:${gd.g.id}` : '', hash: location.hash, pst: (document.querySelector('#fitStatus') || {}).textContent || ''})"
+    def group_wait(pg, want):
+        try: pg.wait_for_function(f"() => gd.g && `${{gd.g.kind}}:${{gd.g.id}}` === {json.dumps(want)}", timeout=30000)
+        except Exception: pass
+        pg.wait_for_timeout(300); return pg.evaluate(GROUP)
+    url, pg = click({'menuItemId': 'eta-corp-link', 'linkUrl': 'https://zkillboard.com/corporation/98300001/'})
+    g = group_wait(pg, 'corporation:98300001')
+    check(url == TOOL + '#corp=98300001' and g['tab'] and g['g'] == 'corporation:98300001' and g['hash'] == '#corp=98300001',
+          f"a corporation link opens the Group Analyzer on it, the address keeps its link ({url}, {g})")
+    pg.close()
+    url, pg = click({'menuItemId': 'eta-alliance-page', 'pageUrl': 'https://zkillboard.com/alliance/99300001/'})
+    g = group_wait(pg, 'alliance:99300001')
+    check(url == TOOL + '#alliance=99300001' and g['tab'] and g['g'] == 'alliance:99300001' and g['hash'] == '#alliance=99300001',
+          f"an alliance's page opens the Group Analyzer on it ({url}, {g})")
+    pg.close()
+    url, pg = click({'menuItemId': 'eta-pilot-name', 'selectionText': 'Mockup Raiders'})
+    g = group_wait(pg, 'alliance:99300001')
+    check(g['tab'] and g['g'] == 'alliance:99300001' and pg.input_value('#groupName') in ('', 'Mockup Raiders'),
+          f"a selected name that's no pilot opens the alliance of that name, before a corporation sharing it ({g})")
+    pg.close()
+    url, pg = click({'menuItemId': 'eta-pilot-name', 'selectionText': 'Mockup Deep Core'})
+    g = group_wait(pg, 'corporation:98300001')
+    check(g['tab'] and g['g'] == 'corporation:98300001', f"a selected name that's no pilot or alliance opens the corporation of that name ({g})")
+    pg.close()
+    url, pg = click({'menuItemId': 'eta-pilot-name', 'selectionText': 'Nobody Mocked'})
+    try: pg.wait_for_function("() => /SHARE-04/.test((document.querySelector('#fitStatus') || {}).textContent || '')", timeout=20000)
+    except Exception: pass
+    g = pg.evaluate(GROUP)
+    check('(SHARE-04)' in g['pst'] and not g['tab'] and not g['g'], f"a selected name that's none of the three: SHARE-04 on the Pilot Analyzer ({g})")
     pg.close()
     # an ID ESI doesn't know as a pilot
     url, pg = click({'menuItemId': 'eta-pilot-link', 'linkUrl': 'https://zkillboard.com/character/99999999/'})

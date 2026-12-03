@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pM1sBkVWaqYlmrx/+y1Lfnm7ecybqhtW4Q8XLwXS2Qk='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qMuu7K9zxZxjxB7lD1ynsfQlg1P5y3wm1IYLi7eFUiY='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -2178,6 +2178,11 @@
   .pa-org .sa-logo{width:28px; height:28px; flex:none;}
   .pa-org .nm{font:600 13px var(--sans); color:var(--heading); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
   .pa-org .tk{font:400 12px var(--mono); color:var(--text-dim); margin-left:6px;}
+  /* build queue 076 (D16): a corporation's or alliance's name that opens it in the Group Analyzer (the Pilot Analyzer's side panel, the System
+     Analyzer's corporation lines): the name's own look, cyan and underlined on hover or keyboard focus; 44 px tall on a phone */
+  button.gd-go{border:none; padding:0; margin:0; min-height:0; background:transparent; color:inherit; font:inherit; letter-spacing:inherit; text-align:left; cursor:pointer; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom;}
+  button.gd-go:hover, button.gd-go:focus-visible{color:var(--cyan); text-decoration:underline; background:transparent;}
+  @media (max-width:599px){ button.gd-go{min-height:44px;} }
   .pa-facts{display:flex; gap:4px 14px; flex-wrap:wrap; margin-top:8px; font:400 12px var(--sans); color:var(--text-dim);}
   .pa-facts b, .pa-tot b, .pa-bar .v b{font:600 12px var(--mono); color:var(--heading);}
   .pa-zk-h{display:flex; align-items:center; gap:8px; margin-top:9px; padding-top:8px; border-top:1px solid var(--line-soft);}
@@ -2850,6 +2855,10 @@
   .it-rp-btns button:hover:not([disabled]), .it-rp-btns button:focus-visible{background:#1d2731; outline:1px solid var(--cyan); outline-offset:-1px;}
   .it-rp-btns button[disabled]{opacity:.45; cursor:default;} .it-rp-btns .it-rp-av{border-top:1px solid var(--line); border-radius:0 0 4px 4px;}
   .it-map-tip.it-rp-act{pointer-events:auto; z-index:5;} .it-rp-intip{margin-top:6px;} .it-rp-intip button{min-height:44px; border:1px solid var(--line); margin-top:4px;}
+  /* build queue 076 (D17): the shared menu (ctxMenuOpen), the map menu's look laid over the page at the press */
+  .it-rp-menu.ctx-menu{position:fixed; z-index:70; max-width:calc(100vw - 8px);}
+  @media (max-width:599px){ .ctx-menu .it-rp-btns button{min-height:44px;} }
+  button.it-seg.grp{-webkit-touch-callout:none;}   /* 076: a press and hold opens the ticker menu, not the browser's own */
   .it-rp-w{color:var(--amber);} .it-rp-n b{color:var(--heading);}
   .it-rp-note{position:absolute; left:8px; right:8px; bottom:8px; z-index:5; padding:8px 40px 8px 10px; border:1px solid var(--cyan); border-radius:6px; background:rgba(18,23,28,.96); font:400 12px/1.4 var(--sans); color:var(--text);}
   .it-rp-note.warn{border-color:var(--amber);} .it-rp-note[hidden]{display:none;} .it-rp-note b{color:var(--heading);}
@@ -3582,7 +3591,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.03.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.03.2</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -3951,10 +3960,12 @@ const CARD_INFO = {
  ],
  "hostile": [
   "With your corporation's and alliance's EVE standings in use, hostile is a negative standing there and nothing else; otherwise: pilots in an alliance or corporation on your hostile list, then groups that killed your side lately (your alliance's, or corporation's, losses on zKillboard in the past 7 days, the newest 50 read). Your lists win: a group you list as friendly is never hostile.",
-  "Grouped by alliance, then corporation (a corporation with no alliance stands alone), largest first."
+  "Grouped by alliance, then corporation (a corporation with no alliance stands alone), largest first.",
+  "[Open a group] An opened group's first line, and each corporation's name, open it in the {card:group}."
  ],
  "neutral": [
-  "Neutral: everyone in Local who isn't friendly or hostile. Pilots in NPC corporations (starter corporations, often new pilots and alts) are one group. With more than 6 groups, the groups of 1 or 2 pilots share one row."
+  "Neutral: everyone in Local who isn't friendly or hostile. Pilots in NPC corporations (starter corporations, often new pilots and alts) are one group. With more than 6 groups, the groups of 1 or 2 pilots share one row.",
+  "[Open a group] An opened group's first line, and each group's or corporation's name, open it in the {card:group} (not the NPC group's)."
  ],
  "pilots": [
   "With up to your “pilot rows up to” number of hostile + neutral pilots in Local, each gets a row; above it, the Groups columns.",
@@ -3965,7 +3976,7 @@ const CARD_INFO = {
  ],
 
  "aff": [
-  "Corporation and alliance from ESI, and where they stand in your {card:side}. In corp since: when they joined. Pilot since: the year the character was made. Sec: their security status.",
+  "Corporation and alliance from ESI, and where they stand in your {card:side}; press either name to open it in the {card:group}. In corp since: when they joined. Pilot since: the year the character was made. Sec: their security status.",
   "**zKillboard, all time:** zKillboard's own numbers, as its pilot page shows them, not the tool's. Danger: dangerous against snuggly, from what they destroyed against what they lost. Gang: how many of their kills were solo, and their average gang size."
  ],
  "fksum": [
@@ -4247,11 +4258,20 @@ const ERROR_CODES = {
  "SHARE-03": {
   "title": "Pilot link not recognized",
   "where": "Pilot Analyzer status line, a page opened from the browser extension",
-  "trigger": "#pilot={id} with an ID ESI doesn't know as a pilot, or #pilotname= with no name (or longer than EVE's 37 characters).",
+  "trigger": "#pilot={id} with an ID ESI doesn't know as a pilot, or #pilotname= with no name (or longer than 100 characters).",
   "check": "The pilot's zKillboard page; the text that was selected.",
   "why": "",
   "since": "v2026.10.14.80",
   "doc": "2026-10-27_browser-extension.html"
+ },
+ "SHARE-04": {
+  "title": "No pilot, corporation or alliance by that name",
+  "where": "Pilot Analyzer status line, a page opened from the browser extension's \"Analyze ... in Threat Vector\" on selected text",
+  "trigger": "#pilotname= with a name ESI's /universe/ids/ knows as no pilot, alliance or corporation.",
+  "check": "The text that was selected: a whole name, spelled as the game writes it (not a ticker).",
+  "why": "A selected name is tried as a pilot, then an alliance, then a corporation (build queue 076); this says none of the three matched.",
+  "since": "v2026.12.03.2",
+  "doc": "2026-12-03_group-analyzer-ways-in.html"
  },
  "DSCAN-01": {
   "title": "A fit was pasted into the D-Scan box",
@@ -13216,11 +13236,28 @@ function parseKillLink(text){
 // ESI) and #pilotname=<name> (selected text). Each runs what typing it would; the address keeps the link until another
 // analysis starts.
 const TOOL_LINK_RE = /(?:^|[#&?])(?:kill|zkill|pilot|pilotname)=/;
+// build queue 076 (D18; the owner at the review: "your recommendations are fine"): a selected name (#pilotname=, no id) is looked up once
+// and tried as a pilot, then an alliance, then a corporation (the Group Analyzer's search order, gdPickIds); a pilot's lookup is handed
+// to runFitCheck so ESI is asked once. Names over 37 characters can't be pilots but can be groups (up to TOOL_NAME_MAX).
+const TOOL_NAME_MAX = 100;
 async function runPilotFromLink(p){
   const statusEl = document.getElementById('fitStatus');
   switchTab('pilot');
   if(isBusy('fitStatus')) return;
-  let name = p.name ? String(p.name).replace(/\s+/g, ' ').trim() : '';
+  let name = p.name ? String(p.name).replace(/\s+/g, ' ').trim() : '', ids = null;
+  if(!p.id && p.fromSel && name && name.length <= TOOL_NAME_MAX){
+    setStatus(statusEl, 'Looking up the name…');
+    try{ ids = await resolveNamesToIds([name]); }catch(e){ setStatus(statusEl, withCode(e.message, errorCodeOf(e)), true); return; }
+    const c = (ids.characters || []).find(x => String(x.name).toLowerCase() === name.toLowerCase()) || (ids.characters || [])[0];
+    if(!c){
+      const g = gdPickIds(ids, name);
+      if(g){ setStatus(statusEl, ''); gdOpenLink(g.kind, g.id, g.name); return; }
+      setStatus(statusEl, withCode(`No pilot, corporation or alliance named "${name}" (the whole name, as the game writes it).`, 'SHARE-04'), true);
+      return;
+    }
+    name = c.name || name;
+    ids = {characters: [c], name};
+  }
   if(p.id){
     setStatus(statusEl, 'Looking up the pilot…');
     try{ const r = await resolveIdsToNames([p.id]); const c = r.find(x => x.id === p.id && x.category === 'character'); name = c ? c.name : ''; }
@@ -13237,7 +13274,7 @@ async function runPilotFromLink(p){
   document.getElementById('pilotName').value = name;
   document.getElementById('manualShip').value = '';
   document.getElementById('shipSelect').value = '';
-  return runFitCheck({keepHash: true});
+  return runFitCheck({keepHash: true, ids});
 }
 function shareLinkFor(f){
   const base = String((typeof location !== 'undefined' && location.href) || '').split('#')[0];
@@ -13339,7 +13376,7 @@ async function runFitCheck(opts){
 
   return withBusy('fitStatus', btn, `Analyzing ${pilotName}…`, async () => { try{
     setStatus(statusEl, 'Resolving pilot…');
-    const idsRes = await resolveNamesToIds([pilotName]);
+    const idsRes = opts && opts.ids && opts.ids.name === pilotName ? opts.ids : await resolveNamesToIds([pilotName]);   // 076: a selected name's lookup
     const character = (idsRes.characters || [])[0];
     if(!character){
       setStatus(statusEl, withCode(`No pilot found named "${pilotName}" (check spelling — pilot names must match exactly, including capitalization).`, 'PILOT-01'), true);
@@ -24682,14 +24719,24 @@ function saGroupHtml(g, colKey){
   // (the data is in hand: no request); pressed, all of them and "Show fewer"; kept in sa.corpsAll through redraws
   const whole = g;
   if(g.corps.length > SA_CORPS_SHOWN && !sa.corpsAll.has(gk)) g = {...g, corps: g.corps.slice(0, SA_CORPS_SHOWN)};
-  const body = `<div class="sa-gbody">${g.corps.map(c => {
-      const ck = g.small ? `${c.group.kind}:${c.group.id}` : null;
-      const label = g.small ? `${escapeHtml(c.group.name)} ${orgTickerHtml(c.group.kind, c.group.id)}${c.group.kind === 'alliance' ? ` · ${escapeHtml(c.name)}` : ''}`
-                            : `${escapeHtml(c.name)} ${orgTickerHtml('corporation', c.id)}`;
-      return `<div class="sa-corp"><span${ck ? ` data-org="${ck}"` : ''}>${label}</span>${saActMiniHtml('corporation', c.id, true)}<span class="c">${c.pilots.length}</span></div>${saPilotsHtml(c, gk)}`;
-    }).join('')}${saCorpsMoreHtml(whole, gk)}</div>`;
+  const body = `<div class="sa-gbody">${saGroupGoHtml(g)}${saCorpLinesHtml(g, gk)}${saCorpsMoreHtml(whole, gk)}</div>`;
   const act = g.npc || g.small ? '' : saActGroupHtml(g.kind, g.id);   // v2026.11.02.3: no total on a fold; each group inside shows its own
   return `<details class="sa-g" data-sa-g="${escapeHtml(gk)}"${open ? ' open' : ''}><summary>${logo}<span class="sa-gname"><span class="nm">${title}</span>${sub}${act}</span><span class="sa-gn">${g.n}</span><span class="sa-chev" aria-hidden="true">▶</span></summary>${body}</details>`;
+}
+// build queue 076 (D16; the owner at the review: "your recommendations are fine"): an opened group's first line opens it in the Group
+// Analyzer (its heading is a <summary>: no button in it), and each corporation's name opens that corporation. The NPC group has none
+// (starter corporations: years of new pilots); in the row of small groups each line's group opens, and its corporation after the "·".
+function saGroupGoHtml(g){
+  if(g.npc || g.small) return '';
+  return `<button type="button" class="sa-link" data-gd-go="${escapeHtml(g.kind === 'alliance' ? 'alliance' : 'corporation')}:${Number(g.id)}" data-gd-nm="${escapeHtml(g.name || '')}">Open ${escapeHtml(g.name || `this ${g.kind}`)} in the ${escapeHtml(cardName('group'))} ›</button>`;
+}
+function saCorpLinesHtml(g, gk){
+  return g.corps.map(c => `<div class="sa-corp"><span>${saCorpNameHtml(g, c)}</span>${saActMiniHtml('corporation', c.id, true)}<span class="c">${Number(c.pilots.length)}</span></div>${saPilotsHtml(c, gk)}`).join('');
+}
+function saCorpNameHtml(g, c){
+  if(g.npc) return `${escapeHtml(c.name)} ${orgTickerHtml('corporation', c.id)}`;
+  if(!g.small) return gdGoBtnHtml('corporation', c.id, c.name, {tk: 'org'});
+  return gdGoBtnHtml(c.group.kind, c.group.id, c.group.name, {tk: 'org'}) + (c.group.kind === 'alliance' ? ` · ${gdGoBtnHtml('corporation', c.id, c.name)}` : '');
 }
 function saColHtml(k, groups){
   const n = groups.reduce((s, g) => s + g.n, 0), key = k === 'h' ? 'hostile' : 'neutral';
@@ -26351,12 +26398,16 @@ function paIsk(v){
   return u ? `${(v / u[0]).toFixed(1)}${u[1]}` : String(Math.round(v));
 }
 function paSec(v){ const r = Math.round(v * 10) / 10; return (r === 0 ? 0 : r).toFixed(1).replace('-', '−'); }
-function paAffOrgHtml(kind, id, o){
+function paAffOrgHtml(kind, id, o, go){
   const path = kind === 'alliance' ? 'alliances' : 'corporations';
   const tk = o && o.ticker ? (kind === 'alliance' ? `<${o.ticker}>` : `[${o.ticker}]`) : '';
+  // build queue 076 (D16): in the Pilot Analyzer's side panel (go) the name is a button opening the group in the Group Analyzer; the Group
+  // Analyzer's own strip keeps the plain name
   return `<div class="pa-org" data-pa-org="${kind}"><span class="sa-logo${kind === 'corporation' ? ' corp' : ''}" aria-hidden="true"><span>${escapeHtml(((o && o.ticker) || '').slice(0, 5))}</span><img src="https://images.evetech.net/${path}/${Number(id)}/logo?size=64" alt="" loading="lazy" data-imgfail="remove"></span>`
-    + `<span class="nm">${escapeHtml((o && o.name) || `${kind === 'alliance' ? 'Alliance' : 'Corporation'} ${id}`)}${tk ? `<span class="tk">${escapeHtml(tk)}</span>` : ''}</span></div>`;
+    + (go ? gdGoBtnHtml(kind, id, (o && o.name) || '', {cls: 'nm', tk})
+          : `<span class="nm">${escapeHtml((o && o.name) || `${kind === 'alliance' ? 'Alliance' : 'Corporation'} ${id}`)}${tk ? `<span class="tk">${escapeHtml(tk)}</span>` : ''}</span>`) + '</div>';
 }
+function paAffOrgsHtml(d){ return paAffOrgHtml('corporation', d.corpId, d.corp, true) + (d.allianceId ? paAffOrgHtml('alliance', d.allianceId, d.alli, true) : ''); }   // 076: names open the Group Analyzer
 function paAffHtml(d){
   // a failure says so in a few words, the whole message on hover (not the full sentence a third time on a zKillboard outage)
   const msg = (t, busy, full) => `<div class="pr-msg pa-msg"${full ? ` title="${escapeHtml(full)}"` : ''}>${busy ? '<span class="busy-spin" aria-hidden="true"></span>' : ''}${escapeHtml(t)}</div>`;
@@ -26378,7 +26429,7 @@ function paAffHtml(d){
       + (solo === null ? '' : bar('Gang', solo, 'var(--amber)', `<b>${Math.round(solo)}%</b> solo${z.avgGang ? ` · gang ≈<b>${Math.round(z.avgGang)}</b>` : ''}`))
       + `<div class="pa-tot"><span>Kills <b data-pa="kills">${z.kills.toLocaleString('en-US')}</b></span><span>Losses <b data-pa="losses">${z.losses.toLocaleString('en-US')}</b></span>${z.isk !== null ? `<span>ISK destroyed <b data-pa="isk">${paIsk(z.isk)}</b></span>` : ''}</div>`;
   }
-  return `${paAffOrgHtml('corporation', d.corpId, d.corp)}${d.allianceId ? paAffOrgHtml('alliance', d.allianceId, d.alli) : ''}
+  return `${paAffOrgsHtml(d)}
     ${facts ? `<div class="pa-facts">${facts}</div>` : ''}
     <div class="pa-zk-h"><span class="k">zKillboard, all time</span>${infoBtnHtml('aff')}${zkLinkHtml(`https://zkillboard.com/character/${Number(paAff.id)}/`, 'This pilot')}</div>${zk}`;
 }
@@ -27358,7 +27409,10 @@ async function gdFind(q){
   const link = /zkillboard\.com\/(alliance|corporation)\/(\d+)/i.exec(q);
   if(link) return {kind: link[1].toLowerCase(), id: Number(link[2])};
   if(!q) return null;
-  const r = await resolveNamesToIds([q]);
+  return gdPickIds(await resolveNamesToIds([q]), q);
+}
+// an alliance wins a name it shares with a corporation (the typed Standings' order, sideAddNames); 076's selected names use it too
+function gdPickIds(r, q){
   const one = (a) => Array.isArray(a) && a.length ? a.find(x => String(x.name).toLowerCase() === q.toLowerCase()) || a[0] : null;
   const al = one(r && r.alliances), co = one(r && r.corporations);
   return al ? {kind: 'alliance', id: al.id, name: al.name} : co ? {kind: 'corporation', id: co.id, name: co.name} : null;
@@ -27935,9 +27989,20 @@ async function gdToFleet(i){
 }
 // ---- the address (D15): #corp=<id> / #alliance=<id> while a group is open (no hashchange: replaceState, as setShareHash) ----
 function gdHashSet(g){ try{ history.replaceState(null, '', `#${g.kind === 'alliance' ? 'alliance' : 'corp'}=${g.id}`); }catch(e){ /* file:// in some browsers */ } }
-function gdOpenLink(kind, id){
+function gdOpenLink(kind, id, name){
   if(gd.g && gd.g.kind === kind && gd.g.id === id && (gd.d || gd.st === null)){ switchTab('group'); return; }
-  gdOpen({kind, id}, null);
+  gdOpen({kind, id, name: name || ''}, null);
+}
+// ---- the ways in (build queue 076, delivery 2, D16): a name elsewhere on the page that opens its group here; o.cls more classes,
+// o.tk the ticker: 'org' (orgTickerHtml, filled later) or its text ("[TK]"). One listener in gdInit for every one outside this tab ----
+function gdGoBtnHtml(kind, id, name, o = {}){
+  const k = kind === 'alliance' ? 'alliance' : 'corporation', nm = name || `${k === 'alliance' ? 'Alliance' : 'Corporation'} ${Number(id)}`;
+  return `<button type="button" class="${escapeHtml(o.cls ? `gd-go ${o.cls}` : 'gd-go')}" data-gd-go="${escapeHtml(k)}:${Number(id)}" data-gd-nm="${escapeHtml(name || '')}" title="${escapeHtml(`Open ${nm} in the ${cardName('group')}`)}">${escapeHtml(nm)}${gdGoTkHtml(k, id, o.tk)}</button>`;
+}
+function gdGoTkHtml(k, id, tk){ return tk === 'org' ? ` ${orgTickerHtml(k, id)}` : tk ? `<span class="tk">${escapeHtml(tk)}</span>` : ''; }
+function gdGoPress(b){
+  const [kind, id] = String(b.dataset.gdGo || '').split(':');
+  if(Number(id) > 0) gdOpenLink(kind, Number(id), b.dataset.gdNm || '');
 }
 // ---- presses ----
 function gdPress(t){
@@ -27993,6 +28058,7 @@ async function gdPodsSet(on){
   btn.addEventListener('click', () => switchTab('group'));
   panel.addEventListener('click', (ev) => { const t = ev.target.closest('button'); if(t && panel.contains(t)) gdPress(t); });
   panel.addEventListener('change', (ev) => { if(ev.target.matches('[data-gd-pods]')) gdPodsSet(ev.target.checked); });
+  if(typeof document.addEventListener === 'function') document.addEventListener('click', (ev) => { const t = ev.target.closest && ev.target.closest('button[data-gd-go]'); if(t && !panel.contains(t)) gdGoPress(t); });   // 076: the ways in (LESSON #36: the suites' stub DOM)
   document.getElementById('groupName').addEventListener('keydown', (e) => { if(e.key === 'Enter') gdSearch(); });
 })();
 
@@ -30557,8 +30623,8 @@ function itChipTap(ev, root){
   if(!c || !itNoHover() || it.armed === key || ev.detail === 0) return false;   // detail 0: the keyboard (Enter/Space)
   it.armed = key; c.classList.add('armed'); ev.preventDefault(); return true;
 }
-async function itGrpPress(b, root){
-  const [kind, id] = b.dataset.itGrp.split(':'), near = !!b.closest('#itNearList');
+async function itGrpPress(b, root, near = !!b.closest('#itNearList')){   // 076: the ticker menu passes near (its button may be redrawn by then)
+  const [kind, id] = b.dataset.itGrp.split(':');
   let v = itGrpTk(kind, Number(id));
   if(!v){ try{ v = await getOrg(kind, Number(id)); }catch(err){ v = null; } }
   if(!v || !v.ticker) return;   // no ticker to filter by (ESI didn't answer): nothing happens; the tip says what it would do
@@ -30567,6 +30633,102 @@ async function itGrpPress(b, root){
   const again = root.querySelector(`${near ? '#itNearList' : '#itFeedList'} [data-it-grp="${kind}:${Number(id)}"]`); if(again) again.focus({preventScroll: true});
   const f = root.querySelector('#itFeedList');   // a phone (the lists stacked): the Feed is below, so go to it, as a system's name does
   if(near && f && typeof window !== 'undefined' && window.innerWidth < 600 && f.scrollIntoView) f.scrollIntoView({block: 'start', behavior: 'smooth'});
+}
+// ---- build queue 076 (D16, D17; roadmap/group-analyzer-plan.md section 5): the ticker menu. A pilot chip's corporation or alliance (the
+// Feed; Near You has no chips since layout D, LESSON #186): a right-click, or a press and hold of IT_GRP_HOLD_MS where there's no right-click (a phone), opens ctxMenuOpen with
+// "Show only this <kind> in the Feed" (what a plain press does, unchanged) and "Open in the Group Analyzer". On a phone the first tap
+// still arms the chip (itChipTap); the tap that ends a hold is dropped (LESSON #167); Android's own contextmenu during a hold opens it once.
+const IT_GRP_HOLD_MS = 500, IT_GRP_HOLD_MOVE = 10;
+const itGrpHold = {t: 0, b: null, x: 0, y: 0, fired: false, eat: null};
+function itGrpMenu(b, root, x, y){
+  if(ctxMenu && ctxMenu.opener === b) return;   // already open for it (a hold, then Android's contextmenu)
+  const [kind, sid] = String(b.dataset.itGrp || '').split(':'), id = Number(sid), near = !!b.closest('#itNearList');
+  if(!id) return;
+  const v = itGrpTk(kind, id), word = kind === 'alliance' ? 'alliance' : 'corporation', on = itFlHas(kind, id);
+  ctxMenuOpen({opener: b, x, y, name: v ? v.name : (kind === 'alliance' ? 'Alliance' : 'Corporation'), sub: v ? itGrpTok(kind, v.ticker) : '', items: [
+    {label: on ? 'Take this filter off the Feed' : `Show only this ${word} in the Feed`, act: () => itGrpPress(b, root, near)},
+    {label: `Open in the ${cardName('group')}`, act: () => gdOpenLink(word, id, v ? v.name : '')}
+  ]});
+}
+function itGrpHoldClear(){ if(itGrpHold.t) clearTimeout(itGrpHold.t); itGrpHold.t = 0; }
+function itGrpHoldStart(e, root){
+  const b = e.target.closest && e.target.closest('button[data-it-grp]');
+  itGrpHoldClear(); itGrpHold.fired = false; itGrpHold.b = null;
+  if(!b || e.pointerType === 'mouse' || e.button > 0) return;
+  Object.assign(itGrpHold, {b, x: e.clientX, y: e.clientY});
+  itGrpHold.t = setTimeout(() => {
+    itGrpHold.t = 0;
+    if(!b.isConnected) return;
+    itGrpHold.fired = true;
+    const r = b.getBoundingClientRect(); itGrpMenu(b, root, r.left, r.bottom + 4);
+  }, IT_GRP_HOLD_MS);
+}
+function itGrpHoldMove(e){ if(itGrpHold.t && Math.hypot(e.clientX - itGrpHold.x, e.clientY - itGrpHold.y) > IT_GRP_HOLD_MOVE) itGrpHoldClear(); }
+function itGrpHoldEnd(e){
+  itGrpHoldClear();
+  if(itGrpHold.fired && itGrpHold.b && e.type === 'pointerup') itGrpHold.eat = {b: itGrpHold.b, until: Date.now() + 600};   // its click follows
+  itGrpHold.fired = false; itGrpHold.b = null;
+}
+function itGrpEat(e){   // the click that ends a press and hold that opened the menu does nothing else
+  const k = itGrpHold.eat; itGrpHold.eat = null;
+  if(!k || Date.now() > k.until || !k.b.contains(e.target)) return false;
+  e.preventDefault(); return true;
+}
+function itGrpContext(e, root){
+  const b = e.target.closest && e.target.closest('button[data-it-grp]');
+  if(!b || !root.contains(b)) return;
+  e.preventDefault();
+  if(itGrpHold.b === b){ itGrpHoldClear(); itGrpHold.fired = true; }   // Android: its contextmenu during a hold
+  if(e.clientX || e.clientY) itGrpMenu(b, root, e.clientX, e.clientY);
+  else{ const r = b.getBoundingClientRect(); itGrpMenu(b, root, r.left, r.bottom + 4); }   // the keyboard's menu key
+}
+// ---- the shared menu (076, D17): Intel's map menu's look (.it-rp-menu) laid over the page at the press. o: {opener, x, y, name, sub,
+// items: [{label, act, title}]}; the planned Pilot watch list adds its own items. A menu: no close button; Esc, Tab, a press outside, a
+// pick, or a scroll that moves its opener close it; Esc puts the focus back on its opener; arrows, Home and End move between its items.
+let ctxMenu = null;
+function ctxMenuOpen(o){
+  ctxMenuClose(false);
+  if(typeof document === 'undefined' || !document.body || !o || !o.items || !o.items.length) return;
+  const m = document.createElement('div');
+  m.className = 'it-rp-menu ctx-menu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', `${o.name || ''}${o.sub ? ` ${o.sub}` : ''}`);
+  m.innerHTML = `${ctxMenuHeadHtml(o)}<div class="it-rp-btns">${ctxMenuItemsHtml(o)}</div>`;
+  document.body.appendChild(m);
+  const W = window.innerWidth || 0, H = window.innerHeight || 0, mw = m.offsetWidth, mh = m.offsetHeight;
+  m.style.left = Math.max(4, Math.min(W - mw - 4, o.x || 0)) + 'px'; m.style.top = Math.max(4, Math.min(H - mh - 4, o.y || 0)) + 'px';
+  const st = {m, items: o.items, opener: o.opener || null}, at = (el) => { const r = el.getBoundingClientRect(); return [r.left, r.top]; };
+  st.r0 = st.opener ? at(st.opener) : null;
+  st.out = (e) => { if(!m.contains(e.target)) ctxMenuClose(false); };
+  // a scroll or resize closes it only when its opener moved under it (a list redrawn or scrolled elsewhere on the page leaves it open)
+  st.away = () => { const r = st.opener && st.opener.isConnected ? at(st.opener) : null; if(!r || !st.r0 || Math.abs(r[0] - st.r0[0]) > 4 || Math.abs(r[1] - st.r0[1]) > 4) ctxMenuClose(false); };
+  m.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-ctx-i]'); if(!b) return;
+    const it = st.items[Number(b.dataset.ctxI)]; ctxMenuClose(false); if(it && it.act) it.act();
+  });
+  m.addEventListener('keydown', ctxMenuKey);
+  document.addEventListener('pointerdown', st.out, true);
+  window.addEventListener('scroll', st.away, true); window.addEventListener('resize', st.away);
+  ctxMenu = st;
+  const b = m.querySelector('button'); if(b) b.focus({preventScroll: true});
+}
+function ctxMenuHeadHtml(o){ return o.name ? `<div class="it-rp-mh"><b>${escapeHtml(o.name)}</b> <span class="d">${escapeHtml(o.sub || '')}</span></div>` : ''; }
+function ctxMenuItemsHtml(o){ return o.items.map((it, k) => `<button type="button" role="menuitem" data-ctx-i="${Number(k)}" title="${escapeHtml(it.title || it.label)}">${escapeHtml(it.label)}</button>`).join(''); }
+function ctxMenuClose(back = true){
+  const st = ctxMenu; if(!st) return;
+  ctxMenu = null; st.m.remove();
+  document.removeEventListener('pointerdown', st.out, true);
+  window.removeEventListener('scroll', st.away, true); window.removeEventListener('resize', st.away);
+  if(back && st.opener && st.opener.isConnected) st.opener.focus({preventScroll: true});
+}
+function ctxMenuKey(e){
+  if(!ctxMenu) return;
+  if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); ctxMenuClose(); return; }
+  if(e.key === 'Tab'){ ctxMenuClose(false); return; }
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End'){
+    const bs = [...ctxMenu.m.querySelectorAll('button')], k = bs.indexOf(document.activeElement);
+    const nx = e.key === 'Home' ? 0 : e.key === 'End' ? bs.length - 1 : (k + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length;
+    if(bs[nx]) bs[nx].focus({preventScroll: true});
+    e.preventDefault();
+  }
 }
 function itShipChip(s){   // v2026.11.07.1: a button: only this ship in the Feed
   const on = itFlHas('ship', s.id), t = on ? 'Take this filter off the Feed' : `Show only ${s.name} in the Feed (reports naming it, kills where it died or killed)`;
@@ -35459,12 +35621,18 @@ function rsBind(root){
   });
   // v2026.11.11.1 (build queue 033): the sound list pressed, or opened or changed from the keys: that slot's old warning goes (itSndMsgDrop)
   el.addEventListener('pointerdown', (e) => { const s = e.target.closest && e.target.closest('select[data-it-snd]'); if(s && !s.disabled) itSndMsgDrop(s.dataset.itSnd, el); });
+  // build queue 076: the ticker menu (a right-click, or a press and hold on a phone)
+  el.addEventListener('contextmenu', (e) => itGrpContext(e, el));
+  el.addEventListener('pointerdown', (e) => itGrpHoldStart(e, el));
+  el.addEventListener('pointermove', itGrpHoldMove, {passive: true});
+  for(const t of ['pointerup', 'pointercancel']) el.addEventListener(t, itGrpHoldEnd);
   el.addEventListener('keydown', (e) => { const s = e.target.closest && e.target.closest('select[data-it-snd]'); if(s && !IT_SND_KEEP_KEYS.has(e.key)) itSndMsgDrop(s.dataset.itSnd, el); });
   el.addEventListener('click', (e) => {
     const tst = e.target.closest('[data-it-test]');   // v2026.11.01.8: ▶ Test: that slot's sound at this volume (the press also wakes the audio)
     if(tst){ itSndMsgDrop(tst.dataset.itTest, el); itAudioWake(); itPlaySound(tst.dataset.itTest); return; }   // v2026.11.11.1 (033): the slot's old warning goes
     const sx = e.target.closest('[data-it-sndx]');
     if(sx){ const sl = sx.dataset.itSndx; itSndRemove(sl); const again = el.querySelector(`[data-it-snd="${sl}"]`); if(again) again.focus({preventScroll: true}); return; }
+    if(itGrpEat(e)) return;   // 076: the tap that ended a press and hold on a ticker (its menu is open)
     if(itChipTap(e, el)) return;   // v2026.11.01.2: without hover, the first tap on a pilot chip shows its parts
     const fcx = e.target.closest('[data-it-fcx]');   // v2026.11.07.1: a chip's ×: that filter off; the focus to the next chip, or the search box
     if(fcx){
@@ -35573,7 +35741,7 @@ function rsBind(root){
     m = h.match(/(?:^|[#&])pilot=(\d+)(?!\d)/);
     if(m){ runPilotFromLink({id: Number(m[1])}); return; }
     m = h.match(/(?:^|[#&])pilotname=([^&]*)/);
-    if(m){ let n = ''; try{ n = decodeURIComponent(m[1].replace(/\+/g, ' ')); }catch(e){ n = ''; } runPilotFromLink({name: n}); return; }
+    if(m){ let n = ''; try{ n = decodeURIComponent(m[1].replace(/\+/g, ' ')); }catch(e){ n = ''; } runPilotFromLink({name: n, fromSel: true}); return; }
     m = h.match(/(?:^|[#&])(corp|alliance)=(\d+)(?!\d)/);   // build queue 075 (D15): a group's dossier
     if(m){ gdOpenLink(m[1] === 'corp' ? 'corporation' : 'alliance', Number(m[2])); return; }
     if(!/(?:^|[#&])kill=/.test(h)) return;
