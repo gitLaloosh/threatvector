@@ -171,6 +171,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #183 A mockup made before the items queued ahead of it were built can't show what they added: at the build review, put its new pieces (icons, names, places) beside the page as it is now.
 - #184 A control added to a list that wraps is checked at the sizes people use, on every kind of screen: a plan that sized the phone's column missed that a 1440 x 1000 window's column now wraps too.
 - #185 A mockup that wraps a page function can hide what the page does around that call: a wrapper that put the view back after a jump hid whPaint's own re-centring in the middle of a drag. Re-check each wrapped path on the real page.
+- #186 A function that still handles a place doesn't mean the place still draws the thing: a Near You branch outlived Near You's tickers. Before building on a plan's anchor, check that the builder for that place draws it today.
 
 **Checks and test machinery**
 
@@ -3039,3 +3040,14 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **Do this instead:** a prototype that replaces or wraps a page function lists in its README every page step that runs inside that call
   (here: `whPaint`'s own view rules). The build reads each one on the real page and keeps the mockup's tests that cover them, run against the
   page, not the prototype.
+
+## 186. A function that still handles a place doesn't mean the place still draws the thing
+
+- **What happened (build queue 076, 2026-12-03):** the Group Analyzer plan put the ticker menu in "the Feed and Near You", from `itGrpPress`'s
+  Near You branch (`b.closest('#itNearList')`). Since layout D (v2026.10.31.6) Near You's rows show pilot names (`itNearRowHtml`, `it-pl`
+  buttons) and an opened row shows the reports as typed (`itNearItemsHtml`): no pilot chip, no ticker. The branch was a leftover, and a
+  check written from the plan looked for a Near You ticker that can't exist.
+- **How it was caught:** the new check failed to find a chip with an alliance in Near You, even with every row opened.
+- **Do this instead:** for each place a plan names, find the builder that draws that place today and confirm it draws the thing (search
+  for the chip's builder, here `itPilotChip`, and list its callers). Tell the owner when a place no longer has it, before building.
+

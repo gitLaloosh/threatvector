@@ -1,6 +1,6 @@
 # Group Analyzer: a corporation's or alliance's dossier, fights first (build plan, research, 2026-12-02)
 
-> **BUILT as v2026.12.03.1** (build queue 075, delivery 1; see "Built" at the end). Delivery 2 (the ways in) is queue 076.
+> **BUILT as v2026.12.03.1** (build queue 075, delivery 1) **and v2026.12.03.2** (build queue 076, delivery 2); see the two "Built" sections at the end.
 > **Status:** QUEUED as **075** (delivery 1) and **076** (delivery 2, after 075 is merged) on 2026-12-02 ([stated] "yes"; `claude/build-queue/075-group-analyzer.md`, `076-group-analyzer-ways-in.md`). Written against `main` 529eb72, v2026.11.26.3; `check_plan_sources` 0 problems. Two deliveries (section 3). All decisions answered by the owner (section 2). Mockup: `group_analyzer_mockup_r9.html` (scripts and README: Project `claude/roadmap/group-dossier-mockup/`; the build session rebuilds it from them and commits it as `Claude outputs/group_analyzer_mockup.html` with delivery 1). Backlog: "Group dossier" in `areas/dscan-backlog-10.md`.
 > **Build review (075, 2026-12-02, build session):** every section 13 anchor found at its line on `main` 529eb72; the mockup rebuilt from the Project scripts passes its own test on that `main` (181 checks, 0 failed). Two clashes with the page decided by the owner (section 2b, B1 and B2) and written into 4.2, 4.9, 8 and 10; the `/universe/ids/` groups row verified from the page's code; 5 UNVERIFIED rows remain for the hand test (the queue file's "7" was a miscount: the lint lists 6 before that fix).
 
@@ -215,6 +215,23 @@ The build lists every class and function it adds in the pull request with why no
 - **Fleet tab:** `fk.fromLabel` carries the group's name; `fkPicksFromHtml` says "in this fight" for the group's picks and "from Intel" for Intel's.
 - **Check:** `tools/page_checks/group_analyzer_check.py` (made-up alliance, 8 corporations, 60 pilots, a 1,500-attacker kill; 1440 and 390; the handoffs; 5 mutants, all caught).
 - **Sources after the build:** the `/page/N/` row: `roadmap/dossier-fights-plan.md` Z3 reads `page` as a list modifier in zKillboard's own API description, not tied to `characterID`; still UNVERIFIED for group lists until the hand test.
+
+## Built (076, v2026.12.03.2, branch `076-group-analyzer-ways-in`)
+
+- **Build review (2026-12-02):** every section 5 anchor found on `main` 0d91b1e. The owner's answers ("your recommendations are fine"):
+  - The System Analyzer's NPC group gets no buttons.
+  - In the row of small groups, each line's group opens, and so does its corporation after the "·".
+  - Friendly's groups work as Hostile's.
+  - A selected plain name is tried as a pilot, then an **alliance**, then a corporation (the Group Analyzer's search order; the plan said corporation before alliance).
+  - The shared menu serves the ticker menu only; the map's and the Wormholes tab's menus are not moved onto it.
+- **Near You has no tickers** (found while building): since layout D its rows show pilot names (`itNearRowHtml`), and an opened row shows the reports as typed (`itNearItemsHtml`). The plan's "Feed and Near You" came from `itGrpPress`'s Near You branch, a leftover. The ticker menu is the Feed's (reports and kills); the owner was told mid-build.
+- **As built:**
+  - `gdGoBtnHtml` (class `gd-go`, `data-gd-go`) and `gdGoPress` (one document listener in `gdInit`), used by the Pilot Analyzer's side panel (`paAffOrgHtml(…, go)`, `paAffOrgsHtml`) and the System Analyzer (`saGroupGoHtml`, the first line as a `sa-link`; `saCorpLinesHtml`, `saCorpNameHtml`). `gdOpenLink` takes a name.
+  - The ticker menu: `itGrpMenu`, `itGrpHold*`, `itGrpEat` and `itGrpContext` on the Intel card. The shared menu: `ctxMenuOpen` / `ctxMenuClose` / `ctxMenuKey`, `.it-rp-menu.ctx-menu`. A scroll closes it only when its opener moved.
+  - Selected names: `runPilotFromLink({name, fromSel})`, `gdPickIds` (shared with `gdFind`), `runFitCheck`'s `opts.ids`, `TOOL_NAME_MAX` 100, new error **SHARE-04**; SHARE-03's trigger text updated.
+  - Extension 1.2.0: `eta-corp-link`, `eta-corp-page`, `eta-alliance-link`, `eta-alliance-page`; a selected group link; `MAX_NAME` 100.
+- **Info text:** `aff` (press either name), `hostile` and `neutral` (a folded "[Group Analyzer]" line). `intel`: none (it doesn't describe ticker presses).
+- **Checks:** `extension_check.py`, `pilot_chip_check.py`, `system_analyzer_check.py` and `affiliation_check.py` cases; 5 mutants, all caught.
 
 ## Sources
 
