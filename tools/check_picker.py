@@ -30,6 +30,7 @@ PREFIX = {
     'std': ['system'], 'org': ['system', 'pilot', 'intel'],
     'scan': ['system'], 'SCAN': ['system'], 'CYNO': ['system'],   # v2026.11.02.2: the Ships on Scan rail
     'pd': ['pilot'], 'PD': ['pilot'], 'lk': ['pilot'], 'LK': ['pilot'], 'pa': ['pilot'], 'PA': ['pilot'],
+    'gd': ['group', 'pilot'], 'GD': ['group', 'pilot'],   # 075: the Group Analyzer
     'zkb': ['pilot', 'intel'], 'ZKB': ['pilot', 'intel'],
     'fk': ['pilot', 'system', 'intel'], 'FK': ['pilot', 'system', 'intel'], 'fleet': ['pilot', 'system', 'intel'], 'FLEET': ['pilot', 'system', 'intel'],
     'my': ['myship'], 'MY': ['myship'], 'mys': ['myship'], 'MYS': ['myship'],
@@ -57,6 +58,7 @@ REGIONS = [
     (r'^// ==== SYSTEM ANALYZER', ['system']),
     (r'^// ---- PILOT AFFILIATION', ['pilot', 'system']),
     (r'^// ==== FLEET FROM A KILL', ['pilot', 'system', 'intel']),
+    (r'^// ==== GROUP ANALYZER', ['group', 'pilot']),          # 075: a corporation's or alliance's dossier
     (r'^// ---- INTEL TABLES', ['intel']),
     (r'^// ---- WORMHOLE TABLE', ['intel']),                      # 048: INTEL_WH (tools/jump_table_update.py)
     (r'^// ==== INTEL ', ['intel']),
@@ -71,6 +73,7 @@ CSS = {
     'sa': ['system'], 'side': ['system'], 'std': ['system'], 'vs': ['system', 'myship'], 'ds': ['system'], 'contacts': ['system'],
     'candidate': ['system'], 'candidates': ['system'], 'saResults': ['system'], 'tabDscan': ['system'],
     'sr': ['system'], 'scanRail': ['system'], 'scanCard': ['system'],
+    'gd': ['group', 'pilot'], 'group': ['group'], 'groupPanel': ['group'], 'tabGroup': ['group'], 'tabBtnGroup': ['group', 'layout'],   # 075
     'pd': ['pilot'], 'pdk': ['pilot'], 'fsz': ['pilot', 'intel'], 'lk': ['pilot'], 'lastkill': ['pilot'], 'pa': ['pilot'],
     'zk': ['pilot', 'intel'], 'zkb': ['pilot'], 'attacker': ['pilot'], 'finalblow': ['pilot'], 'lossrow': ['pilot'], 'tabPilot': ['pilot'],
     'pilotSideTag': ['pilot'], 'lastKillInfo': ['pilot'], 'lkPivotBtn': ['pilot'],
@@ -89,6 +92,7 @@ KEYS = {
     'intel': ['intel'], 'itnear': ['intel'], 'itfeed': ['intel'], 'INTEL': ['intel'],
     'sysan': ['system'], 'side': ['system'], 'hostile': ['system', 'intel'], 'neutral': ['system', 'intel'], 'friendly': ['system', 'intel'],
     'onscan': ['system'], 'pilots': ['system'], 'vs': ['system', 'myship'], 'SA': ['system'], 'SIDE': ['system'], 'DSCAN': ['system'],
+    'group': ['group'], 'gdossier': ['group'], 'GRP': ['group'],   # 075
     'aff': ['pilot'], 'dossier': ['pilot'], 'lastkill': ['pilot'], 'ZKB': ['pilot', 'intel'], 'SHARE': ['pilot', 'extension'],
     'fleet': ['pilot', 'system', 'intel'], 'fksum': ['pilot', 'system', 'intel'], 'fkvictim': ['pilot', 'system', 'intel'],
     'fkpilots': ['pilot', 'system', 'intel'], 'fkvs': ['pilot', 'system', 'intel'], 'FK': ['pilot', 'system', 'intel'],

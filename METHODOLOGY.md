@@ -366,6 +366,43 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
   the pilot whose dossier you came from first, then by DPS. Damage, its share and the final blow come from the
   killmail (no request). A fleet's main weapon is the one doing the most DPS on each fit.
 
+## A corporation or alliance (Group Analyzer, Group Dossier)
+
+- **Finding the group:** a name is looked up on ESI's /universe/ids/ (an alliance first when a corporation has the same
+  name), or a zKillboard corporation or alliance link is read for its id. `#corp=<id>` and `#alliance=<id>` in the address
+  open it, and show while a group is open.
+- **How far back:** as the Pilot Dossier. zKillboard's kill pages for the group, 200 kills each, newest first, until their
+  kills make more than 15 fights, the oldest kill on a page is over a year old, 3 pages are read, a page holds fewer than
+  200 or a page is over 20 MB of data. Read older reads the next page. Losses: one page, and only those inside the span the
+  kills cover (from 3 hours before the oldest kill read).
+- **Kept small:** each list is cut down as it arrives and kept for an hour in this browser: a kill keeps the victim, each
+  of the group's pilots on it (character, corporation, ship), the number of players on it, the 20 busiest other groups on
+  it and its value; a loss keeps the victim and its fit and the 20 top attackers. No whole killmail of a group is stored.
+- **Fights:** two of the group's kills are one fight when they share 2 of the group's pilots (1 when either kill had only
+  1 or 2 of them) and are within 3 hours of each other; chains of those are one fight. A loss joins a fight its pilot is
+  on; two losses join when they share 2 attackers (1 when either had only 1 or 2) within 3 hours. Each fight's sharing is
+  worked out from up to the 100 lowest pilot ids of the group's on each kill.
+- **A fight's row:** when (the first and last killmail), where, the group's pilots
+  (each counted once, in the ship of their newest kill or the ship they lost), its size (the most players on any of its
+  kills: solo 1, small gang 2–10, fleet 11 or more; a fight of losses only by the group's pilots), who was with them (other
+  players' groups on their kills) and against them (their victims' groups and their killers'), kills, losses and ISK
+  (zKillboard's values).
+- **They bring:** each fight's main hull is the one most of their pilots flew, leaving out logistics, interdictors, command
+  ships, covert ops and electronic attack ships unless nothing else was there; a type is that hull at that size, with the
+  median number of pilots. **They kill:** the victims by ship class (CCP's group), then by hull.
+- **Capsules** form fights like any kill but are left out of every count unless Count capsules is on (kept in this
+  browser, `tvGroupPods`). Which filter sections are folded is kept too (`tvGroupFold`). The filters reset when another
+  group opens.
+- **The strip:** ESI's record of the group (the year founded, a corporation's members and alliance, an alliance's number of
+  corporations), kept an hour, and zKillboard's all-time stats for it (kills, losses, danger, the share of solo kills and
+  the average gang), one request, kept an hour. Under it, from the kills read: the hours they kill in your own time zone,
+  their usual systems and their most active pilots.
+- **Where:** the system with the most of a fight's killmails, with the number of others.
+- **Handoffs:** a pilot's name opens the Pilot Analyzer on that hull (its own zKillboard lookups); Fit › builds that loss's
+  fit from the loss already read (item names from ESI) and runs it in the Fit Analyzer; Open in the Fleet tab reads the
+  fight's killmails from ESI (the newest 50 at most, 5 at a time) and opens them as Intel's kills open, nothing asked of
+  zKillboard until a fit is loaded.
+
 ## Sides and logging in with EVE (Standings, the profile's EVE tab)
 
 - **Standings lists:** your pilot's corporation and alliance are looked up again each time you analyze Local, so a

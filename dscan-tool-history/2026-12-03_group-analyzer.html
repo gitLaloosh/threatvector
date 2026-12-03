@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-03 — Group Analyzer: a corporation's or alliance's dossier</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Group Analyzer: a corporation's or alliance's dossier</h1>
+<p><span class="tag">Page</span><span class="tag">Group Analyzer</span><span class="tag">Fleet tab</span> 2026-12-03 &middot; <code>v2026.12.03.1</code> &middot; branch <code>075-group-analyzer</code> &middot; build queue 075, delivery 1 of 2 (plan <code>roadmap/group-analyzer-plan.md</code>; mockup <code>Claude outputs/group_analyzer_mockup.html</code>, layout I)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner wanted "something similar to the pilot dossier but applied to a corp or alliance", which "wouldn't get down to fits until you selected a pilot or a fit". After the first mockup he asked whether it should be "a list of "fights"" instead of hulls. Nine mockup rounds settled on layout I: a filter column, a one-line read of the group, and the group's facts in a strip under the search.</li>
+<li>Build review: two clashes with the page, both decided by the owner. B1 "Trimmed reader": the group's lists are trimmed as they arrive, so no whole killmail of a group is kept. B2 "Read on press": Open in the Fleet tab reads the fight's killmails from ESI first.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li>A new tab, <b>Group Analyzer</b> (<code>tabBtnGroup</code>, between the System Analyzer and the Pilot Analyzer; "Group" in a phone's More menu). It searches by full name (ESI <code>/universe/ids/</code>, an alliance first) or by zKillboard link.</li>
+<li>Its card, the <b>Group Dossier</b>, reads zKillboard's kill pages as the Pilot Dossier does: until 15 fights, a year back or 3 pages, with Read older for the next. Losses: one page, inside the span the kills cover. <code>gdFights</code> groups kills by the group's shared pilots, a loss joins its pilot's fight, and losses to the same enemies join each other.</li>
+<li>The filter column holds Show (Fights | Hulls, Count capsules), Size, They bring, They kill and Corporations ›. The filters in force show as Intel's Feed chips. A sentence above the list reads the group, and each phrase in it is a filter.</li>
+<li>A fight opens to:
+<ul>
+<li>its pilots by hull, as collapsible groups; a name opens the Pilot Analyzer on that hull;</li>
+<li>the group's losses there; Fit › analyzes that loss's fit in the Fit Analyzer;</li>
+<li>Open in the Fleet tab, which reads up to 50 killmails first. The Fleet tab names the group (<code>fk.fromLabel</code>) and Close comes back.</li>
+</ul></li>
+<li><code>zkbPilotList</code> takes a trim function (<code>o.trim</code>). <code>gdTrimKill</code> marks its kills <code>tg</code>, and <code>kmWhole</code> refuses them. <code>paAffEsi</code> takes its ESI kind.</li>
+<li><code>#corp=&lt;id&gt;</code> and <code>#alliance=&lt;id&gt;</code> open a group. The address shows them while a group is open.</li>
+<li>New browser keys: <code>tvGroupPods</code> (Count capsules) and <code>tvGroupFold</code> (folded sections).</li>
+<li>Errors GRP-01..04. Info text: <code>gdossier</code>. METHODOLOGY.md: "A corporation or alliance".</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>group_analyzer_check.py</code> uses a made-up alliance (8 corporations, 60 pilots) and a 1,500-attacker kill, at 1440 and 390. It covers reading and trimming, fights, capsules, filters, the handoffs, corporations, links, the Hulls view and Read older. All 5 mutants are caught.</li>
+<li>The mockup's own test passes on the rebuilt mockup (0 failed).</li>
+</ul>
+
+<h2>Hand test</h2>
+<ul>
+<li>Five rows are UNVERIFIED and wait for the owner's hand test:
+<ul>
+<li>zKillboard <code>/page/N/</code> on group lists;</li>
+<li>zKillboard's stats fields for groups;</li>
+<li>ESI's <code>member_count</code>, <code>date_founded</code> and <code>alliance_id</code>;</li>
+<li>ESI <code>/alliances/&lt;id&gt;/corporations/</code>;</li>
+<li>the zKillboard group URL shapes.</li>
+</ul></li>
+</ul>
+</body>
+</html>

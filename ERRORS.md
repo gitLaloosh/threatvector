@@ -109,6 +109,15 @@ pilot name.", "Paste a fit first.") carry no code: they are instructions, not er
 |---|---|---|---|---|---|---|
 | FLEET-01 | A fleet link that isn't complete | Fleet tab, opened from a link | A #fleet= link without a killmail ID and its 40-character hash, or with a pilot entry the page can't read (cut short when copied). | Copy the link again with Copy share link on the Fleet tab. |  | 2026-10-28 (v2026.10.14.94) ([2026-10-28_fleet-from-a-kill.html](dscan-tool-history/2026-10-28_fleet-from-a-kill.html)) |
 
+## GRP
+
+| Code | What | Where | Cause | What to check | Why it exists | Since |
+|---|---|---|---|---|---|---|
+| GRP-01 | No corporation or alliance by that name | Group Analyzer, the search | ESI's /universe/ids/ has no alliance or corporation by the name typed, and the text isn't a zKillboard corporation or alliance link. | Type the full name (not the ticker), or paste its zKillboard link. | ESI looks groups up by their name, not their ticker. | v2026.12.03.1 ([2026-12-03_group-analyzer.html](dscan-tool-history/2026-12-03_group-analyzer.html)) |
+| GRP-02 | zKillboard lookup for the group failed | Group Analyzer | zKillboard's /api/kills/ or /api/losses/ for the alliance or corporation answered a non-5xx error status or something that isn't a list (5xx is ZKB-01). | The status in the message; open the same zkillboard.com/api/... URL in a browser. |  | v2026.12.03.1 ([2026-12-03_group-analyzer.html](dscan-tool-history/2026-12-03_group-analyzer.html)) |
+| GRP-03 | A fight's killmails couldn't be read | Group Dossier, Open in the Fleet tab | None of the fight's killmails could be read from ESI before opening the Fleet tab. | Try again in a minute; the header's lookup gauge says whether ESI is answering. | The Fleet tab sorts the kills into fleets from every attacker on each killmail, which the dossier doesn't keep (roadmap/group-analyzer-plan.md B2). | v2026.12.03.1 ([2026-12-03_group-analyzer.html](dscan-tool-history/2026-12-03_group-analyzer.html)) |
+| GRP-04 | A loss's fit couldn't be built | Fit Analyzer, from Fit › in the Group Dossier | Turning that loss's killmail into a fit failed for a reason without its own code. | The message; open the loss on zKillboard. |  | v2026.12.03.1 ([2026-12-03_group-analyzer.html](dscan-tool-history/2026-12-03_group-analyzer.html)) |
+
 ## INTEL
 
 | Code | What | Where | Cause | What to check | Why it exists | Since |
