@@ -11,7 +11,7 @@ CCP's wormhole systems from the page's own tables; ESI answered from pyfa's SDE 
   * the risk shown is the share of the holes still possible (boxes that could have that little left, counted here one by one); a seeded run
     of 300;
   * polarization: a ship that jumped the same way under 5 minutes ago waits (or a free group goes); the finisher stays home until less than
-    10% while a safe step without it exists, and "Send … instead" is offered when only it has a safe trip; an answer no hole fits starts over;
+    10% while a safe step without it exists, and is the step, alone, when only it has a safe trip (080); an answer no hole fits starts over;
     groups are counted ("Megathron ×2") and the step says who goes last when it can close the hole; finishing on the other side, the first
     jump is "in";
   * saved fits' masses from the page's fit maths: a Higgs Anchor doubles the hull, a 100MN MWD adds 50,000 t before it, the ZPME mode is
@@ -30,7 +30,7 @@ CCP's wormhole systems from the page's own tables; ESI answered from pyfa's SDE 
     answers 44 px tall;
   * 072 (Project doc roadmap/hole-mass-runs-plan.md): the odds split in two (stuck + gone, not crit = 070's number for every step, Roll never
     "gone, not crit", the words name the far side), Crit picks the least stuck, the safe mass (Crit out Rmin / 2, Roll out Rmin, none coming in),
-    a Send X instead per finisher (lightest first, one sent frees only it), Carry on never matches a lost ship; + Finisher (its side, Add off
+    a saved run's Send X instead (072 to 078) replayed, freeing only that finisher, Carry on never matches a lost ship; + Finisher (its side, Add off
     until its masses, the log, Undo), Change → + Ship asks its side and Undo goes back past Carry on with the rows, 5 ships at most; saved runs
     (replay = live, a reload resumes the same step, two at once, Open, Delete asks, WH-01 when the browser refuses with the box in view, deleting
     another run saves this one, a finished run stays); "mass mass" never in the connection list; a ship lost (alone on the finish side, part way
@@ -43,6 +43,10 @@ CCP's wormhole systems from the page's own tables; ESI answered from pyfa's SDE 
     the answers Gone, < 10%, < 50%, > 50% in their colours with the next jump or "not expected" under each; the tags; a slow safe plan's two way
     cards (nothing nested, the one in use pressed, the other picks), the faster one only when it is faster (D16); "> 50%" cyan in the
     connection list (D17); a phone: the sheet 90% during a run, 44 px;
+  * 080 (Project doc roadmap/mass-finisher-fix-plan.md): Crit with a finisher (two Megathrons and an Onyx-like finisher), every hole of a fresh B274
+    and of a D382 at less than 50%, taking the steps shown: every run ends crit; when only a step with the finisher is safe it is that finisher alone
+    (D1; with two, one, the heavier, D2), it stays a finisher (D3) and the faster way beside it never sends a kept finisher (D6, also over 100
+    U210 holes); the Details say nothing of it being kept (D7);
   * mutants; no page errors.
 """
 import sys, os, json, tempfile, re
@@ -102,7 +106,9 @@ REPLAY = """([code, st, goal, fin, ships, M, R0, maxSteps]) => {
 SHIPS = {'mega': {'name': 'Megathron', 'label': 'Megathron', 'modes': [{'k': 'hot', 'lab': 'MWD on', 'm': 296800}, {'k': 'cold', 'lab': 'prop off', 'm': 196800}]},
          'phobos': {'name': 'Phobos', 'label': 'Phobos', 'modes': [{'k': 'hot', 'lab': 'MWD on', 'm': 38000}, {'k': 'cold', 'lab': 'prop off', 'm': 28000}, {'k': 'zpme', 'lab': 'ZPME on', 'm': 5600}]},
          'heron': {'name': 'Heron', 'label': 'Heron', 'modes': [{'k': 'hot', 'lab': 'MWD on', 'm': 1650}, {'k': 'cold', 'lab': 'prop off', 'm': 1150}]},
-         'bs': {'name': 'Battleship', 'label': 'Battleship', 'modes': [{'k': 'hot', 'lab': 'MWD on', 'm': 150000}, {'k': 'cold', 'lab': 'prop off', 'm': 100000}]}}
+         'bs': {'name': 'Battleship', 'label': 'Battleship', 'modes': [{'k': 'hot', 'lab': 'MWD on', 'm': 150000}, {'k': 'cold', 'lab': 'prop off', 'm': 100000}]},
+         # 080: a light finisher with a ZPME (made-up masses, the size of the research session's)
+         'onyx': {'name': 'Onyx', 'label': 'Onyx', 'modes': [{'k': 'hot', 'lab': 'MWD on', 'm': 130800}, {'k': 'cold', 'lab': 'prop off', 'm': 30800}, {'k': 'zpme', 'lab': 'ZPME on', 'm': 50}]}}
 
 def route(ctx):
     def h(r):
@@ -180,7 +186,8 @@ FASTSTUCK = """() => { const mk = (n, h, c, z) => ({name: n, label: n, modes: [{
   const h = hmHole('N766'), ships = [mk('Hauler', 90000, 40000, 8000), mk('Megathron', 296800, 196800), mk('Brick', 200000, 100000)];
   const pl = {H: h, M0: h.M0, goal: 'crit', fin: 'this', here: 'A', there: 'B', ships: ships.map(x => ({...x, modes: x.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})), P: hmPoss(h.M0, 'reduced'), obs: 'reduced', hist: [], done: '', reset: false, free: [], part: null};
   const st = hmNext(pl, Date.now()); return st && st.fast ? [st.fast.m, st.fast.stuck, st.fast.risk] : null; }"""
-# the safe mass: Crit out Rmin / 2, Roll out Rmin (rounded down to 100 t), coming in no sentence; never "No ship is light enough" beside Send X
+# the safe mass: Crit out Rmin / 2, Roll out Rmin (rounded down to 100 t), coming in no sentence; 080: the finisher that alone is safe is the step,
+# and the Details don't say it's kept (D7)
 SAFE = """([mega, phobos, heron]) => {
   const res = [], mk = (code, st, goal, ships) => { const h = hmHole(code); return {H: h, M0: h.M0, goal, fin: 'this', here: 'A', there: 'B', ships: ships.map(s => ({...s, modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})), P: hmPoss(h.M0, st), obs: st, hist: [], done: '', reset: false, free: [], part: null}; };
   for(const goal of ['crit', 'roll']) for(const code of ['D382', 'B274']){
@@ -190,16 +197,16 @@ SAFE = """([mega, phobos, heron]) => {
     const q = mk(code, 'critical', goal, [mega]); q.ships[0].at = 'other'; const c = hmNext(q, Date.now()); if(c && !c.none) res.push({goal, code, in: true, txt: hmSafeTxt(q, c), home: c.home});
   }
   const pf = mk('D382', 'reduced', 'crit', [mega, {...heron, fin: true}]), sf = hmNext(pf, Date.now()), div = document.createElement('div'); div.innerHTML = hmDetHtml(pf, sf, {det: true}, 'Details');
-  res.push({fin: true, alt: !!sf.finAlt, txt: div.textContent});
+  res.push({fin: true, alone: sf.risk === 0 && sf.g.length === 1 && !!pf.ships[sf.g[0].i].fin, txt: div.textContent});
   return res; }"""
-# a "Send X instead" per finisher, lightest first; one sent frees only it (a log entry replayed by hmRunPl, as the panel does)
+# two finishers, everything else risky: one goes, the heavier (080 D2); a saved run of the older page with a Send X instead ({t: 'free'}) still
+# replays and frees only that one (a log entry replayed by hmRunPl, as the panel does)
 FREE = """([mega, phobos, heron]) => {
   const ships = [mega, {...phobos, fin: true}, {...heron, fin: true}].map(s => hmRunShip(s));
   const run = {code: 'D382', st0: 'reduced', goal: 'roll', fin: 'this', here: {id: 1, name: 'A'}, there: {id: 2, name: 'B'}, ships, log: []};
-  const p0 = hmRunPl(run), s0 = hmNext(p0, Date.now()), H0 = {pv: hmPreview(p0), det: false}, ws = hmWaysOf(p0, s0, H0, Date.now()), div = document.createElement('div'); div.innerHTML = ws ? hmWaysHtml(p0, s0, H0, ws) : '';
-  const btns = [...div.querySelectorAll('[data-hm-f]')].map(b => [Number(b.dataset.hmF), b.textContent]);
-  run.log.push({t: 'free', i: btns.length ? btns[0][0] : 2}); const p1 = hmRunPl(run), s1 = hmNext(p1, Date.now());
-  return {risk: s0.risk, alt: s0.finAlt || null, btns, after: s1 && s1.g ? s1.g.map(x => x.i) : null, free: p1.free}; }"""
+  const p0 = hmRunPl(run), s0 = hmNext(p0, Date.now());
+  run.log.push({t: 'free', i: 2}); const p1 = hmRunPl(run), s1 = hmNext(p1, Date.now());
+  return {risk: s0.risk, first: s0.g.map(x => x.i), after: s1 && s1.g ? s1.g.map(x => x.i) : null, free: p1.free}; }"""
 # Carry on matches a kept ship by its label, never a lost one: two Megathrons, the second out; the first lost; carried on with one Megathron
 CARRY = """([mega]) => {
   const run = {code: 'B274', st0: 'fresh', goal: 'roll', fin: 'this', here: {id: 1, name: 'A'}, there: {id: 2, name: 'B'}, ships: [hmRunShip(mega), hmRunShip(mega)], log: [
@@ -218,15 +225,64 @@ def calc072(pg, out):
     if not fs or abs(fs[0] - 196800) > 1 or fs[1] > 0.0078 or fs[2] < 0.24: out.append(f'the faster offer isn\'t the least stuck (Hauler, Megathron, Brick on an N766 at less than 50%): {fs}')
     for r in pg.evaluate(SAFE, [SHIPS['mega'], SHIPS['phobos'], SHIPS['heron']]):
         if r.get('fin'):
-            if r['alt'] and 'No ship is light enough' in r['txt']: out.append(f'"No ship is light enough" beside a safe Send X instead: {r["txt"][:200]!r}')
+            if not r['alone']: out.append('080 D1: Crit, D382 at less than 50%, Megathron and a Heron finisher: the step isn\'t the Heron alone')
+            if 'kept for the end' in r['txt'] or 'No ship is light enough' in r['txt']: out.append(f'080 D7: the Details beside the finisher\'s step: {r["txt"][:200]!r}')
         elif r.get('in'):
             if r['txt']: out.append(f'{r["goal"]} {r["code"]} coming in has a safe-mass sentence: {r["txt"]!r}')
         elif r['safe'] != r['want'] or not r['home']: out.append(f'{r["goal"]} {r["code"]} out: the safe mass is {r["safe"]}, want {r["want"]}')
     fr = pg.evaluate(FREE, [SHIPS['mega'], SHIPS['phobos'], SHIPS['heron']])
-    if not fr['alt'] or [b[0] for b in fr['btns']] != [2, 1] or not all('Sends the finisher now' in b[1] and 'Use this' in b[1] for b in fr['btns']): out.append(f'two finishers: a way card each, lightest first: {fr["alt"]} {fr["btns"]}')
-    if not fr['after'] or 2 not in fr['after'] or 1 in fr['after']: out.append(f'one finisher sent frees only it: the next step is {fr["after"]} (free {fr["free"]})')
+    if fr['risk'] != 0 or fr['first'] != [1]: out.append(f'080 D2: two finishers, everything else risky: the step isn\'t the heavier finisher alone (risk {fr["risk"]}, {fr["first"]})')
+    if fr['free'] != [2] or not fr['after'] or 2 not in fr['after'] or 1 in fr['after']: out.append(f'a saved run\'s Send X instead frees only that finisher: the next step is {fr["after"]} (free {fr["free"]})')
     ca = pg.evaluate(CARRY, [SHIPS['mega']])
     if ca != [['other', True]]: out.append(f'Carry on matched a kept Megathron to the lost one: {ca}')
+
+# ---- 080 (Project doc roadmap/mass-finisher-fix-plan.md): the finisher is sent when it's the only safe step
+# D1/D2/D6 at the first step of a D382 at less than 50%, Crit: one finisher and two
+STEP080 = """([mega, onyx]) => { const h = hmHole('D382'), mk = (ships) => ({H: h, M0: h.M0, goal: 'crit', fin: 'this', here: 'A', there: 'B',
+    ships: ships.map(s => ({...s, modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})), P: hmPoss(h.M0, 'reduced'), obs: 'reduced', hist: [], done: '', reset: false, free: [], part: null});
+  const one = (pl) => { const st = hmNext(pl, Date.now()), kept = (i) => pl.ships[i].fin && !(pl.free || []).includes(i);
+    return {risk: st.risk, g: st.g.map(x => [x.i, kept(x.i)]), fast: st.fast ? st.fast.g.map(x => [x.i, kept(x.i)]) : null, st}; };
+  const a = one(mk([mega, mega, {...onyx, fin: true}])), b = one(mk([mega, {...onyx, fin: true}, {...onyx, fin: true}]));
+  // D3: sent this way it stays a finisher
+  const p = mk([mega, mega, {...onyx, fin: true}]), s = hmNext(p, Date.now()); hmApply(p, s, 'reduced', Date.now());
+  return {a: {risk: a.risk, g: a.g, fast: a.fast}, b: {risk: b.risk, g: b.g, fast: b.fast}, free: p.free, fin: p.ships[2].fin}; }"""
+# D6 over many holes: a fresh U210 (3,000,000 t, 375,000 t a jump), Crit, two Megathrons and an Onyx finisher, taking the steps shown: no faster way sends a kept finisher
+# (before less than 10%, where 072 already lets the finisher go)
+FAST080 = """([mega, onyx]) => { const h = hmHole('U210'); let bad = 0, steps = 0, first = null;
+  for(let k = 0; k < 100; k++){ const M = h.M0 * (0.9005 + 0.002 * k), pl = {H: h, M0: h.M0, goal: 'crit', fin: 'this', here: 'A', there: 'B',
+      ships: [mega, mega, {...onyx, fin: true}].map(s => ({...s, modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})), P: hmPoss(h.M0, 'fresh'), obs: 'fresh', hist: [], done: '', reset: false, free: [], part: null};
+    let R = M, now = Date.now();
+    for(let n = 0; n < 80; n++){ const s = hmNext(pl, now); if(!s || s.none || s.risk >= 0.99) break; steps++;
+      if(pl.obs !== 'critical' && s.fast && s.fast.g.some(x => pl.ships[x.i].fin && !(pl.free || []).includes(x.i))){ bad++; if(!first) first = `hole ${Math.round(M)}, step ${n + 1}: faster ${hmShortTxt(pl, s.fast)}`; }
+      R -= s.m; if(R <= 0) break; now = Math.max(now, s.wait) + 60e3; hmApply(pl, s, hmSt(M, R), now); if(pl.done) break; } }
+  return {bad, steps, first}; }"""
+
+def calc080(pg, out):
+    fin =[dict(SHIPS['mega']), dict(SHIPS['mega']), dict(SHIPS['onyx'], fin=True)]
+    # every run ends crit: a fresh B274 (60 holes) and a D382 at less than 50% (60 holes x 3 amounts left)
+    ends, bad = {}, []
+    for f in [0.9 + 0.2 * i / 59 for i in range(60)]:
+        M = 2000000 * f
+        runs = [('B274', 'fresh', M)] + [('D382', 'reduced', M * x) for x in (0.15, 0.3, 0.45)]
+        for code, st, R0 in runs:
+            r = pg.evaluate(REPLAY, [code, st, 'crit', 'this', fin, M, R0, 120])
+            ends[r['end']] = ends.get(r['end'], 0) + 1; bad += r['bad']
+            if r['end'] != 'crit' and len(bad) < 3: bad.append(f'{code} {st}, hole {M:.0f}, {R0:.0f} left: the run ended "{r["end"]}" after {r["n"]} steps')
+    if bad or set(ends) != {'crit'}: out.append(f'080 D1: Crit with a finisher, taking the steps shown: {ends}; {bad[0] if bad else ""}')
+    s = pg.evaluate(STEP080, [SHIPS['mega'], SHIPS['onyx']])
+    if s['a']['risk'] != 0 or s['a']['g'] != [[2, True]]: out.append(f'080 D1: only the finisher is safe: the step isn\'t the Onyx alone ({s["a"]})')
+    if not s['a']['fast'] or any(k for i, k in s['a']['fast']): out.append(f'080 D6: the faster way beside the finisher\'s step: {s["a"]["fast"]}')
+    if s['b']['risk'] != 0 or len(s['b']['g']) != 1 or not s['b']['g'][0][1]: out.append(f'080 D2: two finishers, only they are safe: the step isn\'t one of them alone ({s["b"]})')
+    if s['b']['fast'] and any(k for i, k in s['b']['fast']): out.append(f'080 D6: two finishers: the faster way sends a finisher ({s["b"]["fast"]})')
+    if s['free'] != [] or not s['fin']: out.append(f'080 D3: the finisher sent this way isn\'t kept afterwards (free {s["free"]})')
+    # nothing safe at all (a Megathron and a Battleship finisher, a D382 at less than 50%, Crit): the finisher is still kept, the risky step goes
+    # without it (D1 is only for a safe step; 072's rule otherwise)
+    ns = pg.evaluate("""([mega, bs]) => { const h = hmHole('D382'), pl = {H: h, M0: h.M0, goal: 'crit', fin: 'this', here: 'A', there: 'B',
+        ships: [mega, {...bs, fin: true}].map(s => ({...s, modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})), P: hmPoss(h.M0, 'reduced'), obs: 'reduced', hist: [], done: '', reset: false, free: [], part: null};
+      const st = hmNext(pl, Date.now()); return {risk: st.risk, g: st.g.map(x => x.i)}; }""", [SHIPS['mega'], SHIPS['bs']])
+    if not ns['risk'] > 0 or ns['g'] != [0]: out.append(f'nothing safe: the finisher isn\'t kept home ({ns})')
+    fa = pg.evaluate(FAST080, [SHIPS['mega'], SHIPS['onyx']])
+    if fa['bad'] or fa['steps'] < 100: out.append(f'080 D6: U210, a faster way sends the finisher {fa["bad"]} times in {fa["steps"]} steps ({fa["first"]})')
 
 def calc_cases(pg, out, parts):
     if parts is None or 'calc' in parts:
@@ -256,13 +312,11 @@ def calc_cases(pg, out, parts):
             let c = 0; for(const x of P) if(x[1] - x[3] - m <= 0) c++; worst = Math.max(worst, Math.abs(c / P.length - hmShare(P, m))); seen++; }
           return {worst, seen}; }""")
         if rk['worst'] > 1e-9: out.append(f'the risk shown differs from the share of possible holes by {rk["worst"]}')
-        # a step marked risky shows its odds and the safe mass; a reduced hole where only the finisher has a safe trip offers it
+        # 080 D1 (Roll too): a reduced hole where only the finisher has a safe trip sends it, alone; 072 had kept it home and offered it
         fa = pg.evaluate("""([mega, heron]) => { const h = hmHole('D382'), pl = {H: h, M0: h.M0, goal: 'roll', fin: 'this', here: 'A', there: 'B',
             ships: [mega, {...heron, fin: true}].map(s => ({...s, modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})), P: hmPoss(h.M0, 'reduced'), obs: 'reduced', hist: [], done: '', reset: false, finOk: false};
-          const st = hmNext(pl, Date.now()); return {fin: st.g.some(x => pl.ships[x.i].fin), alt: !!st.finAlt, risk: st.risk, safe: st.safe}; }""", [SHIPS['mega'], SHIPS['heron']])
-        if fa['fin']: out.append('the finisher goes at less than 50% while it is kept for the end')
-        if fa['risk'] > 0 and not fa['alt']: out.append('a risky step without the finisher doesn\'t offer "Send … instead"')
-        if fa['risk'] > 0 and fa['safe'] % 100: out.append(f'the safe mass isn\'t rounded down to 100 t ({fa["safe"]})')
+          const st = hmNext(pl, Date.now()); return {g: st.g.map(x => [x.i, !!pl.ships[x.i].fin]), risk: st.risk}; }""", [SHIPS['mega'], SHIPS['heron']])
+        if fa['risk'] != 0 or fa['g'] != [[1, True]]: out.append(f'080 D1: Roll, only the finisher has a safe trip: the step isn\'t it alone ({fa})')
         # the finisher: home on step 1 (a safe step without it exists), out once the hole says less than 10%
         f1 = pg.evaluate("""([mega, phobos]) => { const h = hmHole('B274'), mk = (st) => ({H: h, M0: h.M0, goal: 'roll', fin: 'this', here: 'A', there: 'B',
             ships: [mega, {...phobos, fin: true}].map(s => ({...s, modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})), P: hmPoss(h.M0, st), obs: st, hist: [], done: '', reset: false, finOk: false});
@@ -305,6 +359,7 @@ def calc_cases(pg, out, parts):
         if not (sl['heron'][0] and sl['heron'][2] and 195 * 60e3 <= sl['heron'][1] <= 205 * 60e3): out.append(f'a Heron alone: 80 steps aren\'t about 3 h 20 min with polarization ({sl["heron"]})')
         if sl['dur'] != ['3 min', '25 min', '3 h 20 min', '1 h']: out.append(f'durations: {sl["dur"]}')
         calc072(pg, out)
+        calc080(pg, out)
 
 def ui_cases(b, html, out, errs, parts):
     if parts is not None and not ({'fit', 'ui'} & set(parts)): return
@@ -653,13 +708,17 @@ def lost_cases(b, html, out, errs, parts):
     more(pg, 'Ship lost'); pg.select_option('.hm-pop [data-hm-lf="i"]', '2'); pg.wait_for_timeout(150); clk(pg, '.hm-pop [data-hm="lfgo"]', 400)
     p = [pg.evaluate("() => document.querySelector('.hm-pop .hm-now') && document.querySelector('.hm-pop .hm-now').textContent"), 'Ship lost' not in more_items(pg)]
     if not p[0] or 'No ships left: add one with + Finisher, or with Change.' not in p[0] or not p[1]: out.append(f'L5: every ship lost: {p}')
-    # L4: the finisher lost: no Send X instead, "add one with + Finisher"; L6: a replacement on Carry on, on the far side, not matched to the lost one
+    # L4: the finisher lost: "add one with + Finisher" (before, 080: the Heron, the only safe trip, is the step in use, tagged Safe; the way beside it,
+    # the faster one when its plan is faster, doesn't send the Heron, D6); L6: a replacement on Carry on, on the far side, not matched to the lost one
     more(pg, 'Change ships or goal'); pg.evaluate("() => { const H = hmState(); H.ships = []; hmSave(); H.prev = null; hmPaint(); }"); pg.wait_for_timeout(150)
     setup_run(pg, ids, 'd', 'crit', ['mf1', 'mf3'], fins=(1,))
-    if not pg.locator('.hm-pop [data-hm="finnow"]').count(): out.append('L4: no Send Heron instead to begin with')
+    p = pg.evaluate("""() => { const H = hmState(), on = document.querySelector('.hm-pop .hm-way[aria-pressed="true"]') || document.querySelector('.hm-pop .hm-now'),
+        other = [...document.querySelectorAll('.hm-pop .hm-way[aria-pressed="false"]')].map(e => e.querySelector('.hm-do').textContent);
+      return [H.step.risk, H.step.g.map(x => H.pl.ships[x.i].name), on && on.querySelector('.it-gtag').textContent, on && on.querySelector('.hm-do').textContent, other]; }""")
+    if p[0] != 0 or p[1] != ['Heron'] or not (p[2] or '').startswith('Safe') or 'Heron' not in (p[3] or '') or any('Heron' in o for o in p[4]): out.append(f'L4/080: Crit, the Heron the only safe trip: the step in use isn\'t it, Safe, or the way beside it sends it: {p}')
     more(pg, 'Ship lost'); pg.select_option('.hm-pop [data-hm-lf="i"]', '1'); pg.wait_for_timeout(150); clk(pg, '.hm-pop [data-hm="lfgo"]', 400)
     t = pop_text(pg) or ''
-    if pg.locator('.hm-pop [data-hm="finnow"]').count() or 'add one with + Finisher' not in t: out.append(f'L4: the finisher lost: {t[t.find("No fully"):][:240]!r}')
+    if 'add one with + Finisher' not in t: out.append(f'L4: the finisher lost: {t[t.find("No fully"):][:240]!r}')
     answer(pg)
     more(pg, 'Change ships or goal'); clk(pg, '.hm-pop [data-hm="add"]')
     n = pg.evaluate("() => hmState().ships.length - 1")
@@ -761,7 +820,11 @@ MUTANTS = [
      "for(let i = 0; i < n; i++){ const M = M0; P.push([M, M, h, h]); } return P; }", ('calc',)),
     ('points instead of boxes (the mockup\'s)', "  const Ml = c[0] - c[2], Mh = c[0] + c[2], Rl = c[1] - c[3] - m, Rh = c[1] + c[3] - m;", "  const Ml = c[0], Mh = c[0], Rl = c[1] - m, Rh = c[1] - m;", ('calc',)),
     ('the out-jump rule loosened (no trip back counted)', "mb = Math.max(...back), need = crit ? all : all - mb;", "mb = Math.max(...back), need = m;", ('calc',)),
-    ('the finisher not kept for the end', "pool = pl.obs === 'critical' || !nf.length ? C : nf;", "pool = C;", ('calc',)),
+    ('the finisher not kept until it\'s needed', "pool = pl.obs === 'critical' || !nf.length || finSafe ? C : nf;", "pool = C;", ('calc',)),
+    # 080
+    ('the finisher not sent when it is the only safe step (080, D1)', "pool = pl.obs === 'critical' || !nf.length || finSafe ? C : nf;", "pool = pl.obs === 'critical' || !nf.length ? C : nf;", ('calc',)),
+    ('two finishers sent together, heaviest first (080, D2)', "const fk = finSafe ? 'fn' : 'fin';", "const fk = 'fin';", ('calc',)),
+    ('the faster way sending the finisher (080, D6)', "const f = (finSafe ? nf : pool).filter(", "const f = pool.filter(", ('calc',)),
     ('no polarization', "return t && now - t < WH_MASS_POL_MS ? t + WH_MASS_POL_MS : 0;", "return 0;", ('calc',)),
     ('an impossible answer kept', "  if(!P.length && obs !== 'gone'){ P = hmPoss(pl.M0, obs); pl.reset = true; }", "", ('calc',)),
     ('the risk by the smallest left only', "function hmShare(P, m){ return P.length ? hmLe(P, m) / P.length : 0; }", "function hmShare(P, m){ return P.length && P[0][1] <= m ? 1 : 0; }", ('calc',)),
@@ -785,7 +848,7 @@ MUTANTS = [
     ('one share for both (no split)', "stuck: crit ? hmShare(P, all - mb) : hmShare(P, need)", "stuck: hmShare(P, need)", ('calc',)),
     ('the faster offer by the total, not stuck first', "c.m >= 2 * st.m).sort((a, b) => a.stuck - b.stuck || a.risk - b.risk ||", "c.m >= 2 * st.m).sort((a, b) => a.risk - b.risk ||", ('calc',)),
     ('the safe mass by 070\'s formula', "const safeOut = crit ? Rmin / 2 : Rmin;", "const safeOut = Rmin - ((fr || best).need - (fr || best).m);", ('calc',)),
-    ('one Send X instead frees every finisher', "pl.free = pl.free.concat([e.i]);", "pl.free = pl.ships.map((s, k) => k);", ('calc',)),
+    ('a saved run\'s Send X instead frees every finisher',"pl.free = pl.free.concat([e.i]);", "pl.free = pl.ships.map((s, k) => k);", ('calc',)),
     ('Carry on matching a lost ship', "!used.has(j) && !o.lost && !o.pod && o.label === s.label", "!used.has(j) && o.label === s.label", ('calc',)),
     ('an added finisher always on this side', "pl.ships.push({...fit(e.ship), at: e.at, last: {out: 0, back: 0}});", "pl.ships.push({...fit(e.ship), at: 'this', last: {out: 0, back: 0}});", ('runs',)),
     ('no save after an answer', "Remove the connection to ${whName(l.a === n ? l.b : l.a)}?`; }\n  hmRunSave();", "Remove the connection to ${whName(l.a === n ? l.b : l.a)}?`; }", ('runs',)),
@@ -811,7 +874,7 @@ if __name__ == '__main__':
         b = p.chromium.launch()
         out, errs = cases(b, HTML)
         for o in out: check(False, o)
-        check(not out, 'the steps (crit, roll, both sides, the risk, the finisher, polarization, words, a slow plan\'s faster jump, the time), fits\' and hulls\' masses, the panel, + Add\'s Linked to, a phone; 072: the odds split, stuck first, the safe mass, + Finisher, saved runs, WH-01, a ship lost; 078: the gauge, the ways, the answers, More…')
+        check(not out, 'the steps (crit, roll, both sides, the risk, the finisher, polarization, words, a slow plan\'s faster jump, the time), fits\' and hulls\' masses, the panel, + Add\'s Linked to, a phone; 072: the odds split, stuck first, the safe mass, + Finisher, saved runs, WH-01, a ship lost; 078: the gauge, the ways, the answers, More…; 080: the finisher sent when it\'s the only safe step')
         check(not errs, f'no page errors {errs[:3]}')
         for name, old, new, parts in MUTANTS:
             if PAGE.count(old) != 1: check(False, f'mutant "{name}": its line isn\'t in the page once'); continue

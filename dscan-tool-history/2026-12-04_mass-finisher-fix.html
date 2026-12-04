@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-04 — Mass planner: the finisher goes when it's the only safe step</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Mass planner: the finisher goes when it's the only safe step</h1>
+<p><span class="tag">Page</span><span class="tag">Wormholes</span> 2026-12-04 &middot; <code>v2026.12.04.2</code> &middot; branch <code>080-mass-finisher-fix</code> &middot; build queue 080, delivery 1 of 2 (plan <code>roadmap/mass-finisher-fix-plan.md</code>; no mockup, the owner's choice: the layout doesn't change)</p>
+
+<h2>Why</h2>
+<ul>
+<li>A research session ran the Mass planner's own steps for the owner's rolling fleet (Megathrons and an Onyx finisher, on his hole's statics), always taking the step shown, over every hole mass in ±10%. With goal Crit and the Onyx marked Finisher, 17–49% of runs closed the hole instead of critting it.</li>
+<li>The cause: since 072 a finisher is kept out of the steps until the hole says less than 10%. When every step without it was risky and the finisher alone was safe, the step shown was the risky battleship trip and the finisher was only a "Send X instead" card beside it.</li>
+<li>The owner: "Roll and Crit (Recommended)" (one rule for both goals), "Finisher fix first (Recommended)" (this delivery alone; the look-ahead is the second), "No mockup (Recommended)". At the build review: "No finisher in it (Recommended)" for the faster card, "Drop it (Recommended)" for the Details line.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>The step</b> (<code>hmNext</code>, everyone on the finish side): when every group without a kept finisher is risky and some group with one is safe (<code>finSafe</code>), the finishers join the pool and the safe step is the step (D1). Among those, the fewest finishers first, then the heaviest (D2: with two finishers, the heavier goes alone). Sent this way it stays a finisher: nothing is freed, and the rule is asked again every step (D3). Every other case keeps today's order.</li>
+<li><b>The faster card</b> beside it (078's two ways, when its plan is faster) is then chosen from groups without a kept finisher only, so it stays the risky battleship step (D6).</li>
+<li><b>Send X instead is gone</b>: it could only show in the case D1 now answers. Removed: <code>st.finAlt</code>, the <code>finnow</code> way cards and their press, the safe-mass sentence's branch for it, and the Details line "… (finisher) is kept for the end." (D7). A saved run of the older page with a Send X instead (<code>{t: 'free'}</code> in its log) still replays: the stored runs are unchanged both ways.</li>
+<li><b>Info text</b>: changed <code>CARD_INFO["whmap#mass"]</code> ("+ Finisher adds a light ship, kept until it’s needed.", the same word count) and the Finisher chip's hover ("Kept until it’s needed: sent when it’s the only safe step").</li>
+<li><b>Checks</b> (<code>wormhole_mass_check.py</code>): Crit with two Megathrons and an Onyx-like finisher, every hole of a fresh B274 (60) and of a D382 at less than 50% (60 × 3), taking the steps shown: every run ends crit; the finisher alone as the step (Crit and Roll), the heavier of two, still a finisher after; no faster card with a kept finisher (also over 100 U210 holes); the Details; the panel at a D382 with a Megathron and a Heron finisher; a saved run's Send X instead still frees only that one. 072's two Send X cards and 078's finisher card are gone with it. Mutants: today's pool rule, both finishers sent together, the faster card from the whole pool.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<p>LESSON #190: "offered beside, never picked" (#178) protects the user from a risk they didn't choose. A rule that holds something back must give way when holding it forces a risky step and the held-back choice is safe. Test a planner by following its own recommended step to the end, over the whole range of what it can't know, with every option turned on.</p>
+</body>
+</html>
