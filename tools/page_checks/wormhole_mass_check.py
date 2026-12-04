@@ -47,6 +47,12 @@ CCP's wormhole systems from the page's own tables; ESI answered from pyfa's SDE 
     and of a D382 at less than 50%, taking the steps shown: every run ends crit; when only a step with the finisher is safe it is that finisher alone
     (D1; with two, one, the heavier, D2), it stays a finisher (D3) and the faster way beside it never sends a kept finisher (D6, also over 100
     U210 holes); the Details say nothing of it being kept (D7);
+  * 081 (Project doc roadmap/mass-lookahead-plan.md, the look a step ahead, hmPick): with four Megathrons and an Onyx on a U210 (3,000,000 t) Roll,
+    the holes where a worst-time-only look-ahead stranded (2,766,900 t) and where the plain rule meets "No safe step left" (2,928,600 t) both roll;
+    over sweeps (B274 and U210, Roll and Crit) no more failures and no slower worst or mean than hmNext's steps, a gain where the research found one,
+    every safe step still safe and every risky one unchanged; the "then" lines are the step shown after that answer and get filled in after the draw;
+    a reload shows the same step; a wait's end works the step out again; budget 0 is hmNext; identical ships merged, polarization kept apart (D4);
+    the scoring time never past a running wait (D8); never more finishers (D9); decision times printed (TIME);
   * mutants; no page errors.
 """
 import sys, os, json, tempfile, re
@@ -284,6 +290,86 @@ def calc080(pg, out):
     fa = pg.evaluate(FAST080, [SHIPS['mega'], SHIPS['onyx']])
     if fa['bad'] or fa['steps'] < 100: out.append(f'080 D6: U210, a faster way sends the finisher {fa["bad"]} times in {fa["steps"]} steps ({fa["first"]})')
 
+# ---- 081 (Project doc roadmap/mass-lookahead-plan.md): the look a step ahead (hmPick)
+REPLAY_PICK = REPLAY.replace("const s = hmNext(pl, now);", "const s = hmPick(pl, now);")
+# made-up fleets of the research session's sizes; holes of the sweep's two sizes (B274 2,000,000 t, U210 3,000,000 t, both 375,000 t a jump)
+LA_MK = """const mkPl = (code, goal, ships) => { const h = hmHole(code); return {H: h, M0: h.M0, goal, fin: 'this', here: 'A', there: 'B',
+    ships: ships.map(s => ({...s, modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})), P: hmPoss(h.M0, 'fresh'), obs: 'fresh', hist: [], done: '', reset: false, free: [], part: null}; };
+  const gk = (g) => g.map(x => x.i + ':' + x.mo.k).sort().join(',');"""
+# n holes, both pickers taking the steps shown (answering truthfully): worst and mean minutes, failures; every step the pick shows is safe when
+# hmNext's is, and the same as hmNext's when that one is risky (plan 4: never a risky pick, never a risky step changed); decision times (TIME)
+SWEEP081 = """([code, goal, ships, n]) => { """ + LA_MK + """
+  const res = {}, bad = [], ms = [];
+  for(const who of ['today', 'pick']){ const o = res[who] = {worst: 0, sum: 0, fail: 0, risky: 0};
+    for(let i = 0; i < n; i++){ const pl = mkPl(code, goal, ships), M = pl.M0 * (0.9 + 0.2 * (i + 0.5) / n); let R = M, now = Date.now(), risky = 0; const t0 = now;
+      for(let k = 0; k < 80; k++){ const a = hmNext(pl, now); let s = a;
+        if(who === 'pick'){ const c0 = performance.now(); s = hmPick(pl, now); ms.push(performance.now() - c0);
+          if(a && !a.none && s && !s.none){ if(a.risk === 0 && s.risk !== 0) bad.push(`hole ${Math.round(M)} step ${k + 1}: a safe step became risky`); if(a.risk > 0 && gk(a.g) !== gk(s.g)) bad.push(`hole ${Math.round(M)} step ${k + 1}: a risky step was changed`); } }
+        if(!s || s.none) break; if(s.risk > 0) risky = 1; R -= s.m; const at = Math.max(now, s.wait); now = at + 60e3; hmApply(pl, s, hmSt(M, R), at); if(pl.done) break; }
+      const m = (now - t0) / 60e3; o.worst = Math.max(o.worst, m); o.sum += m; o.risky += risky; if(pl.done !== (goal === 'roll' ? 'rolled' : 'crit')) o.fail++; }
+    o.mean = o.sum / n; }
+  ms.sort((a, b) => a - b); return {res, bad: bad.slice(0, 3), nbad: bad.length, p90: ms.length ? ms[Math.floor(ms.length * 0.9)] : 0, max: ms.length ? ms[ms.length - 1] : 0}; }"""
+# the pieces: the "then" line is the step shown after that answer; the same step after a reload (memory cleared); the key follows a wait's end;
+# budget 0 is hmNext; identical ships merged (D4) with polarization kept apart; D8's cap; D9's finisher count
+PIECES081 = """([mega, onyx]) => { """ + LA_MK + """
+  const r = {}, now = Date.now();
+  // then lines: a fresh U210, roll, three Megathrons and an Onyx: each possible answer's line names the step hmPick shows after it; at least one differs from hmNext's
+  { const pl = mkPl('U210', 'roll', [mega, mega, mega, onyx]); hmPickMem.clear(); const st = hmPick(pl, now), can = hmPossibleSays(pl, st); let same = 0, n = 0, differ = 0;
+    for(const k of can){ const q = hmClone(pl); hmApply(q, st, k, now + 60e3); if(q.done) continue; const txt = hmAnsPickTxt(q, now + 60e3);
+      const real = hmClone(pl); hmApply(real, st, k, now + 63e3); const s2 = hmPick(real, now + 63e3), a2 = hmNext(real, now + 63e3); n++;
+      if(txt === hmAnsStepTxt(real, s2)) same++; if(s2 && a2 && !s2.none && gk(s2.g) !== gk(a2.g)) differ++; }
+    r.then = {n, same, differ}; }
+  // a reload: the same state, the memory gone, a few seconds later: the same step
+  { const pl = mkPl('U210', 'crit', [mega, mega, onyx]); let t = now, R = 2.9e6; for(let k = 0; k < 2; k++){ const s = hmPick(pl, t); if(!s || s.none || pl.done) break; R -= s.m; const at = Math.max(t, s.wait); hmApply(pl, s, hmSt(2.9e6, R), at); t = at + 60e3; }
+    const a = hmPick(pl, t); hmPickMem.clear(); const b = hmPick(pl, t + 4000); r.reload = !pl.done && a && b && !a.none && gk(a.g) === gk(b.g); }
+  // a wait ending: a ship polarized now isn't at its end, so the decision's key changes (worked out again)
+  { const pl = mkPl('B274', 'roll', [mega, mega, onyx]); pl.ships[0].last.out = now - 200e3; pl.ships[0].at = 'this';
+    r.wait = hmPickKey(pl, hmPickT(pl, now)) !== hmPickKey(pl, hmPickT(pl, now + 120e3)); }
+  // budget 0: hmNext's steps all the way
+  { const was = HM_PICK.calls, run = (cap) => { HM_PICK.calls = cap; hmPickMem.clear(); const pl = mkPl('U210', 'roll', [mega, mega, mega, onyx]); let t = now, R = 3e6, diff = 0, k = 0;
+      for(; k < 40; k++){ const a = hmNext(pl, t), s = hmPick(pl, t); if(!s || s.none) break; if(gk(a.g) !== gk(s.g)) diff++; R -= s.m; const at = Math.max(t, s.wait); hmApply(pl, s, hmSt(3e6, R), at); t = at + 60e3; if(pl.done) break; }
+      return {diff, k}; };
+    const on = run(was), off = run(0); HM_PICK.calls = was; hmPickMem.clear(); r.budget = {diff: off.diff, k: off.k, onDiff: on.diff}; }
+  // D4: four Megathrons and an Onyx home, the first Megathron polarized: two unpolarized Megathrons cold are one move, the polarized one another;
+  // and a real decision's candidates are all different moves
+  { const pl = mkPl('B274', 'roll', [mega, mega, mega, mega, onyx]); pl.ships[0].last.out = now - 100e3; pl.ships[0].last.back = now - 40e3;
+    const g = (i) => [{i, mo: pl.ships[i].modes.find(m => m.k === 'cold')}], t = hmPickT(pl, now), C = hmPickCands(pl, hmNext(pl, t, {alts: true}));
+    r.merge = {same: hmPickGKey(pl, g(1)) === hmPickGKey(pl, g(2)), pol: hmPickGKey(pl, g(0)) !== hmPickGKey(pl, g(1)), cands: C.length, keys: new Set(C.map(c => hmPickGKey(pl, c.g))).size}; }
+  // D8: one ship jumped out at T0, another at T0 + 250 s; at T0 + 251 s the first is polarized for 49 s more: it still is at the time scored from
+  { const pl = mkPl('B274', 'roll', [mega, mega, onyx]), T0 = now - 251e3; pl.ships[0].last.out = T0; pl.ships[0].at = 'other'; pl.ships[1].last.out = T0 + 250e3; pl.ships[1].at = 'other';
+    const t = hmPickT(pl, now); r.d8 = {t: t - T0, polNow: now - T0 < 300e3, polAtT: t - T0 < 300e3}; }
+  // D9: two finishers, everything else risky (a D382 at less than 50%, Crit): no candidate sends more finishers than hmNext's step
+  { const h = hmHole('D382'), pl = {H: h, M0: h.M0, goal: 'crit', fin: 'this', here: 'A', there: 'B', ships: [mega, {...onyx, fin: true}, {...onyx, fin: true}].map(s => ({...s, modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})), P: hmPoss(h.M0, 'reduced'), obs: 'reduced', hist: [], done: '', reset: false, free: [], part: null};
+    const t = hmPickT(pl, now), st = hmNext(pl, t, {alts: true}), fins = (g) => g.filter(x => pl.ships[x.i].fin).length, C = hmPickCands(pl, st);
+    r.d9 = {first: fins(st.g), more: C.filter(c => fins(c.g) > fins(st.g)).length, both: (st.alts || []).some(c => c.risk === 0 && fins(c.g) === 2)}; }
+  return r; }"""
+
+def calc081(pg, out):
+    mega, onyx = SHIPS['mega'], SHIPS['onyx']
+    # U210 roll, four Megathrons and an Onyx: where a worst-time-only look-ahead stranded, and where today's plan meets "No safe step left": both roll
+    for M in (2766900, 2928600):
+        r = pg.evaluate(REPLAY_PICK, ['U210', 'fresh', 'roll', 'this', [mega, mega, mega, mega, onyx], M, M, 120])
+        if r['bad'] or r['end'] not in ('rolled', 'closed'): out.append(f'081: U210 roll at {M} t with the look-ahead: {r["end"]} ({r["bad"][:1]})')
+    times = []
+    for code, goal, n_mega, n, want in (('B274', 'roll', 3, 30, 'mean'), ('B274', 'roll', 4, 30, 'worst'), ('U210', 'roll', 3, 30, 'risky'), ('B274', 'crit', 2, 20, 'mean')):
+        s = pg.evaluate(SWEEP081, [code, goal, [mega] * n_mega + [onyx], n]); times.append(s['p90']); times.append(s['max'])
+        a, p = s['res']['today'], s['res']['pick']; lab = f'081: {code} {goal}, {n_mega} Megathrons + Onyx, {n} holes'
+        if s['nbad']: out.append(f'{lab}: {s["bad"][0]} ({s["nbad"]} in all)')
+        if p['fail'] > a['fail'] or p['worst'] > a['worst'] + 1e-9 or p['mean'] > a['mean'] + 0.05 or p['risky'] > a['risky']: out.append(f'{lab}: worse than today (today {a}, look-ahead {p})')
+        if want == 'mean' and not p['mean'] < a['mean']: out.append(f'{lab}: no gain in mean time (today {a["mean"]:.2f}, look-ahead {p["mean"]:.2f})')
+        if want == 'risky' and not p['risky'] * 2 <= a['risky']: out.append(f'{lab}: runs meeting a risky step aren\'t halved (today {a["risky"]}, look-ahead {p["risky"]})')   # the risk on the way counts (plan 4.4)
+        if want == 'worst' and not p['worst'] <= 3: out.append(f'{lab}: the worst time isn\'t the look-ahead\'s 2 min ({p["worst"]:.1f}; today {a["worst"]:.1f})')
+    print(f'TIME the look-ahead\'s decision: p90 {max(times[0::2]):.0f} ms, slowest {max(times[1::2]):.0f} ms (headless Chromium)')
+    r = pg.evaluate(PIECES081, [mega, onyx])
+    if not r['then']['n'] or r['then']['same'] != r['then']['n'] or not r['then']['differ']: out.append(f'081 D5: the "then" lines aren\'t the step shown after that answer (or none differs from hmNext\'s): {r["then"]}')
+    if not r['reload']: out.append('081: a reload doesn\'t show the same step')
+    if not r['wait']: out.append('081: a wait ending doesn\'t work the step out again')
+    if r['budget']['diff'] or r['budget']['k'] < 3 or not r['budget']['onDiff']: out.append(f'081: with a budget of 0 the steps aren\'t hmNext\'s ({r["budget"]})')
+    m = r['merge']
+    if not (m['same'] and m['pol'] and m['cands'] > 1 and m['keys'] == m['cands']): out.append(f'081 D4: identical ships merged, polarization kept apart: {m}')
+    if not (r['d8']['polNow'] and r['d8']['polAtT']): out.append(f'081 D8: a ship polarized now isn\'t at the time scored from ({r["d8"]})')
+    if r['d9']['first'] != 1 or r['d9']['more'] or not r['d9']['both']: out.append(f'081 D9: two finishers: {r["d9"]}')
+
 def calc_cases(pg, out, parts):
     if parts is None or 'calc' in parts:
         rng = [0.9 + 0.2 * i / 59 for i in range(60)]
@@ -348,18 +434,20 @@ def calc_cases(pg, out, parts):
         sl = pg.evaluate("""([mega, heron]) => { const h = hmHole('D382'), mk = (ships, st, goal) => ({H: h, M0: h.M0, goal, fin: 'this', here: 'A', there: 'B',
             ships: ships.map(s => ({...s, modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})), P: hmPoss(h.M0, st), obs: st, hist: [], done: '', reset: false, finOk: false});
           const p1 = mk([mega, heron], 'reduced', 'roll'), s1 = hmNext(p1, Date.now()), pv = hmPreview(p1), pf = hmPreview(p1, true);
-          const p2 = mk([heron], 'stable', 'crit'), v2 = hmPreview(p2);
-          return {risk: s1.risk, who: hmShortTxt(p1, s1), fast: s1.fast ? [s1.fast.risk, hmShortTxt(p1, s1.fast), !!s1.fast.isFast] : null, pv: [pv.cap, pv.thi], pf: [pf.cap, pf.hi, pf.thi, pf.lo],
+          const p2 = mk([heron], 'stable', 'crit'), v2 = hmPreview(p2), h3 = hmHole('B274'), p3 = {...mk([mega, heron], 'reduced', 'roll'), H: h3, M0: h3.M0, P: hmPoss(h3.M0, 'fresh'), obs: 'fresh'}, pf3 = hmPreview(p3, true);
+          return {pf3: [pf3.hi, pf3.cap], risk: s1.risk, who: hmShortTxt(p1, s1), fast: s1.fast ? [s1.fast.risk, hmShortTxt(p1, s1.fast), !!s1.fast.isFast] : null, pv: [pv.cap, pv.thi], pf: [pf.cap, pf.hi, pf.thi, pf.lo], faster: hmFaster(pf, pv),
             heron: [v2.cap, v2.thi, v2.waited], dur: [hmDurTxt(3 * 60e3), hmDurTxt(23 * 60e3), hmDurTxt(200 * 60e3), hmDurTxt(60 * 60e3)]}; }""", [SHIPS['mega'], SHIPS['heron']])
         if sl['risk'] != 0 or 'Heron' not in sl['who']: out.append(f'the slow case\'s step isn\'t the safe Heron trip (risk {sl["risk"]}, {sl["who"]!r}): the faster jump was chosen for you')
         if not sl['fast'] or not (0 < sl['fast'][0] < 0.99) or 'Megathron' not in sl['fast'][1] or not sl['fast'][2]: out.append(f'a slow safe plan offers no faster jump: {sl["fast"]}')
         if not (sl['pv'][0] or sl['pv'][1] >= 30 * 60e3): out.append(f'the Heron\'s safe plan isn\'t slow ({sl["pv"]})')
-        if sl['pf'][0] or sl['pf'][1] > 20 or sl['pf'][2] >= 30 * 60e3: out.append(f'taking the faster jumps isn\'t faster ({sl["pf"]})')
+        if not sl['faster'] or sl['pf'][3] > 20: out.append(f'taking the faster jumps isn\'t faster ({sl["pf"]}, safe {sl["pv"]})')   # 081 D2: nine holes, the range can reach 80+
+        if sl['pf3'][0] > 20 or sl['pf3'][1]: out.append(f'the faster estimate doesn\'t take the faster jump each time it\'s offered (a fresh B274, Megathron + Heron: {sl["pf3"]})')
         if sl['pf'][3] < 2: out.append(f'a run that strands someone is counted as steps (from {sl["pf"][3]} step)')
         if not (sl['heron'][0] and sl['heron'][2] and 195 * 60e3 <= sl['heron'][1] <= 205 * 60e3): out.append(f'a Heron alone: 80 steps aren\'t about 3 h 20 min with polarization ({sl["heron"]})')
         if sl['dur'] != ['3 min', '25 min', '3 h 20 min', '1 h']: out.append(f'durations: {sl["dur"]}')
         calc072(pg, out)
         calc080(pg, out)
+        calc081(pg, out)
 
 def ui_cases(b, html, out, errs, parts):
     if parts is not None and not ({'fit', 'ui'} & set(parts)): return
@@ -494,7 +582,7 @@ def fast_cases(b, html, out, errs, parts):
     if 'Heron' not in now or 'Megathron' in now: out.append(f'the first step isn\'t the safe Heron trip: {now!r}')
     if len(ws) != 2 or [w['on'] for w in ws] != [True, False] or any(w['nested'] for w in ws): out.append(f'a slow safe plan: not two ways side by side, the safe one in use, nothing nested: {ws}'); ctx.close(); return
     if ws[0]['tag'] != 'Safe · slow' or 'Heron' not in ws[0]['t'] or not re.search(r'About 80\+ jumps · over \d+ h', ws[0]['t']): out.append(f'the safe way\'s card: {ws[0]}')
-    if ws[1]['hm'] != 'fast' or ws[1]['tag'] != 'Risky · can strand' or not re.search(r'Megathron ?OUT ?(COLD|HOT)', ws[1]['t'], re.I) or not re.search(r'About [\d–]+ jumps · [\d–]+ min', ws[1]['t']) or 'stuck' not in ws[1]['t']: out.append(f'the faster way\'s card: {ws[1]}')
+    if ws[1]['hm'] != 'fast' or ws[1]['tag'] != 'Risky · can strand' or not re.search(r'Megathron ?OUT ?(COLD|HOT)', ws[1]['t'], re.I) or not re.search(r'About [\d–]+\+? jumps · ', ws[1]['t']) or 'stuck' not in ws[1]['t']: out.append(f'the faster way\'s card: {ws[1]}')
     if 'Jumps remaining' in (pg.locator('.hm-pop .hm-stat').text_content() or ''): out.append('with two ways the status line still gives one plan\'s jumps')
     pg.click('.hm-pop .hm-way[aria-pressed="true"]'); pg.wait_for_timeout(200)
     if pg.evaluate("() => hmState().fast"): out.append('pressing the way in use changes it')
@@ -757,6 +845,9 @@ def redesign_cases(b, html, out, errs, parts):
     if not re.search(r'^(Safe|Safe · slow|May need a risky trip) About [\d–+]+ jumps? · ', pre): out.append(f'D7: the estimate before you start: {pre!r}')
     if pg.evaluate("() => hmState().st") != 'fresh': out.append('a Show Info segment doesn\'t set what it says now')
     pg.click('.hm-pop [data-hm="go"]'); pg.wait_for_timeout(400)
+    # 081 D5: the lines under the answers that the look-ahead hadn't decided ("then …") are filled in after the draw
+    try: pg.wait_for_function("() => { const d = [...document.querySelectorAll('.hm-pop .hm-ans .d')]; return d.length === 4 && d.every(e => e.textContent && e.textContent !== 'then …'); }", timeout=8000)
+    except Exception: out.append(f'081 D5: the "then …" lines aren\'t filled in after the draw: {pg.evaluate("() => [...document.querySelectorAll(\'.hm-pop .hm-ans .d\')].map(e => e.textContent)")}')
     seen, ok = set(), 0
     for n in range(14):
         g = pg.evaluate(GAUGE)
@@ -866,6 +957,17 @@ MUTANTS = [
     ('the outside press closing the panel under More… (078)', " && !ev.target.closest('.ctx-menu')) whPopClose();", ") whPopClose();", ('redesign',)),
     ('the answers in the old order (078)', "const HM_ANS = ['gone', 'critical', 'reduced', 'stable'];", "const HM_ANS = ['stable', 'reduced', 'critical', 'gone'];", ('redesign',)),
     ('"> 50%" white in the connection list (078, D17)', ".wh-lr.cm0, .hm-c.cm0{--lc:var(--cyan);}", ".wh-lr.cm0, .hm-c.cm0{--lc:var(--text);}", ('redesign',)),
+    # 081 (the look-ahead)
+    ('a risky candidate tried (081)', "if(c.risk > 0 || kf(c.g) > f0) continue;", "if(kf(c.g) > f0) continue;", ('calc',)),
+    ('more finishers tried (081, D9)', "if(c.risk > 0 || kf(c.g) > f0) continue;", "if(c.risk > 0) continue;", ('calc',)),
+    ('the risk on the way not counted (081)', "E += good ? 1 - pok : 1;", "E += good ? 0 : 1;", ('calc',)),
+    ('the worst time only (081)', "if(s.bad > a.bad || s.E > a.E + 1e-9 || s.worst > a.worst || s.mean > a.mean) continue;", "if(s.bad > a.bad || s.worst >= a.worst) continue;", ('calc',)),
+    ('identical ships not merged (081, D4)', "`${s.label || s.name}:${x.mo.k}:${x.mo.m}:${s.at}:${s.last.out}:${s.last.back}`", "`${x.i}:${x.mo.k}`", ('calc',)),
+    ('polarization left out of a move (081, D4)', "`${s.label || s.name}:${x.mo.k}:${x.mo.m}:${s.at}:${s.last.out}:${s.last.back}`", "`${s.label || s.name}:${x.mo.k}:${x.mo.m}:${s.at}`", ('calc',)),
+    ('the "then" lines by hmNext (081, D5)', "function hmAnsPickTxt(q, at){ return hmAnsStepTxt(q, hmPick(q, at)); }", "function hmAnsPickTxt(q, at){ return hmAnsStepTxt(q, hmNext(q, at)); }", ('calc',)),
+    ('the "then" lines never filled in (081, D5)', "  if(jobs.length) later(one);\n}", "\n}", ('redesign',)),
+    ('the scoring time past a wait (081, D8)', "return t >= ahead ? ahead - 1 : t;", "return t;", ('calc',)),
+    ('no budget (081)', "if(++calls > HM_PICK.calls || Date.now() - t0 > HM_PICK.ms) return null;", "if(false) return null;", ('calc',)),
     ('the phone toolbar not wrapping', ".wh-ctl{left:8px; right:8px; justify-content:flex-end; gap:6px; flex-wrap:wrap; pointer-events:none;} .wh-ctl > *{flex:none; pointer-events:auto;}", ".wh-ctl{left:8px; right:8px; justify-content:flex-end; gap:6px;}", ('phone',)),
 ]
 

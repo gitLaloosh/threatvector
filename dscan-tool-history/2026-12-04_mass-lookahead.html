@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-04 — Mass planner: a look a step ahead</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+table{border-collapse:collapse; font-size:14px;} td, th{border:1px solid #ddd; padding:3px 8px; text-align:left;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Mass planner: a look a step ahead</h1>
+<p><span class="tag">Page</span><span class="tag">Wormholes</span> 2026-12-04 &middot; <code>v2026.12.04.3</code> &middot; branch <code>081-mass-lookahead</code> &middot; build queue 081, delivery 2 of 2 (plan <code>roadmap/mass-lookahead-plan.md</code>; no mockup, the owner's choice: the layout doesn't change)</p>
+
+<h2>Why</h2>
+<ul>
+<li>Running the planner's own steps for the owner's rolling fleet, a research session found it picks one step at a time (the heaviest safe group), so adding a ship could make a run slower (a 2,000,000 t hole, Roll: two Megathrons and an Onyx 7 min worst, three Megathrons and the Onyx 12).</li>
+<li>The owner: "Shown step + cards, cached (Recommended)", "Check about 9 (Recommended)", "No worse on every measure (Recommended)", "Yes, merge them (Recommended)", "Yes, match the look-ahead (Recommended)", "No mockup (Recommended)"; a panel review (2 helpers + critique) shaped the rule. At the build review: "Fixed, capped at waits (Recommended)".</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b><code>hmPick</code></b> picks the step shown and the step named under each answer. When <code>hmNext</code>'s step is safe, it tries up to 7 other safe groups (<code>hmNext(pl, t, {alts: true})</code>, <code>hmPickCands</code>): identical ships with the same side, mode and polarization count once (D4), none sends more kept finishers than <code>hmNext</code>'s step (D9). Each is played out with <code>hmNext</code> to the end against 15 of the possible holes (both ends of <code>pl.P</code>), answering with each hole's own words (<code>hmPickRun</code>). Another group is shown only when it is no worse on failures, risk met on the way, worst time and mean time, and better on one (D3). A risky step is never changed or picked.</li>
+<li><b>The time it scores from</b> (<code>hmPickT</code>): a minute after the last jump, or the last polarization that ended, so the same answers give the same step after a reload; never past a polarization still running (D8, found at the build review: a step logs when its answer is pressed, so "+ 60 s" could make a ship look free for its last seconds of polarization).</li>
+<li><b>Budget and memory</b>: 1,000 <code>hmNext</code> calls or 500 ms per decision, then <code>hmNext</code>'s step; decisions kept in memory (32, <code>hmPickMem</code>, keyed by what they depend on, <code>hmPickKey</code>), so a decision stays once shown. Nothing new is stored in the browser; the run log is unchanged.</li>
+<li><b>The lines under the answers</b> (D5): one the look-ahead hasn't decided yet says "then …" and is filled in after the draw, one per idle moment (<code>hmAnsFill</code>), writing only that line.</li>
+<li><b>The estimate</b> (D2): <code>hmPreview</code> plays 9 holes spread through what's possible, not 3, still with <code>hmNext</code>'s steps (D1). A side effect seen in the checks: the faster way's card can now say "About 2–80+ jumps" where 3 holes missed a hole whose faster plan ends in light trips.</li>
+<li><b>The faster card</b> stays <code>hmNext</code>'s <code>st.fast</code>, beside the picked step.</li>
+<li>METHODOLOGY.md (the look-ahead, the estimate). Info text: checked; none (the ⓘ panel says what a step is, not how it's chosen).</li>
+</ul>
+
+<h2>Numbers (the page's own code, made-up masses the size of the owner's fits; 300 hole masses each, worst / mean minutes)</h2>
+<table>
+<tr><th>Hole, goal, fleet</th><th>Before</th><th>Look-ahead</th></tr>
+<tr><td>2,000,000 t Roll, 3 Megathrons + Onyx</td><td>12 / 4.30</td><td>7 / 3.97</td></tr>
+<tr><td>2,000,000 t Roll, 4 Megathrons + Onyx</td><td>7 / 3.57</td><td>2 / 2.00</td></tr>
+<tr><td>2,000,000 t Crit, 2 Megathrons + Onyx</td><td>17 / 10.87</td><td>9 / 8.36</td></tr>
+<tr><td>3,000,000 t Roll, 2 Megathrons + Onyx</td><td>27 / 14.37</td><td>17 / 12.85</td></tr>
+<tr><td>3,000,000 t Roll, 3 Megathrons + Onyx</td><td>27 / 13.97</td><td>13 / 8.74</td></tr>
+<tr><td>3,000,000 t Crit, 3 Megathrons + Onyx finisher</td><td>14 / 8.49</td><td>9 / 7.40</td></tr>
+</table>
+<p>All 24 fleets of the plan's grid (2–4 Megathrons, the Onyx finisher or not, both holes, Roll and Crit): 0 failures either way; worst and mean never above before; runs meeting a risky step never above before. Every 25 t over the 3,000,000 t Roll with 4 Megathrons + Onyx (24,001 holes): before rolls 23,980, the look-ahead 23,997; it avoids 19 of the old failures and fails at 2 holes where the old steps rolled (3,191,225 and 3,191,250 t: its path leaves 25 t and the Onyx's 50 t ZPME jump, shown as risky, closes it). The plan asked for no new strand where the old steps rolled; that isn't met at those 2.</p>
+
+<h2>Lesson for future models</h2>
+<p>LESSON #191: a time fixed so a result repeats must not cross a boundary the result depends on. Scoring from "the last jump + 60 s" made a ship whose polarization had seconds left look free; cap such a time below the next change of state, so what is shown matches what the game will do.</p>
+</body>
+</html>

@@ -1,0 +1,25 @@
+2000000 roll 2M nofin | today worst 7 mean 7.00 fail 0 risky 0 | pick worst 7 mean 7.00 fail 0 risky 0 | maxMs 21
+2000000 roll 2M fin | today worst 9 mean 7.63 fail 0 risky 94 | pick worst 9 mean 7.13 fail 0 risky 19 | maxMs 17
+2000000 roll 3M nofin | today worst 12 mean 4.30 fail 0 risky 118 | pick worst 7 mean 3.97 fail 0 risky 0 | maxMs 45
+2000000 roll 3M fin | today worst 9 mean 6.49 fail 0 risky 50 | pick worst 9 mean 6.49 fail 0 risky 50 | maxMs 42
+2000000 roll 4M nofin | today worst 7 mean 3.57 fail 0 risky 94 | pick worst 2 mean 2.00 fail 0 risky 0 | maxMs 45
+2000000 roll 4M fin | today worst 4 mean 2.63 fail 0 risky 94 | pick worst 4 mean 2.13 fail 0 risky 19 | maxMs 57
+2000000 crit 2M nofin | today worst 17 mean 10.87 fail 0 risky 0 | pick worst 9 mean 8.36 fail 0 risky 0 | maxMs 29
+2000000 crit 2M fin | today worst 9 mean 8.11 fail 0 risky 0 | pick worst 9 mean 7.60 fail 0 risky 0 | maxMs 14
+2000000 crit 3M nofin | today worst 7 mean 3.85 fail 0 risky 0 | pick worst 4 mean 3.11 fail 0 risky 0 | maxMs 26
+2000000 crit 3M fin | today worst 4 mean 3.11 fail 0 risky 0 | pick worst 4 mean 3.11 fail 0 risky 0 | maxMs 46
+2000000 crit 4M nofin | today worst 7 mean 3.85 fail 0 risky 0 | pick worst 4 mean 2.60 fail 0 risky 0 | maxMs 35
+2000000 crit 4M fin | today worst 4 mean 2.60 fail 0 risky 0 | pick worst 4 mean 2.60 fail 0 risky 0 | maxMs 73
+3000000 roll 2M nofin | today worst 27 mean 14.37 fail 0 risky 161 | pick worst 17 mean 12.85 fail 0 risky 51 | maxMs 53
+3000000 roll 2M fin | today worst 24 mean 15.34 fail 0 risky 165 | pick worst 24 mean 15.34 fail 0 risky 165 | maxMs 30
+3000000 roll 3M nofin | today worst 27 mean 13.97 fail 0 risky 161 | pick worst 13 mean 8.74 fail 0 risky 52 | maxMs 65
+3000000 roll 3M fin | today worst 19 mean 10.34 fail 0 risky 165 | pick worst 14 mean 8.25 fail 0 risky 100 | maxMs 44
+3000000 roll 4M nofin | today worst 12 mean 8.15 fail 0 risky 69 | pick worst 12 mean 8.07 fail 0 risky 64 | maxMs 90
+3000000 roll 4M fin | today worst 19 mean 10.34 fail 0 risky 165 | pick worst 14 mean 8.25 fail 0 risky 100 | maxMs 78
+3000000 crit 2M nofin | today worst 12 mean 8.60 fail 0 risky 0 | pick worst 12 mean 8.60 fail 0 risky 0 | maxMs 36
+3000000 crit 2M fin | today worst 19 mean 12.77 fail 0 risky 0 | pick worst 14 mean 12.40 fail 0 risky 0 | maxMs 26
+3000000 crit 3M nofin | today worst 17 mean 9.62 fail 0 risky 0 | pick worst 14 mean 8.91 fail 0 risky 0 | maxMs 40
+3000000 crit 3M fin | today worst 14 mean 8.49 fail 0 risky 0 | pick worst 9 mean 7.40 fail 0 risky 0 | maxMs 52
+3000000 crit 4M nofin | today worst 12 mean 5.77 fail 0 risky 0 | pick worst 12 mean 5.77 fail 0 risky 0 | maxMs 130
+3000000 crit 4M fin | today worst 14 mean 7.77 fail 0 risky 0 | pick worst 9 mean 7.40 fail 0 risky 0 | maxMs 100
+3000000 roll 4M+Onyx every 25 t: 24001 holes; today rolls 23980, pick rolls 23997; new strands 2 e.g. 3191225, 3191250; today's failures the pick avoids 19; 55 s

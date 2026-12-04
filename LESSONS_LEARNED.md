@@ -215,6 +215,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #178 A plan ranked only by risk can be safe and useless: count what each choice costs, and show the trade-off. Cost it in the user's units (time) and offer the cheaper one beside it with its odds, never picked for the user.
 - #180 A planned mutant can be equivalent to the code: work out whether it changes any result before relying on it (rounding up then comparing with a whole step is the same as comparing the raw value), and mutate what can differ instead.
 - #190 "Offered, never picked" is for the riskier choice: a held-back safe step offered beside a risky one closes the hole. The finisher's safe trip was a card beside a risky step, so following the steps closed it; follow a planner's own recommended step to the end, over the whole range, in a check. See also #178.
+- #191 A time fixed so a result repeats must not cross a boundary the result depends on: cap it below the next change of state (a polarization ending), so what is shown matches what the game does.
 
 **Intel and live data (chat logs, zKillboard's feed)**
 
@@ -3106,3 +3107,13 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   back must give way when holding it forces a risky step and the held-back choice is safe (`finSafe` in `hmNext`; the finisher stays a
   finisher afterwards). Test a planner by following its own recommended step to the end, over the whole range of what it can't know, with
   every option it has turned on (`calc080` in `wormhole_mass_check.py`: every Crit run with a finisher ends crit).
+
+## 191. A time fixed so a result repeats must not cross a boundary the result depends on
+
+- **What happened (build queue 081, at the build review, 2026-12-03):** the look-ahead plan scored every decision from a fixed time, "the last
+  jump + 60 s", so the same state picks the same step after a reload. A step logs the moment its answer is pressed, so that time could lie past
+  the end of a ship's polarization that was still running: the ship would look free, and the step shown could send it with no "Wait until"
+  line while the game still held it for its last seconds. The research prototype answered every step at exactly a minute, so it never met it.
+- **Do this instead:** list what the result depends on at the chosen time (here, which ships are polarized), and cap the time below the next
+  change of it (`hmPickT`: never past a polarization still running; the owner: "Fixed, capped at waits (Recommended)"); check it with a state
+  just short of the boundary (`PIECES081`'s D8 case) and a mutant without the cap.

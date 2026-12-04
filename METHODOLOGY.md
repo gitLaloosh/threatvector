@@ -759,9 +759,17 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
     Crit it never. A finisher waits until the hole says less than 10%, unless it's the only safe step: then it goes, alone (the
     fewest finishers, the heaviest), and stays a finisher (build queue 080). Polarization: no ship
     jumps the same way through the hole twice within 5 minutes (a nearly as heavy group that is free goes instead of a wait).
+  - **A look a step ahead** (build queue 081): when that step is safe, the page also tries up to 7 other safe groups (identical ships, same
+    side, mode and polarization, count once; none sending more finishers), plays each out to the end with the rule above against 15 of the
+    holes the answers still allow (the least and most left included), and shows another group only when it is no worse on all four of: runs
+    that fail, the risk met on the way, the slowest run and the average run, and better on one. A risky step is never changed and never
+    picked. It scores from a minute after the last jump (never past a polarization still running), so the same answers give the same step
+    after a reload; after 1,000 rule steps (or half a second) it keeps the plain rule's step. The line under each answer names the step it
+    will show after that answer. It is not strand-free: a hole that leaves the last few tonnes for a 50 t ZPME jump can still close on that
+    jump (shown as risky, with its odds).
   - **When nothing is fully safe** the step shows the least risky jump, its odds and how light a ship would have to be ("a ship under N t",
-    rounded down to 100 t). The estimate beside the heading is a quick run against three holes the answers still allow (the least, middle and
-    most left): how many steps and how long, counting a minute a step and the polarization waits from each jump; a run still going after 80
+    rounded down to 100 t). The estimate beside the heading is a quick run against nine holes the answers still allow, spread through them (the
+    least and most left included), taking the plain rule's steps (build queue 081): how many steps and how long, counting a minute a step and the polarization waits from each jump; a run still going after 80
     steps shows as "80+" and "over" its time, and a run that strands someone isn't counted (its odds are shown instead).
   - **When the safe way is slow** (over 30 minutes, often a light ship's small trips: a Heron alone makes about 40 round trips in 80 steps,
     at least 5 minutes each), the step also offers the least risky group at least twice as heavy, with its odds and how long the plan takes
