@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MZ+NF66AnXfey367oRfiyUfbP8upfd/grORQ6v5IGM0='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xL1MF5r6KTkHwmYh5g+Oas8BITZbJ1ydB2S+JZitPcI='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -4242,7 +4242,7 @@ const ERROR_CODES = {
  "ZKB-01": {
   "title": "zKillboard isn't responding",
   "where": "Pilot Analyzer status line, the {card:lastkill} line, the {card:sysan}, the Fleet tab's red and grey icons (hover), the header's lookup budgets",
-  "trigger": "A zKillboard API call answered 5xx (other than its own 503 'API result unavailable', which is ZKB-06), 429, 420 or 403, was sent to blocked.json, or came back with nothing the browser may read (no answer, or an error page without zKillboard's permission header, as Cloudflare's refusals are); or three lists in a row were slow (ZKB-06) with no good answer between. Except a stats lookup (the Pilot Analyzer side panel, the Group Analyzer strip): since build queue 079 its 5xx, timeout or unreadable answer is its own ZKB-05; only its 429, 420, 403 or blocked.json is ZKB-01. The page then asks zKillboard nothing for 1 minute, doubling on each failure in a row up to 10, shared by every tab (localStorage dscanZkbPause). Since v2026.11.06.4 a list zKillboard is merely slow on no longer pauses the page.",
+  "trigger": "A zKillboard API call answered 5xx (other than its own 503 'API result unavailable', which is ZKB-06), 429, 420 or 403, was sent to blocked.json, or came back with nothing the browser may read (no answer, or an error page without zKillboard's permission header, as Cloudflare's refusals are); or three lists in a row were slow (ZKB-06) with no good answer between. Except a stats lookup (the Pilot Analyzer side panel, the {card:group} strip): since build queue 079 its 5xx, timeout or unreadable answer is its own ZKB-05; only its 429, 420, 403 or blocked.json is ZKB-01. The page then asks zKillboard nothing for 1 minute, doubling on each failure in a row up to 10, shared by every tab (localStorage dscanZkbPause). Since v2026.11.06.4 a list zKillboard is merely slow on no longer pauses the page.",
   "check": "Open a zkillboard.com/api/... URL in a browser. The message says how long the page waits and counts it down (the header's lookup budgets show it too). Pressing again or reloading sends nothing and doesn't make it sooner.",
   "why": "The page used to wait a full minute and then tell the user to check their network. The countdown and warning (v2026.11.04.4, the owner): 'they might mistakenly extend the wait time by constantly retrying the search if not given a warning about doing so'. Refusals stop the page (LESSON #106): before v2026.11.06.4 an unreadable answer made every caller ask again at once.",
   "since": "v2026.10.14.31",
@@ -4633,7 +4633,7 @@ const ERROR_CODES = {
  },
  "ZKB-05": {
   "title": "zKillboard lookup for your side failed",
-  "where": "{card:sysan} (the evidence) and {card:side} (suggested friendlies); the Pilot Analyzer side panel's and the Group Analyzer strip's \"zKillboard stats unavailable\" (hover)",
+  "where": "{card:sysan} (the evidence) and {card:side} (suggested friendlies); the Pilot Analyzer side panel's and the {card:group} strip's \"zKillboard stats unavailable\" (hover)",
   "trigger": "zKillboard's /api/losses/ or /api/kills/ for your alliance (or corporation) answered a non-5xx error status or something that isn't a list (5xx is ZKB-01). Or (build queue 079) a stats lookup (/api/stats/<type>/<id>/kills/) failed in any way other than a refusal: an error status, a timeout, an answer the browser couldn't read, or something that isn't a stats object. It fails alone: no page-wide pause (a 429, 420, 403 or blocked.json is still ZKB-01).",
   "check": "The status in the message; open the same zkillboard.com/api/... URL in a browser.",
   "why": "The evidence and the suggestions are extras: the lists still work without them, and the message says why they're missing.",
