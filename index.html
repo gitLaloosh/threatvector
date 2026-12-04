@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VoBqkKdUUPpCwCGhZcgTku44oFukBMzfPi7ZLv29SgE='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fu6jQAitbQA6UWd5NSuQgV1uZI9Y5Jd9DKKYX/6TaP8='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3619,7 +3619,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.04.2</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.04.3</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -37834,8 +37834,9 @@ const hmCmp = (a, b) => { for(let k = 0; k < a.length; k++) if(a[k] !== b[k]) re
 // the next step: {g: [{i, mo}] lightest first, dir, m, risk, stuck, col, need, wait, safe, home, lastIn, fast}; {none} when no ship can jump;
 // null once done. 072 (the owner: "% chance that it closes behind <ship> should clarify if it means close on the wrong side of the connection or if
 // it would collapse the hole on the way back in rather than crit the hole."): risk splits into stuck (the hole closes with ships on the far side)
-// and col = risk − stuck (it closes on the last ship's jump in: everyone home, the hole gone, not crit; Crit only); Crit ranks by stuck first
-function hmNext(pl, now){
+// and col = risk − stuck (it closes on the last ship's jump in: everyone home, the hole gone, not crit; Crit only); Crit ranks by stuck first.
+// o.alts (081, hmPick): also every group it weighed, in this order, as st.alts (built as st is; hmPickCands keeps the safe ones)
+function hmNext(pl, now, o){
   if(pl.done) return null;
   const D = pl.fin, P = pl.P, S = pl.ships, Rmin = P.length ? hmLo(P[0]) : 0, LV = S.map((s, i) => i).filter(i => !S[i].lost), offs = LV.filter(i => S[i].at !== D);   // a lost ship takes no part (6b)
   if(pl.part){   // 6b: a ship lost part way through a step: the rest of it already jumped and waits for its answer, as it was (not worked out again)
@@ -37857,7 +37858,7 @@ function hmNext(pl, now){
   const out = (b, dir, safe, home) => { const g = b.g.slice().sort((x, y) => x.mo.m - y.mo.m), li = home ? g.reduce((a, x) => lightest(S[x.i]) >= lightest(S[a.i]) ? x : a, g[0]) : g[g.length - 1];
     return {g, dir, m: sum(g), risk: b.risk, stuck: b.stuck, col: Math.max(0, b.risk - b.stuck), need: b.need, wait: pol(g, dir), home, lastIn: S[li.i].name, safe: b.risk > 0 ? Math.max(0, Math.floor(safe / 100) * 100) : 0}; };
   if(offs.length){   // ships off the finish side come over: a part of them can't close the hole; all of them may (roll), the heaviest last
-    let best = null;
+    let best = null; const A = o && o.alts ? [] : null;
     for(let mask = 1; mask < (1 << offs.length); mask++){
       const idx = offs.filter((i, k) => mask & (1 << k)), all = idx.length === offs.length;
       for(const g of combos(idx)){
@@ -37866,9 +37867,12 @@ function hmNext(pl, now){
         const risk = hmShare(P, close ? pre : m), stuck = close ? risk : all ? hmShare(P, pre) : risk;
         const keep = close ? hmLe(P, m) + (P.length - hmLe(P, m + light)) : 0;   // after it: closed, or the next trip over still safe
         const k = [risk > 0 ? 1 : 0, stuck, risk, fin(g), all ? 0 : 1, -keep, -m]; if(!best || hmCmp(k, best.k) < 0) best = {g, k, risk, stuck, need: close ? pre : m};
+        if(A) A.push({g, k, risk, stuck, need: close ? pre : m});
       }
     }
-    return out(best, toward, Rmin - (best.need - sum(best.g)), false);
+    const sb = out(best, toward, Rmin - (best.need - sum(best.g)), false);
+    if(A) sb.alts = A.sort((x, y) => hmCmp(x.k, y.k)).map(b => out(b, toward, Rmin - (b.need - sum(b.g)), false));
+    return sb;
   }
   // everyone on the finish side: the heaviest group that can't close the hole goes over, and must be able to come back (cold, lightest first;
   // for Roll it only the last one back may close it; found in the mockup: two Megathrons out together at less than 10% had no safe way home).
@@ -37895,6 +37899,7 @@ function hmNext(pl, now){
     const f = (finSafe ? nf : pool).filter(c => c.risk > 0 && c.risk < 0.99 && c.m >= 2 * st.m).sort((a, b) => a.stuck - b.stuck || a.risk - b.risk || (a.wait > 0) - (b.wait > 0) || b.m - a.m)[0];
     if(f){ st.fast = out(f, away, safeOut, true); st.fast.isFast = true; st.fast.slow = {...st}; }
   }
+  if(o && o.alts) st.alts = pool.map(c => out(c, away, safeOut, true));
   return st;
 }
 function hmApply(pl, st, obs, now){
@@ -37908,12 +37913,82 @@ function hmApply(pl, st, obs, now){
 }
 function hmClone(pl){ return {...pl, ships: pl.ships.map(s => ({...s, last: {...s.last}})), P: pl.P, hist: pl.hist.slice()}; }   // the possible holes are shared, not copied
 function hmPossibleSays(pl, st){ return ['stable', 'reduced', 'critical', 'gone'].filter(k => pl.P.some(c => hmBoxSays(c, st.m, k))); }
-// a quick run against three holes the answers still allow (the least, middle and most left), answering truthfully: how many steps, and
-// whether a risky trip may come
-// whether a risky trip may come, and how long it takes (a minute a step plus the polarization waits; fast: every step that offers a faster
+// ---- 081 (Project doc roadmap/mass-lookahead-plan.md; the owner: "Shown step + cards, cached (Recommended)"): a look a step ahead. hmNext takes the
+// heaviest safe group; hmPick tries it and up to k − 1 more safe groups, plays each out with hmNext on s of the possible holes, and switches only when
+// the other is no worse on failures, risk met on the way, worst time and mean time, and better on one (D3, "No worse on every measure"); ties keep
+// hmNext's. Never a risky step, never one with more kept finishers than hmNext's (D9). Over `calls` hmNext calls (or `ms`) it gives hmNext's step
+const HM_PICK = {k: 8, s: 15, calls: 1000, ms: 500, cache: 32};
+const hmPickMem = new Map();   // memory only: a decision is kept once made (plan 4.8)
+// the time it scores from (plan 4.6, D8): a minute after the last jump, or the last polarization that has ended, so the same state picks the same
+// step after a reload; never past a polarization still running (the owner: "Fixed, capped at waits (Recommended)"), so a wait shown is the game's
+function hmPickT(pl, now){
+  let last = 0, passed = 0, ahead = Infinity;
+  for(const s of pl.ships) for(const d of ['out', 'back']){ const j = s.last[d]; if(!j) continue; if(j > last) last = j; const e = j + WH_MASS_POL_MS; if(e <= now){ if(e > passed) passed = e; } else if(e < ahead) ahead = e; }
+  if(!last) return now;
+  const t = Math.max(last + WH_MASS_STEP_MS, passed);
+  return t >= ahead ? ahead - 1 : t;
+}
+function hmPickKey(pl, t){   // what the decision depends on (plan 4.8): which ships are polarized at t, not when they jumped
+  const P = pl.P, pz = (s) => ['out', 'back'].map(d => s.last[d] && t - s.last[d] < WH_MASS_POL_MS ? 1 : 0).join('');
+  return JSON.stringify([pl.goal, pl.fin, pl.obs, (pl.free || []).slice().sort(), pl.ships.map(s => [s.at, s.lost ? 1 : 0, s.fin ? 1 : 0, s.modes.map(m => m.k + m.m).join(), pz(s)]), P.length, P[0], P[P.length - 1], pl.hist.length]);
+}
+// D4 (the owner: "Yes, merge them (Recommended)"): identical ships are one move: a group told apart by each ship's fit, mode, side and polarization
+function hmPickGKey(pl, g){ return g.map(x => { const s = pl.ships[x.i]; return `${s.label || s.name}:${x.mo.k}:${x.mo.m}:${s.at}:${s.last.out}:${s.last.back}`; }).sort().join(','); }
+function hmPickCands(pl, st){
+  const kf = (g) => g.filter(x => pl.ships[x.i].fin && !(pl.free || []).includes(x.i)).length, f0 = kf(st.g), seen = new Set([hmPickGKey(pl, st.g)]), C = [st];
+  for(const c of st.alts || []){ if(C.length >= HM_PICK.k) break; if(c.risk > 0 || kf(c.g) > f0) continue; const k = hmPickGKey(pl, c.g); if(!seen.has(k)){ seen.add(k); C.push(c); } }
+  return C;
+}
+// each candidate played out on s possible holes (both ends of P), answering with each hole's own words; null: keep hmNext's (also out of budget)
+function hmPickRun(pl, st, t){
+  const C = hmPickCands(pl, st); if(C.length < 2) return null;
+  const P = pl.P, n = Math.min(HM_PICK.s, P.length), B = [], ok = (q) => q.done === (q.goal === 'roll' ? 'rolled' : 'crit'), t0 = Date.now(); let calls = 0;
+  for(let s = 0; s < n; s++) B.push(P[n < 2 ? 0 : Math.round(s * (P.length - 1) / (n - 1))]);
+  const sc = [];
+  for(const c of C){
+    let worst = 0, bad = 0, E = 0, sum = 0;
+    for(const b of B){
+      const q = hmClone(pl), at = Math.max(t, c.wait); let R = b[1] - c.m, now = at + WH_MASS_STEP_MS, pok = 1;
+      hmApply(q, c, hmSt(b[0], R), at);
+      for(let k = 0; !q.done && k < 80; k++){
+        if(++calls > HM_PICK.calls || Date.now() - t0 > HM_PICK.ms) return null;   // out of budget: hmNext's, never a half-scored best
+        const s = hmNext(q, now); if(!s || s.none) break;
+        pok *= 1 - (s.risk || 0); R -= s.m; const a2 = Math.max(now, s.wait); now = a2 + WH_MASS_STEP_MS; hmApply(q, s, hmSt(b[0], R), a2);
+      }
+      const good = ok(q); if(!good) bad++; E += good ? 1 - pok : 1; const tt = now - t; worst = Math.max(worst, tt); sum += tt;
+    }
+    sc.push({c, worst, bad, E: E / B.length, mean: sum / B.length});
+  }
+  const a = sc[0]; let best = a;
+  for(const s of sc.slice(1)){
+    if(s.bad > a.bad || s.E > a.E + 1e-9 || s.worst > a.worst || s.mean > a.mean) continue;   // no worse on every measure
+    if(!(s.worst < a.worst || s.mean < a.mean || s.bad < a.bad || s.E < a.E - 1e-9)) continue;   // and better on one
+    if(best === a || s.worst < best.worst || (s.worst === best.worst && s.mean < best.mean)) best = s;
+  }
+  return best === a ? null : best.c.g.map(x => [x.i, x.mo.k]);
+}
+// the step to show: hmNext's, or the safe group the look-ahead picked (its faster card is hmNext's, beside the picked step). o.ready: only what's
+// already known (undefined when it would have to play out)
+function hmPick(pl, now, o){
+  const t = hmPickT(pl, now), st = hmNext(pl, t, {alts: true});
+  if(!st || st.none || st.part || st.risk > 0) return st;
+  const key = hmPickKey(pl, t), gk = (g) => g.map(x => Array.isArray(x) ? x.join(':') : `${x.i}:${x.mo.k}`).sort().join(',');
+  let g = hmPickMem.get(key);
+  if(g === undefined){
+    if(o && o.ready) return undefined;
+    g = hmPickRun(pl, st, t); hmPickMem.set(key, g); if(hmPickMem.size > HM_PICK.cache) hmPickMem.delete(hmPickMem.keys().next().value);
+  }
+  const c = g && (st.alts || []).find(a => gk(a.g) === gk(g));
+  if(!c || gk(c.g) === gk(st.g)) return st;
+  if(st.fast){ c.fast = {...st.fast, isFast: true, slow: {...c}}; }
+  return c;
+}
+// a quick run against nine holes the answers still allow (081: spread through them, the least and most left included), answering truthfully,
+// taking hmNext's steps (D1: the estimate keeps the quick choice): how many steps, whether a risky trip may come, and how long it takes (a minute a step plus the polarization waits; fast: every step that offers a faster
 // jump takes it, as if you pressed it each time)
 function hmPreview(pl, fast){
-  const P = pl.P, picks = [P[0], P[P.length >> 1], P[P.length - 1]], runs = [], t0 = Date.now();
+  const P = pl.P, n = Math.min(9, P.length), picks = [], runs = [], t0 = Date.now();   // 081 D2 ("Check about 9 (Recommended)"): 9 holes, both ends
+  for(let s = 0; s < n; s++) picks.push(P[n < 2 ? 0 : Math.round(s * (P.length - 1) / (n - 1))]);
   for(const t of picks){
     const q = hmClone(pl); let R = t[1], k = 0, risky = false, waited = false, now = t0;
     for(; k < 80; k++){ let st = hmNext(q, now); if(!st || st.none) break; if(fast && st.fast) st = st.fast; if(st.risk > 0) risky = true; if(st.wait > now) waited = true; R -= st.m; const at = Math.max(now, st.wait); now = at + WH_MASS_STEP_MS; hmApply(q, st, hmSt(t[0], R), at); if(q.done) break; }   // polarization counts from the jump
@@ -38221,14 +38296,33 @@ function hmWaysHtml(pl, st, H, ws){
     + hmDetHtml(pl, st, H, 'Details of the way in use');
 }
 // the answers (D5, D10, D12): Gone, < 10%, < 50%, > 50% in their status colours (the owner's exception to rule A for these four), the next jump under each
-function hmAnsNextTxt(pl, st, k, now, can){
+// 081 D5 (the owner: "Yes, match the look-ahead (Recommended)"): the step hmPick will show after that answer; one the look-ahead hasn't decided yet
+// says "then …" and is filled in after the draw (hmAnsFill), so the panel draws at once
+function hmAnsNextTxt(pl, st, k, now, can, jobs){
   if(!can.has(k)) return 'not expected';
-  const q = hmClone(pl); hmApply(q, st, k, now + 60e3); if(q.done) return HM_DONE_SHORT[q.done] || 'done';
-  const n = hmNext(q, now + 60e3); return n && !n.none ? `then ${hmShortTxt(q, n)}${n.risk > 0 ? ' · risky' : ''}` : 'no safe step';
+  const q = hmClone(pl), at = now + 60e3; hmApply(q, st, k, at); if(q.done) return HM_DONE_SHORT[q.done] || 'done';
+  const n = hmPick(q, at, {ready: !!jobs}); if(n === undefined){ jobs.push({k, q, at}); return 'then …'; }
+  return hmAnsStepTxt(q, n);
 }
+function hmAnsStepTxt(q, n){ return n && !n.none ? `then ${hmShortTxt(q, n)}${n.risk > 0 ? ' · risky' : ''}` : 'no safe step'; }
+function hmAnsPickTxt(q, at){ return hmAnsStepTxt(q, hmPick(q, at)); }
 function hmAnsHtml(pl, st, now){
-  const can = new Set(hmPossibleSays(pl, st));
-  return HM_ANS.map(k => `<button type="button" class="${escapeHtml('hm-c ' + WH_MASS_CM[k])}" data-hm-say="${escapeHtml(k)}" title="${escapeHtml('Show Info says: ' + WH_MASS_SAYS[k])}"><span class="hm-aw"><i></i>${escapeHtml(HM_SHORT[k])}</span><span class="d">${escapeHtml(hmAnsNextTxt(pl, st, k, now, can))}</span></button>`).join('');   // 44 px on a phone
+  const can = new Set(hmPossibleSays(pl, st)), H = hmState(), jobs = [];
+  const h = HM_ANS.map(k => `<button type="button" class="${escapeHtml('hm-c ' + WH_MASS_CM[k])}" data-hm-say="${escapeHtml(k)}" title="${escapeHtml('Show Info says: ' + WH_MASS_SAYS[k])}"><span class="hm-aw"><i></i>${escapeHtml(HM_SHORT[k])}</span><span class="d">${escapeHtml(hmAnsNextTxt(pl, st, k, now, can, jobs))}</span></button>`).join('');   // 44 px on a phone
+  H.ansJobs = jobs; return h;
+}
+// the "then …" lines, one per idle moment after the draw (one-shot; a new draw drops what's left and starts again, already decided ones then drawn
+// at once); only that answer's line is written, and only when its text changed (LESSON #120)
+function hmAnsFill(){
+  const H = hmState(), jobs = H.ansJobs || [], gen = H.ansGen = (H.ansGen || 0) + 1; H.ansJobs = [];
+  const later = (f) => typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(f, {timeout: 1000}) : setTimeout(f, 0);
+  const one = () => {
+    if(H.ansGen !== gen || !jobs.length) return; const p = hmPop(); if(!p || p.hidden) return;
+    const j = jobs.shift(), txt = hmAnsPickTxt(j.q, j.at), b = [...p.querySelectorAll('.hm-ans [data-hm-say]')].find(x => x.dataset.hmSay === j.k), e = b && b.querySelector('.d');
+    if(e && e.textContent !== txt) e.textContent = txt;
+    if(jobs.length) later(one);
+  };
+  if(jobs.length) later(one);
 }
 function hmEndHtml(pl){
   const H = hmState(), bad = pl.done === 'stranded' || (pl.done === 'closed' && pl.goal === 'crit'), tag = {rolled: 'Rolled', crit: 'Crit', stranded: 'Ships stuck', closed: 'Closed early'}[pl.done] || 'Done';
@@ -38244,7 +38338,7 @@ function hmStuckHtml(pl, st){
     + `<div class="wh-acts"><button type="button" data-hm="af"${escapeHtml(full ? ' disabled' : '')}>+ Finisher</button></div></div>`;
 }
 function hmStepsHtml(){
-  const H = hmState(), pl = H.pl, now = Date.now(); let st = pl.done ? null : hmNext(pl, now);
+  const H = hmState(), pl = H.pl, now = Date.now(); let st = pl.done ? null : hmPick(pl, now);   // 081: the look-ahead's step
   if(H.fast && st && st.fast) st = st.fast; else H.fast = false;   // the faster step, when it was picked
   const stuck = !!(st && !st.none && st.risk >= 0.99);
   H.step = st;
@@ -38259,7 +38353,7 @@ function hmStepsHtml(){
 function hmPop(){ return whS.el ? whS.el.querySelector('.wh-pop[data-pop="mass"]') : null; }
 function hmPaint(){
   const p = hmPop(); if(!p || p.hidden) return; const H = hmState(), y = p.scrollTop;
-  p.classList.toggle('hm-run', !!H.pl); p.innerHTML = hmPanelHtml(); p.scrollTop = y;   // 078: the taller phone sheet while steps show (D4)
+  H.ansJobs = []; p.classList.toggle('hm-run', !!H.pl); p.innerHTML = hmPanelHtml(); p.scrollTop = y; hmAnsFill();   // 078: the taller phone sheet while steps show (D4); 081: the "then" lines
   const nw = p.querySelector('.hm-now, .hm-ways'); if(nw){ const top = nw.offsetTop - 120; if(nw.offsetTop + 160 > p.scrollTop + p.clientHeight || top < p.scrollTop) p.scrollTop = Math.max(0, top); }
   clearTimeout(H.timer); H.timer = 0;   // a polarization wait: drawn again once when it's over (only while the panel is open)
   if(H.step && !H.step.none && H.step.wait > Date.now()) H.timer = setTimeout(() => { H.timer = 0; hmPaint(); }, Math.min(H.step.wait - Date.now() + 500, 6e5));
