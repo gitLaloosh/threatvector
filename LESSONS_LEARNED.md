@@ -233,6 +233,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #149 A check runner that compares with the wrong starting point passes by testing nothing: compare with where the branch left main, and say what was compared. See also #115.
 - #153 Read only the parts of an outside file you use, and expect any part to change form: a table you never needed stopped the whole report. See also #89, #147.
 - #187 Joining pairs chains: limit the group, not the link. A limit on each link (a shorter window, a jump limit) does not stop a gang moving one step at a time from walking the chain into one "fight": anchor the group to where it began and test the limit against the anchor.
+- #189 A redirect the browser can't read failed every stats lookup, and each one paused the whole page: a redirect must carry the permission header too, so ask the address it points at; and a failure that isn't a refusal belongs to the lookup that failed, not the whole page's pause. See also #106, #140.
 
 **Delivery, privacy and the repository**
 
@@ -3075,3 +3076,17 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **Do this instead:** a panel that closes on an outside press and opens the shared menu adds `!ev.target.closest('.ctx-menu')` to its rule
   (078 did for the Wormholes popovers). Check it with Playwright's own `page.click` on the menu item, and keep a mutant that removes the
   exception (wormhole_mass_check.py: "the outside press closing the panel under More…").
+
+## 189. A redirect the browser can't read failed every stats lookup, and each one paused the whole page
+
+- **What happened (found 2026-12-03, fixed in build queue 079):** the Pilot Analyzer's side panel and the Group Analyzer's strip asked
+  zKillboard's `/api/stats/<type>/<id>/`. zKillboard answers it with a 302 to `…/<id>/kills/`, and that 302 reached the browser without
+  Access-Control-Allow-Origin (zKillboard's own code sets it; something between it and the browser drops it), so `fetch` threw. Opened as a
+  tab it worked, because a tab needs no permission header. And since v2026.11.06.4 (LESSON #106) an answer the page can't read starts
+  the page-wide pause: every Group Analyzer open started or doubled it, holding back lookups that had nothing wrong with them.
+- **How it was caught:** the owner, "getting this a lot", with the budget popover's pause and the strip's "zKillboard stats unavailable
+  (ZKB-01)"; the research session's fetch from threatvector.space's own console showed the bare address failing and `/kills/` answering.
+- **Do this instead:** test a new outside address with `fetch` from the page's own origin, not by opening it in a tab, and ask the address a
+  redirect points at. A lookup that is an extra (stats beside lists that already loaded) fails alone (`zkbFetchNow`'s `o.alone`): an
+  unreadable answer, a timeout or a 5xx is its own ZKB-05; only a refusal (429, 420, 403, blocked.json) still stops the page (#106). Its page
+  check aborts the request (`route.abort()`, which looks to the page as a CORS failure does) and checks that the pause didn't start.

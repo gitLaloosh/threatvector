@@ -11,14 +11,19 @@ pilots' ESI character records and corporation histories; zKillboard stats for on
   * zKillboard, all time, as zKillboard gives it: Danger = dangerRatio %, solo = 100 - gangRatio %, gang ≈ avgGangSize,
     kills, losses, ISK destroyed (shortened); the link to the pilot's zKillboard page;
   * one zKillboard stats request, after the analysis' own (kills, losses); the same pilot again within the hour: none;
-  * a pilot with no zKillboard history says so; zKillboard down says "zKillboard stats unavailable (ZKB-01)" (ZKB-05 for an
-    answer that isn't a stats object) with the whole message on hover, the rest of the box still there; ESI's character record failing: "(PILOT-08)";
+  * a pilot with no zKillboard history says so; an answer that isn't a stats object says "zKillboard stats unavailable (ZKB-05)"
+    with the whole message on hover, the rest of the box still there; ESI's character record failing: "(PILOT-08)";
+  * build queue 079 (LESSON #189): the stats address asked is /api/stats/characterID/<id>/kills/, never the bare one (its 302 reaches
+    the browser without zKillboard's permission header); a stats lookup fails alone: a 500 or an answer the browser can't read (the
+    route aborted, as a CORS failure looks to the page) is ZKB-05 in its spot, the page's pause doesn't start and the next pilot's
+    lists are asked; a 429 is still ZKB-01 and starts the pause; with the pause running the stats lookup sends nothing (ZKB-01);
   * ESI's character record failing: no zKillboard stats request; a name that isn't a pilot (PILOT-01): no box;
   * 1480 px: the box at the top right, beside the inputs and the pilot line (no overlap), above the loss tabs;
     1100 px and 390 px: under the pilot line, nothing off the page; no page errors.
   * v2026.12.03.2 (build queue 076, D16): the corporation and alliance names are buttons (their hover "Open <name> in the Group
     Analyzer"), cyan when hovered; pressed, the Group Analyzer opens on that group (the tab, its name, #corp= / #alliance=); 44 px on a phone.
-v2026.10.14.86 fails (no box). v2026.12.03.1 fails the names (plain text).
+v2026.10.14.86 fails (no box). v2026.12.03.1 fails the names (plain text). v2026.12.03.4 fails 079's cases (the bare address; a 500 or
+an unreadable answer pausing the page). The shared gate's mutants (o.alone ignored, a refusal failing alone) are in group_analyzer_check.py.
 """
 import sys, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -38,6 +43,7 @@ BOX = """() => { const b = document.querySelector('#pilotAff'); const t = (s) =>
   return {hidden: b.hidden, orgs: [...b.querySelectorAll('.pa-org .nm')].map(e => e.textContent), facts: t('.pa-facts'), side: t('#pilotSideTag .side-tag .nm'),
     danger: t('[data-pa-bar=danger] .v'), gang: t('[data-pa-bar=gang] .v'), kills: t('[data-pa=kills]'), losses: t('[data-pa=losses]'), isk: t('[data-pa=isk]'),
     link: (b.querySelector('.pa-zk-h a') || {}).href || '', msg: [...b.querySelectorAll('.pa-msg')].map(e => [e.textContent, e.title || ''])}; }"""
+PAUSE = "() => [zkbUnavailableUntil > Date.now(), localStorage.getItem('dscanZkbPause') && JSON.parse(localStorage.getItem('dscanZkbPause')).until > Date.now() || null]"
 def analyze(pg, name):
     pg.eval_on_selector('#tabBtnPilot', 'b => b.click()'); pg.fill('#pilotName', name); pg.click('#fitBtn'); pg.wait_for_timeout(300)
     pg.wait_for_function("() => !document.querySelector('#fitBtn').disabled", timeout=90000)
@@ -70,6 +76,8 @@ with sync_playwright() as p:
     st = [i for i, c in enumerate(calls) if '/stats/characterID/' in c]
     own = [i for i, c in enumerate(calls) if re.search(r'/(kills|losses)/characterID/%d/' % VED, c)]
     check(len(st) == 1 and own and st[0] > max(own), f"one stats request, after the analysis' own ({len(st)} stats; order {[c.split('/api/')[1] for c in calls]})")
+    sa = [c for c in calls if '/stats/' in c]
+    check(sa and all(c.endswith('/stats/characterID/%d/kills/' % VED) for c in sa), f"079: the stats address ends in /kills/, the bare one never asked {sa}")
     # layout at 1480: top right, beside the inputs and the pilot line, above the loss tabs
     L = pg.evaluate("""() => { const r = (s) => { const e = document.querySelector(s); if(!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
       return {box: r('#pilotAff'), panel: r('#tabPilot > section.panel'), row: r('#tabPilot .row'), head: r('#tabPilot .pilot-head'), btn: r('#refreshLossesBtn'), tabs: r('#fitResults')}; }""")
@@ -109,13 +117,48 @@ with sync_playwright() as p:
     r5 = pg.evaluate(BOX)
     check(r5['orgs'] and [m[0] for m in r5['msg']] == ['zKillboard stats unavailable (ZKB-05)'] and 'unexpected answer' in r5['msg'][0][1],
           f"an answer that isn't zKillboard's stats object: ZKB-05 {r5['msg']}")
-    # (a 500 makes the zKillboard queue wait before asking again, so the ZKB-05 case goes first)
+    # 079: a 500 fails alone: ZKB-05 with the status on hover, no pause, and the next pilot's lookups are still sent
     analyze(pg, NAME); settled(pg)
     r3 = pg.evaluate(BOX)
-    check(r3['orgs'] and len(r3['msg']) == 1 and r3['msg'][0][0] == 'zKillboard stats unavailable (ZKB-01)' and "isn't responding" in r3['msg'][0][1],
-          f"zKillboard down (500): a short line, zKillboard's outage message (ZKB-01) on hover, the rest of the box there {r3['msg']}")
+    check(r3['orgs'] and len(r3['msg']) == 1 and r3['msg'][0][0] == 'zKillboard stats unavailable (ZKB-05)' and '500' in r3['msg'][0][1],
+          f"zKillboard's stats answering 500: a short line, ZKB-05 with the status on hover, the rest of the box there {r3['msg']}")
+    check(pg.evaluate(PAUSE) == [False, None], f"079: the 500 on stats didn't start the page's pause {pg.evaluate(PAUSE)}")
+    M.ZKB_CALLS.clear()
+    analyze(pg, M.PILOTS[OTHER][0]); settled(pg)
+    nxt = [c[0] for c in M.ZKB_CALLS if '/characterID/%d/' % OTHER in c[0]]
+    check(any('/stats/' not in c for c in nxt) and any('/stats/' in c for c in nxt), f"079: after it, the next pilot's lists and stats are asked {[c.split('/api/')[1] for c in nxt]}")
     ctx.close()
-    # ESI's character record failing, in a page of its own (after the 500 above the zKillboard queue would answer from its
+    # 079: an answer the browser can't read (the route aborted, as a CORS failure looks to the page): ZKB-05, no pause
+    ctx = new_ctx(1480)
+    ctx.route(re.compile(r'https://zkillboard\.com/api/stats/characterID/%d/.*' % VED), lambda rt: rt.abort())
+    pg = setup(ctx)
+    analyze(pg, NAME); settled(pg)
+    r6 = pg.evaluate(BOX)
+    check(r6['orgs'] and [m[0] for m in r6['msg']] == ['zKillboard stats unavailable (ZKB-05)'] and 'no answer the browser could read' in r6['msg'][0][1],
+          f"079: stats the browser can't read: ZKB-05, why on hover {r6['msg']}")
+    check(pg.evaluate(PAUSE) == [False, None], f"079: an unreadable stats answer didn't start the page's pause {pg.evaluate(PAUSE)}")
+    M.ZKB_CALLS.clear()
+    analyze(pg, M.PILOTS[OTHER][0]); settled(pg)
+    nxt = [c[0] for c in M.ZKB_CALLS if re.search(r'/(kills|losses)/characterID/%d/' % OTHER, c[0])]
+    check(nxt, f"079: after it, the next pilot's lists are sent ({len(nxt)})")
+    ctx.close()
+    # 079 (D3): a refusal on stats still stops the page: ZKB-01 and the pause; with the pause running the next stats lookup sends nothing
+    ctx = new_ctx(1480)
+    sent = []
+    ctx.on('request', lambda rq: sent.append(rq.url) if '/api/stats/' in rq.url else None)
+    ctx.route(re.compile(r'https://zkillboard\.com/api/stats/characterID/%d/.*' % VED), lambda rt: rt.fulfill(status=429, body='', headers={'access-control-allow-origin': '*'}))
+    pg = setup(ctx)
+    analyze(pg, NAME); settled(pg)
+    r7 = pg.evaluate(BOX)
+    check(r7['orgs'] and [m[0] for m in r7['msg']] == ['zKillboard stats unavailable (ZKB-01)'] and "isn't responding" in r7['msg'][0][1],
+          f"079 (D3): a 429 on stats: ZKB-01, zKillboard's outage message on hover {r7['msg']}")
+    check(pg.evaluate(PAUSE)[0], f"079 (D3): the 429 started the page's pause {pg.evaluate(PAUSE)}")
+    sent.clear()
+    analyze(pg, M.PILOTS[OTHER][0]); settled(pg)
+    r8 = pg.evaluate(BOX)
+    check(not sent and [m[0] for m in r8['msg']] == ['zKillboard stats unavailable (ZKB-01)'], f"079: with the pause running, the stats lookup sends nothing {sent} {r8['msg']}")
+    ctx.close()
+    # ESI's character record failing, in a page of its own (after the 429 above the zKillboard queue would answer from its
     # back-off without asking, and the "not asked" check below would pass whatever the page did: LESSON #77)
     ctx = new_ctx(1480)
     ctx.route(re.compile(r'https://esi\.evetech\.net/.*/characters/%d/\?.*' % OTHER), lambda rt: rt.fulfill(status=404, content_type='application/json', body='{"error":"Character not found"}'))

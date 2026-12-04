@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-04 — zKillboard stats: the address that answers, failing alone</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>zKillboard stats: ask the address that answers, and let a stats failure fail alone</h1>
+<p><span class="tag">Page</span><span class="tag">zKillboard</span> 2026-12-04 &middot; <code>v2026.12.04.1</code> &middot; branch <code>079-zkb-stats-fix</code> &middot; build queue 079 (plan <code>roadmap/zkb-stats-fix-plan.md</code>; no mockup, the owner's choice: no UI change)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner, with the lookup budget popover showing the page's pause: "getting this a lot. is it actually an issue with zkillboard or is the page doing something it shouldn't?", then, of the Group Analyzer strip's "zKillboard stats unavailable (ZKB-01)": "the bit in the green box is failing every time."</li>
+<li>Every stats lookup failed. The page asked <code>/api/stats/&lt;type&gt;/&lt;id&gt;/</code>; zKillboard answers it with a 302 to <code>…/kills/</code>, and that 302 reached the browser without Access-Control-Allow-Origin, so <code>fetch</code> threw. zKillboard's own code sets the header on the 302; it is lost somewhere between zKillboard's code and the browser. zKillboard's developer, asked: update the code to the redirect rather than following it.</li>
+<li>Each failure started or doubled the page-wide pause (an unreadable answer is treated as an outage since v2026.11.06.4, LESSON #106), so every Group Analyzer open and Pilot Analyzer side panel held back lookups that had nothing wrong with them.</li>
+<li>The owner: "yes" to the <code>/kills/</code> address plus a failed stats lookup marking only its own spot; "your recommendation is fine here." to a refusal (429, 420, 403, blocked.json) still pausing the page (D3).</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>The address</b>: <code>paAffStats</code> (the Pilot Analyzer side panel) and <code>gdStats</code> (the Group Analyzer strip) ask <code>/api/stats/&lt;type&gt;/&lt;id&gt;/kills/</code> directly: one request instead of a redirect, cached under the new address.</li>
+<li><b>Failing alone</b> (<code>o.alone</code>, passed by both through <code>zkbCachedJson</code> → <code>zkbFetch</code> → <code>zkbFetchNow</code>): an answer the browser can't read, the 65 s timeout or a 5xx (zKillboard's own 503 too) goes back to the caller as ZKB-05 in that spot, with why on hover ("no answer the browser could read (zKillboard's error page, a refusal, or your connection)", "no answer within 65 s", or the status). It never touches the pause, the failure streak or the slow-list memory. A 429, 420, 403 or blocked.json still pauses the page (ZKB-01), and a pause already running still holds the lookup back.</li>
+<li><b>The error catalog</b>: ZKB-05's where and trigger add the stats lookups; ZKB-01's trigger names the exception. <code>ERRORS.md</code> regenerated.</li>
+<li><b>Info text</b>: checked; none (CARD_INFO and IT_EX_NOTES don't mention the stats lookup's failures). The lookup budget popover is untouched.</li>
+<li><b>Checks</b>: <code>affiliation_check.py</code>: the address ends in <code>/kills/</code>; a 500 is ZKB-05 with the status and no pause, the next pilot's lookups sent; an aborted request (as a CORS failure looks to the page) is ZKB-05, no pause; a 429 is ZKB-01 with the pause; with the pause running nothing is sent. <code>group_analyzer_check.py</code>: the same for the strip, and mutants: the bare address back, <code>o.alone</code> ignored, a refusal failing alone.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<p>LESSON #189: a lookup that works when opened in a tab can fail in the page, because a tab needs no permission header and a redirect must carry one too. Test a new outside address with <code>fetch</code> from the page's own origin, and ask the address a redirect points at. A lookup that is an extra fails alone: only a refusal stops the page.</p>
+</body>
+</html>
