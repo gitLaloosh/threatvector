@@ -36,9 +36,15 @@ whole killmail plus its zkb object, 200 a page, newest first, /page/N/). Every p
     fight; losses to the same enemies 20 min apart join; two fleets with no pilot in common in one system at once join with 3+ kills each,
     not with 2, not in neighbouring systems; an item linking two nearby fights joins them; wormholes: two systems two fights, one system
     one; 800 kills and 200 losses in one system build fast;
+  * the strip's zKillboard stats (build queue 079, roadmap/zkb-stats-fix-plan.md; LESSON #189): asked at /api/stats/<type>/<id>/kills/,
+    never the bare address (its 302 reaches the browser without zKillboard's permission header); an answer the browser can't read (the
+    route aborted, as a CORS failure looks to the page) shows "zKillboard stats unavailable (ZKB-05)", why on hover, the page's pause
+    doesn't start and the next group's lists are asked; a 429 shows ZKB-01 and starts the pause (D3); the same group opened again with
+    the pause running: its lists from the hour's copy, the stats lookup sends nothing (ZKB-01);
   * mutants, each must fail: the loss-victim join removed; the capsule filter removed; filters not reset; whole killmails kept (the trim
-    skipped); the anchor test removed; the window back to 3 h; the last pass removed; the last pass without its minimum of 3.
-v2026.11.26.3 fails (no Group Analyzer).
+    skipped); the anchor test removed; the window back to 3 h; the last pass removed; the last pass without its minimum of 3; (079) the
+    bare stats address back; o.alone ignored; a refusal on stats failing alone.
+v2026.11.26.3 fails (no Group Analyzer). v2026.12.03.4 fails the stats cases (the bare address; an unreadable answer pausing the page).
 """
 import sys, os, re, json, time, hashlib, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -139,7 +145,7 @@ def item(kid, isk): return dict(KM[kid], zkb={'hash': H_OF[kid], 'totalValue': i
 def member(km, kind, gid):
     return any(a.get('character_id') in PILOTS and (a.get('alliance_id') if kind == 'allianceID' else a.get('corporation_id')) == gid for a in km['attackers'])
 def lost_by(km, kind, gid): v = km['victim']; return (v.get('alliance_id') if kind == 'allianceID' else v.get('corporation_id')) == gid
-CALLS, ESI_KM = [], []
+CALLS, ESI_KM, STATS_URLS = [], [], []
 def zkb(route):
     url = route.request.url
     cors = {'access-control-allow-origin': '*'}
@@ -153,7 +159,7 @@ def zkb(route):
         return out([item(k, isk) for k, isk in lst[(page - 1) * 200: page * 200]])
     m = re.search(r'/stats/(allianceID|corporationID)/(\d+)/', url)
     if m:
-        CALLS.append(('stats', m.group(1), int(m.group(2)), 1))
+        CALLS.append(('stats', m.group(1), int(m.group(2)), 1)); STATS_URLS.append(url)
         return out({'type': m.group(1), 'id': int(m.group(2)), 'shipsDestroyed': 41250, 'shipsLost': 9870, 'iskDestroyed': 2.9e12, 'dangerRatio': 81, 'gangRatio': 88, 'avgGangSize': 14.2})
     if re.search(r'/(kills|losses)/characterID/', url): return out([])
     if '/stats/characterID/' in url: return out({'info': {}})
@@ -468,6 +474,44 @@ def s_rule(b, html, w=1440):
     if errs: out.append(f'page errors: {errs[:3]}')
     return out
 
+STRIP = "() => { const e = [...document.querySelectorAll('#gdStrip .pd-dim')].find(x => /zKillboard stats/.test(x.textContent)); return e ? [e.textContent, e.title || ''] : null; }"
+PAUSED = "() => zkbUnavailableUntil > Date.now()"
+def stats_done(pg): pg.wait_for_function("() => gd.facts && gd.facts.zk.state !== 'wait' && gd.facts.zk.state !== 'load'", timeout=120000); pg.wait_for_timeout(200)
+def s_stats(b, html):
+    """079: the strip's stats asked at /kills/; a failure that isn't a refusal fails alone; a refusal still pauses; the pause holds it back."""
+    out, errs = [], []
+    ctx = new_ctx(b, errs); pg = ctx.new_page()
+    STATS_URLS.clear(); open_link(pg, f'#alliance={ALLY}'); stats_done(pg)
+    want = f'https://zkillboard.com/api/stats/allianceID/{ALLY}/kills/'
+    if STATS_URLS != [want]: out.append(f'the stats asked once, at /kills/, never the bare address: {STATS_URLS}')
+    if pg.evaluate('gd.facts.zk.state') != 'ok' or 'All time' not in pg.inner_text('#gdStrip'): out.append(f'the strip\'s all-time figures: {pg.evaluate("gd.facts.zk")}')
+    ctx.close()
+    # an answer the browser can't read: ZKB-05 in the strip, no pause, the next group's lists still asked
+    ctx = new_ctx(b, errs); ctx.route(re.compile(r'https://zkillboard\.com/api/stats/.*'), lambda rt: rt.abort()); pg = ctx.new_page()
+    open_link(pg, f'#alliance={ALLY}'); stats_done(pg)
+    st = pg.evaluate(STRIP)
+    if not st or st[0] != 'zKillboard stats unavailable (ZKB-05)' or 'no answer the browser could read' not in st[1]: out.append(f'an unreadable stats answer: ZKB-05, why on hover: {st}')
+    if pg.evaluate(PAUSED): out.append('an unreadable stats answer started the page\'s pause')
+    CALLS.clear(); pg.evaluate(f"() => gdOpen({{kind: 'corporation', id: {CORPS[1]}}}, null)")
+    pg.wait_for_function(f"() => gd.g && gd.g.id === {CORPS[1]} && gd.d", timeout=60000)
+    if not [c for c in CALLS if c[:3] == ('kills', 'corporationID', CORPS[1])]: out.append(f'after it, the next group\'s lists are asked: {CALLS}')
+    ctx.close()
+    # D3: a 429 on stats is ZKB-01 and starts the pause; the same group again: its lists from the hour's copy, no stats request sent
+    sent = []
+    ctx = new_ctx(b, errs); ctx.on('request', lambda rq: sent.append(rq.url) if '/api/stats/' in rq.url else None)
+    ctx.route(re.compile(r'https://zkillboard\.com/api/stats/.*'), lambda rt: rt.fulfill(status=429, body='', headers={'access-control-allow-origin': '*'})); pg = ctx.new_page()
+    open_link(pg, f'#alliance={ALLY}'); stats_done(pg)
+    st = pg.evaluate(STRIP)
+    if not st or st[0] != 'zKillboard stats unavailable (ZKB-01)': out.append(f'a 429 on stats: ZKB-01: {st}')
+    if not pg.evaluate(PAUSED): out.append('a 429 on stats started no pause (D3)')
+    sent.clear(); pg.evaluate(f"() => gdOpen({{kind: 'alliance', id: {ALLY}}}, null)")
+    pg.wait_for_function(f"() => gd.g && gd.g.id === {ALLY} && gd.d", timeout=60000); stats_done(pg)
+    st = pg.evaluate(STRIP)
+    if sent or not st or st[0] != 'zKillboard stats unavailable (ZKB-01)': out.append(f'with the pause running the stats lookup sends nothing: sent {sent}, {st}')
+    ctx.close()
+    if errs: out.append(f'page errors: {errs[:3]}')
+    return out
+
 def mutate(src, old, new):
     assert src.count(old) == 1, old
     return src.replace(old, new)
@@ -480,6 +524,9 @@ MUTANTS = [
     ('the window back to 3 h (077 D1)', "const GD_FIGHT_GAP_MS = 30 * 60 * 1000,", "const GD_FIGHT_GAP_MS = 3 * 3600 * 1000,", s_rule),
     ('the last pass removed (077 D4)', "    let again = fs.length > 1;", "    let again = false;", s_rule),
     ('the last pass without its minimum (077 D4)', "GD_FIGHT_JOIN_MIN = 3;", "GD_FIGHT_JOIN_MIN = 0;", s_rule),
+    ('the bare stats address back (079)', "`${ZKB}/stats/${zkbGroupPath(g)}/kills/`", "`${ZKB}/stats/${zkbGroupPath(g)}/`", s_stats),
+    ('o.alone ignored (079)', "    if(o.alone) throw Object.assign(", "    if(false) throw Object.assign(", s_stats),
+    ('a refusal on stats failing alone (079 D3)', "  if(res.status === 429 || res.status === 420", "  if(!o.alone && res.status === 429 || res.status === 420", s_stats),
 ]
 
 def run(case, *a):   # a case that stops (a wait that never comes) counts as failed, with the first line of why
@@ -494,6 +541,7 @@ if __name__ == '__main__':
         r = run(s_rule, b, HTML); check(not r, 'the fight rule: one place, one burst (077)' + (f': {r}' if r else ''))
         r = run(s_handoffs, b, HTML); check(not r, 'handoffs: Fit ›, a pilot, Open in the Fleet tab and back' + (f': {r}' if r else ''))
         r = run(s_corps, b, HTML); check(not r, 'corporations, the crumb, #corp=, search, Hulls view, Read older' + (f': {r}' if r else ''))
+        r = run(s_stats, b, HTML); check(not r, 'the strip\'s stats: /kills/, a failure fails alone, a refusal still pauses (079)' + (f': {r}' if r else ''))
         if not NO_MUT:
             src = open(HTML, encoding='utf-8').read()
             for name, old, new, case in MUTANTS:

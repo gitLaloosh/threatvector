@@ -21,7 +21,9 @@ the workflow; CSS and HTML comments by a small scanner; the CSP hash rewritten).
 **Never get the user's address blocked (LESSON #93).** zKillboard blocks an address that asks too fast
 (its live feed: over 15 requests a second, for an hour). Every request to zKillboard goes through one
 of two gates: `zkbFetch` (the API: starts 1 s apart, at most 3 in the air since v2026.11.06.4; a list zKillboard couldn't finish
-is slow (ZKB-06), not down: asked once more 30 s later, `dscanZkbSlow`, LESSON #140) or `itR2Fetch` (the live feed, v2026.10.30.3: its
+is slow (ZKB-06), not down: asked once more 30 s later, `dscanZkbSlow`, LESSON #140; a lookup that is an extra fails alone,
+`o.alone`, build queue 079, LESSON #189: zKillboard's stats, asked at `…/kills/` since the redirect reaches the browser without the
+permission header; its unreadable answer, timeout or 5xx is its own ZKB-05, only a refusal pauses the page) or `itR2Fetch` (the live feed, v2026.10.30.3: its
 `itKillTurn` gate, at most 5 a second by the clock, waits timed in a worker; a stop for an hour at the first 429, kept in
 localStorage for every copy of the page; a tripwire; LESSON #106). zKillboard's developer has said the limit will be cut
 further if abuse continues, so stay at a third of it. The API's pause after a failure is kept in localStorage (`dscanZkbPause`,

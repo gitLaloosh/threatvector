@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4whSzE89jNZi7Cgkys56k6YS2f+nuHJ8bntso8J667o='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MZ+NF66AnXfey367oRfiyUfbP8upfd/grORQ6v5IGM0='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3619,7 +3619,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.03.4</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.04.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4242,7 +4242,7 @@ const ERROR_CODES = {
  "ZKB-01": {
   "title": "zKillboard isn't responding",
   "where": "Pilot Analyzer status line, the {card:lastkill} line, the {card:sysan}, the Fleet tab's red and grey icons (hover), the header's lookup budgets",
-  "trigger": "A zKillboard API call answered 5xx (other than its own 503 'API result unavailable', which is ZKB-06), 429, 420 or 403, was sent to blocked.json, or came back with nothing the browser may read (no answer, or an error page without zKillboard's permission header, as Cloudflare's refusals are); or three lists in a row were slow (ZKB-06) with no good answer between. The page then asks zKillboard nothing for 1 minute, doubling on each failure in a row up to 10, shared by every tab (localStorage dscanZkbPause). Since v2026.11.06.4 a list zKillboard is merely slow on no longer pauses the page.",
+  "trigger": "A zKillboard API call answered 5xx (other than its own 503 'API result unavailable', which is ZKB-06), 429, 420 or 403, was sent to blocked.json, or came back with nothing the browser may read (no answer, or an error page without zKillboard's permission header, as Cloudflare's refusals are); or three lists in a row were slow (ZKB-06) with no good answer between. Except a stats lookup (the Pilot Analyzer side panel, the Group Analyzer strip): since build queue 079 its 5xx, timeout or unreadable answer is its own ZKB-05; only its 429, 420, 403 or blocked.json is ZKB-01. The page then asks zKillboard nothing for 1 minute, doubling on each failure in a row up to 10, shared by every tab (localStorage dscanZkbPause). Since v2026.11.06.4 a list zKillboard is merely slow on no longer pauses the page.",
   "check": "Open a zkillboard.com/api/... URL in a browser. The message says how long the page waits and counts it down (the header's lookup budgets show it too). Pressing again or reloading sends nothing and doesn't make it sooner.",
   "why": "The page used to wait a full minute and then tell the user to check their network. The countdown and warning (v2026.11.04.4, the owner): 'they might mistakenly extend the wait time by constantly retrying the search if not given a warning about doing so'. Refusals stop the page (LESSON #106): before v2026.11.06.4 an unreadable answer made every caller ask again at once.",
   "since": "v2026.10.14.31",
@@ -4633,8 +4633,8 @@ const ERROR_CODES = {
  },
  "ZKB-05": {
   "title": "zKillboard lookup for your side failed",
-  "where": "{card:sysan} (the evidence) and {card:side} (suggested friendlies)",
-  "trigger": "zKillboard's /api/losses/ or /api/kills/ for your alliance (or corporation) answered a non-5xx error status or something that isn't a list (5xx is ZKB-01).",
+  "where": "{card:sysan} (the evidence) and {card:side} (suggested friendlies); the Pilot Analyzer side panel's and the Group Analyzer strip's \"zKillboard stats unavailable\" (hover)",
+  "trigger": "zKillboard's /api/losses/ or /api/kills/ for your alliance (or corporation) answered a non-5xx error status or something that isn't a list (5xx is ZKB-01). Or (build queue 079) a stats lookup (/api/stats/<type>/<id>/kills/) failed in any way other than a refusal: an error status, a timeout, an answer the browser couldn't read, or something that isn't a stats object. It fails alone: no page-wide pause (a 429, 420, 403 or blocked.json is still ZKB-01).",
   "check": "The status in the message; open the same zkillboard.com/api/... URL in a browser.",
   "why": "The evidence and the suggestions are extras: the lists still work without them, and the message says why they're missing.",
   "since": "v2026.10.14.81",
@@ -4976,6 +4976,8 @@ function zkbReserveError(reserve){
   return Object.assign(new Error(`Paused to keep ${reserve} zKillboard lookups for the rest of the page`), {code: 'ZKB-04', zkbReserve: true});
 }
 const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
+// o.alone (build queue 079): a lookup that fails alone (zKillboard's stats): an answer it can't read, its timeout or a 5xx goes back to
+// its caller (ZKB-05 in its own spot) and never starts or extends the page's pause; a refusal (429, 420, 403, blocked.json) still does (D3)
 async function zkbFetchNow(url, o = {}){   // o.reserve: leave that many of the budget unspent (v2026.11.02.1); o.who: who asked (v2026.11.04.4)
   const ac = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = ac ? setTimeout(() => ac.abort(), ZKB_TIMEOUT_MS) : null;
@@ -5001,7 +5003,9 @@ async function zkbFetchNow(url, o = {}){   // o.reserve: leave that many of the 
   try{
     res = await fetch(url, ac ? {signal: ac.signal} : undefined);
   }catch(e){
-    if(e && e.name === 'AbortError') throw slow();
+    const tmo = !!(e && e.name === 'AbortError');
+    if(o.alone) throw Object.assign(new Error(tmo ? 'timeout' : 'unreadable'), {zkbAlone: tmo ? 'timeout' : 'unread'});   // 079 (LESSON #189)
+    if(tmo) throw slow();
     // v2026.11.06.4 (LESSON #106): an answer the browser can't read (no answer, or an error page without zKillboard's permission
     // header, as Cloudflare's refusals are) stops the page like an outage; before, every caller asked again at once
     throw unavailable();
@@ -5009,13 +5013,14 @@ async function zkbFetchNow(url, o = {}){   // o.reserve: leave that many of the 
     if(timer) clearTimeout(timer);
     clearTimeout(note); if(noted) zkbSlowNote(t0, false);
   }
-  if(res.status === 503){   // zKillboard's own "API result unavailable": its worker didn't finish in 60 s
+  if(res.status === 503 && !o.alone){   // zKillboard's own "API result unavailable": its worker didn't finish in 60 s
     let busy = false;
     try{ busy = /API result unavailable/i.test(((await res.clone().json()) || {}).error || ''); }catch(e){}
     throw busy ? slow() : unavailable();
   }
-  // refused (rate, Cloudflare, or zKillboard's own block for malformed URLs): stop, never ask again at once (LESSON #106)
-  if(res.status >= 500 || res.status === 429 || res.status === 420 || res.status === 403 || (res.redirected && /blocked/.test(res.url || ''))) throw unavailable();
+  // refused (rate, Cloudflare, or zKillboard's own block for malformed URLs): stop, never ask again at once (LESSON #106), o.alone too (D3)
+  if(res.status === 429 || res.status === 420 || res.status === 403 || (res.redirected && /blocked/.test(res.url || ''))) throw unavailable();
+  if(res.status >= 500){ if(o.alone) return res; throw unavailable(); }   // 079: a stats lookup's 5xx is its caller's ZKB-05
   if(zkbFailStreak){ zkbFailStreak = 0; zkbPauseSave(); }
   zkbSlowRun.clear();
   if(zkbSlowGet(url)) zkbSlowPut(url, null);
@@ -24554,7 +24559,13 @@ async function zkbCachedJson(url, force, what, want = 'array', o = {}){   // wan
   const p = (async () => {
     let res;
     try{ res = await zkbFetch(url, o); }
-    catch(e){ if(e.zkbUnavailable || e.code) throw e; throw codedError('ZKB-05', describeEsiFailure(`zKillboard ${what}`, undefined)); }
+    catch(e){
+      if(e.zkbUnavailable || e.code) throw e;
+      // 079: o.alone's own causes (zkbFetchNow); an unreadable answer is most often an error page without zKillboard's permission header
+      if(e.zkbAlone) throw codedError('ZKB-05', `zKillboard ${what}: ` + (e.zkbAlone === 'timeout' ? `no answer within ${Math.round(ZKB_TIMEOUT_MS / 1000)} s`
+        : "no answer the browser could read (zKillboard's error page, a refusal, or your connection)"));
+      throw codedError('ZKB-05', describeEsiFailure(`zKillboard ${what}`, undefined));
+    }
     if(!res.ok) throw codedError('ZKB-05', describeEsiFailure(`zKillboard ${what}`, res.status));
     const data = await res.json();
     if(want === 'object' ? !(data && typeof data === 'object' && !Array.isArray(data)) : !Array.isArray(data)) throw codedError('ZKB-05', `zKillboard ${what}: unexpected answer`);
@@ -26406,7 +26417,8 @@ async function paAffStats(){
   d.zk = {state: 'load'};
   paAffRender();
   try{
-    const {data} = await zkbCachedJson(`${ZKB}/stats/characterID/${id}/`, false, 'stats lookup', 'object', {who: 'Pilot Analyzer', again: true});
+    // 079: the address zKillboard's redirect points at (the bare one's 302 reaches the browser without its permission header); fails alone
+    const {data} = await zkbCachedJson(`${ZKB}/stats/characterID/${id}/kills/`, false, 'stats lookup', 'object', {who: 'Pilot Analyzer', again: true, alone: true});
     if(token !== paAff.token) return;
     d.zk = paAffZk(data);
   }catch(e){
@@ -27448,7 +27460,7 @@ async function gdFacts(g, gen){
 async function gdStats(g, gen){
   if(!gd.facts || gen !== gd.gen) return;
   try{
-    const {data} = await zkbCachedJson(`${ZKB}/stats/${zkbGroupPath(g)}/`, false, 'stats lookup', 'object', {who: cardName('group'), again: true});
+    const {data} = await zkbCachedJson(`${ZKB}/stats/${zkbGroupPath(g)}/kills/`, false, 'stats lookup', 'object', {who: cardName('group'), again: true, alone: true});   // 079, as paAffStats
     if(gen !== gd.gen) return;
     gd.facts.zk = paAffZk(data);
   }catch(e){
