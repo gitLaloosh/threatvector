@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xL1MF5r6KTkHwmYh5g+Oas8BITZbJ1ydB2S+JZitPcI='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VoBqkKdUUPpCwCGhZcgTku44oFukBMzfPi7ZLv29SgE='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3619,7 +3619,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.04.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.04.2</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4079,7 +4079,7 @@ const CARD_INFO = {
   "Works out, step by step, how to crit a hole (under 10%) or roll it (close it) with your ships, leaving everyone on the side you choose.",
   "[The bar] Gone left, fresh right; the Show Info states at their true widths. Markers: where the hole could be now, after this jump, after a way back. Red left end: it can close.",
   "[The numbers] Each type’s total mass and mass per jump are CCP’s; a new hole’s total is within ±10% of it.",
-  "[In, out, hot, cold] Out is toward the side you don’t finish on; in, toward the side you do. Hot: the MWD (or AB) on as you press jump; cold: off. Ships jumping together are one jump. + Finisher adds a light ship, kept for the end.",
+  "[In, out, hot, cold] Out is toward the side you don’t finish on; in, toward the side you do. Hot: the MWD (or AB) on as you press jump; cold: off. Ships jumping together are one jump. + Finisher adds a light ship, kept until it’s needed.",
   "[Safety] Only a jump that leaves everyone on your side may close the hole; otherwise you see the odds of a ship stuck or, for a crit, of closing on the way home. No ship jumps the same way twice within 5 minutes.",
   "[Ship lost] If it jumped, answer first; its pod can get a jump home.",
   "[Saved runs] Kept in this browser until you delete them.",
@@ -37733,7 +37733,7 @@ function hmRunApply(pl, e, h){
   const fit = (s) => ({...s, modes: s.modes.filter(m => m.m <= h.J)});
   if(e.t === 's'){ const g = e.g.map(([i, k]) => ({i, mo: pl.ships[i] && pl.ships[i].modes.find(m => m.k === k)})); if(g.every(x => x.mo)) hmApply(pl, {g, dir: e.d, m: g.reduce((a, x) => a + x.mo.m, 0)}, e.a, e.at); }
   else if(e.t === 'add') pl.ships.push({...fit(e.ship), at: e.at, last: {out: 0, back: 0}});
-  else if(e.t === 'free') pl.free = pl.free.concat([e.i]);   // Send X instead: that finisher only
+  else if(e.t === 'free') pl.free = pl.free.concat([e.i]);   // Send X instead (072 to 078): that finisher only; 080 writes none, a saved run's still replays
   else if(e.t === 'lost'){   // 6b: out of the run; part of the step under way held for its answer; its pod, coming home, a ship of its own
     const s = pl.ships[e.i]; if(!s) return; s.lost = true;
     if('part' in e) pl.part = e.part.length ? {g: e.part, dir: e.d} : null;
@@ -37831,7 +37831,7 @@ function hmNew(H, ships){
   return {H: h, M0: h.M0, goal: H.goal, fin: H.fin, here: whName(n), there: o !== null ? whName(o) : 'the other side', ships: S, P: hmPoss(h.M0, H.st), obs: H.st, hist: [], done: '', reset: false, free: [], part: null};
 }
 const hmCmp = (a, b) => { for(let k = 0; k < a.length; k++) if(a[k] !== b[k]) return a[k] - b[k]; return 0; };
-// the next step: {g: [{i, mo}] lightest first, dir, m, risk, stuck, col, need, wait, safe, home, lastIn, finAlt}; {none} when no ship can jump;
+// the next step: {g: [{i, mo}] lightest first, dir, m, risk, stuck, col, need, wait, safe, home, lastIn, fast}; {none} when no ship can jump;
 // null once done. 072 (the owner: "% chance that it closes behind <ship> should clarify if it means close on the wrong side of the connection or if
 // it would collapse the hole on the way back in rather than crit the hole."): risk splits into stuck (the hole closes with ships on the far side)
 // and col = risk − stuck (it closes on the last ship's jump in: everyone home, the hole gone, not crit; Crit only); Crit ranks by stuck first
@@ -37851,7 +37851,7 @@ function hmNext(pl, now){
   const combos = (idx) => idx.reduce((acc, i) => acc.flatMap(c => S[i].modes.map(mo => c.concat([{i, mo}]))), [[]]);   // a mode for each ship (3^5 at most)
   const sum = (g) => g.reduce((a, x) => a + x.mo.m, 0);
   const kept = (i) => S[i].fin && !free.has(i);   // the owner: "i'd like to protect the hic until it's needed. allow a ship to be marked as the finisher."
-  const fin = (g) => g.some(x => kept(x.i)) ? 1 : 0;
+  const fin = (g) => g.some(x => kept(x.i)) ? 1 : 0, finN = (g) => g.filter(x => kept(x.i)).length;   // 080 D2: how many kept finishers a group sends
   // home: everyone started on the finish side (a lighter ship would be the answer); lastIn: the ship whose jump in would close it (going out, the
   // one with the heaviest way back; coming in, the heaviest); safe: rounded down to 100 t
   const out = (b, dir, safe, home) => { const g = b.g.slice().sort((x, y) => x.mo.m - y.mo.m), li = home ? g.reduce((a, x) => lightest(S[x.i]) >= lightest(S[a.i]) ? x : a, g[0]) : g[g.length - 1];
@@ -37878,22 +37878,21 @@ function hmNext(pl, now){
     const idx = LV.filter((i, k) => mask & (1 << k));
     for(const g of combos(idx)){
       const back = g.map(x => lightest(S[x.i])), m = sum(g), all = m + back.reduce((a, b) => a + b, 0), mb = Math.max(...back), need = crit ? all : all - mb;
-      C.push({g, m, need, risk: hmShare(P, need), stuck: crit ? hmShare(P, all - mb) : hmShare(P, need), wait: pol(g, away), fin: fin(g)});
+      C.push({g, m, need, risk: hmShare(P, need), stuck: crit ? hmShare(P, all - mb) : hmShare(P, need), wait: pol(g, away), fin: fin(g), fn: finN(g)});
     }
   }
-  // a finisher waits for the end: once the hole says less than 10%, when nothing else can jump, or when you send it (Send X instead frees that
-  // one only, 072 decision 6); the owner: "shouldn't the heron be saved until the end in this case?"
-  const nf = C.filter(c => !c.fin), pool = pl.obs === 'critical' || !nf.length ? C : nf;
-  pool.sort((a, b) => (a.risk > 0) - (b.risk > 0) || (a.risk > 0 ? a.stuck - b.stuck || a.risk - b.risk || a.m - b.m : a.fin - b.fin || b.m - a.m) || a.g.length - b.g.length);   // safe: no finisher first, then heaviest; risky: least stuck, least risk
-  const best = pool[0], fr = best.wait ? pool.find(c => c.risk === best.risk && c.fin <= best.fin && !c.wait && c.m >= best.m * 0.75) : null;   // a free group nearly as heavy beats a wait
+  // a finisher is kept until it's needed: once the hole says less than 10%, when nothing else can jump, when it's the only safe step (080 D1: every
+  // group without it risky, one with it safe; the owner: "Roll and Crit (Recommended)"; it stays a finisher afterwards, D3), or when a saved run of
+  // the older page sent it (Send X instead, 072 decision 6, replayed as {t: 'free'}); the owner: "shouldn't the heron be saved until the end in this case?"
+  const nf = C.filter(c => !c.fin), finSafe = !nf.some(c => c.risk === 0) && C.some(c => c.risk === 0), pool = pl.obs === 'critical' || !nf.length || finSafe ? C : nf;   // LESSON #190
+  const fk = finSafe ? 'fn' : 'fin';   // D2: the only safe steps hold a finisher: the fewest finishers first, then the heaviest
+  pool.sort((a, b) => (a.risk > 0) - (b.risk > 0) || (a.risk > 0 ? a.stuck - b.stuck || a.risk - b.risk || a.m - b.m : a[fk] - b[fk] || b.m - a.m) || a.g.length - b.g.length);   // safe: no finisher first, then heaviest; risky: least stuck, least risk
+  const best = pool[0], fr = best.wait ? pool.find(c => c.risk === best.risk && c[fk] <= best[fk] && !c.wait && c.m >= best.m * 0.75) : null;   // a free group nearly as heavy beats a wait
   const safeOut = crit ? Rmin / 2 : Rmin;   // 072: a lone ship; Crit, out and back cold must both fit; Roll, its way back may close it
   const st = out(fr || best, away, safeOut, true);
-  if(pool !== C && st.risk > 0){   // each finisher that could go safely on its own terms: offered, lightest first, never chosen
-    const fa = LV.filter(i => kept(i) && C.some(c => c.risk === 0 && c.g.some(x => x.i === i) && c.g.every(x => x.i === i || !kept(x.i)))).sort((a, b) => lightest(S[a]) - lightest(S[b]));
-    if(fa.length) st.finAlt = fa;
-  }
-  if(st.risk === 0){   // safe: the least risky group at least twice as heavy, offered when the safe way is slow (hmSlowHtml), never chosen here
-    const f = pool.filter(c => c.risk > 0 && c.risk < 0.99 && c.m >= 2 * st.m).sort((a, b) => a.stuck - b.stuck || a.risk - b.risk || (a.wait > 0) - (b.wait > 0) || b.m - a.m)[0];
+  if(st.risk === 0){   // safe: the least risky group at least twice as heavy, offered when the safe way is slow (hmSlowHtml), never chosen here;
+    // 080 D6 (the owner: "No finisher in it (Recommended)"): when the finisher is sent because it's the only safe step, the faster way never sends it
+    const f = (finSafe ? nf : pool).filter(c => c.risk > 0 && c.risk < 0.99 && c.m >= 2 * st.m).sort((a, b) => a.stuck - b.stuck || a.risk - b.risk || (a.wait > 0) - (b.wait > 0) || b.m - a.m)[0];
     if(f){ st.fast = out(f, away, safeOut, true); st.fast.isFast = true; st.fast.slow = {...st}; }
   }
   return st;
@@ -37965,7 +37964,7 @@ function hmSafeTxt(pl, st, last){
   if(!st.home) return '';
   if(!(st.safe > 0)) return 'No ship is light enough to be sure.';
   const w = `A ship under ${hmT(st.safe)}${pl.goal === 'crit' ? ' (cold out and back)' : ''}`;
-  return last ? `${w} can do the last trip safely: add one with + Finisher.` : `${w} would be safe${st.finAlt ? '.' : ': add one with + Finisher.'}`;
+  return last ? `${w} can do the last trip safely: add one with + Finisher.` : `${w} would be safe: add one with + Finisher.`;
 }
 function hmDoneTxt(pl){
   const side = pl.fin === 'this' ? pl.here : pl.there, offs = pl.ships.filter(s => !s.lost && s.at !== pl.fin).map(s => s.name);
@@ -38010,7 +38009,7 @@ function hmShipRowHtml(r, i, h){
   const s = hmShipOf(r), lab = 'Ship ' + (i + 1);
   return `<div class="hm-ship" role="group" aria-label="${escapeHtml(lab)}"><select data-hm-ship="${Number(i)}"${escapeHtml(r.fit ? ' class="hm-w2"' : '')} aria-label="${escapeHtml(lab)}">${hmFitOptsHtml(r)}<option value="hull"${escapeHtml(r.fit ? '' : ' selected')}>Type a hull…</option></select>`
     + (r.fit ? '' : `<input type="text" data-hm-hull="${Number(i)}" value="${escapeHtml(r.hull || '')}" placeholder="Hull, e.g. Megathron" aria-label="Hull" list="whMassHullDl" maxlength="40" spellcheck="false">`)
-    + `<button type="button" class="dmg-chip" data-hm-fin="${Number(i)}" aria-pressed="${escapeHtml(String(!!r.fin))}" title="Kept for the end, offered when it’s the safe choice">Finisher</button>`   // 078: a chip (D7)
+    + `<button type="button" class="dmg-chip" data-hm-fin="${Number(i)}" aria-pressed="${escapeHtml(String(!!r.fin))}" title="Kept until it’s needed: sent when it’s the only safe step">Finisher</button>`   // 078: a chip (D7)
     + `<button type="button" class="x-close" data-hm-rm="${Number(i)}" aria-label="${escapeHtml('Remove ' + lab.toLowerCase())}" title="Remove">×</button>`
     + `<span class="wh-note hm-m">${hmShipLineHtml(r, s, h)}</span>${hmAtHtml(r, i)}</div>`;
 }
@@ -38176,7 +38175,6 @@ function hmDetHtml(pl, st, H, lab){
   if(st.wait) li.push(`${hmWho(pl, st)} jumped ${hmDirWord(pl, st)} less than 5 minutes ago: the hole is polarized for them until ${new Date(st.wait).toTimeString().slice(0, 5)}.`);
   if(st.risk > 0) li.push(`Odds: ${hmRiskWords(pl, st)}`);
   const sf = st.risk > 0 ? hmSafeTxt(pl, st) : ''; if(sf) li.push(sf);
-  if(st.finAlt){ const nm = pl.ships.filter((s, i) => s.fin && !s.lost && !fr.has(i)).map(s => s.name); if(nm.length) li.push(`${nm.join(', ')} (finisher${nm.length > 1 ? 's' : ''}) ${nm.length > 1 ? 'are' : 'is'} kept for the end.`); }
   if(H.pv) li.push(`Plan: ${hmPvAllTxt(H.pv)}${H.pv.risky ? ', may need a risky trip' : ''}.`);
   li.push(`Ships: ${pl.ships.map((s, i) => s.name + (s.lost ? (s.podHome ? ' (home)' : ' (lost)') : s.fin ? (fr.has(i) ? ' (finisher, sent)' : ' (finisher)') : '')).join(', ')}.`);
   li.push(`Hole: ${pl.H.code}, ${hmT(pl.H.M0)} (±10%), up to ${hmT(pl.H.J)} a jump. Goal: ${pl.goal === 'roll' ? 'roll it' : 'crit it'}, finish in ${pl.fin === 'this' ? pl.here : pl.there}.`);
@@ -38199,28 +38197,24 @@ function hmCardHtml(pl, st, H){
     + hmDetHtml(pl, st, H, 'Details') + '</div>';
 }
 // two ways (D1; the owner: "i'd like to see an option that separates the two options rather than nesting one inside the other."): the faster step in
-// use (the safe one beside it), a faster step that is faster (D16), or a risky step with a finisher that could go safely; the safe way on the left.
-// Offered, never picked for you (LESSON #178)
-function hmWaysOf(pl, st, H, now){
+// use (the safe one beside it) or a faster step that is faster (D16); the safe way on the left. Offered, never picked for you (LESSON #178).
+// 078's third reason, a risky step with a finisher that could go safely (Send X instead), went with 080: that finisher is now the step (D1)
+function hmWaysOf(pl, st, H){
   const W = (x, q, pv, pick, on) => ({st: x, pl: q, pv, pick, on});
   if(st.isFast) return [W(st.slow, pl, H.pvSafe, {hm: 'safe'}, false), W(st, pl, H.pv, null, true)];
   if(st.fast){ const pf = hmPreview(pl, true); if(hmFaster(pf, H.pv)) return [W(st, pl, H.pv, null, true), W(st.fast, pl, pf, {hm: 'fast'}, false)]; }
-  if(st.risk > 0 && st.finAlt){
-    const ws = st.finAlt.slice(0, 2).map(i => { const q = hmClone(pl); q.free = (pl.free || []).concat([i]); const s2 = hmNext(q, now); return s2 && !s2.none ? W(s2, q, hmPreview(q), {hm: 'finnow', f: i}, false) : null; }).filter(Boolean);
-    if(ws.length) return ws.concat([W(st, pl, H.pv, null, true)]);
-  }
   return null;
 }
 function hmWayHtml(w){
-  const x = w.st, v = hmVerdict(w.pl, x, w.pv), fin = !!(w.pick && w.pick.hm === 'finnow');
-  const title = w.on ? 'The way in use' : fin ? 'Use this way: the finisher goes now (Undo takes it back)' : 'Use this way for this step';
+  const x = w.st, v = hmVerdict(w.pl, x, w.pv);
+  const title = w.on ? 'The way in use' : 'Use this way for this step';
   return `<button type="button" class="${escapeHtml('hm-way hm-v-' + v.k)}" aria-pressed="${escapeHtml(String(!!w.on))}"${hmWayAttrHtml(w)} title="${escapeHtml(title)}"><span class="hm-top"><span class="${escapeHtml('it-gtag ' + HM_TAG[v.k])}">${escapeHtml(v.tag)}</span><span class="hm-pk">${escapeHtml(w.on ? '✓ In use' : 'Use this')}</span></span>`
     + `<span class="hm-do">${hmDoHtml(w.pl, x)}</span><span class="hm-sub">${escapeHtml(hmSubTxt(w.pl, x))}</span>${hmOrderHtml(w.pl, x, true)}`
     + (x.wait ? `<span class="hm-wt">${escapeHtml(`Wait until ${new Date(x.wait).toTimeString().slice(0, 5)}`)}</span>` : '')
     + (w.pv ? `<span class="hm-pl">${escapeHtml(`About ${hmPvTxt(w.pv)} jump${w.pv.hi === 1 ? '' : 's'} · ${hmPvTimeTxt(w.pv).replace(' with polarization', '')}`)}</span>` : '')
-    + (x.isFast || x.risk > 0 ? `<span class="hm-why">${escapeHtml(hmRiskShort(x).replace(/^./, c => c.toUpperCase()))}</span>` : fin ? '<span class="hm-sub">Sends the finisher now</span>' : '') + '</button>';
+    + (x.isFast || x.risk > 0 ? `<span class="hm-why">${escapeHtml(hmRiskShort(x).replace(/^./, c => c.toUpperCase()))}</span>` : '') + '</button>';
 }
-function hmWayAttrHtml(w){ return !w.pick ? ' data-hm="on"' : w.pick.hm === 'finnow' ? ` data-hm="finnow" data-hm-f="${Number(w.pick.f)}"` : ` data-hm="${escapeHtml(w.pick.hm)}"`; }
+function hmWayAttrHtml(w){ return !w.pick ? ' data-hm="on"' : ` data-hm="${escapeHtml(w.pick.hm)}"`; }
 function hmWayCardsHtml(ws){ return ws.map(hmWayHtml).join(''); }
 function hmWaysHtml(pl, st, H, ws){
   return `<div class="hm-ways"><div class="wh-note">${escapeHtml(`Step ${pl.hist.length + 1}: two ways. Pick one, then jump.`)}</div><div class="hm-wg" style="--n:${Number(ws.length)}">${hmWayCardsHtml(ws)}</div></div>`
@@ -38258,7 +38252,7 @@ function hmStepsHtml(){
   if(!st || st.none) return `<div class="hm-now hm-v-risky"><div class="hm-why">${escapeHtml(pl.ships.some(x => x.lost && !x.podHome) ? 'No ships left: add one with + Finisher, or with Change.' : 'No ship here can jump this hole.')}</div></div>` + hmHistHtml(pl);
   const reset = pl.reset ? '<div class="wh-note it-warn">That answer doesn’t fit these masses, so the steps start again from what it says now. Check the ships or the type.</div>' : '';
   if(stuck) return hmGaugeHtml(pl, st) + hmStatHtml(pl, H, true) + reset + hmStuckHtml(pl, st) + hmHistHtml(pl);
-  const ws = hmWaysOf(pl, st, H, now);
+  const ws = hmWaysOf(pl, st, H);
   return hmGaugeHtml(pl, st) + hmStatHtml(pl, H, !!ws) + reset + (ws ? hmWaysHtml(pl, st, H, ws) : hmCardHtml(pl, st, H))
     + `<div class="wh-note">Status after this jump:</div><div class="hm-ans">${hmAnsHtml(pl, st, now)}</div>` + hmHistHtml(pl);
 }
@@ -38368,7 +38362,6 @@ function hmClick(b){   // from whWire's click handler, for buttons inside the pa
   else if(d.hmSet){ if(d.hmSet === 'st') H.prev = null; H[d.hmSet] = d.v; }   // the setup's segments (as hmChange's selects did)
   else if(d.hmFin !== undefined){ const r = H.ships[Number(d.hmFin)]; if(r){ if(r.fin) delete r.fin; else r.fin = true; hmSave(); } }   // the Finisher chip
   else if(d.hm === 'undo') hmUndo();
-  else if(d.hm === 'finnow'){ if(H.run && H.pl && d.hmF !== undefined){ H.run.log.push({t: 'free', i: Number(d.hmF)}); H.pl = hmRunPl(H.run); H.fast = false; H.pv = hmPreview(H.pl); hmRunSave(); } }   // that finisher for the rest of the run; Undo takes it back
   else if(d.hm === 'fast'){ if(H.pl && !H.fast){ H.pvSafe = H.pv; H.fast = true; H.pv = hmPreview(H.pl, true); } }   // this step only: the next one is safe again unless picked
   else if(d.hm === 'safe'){ if(H.pl && H.fast){ H.fast = false; H.pv = H.pvSafe || hmPreview(H.pl); } }
   else if(d.hm === 'reset'){ if(H.pl && H.pl.hist.length && !H.pl.done) H.rs = true; else hmReset(); }

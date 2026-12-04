@@ -214,6 +214,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #177 Points standing in for a continuous range can't back a "safe" claim: the real value falls between them. Track boxes that cover the range (kept while any part fits) and test the claim against the exact range; check that a made-up fit's modules all arrived.
 - #178 A plan ranked only by risk can be safe and useless: count what each choice costs, and show the trade-off. Cost it in the user's units (time) and offer the cheaper one beside it with its odds, never picked for the user.
 - #180 A planned mutant can be equivalent to the code: work out whether it changes any result before relying on it (rounding up then comparing with a whole step is the same as comparing the raw value), and mutate what can differ instead.
+- #190 "Offered, never picked" is for the riskier choice: a held-back safe step offered beside a risky one closes the hole. The finisher's safe trip was a card beside a risky step, so following the steps closed it; follow a planner's own recommended step to the end, over the whole range, in a check. See also #178.
 
 **Intel and live data (chat logs, zKillboard's feed)**
 
@@ -3090,3 +3091,18 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   redirect points at. A lookup that is an extra (stats beside lists that already loaded) fails alone (`zkbFetchNow`'s `o.alone`): an
   unreadable answer, a timeout or a 5xx is its own ZKB-05; only a refusal (429, 420, 403, blocked.json) still stops the page (#106). Its page
   check aborts the request (`route.abort()`, which looks to the page as a CORS failure does) and checks that the pause didn't start.
+
+## 190. "Offered, never picked" is for the riskier choice: a held-back safe step offered beside a risky one closes the hole
+
+- **What happened (found 2026-12-03 by a research session, fixed in build queue 080):** 072 let a ship be marked the finisher and kept it
+  out of the steps until the hole said less than 10% (the owner: "i'd like to protect the hic until it's needed"). When every step without it
+  was risky and the finisher alone was safe, the step shown was the least risky battleship trip, and the finisher only appeared as a "Send X
+  instead" card beside it: offered, never picked, as #178 says for a faster jump. Following the steps shown, Crit closed the hole instead of
+  critting it for 17-49% of hole masses (two to four Megathrons and an Onyx finisher, on 2,000,000 t and 3,000,000 t holes). Each step had been checked on its own
+  (safe steps can't close the hole, risky ones show their odds); no check followed the recommendation to the end with a finisher marked.
+- **How it was caught:** the research session ran the page's own `hmNext` / `hmApply` in Node on every hole mass in ±10%, always taking the
+  recommended step, for the owner's fleet.
+- **Do this instead:** "offered beside, never picked" (#178) protects the user from a risk they didn't choose; a rule that holds something
+  back must give way when holding it forces a risky step and the held-back choice is safe (`finSafe` in `hmNext`; the finisher stays a
+  finisher afterwards). Test a planner by following its own recommended step to the end, over the whole range of what it can't know, with
+  every option it has turned on (`calc080` in `wormhole_mass_check.py`: every Crit run with a finisher ends crit).
