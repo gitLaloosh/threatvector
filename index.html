@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fu6jQAitbQA6UWd5NSuQgV1uZI9Y5Jd9DKKYX/6TaP8='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P9FuiB+sZrYBxAaNbyGc/XYuPLkIYD1ttex0CnSTpAM='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3619,7 +3619,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.04.3</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.05.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -38105,8 +38105,9 @@ function hmSumHtml(pl){   // 078: the hole, the goal, Undo and More… (D8; the 
   const H = hmState(), n = H.run ? H.run.log.length : 0;
   return `<div class="wh-note hm-sum"><span><b>${escapeHtml(pl.H.code)}</b> ${escapeHtml(`${pl.here} ↔ ${pl.there} · ${pl.goal === 'roll' ? 'Roll' : 'Crit'}, end in ${pl.fin === 'this' ? pl.here : pl.there}`)}</span><span class="hm-sb">`
     + `<button type="button" data-hm="undo"${escapeHtml(n ? '' : ' disabled')} title="Take the last change back (as far as the start of the run)">Undo</button>`
-    + `<button type="button" data-hm="more" aria-haspopup="menu" title="+ Finisher, Ship lost, Change, Start over, Saved runs">More…</button></span>${hmErrHtml()}</div>`
-    + (H.rs ? whAskHtml(`Start over? The ${pl.hist.length} step${pl.hist.length === 1 ? '' : 's'} so far are forgotten; the hole starts from what it says now.`, [['hm-rs', 'Start over'], ['hm-rs-no', 'Keep going']]) : '');
+    + `<button type="button" data-hm="more" aria-haspopup="menu" title="+ Finisher, Ship lost, Change, Start over, Saved runs">More…</button></span>${hmErrHtml()}`
+    + (H.rs ? whAskHtml(`Start over? The ${pl.hist.length} step${pl.hist.length === 1 ? '' : 's'} so far are forgotten; the hole starts from what it says now.`, [['hm-rs', 'Start over'], ['hm-rs-no', 'Keep going']]) : '')
+    + (H.delAsk && H.run && H.delAsk === H.run.id && !pl.done ? hmRunDelAskHtml(H.run) : '') + '</div>';   // LESSON #192. 082: Delete this run asks here during a run (a finished run asks under its end card); both questions inside the pinned line, so they stay in view with the steps scrolled (as WH-01)
 }
 // More…'s items, each the action its button did before (the shared menu, ctxMenuOpen, 076)
 function hmMoreOpen(b){
@@ -38188,7 +38189,7 @@ function hmRunsHtml(){
 function hmRunRowsHtml(runs, cur){ return runs.map(r => hmRunRowHtml(r, cur)).join(''); }
 function hmRunRowHtml(r, cur){ return `<li class="${escapeHtml(r.id === cur ? 'cur' : '')}"><span>${escapeHtml(hmRunLabel(r))}</span><span class="wh-acts">${hmRunOpenHtml(r, cur)}<button type="button" data-hm-del="${escapeHtml(r.id)}" aria-label="${escapeHtml('Delete ' + hmRunLabel(r))}">Delete</button></span>${hmRunAskHtml(r, cur)}</li>`; }
 function hmRunOpenHtml(r, cur){ return r.id === cur && hmState().pl ? '<span class="d">open</span>' : `<button type="button" data-hm-open="${escapeHtml(r.id)}">Open</button>`; }
-function hmRunAskHtml(r, cur){ const H = hmState(); return H.delAsk === r.id && !(r.id === cur && H.pl && H.pl.done) ? hmRunDelAskHtml(r) : ''; }   // the finished run shown asks under its end note
+function hmRunAskHtml(r, cur){ const H = hmState(); return H.delAsk === r.id && !(r.id === cur && H.pl) ? hmRunDelAskHtml(r) : ''; }   // the open run asks in the pinned line, or under its end note once finished (082: one question)
 // WH-01 (the owner: "Please make the "storage full" message into an actual warning that stands out."): the page's warning row in a red box
 function hmErrHtml(){ return hmState().saveErr ? `<div class="sa-warn" role="alert"><span class="ewar-badge danger">!</span><span class="warn-text"><span class="warn-title">This run isn’t saved</span>${ctxHtml(withCode('Storage full: delete a saved run', 'WH-01'), '', withCode(HM_FULL_TXT, 'WH-01'))}</span></div>` : ''; }
 // ---- 078 (roadmap/mass-redesign-plan.md, layout F; mockup Claude outputs/mass_redesign_mockup.html; the owner: "really focus on making the UI
@@ -38458,10 +38459,10 @@ function hmClick(b){   // from whWire's click handler, for buttons inside the pa
   else if(d.hm === 'undo') hmUndo();
   else if(d.hm === 'fast'){ if(H.pl && !H.fast){ H.pvSafe = H.pv; H.fast = true; H.pv = hmPreview(H.pl, true); } }   // this step only: the next one is safe again unless picked
   else if(d.hm === 'safe'){ if(H.pl && H.fast){ H.fast = false; H.pv = H.pvSafe || hmPreview(H.pl); } }
-  else if(d.hm === 'reset'){ if(H.pl && H.pl.hist.length && !H.pl.done) H.rs = true; else hmReset(); }
+  else if(d.hm === 'reset'){ if(H.pl && H.pl.hist.length && !H.pl.done){ H.rs = true; H.delAsk = null; } else hmReset(); }   // 082: one question at a time
   else if(d.whAsk === 'hm-rs') hmReset();
   else if(d.whAsk === 'hm-rs-no') H.rs = false;
-  else if(d.hm === 'edit'){ H.prev = H.pl && H.pl.hist.length && !H.pl.done ? H.pl : null; H.pl = null; H.ask = null; H.rs = false; H.addF = null; H.lostF = null; }
+  else if(d.hm === 'edit'){ H.prev = H.pl && H.pl.hist.length && !H.pl.done ? H.pl : null; H.pl = null; H.ask = null; H.rs = false; H.delAsk = null; H.addF = null; H.lostF = null; }
   else if(d.hmSay) hmSay(d.hmSay);
   else if(d.whAsk === 'hm-rm'){ const l = hmLinkLive(); H.ask = null; if(l) whLinksDel(new Set([whLinkKey(l.a, l.b)]), whFocus()); H.link = null; }   // the connection list's own delete
   else if(d.whAsk === 'hm-rm-no') H.ask = null;
@@ -38473,8 +38474,8 @@ function hmClick(b){   // from whWire's click handler, for buttons inside the pa
   else if(d.hm === 'lfno') H.lostF = null;
   else if(d.hm === 'runs') H.runsOpen = !hmRunsOpen();
   else if(d.hmOpen){ const r = hmRunsRead().find(x => x.id === d.hmOpen); if(r) hmRunLoad(r); }
-  else if(d.hmDel) H.delAsk = H.delAsk === d.hmDel ? null : d.hmDel;
-  else if(d.hm === 'delcur') H.delAsk = H.run && H.run.id;
+  else if(d.hmDel){ H.delAsk = H.delAsk === d.hmDel ? null : d.hmDel; if(H.delAsk) H.rs = false; }   // 082: one question at a time
+  else if(d.hm === 'delcur'){ H.delAsk = H.run && H.run.id; H.rs = false; }
   else if(d.whAsk === 'hm-del'){ hmRunDel(H.delAsk); H.delAsk = null; }
   else if(d.whAsk === 'hm-del-no') H.delAsk = null;
   else return false;

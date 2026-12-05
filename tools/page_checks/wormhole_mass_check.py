@@ -53,6 +53,10 @@ CCP's wormhole systems from the page's own tables; ESI answered from pyfa's SDE 
     every safe step still safe and every risky one unchanged; the "then" lines are the step shown after that answer and get filled in after the draw;
     a reload shows the same step; a wait's end works the step out again; budget 0 is hmNext; identical ships merged, polarization kept apart (D4);
     the scoring time never past a running wait (D8); never more finishers (D9); decision times printed (TIME);
+  * 082 (Project doc roadmap/mass-delete-run-plan.md): More… › Delete this run during a run asks in the pinned line (at 1440 and at 390 px; on a
+    phone with the steps scrolled both it and Start over? inside the pinned line and in view, 44 px, no sideways scroll); Keep it keeps the run open; Start over? and the delete question take each other's place; with Saved runs open
+    one question, at the top, from More… and from the open run's own row (which clears Start over? too); Change ships or goal drops a waiting
+    delete question; Delete removes the run and shows the setup;
   * mutants; no page errors.
 """
 import sys, os, json, tempfile, re
@@ -734,6 +738,52 @@ def runs_cases(b, html, out, errs, parts):
     if not fin[0] or not fin[0][0] or not fin[1]: out.append(f'a finished run isn\'t kept with Delete this run: {fin}')
     ctx.close()
 
+# 082 (Project doc roadmap/mass-delete-run-plan.md): More… › Delete this run during a run asks in the pinned line, one question at a time
+ASKS = """() => [...document.querySelectorAll('.hm-pop .wh-ask')].map(e => (e.closest('li') ? 'row:' : '') + (/^Delete the saved run /.test(e.textContent) ? 'delete' : /^Start over\\? /.test(e.textContent) ? 'start over' : e.textContent.slice(0, 30)))"""
+def delrun_cases(b, html, out, errs, parts):
+    if parts is not None and 'runs' not in parts: return
+    for w, touch in ((1440, False), (390, True)):
+        t = f'082 ({w} px)'
+        ctx, pg = start(b, html, w, errs, h=844 if touch else 900, touch=touch)
+        ids = pg.evaluate(SEED); pg.evaluate("whPaint(true)"); pg.click('[data-wh-pop="mass"]'); pg.wait_for_timeout(200)
+        if setup_run(pg, ids, 'd', 'crit', ['mf1', 'mf3']) != 'ok': out.append(f'{t}: Show the steps is off'); ctx.close(); continue
+        for _ in range(2): answer(pg)
+        rid = pg.evaluate("() => hmState().run.id")
+        if touch: pg.evaluate("() => { const p = document.querySelector('.hm-pop'); p.scrollTop = p.scrollHeight; }"); pg.wait_for_timeout(100)   # the steps scrolled
+        more(pg, 'Delete this run', real=True); a = pg.evaluate(ASKS)
+        if a != ['delete']: out.append(f'{t}: More… › Delete this run during a run: the questions shown are {a}')
+        if touch:
+            # both questions inside the pinned line, so they stay in view with the steps scrolled (the build: below it they were hidden behind it)
+            SEEN = """() => { const p = document.querySelector('.hm-pop'), e = p.querySelector('.wh-ask'); if(!e) return null; const r = e.getBoundingClientRect(), q = p.getBoundingClientRect();
+              return {scrolled: p.scrollTop > 40, pinned: !!e.closest('.hm-sum'), seen: r.top >= q.top - 1 && r.bottom <= Math.min(q.bottom, innerHeight) + 1, doc: document.documentElement.scrollWidth - innerWidth,
+                small: [...e.querySelectorAll('button')].filter(x => x.getBoundingClientRect().height < 43.5).length}; }"""
+            v = pg.evaluate(SEEN)
+            if not v or not v['scrolled'] or not v['pinned'] or not v['seen'] or v['doc'] > 0 or v['small']: out.append(f'{t}: the delete question in the pinned line and in view with the steps scrolled, no sideways scroll, 44 px: {v}')
+            clk(pg, '.hm-pop [data-wh-ask="hm-del-no"]'); more(pg, 'Start over', real=True); v = pg.evaluate(SEEN)
+            if not v or not v['pinned'] or not v['seen']: out.append(f'{t}: Start over? in the pinned line and in view with the steps scrolled: {v}')
+            ctx.close(); continue
+        clk(pg, '.hm-pop [data-wh-ask="hm-del-no"]')
+        k = pg.evaluate("(id) => [hmRunsRead().some(r => r.id === id), !!hmState().pl, document.querySelectorAll('.hm-pop .wh-ask').length]", rid)
+        if k != [True, True, 0]: out.append(f'{t}: Keep it doesn\'t keep the run open (saved, open, questions): {k}')
+        # Start over? and Delete this run take each other's place
+        more(pg, 'Start over'); more(pg, 'Delete this run'); a1 = pg.evaluate(ASKS)
+        more(pg, 'Start over'); a2 = pg.evaluate(ASKS); clk(pg, '.hm-pop [data-wh-ask="hm-rs-no"]')
+        if a1 != ['delete'] or a2 != ['start over']: out.append(f'{t}: Start over? and Delete stack: {a1} then {a2}')
+        # Saved runs open: one question, at the top, from More… and from the open run's own row (which also clears Start over?)
+        more(pg, 'Saved runs (1)'); more(pg, 'Delete this run'); a3 = pg.evaluate(ASKS); clk(pg, '.hm-pop [data-wh-ask="hm-del-no"]')
+        more(pg, 'Start over'); r = clk(pg, f'.hm-pop [data-hm-del="{rid}"]'); a4 = pg.evaluate(ASKS); clk(pg, '.hm-pop [data-wh-ask="hm-del-no"]')
+        if a3 != ['delete'] or r != 'ok' or a4 != ['delete']: out.append(f'{t}: with Saved runs open, not one question at the top: More… {a3}; the row\'s Delete ({r}) with Start over? waiting {a4}')
+        # Change ships or goal drops a waiting delete question (no question left on the run's row in the setup)
+        more(pg, 'Delete this run'); more(pg, 'Change ships or goal'); a5 = pg.evaluate("() => [!!hmState().pl, hmState().delAsk || null]") + [pg.evaluate(ASKS)]
+        if a5 != [False, None, []]: out.append(f'{t}: Change ships or goal keeps the delete question: {a5}')
+        clk(pg, '.hm-pop [data-hm="goon"]', 400)
+        if not pg.evaluate("() => !!hmState().pl"): out.append(f'{t}: Carry on after Change doesn\'t reopen the run'); ctx.close(); continue
+        # Delete: the run is gone, back to the setup
+        more(pg, 'Delete this run'); clk(pg, '.hm-pop [data-wh-ask="hm-del"]', 400)
+        g = pg.evaluate("(id) => [hmRunsRead().some(r => r.id === id), !!hmState().pl, !!document.querySelector('.hm-pop [data-hm=\"go\"]'), document.querySelectorAll('.hm-pop .wh-ask').length]", rid)
+        if g != [False, False, True, 0]: out.append(f'{t}: Delete (saved, open, setup shown, questions): {g}')
+        ctx.close()
+
 def timing_case(b, html, out, errs, parts):
     if parts is not None and 'runs' not in parts: return
     ctx, pg = start(b, html, 1440, errs)
@@ -901,6 +951,7 @@ def cases(b, html, parts=None):
     link_cases(b, html, out, errs, parts)
     phone_cases(b, html, out, errs, parts)
     runs_cases(b, html, out, errs, parts)
+    delrun_cases(b, html, out, errs, parts)
     lost_cases(b, html, out, errs, parts)
     timing_case(b, html, out, errs, parts)
     redesign_cases(b, html, out, errs, parts)
@@ -925,7 +976,7 @@ MUTANTS = [
     ('answers not written to the connection', "  if(pl.obs !== 'gone' && hmLinkLive()) hmLinkMass(pl.obs);", "", ('ui',)),
     ('Undo not putting the Mass back', "if((H.link.mass || '') !== v) hmLinkMass(v); }", "}", ('ui',)),
     ('a K162\'s far side with K162 in its list', "(noK162 ? '' : o('K162',", "(false ? '' : o('K162',", ('ui',)),
-    ('Start over without its question', "else if(d.hm === 'reset'){ if(H.pl && H.pl.hist.length && !H.pl.done) H.rs = true; else hmReset(); }", "else if(d.hm === 'reset') hmReset();", ('ui',)),
+    ('Start over without its question', "else if(d.hm === 'reset'){ if(H.pl && H.pl.hist.length && !H.pl.done){ H.rs = true; H.delAsk = null; } else hmReset(); }", "else if(d.hm === 'reset') hmReset();", ('ui',)),
     ('the rows not kept', "function hmSave(){ try{ localStorage.setItem(WH_MASS_KEY,", "function hmSave(){ try{ if(0) localStorage.setItem(WH_MASS_KEY,", ('ui',)),
     ('the faster jump chosen for you', "if(f){ st.fast = out(f, away, safeOut, true); st.fast.isFast = true; st.fast.slow = {...st}; }", "if(f) return out(f, away, safeOut, true);", ('calc',)),
     ('the time without polarization', "const at = Math.max(now, st.wait);", "const at = now;", ('calc',)),
@@ -968,6 +1019,14 @@ MUTANTS = [
     ('the "then" lines never filled in (081, D5)', "  if(jobs.length) later(one);\n}", "\n}", ('redesign',)),
     ('the scoring time past a wait (081, D8)', "return t >= ahead ? ahead - 1 : t;", "return t;", ('calc',)),
     ('no budget (081)', "if(++calls > HM_PICK.calls || Date.now() - t0 > HM_PICK.ms) return null;", "if(false) return null;", ('calc',)),
+    # 082 (Delete this run during a run)
+    ('Delete this run not asked in the pinned line (082)', "\n    + (H.delAsk && H.run && H.delAsk === H.run.id && !pl.done ? hmRunDelAskHtml(H.run) : '') + '</div>';", " + '</div>';", ('runs',)),
+    ('the questions below the pinned line, hidden when scrolled (082)', "More…</button></span>${hmErrHtml()}`\n    + (H.rs ? ", "More…</button></span>${hmErrHtml()}</div>`\n    + (H.rs ? ", ('runs',)),
+    ('the open run asking on its row too (082)', "!(r.id === cur && H.pl) ? hmRunDelAskHtml(r)", "!(r.id === cur && H.pl && H.pl.done) ? hmRunDelAskHtml(r)", ('runs',)),
+    ('Delete this run leaving Start over? up (082)', "{ H.delAsk = H.run && H.run.id; H.rs = false; }", "{ H.delAsk = H.run && H.run.id; }", ('runs',)),
+    ('Start over leaving the delete question up (082)', "{ H.rs = true; H.delAsk = null; }", "{ H.rs = true; }", ('runs',)),
+    ('a row\'s Delete leaving Start over? up (082)', "if(H.delAsk) H.rs = false; }", "}", ('runs',)),
+    ('Change keeping the delete question (082)', "H.rs = false; H.delAsk = null; H.addF = null; H.lostF = null; }", "H.rs = false; H.addF = null; H.lostF = null; }", ('runs',)),
     ('the phone toolbar not wrapping', ".wh-ctl{left:8px; right:8px; justify-content:flex-end; gap:6px; flex-wrap:wrap; pointer-events:none;} .wh-ctl > *{flex:none; pointer-events:auto;}", ".wh-ctl{left:8px; right:8px; justify-content:flex-end; gap:6px;}", ('phone',)),
 ]
 
