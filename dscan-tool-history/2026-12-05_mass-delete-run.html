@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-05 — Mass: Delete this run works during a run</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Mass: Delete this run works during a run</h1>
+<p><span class="tag">Page</span><span class="tag">Wormholes</span><span class="tag">Bug</span> 2026-12-05 &middot; <code>v2026.12.05.1</code> &middot; branch <code>082-mass-delete-run</code> &middot; build queue 082 &middot; plan <code>roadmap/mass-delete-run-plan.md</code></p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner: "when using the mass button after starting a run, click more, delete this run. expected: run is deleted. actual: nothing happens."</li>
+<li>Since 078 put Delete this run behind More… for every run, the press set the question up (<code>H.delAsk</code>) but it was drawn only under a finished run's end card and on the run's row in Saved runs, which is folded during a run.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>The question in the pinned line</b> (<code>hmSumHtml</code>): during a run, More… &rsaquo; Delete this run asks there ("Delete the saved run …? Delete / Keep it", <code>hmRunDelAskHtml</code>); a finished run still asks under its end card. Delete is <code>hmRunDel</code> as before (the run gone, back to the setup).</li>
+<li><b>One question at a time:</b> the open run's row in Saved runs no longer draws its own copy (<code>hmRunAskHtml</code>); Delete this run, and the open run's own Delete on its row, clear a waiting Start over?; Start over clears a waiting delete question; Change ships or goal drops it (before, it came back on the run's row in the setup). The last two were added at the build review.</li>
+<li><b>Inside the pinned line</b> (found at the build, the owner: "yes"): Start over?'s question and the delete question are drawn inside <code>.hm-sum</code>, as WH-01 is. Drawn after it, they scrolled away under the sticky line: on a phone, after a step or two, either press seemed to do nothing (Start over? had this since 078).</li>
+<li>Info text: checked; none (<code>whmap#mass</code>'s "[Saved runs] Kept in this browser until you delete them." stays true). Reuse: checked; none new. Stored data: none changed.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>wormhole_mass_check.py</code> <code>delrun_cases</code> (1440 px and 390 px touch): the question once in the pinned line; Keep it keeps the run open; Start over? and the delete question take each other's place; Saved runs open: one question, from More… and from the row; Change drops it; Delete removes the run and shows the setup; on a phone, with the steps scrolled, both questions inside the pinned line and in view, 44 px, no sideways scroll.</li>
+<li>Eight mutants, each caught: the question not drawn, drawn below the pinned line, the open run asking on its row too, each of the four clears left out, and Start over's existing mutant on the changed line.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<p>LESSON #192: what belongs to a sticky bar goes inside it. A question drawn right after a <code>position: sticky</code> line scrolls away behind it; the plan's prototype ran at 1440 px, where the panel barely scrolls. Check such a thing with its box scrolled to the end, at the size where the box scrolls (a phone), and keep a mutant that draws it outside.</p>
+</body>
+</html>

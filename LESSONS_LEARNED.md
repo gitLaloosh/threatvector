@@ -173,6 +173,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #185 A mockup that wraps a page function can hide what the page does around that call: a wrapper that put the view back after a jump hid whPaint's own re-centring in the middle of a drag. Re-check each wrapped path on the real page.
 - #186 A function that still handles a place doesn't mean the place still draws the thing: a Near You branch outlived Near You's tickers. Before building on a plan's anchor, check that the builder for that place draws it today.
 - #188 A menu drawn in <body> is outside every panel: a panel that closes on an outside press closes under its own menu. When a panel opens the shared menu (ctxMenuOpen), its outside-press rule must skip `.ctx-menu`; test it with a real pointer press, not `element.click()`.
+- #192 What belongs to a sticky bar goes inside it: a question drawn just after a pinned line scrolls away behind it. Check it with its box scrolled, on a phone, where the box scrolls.
 
 **Checks and test machinery**
 
@@ -3117,3 +3118,15 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **Do this instead:** list what the result depends on at the chosen time (here, which ships are polarized), and cap the time below the next
   change of it (`hmPickT`: never past a polarization still running; the owner: "Fixed, capped at waits (Recommended)"); check it with a state
   just short of the boundary (`PIECES081`'s D8 case) and a mutant without the cap.
+
+## 192. What belongs to a sticky bar goes inside it
+
+- **What happened (build queue 082, at the build, 2026-12-05):** the Mass panel's pinned line (Undo, More…) is `position: sticky`; Start over?'s
+  question was drawn right after it, and the plan put Delete this run's question there too ("the pinned line stays in view while the steps scroll,
+  so the question is seen wherever the panel is scrolled"). The question isn't part of the pinned line, so with the steps scrolled it sat under it:
+  on a phone, after two steps, More… › Start over or Delete this run seemed to do nothing, the bug's own symptom. The plan's prototype ran at
+  1440 px, where the panel barely scrolls.
+- **How it was caught:** the new check's 390 px case measured the question against the panel with the steps scrolled (hidden behind the line).
+- **Do this instead:** a question, warning or note that belongs to a sticky bar is drawn inside it (`hmSumHtml`: both questions inside
+  `.hm-sum`, as WH-01 already was); check it with the box scrolled to the end, at the size where the box scrolls (a phone), and keep a mutant
+  that draws it outside.
