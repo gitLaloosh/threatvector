@@ -698,6 +698,16 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
   lasts at most, the mass it takes in all and per jump, and any mass it regains. CCP's numbers differ from Wanderer's for some types; the page
   shows CCP's (the owner). The statics are matched by system ID, never by name, and used only while they follow the page's own list of
   wormhole systems.
+- **Types** (build queue 083): a lookup of which hole types can appear in each kind of system and where each leads. Where a type leads, its
+  lifetime and its masses are CCP's (the same tables as above). CCP's data doesn't say where a type can appear (a wormhole type carries only
+  where it leads, a target distribution, its lifetime and masses), so that comes from Wanderer's `wormholes.json`, its `src` list, at the same
+  commit as the statics (`IT_WH_FROM`, by `tools/gen_wh_statics.py`; the same twice-daily job). Its class names map to the page's: thera Thera,
+  c13 shattered, drifter a Drifter system, pochven Pochven, cN-shattered "only in shattered CN systems"; `jove` is left out (every type listing it
+  also lists highsec, lowsec and nullsec). Types found in every class from C1 to C6 sit on their own "Any C1–C6" row, not repeated on those six;
+  they stay on the other rows Wanderer lists them for. A type is filled ("a static") on a row when some system of that class has it among its
+  statics in the page's statics list above; Wanderer's own static flag isn't read. Two types the page knows from CCP (R327, O753) aren't in
+  Wanderer's file and appear on no row. The row lit is the system in focus: a J-space system by its class, a k-space system by its security
+  (0.5 up highsec, 0.1-0.4 lowsec, else nullsec), a system in Pochven's region as Pochven. Nothing is kept.
 - **Intel in a hole:** jumps are counted from your chain's nearest k-space system (where you came in), since there are no gates to count from.
 - **Kept:** in this browser only (tvWhChain), until you remove it; nothing expires.
 - **The system menu** (v2026.11.15.2, build queue 051): a status (Home, Friendly, Looking for, Warning, Target, Dangerous) drawn as the box's

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-06 — Wormholes: a Types lookup</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Wormholes: a Types lookup</h1>
+<p><span class="tag">Page</span><span class="tag">Wormholes</span><span class="tag">Data</span><span class="tag">Workflow</span> 2026-12-06 &middot; <code>v2026.12.06.1</code> &middot; branch <code>083-wh-types-lookup</code> &middot; build queue 083 &middot; plan <code>roadmap/wh-types-lookup-plan.md</code> &middot; mockup <code>Claude outputs/wh_types_mockup.html</code></p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner, sharing a community chart of which wormhole types appear where: "any way we can creatively incorporate this into the wormholes tab?", then "i just want this as a quick lookup available as a button or something. doesn't have to look exactly the same, use the site's theme".</li>
+<li>CCP's data gives each wormhole type where it leads, a target distribution, its lifetime and masses (attributes 1381, 1457, 1382-1385 at pyfa v2.70.1's dump, listed at the build review), but not where it can appear; that comes from Wanderer's community list, the same project and commit as the statics (build queue 061).</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>Types</b> on the Wormholes toolbar after Mass (a map control, our own 3&times;3 grid icon), opening a <code>.wh-pop</code> (<code>whTyPaint</code>): rows where you are (C1-C6, Thera, C13, Drifter, Pochven, HS, LS, NS, Any C1-C6), columns where a hole leads (C1-C6, HS, LS, NS, Thera, Other). Other's chips name their place (D10). Types found in every class C1-C6 sit on the Any row, not repeated on those six, still on Thera, C13 and NS where listed (D7). Wanderer's shattered classes are an "sh" mark on C4-C6 (D9).</li>
+<li><b>Static or wandering</b> (D8): filled when some system of that class has the type among its statics in the page's own list (<code>whTyStat</code>), plain otherwise: the tag look, no borders (D12).</li>
+<li><b>The lit row</b> is the system in focus: a J-space system by its class, k-space by its security tenth, a system in Pochven's region as Pochven (D16, <code>itMapPochven</code>, split out of <code>itMapNoLand</code> so both read one test). It follows the focus while open (<code>whTyFollow</code> from <code>whPaint</code>, compared by a key).</li>
+<li><b>Tap a code</b>: its details in the sticky top, CCP's lifetime and masses (<code>whStcLifeTxt</code>, the statics chip's numbers), a static in / wandering, only in shattered, and the other rows it appears on; tapped again, cleared. The hover says the same.</li>
+<li><b>Phones</b> (699 px and under): From (the class in focus, "(in focus)") and a list per destination; 44 px targets at 599 px and under.</li>
+<li><b>Data:</b> <code>IT_WH_FROM</code> <code>{src, from}</code>, its own block after the statics, written only by <code>tools/gen_wh_statics.py --types</code> from Wanderer's <code>priv/repo/data/wormholes.json</code> at 4d4a035 (the statics' commit): 99 types; R327 and O753 have no origin there (D11). A class name the tool doesn't know refuses the file; <code>jove</code> is dropped on purpose. The <code>wh-statics</code> job fetches both files from one commit and opens one pull request when either block changed, writing both.</li>
+<li>Info text: checked; changed: <code>whmap</code> (one clause naming Types; its cap 410 &rarr; 420, D13), new <code>whmap#types</code> and its title. NOTICE.md, METHODOLOGY.md, tools/README.md and CLAUDE.md name the new block. Stored data: none.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>wormhole_types_check.py</code> (1440 and 390 px): every cell against what the data blocks give, worked out in Python from IT_WH_TYPE, IT_WH_FROM, INTEL_WH and INTEL_WH_STC; filled and plain per row; sh marks; Other's names; the lit row for a C3, a highsec and a Pochven system while open, none with nothing mapped; the details and their clearing; Esc, &times; and Mass closing it; the phone's From and lists, 44 px, no sideways scroll, the toolbar inside the map. Ten mutants, each caught.</li>
+<li><code>gen_wh_statics.py --self-test</code>: the types file read right (classes mapped and ordered, jove dropped, codes the page lacks left out and named) and refused (an unknown class, src as text or numbers, a bad name, a type twice, K162 with classes, not a list, not JSON); the block's own checks refuse keys out of order, an unknown key, K162, a code the page lacks, the wrong source file, an empty table. <code>--check</code> checks both blocks (compared with the pinned files where GitHub's raw files can be reached).</li>
+</ul>
+
+<h2>Not verified here</h2>
+<ul>
+<li>The job's download of <code>wormholes.json</code>: GitHub's raw files aren't reachable from the build session. The owner's choice at the review: confirm it with a run of the job on main after the merge, not from the branch (a hand run on the branch runs all three jobs there, and any that found a change would open a pull request carrying this branch's work).</li>
+<li>Whether Wanderer's "where it appears" is right in game, and where it differs from the owner's chart (plan &sect;9): the owner's hand test.</li>
+</ul>
+</body>
+</html>
