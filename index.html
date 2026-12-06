@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ILvqcsxMuDKDOZtw1hrKm1JqZFxAjVDZxsz4tdZelkw='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cmwp2aVY8X69+odA1P+YRCro1r4QajHEmRNZSBb0f8M='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3628,7 +3628,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.06.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.06.2</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -3968,7 +3968,7 @@ const CARD_INFO = {
   "[The fight] The strip sets one fight for both perspectives: each ship's movement and the range between you. Adjust on {card:dmg} changes the same settings."
  ],
  "sysan": [
-  "Local lists everyone in the system, in space or docked; your D-Scan only the ships near you. So who is here comes from Local, and the scan only says what is near you now.",
+  "Local lists everyone in the system, in space or docked (in wormholes, only pilots who spoke); your D-Scan only the ships near you. So who is here comes from Local, and the scan only says what is near you now.",
   "Names are sorted by your {card:side}; one ESI doesn't know (a typo, a renamed pilot) is listed as not found. Up to your “pilot rows up to” number ({card:sysan} settings) is a small gang, one row per pilot; more is shown by group.",
   "[Kills and losses] With a system known (an Intel Assess's, your location, or one typed in {card:sysan} settings), the line over the results counts its kills and losses in the hours chosen (24 unless you change it). ▲ kills a row was on, ▼ its losses, each with the whole kill's ISK, so totals across rows don't add up; NPCs count for nobody. The numbers link to zKillboard, whose pages show all time.",
   "[{card:onscan}] With a D-Scan pasted: the hulls on scan by role."
@@ -4684,7 +4684,7 @@ const ERROR_CODES = {
  "SYS-03": {
   "title": "Not a system the page knows",
   "where": "{card:sysan} settings (⚙), the typed system",
-  "trigger": "The typed name isn't one of the systems with stargates in the page's own table (wormhole systems aren't in it).",
+  "trigger": "The typed name isn't a wormhole system or a system with stargates in the page's own tables.",
   "check": "The spelling; pick the name from the suggestions.",
   "why": "Kills and losses are asked of zKillboard by system ID; a name the page can't place would ask for the wrong system or none.",
   "since": "v2026.11.02.3",
@@ -28397,8 +28397,9 @@ function itSysName(id){ return it.names && it.names.byId.get(id) || String(id); 
 // test for any conflicts if done this way.", then "(should be the case in all system searches for all tabs)"): every box where a system name is
 // typed finds it with or without its "-" ("1dq1a" is 1DQ1-A). A query that has a "-" matches exactly as before; one without is compared with
 // each name's dashless form. A dashless form two systems share (none on 2026-11-20: 0 among 5,268 + 2,604 names) is never picked: the box lists
-// them. The scope: 'k' the systems with stargates (it.names), 'all' adds J-space (CCP's table, whTable), for the Wormholes tab's boxes only, so
-// J-space names never fill a stargate-only list. Pasted Sov / bridge lists and Intel's reading of chat lines don't use this (the owner: "just
+// them. The scope: 'k' the systems with stargates (it.names), 'all' adds J-space (CCP's table, whTable), for the Wormholes tab's boxes and, since
+// build queue 084 (the owner: "The hole, Systems tab only (Recommended)"), the Systems tab's typed system (its ⚙), so J-space names never fill a
+// stargate-only list. Pasted Sov / bridge lists and Intel's reading of chat lines don't use this (the owner: "just
 // the feed search box").
 let sysFlatMemo = null, sysFlatJMemo = null;
 function sysFlatKey(s){ return String(s).toLowerCase().replace(/-/g, ''); }
@@ -35871,20 +35872,24 @@ function saSetWrite(){ try{ localStorage.setItem(SA_SET_KEY, JSON.stringify(saSe
 let saActGen = 0;
 sa.act = null;   // {sysId, name, from, list, at, kms, next, failed, busy, err} or {none} / {err}
 sa.setOpen = false; sa.setMsg = '';
-// Which system: an Intel Assess's, else the setting (your location from Intel, or a typed gate system)
+// Which system: an Intel Assess's, else the setting (your location, or a typed system: a gate system or, since 084, a wormhole system)
+// 084 (roadmap/systems-jspace-plan.md D3; the owner: "The hole, Systems tab only (Recommended)"): on the Systems tab "your location" in a wormhole
+// is the hole itself; everywhere else Intel's own rule (itMySys: in a hole, the k-space system you came in through, 048 D14). whS as whIntelSys
+// reads it: the Systems tab never makes the Wormholes state by itself.
+function saMySys(){ return typeof whInJ === 'function' && whS && whInJ() ? whS.last : itMySys(); }
 async function saActSystem(){
-  if(sa.intel && sa.intel.sys) return {id: sa.intel.sys, name: itSysName(sa.intel.sys), from: 'intel'};
+  if(sa.intel && sa.intel.sys) return {id: sa.intel.sys, name: whName(sa.intel.sys), from: 'intel'};
   if(saSet.src === 'me'){
     if(!it.on || !it.me) return {none: 'Turn Intel on (with your character chosen) to use your location, or type a system in ⚙'};
-    const id = itMySys();
-    return id ? {id, name: itSysName(id), from: 'me'} : {none: itNoSysJ() || 'Your location isn’t known yet (Intel reads it from your Local log)'};   // 064: the J-space line too (the owner: "Yes, same wording (Recommended)")
+    const id = saMySys();
+    return id ? {id, name: whName(id), from: 'me'} : {none: 'Your location isn’t known yet (Intel reads it from your Local log)'};   // 084 (D3): a hole is a location here, so 064's J-space line stays Intel's
   }
   const t = saSet.typed.trim();
   if(!t) return {none: 'Pick a system in ⚙ to see kills and losses here'};
   let N;
   try{ N = await itLoadNames(); }catch(e){ return {err: e}; }
-  const id = sysFindId(t, 'k');   // 064: with or without its "-" (saSetChange stores the name itself)
-  return id ? {id, name: itSysName(id), from: 'typed'} : {err: codedError('SYS-03', `“${t}” isn't a system with stargates that the page knows`)};
+  const id = sysFindId(t, 'all');   // 064: with or without its "-" (saSetChange stores the name itself); 084: wormhole systems too
+  return id ? {id, name: whName(id), from: 'typed'} : {err: codedError('SYS-03', `“${t}” isn’t a wormhole system or a system with stargates that the page knows`)};
 }
 function saActUrl(id){ return `${ZKB}/kills/systemID/${id}/pastSeconds/${SA_ACT_PAST}/`; }
 async function saActRun(force){
@@ -36036,10 +36041,10 @@ function saSetHtml(){
       <label><input type="checkbox" class="dmg-sw" role="switch" data-sa-set="act"${saSet.act ? ' checked' : ''}> Show the system's kills and losses (1 zKillboard request per system an hour)</label>
       <label>In the last <select data-sa-set="win" aria-label="Hours to count">${SA_ACT_WIN.map(h => `<option value="${h}"${h === saSet.win ? ' selected' : ''}>${h} h</option>`).join('')}</select></label>
       <div class="k sa-set-k">System</div>
-      <label class="${meOk ? '' : 'sa-dis'}"><input type="radio" name="saSrc" value="me" data-sa-set="src"${sel('me')}${meOk ? '' : ' disabled'}> My location${meOk ? (itMySys() ? `: ${escapeHtml(itSysName(itMySys()))}` : ' (not known yet)') : ' (turn Intel on to use your location)'}</label>
+      <label class="${meOk ? '' : 'sa-dis'}"><input type="radio" name="saSrc" value="me" data-sa-set="src"${sel('me')}${meOk ? '' : ' disabled'}> My location${escapeHtml(meOk ? (saMySys() ? `: ${whName(saMySys())}` : ' (not known yet)') : ' (turn Intel on to use your location)')}</label>
       <div class="sa-sys-row"><label><input type="radio" name="saSrc" value="typed" data-sa-set="src"${sel('typed')}> Typed:</label> <span class="sa-sys-search"><input type="text" class="sa-sys-in" data-sa-set="typed" value="${escapeHtml(saSet.typed)}" placeholder="System name" aria-label="System name" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="saSysSug" aria-autocomplete="list" maxlength="40"><ul id="saSysSug" class="it-rp-sug" role="listbox" aria-label="Systems" hidden></ul></span></div>
       ${sa.setMsg ? `<div class="c err">${escapeHtml(sa.setMsg)}</div>` : ''}
-      <div class="c">${sa.intel ? `An Intel Assess uses its own system (now ${escapeHtml(itSysName(sa.intel.sys))}).` : 'An Intel Assess always uses the system it sends.'} Systems with stargates only.</div>
+      <div class="c">${escapeHtml(sa.intel ? `An Intel Assess uses its own system (now ${whName(sa.intel.sys)}).` : 'An Intel Assess always uses the system it sends.')} Wormhole systems too.</div>
       <div class="k sa-set-k">Local's results</div>
       <label>Pilot rows up to <input type="text" class="sa-rows-in" id="sideRows" data-sa-set="rows" inputmode="numeric" value="${Number(side.rec.rows)}" maxlength="2" aria-label="Pilot rows per group, at most ${SIDE_ROWS_MAX}"></label>
       <div class="c">Rows per group in Local's results: hostile + neutral, at most ${SIDE_ROWS_MAX}.</div>
@@ -36056,9 +36061,9 @@ function saSetRender(focusSel){
   const inp = pop.querySelector('.sa-sys-search input'), ul = pop.querySelector('#saSysSug');
   if(inp && ul) sysComboBind(inp, ul, {   // 064 (the owner: "your recommendation"): the map search's own list, names with or without their "-"
     idp: 'saSyo',
-    opts: () => inp.value.trim() && it.names ? sysSuggest(inp.value, 8, 'k') : null,
+    opts: () => inp.value.trim() && it.names ? sysSuggest(inp.value, 8, 'all') : null,   // 084: wormhole systems too (each row with its class)
     rowHtml: sysCbRowHtml,   // 066: the same row as the system boxes'
-    pick: (id) => { inp.value = itSysName(id); saSetChange(inp); },
+    pick: (id) => { inp.value = whName(id); saSetChange(inp); },
     enter: () => {}   // the list shut: Enter commits the box as before (its change event)
   });
   itLoadNames().then(() => { if(inp && document.activeElement === inp && inp.value.trim()) inp.dispatchEvent(new Event('focus')); }, () => {});   // the names for the suggestions
@@ -36082,10 +36087,10 @@ async function saSetChange(t){
     const v = t.value.trim();
     if(!v){ saSet.typed = ''; saSetWrite(); sa.setMsg = ''; if(shown && saSet.src === 'typed') saActRun(false); return; }
     let N; try{ N = await itLoadNames(); }catch(e){ sa.setMsg = withCode(e.message, errorCodeOf(e)); saSetRender('[data-sa-set="typed"]'); return; }
-    const r = sysFind(v, 'k'), id = typeof r === 'number' ? r : null;   // 064: with or without its "-"
+    const r = sysFind(v, 'all'), id = typeof r === 'number' ? r : null;   // 064: with or without its "-"; 084: wormhole systems too
     if(Array.isArray(r)){ sa.setMsg = withCode(sysManyText(v, r), 'SYS-03'); saSetRender('[data-sa-set="typed"]'); return; }
-    if(!id){ sa.setMsg = withCode(`“${v}” isn't a system with stargates that the page knows`, 'SYS-03'); saSetRender('[data-sa-set="typed"]'); return; }
-    saSet.typed = itSysName(id); saSet.src = 'typed'; saSetWrite(); sa.setMsg = '';
+    if(!id){ sa.setMsg = withCode(`“${v}” isn’t a wormhole system or a system with stargates that the page knows`, 'SYS-03'); saSetRender('[data-sa-set="typed"]'); return; }
+    saSet.typed = whName(id); saSet.src = 'typed'; saSetWrite(); sa.setMsg = '';
     saSetRender('[data-sa-set="typed"]');
     if(shown) saActRun(false);
   }

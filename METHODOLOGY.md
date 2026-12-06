@@ -317,7 +317,8 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
 ## Who's in the system (System Analyzer, Pilot Analyzer, Fleet tab)
 
 - **Local and D-Scan:** paste the Local member list (in the Local window, select the members and press Ctrl+C) and, if
-  you have one, your D-Scan. Local lists everyone in the system, in space or docked; the D-Scan shows only ships within
+  you have one, your D-Scan. Local lists everyone in the system, in space or docked (in a wormhole system, only the pilots who
+  have spoken in Local since you arrived); the D-Scan shows only ships within
   about 14 AU of you. Each name is looked up on ESI (its corporation and alliance) and sorted by your Standings.
 - **Pilot rows:** up to the "pilot rows up to" number of hostile + neutral pilots (15 unless you change it, at most 30,
   in the System Analyzer's settings) is a small gang, one row per pilot; more is shown by group. Groups shows the
@@ -332,7 +333,8 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
 - **Kills and losses in the system:** one zKillboard request per system an hour, then the killmails (from the list itself,
   which carries them, else from ESI), newest
   first, 300 at most (zKillboard lists 1,000); the hours chosen run from 1 to 72. Each group, corporation, pilot and
-  hull counts its own kills and losses; folded rows show none.
+  hull counts its own kills and losses; folded rows show none. The system is an Intel Assess's, else your location (in a
+  wormhole system, the hole you're in) or one typed in the settings (a system with stargates or a wormhole system).
 - **Hostile from lately:** zKillboard's list of your alliance's (or corporation's) losses in the past 7 days (one
   request, kept for an hour) and the newest 50 of those killmails (from the list itself, else ESI); every attacking pilot's alliance (or
   corporation, without one) counts.

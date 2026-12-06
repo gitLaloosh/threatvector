@@ -963,8 +963,6 @@
   "saSetHtml␟h === saSet.win ? ' selected' : ''": 1,
   "saSetHtml␟meOk ? '' : ' disabled'": 1,
   "saSetHtml␟meOk ? '' : 'sa-dis'": 1,
-  "saSetHtml␟meOk ? (itMySys() ? `: ${escapeHtml(itSysName(itMySys()))}` : ' (not known yet)') : ' (turn Intel on to use your location)'": 1,
-  "saSetHtml␟sa.intel ? `An Intel Assess uses its own system (now ${escapeHtml(itSysName(sa.intel.sys))}).` : 'An Intel Assess always uses the system it sends.'": 1,
   "saSetHtml␟sa.setMsg ? `<div class=\"c err\">${escapeHtml(sa.setMsg)}</div>` : ''": 1,
   "saSetHtml␟saSet.act ? ' checked' : ''": 1,
   "saSetHtml␟sel('me')": 1,

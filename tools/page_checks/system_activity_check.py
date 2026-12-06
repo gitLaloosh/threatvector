@@ -18,10 +18,15 @@ Everything expected is worked out here from those killmails. Checks:
   * the system: an Intel Assess wins over the setting; My location from Intel (off with Intel off); a typed unknown name: SYS-03,
     not saved; no system: the note and no request; the links' exact addresses (alliance, corporation, hull, system);
   * settings kept across a reload, old saves get the defaults, Off: no request and no lines; the small-gang Pilots rows;
-  * 390 px: nothing off the page, the links 44 px tall; the settings' close button top right, Esc, the focus back on ⚙.
+  * 390 px: nothing off the page, the links 44 px tall; the settings' close button top right, Esc, the focus back on ⚙;
+  * J-space (build queue 084, roadmap/systems-jspace-plan.md D3; the owner: "The hole, Systems tab only (Recommended)"): in a hole with a known
+    way in, the hole's own kills (its ID asked of zKillboard, its name on the line and in ⚙ "My location") while Intel keeps the k-space way in
+    (itMySys); a hole with no known way in still is the location (Intel keeps its line); out of J-space saMySys is itMySys; a J-space name typed
+    in lower case is found, kept as its name and counted; the suggestions list J-space systems with their class; an unknown name gets the new
+    SYS-03 wording; the hint "Wormhole systems too."; CARD_INFO sysan's Local line; mutants (DS_FAST=1 skips them).
 v2026.11.02.2 fails (no line).
 """
-import sys, os, re, json, time, hashlib, calendar
+import sys, os, re, json, time, hashlib, calendar, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
 from playwright.sync_api import sync_playwright
@@ -115,14 +120,72 @@ def gear(pg):
 def setwin(pg, n):
     gear(pg); pg.select_option('#saPop select[data-sa-set="win"]', str(n)); pg.wait_for_timeout(200); wait_act(pg)
 SEED = """(n) => { const byId = new Map(Object.entries(n).map(([k, v]) => [Number(k), v])); it.names = {byId, byLower: new Map([...byId].map(([k, v]) => [v.toLowerCase(), k]))}; }"""
-def fresh(b, w=1440, h=1000, sett=None):
+def fresh(b, w=1440, h=1000, sett=None, html=None, perr=None):
     ctx = b.new_context(bypass_csp=True, viewport={'width': w, 'height': h}); M.route(ctx); ctx.route(re.compile(r'https://zkillboard\.com/api/kills/systemID/.*'), sysroute)
     ctx.route(re.compile(r'https://esi\.evetech\.net/.*/killmails/.*'), kmroute)
-    pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto('file://' + HTML)
+    pg = ctx.new_page(); pg.on('pageerror', lambda e: (errs if perr is None else perr).append(str(e)))   # 084: a mutant's errors are its own
+    pg.goto('file://' + (html or HTML))
     pg.evaluate(f"(s) => localStorage.setItem('dscanSaSet', JSON.stringify(s))", sett or {'src': 'typed', 'typed': '1DQ1-A'})
     pg.reload(); pg.wait_for_timeout(300); pg.evaluate(SEED, {str(k): v for k, v in NAMES.items()})
     return ctx, pg
+
+# build queue 084 (D3): the Systems tab in a wormhole. Returns the problems found (empty: all as planned).
+JTAB = "() => { const T = whTable(), i = T.names.findIndex(n => /^J\\d{6}$/.test(n)); return [T.ids[i], T.names[i]]; }"
+JK = []
+def jspace(b, html, jerrs):
+    out = []
+    ctx, pg = fresh(b, sett={'src': 'me', 'typed': '', 'win': 24}, html=html, perr=jerrs)
+    JID, JNM = pg.evaluate(JTAB)
+    if not JK: JK.extend(mk(0.5 + 3 * j, crts[j % 7], 'Ferox', [pat(void[j % 5], 'Vedmak', True)], 2_000_000, JID) for j in reversed(range(4)))
+    ZLISTS[JID] = JK; E = expected(24, JK)
+    # in a hole, the way in known (a made-up link from the hole to 1DQ1-A): the hole's own kills; Intel keeps the way in
+    pg.evaluate("""([j, k]) => { it.on = true; it.me = {sys: '1DQ1-A'}; const S = whState(); S.last = j; const t = Date.now();
+      S.st.links.push({a: j, b: k, t, u: t, seen: t, sig: '', type: '', life: '', mass: '', size: ''}); }""", [JID, SYS])
+    SYSCALLS.clear(); analyze(pg); S = pg.evaluate(SUM)
+    want = f"Last 24 h in {JNM} (your location) · {word(E['kills'], 'kill', 'kills')} · {isk(E['isk'])} ISK destroyed"
+    if not (S and S.startswith(want)): out.append(f'in a hole: the line {S!r} (want {want!r})')
+    if not (len(SYSCALLS) == 1 and f'/kills/systemID/{JID}/' in SYSCALLS[0]): out.append(f"in a hole: one request for the hole's ID {SYSCALLS}")
+    r = pg.evaluate("() => [itMySys(), saMySys()]")
+    if r != [SYS, JID]: out.append(f"in a hole: Intel keeps its way in (itMySys), the Systems tab the hole {r} (want {[SYS, JID]})")
+    gear(pg); L = pg.evaluate("() => [document.querySelector('#saPop input[value=me]').closest('label').textContent, document.querySelector('#saPop').textContent]")
+    if f'My location: {JNM}' not in L[0]: out.append(f'in a hole: ⚙ {L[0]!r} (want "My location: {JNM}")')
+    if 'Wormhole systems too.' not in L[1] or 'stargates only' in L[1]: out.append('the hint says "Wormhole systems too."')
+    # the way in not known: still the hole here; Intel keeps its line
+    pg.evaluate("(j) => { const S = whState(); S.st.links = S.st.links.filter(l => l.a !== j && l.b !== j); }", JID)
+    r = pg.evaluate("async () => [await saActSystem(), itMySys(), itNoSysJ()]")
+    if r[0] != {'id': JID, 'name': JNM, 'from': 'me'} or r[1] is not None or 'where you came in' not in r[2]:
+        out.append(f'in a hole, way in unknown: the Systems tab {r[0]}, Intel {r[1]} with its line {r[2][:60]!r}')
+    # out of J-space: the Systems tab follows Intel
+    r = pg.evaluate("(k) => { whState().last = k; return [saMySys(), itMySys()]; }", SYS)
+    if r != [SYS, SYS]: out.append(f'out of J-space: saMySys is itMySys {r}')
+    # a J-space name typed in lower case; its suggestions
+    inp = '#saPop input[data-sa-set="typed"]'
+    pg.click(inp); pg.fill(inp, ''); pg.keyboard.type(JNM[:3].lower()); pg.wait_for_timeout(300)
+    rows = pg.evaluate("() => [...document.querySelectorAll('#saSysSug [data-sys-pick]')].map(li => [whIsJ(Number(li.dataset.sysPick)), li.querySelector('.d') ? li.querySelector('.d').textContent : ''])")
+    if not rows or not all(j and c for j, c in rows): out.append(f'typing "{JNM[:3].lower()}": J-space systems with their class {rows[:3]}')
+    SYSCALLS.clear(); pg.fill(inp, JNM.lower()); pg.keyboard.press('Escape'); pg.wait_for_timeout(100); pg.press(inp, 'Enter'); pg.wait_for_timeout(300); wait_act(pg)
+    r = pg.evaluate("() => [saSet.typed, saSet.src, JSON.parse(localStorage.getItem('dscanSaSet')).typed]"); S = pg.evaluate(SUM)
+    if r != [JNM, 'typed', JNM]: out.append(f'a typed J-space name: kept as its name {r}')
+    if not (S and S.startswith(f"Last 24 h in {JNM} · {word(E['kills'], 'kill', 'kills')}")) or any(f'/systemID/{JID}/' not in u for u in SYSCALLS):
+        out.append(f'a typed J-space name: its kills {S!r} {SYSCALLS}')
+    # an unknown name: the new SYS-03, in ⚙ and on the line
+    pg.fill(inp, 'Nowhere At All'); pg.press(inp, 'Enter'); pg.wait_for_timeout(300)
+    msg = pg.inner_text('#saPop'); kept = pg.evaluate("() => saSet.typed")
+    if '(SYS-03)' not in msg or 'isn’t a wormhole system or a system with stargates' not in msg or kept != JNM: out.append(f'an unknown name: SYS-03 with the new wording, not saved ({kept})')
+    r = pg.evaluate("async () => { const t0 = saSet.typed; saSet.typed = 'Nowhere At All'; const r = await saActSystem(); saSet.typed = t0; return r.err ? r.err.message + ' ' + errorCodeOf(r.err) : JSON.stringify(r); }")
+    if 'isn’t a wormhole system or a system with stargates' not in r or not r.endswith(' SYS-03'): out.append(f'an unknown name on the line: {r!r}')
+    # the info text (the owner: "Correct it in place (Recommended)")
+    if 'in space or docked (in wormholes, only pilots who spoke);' not in pg.evaluate("() => JSON.stringify(CARD_INFO.sysan)"): out.append("CARD_INFO sysan's Local line")
+    ctx.close()
+    return out
+J_MUTANTS = [
+    ('the Systems tab by Intel\'s rule', "whS && whInJ() ? whS.last : itMySys(); }", "false ? whS.last : itMySys(); }"),
+    ('a typed name gate systems only', "const id = sysFindId(t, 'all');", "const id = sysFindId(t, 'k');"),
+    ('the setting gate systems only', "const r = sysFind(v, 'all'), id =", "const r = sysFind(v, 'k'), id ="),
+    ('suggestions gate systems only', "sysSuggest(inp.value, 8, 'all')", "sysSuggest(inp.value, 8, 'k')"),
+    ('the location named by itSysName', "return id ? {id, name: whName(id), from: 'me'}", "return id ? {id, name: itSysName(id), from: 'me'}"),
+    ('the old SYS-03 wording', "`“${t}” isn’t a wormhole system or a system with stargates that the page knows`", "`“${t}” isn't a system with stargates that the page knows`"),
+]
 
 errs = []
 with sync_playwright() as p:
@@ -250,6 +313,19 @@ with sync_playwright() as p:
     pg.click('#saPop button.x-close'); pg.wait_for_timeout(150)
     check(xb[0] >= 44 and xb[1] and xb[2] and pg.evaluate("() => document.querySelector('#saPop').hidden && document.activeElement.id === 'saGear'"), f'the shared close button, top right (44 px on a phone), closes it {xb}')
     ctx.close()
+    jo = jspace(b, HTML, errs)
+    for o in jo: check(False, o)
+    check(not jo, f'J-space on the Systems tab (084): the hole is your location, wormhole names typed and shown ({len(jo)} problems)')
+    if not os.environ.get('DS_FAST'):
+        PAGE = open(HTML, encoding='utf-8').read()
+        for name, a, bb in J_MUTANTS:
+            if PAGE.count(a) != 1: check(False, f'mutant "{name}": its text is in the page ({PAGE.count(a)})'); continue
+            with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', dir=os.path.dirname(HTML)) as f: f.write(PAGE.replace(a, bb)); mp = f.name
+            try:
+                me = []
+                mo = jspace(b, mp, me)
+                check(bool(mo) or bool(me), f'mutant caught: {name}' + (f' ({mo[0][:90]})' if mo else ''))
+            finally: os.unlink(mp)
     check(not errs, f'no page errors {errs[:3]}')
     b.close()
 print(f'FAILURES: {fails}')
