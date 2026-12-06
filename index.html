@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ebYmP93/oYhJqPK1LybgX3X3zb1tnzkTaANfOqVZ9qw='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cmwp2aVY8X69+odA1P+YRCro1r4QajHEmRNZSBb0f8M='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -36041,10 +36041,10 @@ function saSetHtml(){
       <label><input type="checkbox" class="dmg-sw" role="switch" data-sa-set="act"${saSet.act ? ' checked' : ''}> Show the system's kills and losses (1 zKillboard request per system an hour)</label>
       <label>In the last <select data-sa-set="win" aria-label="Hours to count">${SA_ACT_WIN.map(h => `<option value="${h}"${h === saSet.win ? ' selected' : ''}>${h} h</option>`).join('')}</select></label>
       <div class="k sa-set-k">System</div>
-      <label class="${meOk ? '' : 'sa-dis'}"><input type="radio" name="saSrc" value="me" data-sa-set="src"${sel('me')}${meOk ? '' : ' disabled'}> My location${meOk ? (saMySys() ? `: ${escapeHtml(whName(saMySys()))}` : ' (not known yet)') : ' (turn Intel on to use your location)'}</label>
+      <label class="${meOk ? '' : 'sa-dis'}"><input type="radio" name="saSrc" value="me" data-sa-set="src"${sel('me')}${meOk ? '' : ' disabled'}> My location${escapeHtml(meOk ? (saMySys() ? `: ${whName(saMySys())}` : ' (not known yet)') : ' (turn Intel on to use your location)')}</label>
       <div class="sa-sys-row"><label><input type="radio" name="saSrc" value="typed" data-sa-set="src"${sel('typed')}> Typed:</label> <span class="sa-sys-search"><input type="text" class="sa-sys-in" data-sa-set="typed" value="${escapeHtml(saSet.typed)}" placeholder="System name" aria-label="System name" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="saSysSug" aria-autocomplete="list" maxlength="40"><ul id="saSysSug" class="it-rp-sug" role="listbox" aria-label="Systems" hidden></ul></span></div>
       ${sa.setMsg ? `<div class="c err">${escapeHtml(sa.setMsg)}</div>` : ''}
-      <div class="c">${sa.intel ? `An Intel Assess uses its own system (now ${escapeHtml(whName(sa.intel.sys))}).` : 'An Intel Assess always uses the system it sends.'} Wormhole systems too.</div>
+      <div class="c">${escapeHtml(sa.intel ? `An Intel Assess uses its own system (now ${whName(sa.intel.sys)}).` : 'An Intel Assess always uses the system it sends.')} Wormhole systems too.</div>
       <div class="k sa-set-k">Local's results</div>
       <label>Pilot rows up to <input type="text" class="sa-rows-in" id="sideRows" data-sa-set="rows" inputmode="numeric" value="${Number(side.rec.rows)}" maxlength="2" aria-label="Pilot rows per group, at most ${SIDE_ROWS_MAX}"></label>
       <div class="c">Rows per group in Local's results: hostile + neutral, at most ${SIDE_ROWS_MAX}.</div>
