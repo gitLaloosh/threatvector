@@ -193,8 +193,8 @@ def old_page_reads_new(b):
 
 MUTANTS = [
     ('the LY rounded to the nearest, not up as the hover shows', "function itMapLyC(d){ return Math.ceil(d * 100 - 1e-9); }", "function itMapLyC(d){ return Math.round(d * 100); }"),
-    ('0.5 counted as landable', "const T = itMapTable(); if(itMapSecT(i) >= 5) return 'high-sec';", "const T = itMapTable(); if(itMapSecT(i) > 5) return 'high-sec';"),
-    ('Pochven kept', "  if(T.regions[T.reg[i]] === IT_MAP_NOLAND.region) return IT_MAP_NOLAND.region;\n", ""),
+    ('0.5 counted as landable', "  if(itMapSecT(i) >= 5) return 'high-sec';", "  if(itMapSecT(i) > 5) return 'high-sec';"),   # 083: itMapNoLand reads the region through itMapPochven
+    ('Pochven kept', "  if(itMapPochven(i)) return IT_MAP_NOLAND.region;\n", ""),
     ('Zarzakh not left out', "return itGraphGet().ids[i] === IT_MAP_NOLAND.sys ? IT_MAP_NOLAND.sysName : '';", "return '';"),
     ('Jumps changed', ": D[i] >= 0 && D[i] <= s.near.n;   // as Jumps from you counts", ": D[i] >= 0 && D[i] < s.near.n;   // as Jumps from you counts"),
     ('light years not read back', "if(s.near.mode === 'ly') o.near.mode = 'ly'; ", ""),
