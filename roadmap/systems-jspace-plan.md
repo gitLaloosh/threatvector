@@ -1,6 +1,6 @@
 # Systems tab: J-space support (System dossier, delivery 1 of 5): build plan
 
-> **Status: BUILT** as build queue 084, v2026.12.06.2, pull request #__PR__ (see "Built" at the end). Queued by the research session, 2026-12-06 (the owner: [stated] "Yes, queue it (Recommended)"). Read against `main` c819abd (v2026.12.06.1). Mockup: `systems_jspace_mockup.html` (sent to the owner 2026-12-06; now `Claude outputs/systems_jspace_mockup.html`, its scripts in `roadmap/systems-jspace-mockup/`). Research behind it: `claude/roadmap/system-dossier-research.md` (decisions D1–D8, 2026-12-06). Backlog: "System dossier" in `areas/dscan-backlog-11.md`.
+> **Status: BUILT** as build queue 084, v2026.12.06.2, pull request #99 (see "Built" at the end). Queued by the research session, 2026-12-06 (the owner: [stated] "Yes, queue it (Recommended)"). Read against `main` c819abd (v2026.12.06.1). Mockup: `systems_jspace_mockup.html` (sent to the owner 2026-12-06; now `Claude outputs/systems_jspace_mockup.html`, its scripts in `roadmap/systems-jspace-mockup/`). Research behind it: `claude/roadmap/system-dossier-research.md` (decisions D1–D8, 2026-12-06). Backlog: "System dossier" in `areas/dscan-backlog-11.md`.
 
 ## 1. Why, and what the owner decided
 
