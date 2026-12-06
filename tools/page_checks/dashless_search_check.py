@@ -18,8 +18,8 @@ shared-form guard; CCP's own J-space table. Checks:
     query with its "-" sees the text as before; pasted Sov / bridge lists and the chat reader unchanged (they keep byLower);
   * J-space with no known way in: the map box shows only its message (no filter column, canvas, search, zoom or rail) and Near You is hidden,
     all back once there is a map (the filter column in one column at 1440); the status line names the J-space system, not its
-    ID; Intel's line, the map's message and the System Analyzer's "My location" say "You're in J… and where you came in isn't known (link it on
-    the Wormholes tab)";
+    ID; Intel's line and the map's message say "You're in J… and where you came in isn't known (link it on the Wormholes tab)"; the Systems
+    tab's "My location" is the hole itself (build queue 084, D3; the owner: "The hole, Systems tab only (Recommended)");
   * mutants; no page errors.
 """
 import sys, os, re, json, tempfile
@@ -175,7 +175,7 @@ def jspace(pg, w):
     if line + ', so no jumps and no alerts until then.' not in R['warn']: out.append(f"{w}: Intel's line in J-space: {R['warn'][:200]!r}")
     if f' in {J[1]}' not in R['status'] or str(J[0]) in R['status']: out.append(f"{w}: the status line names {J[1]}: {R['status'][:160]!r}")
     sa = pg.evaluate("async () => { const s0 = saSet.src; saSet.src = 'me'; const r = await saActSystem(); saSet.src = s0; return r; }")
-    if sa.get('none') != line: out.append(f"{w}: the System Analyzer's My location in J-space: {sa}")
+    if sa != {'id': J[0], 'name': J[1], 'from': 'me'}: out.append(f"{w}: the Systems tab's My location in J-space is the hole (084, D3): {sa}")
     pg.evaluate("() => { window.itGlSys = window.__glKeep; whState().last = window.__whLast; itMapRefresh(true); itRender(true); }"); pg.wait_for_timeout(500)
     B = pg.evaluate("() => { const fb = itm.el.querySelector('.it-map-fb'), bs = fb.querySelector('.it-map-fbtns'); return [itm.box.classList.contains('nomap'), getComputedStyle(fb).display, Number(bs.style.getPropertyValue('--it-flr')), getComputedStyle(itm.cv).display, getComputedStyle(document.getElementById('itNearCol')).display]; }")
     if B[0] or B[1] == 'none' or B[3] == 'none' or B[4] == 'none': out.append(f'{w}: back in k-space the filter column, the map and Near You are shown: {B}')
@@ -197,7 +197,7 @@ MUTANTS = [
     ('no map, Near You still shown', " .it-top:has(.it-map-box.nomap) .it-nearcol{display:none !important;}", " .it-top:has(.nothing) .it-nearcol{display:none !important;}"),
     ('the status line by itSysName', "mnm = (itGlSys() ? whName(itGlSys()) : it.me && it.me.sys)", "mnm = (itGlSys() ? itSysName(itGlSys()) : it.me && it.me.sys)"),
     ('no J-space line', "function itNoSysText(){ const j = itNoSysJ(); if(j) return j; return", "function itNoSysText(){ return"),
-    ("the System Analyzer's old line", "{none: itNoSysJ() || 'Your location", "{none: 'Your location"),
+    ("the Systems tab's location by Intel's rule", "whS && whInJ() ? whS.last : itMySys(); }", "false ? whS.last : itMySys(); }"),
 ]
 
 with sync_playwright() as p:
@@ -210,7 +210,7 @@ with sync_playwright() as p:
         PARTS = {'dashes dropped from a query that has one': ('help',), 'a shared dashless form picks the first': ('help',), 'J-space in a stargate-only list': ('help',),
                  'contains ahead of starts-with': ('help',), 'the Feed without the dashless names': ('feed',), "the System Analyzer's list not bound": ('sa',),
                  'Avoid still exact': ('boxes',), "the Wormholes tab's boxes still exact": ('wh',), 'the box not marked when there is no map': ('jspace',), 'no map, the controls still shown': ('jspace',), 'no map, Near You still shown': ('jspace',),
-                 'the status line by itSysName': ('jspace',), 'no J-space line': ('jspace',), "the System Analyzer's old line": ('jspace',)}
+                 'the status line by itSysName': ('jspace',), 'no J-space line': ('jspace',), "the Systems tab's location by Intel's rule": ('jspace',)}
         for name, a, bb in MUTANTS:
             if PAGE.count(a) != 1: check(False, f'mutant "{name}": its text is in the page ({PAGE.count(a)})'); continue
             with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', dir=os.path.dirname(HTML)) as f: f.write(PAGE.replace(a, bb)); mp = f.name

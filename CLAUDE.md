@@ -396,7 +396,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
 - **System names typed without their "-"** (v2026.11.21.2, build queue 064; roadmap/dashless-search-plan.md; the owner: "(should be the case in all
   system searches for all tabs)"): every box where a system is typed goes through `sysFind` (an id, null, or the ids sharing a dashless form, never
   picked: `sysManyText`) or `sysSuggest` (starts-with, then contains, as the map search did); a query with a "-" matches exactly as before. Each
-  box names its scope: `'k'` systems with stargates, `'all'` J-space too (the Wormholes tab's boxes only). `whIdOf` stays exact (the Local log's
+  box names its scope: `'k'` systems with stargates, `'all'` J-space too (the Wormholes tab's boxes and, since build queue 084, the Systems tab's typed system). `whIdOf` stays exact (the Local log's
   names). Suggestion lists are `sysComboBind` (the map search and the System Analyzer's typed box). The Feed search meets dashless names only for a
   query without a "-". Pasted Sov / bridge lists and the chat reader keep `byLower`. No map (your system not known): the box is `nomap`, only its
   message (LESSON #176). `dashless_search_check.py`.
@@ -725,8 +725,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   map's Hide all routes moves over for the house. `intel_home_check.py`.
 - **Kills and losses in the system** (v2026.11.02.3, Project doc roadmap/system-activity-plan.md): one zKillboard request per
   system an hour (`/kills/systemID/<id>/pastSeconds/259200/`), then killmails from ESI newest first to the window or
-  `SA_ACT_KM_MAX` (300). The system: an Intel Assess's, else ⚙ (`saSet`, localStorage dscanSaSet): your location from Intel or a
-  typed gate system (SYS-03). Every group, corporation, pilot and hull counts its own kills (once, whole value) and losses; NPCs
+  `SA_ACT_KM_MAX` (300). The system: an Intel Assess's, else ⚙ (`saSet`, localStorage dscanSaSet): your location (`saMySys`: in a wormhole the hole itself, build queue 084, D3; Intel keeps
+  its k-space way in) or a typed system, wormhole systems too since 084 (SYS-03). Every group, corporation, pilot and hull counts its own kills (once, whole value) and losses; NPCs
   count for nobody; folds show none. Numbers that link out use `zkLinkHtml(url, what, text)`; inside a button they are text only.
   `system_activity_check.py`.
 - **Ships on Scan** (v2026.11.02.2, Project doc roadmap/scan-rail-plan.md): the D-Scan's hulls in a rail left of Local's results

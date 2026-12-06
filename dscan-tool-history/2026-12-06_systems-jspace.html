@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-06 — Systems tab: J-space support</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Systems tab: J-space support</h1>
+<p><span class="tag">Page</span><span class="tag">Systems</span><span class="tag">Wormholes</span> 2026-12-06 &middot; <code>v2026.12.06.2</code> &middot; branch <code>084-systems-jspace</code> &middot; build queue 084 (System dossier, delivery 1 of 5) &middot; plan <code>roadmap/systems-jspace-plan.md</code> &middot; mockup <code>Claude outputs/systems_jspace_mockup.html</code></p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner: "we need j-space support for the system analyzer and we need to be able to build a system dossier.", then, for the order, "That order, J-space first (Recommended)". This is the first of five deliveries.</li>
+<li>In a wormhole the Systems tab's kills line and its &#9881; used Intel's rule for your location (048 D14: the k-space system you came in through), so a resident saw Hek's kills instead of his hole's; and a wormhole system's name couldn't be typed (SYS-03).</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>Your location in a hole is the hole</b> on the Systems tab (D3, the owner: "The hole, Systems tab only (Recommended)"): <code>saMySys()</code>, one line, in <code>saActSystem</code> and the &#9881; panel's My location. Intel keeps its own rule (<code>itMySys</code>, <code>whIntelSys</code>, <code>itNoSysJ</code>). It reads <code>whS</code> as <code>whIntelSys</code> does, so the Systems tab never makes the Wormholes state by itself.</li>
+<li><b>Typed systems take wormhole names:</b> the &#9881; box's suggestions, its change and the kills line's lookup use 064's <code>'all'</code> scope (J-space names, dashless too; each suggestion with its class); names by <code>whName</code>. The hint "Systems with stargates only." is now "Wormhole systems too."; SYS-03 says "isn’t a wormhole system or a system with stargates that the page knows" (the Wormholes tab's wording), with its catalog trigger and ERRORS.md.</li>
+<li><b>Info text:</b> CARD_INFO <code>sysan</code>'s first line, "Local lists everyone in the system, in space or docked (in wormholes, only pilots who spoke); …" (the owner: "Correct it in place (Recommended)"; 85 words open, at the cap). The same correction in METHODOLOGY.md, which also now says which system the kills line uses.</li>
+<li>064's Systems-tab line "You’re in J… and where you came in isn’t known" is gone from the Systems tab (a hole is a location there); Intel keeps it.</li>
+<li>Saved settings: <code>dscanSaSet</code> keeps its form; <code>typed</code> may now hold a wormhole name. The older page shows SYS-03 for such a name (nothing lost; picking a system again fixes it).</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>system_activity_check.py</code>: in a hole with a known way in and with none (the hole's ID asked of zKillboard, its name on the line and in &#9881;, Intel's <code>itMySys</code> unchanged), out of J-space, a typed J-name dashless and in lower case, its suggestions with their class, an unknown name's SYS-03 wording, the info text; mutants for the old rule, the <code>'k'</code> scope (lookup and suggestions) and <code>itSysName</code>.</li>
+<li><code>dashless_search_check.py</code>: its <code>jspace</code> case expects the hole as the Systems tab's location; the mutant "the System Analyzer's old line" is replaced by "the Systems tab's location by Intel's rule".</li>
+</ul>
+
+<h2>Not verified here</h2>
+<ul>
+<li>A real Local log and a real chain in a hole: the owner's hand test (stand-ins only in the checks).</li>
+</ul>
+</body>
+</html>
