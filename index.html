@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P9FuiB+sZrYBxAaNbyGc/XYuPLkIYD1ttex0CnSTpAM='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ILvqcsxMuDKDOZtw1hrKm1JqZFxAjVDZxsz4tdZelkw='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3461,11 +3461,20 @@
   .wh-dr{display:inline-flex; gap:8px; align-items:center; font:600 13px var(--sans); color:var(--it-wh-drifter);} .wh-dr input{width:auto; min-height:0; margin:0;}
   .wh-pop .wh-addf button[type="submit"]{grid-column:1/-1; min-height:36px; font-weight:700;}
   /* 070: the Mass panel (crit or roll a hole) */
-  .hm-pop .hm-hr{display:inline-flex; gap:6px; align-items:center;} .hm-pop .hm-hl{line-height:1.45;} .hm-pop .hm-hl b{color:var(--amber);}
+  .wh-poph .hm-hr{display:inline-flex; gap:6px; align-items:center;} .hm-pop .hm-hl{line-height:1.45;} .hm-pop .hm-hl b{color:var(--amber);}
   .hm-ship{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) auto auto; gap:6px 8px; align-items:center;} .hm-ship .hm-w2{grid-column:1/3;} .hm-ship .dmg-chip{grid-column:3; min-height:32px; padding:0 10px; font-size:12px;} .hm-ship .x-close{grid-column:4; position:static;}
   .hm-ship .hm-m, .hm-ship .wh-lnk{grid-column:1/-1;}   /* 078: the Finisher chip (D7) */
   .hm-seg{margin-top:0;} .hm-seg button{display:inline-flex; align-items:center; justify-content:center; gap:6px;} .hm-seg button.hm-c{color:var(--lc);} .hm-seg i, .hm-ans i{width:8px; height:8px; border-radius:2px; flex:none; background:var(--lc);}
   .hm-sum{position:sticky; top:-10px; z-index:1; box-shadow:0 -10px 0 var(--panel-2); display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; padding:6px 8px; background:var(--panel); border:1px solid var(--line); border-radius:6px;}
+  /* 083: the Types lookup. Chips are .wh-sc tags you can press (rule A: tags, not the amber button); wandering is the same tag with no fill (D12) */
+  .wh-pop[data-pop="types"]{width:min(780px, calc(100% - 16px));}
+  .wh-ty-top{position:sticky; top:-10px; z-index:2; margin:-2px -12px 0; padding:4px 12px 6px; display:flex; flex-direction:column; gap:3px; background:var(--panel-2); border-bottom:1px solid var(--line);} .wh-ty-top b{color:var(--heading);}
+  .wh-ty-grid table{border-collapse:collapse; width:100%;} .wh-ty-grid th, .wh-ty-grid td{padding:3px; border-bottom:1px solid var(--line-soft); vertical-align:top; text-align:left;}
+  .wh-ty-grid thead th{position:sticky; top:var(--whTyTh, 0px); z-index:1; background:var(--panel-2);} .wh-ty-grid td > button{display:block;} .wh-ty-grid td > button + button{margin-top:3px;}
+  .wh-ty-grid tr.on > *{background:color-mix(in srgb, var(--cyan) 12%, transparent);}
+  button.wh-sc{border:0; cursor:pointer; min-height:0; line-height:1.4;} button.wh-sc.wh-ty-wd{background:none;} button.wh-sc:hover{background:var(--tag-fill-hover);} button.wh-sc[aria-pressed="true"]{background:var(--tag-on);} .wh-sc sup{font-size:9px; margin-left:1px;}
+  .wh-ty-list{display:none; flex-direction:column; gap:6px;} .wh-ty-li{display:flex; align-items:flex-start; gap:8px;} .wh-ty-li > .wh-sc{flex:none; min-width:64px;}
+  @media (max-width:699px){ .wh-ty-grid{display:none;} .wh-ty-list{display:flex;} }
   .hm-sum > span:first-child{flex:1 1 200px; min-width:0;} .hm-sum .hm-sb{display:inline-flex; flex-wrap:wrap; gap:6px; flex:0 1 auto; max-width:100%;}   /* 072: five buttons wrap instead of running past the panel */
   .hm-steps{display:flex; flex-direction:column; gap:8px;}
   .hm-done{margin:0; padding-left:22px; font:12px var(--sans); color:var(--text-dim);} .hm-done li{margin:2px 0;} .hm-done[hidden]{display:none;}
@@ -3596,7 +3605,7 @@
     .wh-menu button.wh-mi, .wh-ask button, .wh-sec button, .wh-cnw button, .wh-lz, button.wh-lib, button.it-whp-xb.wh-sect{min-height:44px;} button.wh-lib{width:44px;}   /* 059 */
     .wh-lr{grid-template-columns:18px 62px minmax(0, 1fr) 34px 38px; gap:5px;} .wh-lr[data-wh-lr]{min-height:44px; box-sizing:border-box;} .wh-lh button{min-height:44px;} .wh-lh input{width:20px; height:20px;}
     .wh-lt.cn .wh-lr{grid-template-columns:18px 58px minmax(0, 1fr) 30px 44px;} .wh-lt.cn .ag{display:none;} button.wh-lgo{min-width:44px;}   /* Age in the hover */
-    .wh-le input, .wh-le select{min-height:44px;} .wh-here button, .wh-pop .wh-addf button[type="submit"]{min-height:44px;}
+    .wh-le input, .wh-le select{min-height:44px;} .wh-ty-list button.wh-sc, .wh-ty-list select{min-height:44px;} .wh-ty-li > .wh-sc{line-height:44px; padding-top:0; padding-bottom:0;}   /* 083 */ .wh-here button, .wh-pop .wh-addf button[type="submit"]{min-height:44px;}
     /* D21: the More menu */
     body.tm-on .tabs{position:relative;} body.tm-on .tabs .tm-hide{display:none !important;}
     body.tm-on .tabs .tab-btn{flex:0 1 auto; white-space:nowrap; min-height:44px; margin-right:12px; padding-left:6px; padding-right:6px;}
@@ -3619,7 +3628,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.05.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.06.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4068,12 +4077,17 @@ const CARD_INFO = {
  "whmap": [
   "Your wormhole chain, drawn as you jump: each wormhole system you enter is added with the connection you came through, from your Local log or from EVE with Use my game location on. Landing docked (a jump clone, a pod death) or switching pilots adds no connection.",
   "[Moving around] Drag to pan, wheel or pinch to zoom, drag a system to move it alone. Select (or Shift) drags a box around a group to move or remove together (Delete); right-click empty space for Select all. The overview in the corner shows where everything is. ⚙ → Rearrange as a tree starts over from Home; locked ones stay.",
-  "[Focus and adding] Click a system for the System panel (its button, top left): class, effect and its numbers, statics (a community list's until you type your own; hover one for its lifetime and mass), notes, connections, signatures. Right-click it (press and hold on a phone) for its menu: status, tag, Lock, Copy the name, Remove. + Add adds a system or connection by hand; Mass works out how to crit or roll a hole; right-click empty space adds one there.",
+  "[Focus and adding] Click a system for the System panel (its button, top left): class, effect and its numbers, statics (a community list's until you type your own; hover one for its lifetime and mass), notes, connections, signatures. Right-click it (press and hold on a phone) for its menu: status, tag, Lock, Copy the name, Remove. + Add adds a system or connection by hand; Mass works out how to crit or roll a hole; Types lists which holes appear where and where they lead; right-click empty space adds one there.",
   "[Connections] Each side of a hole has its own signature ID: hover the mark at its end, or see that side's list.",
   "[Signatures] Paste the Probe Scanner's list (Ctrl+A, Ctrl+C) for the system in focus: signatures and anomalies. Colours follow the game's signal; Type sorts as the game does. Select rows (Ctrl-click adds) to copy, edit or delete. With Lazy update on, a paste is the whole list: signatures missing from it go, after you confirm. Undo takes back the last paste.",
   "[Routes] Its panel (the button under System's) shows the way to Home, the nearest highsec and lowsec and the systems you pin (type one, or right-click → Pin route or Routes from here), again each time you move. One square a jump, round through a hole; hover one for its system. For reference only: nothing is sent to EVE.",
   "[Sharing] Share copies your chain as text or a link: positions and locks stay with you, notes and who's there only if ticked. Import shows what it adds first; the newer edit wins and nothing of yours is removed.",
   "[Kept] In this browser only, until you remove it: nothing expires. Lock a system (your home, say) so it can't be moved or removed; Remove all leaves locked ones. In a wormhole, Intel counts jumps from where you came into the chain."
+ ],
+ "whmap#types": [
+  "Which hole types can appear in each kind of system (rows) and where each leads (columns). The row of the system in focus is lit; on a phone, pick From.",
+  "[Reading it] Filled: a static in some system of that class. Plain: a wandering hole. sh: only in shattered systems of that class. Any C1–C6: holes that can appear in every class from C1 to C6, not repeated on those six rows. Other: C13, Pochven and Drifter systems. Tap a code for its lifetime and masses.",
+  "[Where it comes from] Where a hole leads, its lifetime and masses are CCP’s. Where it can appear comes from a community list (Wanderer), updated with the statics; CCP doesn’t publish it, so it can be wrong."
  ],
  "whmap#mass": [
   "Works out, step by step, how to crit a hole (under 10%) or roll it (close it) with your ships, leaving everyone on the side you choose.",
@@ -4157,7 +4171,7 @@ function numBoxStyle(widest){ return `min-width:${String(widest).length}ch;`; }
 const INFO_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5v.5"></path></svg>';
 // v2026.10.14.49: a key may name a variant of a card's text, "<card key>#<variant>" (the Anhinga's Mode text is
 // "tdmode#primary"), and the text names other cards as {card:key} (filled from CARD_NAMES, like ERROR_CODES).
-const INFO_TITLE = {'whmap': 'How the Wormholes tab works', 'whmap#mass': 'How the crit and roll steps work', 'fit#charges': 'How the Charges list works', 'side#sso': 'How logging in with EVE works', 'intel#game': 'How Use my game location works', 'side#online': 'How online status works', 'side#eve': 'How EVE standings work'};   // v2026.10.14.77: a panel about part of a card
+const INFO_TITLE = {'whmap': 'How the Wormholes tab works', 'whmap#mass': 'How the crit and roll steps work', 'whmap#types': 'How the Types lookup works', 'fit#charges': 'How the Charges list works', 'side#sso': 'How logging in with EVE works', 'intel#game': 'How Use my game location works', 'side#online': 'How online status works', 'side#eve': 'How EVE standings work'};   // v2026.10.14.77: a panel about part of a card
 // v2026.10.30.2 (a user: "Bro you gotta find a way to condense this"): a paragraph "**Lead:** text" starts with its lead in bold; a
 // paragraph "[Heading] text" is folded under its heading (Intel's few lines on top, the rest a click away). Plain text otherwise.
 // Build queue 036: a paragraph may hold several leads ("**Edge:** … **Faster:** …"); every **…** pair is bold, escaped first. LESSON #156
@@ -28143,6 +28157,9 @@ const INTEL_WH = {"systems":2604,"sys":"AQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEA
 // ---- WORMHOLE STATICS (tools/gen_wh_statics.py; do not edit by hand) ----
 const INTEL_WH_STC = {"n":2604,"of":"e5b243f5","codes":"A239 B274 C008 C247 D364 D382 D845 E004 E175 E545 E587 G008 G024 H296 H900 J244 K346 L005 L477 M001 M267 N062 N110 N766 O477 P060 Q003 Q063 Q317 R474 U210 U574 V753 V898 V911 W237 X877 Y683 Y790 Z006 Z060 Z457 Z647","stc":"5|5|5|5|ARX|5|e|e|e|e|e|e|e|e|e|e|e|e|e|e|e|e|e|e|e|e|e|e|e|e|e|e|e|e|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|F|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|M|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1O|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|1b|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|05|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9L|9T|9T|9T|9T|9T|9T|9T|9T|9T|9T|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|1g|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|6|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|G|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|U|Na|Na|Na|Na|Na|Na|Na|Na|Na|Na|Na|Na|Na|Na|Na|Na|Na|Na|Na|Na|Na|NP|NP|NP|NP|NP|NP|NP|EN|EN|EN|EN|EN|EN|EN|EN|EN|EN|EN|EN|EN|EN|3N|3N|3N|3N|3N|3N|EN|EN|EN|EN|EN|EN|3N|3N|3N|3N|3N|3N|EV|EV|EV|EV|EV|EV|3V|3V|3V|3V|3V|3V|3V|EV|EV|EV|EV|EV|EV|Va|Va|Va|Va|Va|Va|3P|3P|3P|3P|3P|3P|NP|NP|NP|NP|NP|NP|EP|EP|EP|EP|EP|EP|EP|Pa|Pa|Pa|Pa|Pa|Pa|Pa|NP|NP|NP|NP|NP|NP|NP|Pa|Pa|Pa|Pa|Pa|Pa|Pa|3P|3P|3P|3P|3P|3P|Na|Na|Na|Na|Na|Na|Na|Pa|Pa|Pa|Pa|Pa|Pa|Pa|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|Va|Va|Va|Va|Va|Va|Va|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Va|Va|Va|Va|Va|Va|Va|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Ea|Na|Na|Na|Na|Na|Na|Ea|Ea|Ea|Ea|Ea|Ea|Na|Na|Na|Na|Na|Na|Na|Na|Na|Na|Na|Na|Na|3a|3a|3a|3a|3a|3a|Na|Na|Na|Na|Na|Na|Na|Pa|Pa|Pa|Pa|Pa|Pa|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3P|3P|3P|3P|3P|3P|3E|3E|3E|3E|3E|3E|3E|3N|3N|3N|3N|3N|3N|3N|3N|3N|3N|3N|3N|3N|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3N|3N|3N|3N|3N|3N|3E|3E|3E|3E|3E|3E|3E|3E|3E|3E|3E|3E|3P|3P|3P|3P|3P|3P|3P|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3E|3E|3E|3E|3E|3E|3E|3E|3E|3E|3E|3E|3E|3E|3E|3E|3E|3E|3E|3V|3V|3V|3V|3V|3V|3N|3N|3N|3N|3N|3N|3E|3E|3E|3E|3E|3E|Ea|Ea|Ea|Ea|Ea|Ea|3E|3E|3E|3E|3E|3E|Ea|Ea|Ea|Ea|Ea|Ea|EN|EN|EN|EN|EN|EN|3E|3E|3E|3E|3E|3E|3E|3E|3E|3E|3E|3E|Ea|Ea|Ea|Ea|Ea|Ea|Ea|EN|EN|EN|EN|EN|EN|Ea|Ea|Ea|Ea|Ea|Ea|3E|3E|3E|3E|3E|3E|3E|EN|EN|EN|EN|EN|EN|EN|EP|EP|EP|EP|EP|EP|EV|EV|EV|EV|EV|EV|3a|3a|3a|3a|3a|3a|3N|3N|3N|3N|3N|3N|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3a|3P|3P|3P|D|D|D|D|D|D|D|D|D|c|c|c|c|c|c|c|c|c|4|4|4|4|4|4|4|4|4|4|4|4|4|4|4|4|D|D|D|D|D|D|4|4|4|4|4|4|4|4|4|4|4|4|4|4|c|c|c|c|c|c|c|c|c|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|W|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|K|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|D|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|8|C|C|C|C|C|C|C|Z|Z|Z|Z|Z|Z|Y|Y|Y|Y|Y|Y|Y|Y|Y|I|I|I|I|I|I|I|I|S|S|S|S|S|S|f|f|f|f|f|f|f|f|Z|Z|Z|Z|Z|Z|I|I|I|I|I|I|I|I|I|f|f|f|f|f|f|f|f|f|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|Y|8|D|8|Y|8|W|8|Y|D|8|D|D|4|Y|D|c|Z|D|Z|K|D|Y|W|D|Y|D|8|Y|K|c|W|Y|D|K|Me|Me|Me|FM|FM|Fe|Me|FM|FM|Fe|01g|09b|09T|159|19b|015|19O|015|15g|01g|09L|09O|6U|6U|GU|GU|6U|6U|GU|GU|GU|6U|GU|3Ua|3Ua|3Ga|NUa|6NP|EGV|6NP|36P|36a|EGV|EGa|36N|3PU|EUa|3EG|3aG|EUa|3Ua|GW|DG|DG|GK|DG|DU|4U|KU|DU|DU|8G|8U|Uc|8G|DU|GW|KU|DG|DG|GY|ZG|GY|GZ|GY|2Q|Qd|HQ|7Q|7JQ|JQd|2HQ|2HQ|JQd|HJQ|Qd|HQd|Qd|2JQ|2HQ|JQ|HQ|JQ|7Q|2Q|BQ|2Q|7Q|Qd|Qd","src":{"repo":"wanderer-industries/wanderer","file":"priv/repo/data/wormholeSystems.json","commit":"4d4a035fa9efe2910023af75878ffbe30f36b27a","sha256":"e0f8b31d3fa2f44a7aa5c039bf096e4a0c5acfe0736968d91f79029ebdb2719d"}};
 // ---- END WORMHOLE STATICS ----
+// ---- WORMHOLE TYPE ORIGINS (tools/gen_wh_statics.py; do not edit by hand) ----
+const IT_WH_FROM = {"src":{"repo":"wanderer-industries/wanderer","file":"priv/repo/data/wormholes.json","commit":"4d4a035fa9efe2910023af75878ffbe30f36b27a","sha256":"c4915a93b776814a78c74c18f5b7555a13ff526283e4be976d675ce5017f647e"},"from":{"A009":"c1 c2 c3 c4 c5 c6 th c13 ns","A239":"c2","A641":"hs","A982":"c3 th","B041":"hs","B274":"c2","B449":"ls ns","B520":"c6","B735":"hs ls ns","C008":"c1 c2 c3 c4 c5 c6 th c13","C125":"c1","C140":"c5 c6","C247":"c4","C248":"c6","C391":"c6","C414":"hs ls ns","C729":"po","D364":"c5","D382":"c2 dr","D792":"c5 c6","D845":"c3 c4s","E004":"c1 c2 c3 c4 c5 c6 th c13","E175":"c5","E545":"c2","E587":"th","F135":"c2 c3 c4 c5 c6","F216":"c2 c3 c4 c5 c6","F353":"c1","G008":"c1 c2 c3 c4 c5 c6 th c13","G024":"c6","H121":"c1","H296":"c5","H900":"c4","I078":"po","I182":"c3 th","J244":"c1","J377":"c1 c2 c3 c4 th","J492":"c1 c2 c3 c4 c5 c6","K329":"c4","K346":"c3 c4s c5s c6s","L005":"c1 c2 c3 c4 c5 c6 th c13","L031":"ns","L477":"c6","L614":"c1 ns","L687":"po","M001":"c1 c2 c3 c4 c5 c6 th c13","M164":"ls","M267":"c5","M555":"hs","M609":"c1","N062":"c2 dr","N110":"c1","N290":"c4","N432":"ls ns","N766":"c4","N770":"c3 th","N944":"ls ns","N968":"c3 th","O128":"hs ls ns","O477":"c2 dr","O546":"po","O883":"c1 ns","P060":"c4","Q003":"c1 c2 c3 c4 c5 c6 th c13","Q063":"th","Q317":"c6","R051":"hs","R081":"po","R259":"hs ls ns","R474":"c2 dr","R943":"hs ls ns","S047":"c4","S199":"ls ns","S804":"c1 ns","S877":"hs ls ns","T405":"c3 th","T458":"hs","U210":"c3 c4s c5s","U319":"ls ns","U372":"ns","U574":"c4","V283":"hs","V301":"c3 th","V753":"c5","V898":"th","V911":"c6","V928":"hs ls ns","W237":"c6","X450":"po","X702":"hs ls ns","X877":"c4","Y683":"c2 dr","Y790":"c5","Z006":"c1 c2 c3 c4 c5 c6 th c13","Z060":"c1","Z142":"c5 c6","Z457":"c6","Z647":"c2 dr","Z971":"hs ls ns"}};
+// ---- END WORMHOLE TYPE ORIGINS ----
 // ==== INTEL (v2026.10.14.96; roadmap/intel-plan.md) ====
 // The owner 2026-10-28: "the tool actively polls the game's chat log for the intel channel and tracks neutral and hostile
 // ships that are reported via that channel ... it needs to have an on/off mechanism. once started it will be watching
@@ -31975,9 +31992,10 @@ function itMapSecClass(i){ return Math.max(0, itMapSecT(i)); }
 // build queue 067 (the owner: "Only where a jump can land (Recommended)", the rules: "i can confirm"): where a jump drive can't land, and why;
 // '' where it can. Not 0.5 or higher as the map shows it, not Pochven (by region), not Zarzakh (by ID: not in the jump table today)
 const IT_MAP_NOLAND = {region: 'Pochven', sys: 30100000, sysName: 'Zarzakh'};
+function itMapPochven(i){ const T = itMapTable(); return T.regions[T.reg[i]] === IT_MAP_NOLAND.region; }   // 083 (D16): the Types lookup's lit row reads it too
 function itMapNoLand(i){
-  const T = itMapTable(); if(itMapSecT(i) >= 5) return 'high-sec';
-  if(T.regions[T.reg[i]] === IT_MAP_NOLAND.region) return IT_MAP_NOLAND.region;
+  if(itMapSecT(i) >= 5) return 'high-sec';
+  if(itMapPochven(i)) return IT_MAP_NOLAND.region;
   return itGraphGet().ids[i] === IT_MAP_NOLAND.sys ? IT_MAP_NOLAND.sysName : '';
 }
 // in light years: the system within the range (as the hover rounds it), or false; null without the table's 3D positions
@@ -36448,6 +36466,7 @@ function whShellHtml(){
     + `<div class="wh-ctl"><div class="it-map-zoom wh-zoom"><button type="button" data-wh-z="in" title="Zoom in (or the mouse wheel)" aria-label="Zoom in">+</button><button type="button" data-wh-z="out" title="Zoom out (or the mouse wheel)" aria-label="Zoom out">−</button><button type="button" data-wh-z="fit" title="Fit the whole chain in view" aria-label="Fit the chain">⤢</button><button type="button" data-wh-z="me" title="Center on your system" aria-label="Center on your system">${IT_MAP_CROSS}</button><button type="button" data-wh-z="sel" aria-pressed="false" title="Select a group: drag on empty space (or hold Shift)" aria-label="Select a group">${WH_SEL_SVG}</button></div>`
     + `<button type="button" class="it-map-clr wh-tb" data-wh-pop="add" aria-expanded="false" title="Add a system or a connection by hand" aria-label="Add a system">${WH_ADD_SVG}<span>Add</span></button>`
     + `<button type="button" class="it-map-clr wh-tb" data-wh-pop="mass" aria-expanded="false" title="Work out how to crit or roll a hole" aria-label="Crit or roll a hole">${WH_MASS_SVG}<span>Mass</span></button>`   // 070
+    + `<button type="button" class="it-map-clr wh-tb" data-wh-pop="types" aria-expanded="false" title="Which hole types appear where, and where they lead" aria-label="Hole types">${WH_TY_SVG}<span>Types</span></button>`   // 083
     + `<button type="button" class="it-map-clr wh-tb" data-wh-pop="share" aria-expanded="false" title="Share your chain, or import someone’s" aria-label="Share">${WH_SHARE_SVG}<span>Share</span></button>`
     + `<button type="button" class="it-gear wh-gear" data-wh-pop="set" aria-expanded="false" aria-label="Wormholes settings" title="Wormholes settings">${IT_GEAR}</button>${infoBtnHtml('whmap')}</div>`
     + `<div class="wh-pop" data-pop="add" role="dialog" aria-label="Add by hand" hidden><div class="wh-poph">Add by hand<button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></div>`
@@ -36459,6 +36478,7 @@ function whShellHtml(){
     + `<div class="wh-pop hm-pop" data-pop="mass" role="dialog" aria-label="Crit or roll a hole" hidden></div>`   // 070: drawn by hmPaint while open
     + `<div class="wh-pop" data-pop="set" role="dialog" aria-label="Wormholes settings" hidden><div class="wh-poph">Wormholes settings<button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></div>`
     + `<div class="wh-sub">Map</div><button type="button" data-wh-z="arr">Rearrange as a tree</button><div class="wh-note">Lays the chain out again as a tree from Home (else where you came in), dropping where you moved them; locked systems stay where they are.</div></div>`
+    + `<div class="wh-pop" data-pop="types" role="dialog" aria-label="Hole types" hidden>${whTyHeadHtml()}<div data-wh-ty-body></div></div>`   // 083: drawn by whTyPaint while open
     + `<div class="wh-pop" data-pop="share" role="dialog" aria-label="Share your chain" hidden><div class="wh-poph">Share your chain<button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></div>`
     + `<label class="wh-note"><input type="checkbox" data-wh-shinc> Include notes and who’s there</label>${itWhShareHtml('chain')}</div>`
     + whRailHtml()
@@ -36623,7 +36643,7 @@ function whPaint(force){
   // 070: on a phone the toolbar can wrap to two rows; what opens under it (the panels' sheet, the message and selection lines) starts below it
   const ctl = box.querySelector('.wh-ctl'), ctlB = ctl && box.clientWidth < 600 ? Math.max(60, Math.round(ctl.getBoundingClientRect().bottom - box.getBoundingClientRect().top + 8)) + 'px' : '';
   if(box.style.getPropertyValue('--whCtlB') !== ctlB){ if(ctlB) box.style.setProperty('--whCtlB', ctlB); else box.style.removeProperty('--whCtlB'); }
-  whPanels();
+  whPanels(); whTyFollow();   // 083: the Types lookup's lit row follows the focus while it's open
   // D22: the map is the tab, as tall from where it starts to the bottom of the screen; worked out before the empty map returns, so the empty map is
   // as tall as the full one and the first system resizes nothing (051, the owner: "the map should push the bottom of the page to the bottom of the
   // screen even if it's empty. no re-size when it's populated that way.")
@@ -37314,6 +37334,7 @@ function whPop(k){
   if(k === 'add' && open){ const f = el.querySelector('.wh-addf'); whAddLinkList(f); f.sys.focus(); }
   if(k === 'share' && open) whShareOpen();
   if(k === 'mass' && open) hmOpen();   // 070
+  if(k === 'types' && open){ whTy.pick = null; whTy.det = ''; whTyPaint(true); }   // 083
 }
 // + Add's Linked to: where you are, then the system in focus, then nothing, the first picked. Built on opening and after every Add (070, the
 // owner's bug: "\"add\" system button in map defaults to no connection.": the form stays open after an Add, so from an empty map the second system
@@ -38505,6 +38526,89 @@ function hmChange(t){   // from whWire's change handler, for the panel's fields
   hmPaint(); const p = hmPop(), e = p && key ? [...p.querySelectorAll('input, select')].find(x => x.dataset[key] === val) : null; if(e) e.focus({preventScroll: true});   // the field just changed keeps the focus
 }
 // ==== 070 end ====
+// ==== 083: the Types lookup (Project doc roadmap/wh-types-lookup-plan.md; mockup Claude outputs/wh_types_mockup.html). The owner: "i just want this as a
+// quick lookup available as a button or something. doesn't have to look exactly the same, use the site's theme". Rows: where you are; columns: where a
+// hole leads (CCP's, IT_WH_TYPE); where a type can appear: Wanderer's community list (IT_WH_FROM, tools/gen_wh_statics.py; D1); "a static" from the
+// page's own statics list and CCP's classes (D8); lifetime and masses CCP's (whStcLifeTxt). Nothing kept; painted on open, on a From change and when the
+// focus moves while it's open (whTyFollow compares a key, LESSON #120).
+const WH_TY_SVG = '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M1.5 6h13M1.5 10.5h13M6 1.5v13M10.5 1.5v13"/></svg>';
+const WH_TY_J6 = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
+const WH_TY_ROWS = [...WH_TY_J6, 'th', 'c13', 'dr', 'po', 'hs', 'ls', 'ns', 'any'];   // D2: where you are (Any C1–C6 last, D7)
+const WH_TY_COLS = [...WH_TY_J6, 'hs', 'ls', 'ns', 'th', 'oth'];                      // D10: where it leads; Other holds C13, Pochven, Drifter and C729's "?"
+const WH_TY_LAB = {any: ['Any C1–C6', 'any class from C1 to C6'], oth: ['Other', 'C13, Pochven, a Drifter system or no fixed place']};
+var whTy = {pick: null, det: '', key: '', st: null, stT: null};   // the phone's From (null: the class in focus), the code tapped ("code|row"), the painted focus
+function whTyLab(k){ return WH_TY_LAB[k] || IT_WH_DEST[k] || [k, k]; }
+function whTyKind(k){ return k === 'hs' ? 'it-sn s6' : k === 'ls' ? 'it-sn s3' : k === 'ns' ? 'it-sn s0' : 'd-' + (WH_BAND[k] || 'x'); }   // the map key's colours
+function whTySrc(c){ const F = typeof IT_WH_FROM === 'undefined' ? null : IT_WH_FROM.from; return String((F && F[c]) || '').split(' ').filter(Boolean); }
+function whTyAny(c){ const s = whTySrc(c); return WH_TY_J6.every(k => s.includes(k)); }
+function whTyCol(c){ return WH_TY_COLS.includes(IT_WH_TYPE[c]) ? IT_WH_TYPE[c] : 'oth'; }
+function whTyStat(){   // D8: code -> the classes where some system has it among its statics (the page's own list, CCP's classes); once per table
+  const T = whTable(); if(whTy.st && whTy.stT === T) return whTy.st;
+  const st = {}; T.stc.forEach((codes, i) => { const k = WH_CLS_KEY[T.cls[i]]; if(k) String(codes || '').split(' ').filter(Boolean).forEach(c => (st[c] = st[c] || new Set()).add(k)); });
+  whTy.stT = T; return (whTy.st = st);
+}
+function whTyIn(c, r){
+  if(r === 'any') return whTyAny(c);
+  const s = whTySrc(c); if(!(s.includes(r) || s.includes(r + 's'))) return false;
+  return !(whTyAny(c) && WH_TY_J6.includes(r));   // D7: the holes found in every class C1-C6 sit on their own row; Thera, C13 and NS keep theirs
+}
+function whTyShOnly(c, r){ const s = whTySrc(c); return !s.includes(r) && s.includes(r + 's'); }   // D9: only in shattered systems of that class
+function whTyIsStat(c, r){ const st = whTyStat()[c]; return r !== 'any' && !!(st && st.has(r)); }
+function whTyCodes(r, col){ return Object.keys(IT_WH_TYPE).filter(c => c !== 'K162' && whTyCol(c) === col && whTyIn(c, r)).sort(); }
+function whTyChipHtml(c, r, other){
+  const st = whTyIsStat(c, r), k = whStcKind(c), cls = (st ? '' : 'wh-ty-wd ') + (k[0] === 's' && k !== 'sp' ? 'it-sn ' + k : 'd-' + k), long = itWhDestTxt(c)[1], shatt = whTyShOnly(c, r);
+  const t = `${c} leads to ${long}${st ? ' · a static in ' + whTyLab(r)[0] : ' · wandering'}${shatt ? ' · only in shattered ' + whTyLab(r)[0] + ' systems' : ''}${whStcLifeTxt(c)}`;
+  return `<button type="button" class="wh-sc ${escapeHtml(cls)}" data-wh-ty="${escapeHtml(c)}" data-wh-ty-r="${escapeHtml(r)}" aria-pressed="${escapeHtml(String(whTy.det === c + '|' + r))}" title="${escapeHtml(t)}">${escapeHtml(c)}${whTyMarkHtml(c, other, shatt)}</button>`;
+}
+function whTyMarkHtml(c, other, shatt){ return (other ? ` <b>${escapeHtml(itWhDestTxt(c)[0])}</b>` : '') + (shatt ? '<sup>sh</sup>' : ''); }   // D10: Other's chips name their place; D9: sh
+function whTyCellHtml(r, k){ return whTyCodes(r, k).map(c => whTyChipHtml(c, r, k === 'oth')).join(''); }
+function whTyFocus(){   // the row of the system in focus: a J-space system by its class, k-space by its security, Pochven by its region (D16)
+  const id = whFocus(); if(id === null || id === undefined) return {r: '', name: ''};
+  if(whIsJ(id)){ const c = whCls(id); return {r: WH_TY_ROWS.includes(c) ? c : '', name: whName(id)}; }
+  const i = whSec(id); if(i === null) return {r: '', name: whName(id)};
+  if(itMapPochven(i)) return {r: 'po', name: whName(id)};
+  const k = itMapSecClass(i); return {r: k >= 5 ? 'hs' : k > 0 ? 'ls' : 'ns', name: whName(id)};
+}
+function whTyDetHtml(){
+  if(!whTy.det) return '<span class="wh-note" data-wh-ty-det>Tap a code for its lifetime and masses.</span>';
+  const [c, r] = whTy.det.split('|'), also = whTySrc(c).map(x => x.replace(/s$/, '')).filter((x, i, a) => a.indexOf(x) === i && x !== r && !(r === 'any' && WH_TY_J6.includes(x))).map(x => whTyLab(x)[0]);
+  const t = [whTyIsStat(c, r) ? `a static in ${whTyLab(r)[0]}` : 'wandering', whTyShOnly(c, r) ? `only in shattered ${whTyLab(r)[0]} systems` : ''].filter(Boolean).join(' · ');
+  return `<span class="wh-note" data-wh-ty-det><b>${escapeHtml(c)}</b> ${escapeHtml(whTyLab(r)[0])} → ${escapeHtml(itWhDestTxt(c)[0])} · ${escapeHtml(t + whStcLifeTxt(c) + (also.length ? ' · also from ' + also.join(', ') : ''))}</span>`;
+}
+function whTyColHeadHtml(k){ return `<th scope="col"><span class="wh-sc ${escapeHtml(whTyKind(k))}" title="${escapeHtml('Leads to ' + whTyLab(k)[1])}">${escapeHtml(whTyLab(k)[0])}</span></th>`; }
+function whTyColHeadsHtml(){ return WH_TY_COLS.map(whTyColHeadHtml).join(''); }
+function whTyTdHtml(r, k){ return `<td data-wh-ty-col="${escapeHtml(k)}">${whTyCellHtml(r, k)}</td>`; }
+function whTyTdsHtml(r){ return WH_TY_COLS.map(k => whTyTdHtml(r, k)).join(''); }
+function whTyRowHtml(r, fr){
+  return `<tr class="${escapeHtml(r === fr ? 'on' : '')}" data-wh-ty-row="${escapeHtml(r)}"><th scope="row"><span class="wh-sc ${escapeHtml(r === 'any' ? 'd-x' : whTyKind(r))}" title="${escapeHtml('In ' + whTyLab(r)[1])}">${escapeHtml(whTyLab(r)[0])}</span></th>${whTyTdsHtml(r)}</tr>`;
+}
+function whTyRowsHtml(fr){ return WH_TY_ROWS.map(r => whTyRowHtml(r, fr)).join(''); }
+function whTyGridHtml(fr){ return `<div class="wh-ty-grid"><table><thead><tr><th scope="col"><span class="wh-note">From ╲ To</span></th>${whTyColHeadsHtml()}</tr></thead><tbody>${whTyRowsHtml(fr)}</tbody></table></div>`; }
+function whTyLineHtml(r, k){ return `<div class="wh-ty-li" data-wh-ty-col="${escapeHtml(k)}"><span class="wh-sc ${escapeHtml(whTyKind(k))}">→ ${escapeHtml(whTyLab(k)[0])}</span><span class="wh-stc">${whTyCellHtml(r, k)}</span></div>`; }
+function whTyLinesHtml(r){ return WH_TY_COLS.filter(k => whTyCodes(r, k).length).map(k => whTyLineHtml(r, k)).join('') || '<span class="wh-note">No holes from here.</span>'; }
+function whTyListHtml(fr){
+  const r = whTy.pick || fr || 'c1', opts = WH_TY_ROWS.map(k => [k, k === fr ? `${whTyLab(k)[0]} (in focus)` : whTyLab(k)[0]]);
+  return `<div class="wh-ty-list"><label class="wh-lnk">From <select data-wh-ty-from aria-label="From">${whOptsHtml(opts, r)}</select></label>${whTyLinesHtml(r)}</div>`;
+}
+function whTyFocusHtml(f){ return f.r ? `<span class="wh-note">In focus: ${escapeHtml(f.name)} (${escapeHtml(whTyLab(f.r)[0])}).</span>` : ''; }
+function whTyHeadHtml(){ return `<div class="wh-poph">Hole types: where they appear, where they lead<span class="hm-hr">${infoBtnHtml('whmap#types')}<button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></span></div>`; }
+function whTyPop(){ return whS && whS.el ? whS.el.querySelector('.wh-pop[data-pop="types"]') : null; }
+function whTyPaint(scroll){
+  const p = whTyPop(); if(!p || p.hidden) return;
+  const f = whTyFocus(), body = p.querySelector('[data-wh-ty-body]'); whTy.key = f.r + '|' + f.name;
+  body.innerHTML = `<div class="wh-ty-top">${whTyFocusHtml(f)}${whTyDetHtml()}</div>`
+    + whTyGridHtml(f.r) + whTyListHtml(f.r) + '<span class="wh-note">Filled: a static there · plain: wandering</span>';
+  const top = body.querySelector('.wh-ty-top'); p.style.setProperty('--whTyTh', Math.max(0, top.offsetHeight - 10) + 'px');   // the column heads stay under the top lines
+  const on = body.querySelector('.wh-ty-grid tr.on');   // the lit row in view (the grid scrolls inside the pop-up)
+  if(scroll && on && on.offsetParent) p.scrollTop = Math.max(0, on.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop - top.offsetHeight - 40);
+}
+function whTyFollow(){ const p = whTyPop(); if(!p || p.hidden) return; const f = whTyFocus(); if(f.r + '|' + f.name !== whTy.key){ whTy.pick = null; whTyPaint(true); } }
+function whTyTap(b){   // D4: the details in the sticky top, so they show wherever you tapped; again: cleared
+  const p = whTyPop(), k = `${b.dataset.whTy}|${b.dataset.whTyR}`; whTy.det = whTy.det === k ? '' : k;
+  const d = p.querySelector('[data-wh-ty-det]'); if(d) d.outerHTML = whTyDetHtml();
+  p.querySelectorAll('[data-wh-ty]').forEach(x => x.setAttribute('aria-pressed', String(`${x.dataset.whTy}|${x.dataset.whTyR}` === whTy.det)));
+}
+// ==== 083 end ====
 function whWire(el){
   el.addEventListener('click', (ev) => {
     const b = ev.target.closest('button');
@@ -38524,6 +38628,7 @@ function whWire(el){
     if(d.whLa){ whLAct(d.whL, d.whLa, b); return; }
     if(d.whLs){ whLSort(d.whL, d.whLs); return; }
     if(b.closest('.wh-pop[data-pop="share"]') && whShareClick(b)) return;   // 059 (P14): Share's Export / Import (046's boxes)
+    if(d.whTy){ whTyTap(b); return; }   // 083: a code in the Types lookup
     if(d.whM){ whMenuAct(d.whM); return; }
     if(d.whRtRm){ const R = whRtState(); whRtPin(Number(d.whRtRm), false); R.msg = ''; whS.pn = {}; whPanels(); const i = whS.el.querySelector('#whPnRt [data-wh-rt-pin] input'); if(i) i.focus({preventScroll: true}); return; }   // 062
     if('whRtMe' in d){ const R = whRtState(); R.from = null; R.key = ''; whS.pn = {}; whPanels(); return; }
@@ -38537,6 +38642,7 @@ function whWire(el){
   el.addEventListener('change', (ev) => {
     const f = ev.target;
     if(f.closest('.wh-pop[data-pop="mass"]')){ hmChange(f); return; }   // 070
+    if(f.dataset.whTyFrom !== undefined){ whTy.pick = f.value; whTy.det = ''; whTyPaint(true); const e = whS.el.querySelector('[data-wh-ty-from]'); if(e) e.focus({preventScroll: true}); return; }   // 083: the phone's From
     if(f.closest('[data-wh-ed]')){ whEdit(f); return; }
     if(f.name === 'link' && f.closest('.wh-addf')){ whAddTyList(f.form); return; }   // 061 (D6)
     if(f.dataset.whSw === 'lazy'){ whS.sg.lazy = f.checked; whSgSave(); whPnRedraw('[data-wh-sw="lazy"]'); return; }   // 059 (P5): one setting for every system

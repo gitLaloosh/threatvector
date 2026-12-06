@@ -87,24 +87,27 @@ jobs:
   # (wanderer-industries/wanderer, MIT) against the page's INTEL_WH_STC. A pull request when the statics changed, or when the page's
   # wormhole system list moved under them; a change in Wanderer's other fields doesn't count. The file is outside data: the tool checks
   # every record and takes only type codes the page already knows. Never commits to the main branch.
+  # build queue 083 (Project doc roadmap/wh-types-lookup-plan.md): the same commit's wormholes.json too, for IT_WH_FROM (where each type
+  # can appear, the Wormholes tab's Types lookup); one pull request when either block changed; a class name the tool doesn't know fails the run.
   wh-statics:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Wanderer's newest commit and its statics file
+      - name: Wanderer's newest commit, its statics file and its wormhole types file
         id: src
         run: |
           sha=$(git ls-remote https://github.com/wanderer-industries/wanderer HEAD | cut -f1)
           if ! printf '%s' "$sha" | grep -Eqx '[0-9a-f]{40}'; then echo "No full commit id from Wanderer's repository: '$sha'"; exit 1; fi
           curl -sSfL "https://raw.githubusercontent.com/wanderer-industries/wanderer/$sha/priv/repo/data/wormholeSystems.json" -o "$RUNNER_TEMP/wormholeSystems.json"
+          curl -sSfL "https://raw.githubusercontent.com/wanderer-industries/wanderer/$sha/priv/repo/data/wormholes.json" -o "$RUNNER_TEMP/wormholes.json"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - name: Compare with the page's statics
         id: check
         env:
           SHA: ${{ steps.src.outputs.sha }}
-        run: python3 -I tools/gen_wh_statics.py index.html --src "$RUNNER_TEMP/wormholeSystems.json" --commit "$SHA" --write --body "$RUNNER_TEMP/wh-statics-pr.md"
-      - name: Open a pull request (only when the statics changed)
+        run: python3 -I tools/gen_wh_statics.py index.html --src "$RUNNER_TEMP/wormholeSystems.json" --types "$RUNNER_TEMP/wormholes.json" --commit "$SHA" --write --body "$RUNNER_TEMP/wh-statics-pr.md"
+      - name: Open a pull request (only when the statics or the type origins changed)
         if: steps.check.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -120,7 +123,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
           git add index.html
-          git commit -m "Wormhole statics: Wanderer's list changed ($COMMIT)"
+          git commit -m "Wormhole statics: Wanderer's list changed ($COMMIT)"   # the statics, the type origins or both (the body says which)
           git push origin "$branch"
           gh pr create --base "$BASE" --head "$branch" --title "Wormhole statics: Wanderer's list changed ($COMMIT)" --body-file "$RUNNER_TEMP/wh-statics-pr.md"
       # the 061 review (R2): whether CCP's own data gives a J-space system's statics; written into the run's summary, never fails the job

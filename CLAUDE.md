@@ -84,7 +84,8 @@ Before changing any calculation:
    Exception: the pull requests `.github/workflows/jump-table.yml` opens (the stargate table, `INTEL_JUMPS`,
    when an EVE build changed a gate; `tools/jump_table_update.py`) change only that table and no version.
    The same for its "Game data" pull requests (v2026.11.04.3, `tools/sde_change_report.py`): they change only
-   `GAME_DATA_PENDING`; and its "Wormhole statics" ones (build queue 061, `tools/gen_wh_statics.py`): they change only `INTEL_WH_STC`.
+   `GAME_DATA_PENDING`; and its "Wormhole statics" ones (build queue 061, `tools/gen_wh_statics.py`): they change only `INTEL_WH_STC` and
+   (build queue 083) `IT_WH_FROM`.
    After the owner merges one, work from the merged copy (he runs `git pull`).
 5. Deliver on a branch, through a pull request the owner merges (the owner, 2026-11-03: "one builder with access to
    branch. the rest can read for planning purposes."; the build queue README's "Repo access: one builder, on branches").
