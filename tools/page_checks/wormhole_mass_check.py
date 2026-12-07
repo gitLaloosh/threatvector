@@ -57,6 +57,10 @@ CCP's wormhole systems from the page's own tables; ESI answered from pyfa's SDE 
     phone with the steps scrolled both it and Start over? inside the pinned line and in view, 44 px, no sideways scroll); Keep it keeps the run open; Start over? and the delete question take each other's place; with Saved runs open
     one question, at the top, from More… and from the open run's own row (which clears Start over? too); Change ships or goal drops a waiting
     delete question; Delete removes the run and shows the setup;
+  * 085 (Project doc roadmap/mass-done-plan.md): a finished run's Done (the one main action), Pin and Delete this run; Done closes it (kept,
+    ships kept, "Pick a hole", no Type box, Show the steps off, focus on the picker, Saved runs folded), More… says Done, the panel opened again
+    ends "Pick a hole"; pins stored and kept through a save (one set in another tab too), Unpin removes the key; Pinned (n) by type then newest,
+    Other runs newest first, no headings without pins; rows unfold their result and steps without opening the run; 390 px: 44 px, no sideways scroll;
   * mutants; no page errors.
 """
 import sys, os, json, tempfile, re
@@ -784,6 +788,95 @@ def delrun_cases(b, html, out, errs, parts):
         if g != [False, False, True, 0]: out.append(f'{t}: Delete (saved, open, setup shown, questions): {g}')
         ctx.close()
 
+# 085 (Project doc roadmap/mass-done-plan.md, mockup Claude outputs/mass_done_mockup.html; the owner: "Done", "back to empty", "add the ability to pin
+# runs so you can easily see the steps and results from that run"): Done on a finished run, "Pick a hole", pins and their order, rows unfolding
+DONE_ST = """() => { const H = hmState(), s = document.querySelector('.hm-pop select[data-hm="link"]'), go = document.querySelector('.hm-pop [data-hm="go"]'), ul = document.getElementById('whMassRuns');
+  return {pl: !!H.pl, run: !!H.run, runs: hmRunsRead().map(r => [r.id, r.done]), ships: H.ships.length, sel: s ? s.value : null, selTxt: s && s.selectedOptions[0] ? s.selectedOptions[0].textContent : null,
+    ty: !!document.querySelector('.hm-pop [data-hm="ty"]'), go: go ? go.disabled : null, focus: document.activeElement === s, folded: !!(ul && ul.hidden)}; }"""
+PRIMARY = "() => [...document.querySelectorAll('.hm-pop .mys-primary')].map(b => b.dataset.hm || b.textContent.trim())"
+STORED_PIN = "(id) => { const r = hmRunsRead().find(x => x.id === id); return r ? ('pin' in r ? r.pin : 'none') : 'gone'; }"
+SIZES = """() => { const p = document.querySelector('.hm-pop'); return {small: [...p.querySelectorAll('button')].filter(x => !x.disabled && x.offsetParent && x.getBoundingClientRect().height < 43.5).map(x => x.textContent.trim().slice(0, 20)),
+  doc: document.documentElement.scrollWidth - innerWidth, pop: p.scrollWidth - p.clientWidth}; }"""
+def finish(pg, ids, link='d', rows=('mf1', 'mf3')):
+    if setup_run(pg, ids, link, 'crit', list(rows)) != 'ok': return None
+    answer(pg); pg.evaluate("() => document.querySelector('.hm-pop [data-hm-say=\"gone\"]').click()"); pg.wait_for_timeout(300)
+    return pg.evaluate("() => hmState().pl && hmState().pl.done ? hmState().run.id : null")
+def done_cases(b, html, out, errs, parts):
+    if parts is not None and 'done' not in parts: return
+    ctx, pg = start(b, html, 1440, errs)
+    ids = pg.evaluate(SEED); pg.evaluate("whPaint(true)"); pg.click('[data-wh-pop="mass"]'); pg.wait_for_timeout(200)
+    rid = finish(pg, ids)
+    if not rid: out.append('085: no finished run to test'); ctx.close(); return
+    # D1, D7: the end card: Done the one main action, then Pin, then Delete this run
+    acts = pg.evaluate("() => { const b = document.querySelector('.hm-pop [data-hm=\"done\"]'); return b ? [...b.parentElement.querySelectorAll('button')].map(x => x.textContent.trim()) : null; }")
+    if pg.evaluate(PRIMARY) != ['done'] or acts != ['Done', 'Pin', 'Delete this run']: out.append(f'085 D1: the end card ({acts}), main actions {pg.evaluate(PRIMARY)}')
+    # D2: More… on a finished run says Done, not Start over
+    mi = more_items(pg)
+    if 'Done' not in mi or 'Start over' in mi: out.append(f'085 D2: More… on a finished run: {mi}')
+    # D3: Pin on the end card is stored, kept through Undo (the run saves again) and through another answer
+    pg.click(f'.hm-pop .wh-acts [data-hm-pin="{rid}"]'); pg.wait_for_timeout(200)
+    pf = pg.evaluate("(id) => [document.activeElement && document.activeElement.dataset.hmPin === id, document.activeElement && document.activeElement.getAttribute('aria-pressed')]", rid)
+    if pg.evaluate(STORED_PIN, rid) is not True or pf != [True, 'true']: out.append(f'085 D3: Pin on the end card (stored {pg.evaluate(STORED_PIN, rid)}, focus and pressed {pf})')
+    clk(pg, '.hm-pop [data-hm="undo"]', 400)
+    if pg.evaluate(STORED_PIN, rid) is not True: out.append('085 D3: Undo (the run saved again) drops the pin')
+    pg.evaluate("() => document.querySelector('.hm-pop [data-hm-say=\"gone\"]').click()"); pg.wait_for_timeout(300)
+    # D1, D4, D8: Done: the run closed and kept, the ships kept, "Pick a hole", no Type box, Show the steps off, the focus on the picker, Saved runs folded
+    pg.click('.hm-pop [data-hm="done"]'); pg.wait_for_timeout(300); st = pg.evaluate(DONE_ST)
+    want = {'pl': False, 'run': False, 'ships': 2, 'sel': '-', 'selTxt': 'Pick a hole', 'ty': False, 'go': True, 'focus': True, 'folded': True}
+    if any(st[k] != v for k, v in want.items()) or not any(r[0] == rid and r[1] for r in st['runs']): out.append(f'085 D1/D4/D8: after Done: {st}')
+    # any pick ends it: a connection turns Show the steps on; "Another hole (type it)" shows the Type box
+    pg.select_option('.hm-pop [data-hm="link"]', pg.evaluate("([a, o]) => whLinkKey(a, o)", [ids['a'], ids['rens']])); pg.wait_for_timeout(150)
+    wait_masses(pg, 2); g = pg.evaluate("() => { const s = document.querySelector('.hm-pop select[data-hm=\"link\"]'), go = document.querySelector('.hm-pop [data-hm=\"go\"]'); return [[...s.options].some(o => o.value === '-'), go && go.disabled]; }")
+    if g != [False, False]: out.append(f'085 D4: a connection picked after Done ("Pick a hole" still listed, Show the steps off): {g}')
+    pg.select_option('.hm-pop [data-hm="link"]', ''); pg.wait_for_timeout(150)
+    if not pg.locator('.hm-pop [data-hm="ty"]').count(): out.append('085 D4: "Another hole (type it)" after Done shows no Type box')
+    # More… › Done does the same; the panel opened again ends "Pick a hole" (the build review)
+    rid2 = finish(pg, ids, 'rens')
+    if not rid2: out.append('085: no second finished run')
+    else:
+        more(pg, 'Done', 300); st2 = pg.evaluate(DONE_ST)
+        if st2['pl'] or st2['run'] or st2['sel'] != '-': out.append(f'085 D2: More… › Done: {st2}')
+        pg.evaluate("() => whPopClose()"); pg.wait_for_timeout(150); pg.click('[data-wh-pop="mass"]'); pg.wait_for_timeout(300)
+        if pg.evaluate("() => [hmState().pick, document.querySelector('.hm-pop select[data-hm=\"link\"]').value]")[0]: out.append('085: "Pick a hole" kept after the panel is opened again')
+    # D7: Pin / Unpin on a row (Unpin removes the key)
+    clk(pg, '.hm-pop [data-hm="runs"]') if pg.evaluate("() => document.getElementById('whMassRuns').hidden") else None
+    clk(pg, f'.hm-pop .hm-runs [data-hm-pin="{rid}"]')
+    if pg.evaluate(STORED_PIN, rid) != 'none': out.append(f'085 D7: Unpin on a row leaves {pg.evaluate(STORED_PIN, rid)}')
+    # D5: no pins, no headings; then pinned by type A to Z then newest, the rest newest first
+    if pg.evaluate("() => document.querySelectorAll('#whMassRuns li.wh-sub').length"): out.append('085 D5: headings with nothing pinned')
+    pg.evaluate("""(rid) => { const rs = hmRunsRead(), b = rs.find(r => r.id === rid), t = Date.now(), mk = (id, code, upd, pin, log) => ({...JSON.parse(JSON.stringify(b)), id, code, upd, made: upd, log: log || b.log, ...(pin ? {pin: true} : {})});
+      localStorage.setItem('tvWhMassRuns', JSON.stringify({v: 1, runs: rs.concat([mk('p1', 'D382', t - 9e5, true), mk('p2', 'B274', t - 5e6, true), mk('p3', 'D382', t - 1e5, true), mk('o1', 'B274', t - 2e5, false, []), mk('o2', 'D382', t - 5e4, false)])})); hmPaint(); }""", rid)
+    got = pg.evaluate("() => [...document.querySelectorAll('#whMassRuns > li')].map(l => l.classList.contains('wh-sub') ? '#' + l.textContent : l.querySelector('[data-hm-rx]').dataset.hmRx)")
+    stored = pg.evaluate("() => hmRunsRead().map(r => [r.id, r.code, r.upd || r.made, !!r.pin])")
+    pin = [x[0] for x in sorted([x for x in stored if x[3]], key=lambda x: (x[1], -x[2]))]; rest = [x[0] for x in sorted([x for x in stored if not x[3]], key=lambda x: -x[2])]
+    if got != ['#Pinned (3)'] + pin + ['#Other runs'] + rest or pin != ['p2', 'p3', 'p1']: out.append(f'085 D5: the order {got} (wanted {pin} then {rest})')
+    # D6: a row unfolds to its result and steps without opening it; two at once; an unfinished one says so
+    clk(pg, f'.hm-pop [data-hm-rx="{rid}"]'); clk(pg, '.hm-pop [data-hm-rx="o1"]')
+    u = pg.evaluate("""(rid) => { const one = (id) => { const b = document.querySelector(`.hm-pop [data-hm-rx="${id}"]`), li = b.closest('li'), p = li.querySelector('.hm-rres');
+        return [b.getAttribute('aria-expanded'), p ? p.textContent : null, li.querySelectorAll('ol.hm-done li').length, p ? p.id === b.getAttribute('aria-controls') : false]; };
+      const r = hmRunsRead().find(x => x.id === rid); return {a: one(rid), o: one('o1'), n: r.n, txt: hmDoneTxt(hmRunPl(r)), pl: !!hmState().pl, focus: document.activeElement && document.activeElement.dataset.hmRx}; }""", rid)
+    if u['a'] != ['true', u['txt'], u['n'], True] or u['o'][0] != 'true' or not (u['o'][1] or '').startswith('Not finished') or u['o'][2] != 0 or u['pl'] or u['focus'] != 'o1': out.append(f'085 D6: rows unfolded: {u}')
+    clk(pg, f'.hm-pop [data-hm-rx="{rid}"]')
+    if pg.evaluate("(id) => !!document.querySelector(`.hm-pop [data-hm-rx='${id}']`).closest('li').querySelector('.hm-rres')", rid): out.append('085 D6: a row pressed again stays unfolded')
+    # D3: a pin set in another tab survives the open run's save
+    clk(pg, '.hm-pop [data-hm-open="o2"]', 400)
+    if pg.evaluate("() => hmState().run && hmState().run.id") != 'o2': out.append('085: Open on o2 doesn\'t open it')
+    else:
+        clk(pg, '.hm-pop [data-hm="undo"]', 400)
+        pg.evaluate("() => { const rs = hmRunsRead(); rs.find(r => r.id === 'o2').pin = true; localStorage.setItem('tvWhMassRuns', JSON.stringify({v: 1, runs: rs})); }")
+        answer(pg)
+        if pg.evaluate(STORED_PIN, 'o2') is not True: out.append('085 D3: a pin set in another tab is lost when the open run saves')
+    ctx.close()
+    # a phone: Done and Saved runs with a row unfolded, 44 px, no sideways scroll
+    ctx, pg = start(b, html, 390, errs, h=844, touch=True)
+    ids = pg.evaluate(SEED); pg.evaluate("whPaint(true)"); pg.click('[data-wh-pop="mass"]'); pg.wait_for_timeout(200)
+    rid = finish(pg, ids)
+    if not rid: out.append('085 (390 px): no finished run'); ctx.close(); return
+    v1 = pg.evaluate(SIZES); clk(pg, '.hm-pop [data-hm="done"]', 300); clk(pg, '.hm-pop [data-hm="runs"]'); clk(pg, f'.hm-pop [data-hm-pin="{rid}"]'); clk(pg, f'.hm-pop [data-hm-rx="{rid}"]')
+    v2 = pg.evaluate(SIZES)
+    if v1['small'] or v2['small'] or max(v1['doc'], v1['pop'], v2['doc'], v2['pop']) > 0: out.append(f'085 (390 px): the end card {v1}, Saved runs {v2}')
+    ctx.close()
+
 def timing_case(b, html, out, errs, parts):
     if parts is not None and 'runs' not in parts: return
     ctx, pg = start(b, html, 1440, errs)
@@ -952,6 +1045,7 @@ def cases(b, html, parts=None):
     phone_cases(b, html, out, errs, parts)
     runs_cases(b, html, out, errs, parts)
     delrun_cases(b, html, out, errs, parts)
+    done_cases(b, html, out, errs, parts)
     lost_cases(b, html, out, errs, parts)
     timing_case(b, html, out, errs, parts)
     redesign_cases(b, html, out, errs, parts)
@@ -998,7 +1092,7 @@ MUTANTS = [
     ('Undo past Carry on keeping the new rows', "else if(e.t === 'carry' && Array.isArray(e.rows0)) r.rows = e.rows0.map(x => ({...x}));", "", ('runs',)),
     ('"mass mass" in the connection list', "IT_WH_INFO_TXT.mass[l.mass] ? ` · ${IT_WH_INFO_TXT.mass[l.mass][0]}` : '';", "IT_WH_INFO_TXT.mass[l.mass] ? ` · mass ${IT_WH_INFO_TXT.mass[l.mass][0]}` : '';", ('runs',)),
     ('WH-01 never shown', "function hmErrHtml(){ return hmState().saveErr ?", "function hmErrHtml(){ return false ?", ('runs',)),
-    ('a save dropping the other runs', "hmRunsWrite(hmRunsRead().filter(x => x.id !== r.id).concat([r]));", "hmRunsWrite([r]);", ('runs',)),
+    ('a save dropping the other runs', "hmRunsWrite(runs.filter(x => x.id !== r.id).concat([r]));", "hmRunsWrite([r]);", ('runs',)),
     ('a lost ship still in the steps', "LV = S.map((s, i) => i).filter(i => !S[i].lost)", "LV = S.map((s, i) => i)", ('lost',)),
     ('the part step worked out again', "  if(pl.part){   // 6b", "  if(false){   // 6b", ('lost',)),
     ('the pod left out', "if(e.pod) pl.ships.push(", "if(false) pl.ships.push(", ('lost',)),
@@ -1027,6 +1121,14 @@ MUTANTS = [
     ('Start over leaving the delete question up (082)', "{ H.rs = true; H.delAsk = null; }", "{ H.rs = true; }", ('runs',)),
     ('a row\'s Delete leaving Start over? up (082)', "if(H.delAsk) H.rs = false; }", "}", ('runs',)),
     ('Change keeping the delete question (082)', "H.rs = false; H.delAsk = null; H.addF = null; H.lostF = null; }", "H.rs = false; H.addF = null; H.lostF = null; }", ('runs',)),
+    # 085 (Done, pins, rows unfolding)
+    ('Done keeping the old hole (085, D4)', "hmReset(); H.link = null; hmFromLink(whFocus()); H.pick = true;", "hmReset(); hmFromLink(whFocus()); H.pick = true;", ('done',)),
+    ('a save dropping the stored pin (085, D3)', "if(old && old.pin) r.pin = true; else delete r.pin;", "", ('done',)),
+    ('pinned runs newest first only (085, D5)', "a.code.localeCompare(b.code) || when(b) - when(a)", "when(b) - when(a)", ('done',)),
+    ('a row\'s toggle opening the run (085, D6)', "else if(d.hmRx){ const s", "else if(d.hmRx){ const r = hmRunsRead().find(x => x.id === d.hmRx); if(r) hmRunLoad(r); const s", ('done',)),
+    ('More… on a finished run still Start over (085, D2)', "pl.done ? {label: 'Done',", "false ? {label: 'Done',", ('done',)),
+    ('"Pick a hole" kept when the panel opens again (085)', "  H.pick = false;   // 085", "  // 085", ('done',)),
+    ('Saved runs open after Done (085, D8)', "H.pick = true; H.runsOpen = false;", "H.pick = true;", ('done',)),
     ('the phone toolbar not wrapping', ".wh-ctl{left:8px; right:8px; justify-content:flex-end; gap:6px; flex-wrap:wrap; pointer-events:none;} .wh-ctl > *{flex:none; pointer-events:auto;}", ".wh-ctl{left:8px; right:8px; justify-content:flex-end; gap:6px;}", ('phone',)),
 ]
 
