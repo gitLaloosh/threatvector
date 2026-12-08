@@ -13,4 +13,4 @@ Files:
 
 Shortcuts not to copy into the build: page functions replaced by name; `hmFitModes`, `hmHullModes` and `itSysName` (Rens) are stubbed. The plan's "Reuse, don't add" table maps the CSS.
 
-Build queue 085 (v2026.12.07.1): rebuilt from main 88bb139's page (`git show 88bb139:index.html`), since layout "Today" must be the page before the build; 132 checks, 0 failed. Built from a later page, "Today" would show the build's own Done.
+Build queue 085 (v2026.12.08.1): rebuilt from main 88bb139's page (`git show 88bb139:index.html`), since layout "Today" must be the page before the build; 132 checks, 0 failed. Built from a later page, "Today" would show the build's own Done.

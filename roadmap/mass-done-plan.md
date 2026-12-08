@@ -1,6 +1,6 @@
 # Wormholes Mass: "Done" on a finished run, and pinned saved runs — build plan
 
-**Status:** BUILT as build queue 085, v2026.12.07.1, branch `085-mass-done` (see "Built" at the end). Queued 2026-12-07 at his "Yes, queue it (Recommended)"; Q1–Q3 answered. Written 2026-12-07 by a research session, from main 88bb139 (v2026.12.06.2). Mockup `mass_done_mockup.html` (scripts beside this plan: `claude/roadmap/mass-done-mockup/`; 132 checks at 1440 and 390 px, 0 failed; check_pii 0 problems with the names list). Backlog: [[dscan-backlog-11]] "a finished run has no visible way on to the next hole".
+**Status:** BUILT as build queue 085, v2026.12.08.1, branch `085-mass-done` (see "Built" at the end). Queued 2026-12-07 at his "Yes, queue it (Recommended)"; Q1–Q3 answered. Written 2026-12-07 by a research session, from main 88bb139 (v2026.12.06.2). Mockup `mass_done_mockup.html` (scripts beside this plan: `claude/roadmap/mass-done-mockup/`; 132 checks at 1440 and 390 px, 0 failed; check_pii 0 problems with the names list). Backlog: [[dscan-backlog-11]] "a finished run has no visible way on to the next hole".
 
 ## 1. Why
 
@@ -110,7 +110,7 @@ python3 -m http.server 8000      # then open http://localhost:8000
 
 Sources: none (no outside facts). Everything here is the page's own code on main 88bb139 and the owner's decisions.
 
-## Built (build queue 085, v2026.12.07.1, branch `085-mass-done`)
+## Built (build queue 085, v2026.12.08.1, branch `085-mass-done`)
 
 Built as planned from main 88bb139. Where the build differs, both at the owner's OK at the build review (2026-12-07, "go with the fixes"):
 

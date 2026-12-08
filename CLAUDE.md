@@ -706,7 +706,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   that could go safely; never one inside the other); the answers Gone, < 10%, < 50%, > 50% in Show Info's colours (the owner's exception to rule A)
   with the next jump under each; Details and Steps so far folded. The setup's choices are `.dmg-seg`, the Finisher a `.dmg-chip`, the estimate
   before you start (`hmPreHtml`). "> 50%" is cyan in the panel and the connection list (D17). A phone's sheet is 90% during a run (`hm-run`).
-  Build queue 085 (v2026.12.07.1; roadmap/mass-done-plan.md, mockup `Claude outputs/mass_done_mockup.html`; the owner: "Done", "back to empty",
+  Build queue 085 (v2026.12.08.1; roadmap/mass-done-plan.md, mockup `Claude outputs/mass_done_mockup.html`; the owner: "Done", "back to empty",
   "add the ability to pin runs"): a finished run's end card is Done (`hmDone`, `.mys-primary`) · Pin · Delete this run; Done closes it (kept in
   Saved runs), keeps the ships, the Hole picker on "Pick a hole" (`hmPicking`: no Type box; ended by a pick, `hmOpen` or `hmRunLoad`), Saved runs
   folded; More… on a finished run says Done for Start over. A pin is `pin` on the run in `tvWhMassRuns` (`hmRunPin`; `hmRunSave` takes it from the
