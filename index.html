@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cmwp2aVY8X69+odA1P+YRCro1r4QajHEmRNZSBb0f8M='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E0RPPRVlvIVomP86e47K1y6joipcPI8uJIylZmtFkpw='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3516,6 +3516,9 @@
   .hm-runs{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:4px; font:12px/1.45 var(--sans); color:var(--text);} .hm-runs[hidden]{display:none;}
   .hm-runs li{display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; justify-content:space-between; padding:4px 8px; border:1px solid var(--line); border-radius:4px; background:var(--panel);}
   .hm-runs li.cur{border-color:var(--cyan);} .hm-runs li > span:first-child{flex:1 1 200px; min-width:0;} .hm-runs .d{color:var(--text-dim);} .hm-runs .wh-ask{flex-basis:100%;}
+  /* 085: a saved run's text unfolds its result and steps (D6); the group headings (D5) and the steps inside a row drop the row's box */
+  .hm-runs button.wh-sect.hm-rx{font:12px/1.45 var(--sans); color:var(--text); text-align:left; flex:1 1 200px; min-width:0; justify-content:flex-start;}
+  .hm-runs li > .hm-done, .hm-runs li > .hm-rres{flex-basis:100%;} .hm-runs .hm-rres{margin:0; font:12px var(--sans); color:var(--text);} .hm-runs li.wh-sub{display:block; border:0; background:none; padding:4px 0 0;} .hm-runs .hm-done li{display:list-item; border:0; background:none; padding:0;}
   /* 056: the panels behind a rail of map controls at the map's top left (Intel's model, 052: rule A by reuse of .it-map-rail, rule B); System for now,
      Signatures, Routes and Local add their buttons in their parts (the owner: "Top left, where panels are now", "Only working panels") */
   .wh-box .wh-rail{top:46px; left:8px; right:auto;} .wh-box .wh-rail[hidden]{display:none;}
@@ -3628,7 +3631,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.06.2</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.08.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4096,7 +4099,7 @@ const CARD_INFO = {
   "[In, out, hot, cold] Out is toward the side you don’t finish on; in, toward the side you do. Hot: the MWD (or AB) on as you press jump; cold: off. Ships jumping together are one jump. + Finisher adds a light ship, kept until it’s needed.",
   "[Safety] Only a jump that leaves everyone on your side may close the hole; otherwise you see the odds of a ship stuck or, for a crit, of closing on the way home. No ship jumps the same way twice within 5 minutes.",
   "[Ship lost] If it jumped, answer first; its pod can get a jump home.",
-  "[Saved runs] Kept in this browser until you delete them.",
+  "[Saved runs] Kept in this browser until deleted; pinned first, by type.",
   "[For reference] Nothing is sent to EVE. Answers set the connection’s Mass."
  ]
 };
@@ -37744,7 +37747,15 @@ function hmRunsWrite(runs){ const H = hmState(); try{ localStorage.setItem(WH_MA
 function hmRunSave(){
   const H = hmState(), r = H.run; if(!r) return;
   r.upd = Date.now(); r.done = H.pl ? H.pl.done || '' : ''; r.obs = H.pl ? H.pl.obs : r.st0; r.n = H.pl ? H.pl.hist.length : 0;
-  hmRunsWrite(hmRunsRead().filter(x => x.id !== r.id).concat([r]));
+  const runs = hmRunsRead(), old = runs.find(x => x.id === r.id); if(old && old.pin) r.pin = true; else delete r.pin;   // 085 (D3): a pin lives in the stored copy, so one set in Saved runs or another tab is kept
+  hmRunsWrite(runs.filter(x => x.id !== r.id).concat([r]));
+}
+// 085 (D7, the owner: "add the ability to pin runs so you can easily see the steps and results from that run"): pinning isn't a change to the run,
+// so its time (upd) stays
+function hmRunPin(id){
+  const H = hmState(), runs = hmRunsRead(), r = runs.find(x => x.id === id); if(!r) return;
+  if(r.pin) delete r.pin; else r.pin = true;
+  hmRunsWrite(runs); if(H.run && H.run.id === id){ if(r.pin) H.run.pin = true; else delete H.run.pin; }
 }
 // a ship as the run keeps it: its masses then (a saved fit changed later doesn't change a run under way), and its setup row's key (rk) so a
 // ship lost takes its row out of the setup
@@ -37776,7 +37787,7 @@ function hmRunLoad(r){
   const H = hmState();
   H.run = r; H.link = whS.st.links.find(l => whLinkKey(l.a, l.b) === r.link) || null; H.ty = r.code; H.goal = r.goal; H.fin = r.fin; H.st = r.st0;
   if(Array.isArray(r.rows)) H.ships = r.rows.map(x => ({...x}));
-  H.pl = hmRunPl(r); H.pv = H.pl.done ? null : hmPreview(H.pl); H.prev = null; H.ask = null; H.rs = false; H.fast = false; H.addF = null; H.lostF = null; H.delAsk = null; H.runsOpen = undefined;
+  H.pl = hmRunPl(r); H.pv = H.pl.done ? null : hmPreview(H.pl); H.prev = null; H.ask = null; H.rs = false; H.fast = false; H.addF = null; H.lostF = null; H.delAsk = null; H.runsOpen = undefined; H.pick = false;
 }
 // Delete (it asked first): the open run deleted goes back to the setup; another deleted makes room, so the open one is saved again (WH-01)
 function hmRunDel(id){ const H = hmState(), was = H.saveErr; hmRunsWrite(hmRunsRead().filter(x => x.id !== id)); if(H.run && H.run.id === id){ H.run = null; H.pl = null; H.prev = null; H.addF = null; H.lostF = null; } else if(was && H.run) hmRunSave(); }
@@ -38086,10 +38097,14 @@ function hmPvAllTxt(pv){ return `about ${hmPvTxt(pv)} jump${pv.hi === 1 ? '' : '
 // ---- the panel
 function hmLinksHtml(n){
   const H = hmState(), cur = H.link ? whLinkKey(H.link.a, H.link.b) : '';
-  return (n === null ? [] : whLinksOf(n)).map(l => { const o = l.a === n ? l.b : l.a, t = hmLinkType(l, n), k = whLinkKey(l.a, l.b), m = l.mass && IT_WH_INFO_TXT.mass[l.mass] ? ` · ${IT_WH_INFO_TXT.mass[l.mass][0]}` : '';   // 072: the short words start with "mass" / "crit" ("mass mass <50%" before)
+  const opts = (n === null ? [] : whLinksOf(n)).map(l => { const o = l.a === n ? l.b : l.a, t = hmLinkType(l, n), k = whLinkKey(l.a, l.b), m = l.mass && IT_WH_INFO_TXT.mass[l.mass] ? ` · ${IT_WH_INFO_TXT.mass[l.mass][0]}` : '';   // 072: the short words start with "mass" / "crit" ("mass mass <50%" before)
     return `<option value="${escapeHtml(k)}"${escapeHtml(k === cur ? ' selected' : '')}>${escapeHtml(`to ${whName(o)} · ${t.code || (t.k162 ? 'K162' : 'type not known')}${m}`)}</option>`; }).join('')
-    + `<option value=""${escapeHtml(cur ? '' : ' selected')}>Another hole (type it)</option>`;
+    + `<option value=""${escapeHtml(cur || hmPicking() ? '' : ' selected')}>Another hole (type it)</option>`;
+  return (hmPicking() ? '<option value="-" selected disabled>Pick a hole</option>' : '') + opts;
 }
+// 085 (D4, the owner: "back to empty"): after Done no hole is picked (no Type box, Show the steps off) until one is; opening the panel or a
+// saved run ends it
+function hmPicking(){ const H = hmState(); return !!(H.pick && !H.link); }
 function hmHoleLineHtml(h, ty){
   if(!h) return ty ? escapeHtml(`“${ty}” isn’t a wormhole type the page knows.`) : '';
   const mil = (v) => (v / 1e6).toFixed(2).replace(/0$/, '');
@@ -38131,7 +38146,7 @@ function hmSumHtml(pl){   // 078: the hole, the goal, Undo and More… (D8; the 
   const H = hmState(), n = H.run ? H.run.log.length : 0;
   return `<div class="wh-note hm-sum"><span><b>${escapeHtml(pl.H.code)}</b> ${escapeHtml(`${pl.here} ↔ ${pl.there} · ${pl.goal === 'roll' ? 'Roll' : 'Crit'}, end in ${pl.fin === 'this' ? pl.here : pl.there}`)}</span><span class="hm-sb">`
     + `<button type="button" data-hm="undo"${escapeHtml(n ? '' : ' disabled')} title="Take the last change back (as far as the start of the run)">Undo</button>`
-    + `<button type="button" data-hm="more" aria-haspopup="menu" title="+ Finisher, Ship lost, Change, Start over, Saved runs">More…</button></span>${hmErrHtml()}`
+    + `<button type="button" data-hm="more" aria-haspopup="menu" title="${escapeHtml(pl.done ? 'Change, Done, Saved runs' : '+ Finisher, Ship lost, Change, Start over, Saved runs')}">More…</button></span>${hmErrHtml()}`
     + (H.rs ? whAskHtml(`Start over? The ${pl.hist.length} step${pl.hist.length === 1 ? '' : 's'} so far are forgotten; the hole starts from what it says now.`, [['hm-rs', 'Start over'], ['hm-rs-no', 'Keep going']]) : '')
     + (H.delAsk && H.run && H.delAsk === H.run.id && !pl.done ? hmRunDelAskHtml(H.run) : '') + '</div>';   // LESSON #192. 082: Delete this run asks here during a run (a finished run asks under its end card); both questions inside the pinned line, so they stay in view with the steps scrolled (as WH-01)
 }
@@ -38141,12 +38156,13 @@ function hmMoreOpen(b){
   const full = pl.ships.filter(s => !s.lost && !s.pod).length >= WH_MASS_MAX, runs = hmRunsRead().length, go = (ds) => () => { const f = document.createElement('button'); Object.assign(f.dataset, ds); hmClick(f); }, items = [];
   if(!pl.done && !full) items.push({label: '+ Finisher', title: 'Add a light ship that waits for the end', act: go({hm: 'af'})});
   if(!pl.done && pl.ships.some(x => !x.lost)) items.push({label: 'Ship lost', title: 'A ship was lost: the steps carry on with the rest', act: go({hm: 'lf'})});
-  items.push({label: 'Change ships or goal', act: go({hm: 'edit'})}, {label: 'Start over', act: go({hm: 'reset'})});
+  items.push({label: 'Change ships or goal', act: go({hm: 'edit'})}, pl.done ? {label: 'Done', title: HM_DONE_TIP, act: go({hm: 'done'})} : {label: 'Start over', act: go({hm: 'reset'})});   // 085 (D2): one name for one action
   if(runs) items.push({label: `Saved runs (${runs})`, act: () => { H.runsOpen = true; hmPaint(); }});
   items.push({label: 'Delete this run', act: go({hm: 'delcur'})});
   const r = b.getBoundingClientRect(); ctxMenuOpen({name: 'This run', items, x: r.right - 200, y: r.bottom + 4, opener: b});
 }
 function hmTypeBoxHtml(n, l, lt, o){
+  if(hmPicking()) return '';   // 085 (D4)
   const lab = l && !lt.code ? `K162: what’s the type on the other side (${whName(o)})?` : 'Type';
   return `<span class="wh-ty wide"><input type="text" data-hm="ty" value="${escapeHtml(hmState().ty)}" placeholder="${escapeHtml(lab)}" aria-label="${escapeHtml(lab)}" maxlength="4" spellcheck="false" autocapitalize="characters" list="whMassTyDl"><datalist id="whMassTyDl">${whTyOptsHtml(n, !!(l && !lt.code))}</datalist></span>`;
 }
@@ -38208,12 +38224,34 @@ function hmRunWhen(t){ const d = new Date(t), now = new Date(); return (d.toDate
 function hmRunLabel(r){ return `${r.code} · ${r.here.name} ↔ ${r.there.name} · ${r.goal === 'roll' ? 'roll' : 'crit'} · ${r.n || 0} step${r.n === 1 ? '' : 's'} · ${r.done ? HM_DONE_W[r.done] || 'done' : r.obs === 'fresh' || !WH_MASS_SAYS[r.obs] ? 'fresh' : 'says ' + WH_MASS_SAYS[r.obs].toLowerCase()} · ${hmRunWhen(r.upd || r.made)}`; }
 function hmRunDelAskHtml(r){ return whAskHtml(`Delete the saved run ${r.code} · ${r.here.name} ↔ ${r.there.name}? Its ${r.n || 0} step${r.n === 1 ? '' : 's'} ${r.n === 1 ? 'is' : 'are'} forgotten.`, [['hm-del', 'Delete'], ['hm-del-no', 'Keep it']]); }
 function hmRunsOpen(){ const H = hmState(); return H.runsOpen === undefined ? !H.pl : H.runsOpen; }
+// 085 (D5, the owner: "Pinned group on top", "by connection type and then newest", "A to Z by code"): Pinned (n) by hole type then newest, then
+// Other runs newest first; with nothing pinned no headings
 function hmRunsHtml(){
-  const H = hmState(), runs = hmRunsRead().sort((a, b) => (b.upd || b.made) - (a.upd || a.made)), cur = H.run && H.run.id, op = hmRunsOpen(); if(!runs.length) return '';
-  return `<button type="button" class="it-whp-xb" data-hm="runs" aria-expanded="${escapeHtml(String(op))}" aria-controls="whMassRuns">${IT_CHEV}${escapeHtml(`Saved runs (${runs.length})`)}</button><ul class="hm-runs" id="whMassRuns"${escapeHtml(op ? '' : ' hidden')}>${hmRunRowsHtml(runs, cur)}</ul>`;
+  const H = hmState(), runs = hmRunsRead(), cur = H.run && H.run.id, op = hmRunsOpen(); if(!runs.length) return '';
+  return `<button type="button" class="it-whp-xb" data-hm="runs" aria-expanded="${escapeHtml(String(op))}" aria-controls="whMassRuns">${IT_CHEV}${escapeHtml(`Saved runs (${runs.length})`)}</button><ul class="hm-runs" id="whMassRuns"${escapeHtml(op ? '' : ' hidden')}>`
+    + hmRunGroupsHtml(runs, cur) + '</ul>';
+}
+function hmRunGroupsHtml(runs, cur){
+  const when = (r) => r.upd || r.made, pin = runs.filter(r => r.pin).sort((a, b) => a.code.localeCompare(b.code) || when(b) - when(a)), rest = runs.filter(r => !r.pin).sort((a, b) => when(b) - when(a));
+  if(!pin.length) return hmRunRowsHtml(rest, cur);
+  return `<li class="wh-sub">${escapeHtml(`Pinned (${pin.length})`)}</li>${hmRunRowsHtml(pin, cur)}` + (rest.length ? `<li class="wh-sub">Other runs</li>${hmRunRowsHtml(rest, cur)}` : '');
 }
 function hmRunRowsHtml(runs, cur){ return runs.map(r => hmRunRowHtml(r, cur)).join(''); }
-function hmRunRowHtml(r, cur){ return `<li class="${escapeHtml(r.id === cur ? 'cur' : '')}"><span>${escapeHtml(hmRunLabel(r))}</span><span class="wh-acts">${hmRunOpenHtml(r, cur)}<button type="button" data-hm-del="${escapeHtml(r.id)}" aria-label="${escapeHtml('Delete ' + hmRunLabel(r))}">Delete</button></span>${hmRunAskHtml(r, cur)}</li>`; }
+// 085 (D6, the owner: "Every saved run", "Read its steps"): the run's text is a toggle that unfolds its result and steps without opening it
+function hmRunRowHtml(r, cur){
+  const H = hmState(), op = !!(H.rx && H.rx.has(r.id)), id = 'hmRx-' + r.id;
+  return `<li class="${escapeHtml(r.id === cur ? 'cur' : '')}"><button type="button" class="it-whp-xb wh-sect hm-rx" data-hm-rx="${escapeHtml(r.id)}" aria-expanded="${escapeHtml(String(op))}" aria-controls="${escapeHtml(id)}">${IT_CHEV}<span>${escapeHtml(hmRunLabel(r))}</span></button>`
+    + `<span class="wh-acts">${hmRunPinHtml(r)}${hmRunOpenHtml(r, cur)}<button type="button" data-hm-del="${escapeHtml(r.id)}" aria-label="${escapeHtml('Delete ' + hmRunLabel(r))}">Delete</button></span>${hmRunAskHtml(r, cur)}`
+    + (op ? hmRunRxHtml(r, id) : '') + '</li>';
+}
+// Pin / Unpin (D7: each Saved runs row and the finished run's end card; the Routes panel's words)
+function hmRunPinHtml(r){ return !r ? '' : `<button type="button" data-hm-pin="${escapeHtml(r.id)}" aria-pressed="${escapeHtml(String(!!r.pin))}" aria-label="${escapeHtml((r.pin ? 'Unpin ' : 'Pin ') + hmRunLabel(r))}">${escapeHtml(r.pin ? 'Unpin' : 'Pin')}</button>`; }
+// an unfolded row: the end line or where it stopped, then the steps, replayed from its log (only unfolded rows replay, on each paint)
+function hmRunRxHtml(r, id){
+  let pl; try{ pl = hmRunPl(r); }catch(e){ return `<p class="hm-rres" id="${escapeHtml(id)}">Its steps can’t be shown.</p>`; }
+  const res = pl.done ? hmDoneTxt(pl) : `Not finished: the hole ${pl.obs === 'fresh' || !WH_MASS_SAYS[pl.obs] ? 'was fresh' : 'says ' + WH_MASS_SAYS[pl.obs].toLowerCase()}.`;
+  return `<p class="hm-rres" id="${escapeHtml(id)}">${escapeHtml(res)}</p>` + (pl.hist.length ? `<ol class="hm-done">${hmHistItemsHtml(pl)}</ol>` : '');
+}
 function hmRunOpenHtml(r, cur){ return r.id === cur && hmState().pl ? '<span class="d">open</span>' : `<button type="button" data-hm-open="${escapeHtml(r.id)}">Open</button>`; }
 function hmRunAskHtml(r, cur){ const H = hmState(); return H.delAsk === r.id && !(r.id === cur && H.pl) ? hmRunDelAskHtml(r) : ''; }   // the open run asks in the pinned line, or under its end note once finished (082: one question)
 // WH-01 (the owner: "Please make the "storage full" message into an actual warning that stands out."): the page's warning row in a red box
@@ -38352,10 +38390,18 @@ function hmAnsFill(){
   if(jobs.length) later(one);
 }
 function hmEndHtml(pl){
-  const H = hmState(), bad = pl.done === 'stranded' || (pl.done === 'closed' && pl.goal === 'crit'), tag = {rolled: 'Rolled', crit: 'Crit', stranded: 'Ships stuck', closed: 'Closed early'}[pl.done] || 'Done';
+  const H = hmState(), r = H.run && (hmRunsRead().find(x => x.id === H.run.id) || H.run), bad = pl.done === 'stranded' || (pl.done === 'closed' && pl.goal === 'crit'), tag = {rolled: 'Rolled', crit: 'Crit', stranded: 'Ships stuck', closed: 'Closed early'}[pl.done] || 'Done';
   return `<div class="${escapeHtml('hm-now hm-end hm-v-' + (bad ? 'risky' : 'safe'))}"><div class="hm-top"><span class="${escapeHtml('it-gtag ' + (bad ? 'whhi' : 'whlo'))}">${escapeHtml(tag)}</span><span>${escapeHtml(`${pl.hist.length} step${pl.hist.length === 1 ? '' : 's'}`)}</span></div><div class="hm-why">${escapeHtml(hmDoneTxt(pl))}</div></div>`
     + (H.ask ? whAskHtml(H.ask, [['hm-rm', 'Remove'], ['hm-rm-no', 'Keep it']]) : '') + hmHistHtml(pl)
-    + '<div class="wh-acts"><button type="button" data-hm="delcur">Delete this run</button></div>' + (H.delAsk && H.run && H.delAsk === H.run.id ? hmRunDelAskHtml(H.run) : '');   // a finished run stays until deleted
+    + `<div class="wh-acts"><button type="button" class="mys-primary" data-hm="done" title="${escapeHtml(HM_DONE_TIP)}">Done</button>${hmRunPinHtml(r)}<button type="button" data-hm="delcur">Delete this run</button></div>`   // 085 (D1, D7): Done the one main action, then Pin
+    + (H.delAsk && H.run && H.delAsk === H.run.id ? hmRunDelAskHtml(H.run) : '');   // a finished run stays until deleted
+}
+// 085 (D1, the owner: "Done"; D4 "back to empty"; D8 "Folded"): the finished run closes (hmReset keeps it saved), the ships stay, no hole is
+// picked and Saved runs folds so the Hole picker is in view
+const HM_DONE_TIP = 'Close this run (it stays in Saved runs) and pick the next hole';
+function hmDone(){
+  const H = hmState(); if(!H.pl || !H.pl.done) return;
+  hmReset(); H.link = null; hmFromLink(whFocus()); H.pick = true; H.runsOpen = false; H.rx = null;
 }
 function hmStuckHtml(pl, st){
   const full = pl.ships.filter(s => !s.lost && !s.pod).length >= WH_MASS_MAX;
@@ -38389,6 +38435,7 @@ function hmPaint(){
 // with a type, and that connection's Mass. A run on another connection isn't dropped any more: it's in Saved runs
 function hmOpen(){
   const H = hmState(), n = whFocus(), ls = n === null ? [] : whLinksOf(n), keys = ls.map(l => whLinkKey(l.a, l.b));
+  H.pick = false;   // 085: "Pick a hole" lasts while the panel stays open (the build review)
   if(H.pl && H.run && (!H.run.link || keys.includes(H.run.link))){ hmPaint(); return; }   // the run shown stays (a typed hole's too)
   const r = hmRunsRead().filter(x => !x.done && keys.includes(x.link)).sort((a, b) => (b.upd || b.made) - (a.upd || a.made))[0];
   if(r) hmRunLoad(r);
@@ -38504,8 +38551,15 @@ function hmClick(b){   // from whWire's click handler, for buttons inside the pa
   else if(d.hm === 'delcur'){ H.delAsk = H.run && H.run.id; H.rs = false; }
   else if(d.whAsk === 'hm-del'){ hmRunDel(H.delAsk); H.delAsk = null; }
   else if(d.whAsk === 'hm-del-no') H.delAsk = null;
+  else if(d.hm === 'done') hmDone();   // 085
+  else if(d.hmPin) hmRunPin(d.hmPin);
+  else if(d.hmRx){ const s = H.rx || (H.rx = new Set()); if(s.has(d.hmRx)) s.delete(d.hmRx); else s.add(d.hmRx); }   // unfolded rows: panel state only
   else return false;
+  // 085: after Done the Hole picker; a Pin or a row's toggle keeps its own button (the end card's Pin and its row's share the id: same place)
+  const own = d.hm === 'done' ? 'select[data-hm="link"]' : d.hmPin ? '[data-hm-pin="' + CSS.escape(d.hmPin) + '"]' : d.hmRx ? '[data-hm-rx="' + CSS.escape(d.hmRx) + '"]' : '';
+  const p0 = hmPop(), oi = own && p0 ? [...p0.querySelectorAll(own)].indexOf(b) : -1;
   const key = (x) => [x.dataset.hm, x.dataset.hmSet, x.dataset.v, x.dataset.hmFin].join('|'), k0 = key(b); hmPaint();
+  if(own){ const p = hmPop(), es = p ? [...p.querySelectorAll(own)] : [], e = es[Math.max(0, oi)] || es[0]; if(e){ e.focus({preventScroll: true}); return true; } }
   const p = hmPop(), bs = p ? [...p.querySelectorAll('button')] : [], again = bs.find(x => k0 !== '|||' && key(x) === k0 && !x.disabled) || bs.find(x => x.dataset.hmSay) || bs.find(x => !x.disabled && (x.dataset.hm === 'go' || x.dataset.hm === 'add'));
   if(again) again.focus({preventScroll: true});   // the focus stays in the panel after it's drawn again
   return true;
@@ -38521,6 +38575,7 @@ function hmChange(t){   // from whWire's change handler, for the panel's fields
     else if(d.hmAf === 'at') a.at = t.value;
     keep('hmAf'); return; }
   if(['link', 'ty', 'st'].includes(d.hm)) H.prev = null;   // another hole, or what it says now: a fresh start
+  if(d.hm === 'link') H.pick = false;   // 085 (D4): any pick ends "Pick a hole"
   if(d.hm === 'link'){ H.link = t.value ? whS.st.links.find(l => whLinkKey(l.a, l.b) === t.value) || null : null; hmFromLink(n); }
   else if(d.hm === 'ty') H.ty = t.value.trim().toUpperCase();
   else if(d.hmShip !== undefined){ const i = Number(d.hmShip), o = H.ships[i] || {}; H.ships[i] = t.value === 'hull' ? {hull: ''} : {fit: t.value.slice(4)}; if(o.fin) H.ships[i].fin = true; if(o.nw){ H.ships[i].nw = true; if(o.at) H.ships[i].at = o.at; } hmSave(); }

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-08 — Mass: Done on a finished run, and pinned saved runs</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Mass: Done on a finished run, and pinned saved runs</h1>
+<p><span class="tag">Page</span><span class="tag">Wormholes</span> 2026-12-08 &middot; <code>v2026.12.08.1</code> &middot; branch <code>085-mass-done</code> &middot; build queue 085 &middot; plan <code>roadmap/mass-done-plan.md</code> &middot; mockup <code>Claude outputs/mass_done_mockup.html</code></p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner: "on the mass panel, when you finish the current run it doesn't allow you to do a "save" on it and move to another hole in the system for rolling or critting. Delete this run is the only option."</li>
+<li>A finished run was already saved, but the way on to the next hole was hidden behind More… &rsaquo; Start over, the name that on a run under way erases its steps.</li>
+<li>The owner: "add the ability to pin runs so you can easily see the steps and results from that run. i often find myself going back to runs that had the fewest number of steps and repeating them."</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>Done</b> (<code>hmDone</code>): the finished run's end card shows Done (the panel's one main action), Pin and Delete this run. Done closes the run (it stays in Saved runs), keeps the ships, opens the setup with the Hole picker on a disabled "Pick a hole" (no Type box, Show the steps off until a hole is picked) and Saved runs folded; the focus goes to the Hole picker. On a finished run More… says Done where it said Start over; a run under way keeps Start over and its question.</li>
+<li><b>Pins</b> (<code>hmRunPin</code>): <code>pin: true</code> on the run in <code>tvWhMassRuns</code>; <code>hmRunSave</code> takes the pin from the stored copy, so a pin set in Saved runs or another tab isn't lost when the open run saves. Pin / Unpin on each Saved runs row and on the end card.</li>
+<li><b>Saved runs</b>: "Pinned (n)" first, by hole type A to Z, then newest; then "Other runs", newest first; no headings with nothing pinned. Each run's text is a chevron toggle that unfolds its result and steps, replayed from its log (<code>hmRunPl</code>), without opening it.</li>
+<li>At the build review (the owner: "go with the fixes"): "Pick a hole" ends when the panel is opened again or a saved run is opened (<code>hmOpen</code>, <code>hmRunLoad</code>); More…'s hover on a finished run names Done.</li>
+<li>Info text: <code>whmap#mass</code>, "[Saved runs] Kept in this browser until deleted; pinned first, by type." (210 of 210 words). Stored data: <code>pin</code> on a saved run, no new key; an older page keeps it when it saves a run back.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>wormhole_mass_check.py</code> <code>done_cases</code>: the end card's buttons and the one main action; More… on a finished run; Pin on the end card kept through Undo and another answer; Done (run closed and kept, ships kept, "Pick a hole", no Type box, Show the steps off, focus, Saved runs folded); a connection picked, then "Another hole"; More… &rsaquo; Done; the panel opened again; Unpin removes the key; no headings without pins; the order with three pinned and five others; two rows unfolded at once, a finished one's end line and step count, an unfinished one "Not finished"; a pin set in another tab survives the open run's save; 390 px touch: 44 px, no sideways scroll.</li>
+<li>Seven mutants, each caught (Done keeping the old hole, a save dropping the stored pin, pinned newest first only, a row's toggle opening the run, More… still Start over, "Pick a hole" kept when the panel opens again, Saved runs open after Done).</li>
+<li>The mockup rebuilt from main 88bb139's page: 132 checks, 0 failed.</li>
+</ul>
+</body>
+</html>
