@@ -298,7 +298,12 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   the Feed" and "Open in the Group Analyzer". It is the one shared menu for a press on a thing, `ctxMenuOpen({opener, x, y, name, sub, items})`
   (the map menu's look, `.it-rp-menu.ctx-menu`, fixed to the window; no close button; a scroll closes it only when its opener moved): a new
   menu of that kind (the planned Pilot watch list) adds items to it, never a menu of its own. Names elsewhere that open a group are
-  `gdGoBtnHtml` (`button.gd-go`, one listener in `gdInit`). Near You has no tickers since layout D (LESSON #186).
+  `gdGoBtnHtml` (`button.gd-go`, one listener, `gdGoInit`). Near You has no tickers since layout D (LESSON #186).
+  One state per dossier (v2026.12.09.1, build queue 086; roadmap/group-dossier-state-plan.md, the owner: "Factory + gd alias (Recommended)"): the
+  Group Analyzer's functions that use its state live inside `gdDossier(cfg)` (its tab, element ids through `gdEl`, storage keys, card name, address
+  writer); one copy per tab in `GD_TABS` (the Group tab's `GD_TABS.group`; the Systems tab's at delivery 4). `gd`, `gdOpen`, `gdOpenLink` and `gdNm`
+  are the Group tab's copy, so every way in opens a group there; `gd.` outside the builder and `GD_TABS` or an element id inside it are refused
+  (`group_analyzer_check.py`). Open in the Fleet tab comes back to the dossier's own tab, also after another kill is picked (`fk.back`, `fk.fromCard`).
   Feed filter chips (v2026.11.07.1, build queue 010; roadmap/near-you-height-plan.md "Additions"; mockup `Claude outputs/
   intel_filters_mockup.html`): pressing a system, corporation, alliance or ship (ship chips in the Feed, ship names in Near You's rows)
   adds a chip (`it.fl`, `itFlToggle`) on its own line under the filter bar ("Only" · chips · "Clear all" with 2+); pressed again

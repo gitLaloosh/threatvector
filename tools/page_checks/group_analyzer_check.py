@@ -512,13 +512,111 @@ def s_stats(b, html):
     if errs: out.append(f'page errors: {errs[:3]}')
     return out
 
+# ---- 086: one state per dossier (roadmap/group-dossier-state-plan.md D1-D3) ----
+SCRATCH = """() => { const w = document.getElementById('tabWh'), s = document.createElement('section'); s.className = 'panel'; s.id = 'gdTPanel';
+  s.innerHTML = '<h2 id="gdTTitle"></h2><div class="row"><input type="text" id="gdTName"><button type="button" id="gdTBtn">Analyze</button></div>'
+    + '<div class="status" id="gdTStatus"></div><div class="gd-crumb" id="gdTCrumb" hidden></div><div class="gd-strip-w" id="gdTStrip" hidden></div>'
+    + '<div class="card pd-card gd-card" id="gdTCard" hidden></div>';
+  w.appendChild(s);
+  GD_TABS.t = gdDossier({tab: 'wh', ids: {panel: 'gdTPanel', name: 'gdTName', btn: 'gdTBtn', status: 'gdTStatus', title: 'gdTTitle', crumb: 'gdTCrumb',
+    strip: 'gdTStrip', card: 'gdTCard'}, keys: {pods: 'tvGdTestPods', fold: 'tvGdTestFold'}, card: 'gdossier', setLink: null});
+  GD_TABS.t.init(); }"""
+T = 'GD_TABS.t.gd'
+def t_ready(pg, gid): pg.wait_for_function(f"() => {T}.g && {T}.g.id === {gid} && {T}.d && !document.querySelector('#gdTCard').hidden && (!{T}.facts || {T}.facts.zk.state !== 'wait')", timeout=120000)
+def g_ready(pg, gid): pg.wait_for_function(f"() => gd.g && gd.g.id === {gid} && gd.d && !document.querySelector('#groupDossier').hidden && (!gd.facts || gd.facts.zk.state !== 'wait')", timeout=120000)
+
+def s_lint(b, html):
+    """The state stays inside gdDossier: no gd. elsewhere in the block, no GD_TABS inside it, its elements through gdEl (D1)."""
+    out = []
+    L = open(html, encoding='utf-8').read().split('\n')
+    s0 = next(i for i, l in enumerate(L) if l.startswith('// ==== GROUP ANALYZER'))
+    s1 = next(i for i in range(s0, len(L)) if L[i].startswith('// ---- INTEL TABLES'))
+    n = next((i for i in range(s0, s1) if L[i].startswith('function gdDossier(cfg){')), None)
+    if n is None: return ['no gdDossier(cfg) in the block']
+    e = next(i for i in range(n, s1) if L[i] == '}')
+    for i in range(s0, s1):
+        l = L[i]
+        if n <= i <= e:
+            if 'GD_TABS' in l: out.append(f'GD_TABS inside the builder, line {i + 1}')
+            if "getElementById('" in l and "getElementById('fitAnalyzer" not in l: out.append(f'an element by its id inside the builder (use gdEl), line {i + 1}')
+        elif re.search(r'(?<![\w.$])gd\.', l) and not l.startswith('const gd = GD_TABS.group.gd;'): out.append(f'gd. outside the builder, line {i + 1}')
+    return out
+
+def s_two(b, html):
+    """Two copies: each its own group, read, filters and gen; an ⓘ panel open in one doesn't hold the other; one address; ways in mean the Group tab."""
+    out, errs = [], []
+    ctx = new_ctx(b, errs); pg = ctx.new_page()
+    open_link(pg, f'#corp={CORPS[1]}')
+    pg.evaluate(SCRATCH)
+    # both read at once (zkbFetch spaces them, so their lookups interleave); a third group in the scratch copy straight after its first
+    pg.evaluate(f"() => {{ gdOpen({{kind: 'alliance', id: {ALLY}}}, null); GD_TABS.t.open({{kind: 'corporation', id: {CORPS[0]}}}, null); GD_TABS.t.open({{kind: 'corporation', id: {CORPS[2]}}}, null); }}")
+    try: g_ready(pg, ALLY)
+    except Exception: out.append('the Group tab\'s read finished while the other copy opened two groups (one gen each)')
+    try: t_ready(pg, CORPS[2])
+    except Exception: out.append('the scratch copy\'s read finished')
+    st = pg.evaluate(f"() => ({{a: gd.g.id, b: {T}.g.id, ad: gd.d && gd.d.F.length, bd: {T}.d && {T}.d.F.length, same: gd === {T}, sd: gd.d === {T}.d,"
+                     f" az: gd.facts && gd.facts.zk && gd.facts.zk.state, bz: {T}.facts && {T}.facts.zk && {T}.facts.zk.state}})")
+    if st['same'] or st['sd'] or st['a'] != ALLY or st['b'] != CORPS[2] or not st['ad'] or not st['bd'] or st['ad'] == st['bd']: out.append(f'each copy its own group and dossier: {st}')
+    if pg.locator('#groupDossier .pd-rw').count() == 0 or pg.locator('#gdTCard .pd-rw').count() == 0: out.append('each card drawn in its own element')
+    if pg.evaluate('location.hash') != f'#alliance={ALLY}': out.append(f'the address is still the Group tab\'s (the scratch copy writes none): {pg.evaluate("location.hash")}')
+    # filters: the scratch copy's own; an ⓘ panel open in the Group tab doesn't hold the scratch copy's redraw
+    if not pg.evaluate("() => { const d = document.querySelector('#groupDossier details.info-pop'); if(d) d.open = true; return !!d; }"): out.append('the Group tab\'s card has its ⓘ panel')
+    md = pg.evaluate("() => { const b = document.querySelector('#gdTCard .gd-rail [data-gd-mode]:not([data-gd-mode=\"all\"])'); if(!b) return null; b.click(); return b.dataset.gdMode; }")
+    pg.wait_for_timeout(300)
+    if not md or pg.evaluate(f"() => [gd.mode, {T}.mode].join()") != f'all,{md}': out.append(f'filters per copy ({md}): {pg.evaluate(f"() => [gd.mode, {T}.mode].join()")}')
+    if pg.locator('#gdTCard .it-fchips .it-fc').count() != 1: out.append('the scratch copy redraws while the Group tab\'s ⓘ panel is open')
+    if pg.locator('#groupDossier .it-fchips .it-fc').count(): out.append('the Group tab shows no filter chip')
+    pg.evaluate("() => { const d = document.querySelector('#groupDossier details.info-pop'); if(d) d.open = false; }")
+    # an ⓘ panel open in the scratch copy: its own redraw waits, then comes once it shuts (its own gdRender)
+    if not pg.evaluate("() => { const d = document.querySelector('#gdTCard details.info-pop'), x = document.querySelector('#gdTCard .it-fc-x'); if(!d || !x) return false; d.open = true; x.click(); return true; }"): out.append('the scratch copy\'s card has its ⓘ panel and its chip')
+    pg.wait_for_timeout(200)
+    pg.evaluate("() => { const d = document.querySelector('#gdTCard details.info-pop'); if(d) d.open = false; }")
+    pg.wait_for_timeout(1200)
+    if pg.locator('#gdTCard .it-fchips .it-fc').count(): out.append('a redraw held by the scratch copy\'s ⓘ panel comes once it shuts')
+    # a group name outside both (gdGoBtnHtml): opens in the Group tab, the scratch copy keeps its group
+    pg.evaluate(f"() => {{ const d = document.createElement('div'); d.id = 'gdTGo'; d.innerHTML = gdGoBtnHtml('corporation', {CORPS[3]}, 'Mockup Wing D'); document.body.appendChild(d); }}")
+    pg.click('#gdTGo button')
+    try: g_ready(pg, CORPS[3])
+    except Exception: out.append('a data-gd-go press opened its group in the Group tab')
+    if not pg.is_visible('#tabGroup') or pg.evaluate(f"{T}.g.id") != CORPS[2]: out.append(f'a way in means the Group tab; the scratch copy keeps {CORPS[2]}: {pg.evaluate(f"{T}.g.id")}')
+    ctx.close()
+    if errs: out.append(f'page errors: {errs[:3]}')
+    return out
+
+def s_fleet_back(b, html):
+    """Open in the Fleet tab comes back to the dossier's own tab, also after another kill is picked in the Fleet list (D2)."""
+    out, errs = [], []
+    ctx = new_ctx(b, errs); pg = ctx.new_page()
+    open_link(pg, f'#corp={CORPS[1]}')
+    pg.evaluate(SCRATCH)
+    pg.evaluate(f"() => GD_TABS.t.open({{kind: 'alliance', id: {ALLY}}}, null)"); t_ready(pg, ALLY)
+    for where, card, tab in (('the scratch copy', '#gdTCard', '#tabWh'), ('the Group tab', '#groupDossier', '#tabGroup')):
+        if where == 'the Group tab': pg.click('#tabBtnGroup'); pg.evaluate(f"() => gdOpen({{kind: 'alliance', id: {ALLY}}}, null)"); g_ready(pg, ALLY)
+        st = 'gd' if where == 'the Group tab' else T
+        i1 = pg.evaluate(f"() => {st}.d.F.findIndex(f => f.t0 <= {ms(F1T + 300)} && f.t1 >= {ms(F1T + 300)})")
+        pg.evaluate(f"() => document.querySelector('{card} button.gd-frow[data-gd-f=\"{i1}\"]').click()")
+        pg.evaluate(f"() => document.querySelector('{card} [data-gd-fleet=\"{i1}\"]').click()")
+        pg.wait_for_function("() => typeof fk !== 'undefined' && fk.km && fk.picks && document.querySelector('#tabFleet').style.display === 'block'", timeout=60000)
+        sub = pg.text_content('#fleetPanel .fk-sub') or ''
+        if "From Mockup Raiders's Group Dossier" not in sub: out.append(f'{where}: the origin line names the group\'s Group Dossier: {sub[:80]!r}')
+        k0 = pg.evaluate('fk.killId')
+        pg.evaluate("() => { const b = [...document.querySelectorAll('#fleetPanel [data-fk-pick]')].find(x => Number(fk.picks[Number(x.dataset.fkPick)].id) !== fk.killId); b.click(); }")
+        pg.wait_for_function(f"() => fk.killId !== {k0} && fk.km", timeout=60000)
+        sub = pg.text_content('#fleetPanel .fk-sub') or ''
+        if "From Mockup Raiders's Group Dossier" not in sub: out.append(f'{where}: after another kill the origin line still names the group: {sub[:80]!r}')
+        pg.evaluate('fkClose()')
+        if not pg.is_visible(tab): out.append(f'{where}: Close after another kill comes back to {tab}')
+    ctx.close()
+    if errs: out.append(f'page errors: {errs[:3]}')
+    return out
+
 def mutate(src, old, new):
     assert src.count(old) == 1, old
     return src.replace(old, new)
 MUTANTS = [
     ('the loss-victim join removed', "gp: new Set([l.victim.character_id]), c: 1,", "gp: new Set(), c: 1,", s_main),
     ('the capsule filter removed', "const count = (k) => gd.pods || !isPod(k);", "const count = (k) => true;", s_main),
-    ('filters not reset on another group', "  gdFiltersReset();\n  gdHashSet(g);", "  gdHashSet(g);", s_corps),
+    ('filters not reset on another group', "    gdFiltersReset();\n    if(cfg.setLink) cfg.setLink(g);", "    if(cfg.setLink) cfg.setLink(g);", s_corps),   # 086: inside gdDossier
     ('whole killmails kept', "trim: kind === 'kills' ? (x) => gdTrimKill(x, g) : pdTrimLoss", "trim: kind === 'kills' ? (x) => Object.assign(gdTrimKill(x, g), {attackers: x.attackers}) : pdTrimLoss", s_main),
     ('the anchor test removed (077 D1)', "const c = open.filter(f => near(f.anchor, it.s) && links(f, it));", "const c = open.filter(f => links(f, it));", s_rule),
     ('the window back to 3 h (077 D1)', "const GD_FIGHT_GAP_MS = 30 * 60 * 1000,", "const GD_FIGHT_GAP_MS = 3 * 3600 * 1000,", s_rule),
@@ -527,6 +625,15 @@ MUTANTS = [
     ('the bare stats address back (079)', "`${ZKB}/stats/${zkbGroupPath(g)}/kills/`", "`${ZKB}/stats/${zkbGroupPath(g)}/`", s_stats),
     ('o.alone ignored (079)', "    if(o.alone) throw Object.assign(", "    if(false) throw Object.assign(", s_stats),
     ('a refusal on stats failing alone (079 D3)', "  if(res.status === 429 || res.status === 420", "  if(!o.alone && res.status === 429 || res.status === 420", s_stats),
+    # 086 (D1-D3)
+    ('one state shared by every copy (086)', "  const gd = {g: null,", "  const gd = GD_TABS.group ? GD_TABS.group.gd : {g: null,", s_two),
+    ('gdRender back to the Group tab\'s ids (086)', "const strip = gdEl('strip'), card = gdEl('card'), crumb = gdEl('crumb');",
+     "const strip = document.getElementById('gdStrip'), card = document.getElementById('groupDossier'), crumb = document.getElementById('gdCrumb');", s_two),
+    ('the ⓘ wait bound to the Group tab (086)', "return setTimeout(gdRender, 400);", "return setTimeout(GD_TABS.group.render, 400);", s_two),
+    ('one gen for every copy (086)', "const gen = ++gd.gen, st = gdEl('status');", "const gen = ++gd.gen, st = gdEl('status'); for(const k in GD_TABS) GD_TABS[k].gd.gen = gen;", s_two),
+    ('the Fleet tab back to the Group tab whatever the dossier (086 D2)', "{from: 'group', back: cfg.tab, card: cfg.card,", "{from: 'group', back: 'group', card: cfg.card,", s_fleet_back),
+    ('the re-pick without its way back (086 D2)', "{from: fk.from, back: fk.back, card: fk.fromCard,", "{from: fk.from, card: fk.fromCard,", s_fleet_back),
+    ('a stray gd. outside the builder (086)', "if(Number(id) > 0) gdOpenLink(", "if(Number(id) > 0 && !gd.fkBusy) gdOpenLink(", s_lint),
 ]
 
 def run(case, *a):   # a case that stops (a wait that never comes) counts as failed, with the first line of why
@@ -542,13 +649,16 @@ if __name__ == '__main__':
         r = run(s_handoffs, b, HTML); check(not r, 'handoffs: Fit ›, a pilot, Open in the Fleet tab and back' + (f': {r}' if r else ''))
         r = run(s_corps, b, HTML); check(not r, 'corporations, the crumb, #corp=, search, Hulls view, Read older' + (f': {r}' if r else ''))
         r = run(s_stats, b, HTML); check(not r, 'the strip\'s stats: /kills/, a failure fails alone, a refusal still pauses (079)' + (f': {r}' if r else ''))
+        r = s_lint(b, HTML); check(not r, 'the state stays inside gdDossier (086 D1)' + (f': {r}' if r else ''))
+        r = run(s_two, b, HTML); check(not r, 'two copies: own group, read, filters, gen and ⓘ wait; one address; ways in mean the Group tab (086)' + (f': {r}' if r else ''))
+        r = run(s_fleet_back, b, HTML); check(not r, 'Open in the Fleet tab comes back to the dossier\'s tab, after a re-pick too (086 D2)' + (f': {r}' if r else ''))
         if not NO_MUT:
             src = open(HTML, encoding='utf-8').read()
             for name, old, new, case in MUTANTS:
                 d = tempfile.mkdtemp(); f = os.path.join(d, 'index.html')
                 open(f, 'w', encoding='utf-8').write(mutate(src, old, new))
                 globals()['HTML'] = f
-                r = run(case, b, f, 1440) if case in (s_main, s_rule) else run(case, b, f)
+                r = run(case, b, f, 1440) if case in (s_main, s_rule) else (case(b, f) if case is s_lint else run(case, b, f))
                 check(bool(r), f'mutant caught: {name}' + (f' ({r[0][:90]})' if r else ''))
             globals()['HTML'] = os.path.abspath(next((a for a in sys.argv[1:] if not a.startswith('--')), os.path.join(HERE, '..', '..', 'index.html')))
         b.close()
