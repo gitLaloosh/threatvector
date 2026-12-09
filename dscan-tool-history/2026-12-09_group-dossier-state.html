@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-09 — Group Analyzer: one state per dossier</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Group Analyzer: one state per dossier</h1>
+<p><span class="tag">Page</span><span class="tag">Group Analyzer</span> 2026-12-09 &middot; <code>v2026.12.09.1</code> &middot; branch <code>086-group-dossier-state</code> &middot; build queue 086 &middot; plan <code>roadmap/group-dossier-state-plan.md</code> &middot; no mockup (nothing on screen changes, the owner's choice)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner: "my issue with the dossier tab and having it provide results for systems, corps and alliances is that i can't have two open at the same time." The System dossier is built in five deliveries; this is the second: "rework the Group Analyzer so each dossier keeps its own state (one state per dossier, no visible change), so a system's dossier (delivery 4) and a group's can be open at once."</li>
+<li>Until now the Group Analyzer had one state object (<code>gd</code>) and wrote to fixed element ids, so a second dossier on another tab would have shared its group, its read and its filters.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>The builder</b> (<code>gdDossier(cfg)</code>, D1 "Factory + gd alias (Recommended)"): the 47 functions that use the state, and <code>gdInit</code>, moved inside it unchanged but for: their elements through <code>gdEl</code> (<code>cfg.ids</code>, the search button included), the tab through <code>cfg.tab</code>, the address through <code>cfg.setLink</code> (null: none), Count capsules and the folds under <code>cfg.keys</code>, the Fit hand-off's wording through <code>cfg.card</code>. The 40 helpers that don't touch the state stay where they were.</li>
+<li><b>One copy per tab</b> (D3): <code>GD_TABS.group</code> is the Group tab's. <code>gd</code>, <code>gdOpen</code>, <code>gdOpenLink</code> and <code>gdNm</code> stay as global names for it, so every way in (the Pilot Analyzer's link box, the ticker menu, <code>#corp=</code> / <code>#alliance=</code>, the extension, group names elsewhere) still opens a group in the Group tab, and the checks that read <code>gd</code> run unchanged. The page-wide listener for group names moved out of <code>gdInit</code> into <code>gdGoInit</code>, as it was.</li>
+<li><b>The Fleet tab's way back</b> (D2): Open in the Fleet tab passes the dossier's tab and card name (<code>fk.back</code>, <code>fk.fromCard</code>), and picking another kill in the Fleet list keeps them; before, the re-pick worked the way back out again from where the fight came from. For the Group tab nothing changes.</li>
+<li>Nothing on screen changes: the same scripted run (the alliance by link, Read older, a corporation, the crumb and back, a filter, Count capsules, a fight, Open in the Fleet tab, another kill, Close) gives the same Group tab, address, tab in front, Fleet origin line and stored keys on main and on this build (<code>roadmap/group-dossier-state/before_after.py</code>: identical, 13 steps).</li>
+<li>Stored data: unchanged (<code>tvGroupPods</code>, <code>tvGroupFold</code>, same form).</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>group_analyzer_check.py</code>: its cases unchanged; one mutant's text follows the move. New: the state stays inside the builder (a lint); two copies (a scratch dossier on the Wormholes tab) keep their own group, read, filters and gen, an ⓘ panel open in one doesn't hold the other's redraw, the address stays the Group tab's, a group name elsewhere opens in the Group tab; the Fleet tab's way back from either copy, after a re-pick too. Seven new mutants, each caught.</li>
+</ul>
+
+<h2>Also fixed</h2>
+<ul>
+<li><code>tools/gen_wh_statics.py --check</code> stopped with a KeyError (on main too) once it could fetch Wanderer's pinned files: earlier sessions couldn't reach them and passed with "not reachable". Its comparing path handed <code>changes()</code> the statics read from the file as <code>{id: codes}</code>, where it takes them in the table's order, as the write path the workflow uses already did. One line; the page's statics and type origins match the pinned files.</li>
+</ul>
+
+<h2>For delivery 4</h2>
+<ul>
+<li>The card's own heading still names <code>cardName('gdossier')</code>; a system's dossier will need it from <code>cfg.card</code>. The checks' bare selectors (<code>[data-gd-pods]</code>, <code>button.gd-frow</code>) will match both dossiers once the Systems tab draws one: scope them to <code>#groupDossier</code> / <code>#groupPanel</code> then.</li>
+</ul>
+</body>
+</html>

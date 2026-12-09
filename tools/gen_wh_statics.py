@@ -348,7 +348,7 @@ def main():
         if hashlib.sha256(raw).hexdigest() != S['src']['sha256']: p.append('the pinned file\'s sha256 differs from the block\'s')
         if hashlib.sha256(rawt).hexdigest() != F['src']['sha256']: p.append('the pinned types file\'s sha256 differs from IT_WH_FROM\'s')
         new = read_source(raw, ids, types)
-        diff = changes(ids, names, decode(S), new)
+        diff = changes(ids, names, decode(S), [new[i] for i in ids])   # 086: read_source gives {id: codes}; changes() takes them in the table's order, as the write path does
         if diff: p.append(f'{len(diff)} system(s) differ from the pinned file, e.g. {diff[:3]}')
         dft = changes_from(F, read_types(rawt, types)[0])
         if dft: p.append(f'{len(dft)} type origin(s) differ from the pinned file, e.g. {dft[:3]}')
