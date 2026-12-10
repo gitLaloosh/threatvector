@@ -304,6 +304,13 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   writer); one copy per tab in `GD_TABS` (the Group tab's `GD_TABS.group`; the Systems tab's at delivery 4). `gd`, `gdOpen`, `gdOpenLink` and `gdNm`
   are the Group tab's copy, so every way in opens a group there; `gd.` outside the builder and `GD_TABS` or an element id inside it are refused
   (`group_analyzer_check.py`). Open in the Fleet tab comes back to the dossier's own tab, also after another kill is picked (`fk.back`, `fk.fromCard`).
+  A link for each tab (v2026.12.10.1, build queue 087; roadmap/tab-links-plan.md, mockup `Claude outputs/copy_link_mockup.html`; the owner: "Per-tab
+  links + Copy link (Recommended)"): each tab keeps its own link in memory (`TL.links`) and the address bar shows the tab in front. `tabLinkSet(tab,
+  hash)` is the one writer (it writes only for the tab in front; `switchTab` writes the tab's own, `tabLinkWrite`); `history.replaceState` only there and
+  in `SSO_RET`, never pushState (Back leaves the site, the owner). Pilot `#pilot=<id>` once known (or `#kill=` while a shared loss is shown), Group
+  `#corp=` / `#alliance=` (`gdDossier`'s `cfg.linkOf`), Fleet only the `#fleet=` it was opened from, the rest none. Incoming links are stored for their
+  tab before the reader switches (`sharedKillLinkInit`); one that fails stays (`opts.keepHash`). Copy link in each dossier head before its ⓘ
+  (`copyLinkHtml`, `copyLinkOf`, `copyLinkPress`: the page's address plus the dossier's link, never the address bar). `tab_links_check.py`.
   Feed filter chips (v2026.11.07.1, build queue 010; roadmap/near-you-height-plan.md "Additions"; mockup `Claude outputs/
   intel_filters_mockup.html`): pressing a system, corporation, alliance or ship (ship chips in the Feed, ship names in Near You's rows)
   adds a chip (`it.fl`, `itFlToggle`) on its own line under the filter bar ("Only" · chips · "Clear all" with 2+); pressed again
