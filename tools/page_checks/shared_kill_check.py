@@ -11,7 +11,8 @@ to a wrong hash, as it does). Checks:
     name, the hull with a "shared killmail" tag (no hull dropdown, no Last Kill line), the date and system, a zKillboard
     link, "See Test Pilot's Loki losses"; one tab; Firepower and EHP equal to the same loss in the normal analysis; the
     address keeps the link; Refresh losses draws it again;
-  * "See Test Pilot's Loki losses": the normal analysis (two Loki losses, the Last Kill line), the address drops the link;
+  * "See Test Pilot's Loki losses": the normal analysis (two Loki losses, the Last Kill line), the address the pilot's #pilot=<id>
+    (build queue 087: the Pilot tab's link; was none);
   * a zKillboard kill link pasted into the pilot box: one zKillboard call (/api/killID/), that loss (the Vedmak), and the
     address shows its share link; an ID zKillboard doesn't know: SHARE-01;
   * a link cut short (#kill=<id> only): SHARE-02; a wrong hash: ESI-05; zKillboard not reachable for a pasted kill link:
@@ -102,7 +103,7 @@ with sync_playwright() as p:
     # See their losses
     pg.click('#kmSeeLosses'); wait_idle(pg); pg.wait_for_selector('#lastKillInfo .lk-sum', timeout=60000)
     h3 = pg.evaluate(HEAD)
-    check(h3['tabs'] == 2 and h3['lastKill'] and not h3['tag'] and h3['hash'] == '', f'"See their losses": the normal analysis (2 Loki losses, the Last Kill line); the address drops the link ({h3["tabs"]}, {h3["hash"]!r})')
+    check(h3['tabs'] == 2 and h3['lastKill'] and not h3['tag'] and h3['hash'] == '#pilot=90000001', f'"See their losses": the normal analysis (2 Loki losses, the Last Kill line); the address is the pilot\'s link (087) ({h3["tabs"]}, {h3["hash"]!r})')
     # a zKillboard link pasted into the pilot box
     # v2026.10.14.87: first the Pilot Affiliation box's zKillboard stats request, which goes after the analysis (the
     # previous pilot's, not the link's; LESSON #74 / #77)

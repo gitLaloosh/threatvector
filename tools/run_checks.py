@@ -69,7 +69,7 @@ AREAS = {
     'mine_damage_check': ['myship', 'calc'], 'missile_picks_check': ['myship', 'calc'], 'missing_charges_check': ['fit', 'calc'], 'eft_mutation_check': ['fit', 'calc'],   # build queue 035
     'module_charges_check': ['fit', 'calc'], 'my_ship_check': ['myship'], 'my_ships_check': ['myship'], 'no_shift_check': ['layout'],
     'pilot_rows_check': ['system'], 'request_gates_check': ['intel', 'pilot'], 'ring_track_check': ['fit'], 'sa_size_check': ['system'],
-    'scan_contacts_check': ['system'], 'shared_kill_check': ['pilot'], 'ship_class_check': ['fit', 'system'],
+    'scan_contacts_check': ['system'], 'shared_kill_check': ['pilot'], 'tab_links_check': ['pilot', 'group', 'fleet', 'wh'], 'ship_class_check': ['fit', 'system'],
     'support_fighters_check': ['fit', 'calc'], 'system_analyzer_check': ['system'], 'ttk_why_check': ['myship', 'calc'],
     'ui_rules_check': ['layout'], 'unload_check': ['fit'], 'weakness_picks_check': ['myship', 'calc'],
     'zkb_outage_check': ['pilot'], 'zkb_slow_check': ['pilot', 'system'], 'outage_check': ['intel', 'layout', 'pilot', 'system'], 'profile_check': ['layout', 'myship', 'system', 'intel'], 'pilot_chip_check': ['intel'], 'intel_filters_check': ['intel', 'layout'], 'html_escape_check': ['intel', 'pilot', 'myship', 'fit', 'system'], 'logo_check': ['layout'], 'info_panels_check': ['layout', 'intel', 'system', 'pilot', 'myship', 'fit'],   # build queue 036

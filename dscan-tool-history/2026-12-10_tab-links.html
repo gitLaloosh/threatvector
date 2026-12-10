@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-10 — A link for each tab, plus Copy link</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>A link for each tab, plus Copy link</h1>
+<p><span class="tag">Page</span><span class="tag">Pilot Analyzer</span><span class="tag">Group Analyzer</span> 2026-12-10 &middot; <code>v2026.12.10.1</code> &middot; branch <code>087-tab-links</code> &middot; build queue 087 &middot; plan <code>roadmap/tab-links-plan.md</code> &middot; mockup <code>Claude outputs/copy_link_mockup.html</code></p>
+
+<h2>Why</h2>
+<ul>
+<li>The System dossier is built in five deliveries; this is the third. The owner chose "Per-tab links + Copy link (Recommended)": each tab remembers its own link, the address bar shows the tab in front, and each dossier gets a Copy link button.</li>
+<li>Until now every address write went straight to the address bar, whichever tab was in front: a group's <code>#corp=</code> stayed while a pilot was analysed, and a shared loss's <code>#kill=</code>, written after zKillboard answered, could land while another tab was in front.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>One writer</b> (<code>TL</code>, <code>tabLinkSet</code>, <code>tabLinkWrite</code>): each tab's link is kept in memory; the address is written only for the tab in front, and <code>switchTab</code> shows the tab's own link (or none). <code>history.replaceState</code> only, so Back still leaves the site (the owner: "Leave the site, as today (Recommended)"). The old writers go through it: the shared loss's <code>#kill=</code> (<code>setShareHash</code> removed), a new analysis's clear (<code>TOOL_LINK_RE</code> removed), the Group dossier's link, the Fleet tab's Close and the <code>#wh=</code> import's clean-up.</li>
+<li><b>Links:</b> Pilot <code>#pilot=&lt;id&gt;</code> once the pilot is known (the pilot only, no ship), or <code>#kill=</code> while a shared loss is shown; Group <code>#corp=</code> / <code>#alliance=</code>; Fleet only the <code>#fleet=</code> link it was opened from; Intel, Wormholes, Fit and Systems none.</li>
+<li><b>Incoming links</b> are stored for their tab before the reader switches to it, and replaced once their pilot or group is known (<code>#zkill=</code> &rarr; <code>#kill=</code>, <code>#pilotname=</code> &rarr; <code>#pilot=</code>). A link that fails stays, so a reload can try again; a run a link started keeps its link until the pilot is known (<code>opts.keepHash</code> kept, build review R1). A <code>#pilotname=</code> that is a group clears the Pilot tab's link.</li>
+<li><b>One link function per dossier</b>: <code>gdDossier</code>'s <code>cfg.linkOf(g)</code> replaces <code>cfg.setLink</code> (<code>gdLinkOf</code> for the Group tab); the Pilot dossier's is <code>pdLinkOf</code>. The address and Copy link both use them.</li>
+<li><b>Copy link</b> in both dossiers' heads, just before the &#9432;: the global button style, "Copied!" or "Copy failed" for 1100 ms (<code>copyLinkHtml</code>, <code>copyLinkOf</code>, <code>copyLinkPress</code>, <code>toolLinkBase</code>, one listener). It copies the page's address plus the dossier's link, never the address bar. The old "Copy share link" buttons are unchanged.</li>
+<li><b>Phone:</b> <code>.pd-head &gt; button{min-height:44px}</code> under 900 px, so Copy link and Read older are finger-sized.</li>
+<li><b>A fleet opened from a card</b> has no link of its own: the address is bare while the Fleet tab is in front, and the dossier's link comes back on Close (build review R2).</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li>New <code>tools/page_checks/tab_links_check.py</code>: the lingering <code>#corp=</code>; each tab's own link, <code>history.length</code> unchanged and no lookups on a switch; a late zKillboard answer lands on its own tab; every old link on load and on <code>hashchange</code>, failing links stay, <code>?query</code> kept, an unclaimed <code>#intel</code> survives; the Fleet tab from a dossier; Copy link's place, height at 390 px and what it copies; the source (two <code>replaceState</code> calls, no <code>pushState</code>). Five mutants, each fails.</li>
+<li><code>shared_kill_check.py</code>: after "See their losses" the address is the pilot's <code>#pilot=</code>. <code>group_analyzer_check.py</code>: the scratch copy's tab has no link, the Group tab's comes back; its mutant text follows <code>tabLinkSet</code>.</li>
+<li>Found at the build: the Wormholes tab asks ESI's <code>/universe/names/</code> each time it is shown, on main too (with the checks' stand-ins); the new check leaves it out of its count.</li>
+</ul>
+</body>
+</html>

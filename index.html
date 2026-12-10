@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fCDNDlXN8BJjT4CqhRruRpqISds2WQc3aBq9HpeDsUc='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UkGIVxvMANvN4DUA8gFyZVWuf4qW9VTauSMuEGqqksI='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -2479,6 +2479,7 @@
     .pd-row > .pd-w:has(> .pd-dim:only-child), .pd-row > .pd-f:has(> .pd-dim:only-child){display:none;}   /* a hull with no kills: no dash lines */
     .pd-key{margin-left:0;}
     .pd-head{flex-wrap:wrap;} .pd-head .ctx{white-space:normal; order:3; flex-basis:100%;}
+    .pd-head > button{min-height:44px;}   /* 087: Copy link and Read older finger-sized on a phone */
   }
   /* build queue 075 (roadmap/group-analyzer-plan.md, mockup Claude outputs/group_analyzer_mockup.html, layout I): the Group Analyzer. The
      dossier's rows, segments, chevrons and foot are the Pilot Dossier's (.pd-*); the filters in force are Intel's Feed chips (.it-fc);
@@ -3631,7 +3632,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.09.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.10.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -11350,7 +11351,44 @@ document.getElementById('debugToggle').addEventListener('click', () => {
 // dscan/not-dscan toggle before. Keyed by panel id suffix so a 4th tab later
 // is just one more entry in TAB_PANELS, not another rewrite of this function.
 const TAB_PANELS = ['intel', 'wh', 'dscan', 'group', 'pilot', 'fit', 'fleet'];   // 048: Wormholes right after Intel; 075: the Group Analyzer before the Pilot Analyzer   // the order of the tabs (v2026.10.30.1: Intel, System, Pilot, Fit; the page opens on Intel; v.94: Fleet, shown only while a fleet is open)
+// build queue 087 (roadmap/tab-links-plan.md, System dossier delivery 3; the owner: "Per-tab links + Copy link (Recommended)"): each tab keeps
+// its own link (TL.links, memory only) and the address bar shows the link of the tab in front. tabLinkSet is the one writer: a link for a
+// tab behind the front one is kept for it and written only when that tab comes to the front (switchTab), so a late answer can't put its
+// link over another tab's. replaceState only: no hashchange and no new history entry, so Back still leaves the site (the owner: "Leave the
+// site, as today (Recommended)").
+const TL = {front: 'intel', links: {}};
+function tabLinkWrite(hash){
+  if(typeof location === 'undefined' || typeof history === 'undefined') return;   // LESSON #36: stub DOM
+  const h = hash || '';
+  if((location.hash || '') === h) return;
+  try{ history.replaceState(null, '', h || location.pathname + location.search); }catch(e){ /* file:// in some browsers */ }
+}
+function tabLinkSet(tab, hash){
+  TL.links[tab] = hash || null;
+  if(TL.front === tab) tabLinkWrite(hash);
+}
+// 087: Copy link in a dossier's head (before its ⓘ; the owner: ""Copy link", old ones unchanged (Recommended)"). data-copy-link names the
+// dossier ('pd' the Pilot dossier, else a GD_TABS key, which is its tab); its link is asked for at the press, never read from the address bar, which can hold
+// an incoming link not yet resolved. The page's address without its hash plus that link, as shareLinkFor and fkShareLink build theirs.
+function toolLinkBase(){ return String((typeof location !== 'undefined' && location.href) || '').split('#')[0]; }
+function copyLinkHtml(src){ return copyLinkOf(src) ? `<button type="button" data-copy-link="${escapeHtml(src)}" title="Copy a link to this dossier">Copy link</button>` : ''; }   // none until the dossier has a link
+function copyLinkOf(src){ return src === 'pd' ? pdLinkOf() : GD_TABS[src] ? GD_TABS[src].link() : null; }
+async function copyLinkPress(btn, text){   // the loss menu's and the Fleet tab's Copied! / Copy failed, 1100 ms
+  const label = btn.dataset.lbl || (btn.dataset.lbl = btn.textContent);
+  btn.disabled = true;
+  try{ await navigator.clipboard.writeText(text); btn.textContent = 'Copied!'; }
+  catch(e){ btn.textContent = 'Copy failed'; }
+  setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 1100);
+}
+(function copyLinkInit(){
+  if(typeof document === 'undefined' || !document.addEventListener) return;   // LESSON #36: stub DOM
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('button[data-copy-link]') : null; if(!b) return;
+    const link = copyLinkOf(b.dataset.copyLink); if(link) copyLinkPress(b, toolLinkBase() + link);
+  });
+})();
 function switchTab(tab){
+  TL.front = tab; tabLinkWrite(TL.links[tab]);   // 087: the address follows the tab in front
   for(const key of TAB_PANELS){
     const active = key === tab;
     document.getElementById('tab' + key.charAt(0).toUpperCase() + key.slice(1)).style.display = active ? 'block' : 'none';
@@ -13284,9 +13322,8 @@ function parseKillLink(text){
 }
 // v2026.10.14.80 (the browser extension, the owner: "all three" menu items): #zkill=<killmail ID> (a zKillboard kill: the
 // hash comes from zKillboard, as for a pasted kill link), #pilot=<character ID> (a zKillboard pilot link: the name from
-// ESI) and #pilotname=<name> (selected text). Each runs what typing it would; the address keeps the link until another
-// analysis starts.
-const TOOL_LINK_RE = /(?:^|[#&?])(?:kill|zkill|pilot|pilotname)=/;
+// ESI) and #pilotname=<name> (selected text). Each runs what typing it would; the Pilot tab keeps the link until another
+// analysis starts (087: tabLinkSet; a run a link started replaces it with #pilot=<id> once the pilot is known, so a link that fails stays).
 // build queue 076 (D18; the owner at the review: "your recommendations are fine"): a selected name (#pilotname=, no id) is looked up once
 // and tried as a pilot, then an alliance, then a corporation (the Group Analyzer's search order, gdPickIds); a pilot's lookup is handed
 // to runFitCheck so ESI is asked once. Names over 37 characters can't be pilots but can be groups (up to TOOL_NAME_MAX).
@@ -13302,7 +13339,7 @@ async function runPilotFromLink(p){
     const c = (ids.characters || []).find(x => String(x.name).toLowerCase() === name.toLowerCase()) || (ids.characters || [])[0];
     if(!c){
       const g = gdPickIds(ids, name);
-      if(g){ setStatus(statusEl, ''); gdOpenLink(g.kind, g.id, g.name); return; }
+      if(g){ setStatus(statusEl, ''); tabLinkSet('pilot', null); gdOpenLink(g.kind, g.id, g.name); return; }   // 087: the name isn't a pilot
       setStatus(statusEl, withCode(`No pilot, corporation or alliance named "${name}" (the whole name, as the game writes it).`, 'SHARE-04'), true);
       return;
     }
@@ -13330,9 +13367,6 @@ async function runPilotFromLink(p){
 function shareLinkFor(f){
   const base = String((typeof location !== 'undefined' && location.href) || '').split('#')[0];
   return `${base}#kill=${f.killmailId}/${f.killmailHash}`;
-}
-function setShareHash(id, hash){   // the address bar shows the link of what's on screen (no hashchange: replaceState)
-  try{ history.replaceState(null, '', id ? `#kill=${id}/${hash}` : location.pathname + location.search); }catch(e){ /* file:// in some browsers */ }
 }
 async function runSharedKillmail(id, hash){
   const statusEl = document.getElementById('fitStatus');
@@ -13363,7 +13397,7 @@ async function sharedKillmailRun(id, hash, statusEl){
       return;
     }
   }
-  setShareHash(id, hash);
+  tabLinkSet('pilot', `#kill=${id}/${hash}`);   // the Pilot tab's link while the shared loss is on screen (087: only that tab's)
   setStatus(statusEl, `Fetching killmail ${id} from ESI…`);
   const r = await fetchKillmail({killmail_id: id, zkb: {hash}});
   if(r.error){ setStatus(statusEl, withCode(r.error + '.', r.code), true); return; }
@@ -13417,11 +13451,11 @@ async function runFitCheck(opts){
   // v2026.10.14.79: a zKillboard kill link (or this tool's share link) in the pilot box opens that killmail
   const link = parseKillLink(pilotName);
   if(link) return runSharedKillmail(link.id, link.hash);
-  // a new analysis: the address bar drops the link it came from (v.80: not when that link started it -- opts.keepHash)
-  if(!(opts && opts.keepHash === true) && typeof location !== 'undefined' && TOOL_LINK_RE.test(location.hash || '')) setShareHash(null);
-
   const btn = document.getElementById('fitBtn');
   if(isBusy('fitStatus')) return;
+  // a new analysis: the Pilot tab drops the link it showed (v.80: not when that link started it -- opts.keepHash; 087: any link, #corp= was
+  // left before; the pilot's own link is written once the pilot is known, below)
+  if(!(opts && opts.keepHash === true)) tabLinkSet('pilot', null);
   btn.disabled = true;
   currentPilotName = pilotName;
 
@@ -13434,6 +13468,7 @@ async function runFitCheck(opts){
       return;
     }
     currentCharacter = character;
+    tabLinkSet('pilot', `#pilot=${character.id}`);   // 087: the pilot only, no ship (the owner: "The pilot only (Recommended)")
     document.getElementById('pilotHeadName').textContent = character.name || pilotName;
     sideTagForPilot(character.id);   // v2026.10.14.81: Friendly / Hostile (v.87: in the affiliation box)
     paAff.esi = paAffStart(character.id);        // v2026.10.14.87: corporation, alliance; zKillboard stats after the analysis (finally)
@@ -13492,6 +13527,12 @@ async function runFitCheck(opts){
 // read, said so (the owner at the build review: "your plan works"). Every killmail from the list itself: no ESI read.
 const PD_ROWS = 8, PD_FIGHTS = 15, PD_PAGES = 3, PD_PAGE_N = 200, PD_YEAR_MS = 365 * 864e5, PD_FIGHT_GAP_MS = 3 * 3600 * 1000;
 const PD_SIZES = [['solo', 'Solo'], ['small', 'Small gang'], ['fleet', 'Fleet']];
+// 087: the Pilot dossier's link: the pilot only (the owner: "The pilot only (Recommended)"), or the Pilot tab's #kill= link while that shared loss is shown
+function pdLinkOf(){
+  if(!pd.charId) return null;
+  const k = TL.links.pilot || '';
+  return /^#kill=\d+\/[0-9a-f]{40}$/i.test(k) ? k : `#pilot=${pd.charId}`;
+}
 function pdSize(n){ return n <= 1 ? 'solo' : n <= 10 ? 'small' : 'fleet'; }   // D1: the player attackers on a kill
 // v2026.10.31.6 (the owner, on the Feed's kills: "what about the exact treatment from the dossier with fleet size on their kills list?"):
 // a killmail's fleet size drawn once, for the dossier's kill list and the Feed: the size's colour, then the players on it (NPCs left out)
@@ -13682,7 +13723,7 @@ function pdHtml(d){
   const sysRest = sys.slice(3).reduce((s, x) => s + x[1], 0);
   const span = pdSpan(d);
   const rowsBody = rows.length ? rows.map(rowHtml).join('') : `<div class="pr-msg pd-msg">${escapeHtml(pd.mode === 'all' ? 'No ships among their recent kills and losses (capsules, shuttles and rookie ships aren’t counted).' : `No ${PD_SIZES.find(x => x[0] === pd.mode)[1].toLowerCase()} kills among the ${d.nKills} read.`)}</div>`;
-  return `<div class="pd-head"><h3>${escapeHtml(cardName('dossier'))}</h3>${pdHeadCtxHtml(d, span)}<span class="sa-sp"></span>${infoBtnHtml('dossier')}</div>
+  return `<div class="pd-head"><h3>${escapeHtml(cardName('dossier'))}</h3>${pdHeadCtxHtml(d, span)}<span class="sa-sp"></span>${copyLinkHtml('pd')}${infoBtnHtml('dossier')}</div>
     <div class="pd-bar1"><span class="pd-seg" role="group" aria-label="Gang size">${seg}</span><span class="pd-key" aria-hidden="true">${key}</span></div>
     <div class="pd-cols" aria-hidden="true"><span>Hull</span><span class="r">Kills</span><span>Gang size</span><span>Weapons seen</span><span>Flies with</span><span>Kills mostly</span><span class="r">Last</span></div>
     ${rowsBody}${pdMoreHtml(d, all, rows)}
@@ -26694,6 +26735,7 @@ async function fkOpen(killId, hash, originId, shared, opts = {}){
     from, back: opts.back || (from === 'intel' ? 'intel' : from === 'group' ? 'group' : 'pilot'), fromCard: opts.card || 'gdossier', fromLabel: opts.label || '',   // 075: opts.from 'group' (a fight in the Group Analyzer, opts.label its name); 086 D2: opts.back the dossier's tab, opts.card its card name
     picks: opts.picks && (opts.picks.length > 1 || from === 'intel' || from === 'group') ? opts.picks : null, victimF: null,   // v2026.11.04.2: one Intel kill too (the owner: "treating any single killmails being sent from the intel tab the same as we do for multiple")
     mode: null, queue: [], wk: 0, pause: null, pauseT: 0, checking: false, ready: false});
+  if(!shared) tabLinkSet('fleet', null);   // 087: a fleet opened from a card has no link of its own (the owner: "Only the link it was opened from")
   fkShow(true); switchTab('fleet'); fkRender();
   sideEveNeed();   // v2026.11.09.2 (030): the Fleet tab shows sides; a changed read redraws it (sideEveApplied)
   const r = opts.km ? {km: opts.km} : await fetchKillmail({killmail_id: killId, zkb: {hash}});
@@ -27282,8 +27324,8 @@ function fkParseLink(s){
 function fkClose(){
   fk.gen++; clearTimeout(fk.pauseT); Object.assign(fk, {killId: null, km: null, members: [], err: null, queue: [], wk: 0, pause: null, pauseT: 0, checking: false, ready: false});
   const back = fk.back || 'pilot';
+  tabLinkSet('fleet', null);   // 087: a #fleet= link goes with the fleet; the tab it goes back to shows its own link again
   fkShow(false); switchTab(back);   // v2026.10.30.4: back where the fleet was opened from (Intel or the Pilot Analyzer)
-  if(typeof location !== 'undefined' && /(?:^|[#&])fleet=/.test(location.hash || '')){ try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){} }
 }
 (function fkInit(){
   const el = typeof document !== 'undefined' && document.getElementById && document.getElementById('fleetPanel');
@@ -27520,8 +27562,8 @@ function gdFocusKey(root){
   const at = [...a.attributes].find(x => x.name.startsWith('data-gd-'));
   return at ? `[${at.name}="${CSS.escape(at.value)}"]` : null;
 }
-// ---- the address (D15): #corp=<id> / #alliance=<id> while a group is open (no hashchange: replaceState, as setShareHash) ----
-function gdHashSet(g){ try{ history.replaceState(null, '', `#${g.kind === 'alliance' ? 'alliance' : 'corp'}=${g.id}`); }catch(e){ /* file:// in some browsers */ } }
+// ---- the link (D15): #corp=<id> / #alliance=<id> while a group is open; 087: the Group tab's link (tabLinkSet) and its Copy link ----
+function gdLinkOf(g){ return g && g.id ? `#${g.kind === 'alliance' ? 'alliance' : 'corp'}=${g.id}` : null; }
 // ---- the ways in (build queue 076, delivery 2, D16): a name elsewhere on the page that opens its group here; o.cls more classes,
 // o.tk the ticker: 'org' (orgTickerHtml, filled later) or its text ("[TK]"). One listener in gdInit for every one outside this tab ----
 function gdGoBtnHtml(kind, id, name, o = {}){
@@ -27537,7 +27579,7 @@ function gdGoPress(b){
 // functions find their own state (gd) and elements (gdEl) through this closure; inside it gdOpen, gdOpenLink and gdNm are the copy's own
 // (a dossier's presses open in that dossier) and hide the global wrappers below, which always mean the Group tab (D3).
 // cfg: {tab, ids: {panel, name, btn, status, title, crumb, strip, card, tabBtn} (any may be missing), keys: {pods, fold}, card: a CARD_NAMES key,
-// setLink: a function or null}
+// linkOf: g => the dossier's link or null (087: the tab's address and Copy link both use it)}
 const GD_TABS = {};   // one per tab (D3): 'group' now; 'dscan' at delivery 4
 function gdDossier(cfg){
   // the group open (g: {kind, id, name, ticker}), what was read (st), the dossier built from it (d), the strip's facts; the filters (D10: reset
@@ -27590,7 +27632,7 @@ function gdDossier(cfg){
     switchTab(cfg.tab);
     gd.g = g; gd.parent = parent || null; gd.st = null; gd.d = null; gd.facts = null; gd.older = false;
     gdFiltersReset();
-    if(cfg.setLink) cfg.setLink(g);
+    tabLinkSet(cfg.tab, cfg.linkOf ? cfg.linkOf(g) : null);   // 087: this tab's link (written while the tab is in front)
     setStatus(st, `Reading ${g.name || `this ${g.kind}`}'s kills from zKillboard…`);
     gdRender();
     await gdFacts(g, gen);
@@ -28020,7 +28062,7 @@ function gdDossier(cfg){
     return `<button type="button" data-gd-older="1"${escapeHtml(gd.older ? ' disabled' : '')}>${gdSpinHtml(gd.older)}${escapeHtml(gd.older ? 'Reading…' : 'Read older')}</button>`;
   }
   function gdCardHtml(d){
-    return `<div class="pd-head"><h3>${escapeHtml(cardName('gdossier'))}</h3>${gdHeadCtxHtml(d)}<span class="sa-sp"></span>${gdOlderHtml(d)}${infoBtnHtml('gdossier')}</div>`
+    return `<div class="pd-head"><h3>${escapeHtml(cardName('gdossier'))}</h3>${gdHeadCtxHtml(d)}<span class="sa-sp"></span>${gdOlderHtml(d)}${copyLinkHtml(cfg.tab)}${infoBtnHtml('gdossier')}</div>`
       + `<div class="gd-b${escapeHtml(gd.railOpen ? ' rail-open' : '')}"><aside class="gd-rail" aria-label="Filters">${gdRailHtml(d)}</aside><div class="gd-main">${gdReadHtml(d)}${gdChipsHtml(d)}${gdBodyHtml(d)}</div></div>`;
   }
   function gdRender(){
@@ -28153,10 +28195,11 @@ function gdDossier(cfg){
     if(name) name.addEventListener('keydown', (e) => { if(e.key === 'Enter') gdSearch(); });
   }
 
-  return {tab: cfg.tab, gd, open: gdOpen, openLink: gdOpenLink, render: gdRender, nm: gdNm, init: gdInit};
+  return {tab: cfg.tab, gd, open: gdOpen, openLink: gdOpenLink, render: gdRender, nm: gdNm, init: gdInit,
+    link: () => cfg.linkOf && gd.g ? cfg.linkOf(gd.g) : null};   // 087: the dossier's link (Copy link)
 }
 GD_TABS.group = gdDossier({tab: 'group', ids: {panel: 'groupPanel', name: 'groupName', status: 'groupStatus', title: 'groupTitle', crumb: 'gdCrumb',
-  strip: 'gdStrip', card: 'groupDossier', tabBtn: 'tabBtnGroup', btn: 'groupBtn'}, keys: {pods: GD_PODS_KEY, fold: GD_FOLD_KEY}, card: 'gdossier', setLink: gdHashSet});
+  strip: 'gdStrip', card: 'groupDossier', tabBtn: 'tabBtnGroup', btn: 'groupBtn'}, keys: {pods: GD_PODS_KEY, fold: GD_FOLD_KEY}, card: 'gdossier', linkOf: gdLinkOf});
 const gd = GD_TABS.group.gd;   // the Group tab's state by its old name (checks, the console)
 function gdOpen(g, parent, force){ return GD_TABS.group.open(g, parent, force); }
 function gdOpenLink(kind, id, name){ return GD_TABS.group.openLink(kind, id, name); }
@@ -35841,21 +35884,25 @@ function rsBind(root){
      || typeof document === 'undefined' || !document.getElementById || !document.getElementById('fitResults')) return;   // LESSON #36: stub DOM
   const go = () => {
     const h = location.hash || '';
+    // 087: an incoming link is stored as its tab's link before the reader switches to that tab (switchTab shows the tab's own link); it is
+    // replaced once its pilot or group is known, and stays when it fails, so a reload can try again
     let m = h.match(/(?:^|[#&])fleet=([^&]*)/);   // v.94: a shared fleet
     if(m){
+      tabLinkSet('fleet', h);
       const f = fkParseLink(m[1]);
       if(f){ if(f.killId !== fk.killId || !fk.km) fkOpen(f.killId, f.hash, null, f.shared); return; }
       fkShow(true); switchTab('fleet'); fk.km = null; fk.err = withCode('This fleet link isn\'t complete: it needs the killmail ID, its hash and the pilots as Copy share link writes them. Copy it again.', 'FLEET-01'); fkRender(); return;
     }
     m = h.match(/(?:^|[#&])zkill=(\d+)(?!\d)/);
-    if(m){ runSharedKillmail(Number(m[1]), null); return; }
+    if(m){ tabLinkSet('pilot', h); runSharedKillmail(Number(m[1]), null); return; }
     m = h.match(/(?:^|[#&])pilot=(\d+)(?!\d)/);
-    if(m){ runPilotFromLink({id: Number(m[1])}); return; }
+    if(m){ tabLinkSet('pilot', h); runPilotFromLink({id: Number(m[1])}); return; }
     m = h.match(/(?:^|[#&])pilotname=([^&]*)/);
-    if(m){ let n = ''; try{ n = decodeURIComponent(m[1].replace(/\+/g, ' ')); }catch(e){ n = ''; } runPilotFromLink({name: n, fromSel: true}); return; }
+    if(m){ tabLinkSet('pilot', h); let n = ''; try{ n = decodeURIComponent(m[1].replace(/\+/g, ' ')); }catch(e){ n = ''; } runPilotFromLink({name: n, fromSel: true}); return; }
     m = h.match(/(?:^|[#&])(corp|alliance)=(\d+)(?!\d)/);   // build queue 075 (D15): a group's dossier
-    if(m){ gdOpenLink(m[1] === 'corp' ? 'corporation' : 'alliance', Number(m[2])); return; }
+    if(m){ tabLinkSet('group', h); gdOpenLink(m[1] === 'corp' ? 'corporation' : 'alliance', Number(m[2])); return; }
     if(!/(?:^|[#&])kill=/.test(h)) return;
+    tabLinkSet('pilot', h);
     const k = parseKillLink(h);
     if(k && k.hash){ runSharedKillmail(k.id, k.hash); return; }
     switchTab('pilot');
@@ -37318,10 +37365,10 @@ async function whShareImport(){
   const add = pv.querySelector('[data-it-whadd]'); (add || ta).focus({preventScroll: true});
 }
 // P18: a #wh= link opens the Wormholes tab with Share's Import filled and its preview shown; nothing is added without the press; the address is
-// cleaned at once (as #fleet=). Read here, not in sharedKillLinkInit, which runs before this part of the script exists.
+// cleaned at once (087: by switchTab, the Wormholes tab having no link). Read here, not in sharedKillLinkInit, which runs before this part of the script exists.
 async function whLinkOpen(){
   const m = /(?:^|[#&])wh=([A-Za-z0-9_-]+)/.exec(typeof location === 'undefined' ? '' : location.hash || ''); if(!m) return;
-  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){ }
+  tabLinkSet('wh', null);   // 087: the Wormholes tab keeps no link (the import is asked once); the address is cleaned as it comes to the front
   switchTab('wh'); whMake(); if(!whS.el) return; whPaint(true); whPopClose(); whPop('share'); await whShareBox('imp', true);
   const box = whSharePop().querySelector('#whShImp'), bs = box.querySelector('.it-whp-bs');
   if(typeof DecompressionStream !== 'function'){ bs.textContent = 'This browser can’t open a chain link: ask for the text instead.'; return; }

@@ -519,7 +519,7 @@ SCRATCH = """() => { const w = document.getElementById('tabWh'), s = document.cr
     + '<div class="card pd-card gd-card" id="gdTCard" hidden></div>';
   w.appendChild(s);
   GD_TABS.t = gdDossier({tab: 'wh', ids: {panel: 'gdTPanel', name: 'gdTName', btn: 'gdTBtn', status: 'gdTStatus', title: 'gdTTitle', crumb: 'gdTCrumb',
-    strip: 'gdTStrip', card: 'gdTCard'}, keys: {pods: 'tvGdTestPods', fold: 'tvGdTestFold'}, card: 'gdossier', setLink: null});
+    strip: 'gdTStrip', card: 'gdTCard'}, keys: {pods: 'tvGdTestPods', fold: 'tvGdTestFold'}, card: 'gdossier', linkOf: null});
   GD_TABS.t.init(); }"""
 T = 'GD_TABS.t.gd'
 def t_ready(pg, gid): pg.wait_for_function(f"() => {T}.g && {T}.g.id === {gid} && {T}.d && !document.querySelector('#gdTCard').hidden && (!{T}.facts || {T}.facts.zk.state !== 'wait')", timeout=120000)
@@ -558,7 +558,11 @@ def s_two(b, html):
                      f" az: gd.facts && gd.facts.zk && gd.facts.zk.state, bz: {T}.facts && {T}.facts.zk && {T}.facts.zk.state}})")
     if st['same'] or st['sd'] or st['a'] != ALLY or st['b'] != CORPS[2] or not st['ad'] or not st['bd'] or st['ad'] == st['bd']: out.append(f'each copy its own group and dossier: {st}')
     if pg.locator('#groupDossier .pd-rw').count() == 0 or pg.locator('#gdTCard .pd-rw').count() == 0: out.append('each card drawn in its own element')
-    if pg.evaluate('location.hash') != f'#alliance={ALLY}': out.append(f'the address is still the Group tab\'s (the scratch copy writes none): {pg.evaluate("location.hash")}')
+    # 087 (roadmap/tab-links-plan.md): the address follows the tab in front: the scratch copy's (the Wormholes tab) has no link; the Group tab's again
+    if pg.evaluate('location.hash') != '': out.append(f'the scratch copy\'s tab in front: no link (it has none): {pg.evaluate("location.hash")}')
+    pg.evaluate("() => switchTab('group')")
+    if pg.evaluate('location.hash') != f'#alliance={ALLY}': out.append(f'the Group tab in front: its own link again: {pg.evaluate("location.hash")}')
+    pg.evaluate("() => switchTab('wh')")
     # filters: the scratch copy's own; an ⓘ panel open in the Group tab doesn't hold the scratch copy's redraw
     if not pg.evaluate("() => { const d = document.querySelector('#groupDossier details.info-pop'); if(d) d.open = true; return !!d; }"): out.append('the Group tab\'s card has its ⓘ panel')
     md = pg.evaluate("() => { const b = document.querySelector('#gdTCard .gd-rail [data-gd-mode]:not([data-gd-mode=\"all\"])'); if(!b) return null; b.click(); return b.dataset.gdMode; }")
@@ -616,7 +620,7 @@ def mutate(src, old, new):
 MUTANTS = [
     ('the loss-victim join removed', "gp: new Set([l.victim.character_id]), c: 1,", "gp: new Set(), c: 1,", s_main),
     ('the capsule filter removed', "const count = (k) => gd.pods || !isPod(k);", "const count = (k) => true;", s_main),
-    ('filters not reset on another group', "    gdFiltersReset();\n    if(cfg.setLink) cfg.setLink(g);", "    if(cfg.setLink) cfg.setLink(g);", s_corps),   # 086: inside gdDossier
+    ('filters not reset on another group', "    gdFiltersReset();\n    tabLinkSet(cfg.tab,", "    tabLinkSet(cfg.tab,", s_corps),   # 086: inside gdDossier; 087: tabLinkSet
     ('whole killmails kept', "trim: kind === 'kills' ? (x) => gdTrimKill(x, g) : pdTrimLoss", "trim: kind === 'kills' ? (x) => Object.assign(gdTrimKill(x, g), {attackers: x.attackers}) : pdTrimLoss", s_main),
     ('the anchor test removed (077 D1)', "const c = open.filter(f => near(f.anchor, it.s) && links(f, it));", "const c = open.filter(f => links(f, it));", s_rule),
     ('the window back to 3 h (077 D1)', "const GD_FIGHT_GAP_MS = 30 * 60 * 1000,", "const GD_FIGHT_GAP_MS = 3 * 3600 * 1000,", s_rule),
