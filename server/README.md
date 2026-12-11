@@ -36,7 +36,11 @@ its address in the page. It is deployed by hand (the owner's choice), never by a
 
 ## Deploying
 
-You need Node.js and a Cloudflare account. From this folder (`server/`), in a terminal:
+You need Node.js and a Cloudflare account. From this folder (`server/`), in a terminal.
+
+On Windows PowerShell, `npm` and `npx` may stop with "running scripts is disabled on this system" (PowerShell's script policy refuses
+`npm.ps1`). Type `npm.cmd` and `npx.cmd` instead (for example `npx.cmd wrangler deploy --env test`): they do the same thing without that
+policy. Command Prompt (cmd.exe) doesn't have the problem.
 
 1. **Install Wrangler in this folder** (once): `npm init -y`, then `npm install --save-dev wrangler`. That makes a `package.json` and
    `node_modules/` here (the first command keeps npm from using a `package.json` in a folder above). Neither is committed (`.gitignore`);
