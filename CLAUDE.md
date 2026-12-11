@@ -13,7 +13,8 @@ A build session's clone lacks it: copy it in from the Project first (build queue
 
 **The served copy** (build queue 027; Project doc roadmap/page-publish-plan.md): threatvector.space serves what
 `tools/publish.py` makes from `main` (`.github/workflows/pages.yml`, on every merge): every tracked file as is except the mockups in
-`Claude outputs/` (`NOT_SERVED`, page unchanged after v2026.11.08.4: served, they shared the site's browser storage), and index.html
+`Claude outputs/` (`NOT_SERVED`, page unchanged after v2026.11.08.4: served, they shared the site's browser storage), the shared maps
+server `server/` (089) and the owner's hand test helpers `tools/handtest/`, and index.html
 without comments (the script through `tools/publish/strip_js.js`: acorn, a copy kept in `tools/publish/`, checked against npm in
 the workflow; CSS and HTML comments by a small scanner; the CSP hash rewritten). The repo keeps the commented source; nothing in
 `_site` is edited by hand. Error reports quote codes, not line numbers, so the two copies needn't line up.
@@ -101,6 +102,11 @@ Before changing any calculation:
      the new page still reads what the older page wrote (upgrading is safe), and the older page still reads what the new
      page writes (reverting is safe; keep an existing key's form and put new data under a new key). Say both in the body.
    - The owner reads the diff and merges; GitHub Pages publishes only after his merge. The reply links the pull request.
+   - The owner's hand test (in the reply and the pull request) starts with `tools\handtest\handtest.cmd <branch>` and ends with
+     `tools\handtest\handtest.cmd main` (`tools/handtest/README.md`: it switches branch, redeploys the test Worker when `server/`
+     changed, starts the page on localhost:8000); the manual commands follow beneath as a fallback. A change to the server's wire
+     messages (`server/core/room.mjs`, `server/worker.mjs`) updates the server hand test page, `tools/handtest/handtest.html`, in the
+     same pull request.
    - A session without write access delivers as before: the files into the owner's folder, and a commit message in the
      reply (Summary + Description as above) for him to commit himself (the owner, 2026-10-30).
    After the last edit to index.html: `python3 -I tools/csp_hash.py --write` (v2026.11.07.3; the CSP names the script by hash).

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Threat Vector: server hand test (local)</title>
+<style>
+  body{font:14px/1.45 system-ui,'Segoe UI',sans-serif; background:#10151a; color:#d7dee4; margin:24px; max-width:1100px}
+  h1{font-size:18px; margin:0 0 4px} .note{color:#8a98a4; margin:0 0 16px}
+  section{background:#161d24; border:1px solid #26313b; border-radius:6px; padding:12px; margin:0 0 12px}
+  section h2{font-size:13px; text-transform:uppercase; letter-spacing:.5px; color:#8a98a4; margin:0 0 8px}
+  .row{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:6px 0}
+  input,select{background:#0c1014; color:#d7dee4; border:1px solid #33414d; border-radius:4px; padding:6px 8px; font:inherit}
+  button{background:none; color:#e3a64a; border:1px solid #e3a64a; border-radius:4px; padding:6px 12px; font:inherit; cursor:pointer}
+  button:hover{background:#2a2216} button.quiet{color:#9fb0bd; border-color:#40505d}
+  #login{font-weight:600} #login.ok{color:#5cc98a} #login.bad{color:#e5534b}
+  #log{background:#0c1014; border:1px solid #26313b; border-radius:6px; padding:10px; min-height:220px; white-space:pre-wrap; word-break:break-all; font:12px/1.5 ui-monospace,Consolas,monospace}
+  .out{color:#7fb8d6} .in{color:#d7dee4} .err{color:#e5534b} .sys{color:#8a98a4}
+</style>
+</head>
+<body>
+<h1>Server hand test</h1>
+<p class="note">A local helper for the owner's hand tests (tools/handtest/README.md), never served on threatvector.space. Log in with EVE on <a href="/" style="color:#7fb8d6">http://localhost:8000/</a> in this same tab first, then come back to this page in that tab: it gets fresh tokens from the page itself, so nothing needs pasting. Newest lines first.</p>
+
+<section>
+  <h2>Setup</h2>
+  <div class="row"><label>Test Worker address <input id="addr" size="58"></label><button id="save" class="quiet">Save</button></div>
+  <div class="row">Login: <span id="login">checking…</span></div>
+</section>
+
+<section>
+  <h2>Steps</h2>
+  <div class="row"><button data-a="auth">1 · Auth</button><span class="sys">shows the fields and creator; copies your character id</span></div>
+  <div class="row"><button data-a="newmap">2 · New map</button><label>name <input id="mapname" value="Test" size="16"></label><label>map id <input id="mapid" size="66"></label></div>
+  <div class="row"><button data-a="connect">3 · Connect</button><button data-a="add">4 · Add a system</button><button data-a="mark">5 · Status, tag, note, place</button><button data-a="bad">5 · Too-long tag</button><button data-a="close" class="quiet">Close socket</button></div>
+  <div class="row"><button data-a="acl">6 · Set role</button><label>character id <input id="who" size="12"></label><select id="role"><option value="viewer">viewer</option><option value="member">member</option><option value="manager">manager</option><option value="admin">admin</option><option value="blocked">blocked</option><option value="">remove from the list</option></select></div>
+  <div class="row"><button data-a="reuse">7 · Reuse a ticket</button><button data-a="mine">8 · My maps</button><button data-a="del">10 · Delete the map</button><button data-a="clear" class="quiet">Clear the log</button></div>
+</section>
+
+<pre id="log"></pre>
+<iframe id="pg" title="the page, for its login" style="display:none"></iframe>
+
+<script>
+// Threat Vector's server hand test (build queue 089 on; tools/handtest/README.md). Opened from the owner's local server at
+// http://localhost:8000/tools/handtest/handtest.html; tools/publish.py never serves tools/handtest/ on the site.
+// The real page loads in a hidden frame of this tab: a frame shares the tab's sessionStorage, so the page sees this tab's EVE login and
+// its own ssoAccess() hands out fresh access tokens. Everything else is plain fetch and WebSocket to the test Worker.
+// A change to the server's wire messages (server/core/room.mjs, server/worker.mjs) updates this page in the same pull request.
+const $ = (id) => document.getElementById(id);
+const K_ADDR = 'tvHandTestAddr', K_MAP = 'tvHandTestMap';
+const TEST_WORKER = 'https://threatvector-maps-test.threatvector.workers.dev';   // the test Worker (the account's subdomain renamed 2026-12-11, 090's review)
+$('addr').value = localStorage.getItem(K_ADDR) || TEST_WORKER;
+$('mapid').value = localStorage.getItem(K_MAP) || '';
+const A = () => $('addr').value.trim().replace(/\/+$/, '');
+$('save').addEventListener('click', () => { localStorage.setItem(K_ADDR, A()); say('sys', 'address saved'); });
+$('mapid').addEventListener('change', () => localStorage.setItem(K_MAP, $('mapid').value.trim()));
+
+function say(kind, ...parts){
+  const line = document.createElement('div'); line.className = kind;
+  line.textContent = new Date().toLocaleTimeString() + '  ' + parts.map(p => typeof p === 'string' ? p : JSON.stringify(p)).join(' ');
+  $('log').prepend(line);
+}
+
+const pg = $('pg');
+const pageReady = new Promise(res => { pg.addEventListener('load', () => res(), {once: true}); pg.src = '/'; });
+async function token(){
+  await pageReady;
+  const w = pg.contentWindow;
+  if(!w || typeof w.ssoAccess !== 'function') throw new Error('the page did not load in the hidden frame');
+  try{ return await w.ssoAccess(); }
+  catch(e){ throw new Error('this tab is not logged in: open http://localhost:8000/ in this tab, log in on the EVE tab, then come back here'); }
+}
+token().then(() => { $('login').textContent = 'ready (this tab is logged in with EVE)'; $('login').className = 'ok'; })
+       .catch(e => { $('login').textContent = e.message; $('login').className = 'bad'; });
+
+function need(){ if(!/^https:\/\/[^/]+$/.test(A())) throw new Error('type the test Worker address first (https://…workers.dev), then Save'); }
+async function post(path, body){
+  need();
+  const r = await fetch(A() + path, {method: 'POST', body: JSON.stringify(body)});
+  let j = null; try{ j = await r.json(); }catch(e){ j = null; }
+  return {status: r.status, body: j};
+}
+async function ticket(){
+  const r = await post('/auth', {token: await token()});
+  if(!r.body || !r.body.ticket) throw new Error('/auth answered ' + r.status + ' ' + JSON.stringify(r.body));
+  return r.body.ticket;
+}
+const mapId = () => { const id = $('mapid').value.trim(); if(!/^[0-9a-f]{64}$/.test(id)) throw new Error('no map id yet: press New map, or paste one'); return id; };
+const wsUrl = (id) => A().replace(/^https/, 'wss') + '/maps/' + id + '/ws';
+
+let ws = null;
+function open(t, tag){
+  const s = new WebSocket(wsUrl(mapId()), ['tv1', 'tk.' + t]);
+  s.addEventListener('open', () => { say('sys', tag, 'open'); s.send(JSON.stringify({t: 'hello', v: 1})); });
+  s.addEventListener('message', e => say(/"t":"err"/.test(e.data) ? 'err' : 'in', tag, '←', e.data));
+  s.addEventListener('close', e => { say('sys', tag, 'closed', e.code, e.reason || ''); if(ws === s) ws = null; });
+  return s;
+}
+function send(m){
+  if(!ws || ws.readyState !== 1){ say('err', 'not connected: press Connect first'); return; }
+  ws.send(JSON.stringify(m)); say('out', '→', m);
+}
+
+const acts = {
+  async auth(){
+    const r = await post('/auth', {token: await token()}), b = r.body || {};
+    say(r.status === 200 ? 'in' : 'err', 'auth', r.status, b.err ? {err: b.err} : {fields: Object.keys(b).join(', '), creator: b.creator, corp: b.corp ? 'yes' : 'none', alliance: b.alliance ? 'yes' : 'none'});
+    if(b.char){ try{ await navigator.clipboard.writeText(String(b.char)); say('sys', 'your character id is on the clipboard'); }catch(e){ say('sys', 'your character id: ' + b.char); } }
+  },
+  async newmap(){
+    const r = await post('/maps', {ticket: await ticket(), name: $('mapname').value});
+    say(r.status === 200 ? 'in' : 'err', 'new map', r.status, r.body);
+    if(r.body && r.body.id){ $('mapid').value = r.body.id; localStorage.setItem(K_MAP, r.body.id); }
+  },
+  async connect(){ if(ws) ws.close(1000); ws = open(await ticket(), 'socket'); },
+  add(){ send({t: 'ops', id: 1, ops: [{op: 'sys+', id: 31000005}]}); },
+  mark(){ send({t: 'ops', id: 2, ops: [{op: 'sys', id: 31000005, f: {st: 'home', tag: 'Test', notes: 'hello'}}, {op: 'pos', id: 31000005, at: [100, 50], lock: true}]}); },
+  bad(){ send({t: 'ops', id: 3, ops: [{op: 'sys', id: 31000005, f: {tag: 'TOOLONGTAG'}}]}); },
+  acl(){
+    const id = Number($('who').value.trim());
+    if(!Number.isInteger(id) || id <= 0){ say('err', 'type a character id first (the other character\'s Auth puts it on its clipboard)'); return; }
+    send({t: 'acl', kind: 'char', id, role: $('role').value || null});
+  },
+  async reuse(){ const t = await ticket(); open(t, 'first'); open(t, 'second'); say('sys', 'one of the two should answer ticket-used'); },
+  async mine(){ const r = await post('/maps/mine', {ticket: await ticket()}); say(r.status === 200 ? 'in' : 'err', 'my maps', r.status, r.body); },
+  async del(){
+    const id = mapId(); if(!confirm('Delete the map ' + id.slice(0, 12) + '…? This can\'t be undone.')) return;
+    const r = await post('/maps/' + id + '/delete', {ticket: await ticket()});
+    say(r.status === 200 ? 'in' : 'err', 'delete', r.status, r.body);
+  },
+  close(){ if(ws) ws.close(1000); else say('sys', 'no socket open'); },
+  clear(){ $('log').textContent = ''; },
+};
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if(!b) return;
+  try{ await acts[b.dataset.a](); }catch(err){ say('err', err.message); }
+});
+window.tv = {send, post, ticket, token, acts};   // for anything the buttons don't cover, in this page's console: await tv.post('/maps/mine', {ticket: await tv.ticket()})
+</script>
+</body>
+</html>
