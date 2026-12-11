@@ -724,6 +724,14 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   folded; More… on a finished run says Done for Start over. A pin is `pin` on the run in `tvWhMassRuns` (`hmRunPin`; `hmRunSave` takes it from the
   stored copy). Saved runs: Pinned (n) by type A to Z then newest, then Other runs; each row's text a toggle unfolding its result and steps
   (`hmRunRxHtml`, `H.rx`, panel state only). `wormhole_mass_check.py` (`done_cases`).
+  Build queue 088 (v2026.12.11.1; roadmap/mass-saved-runs-plan.md, mockup `Claude outputs/saved_runs_mockup.html`; the owner: "what if we treated the
+  panel like two tabs? new run vs saved runs?"): two tabs under the heading (`hmTabsHtml`, the losses tabs' `.subtab-btn`; New run, This run while a run
+  is open or changed; Saved runs with its count; `H.tab`, memory only, ←/→). Saved runs is a list like Signatures (`hmSavedHtml`: `hmBarHtml` with
+  select-all and Open / Pin·Unpin / Delete as `button.wh-lib`, the delete question in the bar; sections Pinned and Other runs by `whSecHeadHtml(…, hm)`;
+  rows `.hm-rr` picked by whLPick's rule, `hmRowPick`, `H.sel`). The pinned line's actions are icons (`hmIconsHtml`, named by `aria-label`; More… went);
+  Done and Delete this run also under a run under way (`hmClose`: kept, marked `shut` in `tvWhMassRuns` so `hmOpen` doesn't reopen it; Open clears it,
+  D17); a finished run's pin at its end card's top right (`hmEndPinHtml`). Redo (`hmRedo`, `H.redo`, memory only) holds only while the run and its log
+  array are the ones Undo left (`hmRedoOk`). `wormhole_mass_check.py` (`saved_cases`; `more()` presses what More… held, by name).
   Build queue 073 (v2026.11.26.2; roadmap/wh-tree-layout-plan.md, mockup `Claude outputs/wh_tree_mockup.html`; the owner: "ideally, i'd like to be
   able to move a system w/out it automatically moving any others"): a tree per chain from Home (else your first k-space entry; `whLayout`, Home first,
   a parent centred on its children); placed systems (moved, locked or pinned) never move, every other one grows from the nearest placed system above
