@@ -88,7 +88,7 @@ def run(b, html, w):
     box = pg.evaluate(BOX)
     old = pg.evaluate("() => document.querySelectorAll('.wh-panels, .wh-pn, .wh-pnh').length")
     if old: out.append(f'{tag} the stacked panels (and the phone tab bar) should be gone: {old}')
-    rail = pg.evaluate(R, '.wh-rail button'); zoom = pg.evaluate(R, '.wh-ctl [data-wh-z="fit"]'); topl = pg.evaluate(R, '.wh-topl .wh-ctx')
+    rail = pg.evaluate(R, '.wh-rail button'); zoom = pg.evaluate(R, '.wh-ctl [data-wh-z="fit"]'); topl = pg.evaluate(R, '.wh-topl .wh-mapb')   # 090: the map button replaced the "you're in" line
     sz = 44 if phone else 30
     if not (rail and round(rail[2] - rail[0]) == sz and round(rail[3] - rail[1]) == sz): out.append(f'{tag} one rail button, {sz} px: {rail}')
     elif rail[0] - box[0] > 12: out.append(f'{tag} the rail at the map\'s left edge: {rail} {box}')
@@ -110,7 +110,7 @@ def run(b, html, w):
         if not inside(pn, [box[0], box[1], box[2], max(box[3], box[1] + 400)]): out.append(f'{tag} the panel inside the map: {pn} {box}')
         if over(pn, ctl): out.append(f'{tag} the panel clear of the button row')
         if not phone and over(pn, mini): out.append(f'{tag} the panel clear of the overview')
-        if phone and (mini is not None or pg.evaluate(R, '.wh-topl .wh-ctx') is not None): out.append(f'{tag} the overview and the "you\'re in" line hidden while the sheet is open')
+        if phone and (mini is not None or pg.evaluate(R, '.wh-topl .wh-mapb') is not None): out.append(f'{tag} the overview and the "you\'re in" line hidden while the sheet is open')
         rb = pg.evaluate("() => { const s = getComputedStyle(document.getElementById('whPnSum')); return [s.borderTopLeftRadius, s.boxShadow.includes('24px'), s.backgroundColor, s.borderTopColor]; }")
         pv = pg.evaluate("() => { const d = document.createElement('div'); d.style.cssText = 'background:var(--panel); border-top:1px solid var(--line)'; document.body.appendChild(d); const s = getComputedStyle(d), o = [s.backgroundColor, s.borderTopColor]; d.remove(); return o; }")
         if not (rb[0] == '6px' and rb[1] and rb[2] == pv[0] and rb[3] == pv[1]): out.append(f'{tag} the site panel style (rule B): {rb} vs {pv}')

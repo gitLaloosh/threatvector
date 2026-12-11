@@ -217,6 +217,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #180 A planned mutant can be equivalent to the code: work out whether it changes any result before relying on it (rounding up then comparing with a whole step is the same as comparing the raw value), and mutate what can differ instead.
 - #190 "Offered, never picked" is for the riskier choice: a held-back safe step offered beside a risky one closes the hole. The finisher's safe trip was a card beside a risky step, so following the steps closed it; follow a planner's own recommended step to the end, over the whole range, in a check. See also #178.
 - #191 A time fixed so a result repeats must not cross a boundary the result depends on: cap it below the next change of state (a polarization ending), so what is shown matches what the game does.
+- #193 A stand-in socket must not stall the others, and a made-up sequence number must be put back: no close() inside Playwright's sync socket handlers; restore made-up state right after.
 
 **Intel and live data (chat logs, zKillboard's feed)**
 
@@ -3130,3 +3131,17 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **Do this instead:** a question, warning or note that belongs to a sticky bar is drawn inside it (`hmSumHtml`: both questions inside
   `.hm-sum`, as WH-01 already was); check it with the box scrolled to the end, at the size where the box scrolls (a phone), and keep a mutant
   that draws it outside.
+
+## 193. A stand-in socket must not stall the others, and a made-up sequence number must be put back
+
+- **What happened (build queue 090, at the build, 2026-12-11):** `shared_map_check.py` hands the page's WebSockets to the real map server through
+  Playwright's `route_web_socket` (sync API). With an `on_close` handler that called the route's `close()`, every other socket's messages waited
+  until some later call: an Admin's change arrived long after the check had read the other member's copy, and the reconnect case failed for no
+  reason in the page. Separately, a case fed the page a bad `ops` message with `seq` one past the page's own to test the drop; the page rightly
+  moved its `seq` on, so the next reconnect asked the server for changes after a number the server's own next change then had, and missed it.
+- **How it was caught:** logging every bridge command and its sends showed the server sending at once; the page's own received-message log and
+  its `seq` right after the close showed where the number came from.
+- **Do this instead:** in Playwright's sync socket routes, don't close a route from inside its handlers (leave `on_close` unset; make a server
+  "down" another way, here `/auth` answering 503), and let the stand-in settle its own late sends before each answer. A test that feeds made-up
+  state the real server never had (a `seq`, an id) puts it back right after, or every later case runs on a history that never happened.
+

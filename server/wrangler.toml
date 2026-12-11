@@ -20,6 +20,8 @@ new_sqlite_classes = ["MapRoom", "Directory"]
 [env.test]
 name = "threatvector-maps-test"
 vars = { ORIGIN = "http://localhost:8000", CLIENT_ID = "659bdd63a604458e95c419de3373fdc3" }
+workers_dev = true      # build queue 090: the page reaches it at its workers.dev address (SH_HOSTS); said here, as the deploy asked
+preview_urls = false    # no preview addresses for uploaded versions
 durable_objects.bindings = [
   { name = "MAPS", class_name = "MapRoom" },
   { name = "DIRECTORY", class_name = "Directory" },
@@ -29,6 +31,8 @@ observability = { enabled = false }
 [env.live]
 name = "threatvector-maps"
 vars = { ORIGIN = "https://threatvector.space", CLIENT_ID = "eff6eec96b2e44cbb6a594f5e160a2e1" }
+workers_dev = true      # build queue 090: the page reaches it at its workers.dev address (SH_HOSTS); said here, as the deploy asked
+preview_urls = false    # no preview addresses for uploaded versions
 durable_objects.bindings = [
   { name = "MAPS", class_name = "MapRoom" },
   { name = "DIRECTORY", class_name = "Directory" },

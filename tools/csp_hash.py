@@ -20,7 +20,10 @@ serves. This tool does the same; hashing the raw CRLF bytes would write a hash t
 import sys, os, re, hashlib, base64
 
 EXPECTED = ("default-src 'none'; script-src 'sha256-{hash}'; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; "
-            "connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; "
+            "connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com "
+            # build queue 090 (plan 1b D8): the shared maps servers (test, live), each over https and wss
+            "https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev "
+            "https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; "
             "worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'")
 META_RX = re.compile(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)">')
 SCRIPT_RX = re.compile(r'<script\b[^>]*>(.*?)</script', re.S | re.I)

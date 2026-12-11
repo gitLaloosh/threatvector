@@ -159,14 +159,16 @@ logged in, the tab shows the name, an "EVE login" tag and Log out; the typed pil
 server: no client secret anywhere, **no scope** at login with nothing picked. A switch turned on while logged in without its permission
 waits ("Needs EVE's OK", the EVE lamp amber) for one Continue to EVE (`data-sso="eve-go"`); it turns off with SSO-07 only when a
 trip comes back without it or ESI answers 403 (the owner, 032). So:
-- **The login is optional.** Nothing may require it: typing a pilot, hand-kept Standings and EFT pastes all stay.
+- **The login is optional, except for shared maps. Nothing else may require it** (build queue 090; the owner: "EVE login + access lists
+  (Recommended)"): typing a pilot, hand-kept Standings, EFT pastes and your own Wormholes map all stay.
 - **The address is cleaned before any request:** `SSO_RET` at the top of the script takes code/state/error out of the address
   (keeping other parameters and the hash) before `gdVersionCheck` or anything else asks anything; `ssoFinish` uses it after start-up.
 - **Every request to login.eveonline.com goes through `ssoFetch`** (its host only, `credentials: 'omit'`, no cache, no referrer),
   called only from the functions in `SSO_SITES` in `tools/check_request_gates.py`; the host is written once, `const SSO_HOST`.
   Only JSON answers are read (`ssoJson`; an HTML error page is its status number). The endpoints come from CCP's metadata, never
   hard-coded.
-- **Tokens:** the access token in memory only, sent only to ESI by esiFetch's auth branch (Phase 2); the refresh token and `{id,
+- **Tokens:** the access token in memory only, sent only to ESI by esiFetch's auth branch (Phase 2) and, since build queue 090, once to
+  Threat Vector's own map server as `/auth`'s body by `shAuth` (the one gated path, the owner: "Yes, one gated path (Recommended)"); the refresh token and `{id,
   name}` in sessionStorage (`tvSsoRefresh`, `tvSsoWho`; `tvSsoPending` for the press; `tvSsoTab` since Phase 2), never localStorage.
   Log out revokes it and clears the pilot, and keeps the picks (`tvOnlineShow`, `tvEveStand`, `gameLoc`; the owner, 032); the revoke takes the app off EVE's authorized-apps list for that character (the owner's
   hand test, 2026-11-08: the list shows live logins only, the dev and live apps separately), so never say EVE "keeps" a permission
@@ -753,6 +755,33 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   release, pins in `tvWhChain.pos` like moves, Rearrange drops them); the direction by fit (`whTreeDir`, `WH_FLIP` 1.25, `M.dir` in memory, `M.dirNew`
   from Rearrange; since 074 only chains with a system the page lays out count, and take rows: a landmark set aside, connected to nothing, doesn't turn the tree); a new system you caused (a jump into it, + Add) out of view: `whS.showNew` run by whPaint (`whShowNew`: zoom out to `WH_FLOOR` 0.7,
   then pan), held with "you moved" while a drag or a pinch is under way. `wormhole_tree_check.py`.
+- **Shared wormhole maps** (v2026.12.11.3, build queue 090, delivery 1b; Project docs roadmap/shared-maps-1b-plan.md and shared-maps-1a-plan.md,
+  mockup in the Project's roadmap/shared-maps-mockup/; the server is `server/`, 089; the owner: "Kept apart, switch between them (Recommended)",
+  "Read-only until back (Recommended)", "Local logs now, logins later (Recommended)"): the Wormholes map's top left is the map's name as a button
+  (`.wh-mapb`, Maps: your map, your shared maps, those your lists let you into from `/maps/mine`; New and Join as header icons) and, on a shared
+  map, who's on (`.wh-whob`, the map's panel: Live, On now, the access list, the invite link and ⋯ with Leave and the Admin's Remove all and
+  Delete, each asking first). The old context line (`whCtxHtml`) is gone (the owner: "this is not helpful and it just takes up space"). So:
+  - **Kept apart:** one state in front (`whS`); `shSwitch` swaps it whole, your own map aside in `sh.aside`. The four save functions (`whSave`,
+    `whMkSave`, `whSgSave`, `whEndSave`) write your own map's keys only while it's in front; with a shared map in front they call `shEdited`,
+    which diffs the wire copy (`shToWire`, `shDiff`) into the server's ops, or, read-only (offline or a Viewer, `shRo`), puts the map back with
+    one line. Your jumps and Intel's way in always go to your own map (`shOnOwn`, from `whSeen` and `whEntry`). Each shared map's copy is
+    `tvWhSh:<id>`; your maps `tvWhShList` (`left`: maps you left, not offered again until their link is opened); `tvWhTrack` the Track switches.
+  - **The server:** only `SH_HOSTS` (the test Worker for http://localhost:8000, the live one for threatvector.space; neutral workers.dev names:
+    never an address with a person's name in the repo). Every request through `shFetch` (that host, no cookies or referrer), called only from
+    `shAuth`, `shMine`, `shCreate`, `shDelete`; the EVE token only in `/auth`'s body, every other request a single-use ticket; one WebSocket,
+    from `shConnect`, subprotocols `tv1` and `tk.<ticket>`, only for the map in front (`check_request_gates.py`). The CSP's connect-src names
+    both Workers, https and wss. Everything that arrives is checked again (`shCheck`: the server's own field rules) before it's drawn; names go
+    through `escapeHtml`. Reconnects wait 2, 4, 8 ... 60 s ±30% (`shRetry`); `hello` carries the last seq; 4003 refused (its reason first),
+    4004 deleted (the map leaves this browser). Errors WH-02..06.
+  - **Your characters** (the profile's EVE tab, `shCharsHtml`; the owner: "Every Local-log character (Recommended)"): a Track switch per
+    character with a Local log; a tracked one's jumps (`shTrackTick`, read like Intel's logs, also with Intel off) go to your own map and, as
+    ops, to the shared map in front; where they are goes to it as `here` (never stored). × on the login and Revoke all ask first, then log out
+    and revoke at CCP (`ssoLogout`), stop tracking and send a `here` without them; EVE's authorized-apps page is linked.
+  - **Pilots in a system:** the server's `here` as a count on a box (`shDrawPilots`), the hover list (`shPilShow`, the canvas's own title
+    emptied) and the System panel's Pilots here (`shPilSecHtml`).
+  - Checked by `tools/page_checks/shared_map_check.py`: the real server (`server/worker.mjs`) under node through `shared_map_bridge.mjs`, with
+    the server tests' stand-ins; several pages as several members; mutants. Playwright's socket routes: no `on_close` handler (its sync close
+    there stalls the other sockets); a server that's down is `/auth` answering 503.
 - **Intel's own Home** (v2026.11.23.3, build queue 071; roadmap/intel-home-plan.md, mockup `Claude outputs/home_mockup.html`; the owner: "Intel's own
   Home (Recommended)", "Route to Home,Jumps from Home on hover", the house button "at the top to the left of the "center on your system""): one
   system you pick (`itHo`; `itm.home` stays *your* system), kept in localStorage `tvHome` `{v: 1, id, route}` (`itHoRead`, another tab's change

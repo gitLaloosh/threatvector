@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-11 — Shared wormhole maps, the page side: Maps, the map's panel and its access list, Your characters, pilots in a system</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Shared wormhole maps, the page side: Maps, the map's panel and its access list, Your characters, pilots in a system</h1>
+<p><span class="tag">Page</span><span class="tag">Wormholes</span><span class="tag">Profile</span> 2026-12-11 &middot; <code>v2026.12.11.3</code> &middot; branch <code>090-shared-maps-page</code> &middot; build queue 090 &middot; plan <code>roadmap/shared-maps-1b-plan.md</code> (delivery 1b; the server is 089, <code>server/</code>)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner: "it's time to start researching support for multiple users to integrate their maps with one another in real time", then his picks: "Kept apart, switch between them (Recommended)", "EVE login + access lists (Recommended)", "Read-only until back (Recommended)", "Local logs now, logins later (Recommended)".</li>
+<li>At the build review: "Yes, one gated path (Recommended)" (the EVE token goes once to the map server's <code>/auth</code>), "Every Local-log character (Recommended)" (Track for every character with a Local log, the login one marked), "Remember it here (Recommended)" (a map you left isn't offered again until its link is opened).</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>The map's top left:</b> its name as a button (a live or offline dot, ▾) opens <b>Maps</b>: your own map (Private, only in this browser), your shared maps and those your lists let you into; New shared map and Join with a link are the header's icons. On a shared map, <b>who's on</b> (faces) opens <b>the map's panel</b>: its name and your role, the invite link (copied, a tick), ⋯ with Leave and, for Admins, Remove all systems and Delete map, each asking first; Live; On now; Restore after Remove all; the access list. The context line at the top left is gone. On a phone the two buttons stack at the bottom left, clear of the overview.</li>
+<li><b>Kept apart:</b> your own map's four keys are written only while it is in front; a shared map's edits become the server's ops; your jumps and Intel's way in always go to your own map.</li>
+<li><b>Read-only</b> while the server can't be reached or as a Viewer: an edit (a save, Ctrl+V, Ctrl+Z, + Add) is put back with one line.</li>
+<li><b>The access list</b> (Admins and Managers): Add members by exact name with a role (Enter adds; corporations and alliances can't be Admin or Manager), sections by role that collapse, a name search past 8 entries, picking by click, Ctrl+click, Shift+click, a tap, Ctrl+A and Esc, then a role from the bar, or a drag onto a role or a section header. Members and Viewers see one line.</li>
+<li><b>Your characters</b>, on the profile's EVE tab: a Track switch per character with a Local log (off at first); a tracked character's jumps go to your own map and to the shared map in front, and where it is shows to the map's members while this site is open. × on the logged-in character and Revoke all ask first, then log out, withdraw the EVE permission at CCP and stop tracking. A link to EVE's authorized-apps page.</li>
+<li><b>Pilots in a system</b> on a shared map: a count on the system's box, a list on mouse-over (the browser's own tooltip gives way, its words the list's last line) and Pilots here in the System panel.</li>
+<li>Errors WH-02 to WH-06. The CSP's connect-src names the two map servers (https and wss). <code>server/wrangler.toml</code> says <code>workers_dev = true</code> and <code>preview_urls = false</code> in both environments, as the deploy asked.</li>
+<li>A tracked character's first lines wait for the page's system names, so a jump from k-space into a hole keeps its entrance.</li>
+</ul>
+
+<h2>Stored data</h2>
+<ul>
+<li>New keys only: <code>tvWhShList</code> <code>{v: 1, maps, left}</code>, <code>tvWhSh:&lt;id&gt;</code> <code>{v: 1, seq, name, role, base, page}</code> per shared map, <code>tvWhTrack</code> <code>{v: 1, on}</code>. <code>tvWhChain</code>, <code>tvWhMarks</code>, <code>tvWhSigs</code> and <code>tvWhEnds</code> keep their form and hold only your own map. Safe both ways: an older page never reads the new keys and still finds your own map as it was.</li>
+</ul>
+
+<h2>Build review</h2>
+<ul>
+<li>The test Worker's first address carried a personal name; the owner renamed the account's workers.dev subdomain to a neutral one and redeployed both Workers before any address went into the page.</li>
+<li>The server keeps no name or description for an access list and has no rename, so the panel says "&lt;map name&gt;'s list" and the plan's Edit link isn't there.</li>
+<li>Only the shared map in front keeps a connection; the others show their last copy.</li>
+<li>The pilots' list shows portrait and name; the server's <code>here</code> carries no ticker and the page doesn't look one up.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>shared_map_check.py</code> (new): the real server (<code>server/worker.mjs</code>) under node through <code>shared_map_bridge.mjs</code>, with the server tests' stand-ins; several pages as several members; the plan's cases 1&ndash;9 and 8a; 6 mutants, each failing it.</li>
+<li><code>check_request_gates.py</code>: the map server's gate, the token only in <code>/auth</code>'s body, one WebSocket. <code>csp_hash.py</code>: the two servers.</li>
+</ul>
+
+<h2>Lesson for future models (LESSON #193)</h2>
+<ul>
+<li>Playwright's mocked WebSocket (<code>route_web_socket</code>, sync API): a <code>close()</code> inside its handlers stalls the other sockets' messages, so the check has no <code>on_close</code> and makes the server "down" by refusing <code>/auth</code>. A test that feeds a made-up <code>seq</code> must put it back, or the next catch-up starts past the server's own next change.</li>
+</ul>
+</body>
+</html>
