@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-11 — Mass: two tabs, Saved runs as a list, the run's actions as icons, and Redo</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Mass: two tabs, Saved runs as a list, the run's actions as icons, and Redo</h1>
+<p><span class="tag">Page</span><span class="tag">Wormholes</span> 2026-12-11 &middot; <code>v2026.12.11.1</code> &middot; branch <code>088-mass-saved-runs</code> &middot; build queue 088 &middot; plan <code>roadmap/mass-saved-runs-plan.md</code> &middot; mockup <code>Claude outputs/saved_runs_mockup.html</code> (layout Tabs)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner, of Saved runs: "this design really needs to change. the buttons alone take up more space than the actual information that we're trying to give the user." Each run was its label plus a line of three full buttons, 80&ndash;104 px a run in the 340 px panel.</li>
+<li>The owner, of a finished run: "undo can be a small icon similar to what we just did on the saved runs. same with add finisher, delete run, done, unpin, etc.", then "just noticed that clicking "undo" cannot be undone."</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>Two tabs</b> under the panel's heading (<code>hmTabsHtml</code>, the Fit Analyzer's underline tabs): New run (This run while a run is open or being changed) and Saved runs with its count. Kept in memory only; &larr;/&rarr; move between them.</li>
+<li><b>Saved runs</b> is a list like the System panel's Signatures (<code>hmSavedHtml</code>): a bar with select-all, "Selected: N of M" and icon buttons Open, Pin/Unpin and Delete (Delete asks in the bar); two sections, Pinned and Other runs, both open, each folds; a row is two lines (the hole code and far side, then goal &middot; result &middot; N steps &middot; when), picked as Signatures' rows are (a click alone, Ctrl or a tap adds); its chevron unfolds the result and steps.</li>
+<li><b>The run's actions are icons</b> in its pinned line (<code>hmIconsHtml</code>): Undo, Redo, + Finisher, Ship lost, Change ships or goal, Start over, Pin. More&hellip; went. Done and Delete this run stay buttons at the bottom, now also under a run still under way.</li>
+<li><b>Done on a run under way</b> (<code>hmClose</code>) closes it without erasing it: it stays in Saved runs, marked <code>shut</code>, so the panel no longer opens it again by itself (the owner's pick at the build review, option B); Open in Saved runs carries it on and clears the mark.</li>
+<li><b>A finished run's pin</b> is a small pin at its end card's top right (<code>hmEndPinHtml</code>), dim off, cyan on.</li>
+<li><b>Redo</b> beside Undo (<code>hmRedo</code>): each Undo keeps a copy of the run's log and ship rows, in memory only; a copy holds only while the run and its log are the ones Undo left, so any new change, Start over, Show the steps or another run drops them. Redo of a final Gone asks again whether to remove the connection.</li>
+</ul>
+
+<h2>Stored data</h2>
+<ul>
+<li><code>tvWhMassRuns</code> keeps its form; a run may carry <code>shut: true</code> (new, optional). An older page ignores it (and reopens such a run as before); this page reads an older page's list as not closed. Nothing else stored changed.</li>
+</ul>
+
+<h2>Build review</h2>
+<ul>
+<li>Done on a run under way didn't stick in the mockup: the panel reopens the newest unfinished run on its system when it opens. Asked the owner: "go with your recommendation (option B)" (the stored <code>shut</code> mark).</li>
+<li>The mockup's Redo compared the run's id; Start over and Show the steps keep the id with an empty log, so after Undo to the start a new run could redo an old step. The build compares the run object and its log array.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>wormhole_mass_check.py</code>: its <code>more()</code> helper presses what More&hellip; held, by name; the old Saved runs cases go through the tab and its bar; <code>saved_cases</code> for the tabs, the icons, Redo, Done under way, the end card's pin and the list, at 1440 and 390 px; 21 new mutants, 4 re-pointed, 3 retired (More&hellip;'s outside press and the rows' own Delete); its time limit in <code>run_checks.py</code> raised to 3600 s (it took 2000 s).</li>
+<li>Page sizes (gzip -9): source 1,128,297 bytes, served 722,988 (ceiling 800,000).</li>
+</ul>
+</body>
+</html>
