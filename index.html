@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cWivyK40JZqxtQB/Rl9bIozknd40zUvs3+JpYT6Pgxo='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JgtvJwb1whqHtMNrnCbIYay1wb2pGTKEtM6M1p/WLBw='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -39360,7 +39360,6 @@ function shLoginTagHtml(b){ return b ? '<span class="sso-tag">EVE login</span>' 
 function shDotHtml(m, live){ return m ? (live ? '<i class="sh-dot"></i>' : '<i class="sh-dot off"></i>') : ''; }
 function shAvsHtml(a){ return a.map(x => shAvHtml('char', x.id, x.name)).join(''); }
 function shMoreNHtml(k){ return k > 0 ? `<span class="sh-av sh-more-n">+${Number(k)}</span>` : ''; }
-const SH_X_HTML = '<button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button>';
 function shAvHtml(kind, id, name, cls){   // a character's portrait, a corporation's or alliance's logo (images.evetech.net, as the page loads them); initials if it fails
   const p = kind === 'corp' ? 'corporations' : kind === 'alliance' ? 'alliances' : 'characters', u = `https://images.evetech.net/${p}/${Number(id)}/${kind === 'char' ? 'portrait' : 'logo'}?size=64`;
   const ini = String(name || '?').replace(/[^\p{L}\p{N} ]/gu, '').split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2) || '?';
@@ -39388,9 +39387,9 @@ function shPaint(){ shPaintTop(); shPaintPops(); if(typeof renderEveTab === 'fun
 function shPopsHtml(){
   return `<div class="wh-pop sh-left" data-pop="maps" role="dialog" aria-label="Maps" hidden><div class="wh-poph">Maps<span class="hm-hr">`
     + `<button type="button" class="sh-ico" data-sh="newform" aria-expanded="false" aria-label="New shared map" title="New shared map">${SH_PLUS_SVG}</button>`
-    + `<button type="button" class="sh-ico" data-sh="joinform" aria-expanded="false" aria-label="Join with a link" title="Join a shared map with its invite link">${SH_LINK_SVG}</button>${SH_X_HTML}</span></div><div data-sh-maps></div></div>`
+    + `<button type="button" class="sh-ico" data-sh="joinform" aria-expanded="false" aria-label="Join with a link" title="Join a shared map with its invite link">${SH_LINK_SVG}</button><button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></span></div><div data-sh-maps></div></div>`
     + `<div class="wh-pop sh-left" data-pop="live" role="dialog" aria-label="Shared map" hidden><div class="wh-poph"><span class="sh-ph"><span class="sh-title" data-sh-title></span><span class="it-gtag" data-sh-role></span></span><span class="hm-hr">`
-    + `<button type="button" class="sh-ico" data-sh="link" aria-label="Copy invite link" title="Copy invite link">${WH_SHARE_SVG}</button><button type="button" class="sh-ico sh-more" data-sh="more" aria-haspopup="menu" aria-label="More" title="More">⋯</button>${infoBtnHtml('whmap#shared')}${SH_X_HTML}</span></div>`
+    + `<button type="button" class="sh-ico" data-sh="link" aria-label="Copy invite link" title="Copy invite link">${WH_SHARE_SVG}</button><button type="button" class="sh-ico sh-more" data-sh="more" aria-haspopup="menu" aria-label="More" title="More">⋯</button>${infoBtnHtml('whmap#shared')}<button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></span></div>`
     + `<div class="sh-sr" role="status" aria-live="polite"></div><div data-sh-body></div></div>`;
 }
 function shPaintPops(){

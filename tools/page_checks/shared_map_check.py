@@ -403,20 +403,20 @@ def cases(b):
     check(add_dis == 'true', f'4: + Add is marked unavailable for a Viewer ({add_dis})')
     # ---- 5: reconnect, catch-up
     BR.refuse = True
-    pg2.evaluate("() => { shFront().ws.close(1000, 'check'); }")
+    pg2.evaluate("() => { const o = shRetry; window.__waits = []; window.shRetry = (m) => { o(m); __waits.push(m.retryAt - Date.now()); }; shFront().ws.close(1000, 'check'); }")   # each wait as it's set
     pg2.wait_for_timeout(300)
-    w1 = pg2.evaluate("() => { const m = shFront(); return [m.conn, m.tries, m.retryAt - Date.now()]; }")
+    w1 = pg2.evaluate("() => { const m = shFront(); return [m.conn, m.tries, __waits[0], m.retryAt - Date.now()]; }")
     na = len(BR.sent)
     pg.evaluate("(a) => { whS.st.sys[a].notes = 'while away'; whSave(); }", j1); live(pg); fa5 = [front(pg)['seq'], ops_sent(na)]
-    pg2.wait_for_timeout(max(0, w1[2]) + 400)
-    w2 = pg2.evaluate("() => { const m = shFront(); return [m.conn, m.tries, m.retryAt - Date.now()]; }")
+    pg2.wait_for_timeout(max(0, w1[3]) + 400)
+    w2 = pg2.evaluate("() => { const m = shFront(); return [m.conn, m.tries, __waits[1], m.retryAt - Date.now()]; }")
     off_edit = pg2.evaluate("(a) => { whS.st.sys[a].tag = 'x'; whS.mk[a] = Object.assign(whS.mk[a] || {}, {tag: 'away'}); whMkSave(); return [whMk(a).tag || '', shFront().pend.length, shRoText(shFront())]; }", j1)
-    check(w1[0] == 'off' and 1200 <= w1[2] <= 2700 and w2[1] >= 2 and 2600 <= w2[2] <= 5300 and off_edit[0] != 'away' and off_edit[1] == 0 and 'offline' in off_edit[2],
+    check(w1[0] == 'off' and 1390 <= (w1[2] or 0) <= 2610 and w2[1] >= 2 and 2790 <= (w2[2] or 0) <= 5210 and off_edit[0] != 'away' and off_edit[1] == 0 and 'offline' in off_edit[2],
           f'5, 4: closed, the waits grow and spread (2 s then 4 s ±30%), and an edit offline is refused ({w1}, {w2}, {off_edit})')
     seq_before = pg2.evaluate("shFront().seq")
     BR.refuse = False
     n5 = pg2.evaluate("__wsSent.length")
-    pg2.wait_for_timeout(max(0, w2[2]) + 300); live(pg2, 6000)
+    pg2.wait_for_timeout(max(0, w2[3]) + 300); live(pg2, 6000)
     hello = next((m for m in map(json.loads, pg2.evaluate("(n) => __wsSent.slice(n)", n5)) if m.get('t') == 'hello'), None)
     check(hello and hello.get('since') == seq_before and pg2.evaluate("(a) => whS.st.sys[a].notes", j1) == 'while away', f'5: back, hello carries the last seq and what changed meanwhile arrives ({hello}, {seq_before}, {pg2.evaluate("(a) => whS.st.sys[a].notes", j1)!r}, A {fa5})')
     # 4003: blocked (taken off the list alone would leave B a Viewer through its corporation's entry)
