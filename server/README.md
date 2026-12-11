@@ -55,6 +55,8 @@ policy. Command Prompt (cmd.exe) doesn't have the problem.
    `node -e "console.log(crypto.randomBytes(32).toString('base64url'))"`. For `CREATORS`, your character id(s), like `2112345678` or `2112345678,2119876543`.
    If `secret put` says the Worker doesn't exist yet, run step 4 first, then come back to this step.
 4. **Deploy the test environment:** `npx wrangler deploy --env test`. It prints the address, `https://threatvector-maps-test.<your-subdomain>.workers.dev`.
+   On a new Cloudflare account it may stop with "You need a workers.dev subdomain" (code 10063): open the dashboard's Workers & Pages
+   page once (under Compute), which makes the subdomain, then deploy again.
 5. **Try it** with the hand test in the pull request.
 6. **Live**, after the hand test passes and the pull request is merged: the same steps with `--env live` (its own `TICKET_SECRET`, never
    the test one), then `npx wrangler deploy --env live`. Delivery 1b puts the live address in the page.
