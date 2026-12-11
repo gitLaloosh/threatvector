@@ -50,12 +50,13 @@ SITES = {
     'zkbFetchNow': 'zkb', 'itR2Fetch': 'r2z2',
     'esiFetch': 'esi',   # v2026.11.04.4: the one fetch() to ESI; its callers are ESI_SITES
     'ssoFetch': 'sso',   # v2026.11.08.1 (build queue 024): the one fetch() to CCP's login; its callers are SSO_SITES
+    'shFetch': 'sh',   # build queue 090: the one fetch() to Threat Vector's shared map server (shHost(), SH_HOSTS)
 }
 # function -> its esiFetch calls (v2026.11.04.4; before, each of these had its own fetch() to ESI)
 ESI_SITES = {'resolveNamesToIds', 'getType', 'getGroup', 'resolveIdsToNames', 'fetchKillmail',
     'getOrg', 'saAffiliation', 'paAffEsi', 'itSecFetch', 'itGateDest', 'gdServerVersion', 'esiDownCheck',
     'itGameLoc', 'ssoOnCheck', 'sideEveFetchList', 'itRpGo', 'itSovRead', 'itLvRead', 'itCampRead'}   # build queue 068: itCampRead (ESI's sov fights, GET IT_CAMP_URL: the route isn't under /latest)   # build queue 065: itLvRead (jumps and kills in the past hour, IT_LV_URL: two ${ESI} addresses)   # build queue 057: itSovRead (EVE's sovereignty, GET IT_SOV_URL: the route isn't under /latest)   # build queue 047: itRpGo (Send destination to EVE: POST /ui/autopilot/waypoint, with the login)   # v2026.11.09.2 (030): your corporation's and alliance's EVE contacts, with the login   # v2026.11.09.1 (029): Show when I'm online in EVE, with the login   # v2026.11.08.4 (028): Use my game location, with the login   # v2026.11.06.6: esiDownCheck (ESI /status/ once a minute only while ESI is down, build queue 015)   # v2026.11.04.3: gdServerVersion (ESI /status/ once per load: item data after a patch); v2026.10.31.5: itGateDest (a stargate's destination); v2026.10.29.5: itCheckBuild (ESI /status/) removed
-HOST_RX = {'zkb': r'\$\{ZKB\}|zkillboard\.com/api', 'r2z2': r'\$\{IT_R2Z2\}|r2z2\.zkillboard\.com', 'esi': r'\$\{ESI\}|esi\.evetech\.net'}
+HOST_RX = {'sh': r'^h \+ path,', 'zkb': r'\$\{ZKB\}|zkillboard\.com/api', 'r2z2': r'\$\{IT_R2Z2\}|r2z2\.zkillboard\.com', 'esi': r'\$\{ESI\}|esi\.evetech\.net'}
 problems = []
 def code_only(s):   # the script with // and /* */ comments blanked (same length, so positions and lines still match)
     out = re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', ' ', m.group(0)), s, flags=re.S)
@@ -95,6 +96,8 @@ for m in re.finditer(r'(?<![\w.$])fetch\(', src):
         if not arg.startswith('url'): problems.append(f'index.html:{line(src, m.start())}: zkbFetchNow fetches something other than its url argument')
     elif fn == 'ssoFetch':
         if not arg.startswith('url, '): problems.append(f'index.html:{line(src, m.start())}: ssoFetch must fetch its url argument')
+    elif fn == 'shFetch':
+        if not arg.startswith('h + path, {') or 'const h = shHost()' not in (body(src, 'shFetch') or '') or "credentials: 'omit'" not in arg: problems.append(f'index.html:{line(src, m.start())}: shFetch must fetch shHost() + its path, without cookies')
     elif fn == 'esiFetch':
         if not arg.startswith('url, init)'): problems.append(f'index.html:{line(src, m.start())}: esiFetch must send the request it was given as it is: fetch(url, init)')
     elif not re.search(HOST_RX[host], arg.split(')')[0] if host != 'esi' else arg):
@@ -151,7 +154,7 @@ for _h in ('X-Compatibility-Date', 'X-User-Agent'):
 for _m in re.finditer(r'(?<![\w.$])ssoAccess\(', code_only(src)):
     if src[:_m.start()].rstrip().endswith('function'): continue
     _fn = enclosing(starts, _m.start())
-    if _fn != 'esiFetch': problems.append(f'index.html:{line(src, _m.start())}: ssoAccess() in {_fn}(): only esiFetch renews the login')
+    if _fn not in ('esiFetch', 'shAuth'): problems.append(f'index.html:{line(src, _m.start())}: ssoAccess() in {_fn}(): only esiFetch and shAuth renew the login')
 for _fn in sorted(auth_callers):
     _b = body(src, _fn) or ''
     if not re.search(r'status === 401\)\s*\{[^}]*\.stop\s*=', _b): problems.append(f'{_fn}() calls esiFetch with the login but doesn\'t stop on a 401 (SSO-08: never asked again)')
@@ -200,7 +203,10 @@ if 'new Worker(' not in (body(src, 'itSleep') or ''): problems.append('itSleep n
 
 # other ways to send a request
 for rx, what in ((r'new\s+XMLHttpRequest', 'XMLHttpRequest'), (r'sendBeacon\(', 'navigator.sendBeacon'), (r'new\s+EventSource', 'EventSource'), (r'new\s+WebSocket', 'WebSocket')):
-    for m in re.finditer(rx, src): problems.append(f'index.html:{line(src, m.start())}: {what}: send requests through fetch() and list it here')
+    for m in re.finditer(rx, src):
+        # build queue 090: the one socket, to the shared map server, from shConnect, its address built from shHost() and a checked map id
+        if what == 'WebSocket' and enclosing(starts, m.start()) == 'shConnect' and src[m.end():m.end() + 90].startswith("(shHost().replace(/^https:/, 'wss:') + '/maps/' + m.id + '/ws', ['tv1', 'tk.' + tk])"): continue
+        problems.append(f'index.html:{line(src, m.start())}: {what}: send requests through fetch() and list it here')
 # a batch of timers staggering zKillboard requests (v.100's burst)
 for m in re.finditer(r'setTimeout\([^;\n]*\bi\s*\*[^;\n]*', src):
     ctx = src[m.start() - 200:m.end() + 200]
@@ -239,6 +245,17 @@ for f in glob.glob(os.path.join(ROOT, 'browser-extension', '*.js')):
     t = open(f, encoding='utf-8').read()
     if re.search(r'(?<![\w.$])fetch\(|XMLHttpRequest|sendBeacon|EventSource|WebSocket', t):
         problems.append(f'{os.path.relpath(f, ROOT)}: the extension sends a request: list it here with its gate')
+
+# build queue 090 (plan 1b D7, D8; the owner at the build review: "Yes, one gated path (Recommended)"): the EVE access token reaches Threat Vector's
+# own map server only in /auth's body, from shAuth; the servers are written once, in SH_HOSTS, as the two neutral workers.dev addresses
+_b = body(src, 'shAuth') or ''
+if "const tok = await ssoAccess(), r = await shFetch('/auth', {token: tok});" not in _b: problems.append("shAuth must send the token only as /auth's body: const tok = await ssoAccess(), r = await shFetch('/auth', {token: tok});")
+for _m in re.finditer(r'(?<![\w.$])tok\b', code_only(body(src, 'shAuth') or '')): pass
+if not re.search(r"const SH_HOSTS = \{'http://localhost:8000': 'https://threatvector-maps-test\.threatvector\.workers\.dev', 'https://threatvector\.space': 'https://threatvector-maps\.threatvector\.workers\.dev'\};", src):
+    problems.append('SH_HOSTS must name exactly the two shared map servers (test for localhost:8000, live for threatvector.space)')
+for _m in re.finditer(r'(?<![\w.$])shFetch\(', code_only(src)):
+    if src[:_m.start()].rstrip().endswith('function'): continue
+    if enclosing(starts, _m.start()) not in ('shAuth', 'shMine', 'shCreate', 'shDelete'): problems.append(f'index.html:{line(src, _m.start())}: shFetch() from {enclosing(starts, _m.start())}(): only shAuth, shMine, shCreate and shDelete talk to the map server')
 
 for p in problems: print('PROBLEM', p)
 print(f'REQUEST GATES: {sum(seen.values())} fetch() calls in {len(seen)} functions ({", ".join(f"{k}: {v}" for k, v in sorted(SITES.items()) if v != "esi")} gated; '

@@ -1,0 +1,567 @@
+"""Shared wormhole maps, the page side (build queue 090, delivery 1b; Project doc roadmap/shared-maps-1b-plan.md section 11, mockup
+Claude outputs/shared_maps_mockup.html). The owner: "Kept apart, switch between them (Recommended)", "EVE login + access lists (Recommended)",
+"Read-only until back (Recommended)", "Local logs now, logins later (Recommended)", and at the build review "Yes, one gated path (Recommended)",
+"Every Local-log character (Recommended)", "Remember it here (Recommended)".
+
+    python3 -I tools/page_checks/shared_map_check.py [index.html]   -> 'FAILURES: N' (must be 0)
+
+The map server is the real one: server/worker.mjs run by node (tools/page_checks/shared_map_bridge.mjs) with the stand-ins its own tests use
+(Durable Objects on node:sqlite, CCP's login and ESI answered with keys made for this run). The page is served at the dev address
+(http://localhost:8000/), so it talks to the test server's address, and Playwright's routes hand its requests and its WebSocket to the bridge.
+Never a live call; made-up characters (9001-9004, "Mk Pilot …") and made-up corporations. Several pages are several members of one map.
+Checks (the plan's numbers):
+  8  the map's top left: your own map "Your map" and Private, no panel; Maps lists your maps and marks the one in front; New and Join are the
+     header's icons, each opening and closing its field; a new map is live (the dot), who's on (faces) opens its panel titled with its name;
+     the share icon copies the invite link (a tick, a screen-reader line); ⋯ holds Leave for everyone, Remove all and Delete for Admins, each
+     asking first with a .mys-danger button named for it; Restore after Remove all; a map left isn't offered again until its link is opened;
+  1  kept apart: edits on a shared map leave tvWhChain, tvWhMarks, tvWhSigs and tvWhEnds byte for byte; back on your own map everything's there;
+  2  ops: add systems and a connection, its mass, statics set then cleared, a status, a tag, a note, a lock with its place, a Ctrl+V scan, a
+     removal: sys+, link+, link {mass}, sys {statics: ''}, sys {st}, sys {tag}, sys {notes}, pos {at, lock}, sig, sys-; the server's copy then
+     equals the page's; on your own map nothing is sent;
+  3  incoming: another member's changes are drawn on the next message; a bad op (an unknown field, a system outside the map's ranges) is
+     dropped with nothing drawn;
+  4  read-only: as a Viewer and offline every edit (a save, Ctrl+V, Ctrl+Z) is refused with its line, the map put back, nothing sent;
+  5  reconnect: waits grow and spread (2 s, 4 s ±30%); hello carries the last seq; what changed meanwhile arrives; 4003 shows its reason;
+     4004 takes the map off Maps with its line;
+  6  Your characters (the profile's EVE tab): a Track switch per Local-log character; the login marked, with ×; × and Revoke all ask first,
+     Cancel changes nothing, yes revokes at CCP (the refresh token sent to the stand-in revoke) and stops tracking, and a `here` goes without
+     them; EVE's authorized-apps link; a tracked character's jump adds to your own map and, as ops, to the shared map; switched off nothing;
+     two characters never link each other's systems;
+  7  access: Add members by exact name with its role (Enter adds; a corporation refused as Admin or Manager, saying why; the new entry picked
+     and confirmed); a Manager offered three roles; a click picks, Ctrl+click adds, Shift+click a range, Ctrl+A all, Esc lets go; picked then
+     a role sets it; a drag onto a role sets it; Members see only the line;
+  8a pilots in a system: a `here` draws the count, the hover lists them with the canvas's own title emptied, the System panel lists them;
+  9  1440 and 390 px: no sideways scroll, 44 px targets at the top left, in Maps and in the map's panel on a phone; no page errors;
+  -  the token goes only to /auth; every other request carries a ticket;
+  -  mutants: the save guard gone (tvWhChain written), a Viewer's edit sent, an emptied field not sent, Ctrl+V sending while read-only, the
+     token sent to /maps/mine, two characters sharing a last system: each fails it.
+"""
+import sys, os, re, json, time, subprocess, threading, urllib.parse
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
+HTML = os.path.abspath(next((a for a in sys.argv[1:] if not a.startswith('--')), os.path.join(ROOT, 'index.html')))
+from playwright.sync_api import sync_playwright
+
+fails = 0
+def check(ok, msg):
+    global fails
+    print(('ok   ' if ok else 'FAIL ') + msg, flush=True)
+    if not ok: fails += 1
+
+HOST_RX = re.compile(r'^https://threatvector-maps-test\.threatvector\.workers\.dev/.*')
+WSS_RX = re.compile(r'^wss://threatvector-maps-test\.threatvector\.workers\.dev/.*')
+A, B, C, D = 9001, 9002, 9003, 9004   # made-up characters (the bridge's tokens say "Mk Pilot <id>"); A may make maps
+CORP_B = 98000001
+
+class Bridge:
+    """The real Worker under node; the page's requests and sockets go to it, its answers and messages come back."""
+    def __init__(self):
+        self.p = subprocess.Popen(['node', os.path.join(HERE, 'shared_map_bridge.mjs')], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                  stderr=subprocess.DEVNULL, text=True, cwd=ROOT)
+        self.ws, self.sid, self.sent, self.http, self.refuse, self.dead = {}, 0, [], [], False, False
+    def call(self, q):
+        if self.dead: return {}
+        self.p.stdin.write(json.dumps(q) + '\n'); self.p.stdin.flush(); a = json.loads(self.p.stdout.readline())
+        if a.get('err'): print('bridge: ' + a['err'][:300], flush=True)
+        for o in a.get('out', []):
+            w = self.ws.get(o['sid'])
+            if not w or w.get('closed'): continue
+            try:
+                if 'msg' in o: w['route'].send(json.dumps(o['msg']))
+                else: w['closed'] = True; w['route'].close(code=o['close'][0], reason=o['close'][1])
+            except Exception: pass
+        return a
+    def token(self, char): return self.call({'c': 'token', 'char': char})['token']
+    def state(self, mid): return self.call({'c': 'state', 'id': mid})
+    def stop(self):
+        self.dead = True
+        try: self.p.kill()
+        except Exception: pass
+
+BR = None
+def on_http(route):
+    r = route.request; path = urllib.parse.urlparse(r.url).path; body = r.post_data or ''
+    if r.method != 'OPTIONS': BR.http.append((path, body))
+    if BR.refuse and r.method != 'OPTIONS': return route.fulfill(status=503, headers={'access-control-allow-origin': 'http://localhost:8000'}, body='')   # the server down
+    a = BR.call({'c': 'http', 'method': r.method, 'path': path, 'body': body})
+    route.fulfill(status=a.get('status', 500), headers=a.get('headers', {}), body=a.get('body', ''))
+def on_ws(ws):
+    path = urllib.parse.urlparse(ws.url).path; BR.sid += 1; sid = BR.sid
+    rec = {'route': ws, 'path': path, 'closed': False}; BR.ws[sid] = rec
+    def msg(m):
+        m = m if isinstance(m, str) else m.decode()
+        try: BR.sent.append((sid, json.loads(m)))
+        except Exception: BR.sent.append((sid, m))
+        BR.call({'c': 'msg', 'sid': sid, 'data': m})
+    ws.on_message(msg)   # LESSON #193. no on_close: a handler there takes over finishing the page's close, and Playwright's sync close inside it stalls the other sockets' messages
+    a = BR.call({'c': 'open', 'sid': sid, 'path': path})
+    if a.get('status') != 101: rec['closed'] = True; ws.close(code=1011, reason='refused')
+
+PAGE_SRC = open(HTML, encoding='utf-8').read()
+PAGE = [PAGE_SRC]
+def serve(route): route.fulfill(status=200, content_type='text/html; charset=utf-8', body=PAGE[0])
+SYS_NAMES = {30000142: 'Jita', 30002187: 'Amarr'}
+ESI_NAMES = {'Mk Pilot 9002': ('characters', B), 'Mk Pilot 9003': ('characters', C), 'Mk Pilot 9004': ('characters', D), 'Mk Example Corp': ('corporations', CORP_B)}
+def esi(route):
+    u = route.request.url
+    if '/universe/ids' in u:
+        names = json.loads(route.request.post_data or '[]'); out = {}
+        for n in names:
+            if n in ESI_NAMES: k, i = ESI_NAMES[n]; out.setdefault(k, []).append({'id': i, 'name': n})
+        return route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(out))
+    if '/universe/names' in u:
+        ids = json.loads(route.request.post_data or '[]'); inv = {i: (k, n) for n, (k, i) in ESI_NAMES.items()}
+        def one(i):
+            if i in inv: return {'id': i, 'name': inv[i][1], 'category': 'corporation' if i == CORP_B else 'character'}
+            if 30000000 <= i < 31000000: return {'id': i, 'name': SYS_NAMES.get(i, f'Mk-{i}'), 'category': 'solar_system'}   # k-space: two real names, the rest made up
+            return {'id': i, 'name': f'Mk Pilot {i}', 'category': 'character'}
+        body = [one(i) for i in ids]
+        return route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(body))
+    if '/status/' in u:
+        return route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body='{"players": 1, "server_version": "1"}')
+    route.fulfill(status=404, headers={'access-control-allow-origin': '*'}, body='{}')
+
+# a made-up Chatlogs folder (UTF-16 as EVE writes it), as intel_check.py's
+FS = r"""(() => {
+  const files = {}; window.__fs = {files};
+  const enc = (t) => { const a = new Uint8Array(t.length * 2); for(let i = 0; i < t.length; i++){ const c = t.charCodeAt(i); a[2 * i] = c & 255; a[2 * i + 1] = c >> 8; } return a; };
+  __fs.write = (name, text) => { const old = files[name] ? files[name].bytes : new Uint8Array(0), add = enc(text), b = new Uint8Array(old.length + add.length); b.set(old); b.set(add, old.length); files[name] = {bytes: b, mtime: Date.now()}; };
+  class FH { constructor(n){ this.kind = 'file'; this.name = n; } async getFile(){ const f = files[this.name]; return new File([f.bytes], this.name, {lastModified: f.mtime}); } }
+  __fs.dir = {kind: 'directory', name: 'Chatlogs', async *entries(){ for(const n of Object.keys(files)) yield [n, new FH(n)]; },
+    async queryPermission(){ return 'granted'; }, async requestPermission(){ return 'granted'; }};
+})();"""
+def eve(t): return time.strftime('%Y.%m.%d %H:%M:%S', time.gmtime(t))
+def fname(cid, t): return f"Local_{time.strftime('%Y%m%d_%H%M%S', time.gmtime(t))}_{cid}.txt"
+def header(listener, t):
+    lines = ['', '', '        ---------------------------------------------------------------', '', '          Channel ID:      local', '          Channel Name:    Local',
+             f'          Listener:        {listener}', f'          Session started: {eve(t)}', '        ---------------------------------------------------------------', '', '']
+    return ''.join('﻿' + l + '\r\n' for l in lines)
+def jline(t, sysname): return f'﻿[ {eve(t)} ] EVE System > Channel changed to Local : {sysname}*\r\n'
+
+SSO_META = {'issuer': 'https://login.eveonline.com', 'authorization_endpoint': 'https://login.eveonline.com/v2/oauth/authorize', 'token_endpoint': 'https://login.eveonline.com/v2/oauth/token',
+            'jwks_uri': 'https://login.eveonline.com/oauth/jwks', 'revocation_endpoint': 'https://login.eveonline.com/v2/oauth/revoke'}
+def sso_route(ctx, r):   # CCP's login, a stand-in: its metadata, and the revoke recorded (the check never logs in for real)
+    if r.request.url.endswith('/v2/oauth/revoke'): ctx.__dict__.setdefault('revoked', []).append(r.request.post_data or '')
+    body = json.dumps(SSO_META) if 'oauth-authorization-server' in r.request.url else '{}'
+    r.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=body)
+
+def page(b, char=A, w=1440, h=1000, touch=False, store=None, errs=None, url='http://localhost:8000/', login=True):
+    ctx = b.new_context(bypass_csp=True, viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch, device_scale_factor=2 if touch else 1)
+    ctx.grant_permissions(['clipboard-read', 'clipboard-write'], origin='http://localhost:8000')
+    ctx.add_init_script(FS)
+    if store: ctx.add_init_script("(s) => { if(!sessionStorage.getItem('__seeded')){ sessionStorage.setItem('__seeded', '1'); for(const [k, v] of Object.entries(s)) localStorage.setItem(k, v); } }".replace('(s) =>', '((s) =>') + ')(' + json.dumps(store) + ')')
+    ctx.route(re.compile(r'^http://localhost:8000/.*'), serve)
+    ctx.route(HOST_RX, on_http)
+    ctx.route_web_socket(WSS_RX, on_ws)
+    ctx.route(re.compile(r'^https://esi\.evetech\.net/.*'), esi)
+    ctx.route(re.compile(r'^https://(images\.evetech\.net|r2z2\.zkillboard\.com|zkillboard\.com).*'), lambda r: r.fulfill(status=404, headers={'access-control-allow-origin': '*'}, body=''))
+    ctx.route(re.compile(r'^https://login\.eveonline\.com/.*'), lambda r: sso_route(ctx, r))
+    pg = ctx.new_page()
+    E = errs if errs is not None else []
+    pg.on('pageerror', lambda e: E.append(str(e)))
+    pg.goto(url); pg.wait_for_timeout(400)
+    pg.evaluate("() => { const W = window.WebSocket; window.__wsArgs = []; window.__rx = []; window.WebSocket = function(u, p){ window.__wsArgs.push([u, p]); const k = window.__wsArgs.length, s = new W(u, p); s.addEventListener('message', (e) => __rx.push(k + ' ' + String(e.data).slice(0, 40))); s.addEventListener('close', (e) => __rx.push(k + ' close ' + e.code)); return s; }; window.WebSocket.prototype = W.prototype;"
+                " window.__wsSent = []; const s = W.prototype.send; W.prototype.send = function(x){ window.__wsSent.push(x); return s.call(this, x); }; }")
+    if login: as_char(pg, char)
+    return ctx, pg
+
+def as_char(pg, char):
+    tok = BR.token(char)
+    pg.evaluate("([id, t]) => { sso.who = {id, name: 'Mk Pilot ' + id}; sessionStorage.setItem('tvSsoRefresh', 'madeUpRefresh' + id); window.__tok = t; window.ssoAccess = async () => window.__tok; sh.auth = null; sh.mine = null; }", [char, tok])
+
+def wh(pg):
+    if not pg.evaluate("!!(whS && whS.el && whS.el.offsetParent)"): pg.click('#tabBtnWh'); pg.wait_for_timeout(250)
+
+def pop_open(pg, k):
+    return pg.evaluate("(k) => { const p = document.querySelector('.wh-pop[data-pop=\"' + k + '\"]'); return !!p && !p.hidden; }", k)
+
+FRONT = "() => { const m = shFront(); return m && {id: m.id, name: m.name, conn: m.conn, role: m.role, seq: m.seq, why: m.why, who: m.who.length, pend: m.pend.length}; }"
+def front(pg): return pg.evaluate(FRONT)
+def until(pg, js, ms=4000, arg=None):
+    t = time.time() + ms / 1000
+    while time.time() < t:
+        v = pg.evaluate(js, arg) if arg is not None else pg.evaluate(js)
+        if v: return v
+        pg.wait_for_timeout(60)
+    return pg.evaluate(js, arg) if arg is not None else pg.evaluate(js)
+def live(pg, ms=5000): return until(pg, "() => { const m = shFront(); return !!m && m.conn === 'live' && !m.pend.length; }", ms)
+
+def open_pop(pg, k):   # the map's panel ('live') or Maps, opened if it isn't (its button toggles)
+    if not pop_open(pg, k): pg.click('.wh-whob' if k == 'live' else '.wh-mapb'); pg.wait_for_timeout(200)
+
+def create(pg, name):
+    wh(pg)
+    if not pop_open(pg, 'maps'): pg.click('.wh-mapb'); pg.wait_for_timeout(120)
+    if not pg.evaluate("!!document.querySelector('[data-sh-name]')"): pg.click('[data-sh="newform"]'); pg.wait_for_timeout(250)
+    pg.fill('[data-sh-name]', name); pg.click('[data-sh="new"]')
+    live(pg)
+    opened = pop_open(pg, 'live'); pg.evaluate("() => whPopClose()")   # a new map opens its panel (to add members); shut for the next steps
+    pg.__dict__['made_open'] = opened
+    return pg.evaluate("sh.front")
+
+def ops_sent(since, sid=None):
+    out = []
+    for s, m in BR.sent[since:]:
+        if isinstance(m, dict) and m.get('t') == 'ops' and (sid is None or s == sid): out += m['ops']
+    return out
+def page_sids(pg):   # the bridge's socket ids this page opened (by its socket URLs, newest last)
+    return [s for s, r in BR.ws.items() if r.get('pg') is pg]
+
+OWN = {   # your own map before a shared one comes to the front: made-up content in every key the kept-apart rule names
+    'tvWhChain': json.dumps({'v': 1, 'sys': {'31000005': {'cls': 'c3', 'statics': 'D845', 'who': '', 'notes': 'own note', 't': 1765400000000, 'u': 1765400000000, 'src': 'you'},
+                                              '31000007': {'cls': None, 'statics': '', 'who': '', 'notes': '', 't': 1765400000000, 'u': 1765400000000, 'src': 'you'}},
+                             'links': [{'a': 31000005, 'b': 31000007, 't': 1765400000000, 'u': 1765400000000, 'seen': 1765400000000, 'sig': 'ABC-123', 'type': 'K162', 'life': '', 'mass': 'reduced', 'size': ''}],
+                             'pos': {'31000005': [0, 0], '31000007': [0, 120]}}),
+    'tvWhMarks': json.dumps({'v': 1, 'sys': {'31000005': {'st': 'home', 'tag': 'own', 'lock': True, 'at': [0, 0]}}}),
+    'tvWhSigs': json.dumps({'v': 1, 'lazy': False, 'sort': {'k': 'ty', 'd': 1}, 'sys': {'31000005': {'t': 1765400000000, 'rows': [{'id': 'OWN-111', 'sg': 'Cosmic Signature', 'grp': 'Wormhole', 'nm': '', 'pct': 100, 'f': 1765400000000, 't': 1765400000000}]}}}),
+    'tvWhEnds': json.dumps({'v': 1, 'links': {'31000005-31000007': {'31000007': {'sig': 'QQQ-999', 'type': 'D845'}}}}),
+}
+KEYS = "() => Object.fromEntries(['tvWhChain', 'tvWhMarks', 'tvWhSigs', 'tvWhEnds'].map(k => [k, localStorage.getItem(k)]))"
+ROW = lambda i, g, n, pc: '\t'.join([i, 'Cosmic Signature', g, n, pc, '4,21 AU'])
+SCAN = '\n'.join([ROW('XYZ-789', 'Wormhole', 'Unstable Wormhole', '100,0%'), ROW('KLM-402', 'Data Site', 'Mk Data Spot', '100,0%')])
+PASTE = """(t) => { const e = document.querySelector('#whPnSum [data-wh-sgdrop]') || document.querySelector('#whPnSum [data-wh-l="sg"][data-wh-lr]') || document.body;
+  if(e !== document.body && e.focus) e.focus({preventScroll: true});
+  const dt = new DataTransfer(); dt.setData('text/plain', t); const ev = new ClipboardEvent('paste', {clipboardData: dt, bubbles: true, cancelable: true}); e.dispatchEvent(ev); return ev.defaultPrevented; }"""
+def J(pg, k): return pg.evaluate("(k) => whTable().ids.find(i => whIsJ(i) && whName(i) === k) || null", k)
+
+def edits(pg, j1, j2):
+    """The edits the plan names, each saved the way the page saves it; the systems from the map's own table."""
+    pg.evaluate("([a, b]) => { whAddSys(a); whAddSys(b); whAddLink(a, b); whSave(); }", [j1, j2]); pg.wait_for_timeout(150)
+    pg.evaluate("([a, b]) => { whLinkOf(a, b).mass = 'critical'; whSave(); }", [j1, j2]); pg.wait_for_timeout(100)
+    pg.evaluate("(a) => { whS.st.sys[a].statics = 'C247'; whSave(); }", j1); pg.wait_for_timeout(100)
+    pg.evaluate("(a) => { whS.st.sys[a].statics = ''; whSave(); }", j1); pg.wait_for_timeout(100)
+    pg.evaluate("(a) => { whS.mk[a] = Object.assign(whS.mk[a] || {}, {st: 'friendly'}); whMkSave(); }", j1); pg.wait_for_timeout(100)
+    pg.evaluate("(a) => { whS.mk[a] = Object.assign(whS.mk[a] || {}, {tag: 'gas'}); whMkSave(); }", j1); pg.wait_for_timeout(100)
+    pg.evaluate("(a) => { whS.st.sys[a].notes = 'Mk note'; whSave(); }", j1); pg.wait_for_timeout(100)
+    pg.evaluate("(a) => { whS.mk[a] = Object.assign(whS.mk[a] || {}, {lock: true, at: [40, 80]}); whMkSave(); }", j1); pg.wait_for_timeout(100)
+    pg.evaluate("(a) => { whS.sel = a; whPaint(true); }", j1); pg.wait_for_timeout(100)
+    pg.evaluate(PASTE, SCAN); pg.wait_for_timeout(200)
+
+def cases(b):
+    errs = []
+    ctx, pg = page(b, A, store=OWN, errs=errs, h=1300)
+    wh(pg)
+    # ---- 8: your own map
+    top = pg.inner_text('.wh-topl')
+    check('Your map' in top and 'private' in top.lower() and not pg.evaluate("!!document.querySelector('.wh-whob')") and not pg.evaluate("!!document.querySelector('.wh-ctx')"),
+          f'8: your own map: "Your map", Private, no panel button, no context line ({top!r})')
+    pg.click('.wh-mapb'); pg.wait_for_timeout(150)
+    check(pop_open(pg, 'maps') and pg.evaluate("document.querySelector('.sh-mapi.on') && document.querySelector('.sh-mapi.on').getAttribute('aria-current') === 'true'"),
+          '8: the map button opens Maps, your map marked as in front')
+    pg.click('[data-sh="newform"]'); pg.wait_for_timeout(250)
+    f1 = pg.evaluate("[!!document.querySelector('[data-sh-name]'), document.querySelector('[data-sh=\"newform\"]').getAttribute('aria-expanded')]")
+    pg.click('[data-sh="newform"]'); pg.wait_for_timeout(150)
+    f2 = pg.evaluate("!!document.querySelector('[data-sh-name]')")
+    pg.click('[data-sh="joinform"]'); pg.wait_for_timeout(150)
+    f3 = pg.evaluate("!!document.querySelector('[data-sh-link]') && !document.querySelector('[data-sh-name]')")
+    pg.fill('[data-sh-link]', 'not a link'); pg.click('[data-sh="join"]'); pg.wait_for_timeout(150)
+    f4 = pg.evaluate("(document.querySelector('[data-pop=\"maps\"] .sh-err') || {}).textContent || ''")
+    check(f1 == [True, 'true'] and not f2 and f3 and '#whmap=' in f4, f'8: New and Join open and close their field; a bad link says what a link looks like ({f1}, {f2}, {f3}, {f4[:60]!r})')
+    # ---- 1, 2: kept apart, the ops
+    own0 = pg.evaluate(KEYS)
+    h0 = len(BR.http)
+    mid = create(pg, 'Home chain')
+    fm = front(pg)
+    check(bool(mid) and fm and fm['conn'] == 'live' and fm['role'] == 'admin' and fm['name'] == 'Home chain', f'8: a new map is in front, live, you its Admin, its panel open to add members ({fm})')
+    check(pg.__dict__.get('made_open'), '8: a new map opens its panel')
+    top = pg.inner_text('.wh-topl')
+    check('Home chain' in top and '1 on' in top and pg.evaluate("!!document.querySelector('.wh-mapb .sh-dot:not(.off)')"), f'8: the map button names it with a live dot; who\'s on beside it ({top!r})')
+    wsa = pg.evaluate("__wsArgs.map(a => [a[0], a[1]])")
+    tickets = [json.loads(bd).get('ticket') for p_, bd in BR.http[h0:] if p_ != '/auth' and bd]
+    check(len(wsa) == 1 and wsa[0][0].endswith('/maps/' + mid + '/ws') and wsa[0][1][0] == 'tv1' and wsa[0][1][1].startswith('tk.') and len(wsa[0][1]) == 2,
+          f'the socket: wss to the map, subprotocols tv1 and the ticket ({[(u[-20:], p[0], p[1][:6]) for u, p in wsa]})')
+    tok = pg.evaluate("window.__tok")
+    bad = [p_ for p_, bd in BR.http if tok in bd and p_ != '/auth']
+    check(not bad and any(p_ == '/auth' and tok in bd for p_, bd in BR.http) and all(tickets), f'the token only in /auth\'s body; every other request carries a ticket ({bad})')
+    pg.click('.wh-whob'); pg.wait_for_timeout(200)
+    t1 = pg.evaluate("[document.querySelector('[data-pop=\"live\"]').hidden, document.querySelector('[data-sh-title]').textContent, document.querySelector('[data-sh-role]').textContent]")
+    check(t1 == [False, 'Home chain', 'Admin'], f'8: who\'s on opens the map\'s panel, titled with its name and your role ({t1})')
+    pg.click('[data-sh="link"]'); pg.wait_for_timeout(250)
+    clip = pg.evaluate("navigator.clipboard.readText()")
+    sr = pg.evaluate("document.querySelector('[data-pop=\"live\"] .sh-sr').textContent")
+    check(clip == 'http://localhost:8000/#whmap=' + mid and 'copied' in sr.lower() and pg.evaluate("!!document.querySelector('[data-sh=\"link\"] svg path[d^=\"M3 8.5\"]')"),
+          f'8: the share icon copies the invite link, a tick and a screen-reader line ({clip[-20:]!r}, {sr!r})')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+    j1, j2 = J(pg, 'J100001') or pg.evaluate("whTable().ids.filter(whIsJ)[10]"), pg.evaluate("whTable().ids.filter(whIsJ)[11]")
+    n0 = len(BR.sent)
+    edits(pg, j1, j2)
+    pg.evaluate("(b) => { whRemoveSys(b); }", j2); pg.wait_for_timeout(200)
+    live(pg)
+    ops = ops_sent(n0)
+    kinds = [(o['op'], tuple(sorted((o.get('f') or {}).items())) if o['op'] in ('sys', 'link') else None) for o in ops]
+    want = [('sys+', None), ('link+', None), ('link', (('mass', 'critical'),)), ('sys', (('statics', 'C247'),)), ('sys', (('statics', ''),)), ('sys', (('st', 'friendly'),)),
+            ('sys', (('tag', 'gas'),)), ('sys', (('notes', 'Mk note'),)), ('pos', None), ('sig', None), ('sys-', None)]
+    seen = [k for k in kinds]
+    miss = [w for w in want if not any((s[0] == w[0] and (w[1] is None or s[1] == w[1])) for s in seen)]
+    posop = next((o for o in ops if o['op'] == 'pos'), {})
+    check(not miss and posop.get('lock') is True and posop.get('at') == [40, 80] and sum(1 for o in ops if o['op'] == 'sig') == 2,
+          f'2: the edits send sys+, link+, link {{mass}}, sys {{statics: \'\'}}, sys {{st}}, {{tag}}, {{notes}}, pos {{at, lock}}, sig, sys- (missing {miss}; pos {posop})')
+    own1 = pg.evaluate(KEYS)
+    check(own1 == own0, '1: tvWhChain, tvWhMarks, tvWhSigs and tvWhEnds byte for byte the same after edits on a shared map')
+    st = BR.state(mid); pgw = pg.evaluate("() => shToWire(shTake())")
+    check(st.get('map') and json.dumps(st['map']['sys'], sort_keys=True) == json.dumps(pgw['sys'], sort_keys=True) and json.dumps(st['map']['links'], sort_keys=True) == json.dumps(pgw['links'], sort_keys=True)
+          and json.dumps(st['map']['sigs'], sort_keys=True) == json.dumps(pgw['sigs'], sort_keys=True), '2: the server\'s copy equals the page\'s (systems, connections, signatures)')
+    # ---- 8: switching; back on your own map, everything there, nothing sent
+    pg.click('.wh-mapb'); pg.wait_for_timeout(150); pg.click('.sh-mapi[data-sh-open="own"]'); pg.wait_for_timeout(250)
+    ownS = pg.evaluate("() => ({sys: Object.keys(whS.st.sys).sort(), note: (whS.st.sys[31000005] || {}).notes, mk: whS.mk[31000005], sg: whS.sg.sys[31000005] && whS.sg.sys[31000005].rows.map(r => r.id), end: whS.ends['31000005-31000007'], front: sh.front, top: document.querySelector('.wh-topl').innerText})")
+    check(ownS['sys'] == ['31000005', '31000007'] and ownS['note'] == 'own note' and ownS['mk'].get('tag') == 'own' and ownS['sg'] == ['OWN-111'] and ownS['end'] and ownS['front'] == '' and 'private' in ownS['top'].lower(),
+          f'1: back on your own map its systems, marks, signatures and ends are all there ({ownS})')
+    n1 = len(BR.sent)
+    pg.evaluate("() => { whAddSys(31000009); whSave(); }"); pg.wait_for_timeout(200)
+    check(not ops_sent(n1), '2: an edit on your own map sends nothing')
+    pg.evaluate("() => { whRemoveSys(31000009); }")
+    pg.click('.wh-mapb'); pg.wait_for_timeout(150)
+    rows = pg.evaluate("[...document.querySelectorAll('.sh-mapi')].map(r => r.dataset.shOpen)")
+    check(rows[:2] == ['own', mid], f'8: Maps lists your map and the shared one ({[r[:8] for r in rows]})')
+    pg.click(f'.sh-mapi[data-sh-open="{mid}"]'); live(pg)
+    check(pg.evaluate("sh.front") == mid and pg.evaluate("() => !!whS.st.sys[%d] && !!whS.st.sys[%d].notes" % (j1, j1)), '8: a press switches back to the shared map as it was')
+    # ---- 3, 7: another member
+    pg.click('.wh-whob'); pg.wait_for_timeout(200)
+    pg.click('[data-sh="addm"]'); pg.wait_for_timeout(120)
+    pg.fill('[data-sh-add]', 'Mk Example Corp'); pg.select_option('[data-sh-addrole]', 'admin'); pg.press('[data-sh-add]', 'Enter'); pg.wait_for_timeout(500)
+    e1 = pg.evaluate("(document.querySelector('.sh-addp .sh-err') || {}).textContent || ''")
+    check('characters' in e1.lower() and pg.evaluate("shFront().acl.length") == 1, f'7: a corporation refused as Admin, saying why ({e1!r})')
+    pg.fill('[data-sh-add]', 'Mk Pilot 9002'); pg.select_option('[data-sh-addrole]', 'member'); pg.press('[data-sh-add]', 'Enter')
+    ok = until(pg, "() => (shFront().acl || []).some(e => e.id === %d && e.role === 'member')" % B)
+    a7 = pg.evaluate("() => [sh.sel.has('char:%d'), (document.querySelector('.sh-addp .sh-done') || {}).textContent || '', document.activeElement && document.activeElement.matches('[data-sh-add]')]" % B)
+    check(ok and a7[0] and a7[2] and a7[1], f'7: Enter adds a member by exact name; the new entry picked and confirmed, the field keeps the focus ({a7})')
+    pg.fill('[data-sh-add]', 'Mk Pilot 9003'); pg.select_option('[data-sh-addrole]', 'viewer'); pg.click('[data-sh="add"]')
+    until(pg, "() => (shFront().acl || []).some(e => e.id === %d)" % C)
+    pg.fill('[data-sh-add]', 'Mk Pilot 9004'); pg.select_option('[data-sh-addrole]', 'member'); pg.click('[data-sh="add"]')
+    until(pg, "() => (shFront().acl || []).some(e => e.id === %d)" % D)
+    pg.fill('[data-sh-add]', 'Mk Example Corp'); pg.select_option('[data-sh-addrole]', 'viewer'); pg.click('[data-sh="add"]')
+    until(pg, "() => (shFront().acl || []).some(e => e.id === %d)" % CORP_B)
+    # picking: a click picks one, Ctrl+click adds, Esc lets go; picked then a role sets it
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(80)
+    pg.evaluate("() => { sh.sel.clear(); shPaintPops(); }")
+    pg.click(f'.sh-mem[data-sh-k="char:{B}"] .sh-nm'); pg.click(f'.sh-mem[data-sh-k="char:{D}"] .sh-nm', modifiers=['Control']); pg.wait_for_timeout(100)
+    p1 = pg.evaluate("[...sh.sel].sort()")
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+    p2 = pg.evaluate("[sh.sel.size, !document.querySelector('[data-pop=\"live\"]').hidden]")
+    check(p1 == [f'char:{B}', f'char:{D}'] and p2 == [0, True], f'7: a click picks one, Ctrl+click adds one, Esc lets go without closing the panel ({p1}, {p2})')
+    pg.click(f'.sh-mem[data-sh-k="char:{D}"] .sh-nm'); pg.click('[data-sh-give="viewer"]')
+    r1 = until(pg, "() => (shFront().acl || []).find(e => e.id === %d && e.role === 'viewer')" % D)
+    check(bool(r1), '7: picked, then a role sets it (on the server too)')
+    # drag a member onto a role
+    pg.evaluate("() => { sh.sel.clear(); shPaintPops(); }")
+    pg.locator(f'.sh-mem[data-sh-k="char:{D}"]').scroll_into_view_if_needed()
+    src = pg.locator(f'.sh-mem[data-sh-k="char:{D}"]').bounding_box(); dst = pg.locator('[data-sh-give="member"]').bounding_box()
+    pg.mouse.move(src['x'] + 40, src['y'] + src['height'] / 2); pg.mouse.down(); pg.mouse.move(src['x'] + 60, src['y'] + 4, steps=4)
+    pg.mouse.move(dst['x'] + dst['width'] / 2, dst['y'] + dst['height'] / 2, steps=8); pg.mouse.up(); pg.wait_for_timeout(300)
+    r2 = until(pg, "() => (shFront().acl || []).find(e => e.id === %d && e.role === 'member')" % D)
+    check(bool(r2) and pg.evaluate("sh.sel.size") == 0, '7: a member dragged onto a role gets it, and the drop doesn\'t pick the row')
+    # Ctrl+A picks every member shown (not you: the last Admin's own row is locked)
+    pg.click(f'.sh-mem[data-sh-k="char:{B}"] .sh-nm'); pg.keyboard.press('Control+a'); pg.wait_for_timeout(100)
+    pa = pg.evaluate("sh.sel.size")
+    pg.keyboard.press('Escape')
+    check(pa == 5, f'7: Ctrl+A picks every member shown ({pa})')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+    # the second member opens the invite link
+    errs2 = []
+    ctx2, pg2 = page(b, B, errs=errs2, url='http://localhost:8000/#whmap=' + mid)
+    pg2.evaluate("() => shLinkOpen()"); live(pg2)
+    f2 = front(pg2)
+    check(f2 and f2['id'] == mid and f2['role'] == 'member' and pg2.evaluate("() => !!whS.st.sys[%d] && whS.st.sys[%d].notes === 'Mk note'" % (j1, j1)),
+          f'3: a member\'s link opens the map with its snap drawn ({f2})')
+    pg2.evaluate("() => openProfile && 0"); pg2.click('.wh-whob'); pg2.wait_for_timeout(200)
+    m7 = pg2.evaluate("document.querySelector('[data-pop=\"live\"] [data-sh-body]').innerText")
+    check('Only the list' in m7 and not pg2.evaluate("!!document.querySelector('.sh-mem')"), f'7: a Member sees only the line, not the list ({m7[:60]!r})')
+    pg2.keyboard.press('Escape')
+    j3 = pg.evaluate("whTable().ids.filter(whIsJ)[12]")
+    pg.evaluate("(a) => { whAddSys(a); whS.st.sys[a].notes = 'from A'; whSave(); }", j3)
+    got = until(pg2, "(a) => !!whS.st.sys[a] && whS.st.sys[a].notes === 'from A'", 4000, j3)
+    check(bool(got), '3: another member\'s change is drawn as it arrives')
+    pre = pg2.evaluate("() => JSON.stringify(shToWire(shTake()))")
+    # (a made-up seq the server never had: put back after, or the next catch-up would start past the server's own next change)
+    pg2.evaluate("() => { const m = shFront(), s0 = m.seq; shMsg(m, JSON.stringify({t: 'ops', seq: m.seq + 1, ops: [{op: 'sys+', id: 40000001}, {op: 'sys', id: %d, f: {evil: 'x'}}, {op: 'sys', id: %d, f: {notes: '<b>x</b>'.repeat(200)}}]})); m.seq = s0; }" % (j1, j1))
+    pg2.wait_for_timeout(150)
+    check(pg2.evaluate("() => JSON.stringify(shToWire(shTake()))") == pre, '3: bad ops (a system outside the ranges, an unknown field, a note past its cap) are dropped, nothing drawn')
+    # a Manager is offered three roles
+    pg.evaluate("() => { sh.sel = new Set(['char:%d']); shGive('manager', shPicked()); }" % B)
+    until(pg2, "() => shFront().role === 'manager'")
+    pg2.click('.wh-whob'); pg2.wait_for_timeout(250); pg2.click('[data-sh="addm"]'); pg2.wait_for_timeout(150)
+    ro = pg2.evaluate("[...document.querySelectorAll('[data-sh-addrole] option')].map(o => o.value)")
+    lk = pg2.evaluate("[...document.querySelectorAll('.sh-mem.lk')].map(r => r.dataset.shK).sort()")
+    check(ro == ['member', 'viewer', 'blocked'] and f'char:{A}' in lk and f'char:{B}' in lk, f'7: a Manager is offered three roles; Admin and Manager rows locked for it ({ro}, {lk})')
+    pg2.keyboard.press('Escape')
+    # ---- 4: a Viewer
+    errs3 = []
+    ctx3, pg3 = page(b, C, errs=errs3, url='http://localhost:8000/#whmap=' + mid)
+    pg3.evaluate("() => shLinkOpen()"); live(pg3)
+    f3 = front(pg3)
+    n3 = len(BR.sent)
+    before = pg3.evaluate("() => JSON.stringify(shToWire(shTake()))")
+    pg3.evaluate("(a) => { whS.st.sys[a].notes = 'viewer edit'; whSave(); }", j1); pg3.wait_for_timeout(200)
+    msg = pg3.evaluate("(document.querySelector('.wh-msg') || document.querySelector('[data-wh-msg]') || {}).textContent || ''")
+    pg3.evaluate("(a) => { whS.sel = a; whPaint(true); }", j1); pg3.wait_for_timeout(100)
+    pg3.evaluate(PASTE, '\n'.join([ROW('VWR-100', 'Gas Site', 'Mk Gas', '100,0%')])); pg3.wait_for_timeout(200)
+    pg3.evaluate("() => { if(typeof whSgUndo === 'function') whSgUndo(); }"); pg3.wait_for_timeout(100)
+    after = pg3.evaluate("() => JSON.stringify(shToWire(shTake()))")
+    vs = [m for s_, m in BR.sent[n3:] if isinstance(m, dict) and m.get('t') == 'ops']
+    check(f3 and f3['role'] == 'viewer' and after == before and not vs and 'Viewer' in pg3.evaluate("shRoText(shFront())") and pg3.evaluate("shFront().pend.length") == 0,
+          f'4: as a Viewer a save, Ctrl+V and Ctrl+Z are refused, the map put back, nothing queued or sent ({f3 and f3["role"]}, {len(vs)} sent)')
+    add_dis = pg3.evaluate("document.querySelector('[data-wh-pop=\"add\"]').getAttribute('aria-disabled')")
+    check(add_dis == 'true', f'4: + Add is marked unavailable for a Viewer ({add_dis})')
+    # ---- 5: reconnect, catch-up
+    BR.refuse = True
+    pg2.evaluate("() => { shFront().ws.close(1000, 'check'); }")
+    pg2.wait_for_timeout(300)
+    w1 = pg2.evaluate("() => { const m = shFront(); return [m.conn, m.tries, m.retryAt - Date.now()]; }")
+    na = len(BR.sent)
+    pg.evaluate("(a) => { whS.st.sys[a].notes = 'while away'; whSave(); }", j1); live(pg); fa5 = [front(pg)['seq'], ops_sent(na)]
+    pg2.wait_for_timeout(max(0, w1[2]) + 400)
+    w2 = pg2.evaluate("() => { const m = shFront(); return [m.conn, m.tries, m.retryAt - Date.now()]; }")
+    off_edit = pg2.evaluate("(a) => { whS.st.sys[a].tag = 'x'; whS.mk[a] = Object.assign(whS.mk[a] || {}, {tag: 'away'}); whMkSave(); return [whMk(a).tag || '', shFront().pend.length, shRoText(shFront())]; }", j1)
+    check(w1[0] == 'off' and 1200 <= w1[2] <= 2700 and w2[1] >= 2 and 2600 <= w2[2] <= 5300 and off_edit[0] != 'away' and off_edit[1] == 0 and 'offline' in off_edit[2],
+          f'5, 4: closed, the waits grow and spread (2 s then 4 s ±30%), and an edit offline is refused ({w1}, {w2}, {off_edit})')
+    seq_before = pg2.evaluate("shFront().seq")
+    BR.refuse = False
+    n5 = pg2.evaluate("__wsSent.length")
+    pg2.wait_for_timeout(max(0, w2[2]) + 300); live(pg2, 6000)
+    hello = next((m for m in map(json.loads, pg2.evaluate("(n) => __wsSent.slice(n)", n5)) if m.get('t') == 'hello'), None)
+    check(hello and hello.get('since') == seq_before and pg2.evaluate("(a) => whS.st.sys[a].notes", j1) == 'while away', f'5: back, hello carries the last seq and what changed meanwhile arrives ({hello}, {seq_before}, {pg2.evaluate("(a) => whS.st.sys[a].notes", j1)!r}, A {fa5})')
+    # 4003: blocked (taken off the list alone would leave B a Viewer through its corporation's entry)
+    pg.evaluate("() => shAclSend(shFront(), shAclAt(shFront(), 'char:%d'), 'blocked')" % B)
+    why = until(pg2, "() => shFront() && shFront().why === 'refused'", 4000)
+    t4 = pg2.inner_text('.wh-topl')
+    check(bool(why), f'5: blocked, the socket closes with its reason and the map stays read-only ({t4!r})')
+    # ---- 8: the ⋯ menu, Remove all and Restore, Leave, Delete
+    pg.click('.wh-whob'); pg.wait_for_timeout(200)
+    pg.click('[data-sh="more"]'); pg.wait_for_timeout(150)
+    items = pg.evaluate("[...document.querySelectorAll('.ctx-menu [role=menuitem], .ctx-menu button')].map(b => b.textContent.trim())")
+    check(any('Leave' in i for i in items) and any('Remove all' in i for i in items) and any('Delete' in i for i in items), f'8: ⋯ for an Admin: Leave, Remove all, Delete ({items})')
+    pg.click('.ctx-menu >> text=Remove all'); pg.wait_for_timeout(150)
+    ask = pg.evaluate("[...document.querySelectorAll('[data-pop=\"live\"] .mys-danger')].map(b => b.textContent.trim())")
+    pg.click('[data-pop="live"] .mys-danger'); pg.wait_for_timeout(200); live(pg)
+    clr = pg.evaluate("() => [Object.keys(whS.st.sys).length, shFront().prev, !!document.querySelector('[data-sh=\"restore\"]')]")
+    pg.click('[data-sh="restore"]'); pg.wait_for_timeout(400); live(pg)
+    back = pg.evaluate("() => Object.keys(whS.st.sys).length")
+    check(ask and 'Remove all' in ask[0] and clr[0] == 0 and clr[1] and clr[2] and back >= 2, f'8: Remove all asks first, clears the map, Restore brings it back ({ask}, {clr}, {back})')
+    pg.keyboard.press('Escape')
+    # a viewer leaves: not offered again from /maps/mine until the link is opened
+    open_pop(pg3, 'live'); pg3.click('[data-sh="more"]'); pg3.wait_for_timeout(150)
+    vi = pg3.evaluate("[...document.querySelectorAll('.ctx-menu [role=menuitem], .ctx-menu button')].map(b => b.textContent.trim())")
+    pg3.click('.ctx-menu >> text=Leave'); pg3.wait_for_timeout(150); pg3.click('[data-pop="live"] .mys-danger'); pg3.wait_for_timeout(300)
+    pg3.evaluate("() => { sh.mine = null; }"); pg3.click('.wh-mapb'); pg3.wait_for_timeout(600)
+    lv = pg3.evaluate("() => [sh.front, [...document.querySelectorAll('.sh-mapi')].map(r => r.dataset.shOpen), shList().left]")
+    check(vi and all('Remove all' not in i and 'Delete' not in i for i in vi) and lv[0] == '' and mid not in lv[1] and mid in lv[2],
+          f'8, D14: a Viewer\'s ⋯ holds Leave only; once left the map isn\'t offered again from /maps/mine ({vi}, {lv[0]!r}, {[x[:8] for x in lv[1]]})')
+    pg3.keyboard.press('Escape')
+    # ---- 8a: pilots in a system
+    pg.evaluate("() => { const m = shFront(); shMsg(m, JSON.stringify({t: 'here', here: [{id: %d, name: 'Mk Pilot 9002', sys: %d}, {id: %d, name: 'Mk Pilot 9004', sys: %d}]})); }" % (B, j1, D, j1))
+    pg.wait_for_timeout(200)
+    pa = pg.evaluate("(a) => [shPilotsAt(a).length, shPilSecHtml(a).includes('Pilots here · 2')]", j1)
+    hv = pg.evaluate("""(a) => { const M = whS.M, p = M.P.get(a) || M.P.get(String(a)), cv = whS.el.querySelector('.wh-box canvas'), r = cv.getBoundingClientRect();
+      const x = r.left + (p.x + 20 - M.cam.x) * M.cam.s, y = r.top + (p.y + 10 - M.cam.y) * M.cam.s; return [x, y]; }""", j1)
+    pg.mouse.move(hv[0], hv[1]); pg.wait_for_timeout(150)
+    tip = pg.evaluate("() => { const p = document.querySelector('.sh-pil'); const cv = whS.el.querySelector('.wh-box canvas'); return [p && !p.hidden, p ? p.innerText : '', cv.title]; }")
+    check(pa == [2, True] and tip[0] and 'Mk Pilot 9002' in tip[1] and tip[2] == '', f'8a: a here draws 2 pilots; the hover lists them, the canvas\'s own title emptied; the System panel lists them ({pa}, {tip[0]}, {tip[2]!r})')
+    pg.mouse.move(5, 5)
+    # ---- 6: Your characters
+    t0 = time.time() - 600
+    f_a, f_d = fname(A, t0), fname(D, t0 + 5)
+    pg.evaluate("([fa, fd, ha, hd]) => { __fs.write(fa, ha); __fs.write(fd, hd); it.dir = __fs.dir; it.perm = 'granted'; it.chars = new Map([[%d, {id: %d, name: 'Mk Pilot 9001', sys: ''}], [%d, {id: %d, name: 'Mk Pilot 9004', sys: ''}]]); }" % (A, A, D, D),
+                [f_a, f_d, header('Mk Pilot 9001', t0) + jline(t0 + 1, 'Jita'), header('Mk Pilot 9004', t0 + 5) + jline(t0 + 6, 'Amarr')])
+    pg.evaluate("() => openProfile('eve')"); pg.wait_for_timeout(250)
+    ev = pg.evaluate("() => { const t = document.getElementById('eveTab'); return {rows: [...t.querySelectorAll('.sh-ch')].map(r => [r.querySelector('[data-sh-trk]').dataset.shTrk, !!r.querySelector('.sso-tag'), !!r.querySelector('[data-shc=\"rev1\"]')]), link: !!t.querySelector('a.sh-lnk'), add: /Add a character|Log in\\b/.test([...t.querySelectorAll('.sh-ch')].map(r => r.innerText).join(' '))}; }")
+    check(ev['rows'] == [[str(A), True, True], [str(D), False, False]] and ev['link'] and not ev['add'],
+          f'6: a Track switch per Local-log character; the login marked with ×; EVE\'s site linked; no Log in per row ({ev})')
+    pg.click(f'#eveTab [data-sh-trk="{A}"]'); pg.click(f'#eveTab [data-sh-trk="{D}"]'); pg.wait_for_timeout(200)
+    pg.evaluate("() => { sh.trkScanAt = 0; return shTrackTick(); }"); pg.wait_for_timeout(200)
+    nj = len(BR.sent)
+    pg.evaluate("([fa, fd, la, ld]) => { __fs.write(fa, la); __fs.write(fd, ld); }", [f_a, f_d, jline(time.time(), 'J100001') if J(pg, 'J100001') else jline(time.time(), pg.evaluate("whName(whTable().ids.filter(whIsJ)[20])")),
+                jline(time.time(), pg.evaluate("whName(whTable().ids.filter(whIsJ)[21])"))])
+    pg.evaluate("() => shTrackTick()"); pg.wait_for_timeout(400); live(pg)
+    jo = ops_sent(nj)
+    ja, jd = pg.evaluate("[whIdOf('Jita'), whIdOf('Amarr')]")
+    links = [(o['a'], o['b']) for o in jo if o['op'] == 'link+']
+    own_after = json.loads(pg.evaluate("localStorage.getItem('tvWhChain')"))
+    own_links = [(l['a'], l['b']) for l in own_after['links']]
+    cross = [l for l in links if set(l) & {ja} and set(l) & {jd}]
+    check(len(links) == 2 and not cross and any(ja in l for l in links) and any(jd in l for l in links) and any(ja in l for l in own_links) and any(jd in l for l in own_links),
+          f'6: each tracked character\'s jump adds its own connection to the shared map (ops) and to your own map; never across characters ({links})')
+    here = [m for s_, m in BR.sent[nj:] if isinstance(m, dict) and m.get('t') == 'here']
+    check(here and len(here[-1]['pilots']) == 2, f'6: a here goes with the tracked characters ({here[-1] if here else None})')
+    # × asks first; Cancel changes nothing; yes revokes and sends a here without it
+    pg.click('#eveTab [data-shc="rev1"]'); pg.wait_for_timeout(150)
+    a1 = pg.evaluate("!!document.querySelector('#eveTab .sh-confirm')")
+    pg.click('#eveTab [data-shc="rev-no"]'); pg.wait_for_timeout(150)
+    a2 = pg.evaluate("[!document.querySelector('#eveTab .sh-confirm'), shTrack().has(%d), !!sso.who]" % A)
+    nr = len(BR.sent)
+    pg.click('#eveTab [data-shc="rev1"]'); pg.wait_for_timeout(100); pg.click('#eveTab [data-shc="rev-yes"]'); pg.wait_for_timeout(500)
+    a3 = pg.evaluate("[!!sso.who, shTrack().has(%d), shTrack().has(%d)]" % (A, D))
+    h2 = [m for s_, m in BR.sent[nr:] if isinstance(m, dict) and m.get('t') == 'here']
+    rv = ctx.__dict__.get('revoked', [])
+    check(a1 and a2 == [True, True, True] and a3 == [False, False, True] and h2 and all(p_['id'] != A for p_ in h2[-1]['pilots']) and any('madeUpRefresh' in x for x in rv),
+          f'6: × asks first, Cancel changes nothing, yes logs out, revokes at CCP, stops its tracking and sends a here without it ({a2}, {a3}, {len(rv)} revoke)')
+    pg.evaluate("() => closeProfile()")
+    as_char(pg, A)
+    # ---- 5: 4004, deleted
+    pg.evaluate("() => { shFront().ws && shFront().ws.close(1000, 'check'); }"); live(pg, 8000)
+    open_pop(pg, 'live'); pg.click('[data-sh="more"]'); pg.wait_for_timeout(150)
+    pg.click('.ctx-menu >> text=Delete'); pg.wait_for_timeout(150)
+    dask = pg.evaluate("[...document.querySelectorAll('[data-pop=\"live\"] .mys-danger')].map(b => b.textContent.trim())")
+    pg.click('[data-pop="live"] .mys-danger'); pg.wait_for_timeout(800)
+    gone = pg.evaluate("() => [sh.front, shList().maps.map(x => x.id), localStorage.getItem('tvWhSh:' + %s)]" % json.dumps(mid))
+    check(dask and 'Delete' in dask[0] and gone[0] == '' and mid not in gone[1] and gone[2] is None, f'5, 8: Delete asks first; the map leaves Maps and this browser ({dask}, {gone[0]!r})')
+    # ---- 9: no page errors
+    for c_ in (ctx, ctx2, ctx3): c_.close()
+    return errs + errs2 + errs3
+
+def phone(b):
+    errs = []
+    ctx, pg = page(b, A, w=390, h=844, touch=True, errs=errs)
+    wh(pg); mid = create(pg, 'Phone map')
+    sizes = pg.evaluate("() => [...document.querySelectorAll('.wh-mapb, .wh-whob')].map(e => Math.round(e.getBoundingClientRect().height))")
+    pg.tap('.wh-whob'); pg.wait_for_timeout(250)
+    inner = pg.evaluate("() => [...document.querySelectorAll('[data-pop=\"live\"] .sh-ico, [data-pop=\"live\"] .x-close, [data-pop=\"live\"] .sh-rbar button')].filter(e => e.offsetParent).map(e => Math.round(Math.min(e.getBoundingClientRect().height, e.getBoundingClientRect().width)))")
+    sx = pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    check(all(s >= 44 for s in sizes) and inner and all(s >= 44 for s in inner) and sx, f'9: 390 px: the top left and the map\'s panel 44 px, no sideways scroll ({sizes}, {inner}, {sx})')
+    pg.evaluate("() => whPopClose()"); pg.tap('.wh-mapb'); pg.wait_for_timeout(200)
+    ms = pg.evaluate("() => [...document.querySelectorAll('[data-pop=\"maps\"] .sh-mapi, [data-pop=\"maps\"] .sh-ico')].map(e => Math.round(e.getBoundingClientRect().height))")
+    check(ms and all(s >= 44 for s in ms), f'9: 390 px: Maps\' rows and icons 44 px ({ms})')
+    ctx.close()
+    ctx, pg = page(b, A, w=1440, errs=errs); wh(pg)
+    check(pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), '9: 1440 px: no sideways scroll')
+    ctx.close()
+    return errs
+
+MUTANTS = [
+    ('the save guard gone: tvWhChain written with a shared map in front', "function whSave(){ if(sh && sh.front && !sh.swap) return shEdited(); try{", "function whSave(){ if(sh && sh.front && !sh.swap) shEdited(); try{"),
+    ('a Viewer\'s edit sent', "function shRo(m){ return !!m && (m.conn !== 'live' || !['admin', 'manager', 'member'].includes(m.role)); }", "function shRo(m){ return !!m && m.conn !== 'live'; }"),
+    ('an emptied field not sent', "if(J(a[k]) !== J(b[k])) f[k] = k in b ? b[k] : '';", "if(J(a[k]) !== J(b[k]) && k in b) f[k] = b[k];"),
+    ('Ctrl+V sending while read-only', "function whSgSave(){ if(sh && sh.front && !sh.swap) return shEdited();", "function whSgSave(){ if(sh && sh.front && !sh.swap){ const m = shFront(); if(shRo(m)){ const W = shToWire(shTake()); shQueue(m, shDiff(m.shown || shView(m), W)); m.shown = W; return; } return shEdited(); }"),
+    ('the token sent to /maps/mine', "shFetch('/maps/mine', {ticket: (await shAuth()).ticket})", "shFetch('/maps/mine', {ticket: (await shAuth()).ticket, token: await ssoAccess()})"),
+    ('two characters sharing a last system', "const prev = t.last; t.last = sys;", "const prev = sh.lastAny || t.last; sh.lastAny = sys; t.last = sys;"),
+]
+
+def main():
+    global BR, fails
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        BR = Bridge()
+        try:
+            errs = cases(b) + phone(b)
+        finally:
+            BR.stop()
+        check(not errs, f'9: no page errors ({errs[:3]})')
+        if '--no-mutants' not in sys.argv:
+            real = fails
+            for name, old, new in MUTANTS:
+                if PAGE_SRC.count(old) != 1: print(f'FAIL mutant "{name}": its text is not in the page once'); real += 1; continue
+                PAGE[0] = PAGE_SRC.replace(old, new); fails = 0
+                BR = Bridge()
+                out = sys.stdout; sys.stdout = open(os.devnull, 'w')
+                try:
+                    try: cases(b)
+                    except Exception: fails += 1
+                finally:
+                    sys.stdout.close(); sys.stdout = out; BR.stop()
+                print(('ok   ' if fails else 'FAIL ') + f'mutant "{name}" fails the check')
+                if not fails: real += 1
+            fails = real; PAGE[0] = PAGE_SRC
+        b.close()
+    print(f'FAILURES: {fails}')
+    sys.exit(1 if fails else 0)
+
+if __name__ == '__main__':
+    main()

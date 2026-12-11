@@ -67,6 +67,7 @@ REGIONS = [
 # CSS / markup class and id prefixes -> areas (the first part of the name, before - or _ or a capital)
 CSS = {
     'it': ['intel'], 'pt': ['intel'], 'nb': ['intel'], 'nbx': ['intel'], 'fe': ['intel'], 'fj': ['intel'], 'fsys': ['intel'], 'ftg': ['intel'],
+    'sh': ['intel', 'wh'],   # 090: shared wormhole maps (sh*)
     'wh': ['intel'], 'whPanel': ['intel'], 'tabWh': ['intel'], 'tabBtnWh': ['intel'], 'tm': ['intel', 'layout'], 'tab': ['intel', 'layout'],   # 048
     'hm': ['intel', 'layout'], 'hg': ['intel', 'layout'],   # 070: the Wormholes tab's Mass panel; 078: its gauge (.hg-*)
     'intel': ['intel'], 'intelPanel': ['intel'], 'intelSw': ['intel'], 'tabIntel': ['intel'],

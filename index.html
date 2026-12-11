@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t8ThbqGplOt4kAL4EKLDadL9YgptQm/yOIH1K5gfQ9s='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cWivyK40JZqxtQB/Rl9bIozknd40zUvs3+JpYT6Pgxo='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3431,7 +3431,6 @@
   .wh-box{position:relative; overflow:hidden; outline:none; border:1px solid var(--line); border-radius:6px; background:var(--bg); min-height:var(--whH, 320px);}   /* 051: the empty map as tall as the full one (the owner) */
   .wh-box canvas{display:block; touch-action:none; cursor:grab;} .wh-box canvas[hidden]{display:none;}
   .wh-topl{position:absolute; top:8px; left:8px; right:300px; display:flex; gap:8px; align-items:center; pointer-events:none; z-index:3;}
-  .wh-topl .wh-ctx{padding:5px 9px; border-radius:6px; font:12px var(--sans); color:var(--text); background:color-mix(in srgb, var(--panel-2) 92%, transparent); border:1px solid var(--line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;}
   .wh-ctl{position:absolute; top:8px; right:8px; z-index:4; display:flex; gap:6px; align-items:center;}
   .wh-ctl .wh-zoom{position:static;} .wh-ctl button.it-map-clr{position:static; display:inline-flex; align-items:center; gap:5px;} .wh-ctl button.wh-tb svg{display:block; flex:none;}
   .wh-ctl .wh-zoom [aria-pressed="true"], .wh-ctl button.it-map-clr[aria-expanded="true"]{border-color:var(--cyan); color:var(--cyan); background:var(--tag-on);}
@@ -3601,9 +3600,65 @@
   .wh-le input, .wh-le select{min-width:0;} input.wh-lei{width:76px; font-family:var(--mono, monospace);} input.wh-lei.sh{width:58px;} input.wh-lem{flex:1 1 140px;}
   .wh-leb{display:flex; gap:6px; flex:1 1 100%;} .wh-leo{flex:1 1 100%; color:var(--text-dim);}
   .wh-here{display:flex; gap:4px; padding:2px 2px 4px;} .wh-here input{flex:1 1 auto; min-width:0;} .wh-here button{font-size:12px; padding:2px 10px;} .wh-hn{padding:2px 4px; line-height:1.4;}
+  /* ==== shared maps (build queue 090): the map button, who's on, Maps, the map's panel, its access list, Your characters, pilots in a system ==== */
+  .wh-topl .wh-mapb, .wh-topl .wh-whob{pointer-events:auto; display:inline-flex; align-items:center; gap:7px; width:auto; min-height:32px; height:32px; padding:0 10px; border:1px solid var(--line); border-radius:6px;
+    background:rgba(18,23,28,.9); color:var(--heading); font:600 13px var(--sans); letter-spacing:0; white-space:nowrap; cursor:pointer;}
+  .wh-topl .wh-mapb{max-width:280px;} .wh-mapb span{min-width:0; overflow:hidden; text-overflow:ellipsis;} .wh-mapb svg{flex:none; color:var(--text-dim);}
+  .wh-topl .wh-mapb:hover, .wh-topl .wh-whob:hover, .wh-topl [aria-expanded="true"]{border-color:var(--cyan);}
+  .sh-dot{flex:none; width:8px; height:8px; border-radius:50%; background:var(--cyan); box-shadow:0 0 0 3px color-mix(in srgb, var(--cyan) 25%, transparent);} .sh-dot.off{background:var(--amber); box-shadow:0 0 0 3px color-mix(in srgb, var(--amber) 25%, transparent);}
+  .wh-topl .wh-whob{padding:0 10px 0 4px; font-weight:500; color:var(--text);} .wh-whob .sh-faces .sh-av{width:24px; height:24px;} .wh-whob.off{color:var(--amber);} .wh-topl .sh-priv{pointer-events:auto;}
+  .wh-pop.sh-left{left:8px; right:auto; width:min(440px, calc(100% - 16px));} .wh-pop[data-pop="maps"]{width:min(360px, calc(100% - 16px));}
+  .sh-ph{display:flex; align-items:center; gap:8px; min-width:0;} .sh-title{font:700 15px var(--sans); color:var(--heading); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .sh-sec{display:flex; flex-direction:column; gap:6px; padding-top:10px; border-top:1px solid var(--line);} .sh-h{font:600 12px var(--sans); color:var(--text-dim);}
+  .sh-sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
+  .wh-ctl button[aria-disabled="true"]{opacity:.45;}
+  button.sh-ico{display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; min-height:0; padding:0; box-sizing:border-box; border:1px solid var(--line); border-radius:4px; background:transparent; color:var(--text); letter-spacing:0;}
+  button.sh-ico:hover, button.sh-ico:focus-visible, button.sh-ico.ok, button.sh-ico[aria-expanded="true"]{border-color:var(--cyan); color:var(--cyan);} button.sh-more{font:700 16px var(--sans); line-height:1; letter-spacing:1px;}
+  .sh-live{display:flex; align-items:center; gap:7px; font:600 12px var(--sans); color:var(--cyan);} .sh-live i{flex:none; width:8px; height:8px; border-radius:50%; background:currentColor; box-shadow:0 0 0 3px color-mix(in srgb, currentColor 25%, transparent);} .sh-live.off{color:var(--amber);}
+  .sh-on{display:flex; align-items:center; gap:10px; min-width:0; font:13px var(--sans); color:var(--text);}
+  .sh-faces{display:inline-flex; flex:none;} .sh-faces .sh-av{width:28px; height:28px; border-radius:50%; border:2px solid var(--panel); box-sizing:border-box; margin-left:-9px;} .sh-faces .sh-av:first-child{margin-left:0;} .sh-more-n{color:var(--text-dim);}
+  .sh-av{flex:none; width:28px; height:28px; border-radius:4px; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; font:700 10px var(--sans); color:var(--text); background:var(--tag-fill);}
+  .sh-av img{width:100%; height:100%; display:block;} .sh-av.k-corp, .sh-av.k-alliance{border-radius:50%;}
+  .sh-undo{display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 8px; border-radius:4px; background:color-mix(in srgb, var(--amber) 10%, transparent); font:13px var(--sans); color:var(--text);}
+  .sh-confirm{display:flex; flex-direction:column; gap:8px; padding:12px; border:1px solid color-mix(in srgb, var(--danger) 55%, var(--line)); border-radius:6px;} .sh-confirm .sh-title{white-space:normal;} .sh-ca{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px;}
+  .sh-form{display:flex; gap:6px; padding-bottom:4px;} .sh-form input{flex:1 1 auto; min-width:0;} .sh-err{color:var(--danger);} .sh-done{display:flex; align-items:center; gap:6px;} .sh-done svg{flex:none;}
+  .sh-maps{display:flex; flex-direction:column; gap:2px;} .sh-priv-l{font-size:11px; padding:8px 10px 0; border-top:1px solid var(--line); margin-top:2px;}
+  button.sh-mapi{display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; border:0; border-radius:4px; background:transparent; color:var(--text); text-align:left; letter-spacing:0; min-height:48px; font:13px var(--sans);}
+  button.sh-mapi:hover, button.sh-mapi:focus-visible{background:var(--panel-2);} button.sh-mapi.on{background:var(--panel-2); box-shadow:inset 3px 0 0 var(--cyan);}
+  .sh-mn{flex:1 1 auto; min-width:0; display:flex; flex-direction:column;} .sh-nm{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--heading); font-weight:600;}
+  .sh-lh{display:flex; align-items:center; gap:8px;} .sh-lha{margin-left:auto; display:inline-flex; gap:6px;}
+  .sh-addp{display:flex; flex-direction:column; gap:4px;} .sh-add{display:flex; gap:6px; align-items:center;} .sh-add input{flex:1 1 auto; min-width:0;} .sh-add select{width:112px; min-width:0; flex:none;} .sh-add button{flex:none;} .sh-as{color:var(--text-dim); font:12px var(--sans);}
+  .sh-rbar{display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px;}
+  .sh-rbar button{display:flex; flex-direction:column; align-items:center; gap:2px; min-height:52px; padding:6px 2px; border:1px solid var(--line); border-radius:4px; background:var(--panel-2); color:var(--text); font:600 11px var(--sans); letter-spacing:0;}
+  .sh-rbar button:not(:disabled):hover{border-color:var(--cyan);} .sh-rbar button:disabled{opacity:.45;} .sh-rbar b{font:600 11px var(--mono, monospace); color:var(--text-dim);}
+  .sh-ri.r-admin{color:var(--amber);} .sh-ri.r-manager{color:var(--cyan);} .sh-ri.r-viewer{color:var(--text-dim);} .sh-ri.r-blocked{color:var(--danger);}
+  .sh-rbar.drag button.drop-ok{opacity:1; border-style:dashed; border-color:var(--cyan);} .sh-rbar.drag button.drop-no{opacity:.25;} .sh-rbar.drag button.drop-over{border-style:solid; background:color-mix(in srgb, var(--cyan) 16%, var(--panel-2)); color:var(--heading);}
+  .sh-mems, .sh-grp, .sh-gl{display:flex; flex-direction:column; gap:3px;} .sh-mems{gap:6px;}
+  button.sh-gh{display:flex; align-items:center; gap:6px; width:100%; min-height:30px; padding:4px 6px; border:1px dashed transparent; border-radius:4px; background:transparent; color:var(--text-dim); font:600 12px var(--sans); letter-spacing:0; text-align:left;}
+  button.sh-gh span{color:var(--heading);} button.sh-gh > svg:last-child{margin-left:auto; transition:transform .15s;} button.sh-gh[aria-expanded="false"] > svg:last-child{transform:rotate(-90deg);}
+  button.sh-gh.drop-ok{border-color:var(--cyan);} button.sh-gh.drop-no{opacity:.35;} button.sh-gh.drop-over{border-style:solid; background:color-mix(in srgb, var(--cyan) 16%, var(--panel-2));}
+  input.sh-q{width:100%;}
+  .sh-mem{display:flex; align-items:center; gap:8px; padding:5px 8px; background:var(--panel-2); border-radius:4px; cursor:pointer; font:13px var(--sans);} .sh-mem:focus-visible{outline:2px solid var(--cyan); outline-offset:-2px;}
+  .sh-mem.on{background:color-mix(in srgb, var(--cyan) 14%, var(--panel-2)); box-shadow:inset 3px 0 0 var(--cyan);} .sh-mem.lk{cursor:default;} .sh-mem.drsrc{opacity:.5;}
+  .sh-role{display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; color:var(--text);} .sh-role svg{width:17px; height:17px;} .sh-role.r-blocked{color:var(--danger);}
+  @media (pointer: fine){ .sh-mem:not(.lk){cursor:grab; user-select:none;} }
+  body.sh-dragging, body.sh-dragging *{cursor:grabbing !important; user-select:none;}
+  .sh-ghost{position:fixed; z-index:200; pointer-events:none; padding:5px 10px; border:1px solid var(--cyan); border-radius:6px; background:var(--panel); color:var(--heading); font:600 12px var(--sans); box-shadow:0 6px 18px rgba(0,0,0,.5);}
+  .sh-pil{position:absolute; z-index:5; min-width:200px; max-width:min(320px, calc(100% - 8px)); padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--panel); box-shadow:0 8px 24px rgba(0,0,0,.5); pointer-events:none; font:12px var(--sans);} .sh-pil[hidden]{display:none;}
+  .sh-pilh{font:700 12px var(--sans); color:var(--heading); margin-bottom:4px;} .sh-pilf{margin-top:4px; padding-top:4px; border-top:1px solid var(--line); color:var(--text-dim); font-size:11px;}
+  .sh-pr{display:flex; align-items:center; gap:6px; padding:2px 0;} .sh-pr .sh-av{width:22px; height:22px;} .sh-pn{color:var(--heading); font-weight:600;} .sh-pils{display:flex; flex-direction:column; margin-bottom:6px;}
+  .sh-chs{display:flex; flex-direction:column;}
+  .sh-ch{display:flex; align-items:center; gap:10px; padding:8px 4px; border-top:1px solid var(--line); min-height:48px; font:13px var(--sans);} .sh-ch:first-child{border-top:0;} .sh-ch .sh-av{width:30px; height:30px; border-radius:50%;}
+  .sh-ch .sso-tag{margin-left:6px;} .sh-tr{display:inline-flex; align-items:center; gap:8px; font:12px var(--sans); color:var(--text-dim);} .sh-revr{display:flex; justify-content:flex-end; gap:8px;} button.sh-revall{color:var(--danger);} a.sh-lnk{color:var(--cyan);}
+  @media (prefers-reduced-motion: reduce){ button.sh-gh > svg:last-child{transition:none;} }
+  @media (max-width:599px){
+    .wh-topl .wh-mapb{max-width:170px;} .wh-topl .wh-mapb, .wh-topl .wh-whob{min-height:44px; height:44px;} button.sh-ico{width:44px; height:44px;} button.sh-gh{min-height:44px;} .sh-mem{min-height:44px;}
+    .wh-pop.sh-left{right:0; left:0; width:auto;} .wh-pop[data-pop="live"] button, .wh-pop[data-pop="maps"] button, .wh-pop[data-pop="live"] input:not([type="checkbox"]), .wh-pop[data-pop="maps"] input, .wh-pop[data-pop="live"] select{min-height:44px;}
+    .sh-rbar button{padding:6px 0;} .sh-rbar span{font-size:10px;} .sh-add{flex-wrap:wrap;} .sh-add input{flex:1 1 100%;} .sh-add select{flex:1 1 auto; width:auto;}
+  }
   @media (max-width:899px){ .wh-topl{right:8px; top:52px;} .wh-box .wh-rail, .wh-pnl, .wh-gsel{top:90px;} }
   @media (max-width:599px){
-    .wh-panel{padding:4px;} .wh-topl{top:auto; bottom:8px; right:150px; justify-content:flex-start;} .wh-topl .wh-ctx{font-size:11px;}
+    .wh-panel{padding:4px;} .wh-topl{top:auto; bottom:8px; right:150px; justify-content:flex-start; flex-direction:column; align-items:flex-start; gap:6px;}   /* 090: the map button over who's on, clear of the overview */
     .wh-box .wh-rail{top:60px; left:8px;} .wh-pnl{top:var(--whCtlB, 60px); left:60px; right:8px; bottom:8px; width:auto; padding:8px 10px 10px;}   /* 056: the sheet beside the rail (the owner: "Sheet beside the rail") */
     .wh-box:has(.wh-pnl:not([hidden])) .wh-mini, .wh-box:has(.wh-pnl:not([hidden])) .wh-topl{display:none;}
     .wh-ctl{left:8px; right:8px; justify-content:flex-end; gap:6px; flex-wrap:wrap; pointer-events:none;} .wh-ctl > *{flex:none; pointer-events:auto;}   /* 070 (Q11, the owner: "Wrap to two rows (Recommended)"): every control 44 x 44, two rows when they don't fit one */
@@ -3643,7 +3698,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.11.2</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.11.3</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4091,13 +4146,21 @@ const CARD_INFO = {
  ],
  "whmap": [
   "Your wormhole chain, drawn as you jump: each wormhole system you enter is added with the connection you came through, from your Local log or from EVE with Use my game location on. Landing docked (a jump clone, a pod death) or switching pilots adds no connection.",
-  "[Moving around] Drag to pan, wheel or pinch to zoom, drag a system to move it alone. Select (or Shift) drags a box around a group to move or remove together (Delete); right-click empty space for Select all. The overview in the corner shows where everything is. ⚙ → Rearrange as a tree starts over from Home; locked ones stay.",
-  "[Focus and adding] Click a system for the System panel (its button, top left): class, effect and its numbers, statics (a community list's until you type your own; hover one for its lifetime and mass), notes, connections, signatures. Right-click it (press and hold on a phone) for its menu: status, tag, Lock, Copy the name, Remove. + Add adds a system or connection by hand; Mass works out how to crit or roll a hole; Types lists which holes appear where and where they lead; right-click empty space adds one there.",
+  "[Moving around] Drag to pan, wheel or pinch to zoom, drag a system to move it alone. Select (or Shift) drags a box around a group to move or remove together (Delete); right-click empty space for Select all. ⚙ → Rearrange as a tree starts over from Home; locked ones stay.",
+  "[Focus and adding] Click a system for the System panel (its button, top left): class, effect and its numbers, statics (a community list's until you type your own; hover one for its lifetime and mass), notes, connections, signatures. Right-click it (hold on a phone) for its menu: status, tag, Lock, Remove. + Add adds a system or connection by hand; Mass works out how to crit or roll a hole; Types lists which holes appear where and where they lead; right-click empty space adds one there.",
   "[Connections] Each side of a hole has its own signature ID: hover the mark at its end, or see that side's list.",
   "[Signatures] Copy the game's Probe Scanner list (Ctrl+A, Ctrl+C), then Ctrl+V on this tab (phone: the paste icon) for the system in focus. Colours follow the game's signal. In the list: Ctrl-click adds, Shift-click a range, Ctrl+A all, Ctrl+C copies, Ctrl+Z undoes a paste. Lazy update on: a paste is the whole list; missing signatures go after you confirm.",
   "[Routes] Its panel (the button under System's) shows the way to Home, the nearest highsec and lowsec and the systems you pin (type one, or right-click → Pin route or Routes from here), again each time you move. One square a jump, round through a hole; hover one for its system. For reference only: nothing is sent to EVE.",
   "[Sharing] Share copies your chain as text or a link: positions and locks stay with you, notes and who's there only if ticked. Import shows what it adds first; the newer edit wins and nothing of yours is removed.",
+  "[Shared maps] Switch maps with the map's name, top left; who's on opens its panel.",
   "[Kept] In this browser only, until you remove it: nothing expires. Lock a system (your home, say) so it can't be moved or removed; Remove all leaves locked ones. In a wormhole, Intel counts jumps from where you came into the chain."
+ ],
+ "whmap#shared": [
+  "A shared map is a chain everyone on its list sees and changes live. Switch maps with the map's name at the top left; your own map stays as it is, only in this browser.",
+  "[Who's on the list] As EVE's access lists: Admin, Manager, Member, Viewer, Blocked; characters, corporations and alliances. You open it with your EVE login. Admins and Managers change the list here: drag a member onto a role, or pick members and press one.",
+  "[Your characters] Characters you track (your profile's EVE tab) add their jumps to the map in front and to your own, and show where they are while this site is open. Where they are isn't stored.",
+  "[Offline] When the server can't be reached, or you're a Viewer, the map is read-only; it catches up when it's back.",
+  "[What's kept] The chain with its labels, notes, signatures and layout, and its list, on Threat Vector's server until an Admin deletes the map. Remove all can be restored until the next Remove all."
  ],
  "whmap#types": [
   "Which hole types can appear in each kind of system (rows) and where each leads (columns). The row of the system in focus is lit; on a phone, pick From.",
@@ -4186,7 +4249,7 @@ function numBoxStyle(widest){ return `min-width:${String(widest).length}ch;`; }
 const INFO_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5v.5"></path></svg>';
 // v2026.10.14.49: a key may name a variant of a card's text, "<card key>#<variant>" (the Anhinga's Mode text is
 // "tdmode#primary"), and the text names other cards as {card:key} (filled from CARD_NAMES, like ERROR_CODES).
-const INFO_TITLE = {'whmap': 'How the Wormholes tab works', 'whmap#mass': 'How the crit and roll steps work', 'whmap#types': 'How the Types lookup works', 'fit#charges': 'How the Charges list works', 'side#sso': 'How logging in with EVE works', 'intel#game': 'How Use my game location works', 'side#online': 'How online status works', 'side#eve': 'How EVE standings work'};   // v2026.10.14.77: a panel about part of a card
+const INFO_TITLE = {'whmap': 'How the Wormholes tab works', 'whmap#shared': 'How shared maps work', 'whmap#mass': 'How the crit and roll steps work', 'whmap#types': 'How the Types lookup works', 'fit#charges': 'How the Charges list works', 'side#sso': 'How logging in with EVE works', 'intel#game': 'How Use my game location works', 'side#online': 'How online status works', 'side#eve': 'How EVE standings work'};   // v2026.10.14.77: a panel about part of a card
 // v2026.10.30.2 (a user: "Bro you gotta find a way to condense this"): a paragraph "**Lead:** text" starts with its lead in bold; a
 // paragraph "[Heading] text" is folded under its heading (Intel's few lines on top, the rest a click away). Plain text otherwise.
 // Build queue 036: a paragraph may hold several leads ("**Edge:** … **Faster:** …"); every **…** pair is bold, escaped first. LESSON #156
@@ -4522,6 +4585,51 @@ const ERROR_CODES = {
   "why": "The owner lost a run to the browser's Back button (\"i accidentally hit the \"back\" button on my browser earlier mid-session and lost my rolling state. not good.\"), so runs are saved; and \"Please make the \"storage full\" message into an actual warning that stands out.\" INTEL-11 is the same kind of error shown as amber text; this one is a red box inside the run's pinned line, since losing a run mid-roll costs more.",
   "since": "2026-11-25 (v2026.11.25.1)",
   "doc": "2026-11-25_hole-mass-runs.html"
+ },
+ "WH-02": {
+  "title": "The map server can't be reached",
+  "where": "{card:whmap} tab, a shared map (the map button at its top left, Maps, the map's panel)",
+  "trigger": "A request to Threat Vector's shared map server (log in, make a map, your maps, delete) got no answer.",
+  "check": "Your connection; the map stays read-only and the page tries again by itself (2 s, then longer, up to a minute).",
+  "why": "Shared wormhole maps (build queue 090; the owner: \"it's time to start researching support for multiple users to integrate their maps with one another in real time\").",
+  "since": "2026-12-11 (v2026.12.11.3)",
+  "doc": "2026-12-11_shared-maps-page.html"
+ },
+ "WH-03": {
+  "title": "Shared maps need your EVE login",
+  "where": "{card:whmap} tab, a shared map (the map button at its top left, Maps, the map's panel)",
+  "trigger": "Making, opening or joining a shared map while this tab isn't logged in with EVE.",
+  "check": "Log in on your profile's EVE tab; the map connects by itself after the login.",
+  "why": "Shared wormhole maps (build queue 090; the owner: \"it's time to start researching support for multiple users to integrate their maps with one another in real time\"). The login is optional except for shared maps (the owner: \"Optional except shared maps (Recommended)\").",
+  "since": "2026-12-11 (v2026.12.11.3)",
+  "doc": "2026-12-11_shared-maps-page.html"
+ },
+ "WH-04": {
+  "title": "The map server refused the request",
+  "where": "{card:whmap} tab, a shared map (the map button at its top left, Maps, the map's panel)",
+  "trigger": "The server answered /auth, making a map or deleting one with an error (a login it couldn't check, a character that may not make maps, not an Admin).",
+  "check": "The status and the server's short reason are in the message; log in again if the login expired.",
+  "why": "Shared wormhole maps (build queue 090; the owner: \"it's time to start researching support for multiple users to integrate their maps with one another in real time\").",
+  "since": "2026-12-11 (v2026.12.11.3)",
+  "doc": "2026-12-11_shared-maps-page.html"
+ },
+ "WH-05": {
+  "title": "A change to a shared map was refused",
+  "where": "{card:whmap} tab, a shared map (the map button at its top left, Maps, the map's panel)",
+  "trigger": "The server refused a change you made on a shared map (it named the reason: viewer, a bad change, an Admin-only change).",
+  "check": "The map is drawn again from the server's copy; your role may have changed (the map's panel shows it).",
+  "why": "Shared wormhole maps (build queue 090; the owner: \"it's time to start researching support for multiple users to integrate their maps with one another in real time\").",
+  "since": "2026-12-11 (v2026.12.11.3)",
+  "doc": "2026-12-11_shared-maps-page.html"
+ },
+ "WH-06": {
+  "title": "Shared maps work only on Threat Vector itself",
+  "where": "{card:whmap} tab, a shared map (the map button at its top left, Maps, the map's panel)",
+  "trigger": "A shared map was asked for on a copy of the page that isn't threatvector.space or the owner's localhost:8000.",
+  "check": "Open https://threatvector.space.",
+  "why": "Shared wormhole maps (build queue 090; the owner: \"it's time to start researching support for multiple users to integrate their maps with one another in real time\"). Each map server answers only its own site (its ORIGIN setting).",
+  "since": "2026-12-11 (v2026.12.11.3)",
+  "doc": "2026-12-11_shared-maps-page.html"
  },
  "INTEL-11": {
   "title": "A sov list couldn't be saved",
@@ -25493,7 +25601,8 @@ function eveGoHtml(m){
   const what = m.pend.map(k => ({online: 'online status', loc: 'location', stand: 'the contacts', wp: 'waypoints'})[k]).join(' and ');
   return `<div class="pp-go"><button type="button" class="mys-primary" data-sso="eve-go"${itOnHtml(sso.busy || sso.starting, 'disabled')}>Continue to EVE</button>${ctxHtml(`One trip: EVE asks for ${what}`)}</div>`;
 }
-function eveTabHtml(){
+function eveTabHtml(){ return shCharsHtml() + eveConnHtml(); }   // 090 (D15): Your characters, above the EVE connection
+function eveConnHtml(){
   const m = pfModel(), r = side.rec, picked = ssoWant().length;   // EVE's own count: the standings ask for two (the corporation's and the alliance's)
   if(!m.eve){
     if(sso.busy && !sso.note) return '<div class="pp-sh">EVE connection</div><div class="status">Checking your login with EVE…</div>';
@@ -29461,6 +29570,7 @@ async function itScan(){
   }
   for(const ch of [...it.files.keys()]) if(!want.has(ch)) it.files.delete(ch);
   itMeSync(true);   // 054: who You is (the login's character while Use my game location is on); a change resets once
+  shTrackArm();   // 090: Your characters' tracking reads the folder too
   if(it.me && it.me.sys) whSeen(it.me.sys, it.me.logAt || it.me.sysT || 0, false, it.me.id);   // 048; 063: whose reading: where the log says you are now
   it.read = true; it.perm = 'granted';   // v2026.11.08.2 (025): the folder was actually read (step 3's "nothing found" needs this)
 }
@@ -36332,7 +36442,7 @@ function whRead(){
   if(o.pos && typeof o.pos === 'object') for(const [k, p] of Object.entries(o.pos)) if(st.sys[k] && Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)) st.pos[k] = [Math.round(p[0]), Math.round(p[1])];
   return st;
 }
-function whSave(){ try{ localStorage.setItem(WH_KEY, JSON.stringify(whS.st)); }catch(e){ } }
+function whSave(){ if(sh && sh.front && !sh.swap) return shEdited(); try{ localStorage.setItem(WH_KEY, JSON.stringify(whS.st)); }catch(e){ } }
 function whState(){
   if(!whS){
     whS = {st: whRead(), last: null, lastT: 0, kind: null, sel: null, el: null, drawKey: '', pn: {}, msgT: 0, here: null, timer: 0, M: null, mk: {}, menu: null};
@@ -36357,6 +36467,7 @@ function whMkRead(sys){
   return out;
 }
 function whMkSave(){
+  if(sh && sh.front && !sh.swap) return shEdited();   // 090: a shared map in front: its own copy (D4)
   const S = whS, sys = {};
   for(const [k, e] of Object.entries(S.mk)) if(S.st.sys[k] && (e.st || e.tag || e.lock)) sys[k] = e;
   try{ localStorage.setItem(WH_MK_KEY, JSON.stringify({v: 1, sys})); }catch(e){ }
@@ -36397,7 +36508,7 @@ function whSgRead(sys){
   }
   return out;
 }
-function whSgSave(){ const S = whS, sys = {}; for(const [k, s] of Object.entries(S.sg.sys)) if(S.st.sys[k] && s.rows.length) sys[k] = s; whPut(WH_SG_KEY, {v: 1, lazy: S.sg.lazy, sort: S.sg.sort, sv: 2, sys}); }
+function whSgSave(){ if(sh && sh.front && !sh.swap) return shEdited(); const S = whS, sys = {}; for(const [k, s] of Object.entries(S.sg.sys)) if(S.st.sys[k] && s.rows.length) sys[k] = s; whPut(WH_SG_KEY, {v: 1, lazy: S.sg.lazy, sort: S.sg.sort, sv: 2, sys}); }
 function whEndRead(st){
   const o = whJson(WH_END_KEY) || {}, out = {}, keys = new Set(st.links.map(l => whLinkKey(l.a, l.b)));
   for(const [k, e] of Object.entries(o.links && typeof o.links === 'object' ? o.links : {})){
@@ -36410,7 +36521,7 @@ function whEndRead(st){
   }
   return out;
 }
-function whEndSave(){ const S = whS, keys = new Set(S.st.links.map(l => whLinkKey(l.a, l.b))), links = {}; for(const [k, e] of Object.entries(S.ends)) if(keys.has(k)) links[k] = e; whPut(WH_END_KEY, {v: 1, links}); }
+function whEndSave(){ if(sh && sh.front && !sh.swap) return shEdited(); const S = whS, keys = new Set(S.st.links.map(l => whLinkKey(l.a, l.b))), links = {}; for(const [k, e] of Object.entries(S.ends)) if(keys.has(k)) links[k] = e; whPut(WH_END_KEY, {v: 1, links}); }
 function whSecRead(){ const o = whJson(WH_SEC_KEY) || {}; return {sigs: o.sigs !== false, cn: whSortRead(o.cn, WH_CN_SORTS)}; }
 function whSecSave(){ whPut(WH_SEC_KEY, {v: 1, sigs: whS.secs.sigs, cn: whS.secs.cn}); }
 // a side of a connection (P10, P11): this end's own ID, else the link's old single ID as "side not known", else nothing
@@ -36478,6 +36589,7 @@ function whRemoveAsk(n){
 // A reading for another pilot than the last one's, or the first after You became another character (whYouNew), is a first reading: no connection,
 // no Intel entry, taken whatever its time ("Take it anyway (Recommended)"); the same pilot's readings link as before
 function whSeen(id, t, docked, who){
+  if(sh && sh.front && !sh.swap){ shOnOwn(() => whSeen(id, t, docked, who)); whMark(); whPaint(true); return; }   // 090 (D6): your own map, whatever is in front
   if(typeof id === 'string'){   // a name from the Local log: a k-space one waits for the page's system names
     const r = whIdOf(id);
     if(!r){ if(!it.names && typeof itLoadNames === 'function') itLoadNames().then(() => { if(it.names) whSeen(id, t, docked, who); }).catch(() => {}); return; }
@@ -36511,6 +36623,7 @@ function whYouNew(){ if(whS) whS.youNew = true; }   // 063: You became another c
 function whInJ(){ const S = whState(); return S.last !== null && whIsJ(S.last); }
 // D14: in a hole Intel counts from the k-space system you came in through (the nearest k-space system on your chain); undefined outside J-space
 function whEntry(){
+  if(sh && sh.front && !sh.swap) return shOnOwn(whEntry);   // 090 (D6)
   const S = whState(); if(!whInJ()) return null;
   const seen = new Set([S.last]), q = [S.last];
   for(let h = 0; h < q.length; h++){
@@ -36535,12 +36648,6 @@ function whLocArm(){
   else if(!want && S.timer){ clearInterval(S.timer); S.timer = 0; }
 }
 // ---- the tab
-function whCtxHtml(){
-  const S = whState(), c = S.last, n = Object.keys(S.st.sys).length, ns = `${n} system${n === 1 ? '' : 's'} mapped`, e = whEntry();
-  if(c !== null && whIsJ(c)) return `you're in ${escapeHtml(whName(c))}${e ? `, came in through ${whNameHtml(e)}` : ''} · ${escapeHtml(ns)}`;
-  if(c !== null) return `you're in ${whNameHtml(c)} · ${escapeHtml(ns)}`;
-  return `${escapeHtml(ns)} · turn on Intel, or Use my game location on your profile's EVE tab, to track your jumps`;
-}
 function whStLegHtml(){ return WH_ST.map(([k, l]) => `<span class="it-gtag wh-st st-${escapeHtml(k)}">${escapeHtml(l)}</span>`).join(' '); }
 function whLegendHtml(){
   return `<div class="wh-leg">Border: the status you set (right-click a system, or press and hold): ${whStLegHtml()}. A lock: it can’t be moved or removed until you unlock it.<br>Dashed white ring: in focus. Cyan ring: you. Right-click empty space (or press and hold) to add a system there, select all or remove all.<br>Lines: solid · dashed end of life · amber reduced mass · red critical · thicker for bigger ships. The wormhole mark at an end: that side’s signature ID (hover it, or tap it on a phone).`
@@ -36549,7 +36656,7 @@ function whLegendHtml(){
 function whOptsHtml(arr, v){ return arr.map(([k, l]) => `<option value="${escapeHtml(k)}"${escapeHtml(String(k) === String(v) ? ' selected' : '')}>${escapeHtml(l)}</option>`).join(''); }
 function whShellHtml(){
   return `<div class="wh-box" tabindex="-1"><canvas role="img" aria-label="Your wormhole chain; the System panel shows the system in focus"></canvas>`
-    + `<div class="wh-topl"><span class="wh-ctx"></span></div>`
+    + `<div class="wh-topl"></div>`   // 090: the map button and who's on (shPaintTop); D1a: the context line went
     + `<div class="wh-ctl"><div class="it-map-zoom wh-zoom"><button type="button" data-wh-z="in" title="Zoom in (or the mouse wheel)" aria-label="Zoom in">+</button><button type="button" data-wh-z="out" title="Zoom out (or the mouse wheel)" aria-label="Zoom out">−</button><button type="button" data-wh-z="fit" title="Fit the whole chain in view" aria-label="Fit the chain">⤢</button><button type="button" data-wh-z="me" title="Center on your system" aria-label="Center on your system">${IT_MAP_CROSS}</button><button type="button" data-wh-z="sel" aria-pressed="false" title="Select a group: drag on empty space (or hold Shift)" aria-label="Select a group">${WH_SEL_SVG}</button></div>`
     + `<button type="button" class="it-map-clr wh-tb" data-wh-pop="add" aria-expanded="false" title="Add a system or a connection by hand" aria-label="Add a system">${WH_ADD_SVG}<span>Add</span></button>`
     + `<button type="button" class="it-map-clr wh-tb" data-wh-pop="mass" aria-expanded="false" title="Work out how to crit or roll a hole" aria-label="Crit or roll a hole">${WH_MASS_SVG}<span>Mass</span></button>`   // 070
@@ -36566,6 +36673,7 @@ function whShellHtml(){
     + `<div class="wh-pop" data-pop="set" role="dialog" aria-label="Wormholes settings" hidden><div class="wh-poph">Wormholes settings<button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></div>`
     + `<div class="wh-sub">Map</div><button type="button" data-wh-z="arr">Rearrange as a tree</button><div class="wh-note">Lays the chain out again as a tree from Home (else where you came in), dropping where you moved them; locked systems stay where they are.</div></div>`
     + `<div class="wh-pop" data-pop="types" role="dialog" aria-label="Hole types" hidden>${whTyHeadHtml()}<div data-wh-ty-body></div></div>`   // 083: drawn by whTyPaint while open
+    + shPopsHtml()   // 090: Maps and the map's panel
     + `<div class="wh-pop" data-pop="share" role="dialog" aria-label="Share your chain" hidden><div class="wh-poph">Share your chain<button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></div>`
     + `<label class="wh-note"><input type="checkbox" data-wh-shinc> Include notes and who’s there</label>${itWhShareHtml('chain')}</div>`
     + whRailHtml()
@@ -36594,7 +36702,7 @@ function whMake(){
   const el = S.el = document.createElement('div'); el.className = 'wh'; el.innerHTML = whShellHtml(); host.appendChild(el);
   S.M = {cam: null, P: new Map(), group: new Set(), drag: null, band: null, ptrs: new Map(), pinch: null, selMode: false, phone: false, mini: null, miniDrag: false, lp: 0, viewFor: null};
   S.open = whPnRead();
-  whWire(el);
+  whWire(el); shWire(el);   // 090
   if(S.msgWait) whMsg(S.msgWait);   // 063: a line made before the tab was drawn
   return el;
 }
@@ -36722,10 +36830,11 @@ function whCenter(n){ const M = whS.M, p = M.P.get(n), v = whFree(); if(!p) retu
 function whInView(n){ const M = whS.M, p = M.P.get(n), v = whFree(); if(!p) return true; const x = (p.x - M.cam.x) * M.cam.s, y = (p.y - M.cam.y) * M.cam.s; return x >= v.l && y >= v.t && x + WH_NW * M.cam.s <= v.r && y + WH_NH * M.cam.s <= v.b; }
 // drawn only when what it shows changed (LESSON #120: the key compared) and only while the tab is in front
 function whPaint(force){
-  const S = whS; if(!S || !S.el || !S.el.offsetParent) return;
+  const S = whS; if(!S || !S.el || !S.el.offsetParent || (sh && sh.swap)) return;
   if(!it.names){ itLoadNames().then(() => whPaint(true)).catch(() => {}); }
   const box = S.el.querySelector('.wh-box'), cv = box.querySelector('canvas'), n = Object.keys(S.st.sys).length, M = S.M;
-  const ctx = box.querySelector('.wh-ctx'), ch = whCtxHtml(); if(S.ctx !== ch){ S.ctx = ch; ctx.innerHTML = whCtxHtml(); }   // written only when it changed
+  shPaintTop();   // 090: the map button and who's on, written only when they change; D1a: the context line went
+  const fm = shFront(); if(fm && fm.conn === 'off' && fm.why === 'login' && sso.who) shConnect(fm);   // logged in since: connect
   box.querySelector('.wh-empty').hidden = n > 0; cv.hidden = !n;
   // 070: on a phone the toolbar can wrap to two rows; what opens under it (the panels' sheet, the message and selection lines) starts below it
   const ctl = box.querySelector('.wh-ctl'), ctlB = ctl && box.clientWidth < 600 ? Math.max(60, Math.round(ctl.getBoundingClientRect().bottom - box.getBoundingClientRect().top + 8)) + 'px' : '';
@@ -36802,6 +36911,7 @@ function whDraw(){
       c.fillStyle = sc || C.text; c.fillText(tg, tx + 5, ty + 9);
     }
   }
+  shDrawPilots(c, C, font);   // 090 (D3a): pilots in a system, a count on its box
   whRtOver(c, C, font);   // 062 (R6): its systems outlined and the exit's pill
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   whEndMarks(c, C, dpr, w, h);
@@ -36892,6 +37002,7 @@ function whSumHtml(n){
   const S = whS, s = S.st.sys[n], k = !whIsJ(n), own = !!s.cls, eff = k ? '' : whEff(n), rep = k ? itWhStore().rep[n] : null, so = k ? null : whStcOf(n);
   whP3(n);
   return `<div class="wh-sh"><span class="wh-shn">${whNameHtml(n)}</span>${whYouHtml(n === S.last)}${whTagHtml(n)}${whStHtml(n)}${whTagPillHtml(n)}${whSharedHtml(s)}</div>`
+    + shPilSecHtml(n)   // 090 (D3a): Pilots here
     + `<div class="wh-kv"><span>${escapeHtml(k ? 'Region' : 'Constellation / region')}</span><b>${escapeHtml(whPlace(n) || 'not known')}</b></div>`
     + (k ? `<div class="wh-kv"><span>Security</span><b>${escapeHtml(whSecTxt(n))}</b></div>` : `<div class="wh-kv"><span>Effect</span><b>${escapeHtml(eff || 'none')}</b></div>${whEffKvHtml(n)}`)
     + `<div class="wh-kv"><span>Kept</span><b>until you remove it</b></div>${whLockKvHtml(n)}`
@@ -37477,7 +37588,9 @@ function whPnRedraw(sel){
 }
 // ---- + Add (D20: the list's Add form, linked to where you are, the system in focus, or nothing) and "Add a system here" (D31)
 function whPop(k){
-  const el = whS.el;
+  const el = whS.el, fm = shFront();
+  if(k === 'add' && fm && shRo(fm) && el.querySelector('.wh-pop[data-pop="add"]').hidden){ whMsg(shRoText(fm), true); return; }   // 090 (D3)
+  if(k === 'live' && !fm) return;
   el.querySelectorAll('.wh-pop').forEach(p => { p.hidden = p.dataset.pop !== k || !p.hidden; });
   const open = [...el.querySelectorAll('.wh-pop')].find(p => p.dataset.pop === k && !p.hidden);
   el.querySelectorAll('[data-wh-pop]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.whPop === k && !!open)));
@@ -37485,6 +37598,7 @@ function whPop(k){
   if(k === 'share' && open) whShareOpen();
   if(k === 'mass' && open) hmOpen();   // 070
   if(k === 'types' && open){ whTy.pick = null; whTy.det = ''; whTyPaint(true); }   // 083
+  if((k === 'maps' || k === 'live') && open){ sh.form = k === 'maps' ? sh.form : ''; shPaintPops(); if(k === 'maps') shMine(); if(fm) shAclNames(fm); }   // 090
 }
 // + Add's Linked to: where you are, then the system in focus, then nothing, the first picked. Built on opening and after every Add (070, the
 // owner's bug: "\"add\" system button in map defaults to no connection.": the form stays open after an Add, so from an empty map the second system
@@ -38911,8 +39025,782 @@ function whTyTap(b){   // D4: the details in the sticky top, so they show wherev
   p.querySelectorAll('[data-wh-ty]').forEach(x => x.setAttribute('aria-pressed', String(`${x.dataset.whTy}|${x.dataset.whTyR}` === whTy.det)));
 }
 // ==== 083 end ====
+// ==== SHARED MAPS (build queue 090, delivery 1b: the page side; plan roadmap/shared-maps-1b-plan.md, mockup Claude outputs/shared_maps_mockup.html;
+// the server is server/, 089). The owner: "Kept apart, switch between them (Recommended)", "EVE login + access lists (Recommended)", "Read-only
+// until back (Recommended)", "Local logs now, logins later (Recommended)". What a map shares (Q10, 1a Q5): the chain, each system's status, tag,
+// notes and who's there, the layout and its locks, each end's ID and the signatures. Every name and id from the server or another member goes
+// into HTML through escapeHtml; everything that arrives is checked again here (shCheck, D10) before it reaches the map.
+//   tvWhShList {v: 1, maps: [{id, name}], left: [id]}: the shared maps you joined; `left` the ones you left (D14, the owner at the build review:
+//     "Remember it here (Recommended)"), not offered again from /maps/mine until their link is opened
+//   tvWhSh:<id> {v: 1, seq, name, role, base, page: {st, mk, sg, ends}}: each shared map's last copy (base: the server's, page: as drawn)
+//   tvWhTrack {v: 1, on: [characterId]}: Your characters' Track switches (D16; off at first)
+// Your own map keeps today's keys (tvWhChain, tvWhMarks, tvWhSigs, tvWhEnds), written only while it is in front or by shOnOwn (D4, D5).
+// The server's address per place the page runs (D8; the account's workers.dev subdomain renamed to a neutral one at the build review)
+const SH_HOSTS = {'http://localhost:8000': 'https://threatvector-maps-test.threatvector.workers.dev', 'https://threatvector.space': 'https://threatvector-maps.threatvector.workers.dev'};
+const SH_LIST_KEY = 'tvWhShList', SH_MAP_PRE = 'tvWhSh:', SH_TRACK_KEY = 'tvWhTrack', SH_ID_RX = /^[0-9a-f]{64}$/, SH_PROTO = 1, SH_OPS_MAX = 200;
+const SH_RETRY_S = [2, 4, 8, 16, 32, 60], SH_SLOW_MS = 15000, SH_ROLES = ['admin', 'manager', 'member', 'viewer', 'blocked'];
+const SH_ROLE = {admin: 'Admin', manager: 'Manager', member: 'Member', viewer: 'Viewer', blocked: 'Blocked'}, SH_ROLES_PL = {admin: 'Admins', manager: 'Managers', member: 'Members', viewer: 'Viewers', blocked: 'Blocked'};
+var sh = {front: '', aside: null, swap: false, maps: {}, list: null, auth: null, authAt: 0, mine: null, mid: 0, form: '', ask: '', note: '',
+  sel: new Set(), anc: null, col: new Set(), q: '', addOpen: false, addRole: 'member', addName: '', addErr: '', addDone: null, names: new Map(), dr: null};
+function shHost(){ return typeof location === 'undefined' ? '' : SH_HOSTS[location.origin] || ''; }
+// ---- the stores
+function shListRead(){
+  const o = whJson(SH_LIST_KEY) || {}, maps = [], left = [];
+  for(const m of Array.isArray(o.maps) ? o.maps : []) if(m && SH_ID_RX.test(m.id) && !maps.some(x => x.id === m.id)) maps.push({id: m.id, name: whTxt(m.name, 32) || 'Shared map'});
+  for(const id of Array.isArray(o.left) ? o.left : []) if(SH_ID_RX.test(id) && !left.includes(id)) left.push(id);
+  return {maps: maps.slice(0, 50), left: left.slice(0, 200)};
+}
+function shList(){ if(!sh.list) sh.list = shListRead(); return sh.list; }
+function shListSave(){ const L = shList(); whPut(SH_LIST_KEY, {v: 1, maps: L.maps, left: L.left}); }
+function shMap(id, name){   // a shared map's record in memory (made from its cache the first time)
+  if(sh.maps[id]) return sh.maps[id];
+  const c = whJson(SH_MAP_PRE + id), m = sh.maps[id] = {id, name: whTxt(name, 32) || 'Shared map', role: '', seq: -1, base: null, page: null, shown: null, pend: [],
+    ws: null, conn: 'off', why: '', who: [], here: [], acl: null, tries: 0, timer: 0, prev: false};
+  if(c){ const b = shWireRead(c.base); if(b){ m.base = b; m.seq = Number.isInteger(c.seq) ? c.seq : -1; m.role = SH_ROLES.includes(c.role) ? c.role : ''; if(c.name) m.name = whTxt(c.name, 32) || m.name; m.page = shFromWire(b, null); } }
+  return m;
+}
+function shCacheSave(m){
+  const S = whS, P = sh.front === m.id && S ? {st: S.st, mk: S.mk, sg: S.sg, ends: S.ends} : m.page;
+  if(!m.base) return;
+  whPut(SH_MAP_PRE + m.id, {v: 1, seq: m.seq, name: m.name, role: m.role, base: m.base, page: P ? {st: P.st, mk: P.mk, sg: P.sg, ends: P.ends} : null});
+}
+const shFront = () => sh.front ? sh.maps[sh.front] || null : null;
+// read-only (D3): not connected, or a Viewer; the page's edits are refused with one line and nothing is queued
+function shRo(m){ return !!m && (m.conn !== 'live' || !['admin', 'manager', 'member'].includes(m.role)); }
+function shRoText(m){
+  if(m.role === 'viewer' && m.conn === 'live') return `You’re a Viewer on ${m.name}: read-only.`;
+  return `${m.name} is offline: read-only until it’s back. Your own map still works.`;
+}
+// ---- kept apart (D4-D6): one switch of the whole map state; your own map aside while a shared one is in front
+function shTake(){ const S = whState(); return {st: S.st, mk: S.mk, sg: S.sg, ends: S.ends}; }
+function shPut(P){ const S = whState(); S.st = P.st; S.mk = P.mk; S.sg = P.sg; S.ends = P.ends; }
+function shSwitch(id){
+  const S = whState(); id = id || ''; if(sh.front === id) return;
+  const cur = shTake();
+  if(!sh.front) sh.aside = cur; else { const o = shFront(); if(o){ o.page = cur; shCacheSave(o); shClose(o); } }
+  sh.front = id; sh.ask = ''; sh.sel.clear(); sh.q = ''; sh.addOpen = false; sh.addDone = null; sh.addErr = '';
+  let nx;
+  if(id){ const m = shMap(id); nx = m.page || {st: whBlank(), mk: {}, sg: {v: 1, lazy: false, sort: {k: 'ty', d: 1}, sys: {}}, ends: {}}; m.shown = shToWire(nx); }
+  else { nx = sh.aside || {st: whRead(), mk: {}, sg: null, ends: null}; sh.aside = null; }
+  shPut(nx); if(!S.sg) S.sg = whSgRead(S.st.sys); if(!S.ends) S.ends = whEndRead(S.st); if(!id && !Object.keys(S.mk).length) S.mk = whMkRead(S.st.sys);
+  S.sel = null; S.pn = {}; S.drawKey = ''; S.p3 = whP3Blank(null); if(S.M){ S.M.group.clear(); S.M.cam = null; S.M.P = new Map(); }
+  if(typeof tabLinkSet === 'function') tabLinkSet('wh', id ? '#whmap=' + id : null);   // D13: the Wormholes tab's link while a shared map is in front
+  if(id) shConnect(shFront());
+  whPaint(true); shPaint();
+}
+// your own map whatever is in front (D6, D19): Intel's "where you came in", your jumps (whSeen) and Your characters' jumps go to it. Saves made
+// inside write your own map's keys; nothing is drawn until it's back
+function shOnOwn(fn){
+  if(!sh.front || sh.swap) return fn();
+  const keep = shTake(), f = sh.front, S = whState(), own = sh.aside || {st: whRead(), mk: whMkRead(whRead().sys), sg: null, ends: null};
+  shPut(own); if(!S.sg) S.sg = whSgRead(S.st.sys); if(!S.ends) S.ends = whEndRead(S.st);
+  sh.front = ''; sh.swap = true;
+  try{ return fn(); }
+  finally{ sh.aside = shTake(); shPut(keep); sh.front = f; sh.swap = false; S.drawKey = ''; }
+}
+// ---- the wire: the server's form of a map ({sys, links, sigs, ends, pos}, server/core/map.mjs) from the page's, and back
+function shToWire(P){
+  const W = {sys: {}, links: {}, sigs: {}, ends: {}, pos: {}};
+  for(const [k, s] of Object.entries(P.st.sys)){
+    const f = {}, m = P.mk[k] || {}, at = m.lock && m.at ? m.at : P.st.pos[k], p = {};
+    if(s.cls) f.cls = s.cls; if(s.statics) f.statics = s.statics; if(s.notes) f.notes = s.notes; if(s.who) f.who = s.who; if(m.st) f.st = m.st; if(m.tag) f.tag = m.tag;
+    W.sys[k] = f;
+    if(at) p.at = [Math.round(at[0]), Math.round(at[1])]; if(m.lock) p.lock = true; if(p.at || p.lock) W.pos[k] = p;
+  }
+  for(const l of P.st.links){ const f = {}; for(const x of ['type', 'sig', 'life', 'mass', 'size']) if(l[x]) f[x] = l[x]; if(l.dr) f.dr = true; W.links[whLinkKey(l.a, l.b)] = f; }
+  for(const [k, e] of Object.entries(P.ends || {})){
+    if(!W.links[k]) continue; const o = {};
+    for(const [n, v] of Object.entries(e)){ const f = {}; if(v.sig) f.sig = v.sig; if(v.type) f.type = v.type; if(v.gone) f.gone = true; if(Object.keys(f).length) o[n] = f; }
+    if(Object.keys(o).length) W.ends[k] = o;
+  }
+  for(const [k, s] of Object.entries((P.sg && P.sg.sys) || {})){
+    if(!W.sys[k]) continue; const o = {};
+    for(const r of s.rows) o[r.id] = {sg: r.sg, grp: r.grp, nm: r.nm, pct: r.pct};
+    if(Object.keys(o).length) W.sigs[k] = o;
+  }
+  return W;
+}
+// the page's form, keeping what only this browser knows (when each item was first seen, a signature row's place in the last paste)
+function shFromWire(W, prev){
+  const now = Date.now(), st = whBlank(), mk = {}, ends = {}, ps = prev ? prev.st : whBlank(), pe = prev ? prev.ends || {} : {}, pg = prev && prev.sg ? prev.sg : null;
+  const sg = {v: 1, lazy: pg ? pg.lazy : false, sort: pg ? pg.sort : {k: 'ty', d: 1}, sys: {}}, pl = new Map(ps.links.map(l => [whLinkKey(l.a, l.b), l]));
+  for(const [k, f] of Object.entries(W.sys)){
+    const o = ps.sys[k], p = W.pos[k], m = {};
+    st.sys[k] = {cls: f.cls || null, statics: f.statics || '', who: f.who || '', notes: f.notes || '', t: o ? o.t : now, u: o ? o.u : now, src: 'shared'};
+    if(f.st) m.st = f.st; if(f.tag) m.tag = f.tag;
+    if(p && p.lock){ m.lock = true; if(p.at) m.at = p.at.slice(); }
+    if(Object.keys(m).length) mk[k] = m;
+    if(p && p.at) st.pos[k] = p.at.slice();
+  }
+  for(const [k, f] of Object.entries(W.links)){
+    const [a, b] = k.split('-').map(Number), o = pl.get(k); if(!st.sys[a] || !st.sys[b]) continue;
+    const l = {a, b, t: o ? o.t : now, u: o ? o.u : now, seen: o ? o.seen : now, sig: f.sig || '', type: f.type || '', life: f.life || '', mass: f.mass || '', size: f.size || ''};
+    if(f.dr) l.dr = true; st.links.push(l);
+  }
+  for(const [k, e] of Object.entries(W.ends)){
+    if(!W.links[k]) continue; const x = {};
+    for(const [n, v] of Object.entries(e)){ const g = v.gone ? (pe[k] && pe[k][n] && pe[k][n].gone) || now : 0; x[n] = {sig: v.sig || '', type: v.type || '', ...(g ? {gone: g} : {})}; }
+    ends[k] = x;
+  }
+  for(const [k, rows] of Object.entries(W.sigs)){
+    if(!st.sys[k]) continue; const os = pg && pg.sys[k], om = new Map(os ? os.rows.map(r => [r.id, r]) : []);
+    const R = Object.entries(rows).map(([id, f]) => { const o = om.get(id), r = {id, sg: f.sg || '', grp: f.grp || '', nm: f.nm || '', pct: Number(f.pct) || 0, f: o ? o.f : now, t: o ? o.t : now}; if(o && o.o !== undefined) r.o = o.o; return r; });
+    if(R.length) sg.sys[k] = {t: os ? os.t : now, rows: R};
+  }
+  return {st, mk, sg, ends};
+}
+// what changed between two wire copies, as the server's ops (1a section 4): adds first, removals last; an emptied field sends '' (D9)
+function shDiff(A, B){
+  const ops = [], N = Number, J = JSON.stringify, ab = (k) => k.split('-').map(N);
+  const fd = (a, b) => { a = a || {}; b = b || {}; const f = {}; for(const k of new Set([...Object.keys(a), ...Object.keys(b)])) if(J(a[k]) !== J(b[k])) f[k] = k in b ? b[k] : ''; return Object.keys(f).length ? f : null; };
+  for(const k of Object.keys(B.sys)) if(!A.sys[k]) ops.push(Object.keys(B.sys[k]).length ? {op: 'sys+', id: N(k), f: B.sys[k]} : {op: 'sys+', id: N(k)});
+  for(const k of Object.keys(B.sys)) if(A.sys[k]){ const f = fd(A.sys[k], B.sys[k]); if(f) ops.push({op: 'sys', id: N(k), f}); }
+  for(const k of Object.keys(B.sys)){ const f = fd(A.pos[k], B.pos[k]); if(f) ops.push({op: 'pos', id: N(k), ...f}); }
+  for(const k of Object.keys(B.links)){ const [a, b] = ab(k); if(!A.links[k]) ops.push(Object.keys(B.links[k]).length ? {op: 'link+', a, b, f: B.links[k]} : {op: 'link+', a, b}); else { const f = fd(A.links[k], B.links[k]); if(f) ops.push({op: 'link', a, b, f}); } }
+  for(const k of Object.keys(B.links)){ const [a, b] = ab(k), ea = A.ends[k] || {}, eb = B.ends[k] || {}; for(const n of new Set([...Object.keys(ea), ...Object.keys(eb)])){ const f = fd(ea[n], eb[n]); if(f) ops.push({op: 'end', a, b, at: N(n), f}); } }
+  for(const k of Object.keys(B.sys)){ const ra = A.sigs[k] || {}, rb = B.sigs[k] || {};
+    for(const [id, f] of Object.entries(rb)) if(J(ra[id]) !== J(f)) ops.push({op: 'sig', sys: N(k), id, f});
+    if(A.sys[k]) for(const id of Object.keys(ra)) if(!rb[id]) ops.push({op: 'sig-', sys: N(k), id}); }
+  for(const k of Object.keys(A.links)){ const [a, b] = ab(k); if(!B.links[k] && B.sys[a] && B.sys[b]) ops.push({op: 'link-', a, b}); }
+  for(const k of Object.keys(A.sys)) if(!B.sys[k]) ops.push({op: 'sys-', id: N(k)});
+  return ops;
+}
+// ---- what arrives is checked again (D10; the rules of server/core/rules.mjs and the page's own): known ops, known systems, known fields with
+// allowed values; anything else dropped whole, nothing drawn from it
+const SH_TXT = (n, lines) => (v) => v === '' ? '' : typeof v === 'string' && v.length <= n && !(lines ? /[\u0000-\u0009\u000b-\u001f\u007f]/ : /[\u0000-\u001f\u007f]/).test(v) ? v : null;
+const SH_SYS_F = {cls: (v) => v === '' || WH_CLS_OPT.some(c => c[0] === v) ? v : null, statics: (v) => v === '' || (typeof v === 'string' && whStatics(v).ok === v && !whStatics(v).bad) ? v : null,
+  st: (v) => v === '' || WH_ST.some(x => x[0] === v) ? v : null, tag: (v) => v === '' || (typeof v === 'string' && whTagClean(v) === v && v.length <= WH_TAG_MAX) ? v : null,
+  notes: SH_TXT(400, true), who: SH_TXT(40)};
+const SH_INF = (k) => (v) => v === '' || (typeof v === 'string' && IT_WH_INFO_TXT[k][v]) ? v : null;
+const SH_LINK_F = {type: (v) => v === '' || v === 'K162' || (typeof v === 'string' && IT_WH_TYPE[v]) ? v : null, sig: (v) => v === '' || (typeof v === 'string' && WH_SIGP_RX.test(v)) ? v : null,
+  life: SH_INF('life'), mass: SH_INF('mass'), size: SH_INF('size'), dr: (v) => v === '' || v === true ? v : null};
+const SH_END_F = {sig: SH_LINK_F.sig, type: SH_LINK_F.type, gone: (v) => v === '' || v === true ? v : null};
+const SH_SIG_F = {sg: SH_TXT(24), grp: SH_TXT(24), nm: SH_TXT(48), pct: (v) => v === '' || (Number.isFinite(v) && v >= 0 && v <= 100) ? v : null};
+const SH_POS_F = {at: (v) => v === '' || (Array.isArray(v) && v.length === 2 && v.every(x => Number.isInteger(x) && Math.abs(x) <= 1e6)) ? v : null, lock: (v) => v === '' || v === true ? v : null};
+function shFields(f, spec){
+  if(!f || typeof f !== 'object' || Array.isArray(f)) return null; const out = {};
+  for(const [k, v] of Object.entries(f)){ if(!Object.prototype.hasOwnProperty.call(spec, k)) return null; const c = spec[k](v); if(c === null) return null; out[k] = c; }
+  return Object.keys(out).length ? out : null;
+}
+function shSysOk(id){ return Number.isInteger(id) && id >= 30000000 && id < WH_HI && whKnown(id); }
+function shCheck(op){
+  if(!op || typeof op !== 'object') return null;
+  const n = shSysOk, opt = (f, spec) => f === undefined ? {} : (shFields(f, spec) ? {f: shFields(f, spec)} : null);
+  switch(op.op){
+    case 'sys+': { if(!n(op.id)) return null; const o = opt(op.f, SH_SYS_F); return o && {op: 'sys+', id: op.id, ...o}; }
+    case 'sys': return n(op.id) && shFields(op.f, SH_SYS_F) ? {op: 'sys', id: op.id, f: shFields(op.f, SH_SYS_F)} : null;
+    case 'pos': { if(!n(op.id)) return null; const f = shFields(Object.fromEntries(['at', 'lock'].filter(k => op[k] !== undefined).map(k => [k, op[k]])), SH_POS_F); return f && {op: 'pos', id: op.id, ...f}; }
+    case 'sys-': return n(op.id) ? {op: 'sys-', id: op.id} : null;
+    case 'link+': { if(!n(op.a) || !n(op.b) || op.a === op.b) return null; const o = opt(op.f, SH_LINK_F); return o && {op: 'link+', a: op.a, b: op.b, ...o}; }
+    case 'link': return n(op.a) && n(op.b) && op.a !== op.b && shFields(op.f, SH_LINK_F) ? {op: 'link', a: op.a, b: op.b, f: shFields(op.f, SH_LINK_F)} : null;
+    case 'link-': return n(op.a) && n(op.b) && op.a !== op.b ? {op: 'link-', a: op.a, b: op.b} : null;
+    case 'end': return n(op.a) && n(op.b) && (op.at === op.a || op.at === op.b) && shFields(op.f, SH_END_F) ? {op: 'end', a: op.a, b: op.b, at: op.at, f: shFields(op.f, SH_END_F)} : null;
+    case 'sig': return n(op.sys) && WH_SIG_RX.test(op.id || '') && shFields(op.f, SH_SIG_F) ? {op: 'sig', sys: op.sys, id: op.id, f: shFields(op.f, SH_SIG_F)} : null;
+    case 'sig-': return n(op.sys) && WH_SIG_RX.test(op.id || '') ? {op: 'sig-', sys: op.sys, id: op.id} : null;
+    case 'clear': return {op: 'clear'};
+  }
+  return null;
+}
+function shPutF(o, f){ for(const [k, v] of Object.entries(f)) if(v === '') delete o[k]; else o[k] = Array.isArray(v) ? v.slice() : v; }
+// one checked op on a wire copy (server/core/map.mjs's apply, without its removal records: the server already ordered them)
+function shApply(W, op){
+  const k = op.a !== undefined ? whLinkKey(op.a, op.b) : '';
+  switch(op.op){
+    case 'sys+': W.sys[op.id] = W.sys[op.id] || {}; if(op.f) shPutF(W.sys[op.id], op.f); break;
+    case 'sys': if(W.sys[op.id]) shPutF(W.sys[op.id], op.f); break;
+    case 'pos': if(W.sys[op.id]){ const p = W.pos[op.id] || (W.pos[op.id] = {}); shPutF(p, Object.fromEntries(['at', 'lock'].filter(x => x in op).map(x => [x, op[x]]))); if(!Object.keys(p).length) delete W.pos[op.id]; } break;
+    case 'sys-': delete W.sys[op.id]; delete W.sigs[op.id]; delete W.pos[op.id]; for(const x of Object.keys(W.links)){ const [a, b] = x.split('-').map(Number); if(a === op.id || b === op.id){ delete W.links[x]; delete W.ends[x]; } } break;
+    case 'link+': if(W.sys[op.a] && W.sys[op.b]){ W.links[k] = W.links[k] || {}; if(op.f) shPutF(W.links[k], op.f); } break;
+    case 'link': if(W.links[k]) shPutF(W.links[k], op.f); break;
+    case 'link-': delete W.links[k]; delete W.ends[k]; break;
+    case 'end': if(W.links[k]){ const e = W.ends[k] || (W.ends[k] = {}), x = e[op.at] || (e[op.at] = {}); shPutF(x, op.f); if(!Object.keys(x).length) delete e[op.at]; if(!Object.keys(e).length) delete W.ends[k]; } break;
+    case 'sig': if(W.sys[op.sys]){ const r = W.sigs[op.sys] || (W.sigs[op.sys] = {}); r[op.id] = r[op.id] || {}; shPutF(r[op.id], op.f); } break;
+    case 'sig-': if(W.sigs[op.sys]){ delete W.sigs[op.sys][op.id]; if(!Object.keys(W.sigs[op.sys]).length) delete W.sigs[op.sys]; } break;
+    case 'clear': W.sys = {}; W.links = {}; W.sigs = {}; W.ends = {}; W.pos = {}; break;
+  }
+}
+// a whole map from the server or the cache: rebuilt op by op through shCheck, so a bad item is dropped and the rest kept
+function shWireRead(o){
+  if(!o || typeof o !== 'object') return null;
+  const W = {sys: {}, links: {}, sigs: {}, ends: {}, pos: {}}, tryOp = (op) => { const c = shCheck(op); if(c) shApply(W, c); }, obj = (x) => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+  for(const [k, f] of Object.entries(obj(o.sys)).slice(0, WH_SYS_MAX)) tryOp(Object.keys(obj(f)).length ? {op: 'sys+', id: Number(k), f} : {op: 'sys+', id: Number(k)});
+  for(const [k, p] of Object.entries(obj(o.pos))) tryOp({op: 'pos', id: Number(k), ...obj(p)});
+  for(const [k, f] of Object.entries(obj(o.links)).slice(0, WH_LINK_MAX)){ const [a, b] = k.split('-').map(Number); if(k === whLinkKey(a, b)) tryOp(Object.keys(obj(f)).length ? {op: 'link+', a, b, f} : {op: 'link+', a, b}); }
+  for(const [k, e] of Object.entries(obj(o.ends))){ const [a, b] = k.split('-').map(Number); for(const [n, f] of Object.entries(obj(e))) tryOp({op: 'end', a, b, at: Number(n), f}); }
+  for(const [k, rows] of Object.entries(obj(o.sigs))) for(const [id, f] of Object.entries(obj(rows)).slice(0, WH_SG_ROWS)) tryOp({op: 'sig', sys: Number(k), id, f});
+  return W;
+}
+const shClone = (W) => JSON.parse(JSON.stringify(W));
+function shView(m){ const W = shClone(m.base || {sys: {}, links: {}, sigs: {}, ends: {}, pos: {}}); for(const p of m.pend) for(const op of p.ops) shApply(W, op); return W; }
+// the map as the server has it plus what you sent and it hasn't confirmed yet; drawn again when it is the one in front (one repaint a message)
+function shRefresh(m){
+  const W = shView(m);
+  if(sh.front === m.id && !sh.swap){ const P = shFromWire(W, shTake()); shPut(P); m.shown = shToWire(P); const S = whS; S.drawKey = ''; S.pn = {}; if(S.sel !== null && !S.st.sys[S.sel]) S.sel = null; whPaint(true); }
+  else m.page = shFromWire(W, m.page);
+  shCacheSave(m); shPaint();
+}
+// ---- an edit on the map in front: every edit ends in one of the four save functions (D9), which call this when a shared map is in front
+function shEdited(){
+  const m = shFront(); if(!m || sh.swap) return;
+  if(shRo(m)){   // refused: the map goes back to the last copy, and one line says why (after the edit's own line)
+    const P = shFromWire(shView(m), shTake()); shPut(P); m.shown = shToWire(P);
+    const S = whS; S.drawKey = ''; S.pn = {}; const t = shRoText(m); queueMicrotask(() => { whMsg(t, true); whPaint(true); }); return;
+  }
+  const W = shToWire(shTake()), ops = shDiff(m.shown || shView(m), W); m.shown = W;
+  if(ops.length) shQueue(m, ops);
+  shCacheSave(m);
+}
+function shQueue(m, ops){ for(let i = 0; i < ops.length; i += SH_OPS_MAX) m.pend.push({id: ++sh.mid, ops: ops.slice(i, i + SH_OPS_MAX), sent: false, ack: -1}); shFlush(m); }
+function shFlush(m){
+  if(m.conn !== 'live' || !m.ws) return;
+  for(const p of m.pend) if(!p.sent && p.ack < 0){ p.sent = true; shSend(m, {t: 'ops', id: p.id, ops: p.ops}); }
+}
+function shSend(m, o){ try{ if(m.ws && m.ws.readyState === 1) m.ws.send(JSON.stringify(o)); }catch(e){ } }
+// ---- talking to the server (D7-D12a). Every request to it goes through shFetch (its host only, no cookies, no referrer, no cache); the EVE access
+// token goes out only in /auth's body (shAuth, the one other caller of ssoAccess besides esiFetch: check_request_gates)
+async function shFetch(path, body){
+  const h = shHost(); if(!h) throw codedError('WH-06', 'Shared maps work only on threatvector.space.');
+  let r;
+  try{ r = await fetch(h + path, {method: 'POST', body: JSON.stringify(body), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store'}); }
+  catch(e){ throw codedError('WH-02', 'Threat Vector’s map server can’t be reached.'); }
+  let j = null; try{ j = await r.json(); }catch(e){ j = null; }
+  return {status: r.status, body: j && typeof j === 'object' ? j : {}};
+}
+async function shAuth(){
+  if(sh.auth && sh.auth.exp - Date.now() > 20000 && sso.who && sh.auth.char === sso.who.id) return sh.auth;
+  if(!sso.who) throw codedError('WH-03', 'Shared maps need your EVE login: log in on your profile’s EVE tab.');
+  const tok = await ssoAccess(), r = await shFetch('/auth', {token: tok});
+  if(r.status !== 200 || typeof r.body.ticket !== 'string') throw codedError('WH-04', `The map server didn’t accept your EVE login (${r.status}${r.body.err ? ' ' + String(r.body.err).slice(0, 30) : ''}).`);
+  sh.auth = {ticket: r.body.ticket, char: Number(r.body.char), name: whTxt(r.body.name, 40), corp: Number(r.body.corp) || 0, alliance: Number(r.body.alliance) || 0, exp: Number(r.body.exp) || Date.now() + 100e3, creator: r.body.creator === true};
+  return sh.auth;
+}
+async function shTicket(){ sh.auth = null; return (await shAuth()).ticket; }   // a socket or a delete uses a ticket up: a fresh one each time
+function shClose(m){ clearTimeout(m.timer); m.timer = 0; const w = m.ws; m.ws = null; m.conn = 'off'; if(w){ try{ w.close(1000, 'done'); }catch(e){ } } }
+async function shConnect(m){
+  if(!m || m.ws || m.conn === 'connecting' || sh.front !== m.id) return;
+  clearTimeout(m.timer); m.timer = 0;
+  if(!shHost()){ m.conn = 'off'; m.why = 'origin'; shPaint(); return; }
+  if(!sso.who){ m.conn = 'off'; m.why = 'login'; shPaint(); return; }
+  m.conn = 'connecting'; m.why = ''; shPaint();
+  let tk; try{ tk = await shTicket(); }catch(e){ m.conn = 'off'; m.why = e.message; shRetry(m); return; }
+  if(sh.front !== m.id){ m.conn = 'off'; return; }
+  let ws; try{ ws = new WebSocket(shHost().replace(/^https:/, 'wss:') + '/maps/' + m.id + '/ws', ['tv1', 'tk.' + tk]); }catch(e){ m.conn = 'off'; shRetry(m); return; }
+  m.ws = ws;
+  ws.addEventListener('open', () => { if(m.ws !== ws) return; const h = {t: 'hello', v: SH_PROTO}; if(m.base && m.seq >= 0) h.since = m.seq; shSend(m, h); });
+  ws.addEventListener('message', (e) => { if(m.ws === ws) shMsg(m, e.data); });
+  ws.addEventListener('close', (e) => { if(m.ws !== ws) return; m.ws = null; m.conn = 'off'; for(const p of m.pend) if(p.ack < 0) p.sent = false; shClosed(m, e.code); });
+}
+function shRetry(m){
+  if(sh.front !== m.id || m.why === 'refused') return;
+  const s = SH_RETRY_S[Math.min(m.tries++, SH_RETRY_S.length - 1)], ms = Math.round(s * 1000 * (0.7 + Math.random() * 0.6));   // D11: a spread of ±30%
+  m.retryAt = Date.now() + ms; clearTimeout(m.timer); m.timer = setTimeout(() => { m.timer = 0; shConnect(m); }, ms); shPaint();
+}
+function shClosed(m, code){
+  if(code === 4004){ const nm = m.name; shForget(m.id); whMsg(`${nm} was deleted by an Admin.`, true); return; }   // D12a
+  if(code === 4003 || code === 4000){ m.why = code === 4000 ? 'old' : 'refused'; shPaint(); return; }   // refused (its reason came first) or an older page
+  shRetry(m);
+}
+// one message from the server (server/core/room.mjs): checked, applied to the server's copy, your unconfirmed changes again on top (D10)
+function shMsg(m, raw){
+  let o; try{ o = JSON.parse(raw); }catch(e){ return; } if(!o || typeof o !== 'object') return;
+  const ppl = (a) => (Array.isArray(a) ? a : []).filter(x => x && Number.isInteger(x.id) && x.id > 0).slice(0, 200).map(x => ({id: x.id, name: whTxt(x.name, 40), ...(x.sys !== undefined ? {sys: shSysOk(x.sys) ? x.sys : 0} : {})}));
+  const meta = () => { if(SH_ROLES.includes(o.role)) m.role = o.role; if(typeof o.name === 'string' && o.name) m.name = whTxt(o.name, 32); if(o.who) m.who = ppl(o.who); if(o.here) m.here = ppl(o.here).filter(x => x.sys);
+    if(Array.isArray(o.acl)) shAclSet(m, o.acl); else if(o.t !== 'snap' || !o.restored) m.acl = m.role === 'admin' || m.role === 'manager' ? m.acl : null; };
+  switch(o.t){
+    case 'snap': { const b = shWireRead(o.map); if(!b) return; m.base = b; m.seq = Number.isInteger(o.seq) ? o.seq : 0; meta(); if(o.restored) m.prev = false; shLive(m); for(const p of m.pend) if(p.ack >= 0 && p.ack <= m.seq) p.drop = true; m.pend = m.pend.filter(p => !p.drop); shRefresh(m); shFlush(m); return; }
+    case 'catchup': { if(!m.base) return; for(const L of Array.isArray(o.logs) ? o.logs : []) if(Number.isInteger(L.seq) && L.seq > m.seq){ for(const op of Array.isArray(L.ops) ? L.ops : []){ const c = shCheck(op); if(c) shApply(m.base, c); } m.seq = L.seq; }
+      if(Number.isInteger(o.seq)) m.seq = Math.max(m.seq, o.seq); meta(); shLive(m); m.pend = m.pend.filter(p => !(p.ack >= 0 && p.ack <= m.seq)); shRefresh(m); shFlush(m); return; }
+    case 'ops': { if(!m.base || !Number.isInteger(o.seq) || o.seq <= m.seq) return; for(const op of Array.isArray(o.ops) ? o.ops : []){ const c = shCheck(op); if(c){ shApply(m.base, c); if(c.op === 'clear') m.prev = true; } } m.seq = o.seq;
+      m.pend = m.pend.filter(p => !(p.ack >= 0 && p.ack <= m.seq)); shRefresh(m); return; }
+    case 'ack': { const p = m.pend.find(x => x.id === o.id); if(!p) return; p.ack = Number.isInteger(o.seq) ? o.seq : m.seq; if(p.ack <= m.seq){ m.pend = m.pend.filter(x => x !== p); shRefresh(m); } return; }
+    case 'who': m.who = ppl(o.who); shPaint(); return;
+    case 'here': m.here = ppl(o.here).filter(x => x.sys); if(sh.front === m.id){ whS.drawKey = ''; whPaint(true); } shPaint(); return;
+    case 'acl': if(Array.isArray(o.acl)) shAclSet(m, o.acl); shPaint(); return;
+    case 'role': if(SH_ROLES.includes(o.role)){ m.role = o.role; if(m.role !== 'admin' && m.role !== 'manager') m.acl = null; } shPaint(); return;
+    case 'err': return shErr(m, o);
+  }
+}
+function shLive(m){ m.conn = 'live'; m.tries = 0; m.why = ''; const L = shList(); if(!L.maps.some(x => x.id === m.id)){ L.maps.push({id: m.id, name: m.name}); shListSave(); } else { const x = L.maps.find(y => y.id === m.id); if(x.name !== m.name){ x.name = m.name; shListSave(); } } shTrackHere(); }
+function shErr(m, o){
+  const e = String(o.e || ''), p = o.id !== undefined ? m.pend.find(x => x.id === o.id) : null;
+  if(e === 'slow-down' && p){ p.sent = false; clearTimeout(m.slowT); m.slowT = setTimeout(() => shFlush(m), SH_SLOW_MS); return; }   // the server's change cap: sent again shortly
+  if(p){ m.pend = m.pend.filter(x => x !== p); shRefresh(m); whMsg(withCode(`${m.name} refused a change (${e.slice(0, 30)}).`, 'WH-05'), true); return; }
+  if(e === 'not-on-list' || e === 'blocked'){ m.why = 'refused'; m.refused = e; shPaint(); return; }
+  if(e === 'old-version'){ m.why = 'old'; shPaint(); return; }
+  if(['admin-only', 'char-only', 'no-right', 'last-admin', 'list-full', 'bad-entry', 'nothing-to-restore'].includes(e)){ sh.aclErr = shAclErrText(e); shPaint(); }
+}
+// a shared map out of your list and this browser (D12a deleted, D14 Leave); your own map comes to the front
+function shForget(id, left){
+  const m = sh.maps[id], L = shList();
+  if(m) shClose(m);
+  if(sh.front === id) shSwitch('');
+  delete sh.maps[id]; try{ localStorage.removeItem(SH_MAP_PRE + id); }catch(e){ }
+  L.maps = L.maps.filter(x => x.id !== id); if(left && !L.left.includes(id)) L.left.push(id); if(!left) L.left = L.left.filter(x => x !== id);
+  shListSave(); if(sh.mine) sh.mine = sh.mine.filter(x => x.id !== id); shPaint();
+}
+// ---- the map's top left (D1, D2): the map button (its name, ▾, a dot on a shared map) opens Maps; beside it, who's on (faces) opens the map's
+// panel; your own map shows a Private tag there. Icons of our own drawing; the share icon is the page's own (WH_SHARE_SVG)
+const SH_CHEV = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"/></svg>';
+const SH_PLUS_SVG = '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>';
+const SH_LINK_SVG = '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 9.4a2.8 2.8 0 0 0 4 0l2.2-2.2a2.8 2.8 0 0 0-4-4l-.9.9"/><path d="M9.4 6.6a2.8 2.8 0 0 0-4 0L3.2 8.8a2.8 2.8 0 0 0 4 4l.9-.9"/></svg>';
+const SH_OK_SVG = '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+const SH_ADDM_SVG = '<svg width="17" height="16" viewBox="0 0 17 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6.5" cy="5.2" r="2.6"/><path d="M1.5 14c.5-3 2.6-4.6 5-4.6s4.5 1.6 5 4.6"/><path d="M14 4.5v5M11.5 7h5"/></svg>';   // the Member icon with a + (the owner)
+const SH_RICON = {admin: '<path d="M8 2.2l1.7 3.5 3.8.5-2.8 2.6.7 3.8L8 10.8l-3.4 1.8.7-3.8L2.5 6.2l3.8-.5z"/>', manager: '<path d="M8 1.8l5 2v3.6c0 3.2-2.1 5.6-5 6.8-2.9-1.2-5-3.6-5-6.8V3.8z"/>',
+  member: '<circle cx="8" cy="5.2" r="2.6"/><path d="M3 14c.5-3 2.6-4.6 5-4.6s4.5 1.6 5 4.6"/>', viewer: '<path d="M1.5 8s2.4-4.3 6.5-4.3S14.5 8 14.5 8s-2.4 4.3-6.5 4.3S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>',
+  blocked: '<circle cx="8" cy="8" r="5.6"/><path d="M4 12l8-8"/>'};
+function shRPathHtml(r){ return SH_RICON[r] || ''; }   // a role's icon paths: fixed SVG per role
+function shRIconHtml(r){ return `<svg class="${escapeHtml('sh-ri r-' + r)}" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">${shRPathHtml(r)}</svg>`; }
+// attribute pieces, fixed text only (check_html_sinks: a ${...} in markup is a builder)
+function shCurHtml(b){ return b ? ' aria-current="true"' : ''; }
+function shDisHtml(b){ return b ? ' disabled' : ''; }
+function shChkHtml(b){ return b ? ' checked' : ''; }
+function shSelHtml(b){ return b ? ' selected' : ''; }
+function shLkHtml(lk){ return lk ? ' aria-disabled="true"' : ' tabindex="0"'; }
+function shLoginTagHtml(b){ return b ? '<span class="sso-tag">EVE login</span>' : ''; }
+function shDotHtml(m, live){ return m ? (live ? '<i class="sh-dot"></i>' : '<i class="sh-dot off"></i>') : ''; }
+function shAvsHtml(a){ return a.map(x => shAvHtml('char', x.id, x.name)).join(''); }
+function shMoreNHtml(k){ return k > 0 ? `<span class="sh-av sh-more-n">+${Number(k)}</span>` : ''; }
+const SH_X_HTML = '<button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button>';
+function shAvHtml(kind, id, name, cls){   // a character's portrait, a corporation's or alliance's logo (images.evetech.net, as the page loads them); initials if it fails
+  const p = kind === 'corp' ? 'corporations' : kind === 'alliance' ? 'alliances' : 'characters', u = `https://images.evetech.net/${p}/${Number(id)}/${kind === 'char' ? 'portrait' : 'logo'}?size=64`;
+  const ini = String(name || '?').replace(/[^\p{L}\p{N} ]/gu, '').split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2) || '?';
+  return `<span class="${escapeHtml('sh-av k-' + kind + (cls ? ' ' + cls : ''))}" aria-hidden="true"><img src="${escapeHtml(u)}" alt="" loading="lazy" data-imgfail="initials" data-initials="${escapeHtml(ini)}"></span>`;
+}
+function shFacesHtml(who, n = 4){ return who && who.length ? `<span class="sh-faces">${shAvsHtml(who.slice(0, n))}${shMoreNHtml(who.length - n)}</span>` : ''; }
+function shNames(a){ const n = a.map(x => x.name || 'a pilot'); return n.length <= 2 ? n.join(' and ') : `${n.slice(0, 2).join(', ')} and ${n.length - 2} more`; }
+const SH_PRIV_HTML = '<span class="it-gtag sh-priv" title="Only in this browser; nobody else sees it">Private</span>';
+function shMapBtnHtml(m, live){   // the map button: its name, a dot on a shared map, ▾
+  const name = m ? m.name : 'Your map', tip = !m ? 'Your own map, only in this browser. Press to switch maps or share one.' : name + ': a shared map, ' + (live ? 'live' : 'offline') + '. Press to switch maps.';
+  return `<button type="button" class="wh-mapb" data-wh-pop="maps" aria-expanded="false" aria-haspopup="dialog" aria-label="${escapeHtml('Map: ' + name + '. Switch map')}" title="${escapeHtml(tip)}">${shDotHtml(m, live)}<span>${escapeHtml(name)}</span>${SH_CHEV}</button>`;
+}
+function shTopHtml(){
+  const m = shFront(), live = !!m && m.conn === 'live';
+  if(!m) return shMapBtnHtml(m, live) + SH_PRIV_HTML;
+  const st = !live ? 'Offline, read-only' : m.role === 'viewer' ? 'Viewer, read-only' : m.who.length + ' on';
+  return shMapBtnHtml(m, live) + `<button type="button" class="${escapeHtml(live ? 'wh-whob' : 'wh-whob off')}" data-wh-pop="live" aria-expanded="false" title="${escapeHtml('Who’s on ' + m.name + ', and its access list')}">${shFacesHtml(m.who, 3)}<span>${escapeHtml(st)}</span></button>`;
+}
+function shPaintTop(){
+  const el = whS && whS.el; if(!el || sh.swap) return; const t = el.querySelector('.wh-topl'); if(!t) return;
+  const h = shTopHtml(); if(t.dataset.h !== h){ t.dataset.h = h; t.innerHTML = shTopHtml(); const o = [...el.querySelectorAll('.wh-pop')].find(p => !p.hidden); if(o){ const b = t.querySelector('[data-wh-pop="' + CSS.escape(o.dataset.pop) + '"]'); if(b) b.setAttribute('aria-expanded', 'true'); } }
+  const m = shFront(), a = el.querySelector('[data-wh-pop="add"]'); if(a){ const ro = String(shRo(m)); if(a.getAttribute('aria-disabled') !== ro) a.setAttribute('aria-disabled', ro); }
+}
+function shPaint(){ shPaintTop(); shPaintPops(); if(typeof renderEveTab === 'function') renderEveTab(); }
+function shPopsHtml(){
+  return `<div class="wh-pop sh-left" data-pop="maps" role="dialog" aria-label="Maps" hidden><div class="wh-poph">Maps<span class="hm-hr">`
+    + `<button type="button" class="sh-ico" data-sh="newform" aria-expanded="false" aria-label="New shared map" title="New shared map">${SH_PLUS_SVG}</button>`
+    + `<button type="button" class="sh-ico" data-sh="joinform" aria-expanded="false" aria-label="Join with a link" title="Join a shared map with its invite link">${SH_LINK_SVG}</button>${SH_X_HTML}</span></div><div data-sh-maps></div></div>`
+    + `<div class="wh-pop sh-left" data-pop="live" role="dialog" aria-label="Shared map" hidden><div class="wh-poph"><span class="sh-ph"><span class="sh-title" data-sh-title></span><span class="it-gtag" data-sh-role></span></span><span class="hm-hr">`
+    + `<button type="button" class="sh-ico" data-sh="link" aria-label="Copy invite link" title="Copy invite link">${WH_SHARE_SVG}</button><button type="button" class="sh-ico sh-more" data-sh="more" aria-haspopup="menu" aria-label="More" title="More">⋯</button>${infoBtnHtml('whmap#shared')}${SH_X_HTML}</span></div>`
+    + `<div class="sh-sr" role="status" aria-live="polite"></div><div data-sh-body></div></div>`;
+}
+function shPaintPops(){
+  const el = whS && whS.el; if(!el || sh.swap) return;
+  const M = el.querySelector('.wh-pop[data-pop="maps"]');
+  if(M && !M.hidden){ M.querySelector('[data-sh-maps]').innerHTML = shMapsHtml(); for(const [a, f] of [['newform', 'new'], ['joinform', 'join']]){ const b = M.querySelector('[data-sh="' + a + '"]'); b.setAttribute('aria-expanded', String(sh.form === f)); } }
+  const L = el.querySelector('.wh-pop[data-pop="live"]'), m = shFront(); if(!L) return;
+  if(!m){ if(!L.hidden){ L.hidden = true; } return; }
+  L.querySelector('[data-sh-title]').textContent = m.name; L.querySelector('[data-sh-role]').textContent = SH_ROLE[m.role] || ''; L.setAttribute('aria-label', m.name);
+  L.querySelector('[data-sh="more"]').title = m.role === 'admin' ? 'Leave, Remove all systems, Delete map' : 'Leave map';
+  if(!L.hidden){ const b = L.querySelector('[data-sh-body]'), f = document.activeElement, q = f && f.matches && f.matches('[data-sh-q], [data-sh-add]') ? {s: f.matches('[data-sh-q]') ? '[data-sh-q]' : '[data-sh-add]', c: f.selectionStart} : null;
+    const h = shLiveHtml(m); if(b.dataset.h !== h){ b.dataset.h = h; b.innerHTML = shLiveHtml(m); if(q){ const n = b.querySelector(q.s); if(n){ n.focus(); try{ n.setSelectionRange(q.c, q.c); }catch(e){ } } } } }
+}
+// Maps (D1): your map, your shared maps and those your lists let you into (D14a); New and Join as the header's icons, their field at the top
+function shMapsHtml(){
+  const own = sh.front ? Object.keys((sh.aside || {st: whRead()}).st.sys).length : Object.keys(whState().st.sys).length;
+  const row = (id, name, sub, who) => `<button type="button" class="${escapeHtml(sh.front === id ? 'sh-mapi on' : 'sh-mapi')}" data-sh-open="${escapeHtml(id || 'own')}"${shCurHtml(sh.front === id)}><span class="sh-mn"><span class="sh-nm">${escapeHtml(name)}</span><span class="wh-note">${escapeHtml(sub)}</span></span>${shFacesHtml(who, 3)}</button>`;
+  let h = shFormHtml() + `<div class="sh-maps" role="list" aria-label="Your maps">` + row('', 'Your map', `Private, only in this browser. ${own} system${own === 1 ? '' : 's'}`);
+  const L = shList(), seen = new Set();
+  for(const x of L.maps){ seen.add(x.id); const m = sh.maps[x.id], live = m && m.conn === 'live';
+    h += row(x.id, m ? m.name : x.name, `Shared.${m && m.role ? ' ' + SH_ROLE[m.role] + '.' : ''}${live ? ` ${m.who.length} on now` : ''}`, live ? m.who : null); }
+  for(const x of sh.mine || []) if(!seen.has(x.id) && !L.left.includes(x.id)) h += row(x.id, x.name, 'On your list: press to open it');
+  h += '</div>';
+  if(!shHost()) h += `<div class="wh-note sh-priv-l">${escapeHtml('Shared maps work only on threatvector.space.')}</div>`;
+  else if(!sso.who) h += `<div class="wh-note sh-priv-l">${escapeHtml('Log in with EVE on your profile’s EVE tab to make, join or open a shared map.')}</div>`;
+  return h + `<div class="wh-note sh-priv-l">${escapeHtml('A shared map’s chain, labels, notes and layout are kept on Threat Vector’s server until an Admin deletes it; your own map stays in this browser.')}</div>`;
+}
+function shFormHtml(){
+  const off = !shHost() || !sso.who;
+  if(sh.form === 'new'){
+    const c = sh.auth && !sh.auth.creator;
+    return `<div class="sh-form"><input type="text" placeholder="Name, e.g. Home chain" aria-label="Name of the new map" maxlength="32" data-sh-name${shDisHtml(off)}><button type="button" class="mys-primary" data-sh="new"${shDisHtml(off)}>Create</button></div>`
+      + (c ? `<div class="wh-note sh-err">${escapeHtml('Your character can’t make shared maps on this server: ask the owner to add it.')}</div>` : '') + (sh.note ? `<div class="wh-note sh-err" role="alert">${escapeHtml(sh.note)}</div>` : '');
+  }
+  if(sh.form === 'join') return `<div class="sh-form"><input type="text" placeholder="Paste the map’s invite link" aria-label="Invite link" spellcheck="false" data-sh-link${shDisHtml(off)}><button type="button" class="mys-primary" data-sh="join"${shDisHtml(off)}>Join</button></div>`
+    + (sh.note ? `<div class="wh-note sh-err" role="alert">${escapeHtml(sh.note)}</div>` : '');
+  return '';
+}
+// the map's panel (D2): a question in its body when one is asked; the Live line; who's on; Restore after Remove all; the access list
+function shLiveHtml(m){
+  if(sh.ask) return shAskHtml(m);
+  const live = m.conn === 'live';
+  const line = m.why === 'refused' ? `<div class="sh-live off"><i></i>${escapeHtml(m.refused === 'blocked' ? 'You’re blocked on this map’s list.' : 'Your character isn’t on this map’s list: ask one of its Admins or Managers to add you.')}</div>`
+    : m.why === 'old' ? `<div class="sh-live off"><i></i>${escapeHtml('This page is older than the shared map’s server: reload the page.')}</div>`
+    : m.why === 'login' ? `<div class="sh-live off"><i></i>${escapeHtml('Log in with EVE on your profile’s EVE tab to open it.')}</div>`
+    : !live ? `<div class="sh-live off"><i></i>${escapeHtml(m.conn === 'connecting' ? 'Connecting…' : `Offline: read-only until the server is back.${m.retryAt > Date.now() ? ` Trying again in ${Math.max(1, Math.round((m.retryAt - Date.now()) / 1000))} s.` : ''}`)}</div>`
+    : `<div class="sh-live"><i></i>${escapeHtml(m.role === 'viewer' ? 'Live. You’re a Viewer: you can watch but not change it.' : 'Live: changes from everyone show as they happen.')}</div>`;
+  return line + (live && m.who.length ? `<div class="sh-sec"><div class="sh-h">On now</div><div class="sh-on">${shFacesHtml(m.who)}<span>${escapeHtml(shNames(m.who))}</span></div></div>` : '')
+    + (m.prev && m.role === 'admin' ? `<div class="sh-undo">${escapeHtml('Every system was removed.')} <button type="button" class="sa-link" data-sh="restore">Restore the map</button></div>` : '')
+    + `<div class="sh-sec">${shAccessHtml(m)}</div>`;
+}
+function shAskHtml(m){
+  const A = {clear: [`Remove every system from ${m.name}?`, 'Everyone on it sees an empty map. You can restore it until the next Remove all.', 'Remove all systems', 'clear-yes'],
+    del: [`Delete ${m.name}?`, 'It goes for everyone on its list, with its chain. This can’t be undone.', 'Delete map', 'del-yes'],
+    leave: [`Leave ${m.name}?`, 'You can open it again from its link while you’re on its list.', 'Leave map', 'leave-yes']}[sh.ask];
+  if(!A) return '';
+  return `<div class="sh-confirm" role="alertdialog" aria-label="${escapeHtml(A[0])}"><div class="sh-title">${escapeHtml(A[0])}</div><div class="wh-note">${escapeHtml(A[1])}</div>`
+    + `<div class="sh-ca"><button type="button" class="mys-danger" data-sh="${escapeHtml(A[3])}">${escapeHtml(A[2])}</button><button type="button" data-sh="ask-no">Cancel</button></div></div>`;
+}
+// ---- opening, making, joining, leaving
+function shOpen(id, name){
+  if(!SH_ID_RX.test(id)) return false;
+  const L = shList(); if(L.left.includes(id)){ L.left = L.left.filter(x => x !== id); shListSave(); }
+  shMap(id, name || (L.maps.find(x => x.id === id) || (sh.mine || []).find(x => x.id === id) || {}).name);
+  sh.form = ''; sh.note = ''; whPopClose(); shSwitch(id); return true;
+}
+async function shMine(){   // D14a: the maps your lists let you into, asked when Maps opens (once a visit while logged in)
+  if(sh.mine || sh.mineBusy || !shHost() || !sso.who) return;
+  sh.mineBusy = true;
+  try{ const r = await shFetch('/maps/mine', {ticket: (await shAuth()).ticket}); if(r.status === 200 && Array.isArray(r.body)) sh.mine = r.body.filter(x => x && SH_ID_RX.test(x.id)).slice(0, 100).map(x => ({id: x.id, name: whTxt(x.name, 32) || 'Shared map'})); }
+  catch(e){ /* Maps shows what this browser knows */ }
+  finally{ sh.mineBusy = false; }
+  shPaintPops();
+}
+async function shCreate(){
+  const i = whS.el.querySelector('[data-sh-name]'), name = (i && i.value || '').replace(/\s+/g, ' ').trim().slice(0, 32); if(!name){ if(i) i.focus(); return; }
+  sh.note = '';
+  try{
+    const a = await shAuth(); if(!a.creator){ sh.note = ''; shPaintPops(); return; }
+    const r = await shFetch('/maps', {ticket: a.ticket, name});
+    if(r.status !== 200 || !SH_ID_RX.test(r.body.id || '')){ sh.note = withCode(`The map server couldn’t make it (${r.status}${r.body.err ? ' ' + String(r.body.err).slice(0, 30) : ''}).`, 'WH-04'); shPaintPops(); return; }
+    const L = shList(); L.maps.push({id: r.body.id, name}); shListSave();
+    shOpen(r.body.id, name); whPop('live'); whMsg(`Made ${name}. Add who may open it to its access list, then send them its invite link (the share icon).`, true);
+  }catch(e){ sh.note = e.message; shPaintPops(); }
+}
+function shJoin(){
+  const i = whS.el.querySelector('[data-sh-link]'), v = (i && i.value || '').trim(), m = /(?:#|&|^)whmap=([0-9a-f]{64})\b/.exec(v) || /^([0-9a-f]{64})$/.exec(v);
+  if(!m){ sh.note = 'That isn’t a shared map’s invite link: it ends with #whmap= and 64 letters and digits.'; shPaintPops(); if(i) i.focus(); return; }
+  shOpen(m[1]);
+}
+async function shDelete(m){
+  try{ const r = await shFetch('/maps/' + m.id + '/delete', {ticket: await shTicket()});
+    if(r.status === 200){ const nm = m.name; shForget(m.id); whMsg(`Deleted ${nm} for everyone.`, true); }
+    else whMsg(withCode(`The map server didn’t delete it (${r.status}${r.body.err ? ' ' + String(r.body.err).slice(0, 30) : ''}).`, 'WH-04'), true);
+  }catch(e){ whMsg(e.message, true); }
+}
+// an invite link (D13): #whmap=<id> opens the Wormholes tab with that map (your EVE login first if needed: the panel says so)
+function shLinkOpen(){
+  const m = /(?:^|[#&])whmap=([0-9a-f]{64})\b/.exec(typeof location === 'undefined' ? '' : location.hash || ''); if(!m) return;
+  switchTab('wh'); whMake(); if(!whS.el) return; shOpen(m[1]); whPop('live');
+}
+// ---- the clicks (from whWire's click listener, before its own): true when it was one of these
+function shClick(ev){
+  const t = ev.target.closest && ev.target.closest('[data-sh], [data-sh-open], [data-sh-rm], [data-sh-give], [data-sh-sec], .sh-mem'); if(!t || !whS.el.contains(t)) return false;
+  if(sh.drSkip){ sh.drSkip = false; ev.preventDefault(); return true; }   // the click a drop leaves behind
+  const m = shFront();
+  if(t.classList.contains('sh-mem')){ if(ev.target.closest('button')) return false; shPick(ev, t); return true; }
+  if(t.dataset.shOpen){ const id = t.dataset.shOpen; if(id === 'own'){ sh.form = ''; whPopClose(); shSwitch(''); } else shOpen(id); return true; }
+  if(t.dataset.shGive){ shGive(t.dataset.shGive, shPicked()); return true; }
+  if(t.dataset.shSec){ if(sh.q) return true; const r = t.dataset.shSec; if(sh.col.has(r)) sh.col.delete(r); else sh.col.add(r); shPaintPops(); const n = whS.el.querySelector('[data-sh-sec="' + CSS.escape(r) + '"]'); if(n) n.focus(); return true; }
+  if(t.dataset.shRm){ shAclSend(m, shAclAt(m, t.dataset.shRm), null); return true; }
+  const a = t.dataset.sh;
+  if(a === 'newform' || a === 'joinform'){ const f = a === 'newform' ? 'new' : 'join'; sh.form = sh.form === f ? '' : f; sh.note = ''; if(f === 'new' && sso.who) shAuth().then(shPaintPops, () => {}); shPaintPops(); const i = whS.el.querySelector(f === 'new' ? '[data-sh-name]' : '[data-sh-link]'); if(i) i.focus(); return true; }
+  if(a === 'new'){ shCreate(); return true; }
+  if(a === 'join'){ shJoin(); return true; }
+  if(!m) return true;
+  if(a === 'more'){ const r = t.getBoundingClientRect(), items = [{label: 'Leave map', act: () => { sh.ask = 'leave'; shPaintPops(); }}];
+    if(m.role === 'admin') items.push({label: 'Remove all systems…', act: () => { sh.ask = 'clear'; shPaintPops(); }}, {label: 'Delete map…', act: () => { sh.ask = 'del'; shPaintPops(); }});
+    ctxMenuOpen({opener: t, x: Math.max(8, r.right - 200), y: r.bottom + 4, name: m.name, sub: SH_ROLE[m.role] || '', items}); return true; }
+  if(a === 'link'){ const u = toolLinkBase() + '#whmap=' + m.id, sr = t.closest('.wh-pop').querySelector('.sh-sr');
+    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { t.innerHTML = SH_OK_SVG; t.classList.add('ok'); t.setAttribute('aria-label', 'Invite link copied'); if(sr) sr.textContent = `Invite link to ${m.name} copied.`;
+      clearTimeout(t.shT); t.shT = setTimeout(() => { t.innerHTML = WH_SHARE_SVG; t.classList.remove('ok'); t.setAttribute('aria-label', 'Copy invite link'); if(sr) sr.textContent = ''; }, 1800); }, () => whMsg(`Copy this link: ${u}`, true)); return true; }
+  if(a === 'ask-no'){ sh.ask = ''; shPaintPops(); return true; }
+  if(a === 'clear-yes'){ sh.ask = ''; if(shRo(m)) whMsg(shRoText(m), true); else { m.prev = true; shQueue(m, [{op: 'clear'}]); shRefreshLocal(m); } shPaintPops(); return true; }
+  if(a === 'restore'){ shSend(m, {t: 'restore'}); m.prev = false; shPaintPops(); return true; }
+  if(a === 'del-yes'){ sh.ask = ''; shDelete(m); return true; }
+  if(a === 'leave-yes'){ sh.ask = ''; const nm = m.name; shForget(m.id, true); whMsg(`Left ${nm}. It isn’t offered again in this browser until you open its link.`, true); return true; }
+  if(a === 'addm'){ sh.addOpen = !sh.addOpen; sh.addErr = ''; sh.addDone = null; shPaintPops(); if(sh.addOpen){ const i = whS.el.querySelector('[data-sh-add]'); if(i) i.focus(); } return true; }
+  if(a === 'add'){ shAclAdd(m); return true; }
+  return true;
+}
+function shRefreshLocal(m){ shRefresh(m); }   // a change made here (Remove all): drawn from the server's copy plus what was sent
+// ---- the access list (D2, after EVE's Access Lists window and Wanderer's page: their structure only, in this page's style). Admins and Managers see
+// it (the server sends it to them only); Members and Viewers see one line. The list has no name of its own on the server (one list per map, Q4), so it
+// is shown as the map's list. Entries are {kind: 'char'|'corp'|'alliance', id, role}; their names from ESI's /universe/names/ (saIdsToNames)
+function shAclSet(m, a){
+  m.acl = a.filter(e => e && ['char', 'corp', 'alliance'].includes(e.kind) && Number.isInteger(e.id) && e.id > 0 && SH_ROLES.includes(e.role)).slice(0, 500).map(e => ({kind: e.kind, id: e.id, role: e.role}));
+  for(const k of [...sh.sel]) if(!m.acl.some(e => shAk(e) === k)) sh.sel.delete(k);
+  shAclNames(m);
+}
+const shAk = (e) => `${e.kind}:${Number(e.id)}`;
+function shAclAt(m, k){ return (m.acl || []).find(e => shAk(e) === k) || null; }
+async function shAclNames(m){
+  for(const x of m.who.concat(m.here)) if(x.name && !sh.names.has(x.id)) sh.names.set(x.id, x.name);   // names the server already gave
+  const want = (m.acl || []).map(e => e.id).concat(m.who.map(x => x.id)).filter(id => !sh.names.has(id));
+  if(!want.length || sh.namesBusy) return; sh.namesBusy = true;
+  try{ for(const [id, n] of await saIdsToNames([...new Set(want)])) sh.names.set(id, n); }catch(e){ /* the ids stay, with their kind */ }
+  finally{ sh.namesBusy = false; }
+  shPaintPops();
+}
+const shNm = (e) => sh.names.get(e.id) || `${{char: 'Character', corp: 'Corporation', alliance: 'Alliance'}[e.kind]} ${e.id}`;
+function shLocked(m, e){ return m.role !== 'admin' && (e.role === 'admin' || e.role === 'manager'); }   // a Manager can't touch an Admin's or a Manager's entry
+function shCanGive(m, r, es){ return es.length > 0 && (m.role === 'admin' || !['admin', 'manager'].includes(r)) && !es.some(e => shLocked(m, e)) && !(['admin', 'manager'].includes(r) && es.some(e => e.kind !== 'char')); }
+function shPicked(){ const m = shFront(); return m && m.acl ? m.acl.filter(e => sh.sel.has(shAk(e))) : []; }
+function shAccessHtml(m){
+  if(m.role !== 'admin' && m.role !== 'manager' || !m.acl) return `<div class="sh-h">Access list</div><div class="wh-note">${escapeHtml('Only the list’s Admins and Managers see who is on it (as in game).')}</div>`;
+  const L = m.acl, ad = m.role === 'admin', pk = shPicked(), fine = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches, mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+  const bar = `<div class="sh-rbar" role="group" aria-label="Give the picked members a role">${shGiveBtnsHtml(m, pk, L)}</div>`;
+  const hint = pk.length ? `${pk.length} picked: press a role${fine ? ' or drag them onto one' : ''}. ${fine ? 'Esc' : 'Tap them again'} to let go.` : fine ? `Drag a member onto a role. ${mac ? 'Cmd' : 'Ctrl'}+click picks several, Shift+click a range.` : 'Tap members to pick them, then press a role.';
+  const q = sh.q.trim().toLowerCase(), big = L.length > 8 || !!q;
+  const groups = SH_ROLES.map(r => { const all = L.filter(e => e.role === r).sort((a, b) => shNm(a).localeCompare(shNm(b))); return {r, all, hit: q ? all.filter(e => shNm(e).toLowerCase().includes(q)) : all}; }).filter(g => q ? g.hit.length : g.all.length);
+  const rowHtml = (e) => { const k = shAk(e), lk = shLocked(m, e), on = sh.sel.has(k);
+    return `<div class="${escapeHtml('sh-mem' + (on ? ' on' : '') + (lk ? ' lk' : ''))}" data-sh-k="${escapeHtml(k)}" role="option" aria-selected="${gdTfHtml(on)}"${shLkHtml(lk)}>`
+      + `${shAvHtml(e.kind, e.id, shNm(e))}<span class="sh-mn"><span class="sh-nm">${escapeHtml(shNm(e))}</span><span class="wh-note">${escapeHtml({char: 'Character', corp: 'Corporation', alliance: 'Alliance'}[e.kind])}</span></span>`
+      + `<span class="${escapeHtml('sh-role r-' + e.role)}" role="img" aria-label="${escapeHtml(SH_ROLE[e.role])}" title="${escapeHtml(SH_ROLE[e.role])}">${shRIconHtml(e.role)}</span>`
+      + (lk ? '' : `<button type="button" class="x-close" data-sh-rm="${escapeHtml(k)}" aria-label="${escapeHtml('Take ' + shNm(e) + ' off the list')}" title="Take off the list">×</button>`) + '</div>'; };
+  const open = (g) => !!q || !sh.col.has(g.r);
+  const grpHtml = (g) => `<div class="sh-grp"><button type="button" class="sh-gh" data-sh-sec="${escapeHtml(g.r)}" aria-expanded="${gdTfHtml(open(g))}" title="${escapeHtml(open(g) ? `Hide the ${SH_ROLES_PL[g.r]}` : `Show the ${SH_ROLES_PL[g.r]}`)}">${shRIconHtml(g.r)}<span>${escapeHtml(SH_ROLES_PL[g.r])}</span><b>${escapeHtml(q ? `${g.hit.length} of ${g.all.length}` : String(g.all.length))}</b>${SH_CHEV}</button>`
+    + (open(g) ? `<div class="sh-gl" role="listbox" aria-multiselectable="true" aria-label="${escapeHtml(SH_ROLES_PL[g.r])}">${shJoinHtml(g.hit, rowHtml)}</div>` : '') + '</div>';
+  const none = q && !groups.length ? 'No name on the list has “' + sh.q.trim() + '”.' : '';
+  const find = big ? `<input type="search" class="sh-q" data-sh-q placeholder="Find a member by name" aria-label="Find a member by name" spellcheck="false" value="${escapeHtml(sh.q)}">` : '';
+  const roles = SH_ROLES.filter(r => ad || !['admin', 'manager'].includes(r)), ar = roles.includes(sh.addRole) ? sh.addRole : 'member';
+  const done = sh.addDone ? shAclAt(m, sh.addDone.k) : null;
+  const add = !sh.addOpen ? '' : `<div class="sh-addp"><div class="sh-add"><input type="text" placeholder="Exact name of a character, corporation or alliance" aria-label="Name to add" data-sh-add spellcheck="false" value="${escapeHtml(sh.addName)}">`
+    + `<span class="sh-as">as</span><select data-sh-addrole aria-label="Role to give">${shRoleOptsHtml(roles, ar)}</select><button type="button" class="mys-primary" data-sh="add">Add</button></div>`
+    + (sh.addErr ? `<div class="wh-note sh-err" role="alert">${escapeHtml(sh.addErr)}</div>` : done ? `<div class="wh-note sh-done" role="status">${shRIconHtml(done.role)}${escapeHtml(sh.addDone.text + (sh.sel.has(sh.addDone.k) ? ' It’s picked: press a role to change it.' : ''))}</div>`
+      : `<div class="wh-note">${escapeHtml('Found by its exact name, as EVE’s own search does.' + (ad ? ' Admin and Manager are for characters only.' : ''))}</div>`) + '</div>';
+  return `<div class="sh-lh"><span class="sh-h">Access list</span><span class="sh-lha"><button type="button" class="sh-ico" data-sh="addm" aria-expanded="${gdTfHtml(sh.addOpen)}" aria-label="Add members" title="Add members">${SH_ADDM_SVG}</button></span></div>`
+    + `<div class="wh-note">${escapeHtml(`${m.name}’s list: who may see and edit this map.`)}</div>` + add + bar + `<div class="wh-note sh-hint">${escapeHtml(hint)}</div>` + find
+    + (sh.aclErr ? `<div class="wh-note sh-err" role="alert">${escapeHtml(sh.aclErr)}</div>` : '') + '<div class="sh-mems">' + shJoinHtml(groups, grpHtml) + (none ? `<div class="wh-note">${escapeHtml(none)}</div>` : '') + '</div>';
+}
+// the role buttons over the access list: give the picked members that role
+function shGiveBtnsHtml(m, pk, L){ return SH_ROLES.map(r => `<button type="button" data-sh-give="${escapeHtml(r)}"${shDisHtml(!shCanGive(m, r, pk))} title="${escapeHtml(pk.length ? `Make the ${pk.length} picked ${SH_ROLE[r]}` : 'Pick members below, then press a role')}">${shRIconHtml(r)}<span>${escapeHtml(SH_ROLE[r])}</span><b>${Number(L.filter(e => e.role === r).length)}</b></button>`).join(''); }
+function shJoinHtml(list, f){ return list.map(x => f(x)).join(''); }   // f: a row builder written where it's used (its templates checked there)
+function shRoleOptsHtml(roles, ar){ return roles.map(r => `<option value="${escapeHtml(r)}"${shSelHtml(r === ar)}>${escapeHtml(SH_ROLE[r])}</option>`).join(''); }
+function shAclErrText(e){ return {'char-only': 'Only characters can be Admins or Managers.', 'admin-only': 'Only an Admin can change an Admin’s or a Manager’s entry.', 'no-right': 'Only the list’s Admins and Managers can change it.',
+  'last-admin': 'A map always keeps an Admin character: give another character Admin first.', 'list-full': 'The list is full (500 entries).', 'bad-entry': 'The server refused that entry.', 'nothing-to-restore': 'There’s nothing to restore.'}[e] || 'The server refused that change.'; }
+function shAclSend(m, e, role){
+  if(!m || !e) return; sh.aclErr = '';
+  if(m.conn !== 'live'){ whMsg(shRoText(m), true); return; }
+  shSend(m, {t: 'acl', kind: e.kind, id: e.id, role});
+  if(role === null){ sh.sel.delete(shAk(e)); whMsg(`${shNm(e)} taken off the list; their open map closes now.`, true); }
+}
+function shGive(r, es){
+  const m = shFront(); if(!m || !shCanGive(m, r, es)) return;
+  for(const e of es) shAclSend(m, e, r);
+  sh.addDone = null; sh.sel.clear(); shPaintPops(); whMsg(`${es.length === 1 ? shNm(es[0]) : es.length + ' members'} made ${SH_ROLE[r]}.`, true);
+}
+async function shAclAdd(m){
+  const inp = whS.el.querySelector('[data-sh-add]'), rs = whS.el.querySelector('[data-sh-addrole]'), v = (inp && inp.value || '').replace(/\s+/g, ' ').trim(), r = rs ? rs.value : 'member';
+  if(!v){ if(inp) inp.focus(); return; }
+  sh.addRole = r; sh.addName = v; sh.addErr = ''; sh.addDone = null;
+  let ids; try{ ids = await resolveNamesToIds([v]); }catch(e){ sh.addErr = e.message; shPaintPops(); return; }
+  const f = (a, kind) => { const x = (ids[a] || []).find(y => String(y.name).toLowerCase() === v.toLowerCase()); return x ? {kind, id: x.id, name: x.name} : null; };
+  const hit = f('characters', 'char') || f('corporations', 'corp') || f('alliances', 'alliance');
+  if(!hit){ sh.addErr = `No character, corporation or alliance is named “${v}” (names must match exactly).`; shPaintPops(); return; }
+  if(hit.kind !== 'char' && (r === 'admin' || r === 'manager')){ sh.addErr = `${hit.name} is ${hit.kind === 'corp' ? 'a corporation' : 'an alliance'}: only characters can be ${SH_ROLES_PL[r]}. Pick another role.`; shPaintPops(); return; }
+  sh.names.set(hit.id, hit.name);
+  const k = `${hit.kind}:${hit.id}`, had = shAclAt(m, k); shAclSend(m, {kind: hit.kind, id: hit.id}, r);
+  sh.addName = ''; sh.q = ''; sh.col.delete(r); sh.sel = new Set([k]); sh.anc = k;
+  sh.addDone = {k, text: had ? `${hit.name} was on the list already: now ${SH_ROLE[r]}.` : `Added ${hit.name} as ${SH_ROLE[r]}.`};
+  shPaintPops(); const n = whS.el.querySelector('[data-sh-add]'); if(n) n.focus();   // the field stays, for the next name
+}
+// picking (the owner: "drop the check boxes. allow me to use multi-select like shift+click (for a range) or ctrl+click for individual"): 091's one
+// rule (whPickRule) in the list's shown order; locked rows can't be picked
+function shPick(ev, row){
+  const m = shFront(); if(!m || !m.acl) return; const k = row.dataset.shK, e = shAclAt(m, k); if(!e || shLocked(m, e)) return;
+  const order = [...whS.el.querySelectorAll('.wh-pop[data-pop="live"] .sh-mem')].map(x => x.dataset.shK);
+  sh.anc = whPickRule(ev, sh.sel, k, order, sh.anc);
+  for(const x of [...sh.sel]){ const y = shAclAt(m, x); if(!y || shLocked(m, y)) sh.sel.delete(x); }
+  sh.addDone = null; shPaintPops(); const r = whS.el.querySelector('.sh-mem[data-sh-k="' + CSS.escape(k) + '"]'); if(r) r.focus({preventScroll: true});
+}
+// dragging members onto a role or a section's header (the owner: "allow me to drag users onto roles"), a mouse or a pen; a finger keeps
+// pick-then-press (a drag would fight the list's scrolling). Pointer events: one path for mouse and pen, and the label that follows is ours
+function shDrStart(){
+  const d = sh.dr, m = shFront(), e = shAclAt(m, d.k), es = sh.sel.has(d.k) ? shPicked().filter(x => !shLocked(m, x)) : [e];
+  d.es = es; d.on = true; document.body.classList.add('sh-dragging');
+  const g = d.ghost = document.createElement('div'); g.className = 'sh-ghost'; g.textContent = es.length === 1 ? shNm(es[0]) : `${es.length} members`; document.body.appendChild(g);
+  const pop = d.row.closest('.wh-pop'); pop.querySelector('.sh-rbar').classList.add('drag');
+  pop.querySelectorAll('.sh-mem').forEach(r => { if(es.some(x => shAk(x) === r.dataset.shK)) r.classList.add('drsrc'); });
+  pop.querySelectorAll('[data-sh-give], [data-sh-sec]').forEach(b => b.classList.add(shCanGive(m, b.dataset.shGive || b.dataset.shSec, es) ? 'drop-ok' : 'drop-no'));
+}
+function shDrEnd(){
+  const d = sh.dr; if(!d) return; sh.dr = null; if(d.ghost) d.ghost.remove();
+  document.querySelectorAll('.sh-rbar.drag, .sh-mem.drsrc, .drop-ok, .drop-no, .drop-over').forEach(x => x.classList.remove('drag', 'drsrc', 'drop-ok', 'drop-no', 'drop-over'));
+  document.body.classList.remove('sh-dragging');
+}
+function shDrOver(x, y){ const el = document.elementFromPoint(x, y); return el && el.closest ? el.closest('[data-sh-give].drop-ok, [data-sh-sec].drop-ok') : null; }
+function shWire(el){
+  el.addEventListener('pointerdown', (e) => {
+    if(e.pointerType === 'touch' || e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey) return;
+    const row = e.target.closest && e.target.closest('.sh-mem'), m = shFront(); if(!row || !m || e.target.closest('button')) return;
+    const x = shAclAt(m, row.dataset.shK); if(!x || shLocked(m, x)) return;
+    sh.dr = {k: row.dataset.shK, row, x: e.clientX, y: e.clientY, on: false};
+  });
+  document.addEventListener('pointermove', (e) => {
+    const d = sh.dr; if(!d) return;
+    if(!d.on){ if(Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return; shDrStart(); }
+    e.preventDefault(); d.ghost.style.left = (e.clientX + 12) + 'px'; d.ghost.style.top = (e.clientY + 10) + 'px';
+    const o = shDrOver(e.clientX, e.clientY); document.querySelectorAll('.drop-over').forEach(b => { if(b !== o) b.classList.remove('drop-over'); }); if(o) o.classList.add('drop-over');
+  });
+  document.addEventListener('pointerup', (e) => {
+    const d = sh.dr; if(!d) return; if(!d.on){ sh.dr = null; return; }
+    const o = shDrOver(e.clientX, e.clientY), es = d.es; sh.drSkip = true; setTimeout(() => { sh.drSkip = false; }, 0); shDrEnd();
+    if(o) shGive(o.dataset.shGive || o.dataset.shSec, es);
+  });
+  window.addEventListener('blur', shDrEnd);
+  el.addEventListener('mousedown', (e) => { if(e.shiftKey && e.target.closest && e.target.closest('.sh-mem')) e.preventDefault(); });   // Shift+click selects no text
+  el.addEventListener('input', (e) => { if(e.target.matches && e.target.matches('[data-sh-q]')){ sh.q = e.target.value; shPaintPops(); } });
+  el.addEventListener('change', (e) => { if(e.target.matches && e.target.matches('[data-sh-addrole]')){ sh.addRole = e.target.value; if(sh.addErr){ sh.addErr = ''; const i = whS.el.querySelector('[data-sh-add]'); sh.addName = i ? i.value : ''; shPaintPops(); } } });
+  el.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' && e.target.matches && e.target.matches('[data-sh-add]')){ e.preventDefault(); const m = shFront(); if(m) shAclAdd(m); return; }
+    if(e.key === 'Enter' && e.target.matches && e.target.matches('[data-sh-name]')){ e.preventDefault(); shCreate(); return; }
+    if(e.key === 'Enter' && e.target.matches && e.target.matches('[data-sh-link]')){ e.preventDefault(); shJoin(); return; }
+    const row = e.target.closest && e.target.closest('.wh-pop[data-pop="live"] .sh-mem');
+    if(row && (e.key === ' ' || e.key === 'Enter')){ e.preventDefault(); shPick(e, row); return; }
+    if(row && (e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')){ e.preventDefault(); const m = shFront();   // 091's Ctrl+A: every member shown
+      for(const r of whS.el.querySelectorAll('.wh-pop[data-pop="live"] .sh-mem')){ const x = shAclAt(m, r.dataset.shK); if(x && !shLocked(m, x)) sh.sel.add(r.dataset.shK); } shPaintPops(); }
+  });
+  window.addEventListener('keydown', (e) => {   // before the tab's own Esc (which closes the panel): a drag first, then what's picked
+    if(e.key !== 'Escape') return;
+    if(sh.dr && sh.dr.on){ e.stopImmediatePropagation(); shDrEnd(); return; }
+    if(sh.sel.size && e.target.closest && e.target.closest('.wh-pop[data-pop="live"]')){ e.preventDefault(); e.stopImmediatePropagation(); sh.sel.clear(); shPaintPops(); }
+  }, true);
+}
+// ---- Your characters (D15-D21; the owner: "each user should have a "characters" screen that lets them enable/disable tracking for each pilot", "Local
+// logs now, logins later (Recommended)", at the build review "Every Local-log character (Recommended)"): every character with a Local log in Intel's
+// chat-log folder (it.chars) has a Track switch, off at first (tvWhTrack); the one logged in with EVE is marked and has × (Remove and revoke); Revoke
+// all (D15b: the owner, "they should be able to revoke all permissions at any time"). A tracked character's Local log is read every IT_TICK_MS while a
+// Threat Vector tab is open, also with Intel off; each "Channel changed to Local" is its jump, to your own map and to the shared map in front when you
+// may edit it (D19). Where each is goes to the shared map in front as a `here` (D21: kept with the socket only, never stored by the server)
+function shTrackRead(){ const o = whJson(SH_TRACK_KEY) || {}; return new Set((Array.isArray(o.on) ? o.on : []).filter(n => Number.isInteger(n) && n > 0).slice(0, 50)); }
+function shTrack(){ if(!sh.track) sh.track = shTrackRead(); return sh.track; }
+function shTrackSave(){ whPut(SH_TRACK_KEY, {v: 1, on: [...shTrack()]}); }
+function shTrk(id){ if(!sh.trk) sh.trk = new Map(); let t = sh.trk.get(id); if(!t){ t = {last: null, t: 0, st: null, file: '', name: ''}; sh.trk.set(id, t); } return t; }
+function shTrackSet(id, on){
+  const T = shTrack(); if(on) T.add(id); else { T.delete(id); if(sh.trk) sh.trk.delete(id); }
+  shTrackSave(); shTrackArm(); shTrackHere(); if(whS && whS.el){ whS.drawKey = ''; whPaint(true); }
+}
+function shTrackArm(){
+  const want = shTrack().size > 0 && !!(it && it.dir);
+  if(want && !sh.trkTimer){ sh.trkTimer = setInterval(shTrackTick, IT_TICK_MS); shTrackTick(); }
+  else if(!want && sh.trkTimer){ clearInterval(sh.trkTimer); sh.trkTimer = 0; }
+}
+// the newest Local log of each tracked character (looked for again every 30 s: a relog starts a new file), then what each says since the last read
+async function shTrackTick(){
+  if(sh.trkBusy || !it.dir || it.perm === 'prompt' || it.perm === 'denied') return; sh.trkBusy = true;
+  try{
+    const T = shTrack(), now = Date.now();
+    if(!sh.trkScanAt || now - sh.trkScanAt > 30000){
+      sh.trkScanAt = now; const best = new Map();
+      for await (const [name, h] of it.dir.entries()){ if(h.kind !== 'file') continue; const fi = itFileInfo(name); if(!fi || !fi.charId || !T.has(fi.charId) || !/^local$/i.test(fi.chan)) continue; const b = best.get(fi.charId); if(!b || fi.start > b.start) best.set(fi.charId, {...fi, handle: h}); }
+      for(const [id, fi] of best){ const t = shTrk(id); if(t.file !== fi.name){ t.file = fi.name; t.st = {handle: fi.handle, pos: 0, rest: '', odd: null}; t.first = true; } }
+    }
+    let moved = false;
+    for(const id of T){
+      const t = shTrk(id); if(!t.st) continue;
+      let lines = []; try{ lines = await itReadFile(t.st, !!t.first); }catch(e){ continue; }
+      if(t.st.listener) t.name = t.st.listener;
+      const first = !!t.first; t.first = false;
+      if(!it.names && lines.some(l => l.who === 'EVE System')) try{ await itLoadNames(); }catch(e){ /* k-space names wait for ESI: those lines are skipped */ }   // a k-space entrance needs the page's system names
+      for(const l of lines){
+        const mm = /Channel changed to Local\s*:\s*(.+?)\s*$/.exec(l.msg); if(l.who !== 'EVE System' || !mm) continue;
+        const sys = whIdOf(mm[1].replace(/\*$/, '')); if(!sys || !whKnown(sys)) continue;
+        if(first || t.last === null){ t.last = sys; t.t = l.t; moved = true; continue; }   // a first reading: where it is, no connection (D19)
+        if(sys === t.last) continue;
+        const prev = t.last; t.last = sys; t.t = l.t; moved = true;
+        if(whIsJ(prev) || whIsJ(sys)) shTrkJump(prev, sys, l.t);
+      }
+      if(first && t.last === null){ const c = it.chars && it.chars.get(id); if(c && c.sys){ const s = whIdOf(c.sys); if(s){ t.last = s; t.t = c.sysT || now; moved = true; } } }
+    }
+    if(!it.names && typeof itLoadNames === 'function') itLoadNames().catch(() => {});
+    if(moved){ shTrackHere(); if(whS && whS.el){ whS.drawKey = ''; whPaint(true); } renderEveTab(); }
+  }catch(e){ /* the folder can't be read now: Intel's own setup says why */ }
+  finally{ sh.trkBusy = false; }
+}
+// a tracked character's jump (D19, D20): both systems and the connection, to your own map and to the shared map in front if you may edit it; who
+// jumped isn't sent
+function shTrkJump(a, b, t){
+  shOnOwn(() => { whAddSys(a, t); whAddSys(b, t); whAddLink(a, b, t); whSave(); });
+  const m = shFront(); if(m && !shRo(m)){ whAddSys(a, t); whAddSys(b, t); whAddLink(a, b, t); whSave(); }
+}
+function shMyPilots(){ return [...shTrack()].map(id => ({id, name: (sh.trk && sh.trk.get(id) && sh.trk.get(id).name) || ((it.chars && it.chars.get(id)) || {}).name || '', sys: sh.trk && sh.trk.get(id) ? sh.trk.get(id).last : null})).filter(x => x.sys); }
+function shTrackHere(){
+  const m = shFront(); if(!m || m.conn !== 'live' || m.role === 'viewer') return;
+  const pilots = shMyPilots().slice(0, 50).map(x => ({id: x.id, name: x.name.slice(0, 40), sys: x.sys})), k = JSON.stringify(pilots);
+  if(m.hereSent === k) return; m.hereSent = k; shSend(m, {t: 'here', pilots});
+}
+// who's in a system (D3a): on a shared map every member's switched-on pilots (the server's `here`), on your own map your own
+function shPilotsAt(id){ const m = shFront(); return (m ? m.here : shMyPilots()).filter(x => x.sys === id); }
+function shDrawPilots(c, C, font){
+  const M = whS.M; if(!M) return;
+  for(const [n, p] of M.P){
+    const L = shPilotsAt(Number(n)); if(!L.length) continue;
+    c.font = `700 10px ${font}`; const txt = String(L.length), w = 18 + c.measureText(txt).width, x = p.x + WH_NW - w - (whMk(n).lock ? 17 : 4), y = p.y + 4;
+    c.globalAlpha = 0.18; c.fillStyle = C.lo; c.beginPath(); c.roundRect(x, y, w, 13, 3); c.fill(); c.globalAlpha = 1;   // the page's tag: a faint fill, 3 px corners
+    c.strokeStyle = C.lo; c.fillStyle = C.lo; c.lineWidth = 1.2;   // a person, head and shoulders: our own drawing
+    c.beginPath(); c.arc(x + 7, y + 4.6, 2, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(x + 7, y + 11.5, 4, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+    c.fillText(txt, x + 13, y + 10);
+  }
+}
+function shPilRowsHtml(L){ return L.map(x => `<div class="sh-pr">${shAvHtml('char', x.id, x.name)}<span class="sh-pn">${escapeHtml(x.name || 'a pilot')}</span></div>`).join(''); }
+// the mouse-over list beside a box; while it shows it replaces the browser's own tooltip, whose words become its last line (the owner's screenshot)
+function shPilShow(n, q){
+  const box = whS.el && whS.el.querySelector('.wh-box'); if(!box) return false;
+  let pop = box.querySelector('.sh-pil'); const L = n === null ? [] : shPilotsAt(Number(n));
+  if(!L.length){ if(pop) pop.hidden = true; return false; }
+  if(!pop){ pop = document.createElement('div'); pop.className = 'sh-pil'; pop.setAttribute('role', 'tooltip'); box.appendChild(pop); }
+  pop.innerHTML = `<div class="sh-pilh">${escapeHtml(`${whName(n)} · ${L.length} pilot${L.length === 1 ? '' : 's'}`)}</div>${shPilRowsHtml(L)}<div class="sh-pilf">${escapeHtml(whHoverTxt(n))}</div>`;
+  pop.hidden = false;
+  const M = whS.M, p = M.P.get(n), bw = box.clientWidth, bh = box.clientHeight, x = (p.x + WH_NW - M.cam.x) * M.cam.s + 6, y = (p.y - M.cam.y) * M.cam.s;
+  pop.style.left = Math.max(4, Math.min(x, bw - pop.offsetWidth - 4)) + 'px'; pop.style.top = Math.max(4, Math.min(y, bh - pop.offsetHeight - 4)) + 'px';
+  return true;
+}
+function shPilSecHtml(n){ const L = shPilotsAt(Number(n)); return L.length ? `<div class="wh-sub">${escapeHtml(`Pilots here · ${L.length}`)}</div><div class="sh-pils">${shPilRowsHtml(L)}</div>` : ''; }
+// the EVE tab's Your characters section (D15), above its EVE connection section
+function shCharsHtml(){
+  const T = shTrack(), chars = it && it.chars ? [...it.chars.values()] : [], me = sso.who ? sso.who.id : 0;
+  if(me && !chars.some(c => c.id === me)) chars.unshift({id: me, name: sso.who.name, sys: ''});
+  const chHtml = (c) => {
+    const t = sh.trk && sh.trk.get(c.id), on = T.has(c.id), at = t && t.last ? whName(t.last) : '', login = c.id === me;
+    const line = on ? (at ? `Tracked. In ${at}` : 'Tracked. Waiting for its Local log') : 'Not tracked';
+    return `<div class="sh-ch"><span class="sh-chav">${shAvHtml('char', c.id, c.name)}</span><span class="sh-mn"><span class="sh-nm">${escapeHtml(c.name || 'a character')}${shLoginTagHtml(login)}</span><span class="wh-note">${escapeHtml(line)}</span></span>`
+      + `<label class="sh-tr"><span>Track</span><input type="checkbox" class="mys-sw" role="switch" data-sh-trk="${Number(c.id)}"${shChkHtml(on)} aria-label="${escapeHtml('Track ' + (c.name || 'this character'))}"></label>`
+      + (login ? `<button type="button" class="x-close" data-shc="rev1" aria-label="${escapeHtml('Remove ' + c.name + ' and revoke its EVE permission')}" title="Remove: log out and revoke its EVE permission">×</button>` : '') + '</div>';
+  };
+  const R = sh.revAsk, ask = !R ? '' : `<div class="sh-confirm" role="alertdialog" aria-label="${escapeHtml(R === 'all' ? 'Revoke all?' : `Remove ${sso.who ? sso.who.name : ''}?`)}"><div class="sh-title">${escapeHtml(R === 'all' ? 'Revoke access and stop all tracking?' : `Remove ${sso.who ? sso.who.name : 'this character'}?`)}</div>`
+    + `<div class="wh-note">${escapeHtml(R === 'all' ? 'Your EVE login is logged out and its permission withdrawn at CCP, every character’s tracking stops and shared maps forget where they are. You can log in and switch tracking on again any time.' : 'Its EVE permission is withdrawn at CCP, its tracking stops and shared maps forget where it is. You can log in again any time.')}</div>`
+    + `<div class="sh-ca"><button type="button" class="mys-danger" data-shc="rev-yes">${escapeHtml(R === 'all' ? 'Revoke all' : 'Remove and revoke')}</button><button type="button" data-shc="rev-no">Cancel</button></div></div>`;
+  const none = !it || !it.dir ? `<div class="wh-note">${escapeHtml('Choose the chat-log folder on Intel first: your characters come from their Local logs.')} <button type="button" class="sa-link" data-shc="intel">Go to Intel</button></div>` : !chars.length ? `<div class="wh-note">${escapeHtml('No character has a Local log from the last 2 days.')}</div>` : '';
+  return `<div class="pp-sh">Your characters<span class="pp-sub">${escapeHtml(`${[...T].filter(id => chars.some(c => c.id === id)).length} tracked`)}</span></div>`
+    + `<p class="pp-lede">${escapeHtml('Tracked characters add their jumps to the Wormholes map and show where they are, on your map and on the shared map in front, while this site is open.')}</p>`
+    + ask + (sh.revDone ? `<div class="wh-note sh-done" role="status">${escapeHtml(sh.revDone)}</div>` : '') + none + '<div class="sh-chs">' + shJoinHtml(chars, chHtml) + '</div>'
+    + (chars.length || me ? `<div class="pp-row sh-revr"><button type="button" class="mys-quiet sh-revall" data-shc="revall">Revoke all…</button></div>` : '')
+    + `<div class="wh-note">Or remove Threat Vector on <a class="sh-lnk" href="${escapeHtml(SSO_APPS_URL)}">EVE’s site ↗</a>: that ends every login, on every device.</div>`;
+}
+function shCharsWire(){
+  if(typeof document === 'undefined' || !document.addEventListener) return;   // LESSON #36: stub DOM
+  document.addEventListener('change', (e) => { const t = e.target; if(!t || !t.dataset || !t.dataset.shTrk || !t.closest('#eveTab')) return; sh.revDone = ''; shTrackSet(Number(t.dataset.shTrk), t.checked); renderEveTab(); });
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('#eveTab [data-shc]') : null; if(!b) return;
+    const a = b.dataset.shc;
+    if(a === 'intel'){ if(typeof closeProfile === 'function') closeProfile(); switchTab('intel'); return; }
+    if(a === 'rev1' || a === 'revall'){ sh.revAsk = a === 'revall' ? 'all' : 'one'; sh.revDone = ''; renderEveTab(); return; }
+    if(a === 'rev-no'){ sh.revAsk = null; renderEveTab(); return; }
+    if(a === 'rev-yes'){
+      const all = sh.revAsk === 'all', who = sso.who; sh.revAsk = null;
+      if(who) ssoLogout();   // logs out and revokes the refresh token at CCP (ssoRevoke), as Log out does
+      if(all){ shTrack().clear(); sh.trk = new Map(); } else if(who) shTrackSet(who.id, false);
+      shTrackSave(); shTrackArm(); const m = shFront(); if(m){ m.hereSent = ''; if(m.conn === 'live' && m.role !== 'viewer') shSend(m, {t: 'here', pilots: all ? [] : shMyPilots()}); }
+      sh.revDone = all ? 'Revoked: logged out, the EVE permission withdrawn, all tracking stopped.' : `${who ? who.name : 'The character'} removed: its EVE permission was withdrawn and its tracking stopped.`;
+      if(whS && whS.el){ whS.drawKey = ''; whPaint(true); } renderEveTab(); return;
+    }
+  });
+}
+shCharsWire();
+// ==== SHARED MAPS end ====
 function whWire(el){
   el.addEventListener('click', (ev) => {
+    if(shClick(ev)) return;   // 090: the shared maps' controls
     const b = ev.target.closest('button');
     if(!b){
       const hr = ev.target.closest('[data-hm-row]'); if(hr){ hmRowPick(ev, hr); return; }   // 088 (D4): a saved run in the Mass panel
@@ -39115,9 +40003,9 @@ function whWireMap(el){
   // the box under the pointer named in a hover (its status not by colour alone): written only when the box under the pointer changes
   cv.addEventListener('pointermove', (ev) => {   // 059: with no box under the pointer, a connection's end mark names its ID
     if(ev.buttons || !M.cam || ev.pointerType !== 'mouse') return; const q = pt(ev), h = whHit(whToWorld(q.x, q.y)), e = h === null ? whEndAt(q.x, q.y) : null, k = h !== null ? 'b' + h : e ? 'e' + e.txt : '';
-    if(k === M.hov) return; M.hov = k; cv.title = h !== null ? whHoverTxt(h) : e ? e.txt : ''; cv.style.cursor = e ? 'help' : '';
+    if(k === M.hov) return; M.hov = k; cv.title = h !== null ? (shPilShow(h) ? '' : whHoverTxt(h)) : e ? e.txt : ''; cv.style.cursor = e ? 'help' : ''; if(h === null) shPilShow(null);   // 090: pilots in it replace the tooltip, its words their last line
   });
-  cv.addEventListener('pointerleave', () => { M.hov = undefined; if(cv.title) cv.title = ''; });
+  cv.addEventListener('pointerleave', () => { M.hov = undefined; if(cv.title) cv.title = ''; shPilShow(null); });
   cv.addEventListener('wheel', (ev) => { ev.preventDefault(); const q = pt(ev); whZoom(Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0015)), q.x, q.y); }, {passive: false});
   const mc = box.querySelector('.wh-mini');
   mc.addEventListener('contextmenu', (ev) => ev.preventDefault());
@@ -39199,6 +40087,7 @@ function whOnSwitch(tab){
   document.addEventListener('visibilitychange', () => { whLocArm(); if(document.visibilityState !== 'hidden') whPaint(); });
   tmInit(); whMark();
   whLinkOpen(); addEventListener('hashchange', whLinkOpen);   // 059 (P18)
+  shLinkOpen(); addEventListener('hashchange', shLinkOpen); shTrackArm();   // 090: an invite link (D13); Your characters' tracking
 })();
 </script>
 
