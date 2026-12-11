@@ -1,0 +1,12 @@
+# Signatures without the paste box — mockup
+
+Plan: `roadmap/sig-paste-plan.md` (build queue 091). The owner, 2026-12-10: "can we get rid of the input box and treat the list area like it's the input itself?", "support ctrl+a, ctrl+c, ctrl+v", then "go with your recommendations on all 7".
+
+Built 2026-12-10 from main 8589e26 (v2026.12.10.1), so layout "Today" was the live page; the copy in `Claude outputs/sig_paste_mockup.html` was rebuilt at delivery from fb6331c (v2026.12.11.1, 088), the main the build started from. Build it from a page before 091: proto_sp.js replaces the page's own functions by name, so on 091's page "Today" would no longer be today.
+
+- `build_sp.py`: `python3 -I build_sp.py <index.html before 091> sig_paste_mockup.html` (CSP with no network; appends proto_sp.js and boot_sp.js).
+- `proto_sp.js`: layout "After". Replaces whPasteHtml, whSgListHtml, whListHtml, whLActsHtml, whSgResHtml, whLAct and whLPick by name; adds document `paste`, `keydown` (Ctrl/Cmd+A, Ctrl/Cmd+Z), `copy` and `mousedown` listeners, each a no-op in layout Today. The read is `spRead(text, loud)` (the page's `whSgPaste`).
+- `boot_sp.js`: a made-up chain on CCP's own wormhole systems (picked by class, as the Saved runs mockup), made-up signature IDs and signals; the MOCKUP bar: Layout After | Today, scenes (Signatures, Empty system, After a paste, Lazy update asks, Another system, Ctrl+A, Not a scan, Phone fallback, Folded) and Clipboard buttons that put a made-up scan (2 new / 2 missing) or a chat line on the clipboard, so Ctrl+V can be tried by hand.
+- `snap_sp.py`: `python3 -I snap_sp.py sig_paste_mockup.html <outdir>`; serves the mockup on 127.0.0.1 (so Chromium's clipboard can be granted), screenshots each scene × layout at 1440 and 390, and checks: no page errors, no sideways scroll, 44 px on a phone, the box only in the fallback, the bar on one line; then the behaviour with the real keyboard and clipboard (Ctrl+V on a row, with nothing focused, on the map, in a field; non-scan text in the section and elsewhere; folded section; another system; Ctrl+A in both lists and on the empty area; Ctrl+C with and without a selection; Ctrl+Z twice; the Paste icon allowed and refused → fallback → Read scan; Shift+click / Ctrl+click / Ctrl+Shift+click ranges; another tab; Today unchanged). 2026-12-10: 132 checks, 0 failed.
+
+The research session's check_pii run (names list, fingerprint matched): 0 problems; the one embedded image is the page's CCP login button.

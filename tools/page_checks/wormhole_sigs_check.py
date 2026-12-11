@@ -7,8 +7,13 @@ the list "looks more like the in-game list, reflects status of id's scanned base
 Made-up scans only (IDs and names invented; CCP's wormhole system names from the page's own table). No network. Checks:
   * the panel's order (P1): Class and Statics, Connections, Signatures, then who's there and notes; Statics still saved from its new place;
   * the reader (P4): a row per line by its ID, anomalies kept with their scan group, an unscanned row, ',' decimals, a broken line counted, a
-    repeat once, the 150-row cap counted; text with no row refused with the how-to and the box kept open with the text;
-  * the paste box (P2, P3): open with nothing kept, folded after a good read, the warning when the focus isn't where you are;
+    repeat once, the 150-row cap counted; text with no row refused with the how-to, nothing kept;
+  * no paste box (build queue 091, roadmap/sig-paste-plan.md D1-D11; the owner: "can we get rid of the input box and treat the list area like it's the
+    input itself?", "support ctrl+a, ctrl+c, ctrl+v"): with nothing kept the paste area and the Paste icon; a paste event reads at once; the
+    wrong-system line after the read; the plan's cases 1-12 (key_cases: on a row, the paste area, with nothing focused, on the map, in Notes, not a
+    scan in and out of Signatures, a folded section, Ctrl+A in both lists and on the empty area, Ctrl+C, Ctrl+Z twice and inside the Mass panel,
+    the Paste icon allowed and refused → the fallback box → Read scan, another tab), 13 (the phone bar on one line) and 14 (range_cases: Shift+click
+    ranges in the shown order, Ctrl+Shift adds, no anchor, after a sort, Connections, no page text, Space);
   * Lazy update (P5, P6): off by default; off a paste only adds and updates; on it asks before every removal (Remove them / Keep them); Undo
     puts the list back (also after Remove them) and is gone after a reload; an unscanned row never overwrites a known group; a missing ID that is
     a connection's end: the row goes, the end is marked, the connection stays;
@@ -20,7 +25,7 @@ Made-up scans only (IDs and names invented; CCP's wormhole system names from the
     box), Copy selected in the game's format and read back, Edit one (ID checked, a repeat refused) and several (type only), Delete asking first;
   * kept (P8): tvWhSigs and tvWhSecs through a reload (the section folded); a removed system's signatures gone; the panel's Remove asks first, a
     locked system refuses with no question;
-  * drawing cost (LESSON #120): nothing written while the panel is shut; a rewrite never replaces the paste box being typed in;
+  * drawing cost (LESSON #120): nothing written while the panel is shut; a rewrite never replaces the fallback paste box being typed in;
   * stored data safe both ways: cb9a995's page (056) saving its chain leaves tvWhSigs, tvWhEnds and tvWhSecs as they were;
   * 1440 / 760 / 390 px: the list no wider than the panel, no sideways scroll; 44 px targets on a phone;
   * mutants; no page errors.
@@ -62,9 +67,13 @@ def start(b, html, w, errs, h=900, touch=False, keep=False):
     pg.wait_for_timeout(300); pg.evaluate("switchTab('wh')"); pg.wait_for_timeout(200)
     return ctx, pg
 
-def paste(pg, text):
-    pg.evaluate("(t) => { const ta = document.querySelector('#whPnSum [data-wh-ta]'); if(!ta) document.querySelector('#whPnSum [data-wh-paste]').click(); const t2 = document.querySelector('#whPnSum [data-wh-ta]'); t2.value = t; t2.dispatchEvent(new Event('input', {bubbles: true})); }", text)
-    pg.click('#whPnSum [data-wh-read]'); pg.wait_for_timeout(120)
+# 091: no box; a paste event on a signature row (or the empty paste area, else the page) reads at once. Returns [defaultPrevented, the target's tag]
+PASTE_AT = """([t, sel]) => { const e = (sel ? document.querySelector(sel) : null) || document.querySelector('#whPnSum [data-wh-l="sg"][data-wh-lr]') || document.querySelector('#whPnSum [data-wh-sgdrop]') || document.body;
+  if(e !== document.body && e.focus) e.focus({preventScroll: true});
+  const dt = new DataTransfer(); dt.setData('text/plain', t); const ev = new ClipboardEvent('paste', {clipboardData: dt, bubbles: true, cancelable: true}); e.dispatchEvent(ev);
+  return [ev.defaultPrevented, e.tagName]; }"""
+def paste(pg, text, at=None):
+    r = pg.evaluate(PASTE_AT, [text, at]); pg.wait_for_timeout(120); return r
 
 def row_click(pg, i, touch, mod=None):
     sel = f'#whPnSum [data-wh-l="sg"][data-wh-lr="{i}"] .id'
@@ -73,7 +82,7 @@ def row_click(pg, i, touch, mod=None):
     else: pg.click(sel, modifiers=[mod] if mod else [])
     pg.wait_for_timeout(80)
 
-def cases(b, html, parts=('panel', 'lazy', 'list', 'store', 'type', 'older')):
+def cases(b, html, parts=('panel', 'lazy', 'list', 'store', 'type', 'keys', 'range', 'older')):
     out, errs = [], []
     for w, h, touch in ((1440, 900, False), (760, 900, False), (390, 844, True)):
         tag = f'{w}px'
@@ -86,19 +95,20 @@ def cases(b, html, parts=('panel', 'lazy', 'list', 'store', 'type', 'older')):
             if not order: out.append(f'{tag}: the panel\'s order should be Statics, Connections, Signatures, who\'s there')
             ev("() => { const f = document.querySelector('#whPnSum [data-f=\"statics\"]'); f.value = 'C247'; f.dispatchEvent(new Event('change', {bubbles: true})); }")
             if ev("(n) => whS.st.sys[n].statics", B) != 'C247': out.append(f'{tag}: Statics not saved from its new place')
-            if not ev("!!document.querySelector('#whPnSum [data-wh-ta]') && !document.querySelector('#whPnSum [data-wh-paste]')"): out.append(f'{tag}: with nothing kept the paste box should be open (no toggle)')
-            if 'you’re in' not in ev("document.querySelector('#whPnSum .wh-paste').textContent"): out.append(f'{tag}: the warning when the focus isn\'t where you are')
+            if not ev("!!document.querySelector('#whPnSum [data-wh-sgdrop]') && !!document.querySelector('#whPnSum [data-wh-la=\"paste\"]') && !document.querySelector('#whPnSum [data-wh-ta], #whPnSum [data-wh-paste]')"):
+                out.append(f'{tag}: 091 D9: with nothing kept the paste area and the Paste icon, no box')
             paste(pg, 'hello there')
-            if 'Nothing in that looks like' not in ev("document.querySelector('#whPnSum .wh-secbd').textContent") or ev("document.querySelector('#whPnSum [data-wh-ta]').value") != 'hello there':
-                out.append(f'{tag}: unreadable text: the how-to, the box open with the text kept')
+            if 'then Ctrl+V here' not in ev("document.querySelector('#whPnSum .wh-secbd').textContent") or ev("(n) => !!whS.sg.sys[n]", B) or ev("!!document.querySelector('#whPnSum [data-wh-ta]')"):
+                out.append(f'{tag}: 091 D3: unreadable text in Signatures: the how-to for Ctrl+V, nothing kept, no box')
         paste(pg, SCAN1)
         n1 = ev(N_SG)
         if n1 != 7: out.append(f'{tag}: scan 1 should keep 7 rows (anomalies, unscanned, a repeat once), got {n1}')
         if 'panel' in parts:
             tip = ev("document.querySelector('#whPnSum .wh-secbd .wh-note[title]').title")
             if '1 line not read' not in tip or '2 of them anomalies' not in tip: out.append(f'{tag}: the result line\'s counts: {tip!r}')
-            if ev("!!document.querySelector('#whPnSum [data-wh-ta]')") or ev("document.querySelector('#whPnSum [data-wh-paste]').getAttribute('aria-expanded')") != 'false':
-                out.append(f'{tag}: after a good read the box should fold to "Paste a new scan"')
+            if ev("!!document.querySelector('#whPnSum [data-wh-ta], #whPnSum [data-wh-paste]')"): out.append(f'{tag}: 091 D1: after a good read no box and no toggle')
+            if 'Read into' not in ev("document.querySelector('#whPnSum .wh-secbd').textContent") or 'you’re in' not in ev("document.querySelector('#whPnSum .wh-secbd').textContent"):
+                out.append(f'{tag}: 091 D8: the warning when the focus isn\'t where you are, after the read')
             cap = ev("() => { const t = Array.from({length: 160}, (_, i) => 'Q' + String.fromCharCode(65 + (i % 26)) + String.fromCharCode(65 + Math.floor(i / 26)) + '-' + String(100 + i).slice(-3) + '\\tCosmic Signature\\t\\t\\t1%').join('\\n'); const r = whScanRows(t); return [r.rows.length, r.over]; }")
             if cap != [150, 10]: out.append(f'{tag}: the 150-row cap should be counted: {cap}')
         if 'list' in parts:
@@ -171,6 +181,8 @@ def cases(b, html, parts=('panel', 'lazy', 'list', 'store', 'type', 'older')):
             if touch:
                 small = ev("[...document.querySelectorAll('#whPnSum .wh-sec button, #whPnSum .wh-sec .wh-lz, #whPnSum .wh-cnw button, #whPnSum [data-wh-lr]')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 43.5).map(e => e.className || e.textContent.trim()).slice(0, 3)")
                 if small: out.append(f'{tag}: 44 px targets in the lists: {small}')
+                one = ev("() => { const b = document.querySelector('#whPnSum .wh-secbd .wh-lb'), t = [...b.children].filter(e => e.offsetParent).map(e => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2)); return Math.max(...t) - Math.min(...t) <= 4 && !!b.querySelector('[data-wh-la=\"paste\"]'); }")
+                if not one: out.append(f'{tag}: 091 (13): the Signatures bar on one line with the Paste icon')
         if 'lazy' in parts:
             ev("(n) => { const l = whLinksOf(n)[0]; whEndSet(l, n, 'NOS-275', ''); whEndSave(); }", B)
             paste(pg, '\n'.join([SCAN1, ROW('NOS-275', 'Cosmic Signature', 'Wormhole', 'Unstable Wormhole', '100,0%')]))
@@ -188,7 +200,7 @@ def cases(b, html, parts=('panel', 'lazy', 'list', 'store', 'type', 'older')):
             pg.click('#whPnSum [data-wh-ask="lazy-keep"]'); pg.wait_for_timeout(80)
             if ev(N_SG) != n0 + 1: out.append(f'{tag}: Keep them applies the scan and removes nothing')
             paste(pg, SCAN2); pg.click('#whPnSum [data-wh-ask="lazy-rm"]'); pg.wait_for_timeout(80)
-            if ev(N_SG) != 6 or 'removed 3' not in ev("document.querySelector('#whPnSum .wh-secbd [role=status]').textContent"): out.append(f'{tag}: Remove them removes the missing ones and counts them ({ev(N_SG)})')
+            if ev(N_SG) != 6 or 'removed 3' not in ev("[...document.querySelectorAll('#whPnSum .wh-secbd [role=status]')].map(e => e.textContent).join()"): out.append(f'{tag}: Remove them removes the missing ones and counts them ({ev(N_SG)})')
             e = ev("(n) => { const l = whLinksOf(n).find(l => (whEnd(l, n) || {}).sig === 'NOS-275'); return l ? {gone: !!whEnd(l, n).gone, kept: true} : {kept: false}; }", B)
             if not e.get('kept') or not e.get('gone'): out.append(f'{tag}: a missing connection ID: the connection stays, its end marked: {e}')
             if not ev("!!document.querySelector('#whPnSum [data-wh-l=\"cn\"].old')"): out.append(f'{tag}: the connection\'s row should be dimmed')
@@ -204,7 +216,8 @@ def cases(b, html, parts=('panel', 'lazy', 'list', 'store', 'type', 'older')):
             ev("() => { whPnSet(''); const b = document.querySelector('#whPnSum [data-pnb=\"sum\"]'); b.innerHTML = 'MARK'; whS.pn = {}; whPaint(true); }")
             if ev("document.querySelector('#whPnSum [data-pnb=\"sum\"]').innerHTML") != 'MARK': out.append(f'{tag}: the panel body written while it\'s shut (LESSON #120)')
             ev("whPnSet('sum')"); pg.wait_for_timeout(80)
-            pg.click('#whPnSum [data-wh-paste]'); pg.wait_for_timeout(80); pg.focus('#whPnSum [data-wh-ta]'); pg.keyboard.type('ABC')
+            ev("() => { navigator.clipboard.readText = () => Promise.reject(new DOMException('no', 'NotAllowedError')); }")   # 091: the box is the fallback now
+            pg.click('#whPnSum [data-wh-la="paste"]'); pg.wait_for_timeout(120); pg.focus('#whPnSum [data-wh-ta]'); pg.keyboard.type('ABC')
             same = ev("() => { const t = document.activeElement; whS.sg.sys[whFocus()].t -= 60000; whS.pn = {}; whPaint(true); return document.activeElement === t && t.isConnected && t.value === 'ABC'; }")
             if not same: out.append(f'{tag}: a rewrite replaced the paste box being typed in')
             ev("document.activeElement.blur()")
@@ -224,6 +237,8 @@ def cases(b, html, parts=('panel', 'lazy', 'list', 'store', 'type', 'older')):
         if not ev("document.documentElement.scrollWidth <= innerWidth"): out.append(f'{tag}: sideways scroll')
         ctx.close()
     if 'type' in parts: out += type_cases(b, html, errs)
+    if 'keys' in parts: out += key_cases(b, html, errs)
+    if 'range' in parts: out += range_cases(b, html, errs)
     if 'older' in parts:
         old = os.path.join(os.path.dirname(HTML), '.wh_old_059.html')
         try:
@@ -273,6 +288,129 @@ def type_cases(b, html, errs):
     ctx.close()
     return out
 
+# 091 (Project doc roadmap/sig-paste-plan.md D1-D10; the owner: "can we get rid of the input box and treat the list area like it's the input itself?",
+# "support ctrl+a, ctrl+c, ctrl+v", "go with your recommendations on all 7"): the plan's cases 1-12 (13 is in the phone list part)
+SG_N = "(n) => (whS.sg.sys[n] || {rows: []}).rows.length"
+def key_cases(b, html, errs):
+    out = []
+    ctx, pg = start(b, html, 1440, errs); ev = pg.evaluate
+    p = ev(SEED); B = p[1]; ev("(n) => { whPnSet('sum'); whSelect(n); }", B); pg.wait_for_timeout(120)
+    # 1: a paste on the empty paste area, then on a row, reads at once; the focus stays in the list
+    r1 = paste(pg, SCAN1)
+    f1 = ev("() => !!document.activeElement && !!document.activeElement.closest('#whSec-sigs')")
+    if not r1[0] or ev(SG_N, B) != 7 or 'added 7' not in ev("document.querySelector('#whPnSum .wh-secbd [role=status] .wh-note').textContent") or not f1: out.append(f'091 (1): a paste on the paste area reads at once ({r1}, rows {ev(SG_N, B)}, focus in the list {f1})')
+    r1b = paste(pg, SCAN1, '#whPnSum [data-wh-l="sg"][data-wh-lr="KLM-402"]')
+    if not r1b[0] or 'Updated 7' not in ev("document.querySelector('#whPnSum .wh-secbd [role=status] .wh-note').textContent") or not ev("() => !!document.activeElement && document.activeElement.matches('#whSec-sigs [data-wh-lr]')"):
+        out.append(f'091 (1): a paste on a row reads at once, the focus on a row ({r1b})')
+    # 2: with nothing focused, the System panel shut: it opens with the result; on the map too
+    ev("() => { whPnSet(''); document.activeElement && document.activeElement.blur(); }"); pg.wait_for_timeout(80)
+    r2 = paste(pg, SCAN2, 'body')
+    if not r2[0] or ev("whS.open") != 'sum' or not ev("!!document.querySelector('#whPnSum [data-wh-lr=\"VAQ-812\"]')"): out.append(f'091 (2): a paste with nothing focused reads and opens the System panel ({r2}, open {ev("whS.open")})')
+    ev("(n) => { whSgUndo(n); whPnRedraw(); }", B)
+    r2b = paste(pg, SCAN2, '.wh-box canvas')
+    if not r2b[0] or not ev("!!document.querySelector('#whPnSum [data-wh-lr=\"VAQ-812\"]')"): out.append(f'091 (2): a paste on the map reads it ({r2b})')
+    ev("(n) => { whSgUndo(n); whPnRedraw(); }", B); n7 = ev(SG_N, B)
+    # 3: a text field takes its own paste
+    r3 = paste(pg, SCAN2, '#whPnSum [data-f="notes"]')
+    if r3[0] or ev(SG_N, B) != n7 or ev("!!document.querySelector('#whPnSum [data-wh-lr=\"VAQ-812\"]')"): out.append(f'091 (3): a paste in Notes is the field\'s own ({r3})')
+    # 4: not a scan: the how-to in Signatures, nothing (and the browser's own paste) elsewhere
+    ev("(n) => { whP3(n).res = null; whPnRedraw(); document.activeElement && document.activeElement.blur(); }", B)
+    r4 = paste(pg, 'o7 anyone in local', '.wh-box canvas')
+    if r4[0] or ev("(n) => whP3(n).res", B) is not None: out.append(f'091 (4): non-scan text on the map should be left alone ({r4})')
+    r4b = paste(pg, 'o7 anyone in local', '#whPnSum [data-wh-l="sg"][data-wh-lr="KLM-402"]')
+    if not r4b[0] or 'then Ctrl+V here' not in ev("document.querySelector('#whPnSum .wh-secbd').textContent") or ev(SG_N, B) != n7: out.append(f'091 (4): non-scan text in Signatures: the how-to ({r4b})')
+    # 5: a folded section unfolds to show the result
+    ev("() => { whS.secs.sigs = false; whSecSave(); whPnRedraw(); document.activeElement && document.activeElement.blur(); }")
+    paste(pg, SCAN2, 'body')
+    if not ev("whS.secs.sigs") or not ev("!!document.querySelector('#whSec-sigs [role=status]')"): out.append('091 (5): a folded Signatures section should unfold with the result')
+    # 6: the wrong-system line after the read (where you are: p[4])
+    if not ev("[...document.querySelectorAll('#whPnSum .wh-secbd .it-whp-bs')].some(e => /^Read into .+; you’re in .+\\.$/.test(e.textContent))"): out.append('091 (6): "Read into X; you’re in Y." after the read')
+    ev("(n) => { whSelect(n); }", p[4]); pg.wait_for_timeout(80); paste(pg, SCAN1, 'body')
+    if ev("!!document.querySelector('#whPnSum .wh-secbd .it-whp-bs')"): out.append('091 (6): no warning when the paste goes where you are')
+    ev("(n) => { whSelect(n); }", B); pg.wait_for_timeout(80)
+    # 8: Ctrl+A in Signatures and Connections (no page text selected); on the empty paste area nothing is picked
+    pg.focus('#whPnSum [data-wh-l="sg"][data-wh-lr]'); pg.keyboard.press('Control+a'); pg.wait_for_timeout(100)
+    sa = ev("(n) => [whP3(n).sel.sg.size, whS.sg.sys[n].rows.length, getSelection().isCollapsed || !String(getSelection()).trim()]", B)
+    if sa[0] != sa[1] or not sa[2]: out.append(f'091 (8): Ctrl+A on a signature selects every row, no page text: {sa}')
+    pg.focus('#whPnSum [data-wh-l="cn"][data-wh-lr]'); pg.keyboard.press('Control+A'); pg.wait_for_timeout(100)
+    ca = ev("(n) => [whP3(n).sel.cn.size, whLinksOf(n).length, getSelection().isCollapsed || !String(getSelection()).trim()]", B)
+    if ca[0] != ca[1] or ca[0] < 2 or not ca[2]: out.append(f'091 (8): Ctrl+A in Connections selects every connection: {ca}')
+    ev("(n) => { whSelect(n); }", p[2]); pg.wait_for_timeout(80); pg.focus('#whPnSum [data-wh-sgdrop]'); pg.keyboard.press('Control+a'); pg.wait_for_timeout(80)
+    if ev("(n) => whP3(n).sel.sg.size", p[2]): out.append('091 (8): Ctrl+A on the empty paste area picks nothing')
+    ev("() => getSelection().removeAllRanges()"); ev("(n) => { whSelect(n); }", B); pg.wait_for_timeout(80)
+    # 9: Ctrl+C: the selected rows in the game's format; nothing selected: the browser's own copy
+    COPY = """(sel) => { const e = document.querySelector(sel); e.focus(); getSelection().removeAllRanges(); const dt = new DataTransfer(); const c = new ClipboardEvent('copy', {clipboardData: dt, bubbles: true, cancelable: true}); e.dispatchEvent(c); return [c.defaultPrevented, dt.getData('text/plain')]; }"""
+    ev("(n) => { whLAll('sg', false); const P = whP3(n); P.sel.sg = new Set(['KLM-402', 'XYZ-789']); whPnRedraw(); }", B)
+    c2 = ev(COPY, '#whPnSum [data-wh-l="sg"][data-wh-lr="KLM-402"]')
+    if not c2[0] or c2[1].count('\n') != 1 or 'XYZ-789\tCosmic Signature\tWormhole\tUnstable Wormhole\t100.0%\t' not in c2[1]: out.append(f'091 (9): Ctrl+C copies the 2 selected in the game\'s format: {c2!r}')
+    ev("(n) => { whLAll('sg', false); }", B)
+    c0 = ev(COPY, '#whPnSum [data-wh-l="sg"][data-wh-lr="KLM-402"]')
+    if c0[0]: out.append('091 (9): with nothing selected the copy is the browser\'s own')
+    # 10: Ctrl+Z undoes the last paste; a second does nothing; not inside the Mass panel
+    NEW1 = '\n'.join([SCAN2, ROW('ZZQ-901', 'Cosmic Signature', '', '', '3,0%')])
+    n0 = ev(SG_N, B); paste(pg, NEW1, '#whPnSum [data-wh-l="sg"][data-wh-lr="KLM-402"]'); n1 = ev(SG_N, B)
+    pg.focus('#whPnSum [data-wh-l="sg"][data-wh-lr]'); pg.keyboard.press('Control+z'); pg.wait_for_timeout(100); z1 = ev(SG_N, B)
+    und = 'Undone' in ev("document.querySelector('.wh-msg').textContent")
+    pg.keyboard.press('Control+z'); pg.wait_for_timeout(100); z2 = ev(SG_N, B)
+    if n1 == n0 or z1 != n0 or z2 != n0 or not und: out.append(f'091 (10): Ctrl+Z undoes the last paste once ({n0} → {n1} → {z1} → {z2}, toast {und})')
+    paste(pg, NEW1, '#whPnSum [data-wh-l="sg"][data-wh-lr="KLM-402"]'); n1 = ev(SG_N, B)
+    pg.click('[data-wh-pop="mass"]'); pg.wait_for_timeout(150); pg.locator('.wh-pop[data-pop="mass"] button:visible').first.focus(); pg.keyboard.press('Control+z'); pg.wait_for_timeout(100)
+    inm = ev("() => !!document.activeElement.closest('.wh-pop[data-pop=\"mass\"]')")
+    if ev(SG_N, B) != n1 or not inm: out.append(f'091 (10): Ctrl+Z inside the Mass panel should leave Signatures alone (focus there {inm})')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(100); ev("(n) => { whSgUndo(n); whPnRedraw(); }", B)
+    # 11: the Paste icon: the clipboard read; refused: the page's own box with its line; Read scan reads and the box goes
+    ev("(t) => { navigator.clipboard.readText = () => Promise.resolve(t); }", SCAN2)
+    pg.click('#whPnSum [data-wh-la="paste"]'); pg.wait_for_timeout(150)
+    if not ev("!!document.querySelector('#whPnSum [data-wh-lr=\"VAQ-812\"]')"): out.append('091 (11): the Paste icon reads the clipboard')
+    ev("(n) => { whSgUndo(n); whPnRedraw(); navigator.clipboard.readText = () => Promise.reject(new DOMException('no', 'NotAllowedError')); }", B)
+    pg.click('#whPnSum [data-wh-la="paste"]'); pg.wait_for_timeout(150)
+    fbx = ev("() => [!!document.querySelector('#whPnSum [data-wh-ta]'), document.activeElement && document.activeElement.matches('[data-wh-ta]'), document.querySelector('#whPnSum .wh-secbd').textContent.includes('didn’t let the page read the clipboard')]")
+    if fbx != [True, True, True]: out.append(f'091 (11): refused: the box opens with its line, focused: {fbx}')
+    pg.fill('#whPnSum [data-wh-ta]', SCAN2); pg.click('#whPnSum [data-wh-read]'); pg.wait_for_timeout(150)
+    if ev("!!document.querySelector('#whPnSum [data-wh-ta]')") or not ev("!!document.querySelector('#whPnSum [data-wh-lr=\"VAQ-812\"]')"): out.append('091 (11): Read scan reads and the box goes')
+    ev("(n) => { whSgUndo(n); whPnRedraw(); }", B); n7 = ev(SG_N, B)
+    # 12: another tab in front: a paste leaves Signatures alone
+    ev("switchTab('intel')"); pg.wait_for_timeout(150)
+    r12 = paste(pg, SCAN2, 'body')
+    if r12[0] or ev(SG_N, B) != n7: out.append(f'091 (12): with Intel in front a paste is the page\'s own ({r12})')
+    ctx.close()
+    return out
+
+# 091 D11 (the owner: "did we add support for shift+click and ctrl+click for selecting ranges and multiples? if not, let's add that as well."): the plan's case 14
+def range_cases(b, html, errs):
+    out = []
+    ctx, pg = start(b, html, 1440, errs); ev = pg.evaluate
+    p = ev(SEED); B = p[1]; ev("(n) => { whPnSet('sum'); whSelect(n); }", B); pg.wait_for_timeout(120); paste(pg, SCAN1)
+    o = ev(ROWS); sd = lambda: ev(SELD).split(',') if ev(SELD) else []; S = lambda a: sorted(a)
+    # the page's text as it stands at mouseup, before the click's redraw wipes it (without the Shift mousedown guard, a Shift+click selects from the last caret)
+    ev("() => { window.__up = []; document.addEventListener('mouseup', () => window.__up.push(String(getSelection())), true); }")
+    row_click(pg, o[1], False); row_click(pg, o[4], False, 'Shift'); a = sd()
+    pg.click('#whPnSum .wh-sub'); row_click(pg, o[4], False, 'Shift'); a = sd()
+    col = ev("() => window.__up.every(x => !x.trim())")
+    row_click(pg, o[2], False, 'Shift'); b2 = sd()
+    row_click(pg, o[5], False, 'Control'); c = sd()
+    row_click(pg, o[2], False, 'Control'); d = sd()
+    row_click(pg, o[3], False); e = sd()
+    row_click(pg, o[0], False, 'Shift'); f = sd()
+    pg.click(f'#whPnSum [data-wh-l="sg"][data-wh-lr="{o[6]}"] .id', modifiers=['Control', 'Shift']); pg.wait_for_timeout(80); g = sd()
+    want = [S(o[1:5]), S(o[1:3]), S(o[1:3] + [o[5]]), S([o[1], o[5]]), [o[3]], S(o[0:4]), S(o)]
+    if [a, b2, c, d, e, f, g] != want or not col: out.append(f'091 (14): Shift ranges from the anchor, Ctrl adds or drops, Ctrl+Shift adds a range: {[a, b2, c, d, e, f, g]} want {want}, no text {col}')
+    ev("(n) => { whLAll('sg', false); whP3(n).anc = null; }", B); row_click(pg, o[2], False, 'Shift')
+    if sd() != [o[2]]: out.append(f'091 (14): Shift+click with no anchor picks that one: {sd()}')
+    pg.click('#whPnSum .wh-lt.sg [data-wh-ls="pct"]'); pg.wait_for_timeout(80); o2 = ev(ROWS)
+    row_click(pg, o2[1], False); row_click(pg, o2[4], False, 'Shift')
+    if sd() != S(o2[1:5]) or o2 == o: out.append(f'091 (14): after a sort the range follows the shown order {o2}: {sd()}')
+    pg.focus(f'#whPnSum [data-wh-l="sg"][data-wh-lr="{o2[6]}"]'); pg.keyboard.press('Space'); pg.wait_for_timeout(80)
+    if sd() != S(o2[1:5] + [o2[6]]): out.append(f'091 (14): Space still adds one: {sd()}')
+    cn = ev("[...document.querySelectorAll('#whPnSum [data-wh-l=\"cn\"][data-wh-lr]')].map(r => r.dataset.whLr)")
+    cs = lambda i: f'#whPnSum [data-wh-l="cn"][data-wh-lr="{cn[i]}"]'
+    pg.click(cs(0) + ' > *'); pg.wait_for_timeout(80); pg.click(cs(len(cn) - 1) + ' > *', modifiers=['Shift']); pg.wait_for_timeout(80)
+    got = ev("(n) => [...whP3(n).sel.cn].sort()", B)
+    if len(cn) < 3 or got != sorted(cn): out.append(f'091 (14): the same in Connections: {got} of {cn}')
+    ctx.close()
+    # a tap still adds one (the phone part's "a tap adds a row" checks it with Shift's rule in place)
+    return out
+
 MUTANTS = [
     ('Type: ID order inside a group', "|| whSgPos(a) - whSgPos(b) || a.id.localeCompare(b.id)};", "|| a.id.localeCompare(b.id)};", ('type',)),
     ('Type: unscanned last', "function whSgTyRank(x){ if(!x.grp) return 0;", "function whSgTyRank(x){ if(!x.grp) return 99;", ('type',)),
@@ -289,6 +427,21 @@ MUTANTS = [
     ("the question's buttons wrap one by one", '<span class="wh-askb">${whAskBtnsHtml(btns)}</span>', '${whAskBtnsHtml(btns)}', ('store',)),
     ('Connections above Class and Statics', "    // 059 (P1): Class and Statics first", "    + `<div class=\"wh-cnw\"><div class=\"wh-sub\">Connections</div>${whCnListHtml(n)}</div>`\n    // 059 (P1): Class and Statics first", ('panel',)),
     ('a removed system\'s signatures kept', "delete whS.mk[id]; delete whS.sg.sys[id];", "delete whS.mk[id];", ('store',)),
+    # 091
+    ('a paste read only from the page, not a row (091, 1)', "    const text = ev.clipboardData ? ev.clipboardData.getData('text/plain') : '';", "    if(t !== document.body) return; const text = ev.clipboardData ? ev.clipboardData.getData('text/plain') : '';", ('keys',)),
+    ('the System panel left shut (091, 2)', "  if(S.open !== 'sum') whPnSet('sum', true);", "", ('keys',)),
+    ('a text field\'s paste read (091, 3)', "(t.matches(WH_KEY_FIELD) || t.closest(", "(t.closest(", ('keys',)),
+    ('non-scan text never left alone (091, 4)', "if(whSgPaste(text, !!(t && t.closest && t.closest('#whPnSum .wh-sec'))))", "if(whSgPaste(text, true))", ('keys',)),
+    ('a folded section left folded (091, 5)', "  if(!S.secs.sigs){ S.secs.sigs = true; whSecSave(); }\n  whScanApply(n, text); P.fb = false;", "  whScanApply(n, text); P.fb = false;", ('keys',)),
+    ('no wrong-system line (091, 6)', "    away: S.last !== null && S.last !== n ?", "    away: false ?", ('keys', 'panel')),
+    ('Ctrl+A selecting the page too (091, 8)', "ev.preventDefault(); whLAll(k, true); return; }", "whLAll(k, true); return; }", ('keys',)),
+    ('Ctrl+C copying every row (091, 9)', "rows = g ? g.rows.filter(x => sel.has(x.id)) : []; if(!rows.length) return;\n    ev.preventDefault(); ev.clipboardData", "rows = g ? g.rows : []; if(!rows.length) return;\n    ev.preventDefault(); ev.clipboardData", ('keys',)),
+    ('Ctrl+Z inside the panels over the map (091, 10)', "t.closest('[role=\"dialog\"], [role=\"menu\"], .ctx-menu, .wh-menu')", "t.closest('.ctx-menu, .wh-menu')", ('keys',)),
+    ('no fallback box (091, 11)', "const fb = () => { P.fb = true; P.open = true;", "const fb = () => { P.fb = false; P.open = true;", ('keys',)),
+    ('keys while another tab is in front (091, 12)', "function whKeyOff(t){ return !whS.el || !whS.el.offsetParent ||", "function whKeyOff(t){ return !whS.el ||", ('keys',)),
+    ('Shift+click a toggle, as before (091, 14)', "  if(ev.shiftKey && !touch && !kb && anc !== null", "  if(false && ev.shiftKey && !touch && !kb && anc !== null", ('range',)),
+    ('a range in the data\'s order, not the shown one (091, 14)', "  const order = [...whS.el.querySelectorAll('#whPnSum [data-wh-lr]')].filter(x => x.dataset.whL === k).map(x => x.dataset.whLr);", "  const order = whLRowKeys(k, whFocus());", ('range',)),
+    ('Shift+click selecting the page\'s text (091, 14)', "    if(ev.shiftKey && ev.target.closest && ev.target.closest(", "    if(false && ev.shiftKey && ev.target.closest && ev.target.closest(", ('range',)),
 ]
 
 if __name__ == '__main__':

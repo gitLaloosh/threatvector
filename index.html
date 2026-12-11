@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LIIRAVuCDqMHDt4vc9VDL18wQBE4JIV0Y4t6/I1HHDM='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hJcUSuHgzc77u5fcQ3Tz6ku9lvObodLVYFQ5AJRNuaI='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3576,6 +3576,9 @@
   .wh-lz{flex:none; display:flex; align-items:center; gap:6px; white-space:nowrap; font:12px var(--sans); color:var(--text); cursor:pointer;}
   .wh-paste textarea{width:100%; box-sizing:border-box; font:12px/1.4 var(--mono, monospace); resize:vertical;} .wh-sec > button.it-whp-xb, .wh-secbd > button.it-whp-xb, .wh-paste > button.it-whp-xb{align-self:flex-start;}
   .wh-lb{display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-height:28px; font:12px var(--sans); color:var(--text-dim);} .wh-ln{flex:1 1 auto; white-space:nowrap;} .wh-ln b{color:var(--heading);}
+  .wh-sgdrop{display:flex; flex-direction:column; align-items:center; gap:4px; padding:16px 10px; background:var(--panel-2); border-radius:3px; font:12px/1.5 var(--sans); color:var(--text-dim); text-align:center; cursor:text;}   /* 091 (D9): an empty state, the fill, dim text, no dashes */
+  .wh-sgdrop b{color:var(--heading); font-weight:600;} .wh-sgdrop:focus-visible{outline:none; box-shadow:0 0 0 1px var(--cyan), 0 0 0 3px var(--accent-ring);}   /* where a paste goes: a text field's focus */
+  @media (max-width: 599px){ .wh-lnw, .wh-sgkb{display:none;} } @media (min-width: 600px){ .wh-sgph{display:none;} }   /* 091: a phone's bar fits four 44 px icons; its hint names the icon */
   button.wh-lib{display:inline-grid; place-items:center; width:28px; min-height:28px; padding:0;} button.wh-lib.dl:not(:disabled){color:var(--danger); border-color:color-mix(in srgb, var(--danger) 60%, transparent);}
   .wh-lt{display:flex; flex-direction:column; gap:2px;}
   .wh-lr{display:grid; grid-template-columns:18px 64px minmax(0, 1fr) 38px 44px; gap:6px; align-items:center; padding:3px 6px; font:12px var(--sans); --lc:var(--text-dim);}
@@ -3640,7 +3643,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.11.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.11.2</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4091,7 +4094,7 @@ const CARD_INFO = {
   "[Moving around] Drag to pan, wheel or pinch to zoom, drag a system to move it alone. Select (or Shift) drags a box around a group to move or remove together (Delete); right-click empty space for Select all. The overview in the corner shows where everything is. ⚙ → Rearrange as a tree starts over from Home; locked ones stay.",
   "[Focus and adding] Click a system for the System panel (its button, top left): class, effect and its numbers, statics (a community list's until you type your own; hover one for its lifetime and mass), notes, connections, signatures. Right-click it (press and hold on a phone) for its menu: status, tag, Lock, Copy the name, Remove. + Add adds a system or connection by hand; Mass works out how to crit or roll a hole; Types lists which holes appear where and where they lead; right-click empty space adds one there.",
   "[Connections] Each side of a hole has its own signature ID: hover the mark at its end, or see that side's list.",
-  "[Signatures] Paste the Probe Scanner's list (Ctrl+A, Ctrl+C) for the system in focus: signatures and anomalies. Colours follow the game's signal; Type sorts as the game does. Select rows (Ctrl-click adds) to copy, edit or delete. With Lazy update on, a paste is the whole list: signatures missing from it go, after you confirm. Undo takes back the last paste.",
+  "[Signatures] Copy the game's Probe Scanner list (Ctrl+A, Ctrl+C), then Ctrl+V on this tab (phone: the paste icon) for the system in focus. Colours follow the game's signal. In the list: Ctrl-click adds, Shift-click a range, Ctrl+A all, Ctrl+C copies, Ctrl+Z undoes a paste. Lazy update on: a paste is the whole list; missing signatures go after you confirm.",
   "[Routes] Its panel (the button under System's) shows the way to Home, the nearest highsec and lowsec and the systems you pin (type one, or right-click → Pin route or Routes from here), again each time you move. One square a jump, round through a hole; hover one for its system. For reference only: nothing is sent to EVE.",
   "[Sharing] Share copies your chain as text or a link: positions and locks stay with you, notes and who's there only if ticked. Import shows what it adds first; the newer edit wins and nothing of yours is removed.",
   "[Kept] In this browser only, until you remove it: nothing expires. Lock a system (your home, say) so it can't be moved or removed; Remove all leaves locked ones. In a wormhole, Intel counts jumps from where you came into the chain."
@@ -36921,7 +36924,7 @@ function whYouHtml(on){ return on ? '<span class="it-here">You</span>' : ''; }
 function whInfoOptHtml(k, v, none){ return `<option value="">${escapeHtml(none || {life: 'Life', mass: 'Mass', size: 'Size'}[k])}</option>` + Object.entries(IT_WH_INFO_TXT[k]).map(([x, [a, b]]) => `<option value="${escapeHtml(x)}" title="${escapeHtml(b)}"${escapeHtml(x === v ? ' selected' : '')}>${escapeHtml(a)}</option>`).join(''); }
 // ---- 059: what the panel's lists hold for the system in focus (P6, P7, P20, P22): the selections, an edit in place, a question, the paste box, the
 // last paste's Undo. One step, in memory only, gone when the focus moves to another system (P6: "a reload, or the focus moving")
-function whP3Blank(n){ return {n, sel: {sg: new Set(), cn: new Set()}, edit: {sg: null, cn: null}, ask: null, open: false, text: '', res: null, undo: null, lazyAsk: null}; }
+function whP3Blank(n){ return {n, sel: {sg: new Set(), cn: new Set()}, edit: {sg: null, cn: null}, ask: null, open: false, text: '', res: null, undo: null, lazyAsk: null, fb: false, anc: null}; }   // 091: fb the fallback box (D4), anc the Shift+click anchor (D11)
 function whP3(n){ const S = whS; if(S.p3.n !== n) S.p3 = whP3Blank(n); return S.p3; }
 // P20 (the owner: "any deletions should require verification."): one question piece, in place of the control that asked; the last button (Cancel,
 // or Keep them) has the focus
@@ -36950,7 +36953,8 @@ const WH_SG_GROUPS = Object.keys(WH_SG_ICON);
 const WH_SG_UNK = '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3.3 3.3L8.7 8.7M8.7 3.3L3.3 8.7"/></svg>';
 const WH_SG_DOT = '<svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="3.9"/></svg>';
 const WH_SG_WAIT = '<span class="wh-gwait" aria-hidden="true"></span>';
-const WH_LI = {copy: '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.4" height="6.4" rx="1"/><path d="M8 4V2.4a.8.8 0 0 0-.8-.8H2.4a.8.8 0 0 0-.8.8v4.8a.8.8 0 0 0 .8.8H4"/></svg>',
+const WH_LI = {paste: '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="2" width="7.6" height="9" rx="1"/><path d="M4.3 2V1.2h3.4V2M4.3 5.6h3.4M4.3 7.8h2.2"/></svg>',   // 091 (D4): a clipboard
+  copy: '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.4" height="6.4" rx="1"/><path d="M8 4V2.4a.8.8 0 0 0-.8-.8H2.4a.8.8 0 0 0-.8.8v4.8a.8.8 0 0 0 .8.8H4"/></svg>',
   edit: '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 1.8 10.2 3.8 4 10H2V8z"/></svg>',
   del: '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.2h8M4.6 3.2V2h2.8v1.2M3.2 3.2l.5 7h4.6l.5-7"/></svg>',
   // 088 (roadmap/mass-saved-runs-plan.md, D2, D11): the Mass panel's icons, in the same drawing; the pin's first path is its head (filled when on)
@@ -36969,10 +36973,10 @@ function whAge(t){ const x = Math.max(0, Math.round((Date.now() - t) / 1000)); r
 // actions, the question), the heading row (select-all box, sort buttons), the rows (selectable like the map, a colour class from the caller), an
 // edit in place. The selection, the edit and the sort are the caller's; this only draws.
 function whListHtml(c){
-  return `<div class="wh-lb"><span class="wh-ln">Selected: <b>${Number(c.sel.size)}</b> of ${Number(c.rows.length)}</span>${whLActsHtml(c)}${whLAskHtml(c)}</div>${whLMultiHtml(c)}`
+  return `<div class="wh-lb"><span class="wh-ln" title="Selected"><span class="wh-lnw">Selected: </span><b>${Number(c.sel.size)}</b> of ${Number(c.rows.length)}</span>${whLActsHtml(c)}${whLAskHtml(c)}</div>${whLMultiHtml(c)}`
     + `<div class="wh-lt ${escapeHtml(c.k)}" role="grid" aria-label="${escapeHtml(c.aria)}" aria-multiselectable="true">${whLHeadHtml(c)}${whLRowsHtml(c)}</div>`;
 }
-function whLActsHtml(c){ return c.acts.map(([a, t]) => `<button type="button" class="wh-lib${escapeHtml(a === 'del' ? ' dl' : '')}" data-wh-la="${escapeHtml(a)}" data-wh-l="${escapeHtml(c.k)}"${escapeHtml(c.sel.size ? '' : ' disabled')} title="${escapeHtml(t)}" aria-label="${escapeHtml(t)}">${whLIconHtml(a)}</button>`).join(''); }
+function whLActsHtml(c){ return c.acts.map(([a, t, on]) => `<button type="button" class="wh-lib${escapeHtml(a === 'del' ? ' dl' : '')}" data-wh-la="${escapeHtml(a)}" data-wh-l="${escapeHtml(c.k)}"${escapeHtml(on || c.sel.size ? '' : ' disabled')} title="${escapeHtml(t)}" aria-label="${escapeHtml(t)}">${whLIconHtml(a)}</button>`).join(''); }
 function whLIconHtml(a){ return WH_LI[a] || ''; }
 function whLAskHtml(c){ const k = c.sel.size, P = whP3(c.n); return P.ask && P.ask.k === c.k ? whAskHtml(`Delete ${k} ${c.k === 'sg' ? 'signature' : 'connection'}${k === 1 ? '' : 's'}?`, [[c.k + '-yes', 'Delete'], [c.k + '-no', 'Cancel']]) : ''; }
 function whLHeadHtml(c){
@@ -37013,22 +37017,32 @@ function whSigSecHtml(n){
   const sw = {k: 'lazy', label: 'Lazy update', on: S.sg.lazy, title: 'On: a paste is the whole list, and signatures missing from it go (it asks first). Off: a paste only adds and updates.'};
   return `<div class="wh-sec">${whSecHeadHtml('sigs', 'Signatures', note, open, sw)}` + (open ? `<div class="wh-secbd" id="whSec-sigs">${whPasteHtml(n)}${whLazyAskHtml(n)}${whSgResHtml(n)}${whSgListHtml(n)}</div>` : '') + '</div>';
 }
+// 091 (D1, D4; the owner: "can we get rid of the input box and treat the list area like it's the input itself?"): no box; Ctrl+V reads at once
+// (whSgPaste). The box comes back only as the fallback when the browser refused the clipboard read behind the Paste icon (P.fb), and goes after a read
 function whPasteHtml(n){
-  const S = whS, P = whP3(n), has = !!S.sg.sys[n], me = S.last, show = !has || P.open || (P.res && P.res.err);
-  if(!show) return whPasteTgHtml(false);
-  return '<div class="wh-paste" id="whPaste">' + (has ? whPasteTgHtml(show) : '') + `<textarea rows="4" data-wh-ta spellcheck="false" placeholder="Paste the Probe Scanner list (Ctrl+A, Ctrl+C in the game)" aria-label="${escapeHtml('Probe Scanner list for ' + whName(n))}">${escapeHtml(P.text)}</textarea>`
-    + (me !== null && me !== n ? `<div class="it-whp-bs">${escapeHtml(`Goes to ${whName(n)}; you’re in ${whName(me)}.`)}</div>` : '')   // Q2: "Focused system + warning"
+  const S = whS, P = whP3(n), has = !!S.sg.sys[n];
+  if(!P.fb || !P.open){ P.fb = false; return ''; }
+  return `<div class="it-whp-bs" role="status">${escapeHtml(WH_PASTE_FB)}</div><div class="wh-paste" id="whPaste">` + (has ? whPasteTgHtml(true) : '') + `<textarea rows="4" data-wh-ta spellcheck="false" placeholder="Paste the Probe Scanner list (Ctrl+A, Ctrl+C in the game)" aria-label="${escapeHtml('Probe Scanner list for ' + whName(n))}">${escapeHtml(P.text)}</textarea>`
     + '<div class="it-whp-brow"><button type="button" data-wh-read>Read scan</button></div></div>';
 }
+const WH_PASTE_TIP = 'Paste a scan (Ctrl+V anywhere on this tab)';
+const WH_PASTE_FB = 'This browser didn’t let the page read the clipboard. Paste the list here, then Read scan.';
 function whPasteTgHtml(open){ return `<button type="button" class="it-whp-xb" data-wh-paste aria-expanded="${escapeHtml(String(!!open))}" aria-controls="whPaste">${IT_CHEV}<span>Paste a new scan</span></button>`; }
 function whLazyAskHtml(n){ const a = whP3(n).lazyAsk; return a ? whAskHtml(`This scan would remove ${a.ids.length} of ${a.of} signatures.`, [['lazy-rm', 'Remove them'], ['lazy-keep', 'Keep them']], 'Not in this scan: ' + a.ids.join(', ')) : ''; }
 function whSgResHtml(n){
   const r = whP3(n).res; if(!r) return '';
   if(r.err) return `<div class="it-whp-bs" role="status">${escapeHtml(r.err)}</div>`;
-  return `<div class="it-whp-brow" role="status"><span class="wh-note" title="${escapeHtml(r.tip || '')}">${escapeHtml(r.txt)}</span>` + (whP3(n).undo ? '<button type="button" data-wh-undo>Undo</button>' : '') + '</div>';
+  return (r.away ? `<div class="it-whp-bs" role="status">${escapeHtml(r.away)}</div>` : '')   // 091 (D8): 059 Q2's warning, after the read
+    + `<div class="it-whp-brow" role="status"><span class="wh-note" title="${escapeHtml(r.tip || '')}">${escapeHtml(r.txt)}</span>` + (whP3(n).undo ? '<button type="button" data-wh-undo>Undo</button>' : '') + '</div>';
+}
+// 091 (D9): an empty system's list is the paste target (an empty state: the fill, dim text, no dashes); the bar keeps the Paste icon
+function whSgDropHtml(n){
+  return `<div class="wh-lb"><span class="wh-ln">${escapeHtml(`No signatures kept for ${whName(n)}`)}</span><button type="button" class="wh-lib" data-wh-la="paste" data-wh-l="sg" title="${escapeHtml(WH_PASTE_TIP)}" aria-label="${escapeHtml(WH_PASTE_TIP)}">${whLIconHtml('paste')}</button></div>`
+    + `<div class="wh-sgdrop" tabindex="0" data-wh-sgdrop aria-label="${escapeHtml('Signatures of ' + whName(n) + ': press Ctrl+V to paste the Probe Scanner list')}">`
+    + '<span><b>Paste the Probe Scanner list</b></span><span>In the game: <b>Ctrl+A</b>, <b>Ctrl+C</b> in the Probe Scanner, then <span class="wh-sgkb"><b>Ctrl+V</b> here.</span><span class="wh-sgph">the paste icon above.</span></span></div>';
 }
 function whSgListHtml(n){
-  const S = whS, s = S.sg.sys[n]; if(!s) return `<div class="wh-note">${escapeHtml(`No signatures kept for ${whName(n)}.`)}</div>`;
+  const S = whS, s = S.sg.sys[n]; if(!s) return whSgDropHtml(n);
   const P = whP3(n), so = S.sg.sort, cmp = WH_SG_SORT[so.k], ids = new Set(s.rows.map(x => x.id)), rep = whIsJ(n) ? null : itWhStore().rep[n];
   for(const id of [...P.sel.sg]) if(!ids.has(id)) P.sel.sg.delete(id);
   const rows = s.rows.slice().sort((a, b) => so.d * cmp(a, b)).map(x => {
@@ -37037,7 +37051,7 @@ function whSgListHtml(n){
       tip: [x.sg, x.grp || 'Type not known yet', x.nm, `signal ${Math.round(x.pct)}% (${WH_BAND_TXT[b]})`, `first seen ${whAge(x.f)} ago`, `last in a scan ${whAge(x.t)} ago`, old ? 'not in your last scan' : '', intel ? 'in Intel’s reports too' : ''].filter(Boolean).join(' · ')};
   });
   return whListHtml({k: 'sg', n, label: 'signatures', aria: `Signatures in ${whName(n)}`, sel: P.sel.sg, sort: so, rows,
-    cols: [['id', 'ID', ''], ['ty', 'Type', ''], ['pct', 'Signal', 'r'], ['f', 'Age', 'r ag']], acts: [['copy', 'Copy selected (the game’s own format)'], ['edit', 'Edit selected'], ['del', 'Delete selected']]});
+    cols: [['id', 'ID', ''], ['ty', 'Type', ''], ['pct', 'Signal', 'r'], ['f', 'Age', 'r ag']], acts: [['paste', WH_PASTE_TIP, 1], ['copy', 'Copy selected (the game’s own format)'], ['edit', 'Edit selected'], ['del', 'Delete selected']]});
 }
 function whSgCellsHtml(c, r){
   const x = r.x;
@@ -37087,12 +37101,27 @@ function whCnEditHtml(c, r){
 // ---- 059: what the panel's lists do (P5-P7, P20, P22)
 function whLRowKeys(k, n){ return k === 'sg' ? (whS.sg.sys[n] ? whS.sg.sys[n].rows.map(x => x.id) : []) : whLinksOf(n).map(l => whLinkKey(l.a, l.b)); }
 function whLFocusRow(k, key){ const e = [...whS.el.querySelectorAll('#whPnSum [data-wh-lr]')].find(r => r.dataset.whL === k && r.dataset.whLr === key); if(e) e.focus({preventScroll: true}); }
-// P7 (Q17, "Like the map"): a click selects that row alone (a second click on the only selected row clears it); Ctrl-, Cmd- or Shift-click, a tap,
-// Space or Enter add or take one off
+// P7 (Q17, "Like the map") and 091 (D11, D12; the owner: "did we add support for shift+click and ctrl+click for selecting ranges and multiples? if not,
+// let's add that as well.", then "yes" for Saved runs too): one rule for the System panel's lists and the Mass panel's Saved runs. A click picks that
+// row alone (a second click on the only one picked lets go); Ctrl+ or Cmd+click adds or drops one; Shift+click picks the range from the anchor (the
+// last row clicked without Shift) to this one in the order shown, replacing what's picked (with Ctrl or Cmd: added to it); Shift+click with no anchor
+// yet adds that one and makes it the anchor; a finger's tap, Space or Enter add or drop one. order: the list's keys as drawn. Returns the new anchor.
+function whPickRule(ev, sel, key, order, anc){
+  const touch = ev.pointerType === 'touch' || ev.pointerType === 'pen', kb = ev.type === 'keydown';
+  if(ev.shiftKey && !touch && !kb && anc !== null && order.includes(anc) && order.includes(key)){
+    const a = order.indexOf(anc), b = order.indexOf(key), lo = Math.min(a, b), hi = Math.max(a, b);
+    if(!(ev.ctrlKey || ev.metaKey)) sel.clear();
+    for(const x of order.slice(lo, hi + 1)) sel.add(x);
+    return anc;   // the anchor stays, as in a file list
+  }
+  if(ev.ctrlKey || ev.metaKey || ev.shiftKey || touch || kb){ if(sel.has(key)) sel.delete(key); else sel.add(key); }
+  else { const only = sel.size === 1 && sel.has(key); sel.clear(); if(!only) sel.add(key); }
+  return key;
+}
 function whLPick(ev, r){
   const k = r.dataset.whL, key = r.dataset.whLr, P = whP3(whFocus()), sel = P.sel[k];
-  const add = ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.type === 'keydown' || ev.pointerType === 'touch' || ev.pointerType === 'pen';
-  if(add){ if(sel.has(key)) sel.delete(key); else sel.add(key); } else { const only = sel.size === 1 && sel.has(key); sel.clear(); if(!only) sel.add(key); }
+  const order = [...whS.el.querySelectorAll('#whPnSum [data-wh-lr]')].filter(x => x.dataset.whL === k).map(x => x.dataset.whLr);
+  P.anc = {k, key: whPickRule(ev, sel, key, order, P.anc && P.anc.k === k ? P.anc.key : null)};   // per list; a new system in focus starts blank (whP3Blank)
   P.edit[k] = null; if(P.ask && P.ask.k === k) P.ask = null;
   whPnRedraw(); whLFocusRow(k, key);
 }
@@ -37107,8 +37136,14 @@ function whLAct(k, a, btn){
   if(a === 'edit'){ if(!sel.size) return; P.edit[k] = sel.size === 1 ? [...sel][0] : '*'; P.ask = null; whPnRedraw('[data-wh-le]'); return; }
   if(a === 'del'){ if(!sel.size) return; P.ask = {k}; P.edit[k] = null; whPnRedraw('[data-wh-ask="' + k + '-no"]'); return; }
   if(a === 'cancel'){ P.edit[k] = null; whPnRedraw(); return; }
+  if(a === 'paste' && k === 'sg'){   // 091 (D4): the clipboard read behind the Paste icon (phones have no Ctrl+V); refused: the page's own box as the fallback
+    const fb = () => { P.fb = true; P.open = true; P.res = null; whPnRedraw('[data-wh-ta]'); };
+    let pr = null; try{ pr = navigator.clipboard && navigator.clipboard.readText ? navigator.clipboard.readText() : null; }catch(e){ pr = null; }
+    if(!pr){ fb(); return; }
+    pr.then((t) => { if(!whSgPaste(t, true)) whPnRedraw('[data-wh-la="paste"]'); }, fb); return;
+  }
   if(a === 'copy' && k === 'sg'){   // 5c: the selected rows in the game's own copy format, so they paste into another Signatures box
-    const s = whS.sg.sys[n], rows = s ? s.rows.filter(x => sel.has(x.id)) : [], txt = rows.map(x => [x.id, x.sg || 'Cosmic Signature', x.grp, x.nm, x.pct.toFixed(1) + '%', ''].join('\t')).join('\n');
+    const s = whS.sg.sys[n], rows = s ? s.rows.filter(x => sel.has(x.id)) : [], txt = whSgCopyText(rows);
     let pr = null; try{ pr = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt) : null; }catch(e){ pr = null; }
     const no = () => whMsg('Couldn’t copy: this browser didn’t allow it.');
     if(!pr){ no(); return; } pr.then(() => whMsg(`Copied ${rows.length} signature${rows.length === 1 ? '' : 's'} (the game’s own format).`), no); return;
@@ -37175,7 +37210,7 @@ function whScanRead(){
   const n = whFocus(); if(n === null) return; const P = whP3(n), ta = whS.el.querySelector('#whPnSum [data-wh-ta]');
   if(ta) P.text = ta.value;
   whScanApply(n, P.text);
-  whPnRedraw(P.lazyAsk ? null : P.res && P.res.err ? '[data-wh-ta]' : '[data-wh-paste]');
+  whPnRedraw(P.lazyAsk ? null : P.res && P.res.err ? '[data-wh-ta]' : '[data-wh-la="paste"]');   // 091: after a read the fallback box goes; the Paste icon keeps the focus
   if(P.lazyAsk) whAskFocus(whS.el.querySelector('#whPnSum'));
 }
 function whScanApply(n, text, force){
@@ -37199,9 +37234,32 @@ function whScanApply(n, text, force){
   whSgSave(); whEndSave(); S.drawKey = ''; whPaint(true);
   const an = r.rows.filter(x => /anomal/i.test(x.sg)).length;
   P.res = {txt: `Updated ${up} · added ${add}${S.sg.lazy ? ` · removed ${removed.length}` : ''}`,
-    tip: [`Read ${r.rows.length}${an ? ` (${an} of them anomal${an === 1 ? 'y' : 'ies'})` : ''}`, r.bad ? `${r.bad} line${r.bad === 1 ? '' : 's'} not read` : '', r.over ? `${r.over} over the ${WH_SG_ROWS} a paste` : '', removed.length ? 'Removed: ' + removed.join(', ') : ''].filter(Boolean).join(' · ')};
-  P.lazyAsk = null; P.open = false; P.text = '';
+    tip: [`Read ${r.rows.length}${an ? ` (${an} of them anomal${an === 1 ? 'y' : 'ies'})` : ''}`, r.bad ? `${r.bad} line${r.bad === 1 ? '' : 's'} not read` : '', r.over ? `${r.over} over the ${WH_SG_ROWS} a paste` : '', removed.length ? 'Removed: ' + removed.join(', ') : ''].filter(Boolean).join(' · '),
+    away: S.last !== null && S.last !== n ? `Read into ${whName(n)}; you’re in ${whName(S.last)}.` : ''};   // 091 (D8): 059 Q2's warning moves after the read
+  P.lazyAsk = null; P.open = false; P.text = ''; P.fb = false;
 }
+// 091 (D1-D3, D7): a paste read into the system in focus. loud: the paste was aimed at Signatures (its section, or the Paste icon), so text that isn't a
+// scan says so; elsewhere it's left to the browser (false). A closed System panel opens and a folded Signatures section unfolds to show the result.
+function whSgPaste(text, loud){
+  const n = whFocus(); if(n === null){ whMsg('Pick a system first: a paste goes to the system in focus.'); return true; }
+  const S = whS, P = whP3(n), pn = S.el.querySelector('#whPnSum');
+  if(!whScanRows(text).rows.length && !loud) return false;
+  const inPanel = !!(pn && pn.contains(document.activeElement)), was = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-wh-lr]');
+  if(S.open !== 'sum') whPnSet('sum', true);
+  if(!S.secs.sigs){ S.secs.sigs = true; whSecSave(); }
+  whScanApply(n, text); P.fb = false;
+  if(P.res && P.res.err){ P.res.err = 'Nothing in that looks like the Probe Scanner’s list. In the game: the Probe Scanner, Ctrl+A, Ctrl+C, then Ctrl+V here.'; P.open = false; }
+  whPnRedraw();
+  const pn2 = S.el.querySelector('#whPnSum');
+  if(P.lazyAsk) whAskFocus(pn2);
+  else if(inPanel){   // the focus stays in the list: the row it was on, else the first row, the paste area or the Paste icon
+    const q = (x) => pn2 && pn2.querySelector('#whSec-sigs ' + x), e = (was && [...pn2.querySelectorAll('#whSec-sigs [data-wh-lr]')].find(r => r.dataset.whL === was.dataset.whL && r.dataset.whLr === was.dataset.whLr))
+      || q('[data-wh-lr]') || q('[data-wh-sgdrop]') || q('[data-wh-la="paste"]');
+    if(e) e.focus({preventScroll: true});
+  }
+  return true;
+}
+function whSgCopyText(rows){ return rows.map(x => [x.id, x.sg || 'Cosmic Signature', x.grp, x.nm, x.pct.toFixed(1) + '%', ''].join('\t')).join('\n'); }   // the game's own copy format (059's 5c)
 function whSgUndo(n){
   const S = whS, P = whP3(n), u = P.undo; if(!u) return;
   if(u.rows.length) S.sg.sys[n] = {t: u.t, rows: u.rows}; else delete S.sg.sys[n];
@@ -38380,11 +38438,11 @@ function hmRunRowHtml(r){
     + (cur ? ' · <span class="hm-ron">open</span>' : '') + '</span></span></div>'
     + (op ? hmRunRxHtml(r, id) : '') + '</li>';
 }
-// D4: whLPick's rule: a click picks that run alone (again on the only one picked drops it); Ctrl/Cmd/Shift, a touch or pen tap, or Space/Enter adds or drops it
+// D4: whLPick's rule (whPickRule; 091 D12: Shift+click ranges here too, in the order shown across Pinned and Other runs, folded sections left out)
 function hmRowPick(ev, row){
-  const H = hmState(), S = H.sel, id = row.dataset.hmRow;
-  const add = ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.type === 'keydown' || ev.pointerType === 'touch' || ev.pointerType === 'pen';
-  if(add){ if(S.has(id)) S.delete(id); else S.add(id); } else { const only = S.size === 1 && S.has(id); S.clear(); if(!only) S.add(id); }
+  const H = hmState(), S = H.sel, id = row.dataset.hmRow, p0 = hmPop();
+  const order = p0 ? [...p0.querySelectorAll('[data-hm-row]')].filter(x => !x.closest('[hidden]')).map(x => x.dataset.hmRow) : [];
+  H.anc = whPickRule(ev, S, id, order, H.anc || null);   // memory only, as H.sel
   H.sAsk = false; hmPaint();
   const p = hmPop(), e = p ? [...p.querySelectorAll('[data-hm-row]')].find(x => x.dataset.hmRow === id) : null; if(e) e.focus({preventScroll: true});
 }
@@ -38945,12 +39003,46 @@ function whWire(el){
     if(!box || !a || !box.contains(a) || a.matches('input, textarea, select, [contenteditable], [contenteditable] *') || a.closest('.wh-menu, .wh-pop, .wh-pnl')) return;
     if(whDelKey()) ev.preventDefault();
   });
+  whWireKeys(el);
   document.addEventListener('pointerdown', (ev) => {
     if(!whS.el) return; const m = whS.el.querySelector('.wh-hmenu'); if(!m.hidden && !m.contains(ev.target) && ev.button !== 2) whHereClose();
     const sm = whS.el.querySelector('.wh-smenu'); if(!sm.hidden && !sm.contains(ev.target) && !(ev.button === 2 && ev.target === whCv())) whMenuClose(false);   // a right-click on the map opens the next one
     const p = [...whS.el.querySelectorAll('.wh-pop')].find(x => !x.hidden); if(p && !p.contains(ev.target) && !ev.target.closest('[data-wh-pop]') && !ev.target.closest('.ctx-menu')) whPopClose();   // 078: More…'s menu is in <body> (LESSON #188)
   }, true);
   whWireMap(el);
+}
+// 091 (the owner: "support ctrl+a, ctrl+c, ctrl+v"; D2, D3, D5, D6): the tab's keys, each only while the tab shows and never in a text field, a menu
+// or a dialog (the panels over the map, the page's own dialogs: they keep their own keys). Ctrl+V reads a Probe Scanner list into the system in focus
+// from anywhere else; Ctrl+A and Ctrl+C only in the System panel's lists (#whPnSum: the Mass panel's Saved runs reuse .wh-sec); Ctrl+Z undoes the
+// last paste. Cmd on a Mac through metaKey.
+const WH_KEY_FIELD = 'input:not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable], [contenteditable] *';
+function whKeyOff(t){ return !whS.el || !whS.el.offsetParent || !!(t && t.closest && (t.matches(WH_KEY_FIELD) || t.closest('[role="dialog"], [role="menu"], .ctx-menu, .wh-menu'))); }
+function whKeyList(t){   // 'sg', 'cn' or null: the System panel's list the focus is in
+  const r = t && t.closest ? t.closest('#whPnSum .wh-sec, #whPnSum .wh-cnw') : null, g = r && r.querySelector('.wh-lt, [data-wh-sgdrop]');
+  return !g ? null : g.matches('[data-wh-sgdrop], .sg') ? 'sg' : g.classList.contains('cn') ? 'cn' : null;
+}
+function whWireKeys(el){
+  document.addEventListener('paste', (ev) => {
+    const t = ev.target; if(whKeyOff(t)) return;
+    const text = ev.clipboardData ? ev.clipboardData.getData('text/plain') : '';
+    if(whSgPaste(text, !!(t && t.closest && t.closest('#whPnSum .wh-sec')))) ev.preventDefault();   // D3: loud only in the Signatures section
+  });
+  document.addEventListener('keydown', (ev) => {
+    if(!(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey) return;
+    const t = document.activeElement, key = String(ev.key).toLowerCase(); if(whKeyOff(t)) return;   // the key can arrive as "A" (the plan's Sources)
+    if(key === 'a'){ const k = whKeyList(t); if(!k || (k === 'sg' && !whS.sg.sys[whFocus()])) return; ev.preventDefault(); whLAll(k, true); return; }   // the select-all box's job
+    if(key === 'z' && !ev.repeat){ const n = whFocus(); if(n === null || !whP3(n).undo) return; ev.preventDefault(); whSgUndo(n); whPnRedraw(); whMsg('Undone: the signatures are back as they were before the last paste.'); }
+  });
+  document.addEventListener('copy', (ev) => {
+    const t = ev.target; if(whKeyOff(t) || whKeyList(t) !== 'sg') return;
+    const s = getSelection(); if(s && !s.isCollapsed && String(s).trim()) return;   // text highlighted with the mouse: the browser's own copy
+    const n = whFocus(), sel = whP3(n).sel.sg, g = whS.sg.sys[n], rows = g ? g.rows.filter(x => sel.has(x.id)) : []; if(!rows.length) return;
+    ev.preventDefault(); ev.clipboardData.setData('text/plain', whSgCopyText(rows));
+    whMsg(`Copied ${rows.length} signature${rows.length === 1 ? '' : 's'} (the game’s own format).`);
+  });
+  el.addEventListener('mousedown', (ev) => {   // D11: Shift+click picks a range, so the page's text between the clicks isn't selected
+    if(ev.shiftKey && ev.target.closest && ev.target.closest('#whPnSum [data-wh-lr], [data-hm-row]') && !ev.target.closest('input, select, button, a, textarea')) ev.preventDefault();
+  });
 }
 function whZoomBtn(b, a){
   const S = whS, M = S.M;
