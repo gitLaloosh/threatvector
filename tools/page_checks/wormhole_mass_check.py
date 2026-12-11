@@ -66,7 +66,8 @@ CCP's wormhole systems from the page's own tables; ESI answered from pyfa's SDE 
     run / This run, also while a run is changed, the count, ←/→); the icons during a run and on a finished run, disabled and cyan states; Redo (Undo ×2
     then Redo ×2 back exactly, + Finisher's row back, off after a new answer, a Gone asked again, none on a new run with the same id); Done under a
     run under way (kept unchanged and closed, New run, not opened again by itself, Open carries it on); the end card's pin; the Saved runs list
-    (sections fold, rows' steps, home side and pin mark, the chevron, picking by click, Ctrl, Space, select-all and a tap, the bar's Open, Pin /
+    (sections fold, rows' steps, home side and pin mark, the chevron, picking by click, Ctrl, Space, select-all and a tap, Shift+click ranges
+    in the shown order and Ctrl+Shift (build queue 091, D12; the owner: "yes"), the bar's Open, Pin /
     Unpin and Delete with its question); 390 px: 44 px, no sideways scroll;
   * mutants; no page errors.
 """
@@ -1174,6 +1175,16 @@ def saved_cases(b, html, out, errs, parts):
     pg.focus('.hm-pop [data-hm-row="o1"]'); pg.keyboard.press('Space'); pg.wait_for_timeout(150); e = pg.evaluate(SELD)
     pg.check('.hm-pop [data-hm-lall]'); pg.wait_for_timeout(150); f = len(pg.evaluate(SELD)); pg.uncheck('.hm-pop [data-hm-lall]'); pg.wait_for_timeout(150); g = pg.evaluate(SELD)
     if a != ['p1'] or b2 != [] or c != ['p2'] or d != ['p1', 'p2'] or e != ['o1', 'p1', 'p2'] or f != 5 or g != []: out.append(f'088 D4: picking: {a} {b2} {c} {d} {e} {f} {g}')
+    # 091 D12 (the owner: "yes" to Shift+click ranges in Saved runs too): Shift+click picks the range in the order shown, across Pinned and Other runs;
+    # again from the same anchor; Ctrl+Shift adds; no page text selected
+    order = pg.evaluate("() => [...document.querySelectorAll('.hm-pop [data-hm-row]')].map(r => r.dataset.hmRow)")
+    pg.evaluate("() => { window.__up = []; document.addEventListener('mouseup', () => window.__up.push(String(getSelection())), true); }")   # the text at mouseup, before the redraw
+    pg.click(r(order[0])); pg.wait_for_timeout(150); pg.click(r(order[3]), modifiers=['Shift']); pg.wait_for_timeout(150); ra = pg.evaluate(SELD)
+    col = pg.evaluate("() => window.__up.every(x => !x.trim())")
+    pg.click(r(order[1]), modifiers=['Shift']); pg.wait_for_timeout(150); rb = pg.evaluate(SELD)
+    pg.click(r(order[4]), modifiers=['Control']); pg.wait_for_timeout(150); pg.click(r(order[3]), modifiers=['Control', 'Shift']); pg.wait_for_timeout(150); rc = pg.evaluate(SELD)
+    if ra != sorted(order[0:4]) or rb != sorted(order[0:2]) or rc != sorted(order[0:2] + order[3:5]) or not col: out.append(f'091 D12: Saved runs ranges in the shown order {order}: {ra} {rb} {rc}, no text selected {col}')
+    pg.evaluate("() => { hmState().sel.clear(); hmPaint(); }"); pg.wait_for_timeout(150)
     # 4: the bar (D5): off with nothing picked; Pin with all picked pinned unpins them, else pins; Open only with one, not the run open
     off = pg.evaluate("() => [...document.querySelectorAll('.hm-pop [data-hm-la]')].map(b => b.disabled)")
     pick(pg, ['p1', 'p2']); on = pg.evaluate("() => { const b = document.querySelector('.hm-pop [data-hm-la=\"pin\"]'); return [b.classList.contains('on'), b.getAttribute('aria-label'), document.querySelector('.hm-pop [data-hm-la=\"open\"]').disabled]; }")
@@ -1306,8 +1317,10 @@ MUTANTS = [
     ('the first tab New run while a run is changed (088, R4)', "H.pl || H.prev ? 'This run' : 'New run'", "H.pl ? 'This run' : 'New run'", ('saved',)),
     ('no ←/→ between the tabs (088, D1)', "t = ev.target.closest && ev.target.closest('[data-hm-tab]'); if(!t ||", "t = null; if(!t ||", ('saved',)),
     ('Open staying on Saved runs (088, D9)', "hmRunLoad(r); H.sel.clear(); H.sAsk = false; H.tab = 'run'; }", "hmRunLoad(r); H.sel.clear(); H.sAsk = false; }", ('saved',)),
-    ('a click adding to the pick (088, D4)', "  if(add){ if(S.has(id)) S.delete(id); else S.add(id); }", "  if(true){ if(S.has(id)) S.delete(id); else S.add(id); }", ('saved',)),
-    ('a tap picking alone (088, D4)', "ev.type === 'keydown' || ev.pointerType === 'touch' || ev.pointerType === 'pen';\n  if(add){ if(S.has(id))", "ev.type === 'keydown';\n  if(add){ if(S.has(id))", ('saved',)),
+    ('a click adding to the pick (088, D4)', "  if(ev.ctrlKey || ev.metaKey || ev.shiftKey || touch || kb){ if(sel.has(key))", "  if(true){ if(sel.has(key))", ('saved',)),   # 091: the rule is whPickRule
+    ('a tap picking alone (088, D4)', "const touch = ev.pointerType === 'touch' || ev.pointerType === 'pen', kb = ev.type === 'keydown';", "const touch = false, kb = ev.type === 'keydown';", ('saved',)),
+    ('Saved runs: Shift+click a toggle, not a range (091, D12)', "H.anc = whPickRule(ev, S, id, order, H.anc || null);", "H.anc = whPickRule(ev, S, id, [], H.anc || null);", ('saved',)),
+    ('Saved runs: Shift+click selects the page\'s text (091, D12)', "ev.target.closest('#whPnSum [data-wh-lr], [data-hm-row]') && !ev.target", "ev.target.closest('#whPnSum [data-wh-lr]') && !ev.target", ('saved',)),
     ('Open on the run already open (088, D5)', "const one = k === 1 && picked[0].id !== cur;", "const one = k === 1;", ('saved',)),
     ('Pin with every picked run pinned pinning (088, D5)', "if(!!runs.find(r => r.id === id).pin === all) hmRunPin(id);", "if(!runs.find(r => r.id === id).pin) hmRunPin(id);", ('saved',)),
     ('the bar\'s Delete leaving Start over? up (088, D5)', "H.sel.clear(); H.sAsk = false; H.rs = false; H.delAsk = null; }", "H.sel.clear(); H.sAsk = false; H.delAsk = null; }", ('saved',)),

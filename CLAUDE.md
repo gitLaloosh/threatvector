@@ -732,6 +732,14 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   Done and Delete this run also under a run under way (`hmClose`: kept, marked `shut` in `tvWhMassRuns` so `hmOpen` doesn't reopen it; Open clears it,
   D17); a finished run's pin at its end card's top right (`hmEndPinHtml`). Redo (`hmRedo`, `H.redo`, memory only) holds only while the run and its log
   array are the ones Undo left (`hmRedoOk`). `wormhole_mass_check.py` (`saved_cases`; `more()` presses what More… held, by name).
+  Build queue 091 (v2026.12.11.2; roadmap/sig-paste-plan.md, mockup `Claude outputs/sig_paste_mockup.html`; the owner: "can we get rid of the input box
+  and treat the list area like it's the input itself?", "support ctrl+a, ctrl+c, ctrl+v"): Signatures has no paste box. Ctrl+V anywhere on the tab outside
+  a text field, a menu or a dialog (`whKeyOff`) reads a Probe Scanner list into the system in focus (`whSgPaste`: the System panel opens, a folded section
+  unfolds; text that isn't a scan says so only in the Signatures section, elsewhere it's left alone); 059's wrong-system warning is the result line's `away`.
+  Ctrl+A / Ctrl+C in `#whPnSum`'s lists only (`whKeyList`), Ctrl+Z undoes the last paste (`whWireKeys`). Phones: the Paste icon (`WH_LI.paste`, an act's
+  third item "always on"), `navigator.clipboard.readText()`; refused, the old box as the fallback (`P.fb`). An empty system is a focusable paste area
+  (`whSgDropHtml`). Picking rows is one rule, `whPickRule` (whLPick and hmRowPick): Shift+click a range in the shown order from the anchor (`P.anc`,
+  `H.anc`), Ctrl+Shift adds it, Ctrl/Cmd toggles one; a Shift mousedown on a row selects no text. `wormhole_sigs_check.py` (`key_cases`, `range_cases`).
   Build queue 073 (v2026.11.26.2; roadmap/wh-tree-layout-plan.md, mockup `Claude outputs/wh_tree_mockup.html`; the owner: "ideally, i'd like to be
   able to move a system w/out it automatically moving any others"): a tree per chain from Home (else your first k-space entry; `whLayout`, Home first,
   a parent centred on its children); placed systems (moved, locked or pinned) never move, every other one grows from the nearest placed system above
