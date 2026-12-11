@@ -127,6 +127,8 @@ FILES = [
     ('img/*', ['layout']),
     ('*.md', []), ('dscan-tool-history/*', []), ('roadmap/*', []), ('Claude outputs/*', []), ('todo-inbox/*', []),
     ('.github/*', []), ('.gitignore', []), ('.gitattributes', []), ('*.local.txt', []),
+    # build queue 089: the shared maps server (Cloudflare Worker); never served, its own tests and mutants are fast lints in run_checks
+    ('server/*', []),
 ]
 IGNORE_DIRS = {'.git', '__pycache__', 'node_modules', '_site'}
 LOCAL_FILE = re.compile(r'(^|/)[^/]*\.local\.[^/]*$')   # tools/pii_terms.local.txt and the like: git-ignored, never delivered
@@ -343,6 +345,7 @@ def self_test(root):
         ('tools/sde_change_report.py', []), ('tools/independent_checks/check_sde_change_report.py', []),
         ('tools/independent_checks/check_resist.py', [CHAIN, 'calc']), ('tools/gen_resist_table.py', [CHAIN, 'calc']),
         ('tools/jump_table_update.py', ['intel']), ('tools/something_new.py', [ALL]),
+        ('server/worker.mjs', []), ('server/core/room.mjs', []), ('server/test/worker.test.mjs', []),   # 089
     ]
     for f, want in file_cases:
         got = next((r for g, r in FILES if fnmatch.fnmatch(f, g)), [ALL])

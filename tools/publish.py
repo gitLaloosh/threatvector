@@ -173,7 +173,7 @@ def gz(data):
 # Folders kept in the repo but never served (the owner, 2026-11-08: "i'd like you to just take care of it"): the mockups in
 # `Claude outputs/` are copies of the page with made-up data and stand-in logins; served on the site they would share its browser
 # storage (a visitor's Intel settings, Standings, My Fits) and could pass for the real page.
-NOT_SERVED = ('Claude outputs/',)
+NOT_SERVED = ('Claude outputs/', 'server/')   # build queue 089: the shared maps server runs on Cloudflare, not on the site
 
 
 def tracked():

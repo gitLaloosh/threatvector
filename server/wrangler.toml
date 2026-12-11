@@ -1,0 +1,36 @@
+# Threat Vector's shared maps server (build queue 089). Deployed by hand (the owner's choice); see README.md.
+# Two environments, each its own Worker with its own maps: test (the page at http://localhost:8000, the localhost EVE app) and live
+# (threatvector.space, the live EVE app). The client IDs are the page's own public ones (index.html SSO_APPS).
+# Secrets are set with Wrangler, never written here: TICKET_SECRET (a long random string) and CREATORS (the character ids allowed to make
+# maps, comma-separated: an id in this public repo would name a character).
+name = "threatvector-maps"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+
+# Workers Logs off: nothing about who uses a map is kept in Cloudflare's logs (the plan's section 6)
+[observability]
+enabled = false
+
+# The two Durable Object classes, SQLite-backed. Migrations are top-level only (they apply to every environment). Cloudflare's newer
+# `exports` form can replace this later without moving any data, but a Worker can't go back once on it, so this starts on migrations.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MapRoom", "Directory"]
+
+[env.test]
+name = "threatvector-maps-test"
+vars = { ORIGIN = "http://localhost:8000", CLIENT_ID = "659bdd63a604458e95c419de3373fdc3" }
+durable_objects.bindings = [
+  { name = "MAPS", class_name = "MapRoom" },
+  { name = "DIRECTORY", class_name = "Directory" },
+]
+observability = { enabled = false }
+
+[env.live]
+name = "threatvector-maps"
+vars = { ORIGIN = "https://threatvector.space", CLIENT_ID = "eff6eec96b2e44cbb6a594f5e160a2e1" }
+durable_objects.bindings = [
+  { name = "MAPS", class_name = "MapRoom" },
+  { name = "DIRECTORY", class_name = "Directory" },
+]
+observability = { enabled = false }

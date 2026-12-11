@@ -136,6 +136,10 @@ def fast(html):
         ('regression suite', f'node regression_suite/run_regression.mjs {html}', lambda l: l.endswith('ALL PASS')),
         ('check picker (made-up edits)', 'python3 -I tools/check_picker.py --self-test', lambda l: l.endswith(' 0 problems')),
         ('D-Scan parse tests', f'node regression_suite/dscan_parse_tests.mjs {html}', lambda l: bool(re.fullmatch(r'(\d+)/\1 PASS', l))),
+        # build queue 089: the shared maps server (server/, a Cloudflare Worker; Node 22.5+ for node:sqlite). Its tests (the last line the
+        # fail count) and its mutants (each a break the tests must catch)
+        ('shared maps server tests (089)', 'node --test --disable-warning=ExperimentalWarning --test-reporter=tap "server/test/*.test.mjs" 2>&1 | grep -E "^(not ok|# (tests|pass|fail) )"', lambda l: l == '# fail 0'),
+        ('shared maps server mutants (089)', 'node server/test/mutants.mjs', lambda l: bool(re.fullmatch(r'MUTANTS: \d+ caught, 0 survived', l))),
     ]
 
 def sh(cmd, timeout):
