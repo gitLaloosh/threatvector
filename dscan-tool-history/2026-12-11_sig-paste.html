@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-11 — Signatures without the paste box: Ctrl+V, Ctrl+A, Ctrl+C, Ctrl+Z, a Paste icon and Shift+click ranges</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Signatures without the paste box: Ctrl+V, Ctrl+A, Ctrl+C, Ctrl+Z, a Paste icon and Shift+click ranges</h1>
+<p><span class="tag">Page</span><span class="tag">Wormholes</span> 2026-12-11 &middot; <code>v2026.12.11.2</code> &middot; branch <code>091-sig-paste</code> &middot; build queue 091 &middot; plan <code>roadmap/sig-paste-plan.md</code> &middot; mockup <code>Claude outputs/sig_paste_mockup.html</code> (layout After)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner, of the System panel's Signatures: "can we get rid of the input box and treat the list area like it's the input itself?", then "support ctrl+a, ctrl+c, ctrl+v", and "go with your recommendations on all 7".</li>
+<li>After it was queued: "did we add support for shift+click and ctrl+click for selecting ranges and multiples? if not, let's add that as well." At the build review he said yes to the same ranges in the Mass panel's Saved runs.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>No paste box.</b> Ctrl+V anywhere on the Wormholes tab, outside a text field, a menu or a dialog, reads the Probe Scanner list into the system in focus at once (<code>whSgPaste</code>, through <code>whScanApply</code> as before: Lazy update still asks, the result line keeps Undo). A shut System panel opens and a folded Signatures section unfolds to show the result.</li>
+<li><b>Text that isn't a scan</b> gets the how-to only when the paste was aimed at Signatures (its section, or the Paste icon); anywhere else the page leaves it alone.</li>
+<li><b>The wrong-system warning</b> (059's "Goes to X; you're in Y", shown under the box before Read scan) is now the result line's first line after the read: "Read into X; you're in Y."</li>
+<li><b>Keys:</b> Ctrl+A selects every row in Signatures or Connections; Ctrl+C copies the selected signatures in the game's own format (as the copy icon); Ctrl+Z undoes the last paste. Cmd on a Mac.</li>
+<li><b>Phones:</b> a Paste icon, always on, first in the list's bar; it reads the clipboard; a browser that refuses gets the old box back, with one line saying why. "Selected:" hides under 600 px so four 44 px icons fit beside "0 of 8".</li>
+<li><b>An empty system</b> shows a paste area (the empty-state look, focusable) with the how-to.</li>
+<li><b>Picking rows</b> is one rule for Signatures, Connections and Saved runs (<code>whPickRule</code>): a click picks one, Ctrl+click adds or drops one, Shift+click picks the range from the last row clicked in the order shown, Ctrl+Shift+click adds that range; a Shift+click selects none of the page's text.</li>
+</ul>
+
+<h2>Stored data</h2>
+<ul>
+<li>None new: <code>tvWhSigs</code> and <code>tvWhSecs</code> as they were. The fallback box's state and the range anchors are memory only. Safe both ways.</li>
+</ul>
+
+<h2>Build review</h2>
+<ul>
+<li>The plan was read against 8589e26; 088 changed none of the code it touches. 088 had copied the row-picking rule into the Mass panel's Saved runs, so the owner was asked whether ranges apply there too: "yes and yes" (D12).</li>
+<li>The plan's name for the new read, <code>whSgRead</code>, was already the stored signatures' reader; the build names it <code>whSgPaste</code>.</li>
+<li>The plan kept the panels over the map out of Ctrl+Z only; the build keeps every dialog and menu out of all four keys (a dialog's own paste and undo stay its own).</li>
+<li>After a paste in the list the focus stays on the row it was on (the mockup moved it to the bar's first control).</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>wormhole_sigs_check.py</code>: its paste helper sends a paste event; the cases that used the box changed; <code>key_cases</code> (the plan's cases 1&ndash;12) and <code>range_cases</code> (14); the phone bar on one line (13); 14 new mutants.</li>
+<li><code>wormhole_mass_check.py</code>: Saved runs' Shift+click ranges; 2 new mutants, 2 re-pointed at <code>whPickRule</code>.</li>
+<li>The mockup's own checks on the rebuilt mockup: 132, 0 failed.</li>
+<li>Page sizes (gzip -9): source 1,131,037 bytes, served 724,607 (ceiling 800,000).</li>
+</ul>
+</body>
+</html>

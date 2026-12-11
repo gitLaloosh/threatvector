@@ -436,7 +436,7 @@ MUTANTS = [
     ('no wrong-system line (091, 6)', "    away: S.last !== null && S.last !== n ?", "    away: false ?", ('keys', 'panel')),
     ('Ctrl+A selecting the page too (091, 8)', "ev.preventDefault(); whLAll(k, true); return; }", "whLAll(k, true); return; }", ('keys',)),
     ('Ctrl+C copying every row (091, 9)', "rows = g ? g.rows.filter(x => sel.has(x.id)) : []; if(!rows.length) return;\n    ev.preventDefault(); ev.clipboardData", "rows = g ? g.rows : []; if(!rows.length) return;\n    ev.preventDefault(); ev.clipboardData", ('keys',)),
-    ('Ctrl+Z inside the panels over the map (091, 10)', "t.closest('[role=\"dialog\"], [role=\"menu\"], .ctx-menu, .wh-menu')", "t.closest('.ctx-menu, .wh-menu')", ('keys',)),
+    ('Ctrl+Z inside the panels over the map (091, 10)', "t.closest('[role=dialog], [role=menu], .ctx-menu, .wh-menu')", "t.closest('.ctx-menu, .wh-menu')", ('keys',)),
     ('no fallback box (091, 11)', "const fb = () => { P.fb = true; P.open = true;", "const fb = () => { P.fb = false; P.open = true;", ('keys',)),
     ('keys while another tab is in front (091, 12)', "function whKeyOff(t){ return !whS.el || !whS.el.offsetParent ||", "function whKeyOff(t){ return !whS.el ||", ('keys',)),
     ('Shift+click a toggle, as before (091, 14)', "  if(ev.shiftKey && !touch && !kb && anc !== null", "  if(false && ev.shiftKey && !touch && !kb && anc !== null", ('range',)),

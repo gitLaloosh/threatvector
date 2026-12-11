@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hJcUSuHgzc77u5fcQ3Tz6ku9lvObodLVYFQ5AJRNuaI='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t8ThbqGplOt4kAL4EKLDadL9YgptQm/yOIH1K5gfQ9s='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -39016,7 +39016,7 @@ function whWire(el){
 // from anywhere else; Ctrl+A and Ctrl+C only in the System panel's lists (#whPnSum: the Mass panel's Saved runs reuse .wh-sec); Ctrl+Z undoes the
 // last paste. Cmd on a Mac through metaKey.
 const WH_KEY_FIELD = 'input:not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable], [contenteditable] *';
-function whKeyOff(t){ return !whS.el || !whS.el.offsetParent || !!(t && t.closest && (t.matches(WH_KEY_FIELD) || t.closest('[role="dialog"], [role="menu"], .ctx-menu, .wh-menu'))); }
+function whKeyOff(t){ return !whS.el || !whS.el.offsetParent || !!(t && t.closest && (t.matches(WH_KEY_FIELD) || t.closest('[role=dialog], [role=menu], .ctx-menu, .wh-menu'))); }
 function whKeyList(t){   // 'sg', 'cn' or null: the System panel's list the focus is in
   const r = t && t.closest ? t.closest('#whPnSum .wh-sec, #whPnSum .wh-cnw') : null, g = r && r.querySelector('.wh-lt, [data-wh-sgdrop]');
   return !g ? null : g.matches('[data-wh-sgdrop], .sg') ? 'sg' : g.classList.contains('cn') ? 'cn' : null;

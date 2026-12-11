@@ -154,3 +154,19 @@ python -m http.server 8000
 | Chrome on Android asks the user to allow the clipboard read the first time (a `clipboard-read` permission) | secondary only (MDN's page, no per-browser text) | 2026-12-10 | UNVERIFIED: hand test step 8 on his phone |
 | Safari (iOS/macOS) shows a "Paste" callout the user must press before `readText` resolves; Firefox 125+ a paste popup | secondary only | 2026-12-10 | UNVERIFIED: no Safari or Firefox here (the owner doesn't have them); the fallback box covers a refusal |
 | Cmd+V / Cmd+A / Cmd+C on a Mac reach the same events with `metaKey` | secondary only | 2026-12-10 | UNVERIFIED: a Mac user's hand test (none known); the code checks `ctrlKey || metaKey` |
+
+## Built
+
+v2026.12.11.2, build queue 091, branch `091-sig-paste` (from main fb6331c, after 088). The build review (2026-12-10) found the plan current: 088 changed none of the code it names (only its line numbers moved). The owner: "yes and yes" (the go-ahead, and D12).
+
+Where the build differs from the plan:
+- **The read is `whSgPaste`**, not the plan's `whSgRead`: that name was already the stored signatures' reader (`whSgRead(sys)`), and a second definition replaced it.
+- **Every dialog and menu keeps its own keys** (`whKeyOff`: a text field, `[role=dialog]`, `[role=menu]`, `.ctx-menu`, `.wh-menu`), for all four keys. The plan kept only Ctrl+Z out of the panels over the map; a paste or Ctrl+A aimed at a dialog (the Mass, Share, Add and Types panels, the profile) now stays the dialog's.
+- **The wrong-system line is set in `whScanApply`** (`P.res.away`), so the fallback box's Read scan gets it too; the box no longer shows 059's warning before the read.
+- **"Selected: " is in its own span in both lists** (`whListHtml`), not only Signatures', so Connections' bar follows the same phone rule.
+- **After a paste in the list the focus stays on the row it was on** (else the first row, the paste area or the Paste icon); the mockup's one selector found the Paste icon first.
+- **Ranges are one helper, `whPickRule`**, used by `whLPick` and 088's `hmRowPick` (D12); the anchor is `P.anc` per list (blank for each new system, `whP3Blank`) and `H.anc` for Saved runs (folded sections left out of the range).
+- **No document click listener for the paste area**: a `tabindex=0` element takes the focus on a click by itself. The Shift mousedown guard is on the tab's element, not the document.
+- **The check sees text selection at mouseup**: without the guard, a Shift+click selects text from the last caret, and the click's redraw then wipes it, so checking after the click never caught the guard's mutant.
+
+Checks: `wormhole_sigs_check.py` (paste events in place of the box; `key_cases` for cases 1–12, the phone bar for 13, `range_cases` for 14; 14 new mutants) and `wormhole_mass_check.py` (Saved runs ranges; 2 new mutants, 2 re-pointed at `whPickRule`). The mockup, rebuilt from fb6331c: 132 checks, 0 failed. Info text: `whmap` [Signatures] as section 5 (59 words). Page sizes (gzip -9): source 1,131,037 bytes, served 724,607.
