@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-11 — Shared wormhole maps, part 1a: the server</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Shared wormhole maps, part 1a: the server</h1>
+<p><span class="tag">Server</span><span class="tag">Tools</span> 2026-12-11 &middot; page unchanged &middot; branch <code>089-shared-maps-server</code> &middot; build queue 089 &middot; plan <code>roadmap/shared-maps-1a-plan.md</code> (no mockup: no UI)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner: "it's time to start researching support for multiple users to integrate their maps with one another in real time. similar to wanderer." Hosting: "Cloudflare on my account, free plan (Recommended)"; joining: "EVE login + access lists (Recommended)", roles "just like in-game access lists", then "add viewer".</li>
+<li>Split in two: this delivery is the server alone, with its own tests; the page side (090) comes after it runs on the owner's test Worker.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>A new <code>server/</code> folder:</b> a Cloudflare Worker (<code>worker.mjs</code>: <code>/auth</code>, <code>/maps</code>, <code>/maps/mine</code>, <code>/maps/&lt;id&gt;/ws</code>, <code>/maps/&lt;id&gt;/delete</code>), one <code>MapRoom</code> Durable Object per map and one <code>Directory</code>; the rules in <code>core/</code> (plain JS, from the research session's prototype); <code>wrangler.toml</code> with a test and a live environment; <code>README.md</code> with the deploy steps.</li>
+<li><b>What a map shares:</b> the chain (systems, connections, ends, signatures), each system's status, tag, notes and "who's there", and the layout with locks (the owner's Q5 answers). Pilots' positions pass through and are never stored.</li>
+<li><b>Access lists</b> as in game plus Viewer: Blocked wins, otherwise the highest role; corporations and alliances never Admin or Manager; always an Admin.</li>
+<li><b>Login:</b> the page's own EVE token, checked once by the page's own rule (RS256 or ES256, the owner at the build review), never stored; then a 120-second ticket the server signs, single use for a socket or a delete, remembered in storage so a sleep can't forget it.</li>
+<li><b>Secrets:</b> <code>TICKET_SECRET</code> and <code>CREATORS</code> (the owner at the build review: "Cloudflare secret", so no character id is in the repo).</li>
+<li><b>Tools:</b> <code>run_checks.py</code> runs the server's tests and mutants as fast steps; <code>check_picker.py</code> maps <code>server/</code> to them; <code>publish.py</code> leaves <code>server/</code> out of the site; <code>.gitignore</code> keeps a local Wrangler install out of the repo.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>node --test "server/test/*.test.mjs"</code>: 20 tests (the plan's cases 1-9, 4a and 8a; the Worker with fake Cloudflare objects, a fake CCP login and a fake ESI).</li>
+<li><code>node server/test/mutants.mjs</code>: 13 mutants, all caught (the plan's 7, plus ES256 with an RSA key, a spent ticket forgotten after a sleep, another Origin let through, a socket's ticket not checked, pilots here written to storage, the list sent to a Viewer).</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<ul>
+<li>The page's Content-Security-Policy decides what its own console can reach: a hand test that calls a new server from the page's console fails until 1b adds the server to <code>connect-src</code>. Test from a same-origin page without the policy (the local server's folder listing), with the token copied over.</li>
+</ul>
+</body>
+</html>

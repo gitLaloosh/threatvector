@@ -22,3 +22,9 @@ __pycache__/
 *.pyc
 # - the served copy tools/publish.py makes (build queue 027); never committed, never edited by hand
 _site/
+# - the shared maps server's local Wrangler install and its state (build queue 089; server/README.md): only the server's own code is committed
+server/node_modules/
+server/package.json
+server/package-lock.json
+server/.wrangler/
+server/.dev.vars
