@@ -120,6 +120,7 @@ FILES = [
     ('tools/refresh_golden_fixtures.py', [CHAIN, 'calc']),
     ('tools/check_*', []), ('tools/run_checks.py', []), ('tools/README.md', []), ('tools/pii_*', []),
     ('tools/git-hooks/*', []),
+    ('tools/handtest/*', []),   # the owner's hand test helpers (never served, nothing on the page reads them): the fast lints only
     # 2026-11-08 (the owner: "these deliveries have been taking forever"; a replay of 12 deliveries found these picking everything):
     ('tools/html_sinks_baseline.json', []), ('tools/csp_hash.py', []), ('tools/publish.py', []), ('tools/publish/*', []),   # lints and the publish step (its own self-test; --served)
     ('tools/render_icons.py', ['layout']), ('favicon*', ['layout']), ('apple-touch-icon.png', ['layout']), ('CNAME', ['layout']), ('LICENSE', []),
@@ -346,6 +347,7 @@ def self_test(root):
         ('tools/independent_checks/check_resist.py', [CHAIN, 'calc']), ('tools/gen_resist_table.py', [CHAIN, 'calc']),
         ('tools/jump_table_update.py', ['intel']), ('tools/something_new.py', [ALL]),
         ('server/worker.mjs', []), ('server/core/room.mjs', []), ('server/test/worker.test.mjs', []),   # 089
+        ('tools/handtest/handtest.cmd', []), ('tools/handtest/handtest.html', []), ('tools/handtest/README.md', []),   # the hand test helpers
     ]
     for f, want in file_cases:
         got = next((r for g, r in FILES if fnmatch.fnmatch(f, g)), [ALL])

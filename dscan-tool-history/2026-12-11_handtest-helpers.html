@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-11 — The hand test helpers move into the repo</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>The hand test helpers move into the repo</h1>
+<p><span class="tag">Tools</span><span class="tag">Process</span> 2026-12-11 &middot; page unchanged &middot; branch <code>handtest-helpers</code> &middot; asked for by the owner directly (no queue number) &middot; no plan or mockup (no UI on the site)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The build session for 089 wrote three local files for the owner's hand tests (a script that sets up a branch for testing, a page that runs the shared maps server's hand test as buttons, and their notes), kept in his clone as git-ignored <code>.local.</code> files. The owner: move them "into the repo as their own small "page unchanged" pull request", so every clone has them and hand tests start with one command.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b><code>tools/handtest/</code>:</b> <code>handtest.cmd</code>, <code>handtest.html</code> and <code>README.md</code>, from the owner's three local files.</li>
+<li><b><code>handtest.cmd</code></b> first copies itself to <code>%TEMP%</code> and runs that copy, passing its own folder along: Command Prompt reads a batch file while it runs, and <code>git switch</code> can rewrite this tracked file under it. The copy works from the repo root (two folders up) and stops if <code>index.html</code> isn't there. <code>.gitattributes</code> keeps <code>*.cmd</code> in CRLF.</li>
+<li><b><code>handtest.html</code></b> has the test Worker's address filled in (the account's workers.dev subdomain was renamed to a neutral one during 090's review, so it may be written in the repo).</li>
+<li><b>Never served:</b> <code>tools/publish.py</code>'s <code>NOT_SERVED</code> gains <code>tools/handtest/</code>. <b>Checks:</b> <code>tools/check_picker.py</code> maps <code>tools/handtest/*</code> to the fast tier (a self-test case for each file).</li>
+<li><b>CLAUDE.md</b> (delivery step 5, and the served copy's list of what isn't served): hand tests start with <code>tools\handtest\handtest.cmd &lt;branch&gt;</code>, the manual commands beneath as a fallback; a change to the server's wire messages updates <code>handtest.html</code> in the same pull request. <code>tools/README.md</code> lists the folder.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li>The helper page in Playwright against a fake Worker (the page and the Worker's routes answered by Playwright, a fake WebSocket, a stand-in for the page's login): every button's expected line, the logged-out case, a bad address refused, no page errors; a copy without the <code>tv1</code> subprotocol fails it. A one-off, not committed.</li>
+<li><code>publish.py --out</code>: nothing under <code>tools/handtest/</code> in the site; <code>git ls-files --eol</code>: the script stored LF, checked out CRLF.</li>
+<li>The script itself runs only on Windows: the owner's hand test.</li>
+</ul>
+</body>
+</html>

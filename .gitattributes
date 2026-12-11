@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Windows batch files keep CRLF (Command Prompt misreads labels and blocks in a file with LF only): tools/handtest/handtest.cmd
+*.cmd text eol=crlf
