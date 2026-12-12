@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rBT/8d2+MDha+XW5ZZAcqz9j/eVVX3t2defks1/6DQg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4y1+HsgkDeayEjKaJCAXcNsdy/ykJhlPaDeFAQDcXIU='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3354,7 +3354,6 @@
   .pp-led{flex:none; width:10px; height:6px; border-radius:2px; background:currentColor; box-shadow:0 0 6px currentColor; color:var(--cyan);}
   .pp-row{display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:5px 0; font-size:12.5px;} .pp-row b{color:var(--heading); font-weight:600;}
   .pp-go{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:10px;}
-  .pp-go.sso-box{display:block;}
   /* the states' colours on the panel's words and LEDs */
   .pp [data-l="lit"], .it-gl [data-l="lit"]{color:var(--text);} .pp .pp-led[data-l="lit"], .it-gl .pp-led[data-l="lit"], .pp-chip[data-l="lit"]{color:var(--cyan);}
   .pp [data-l="good"], .it-gl [data-l="good"]{color:var(--st-online);} .pp [data-l="warn"], .it-gl [data-l="warn"]{color:var(--amber);}
@@ -3378,16 +3377,12 @@
   .pp-n{margin-left:auto; font:400 12px var(--sans); color:var(--text-dim);} .pp-sh .sa-sp + details + .pp-n, .pp-sh .info-pop + .pp-n{margin-left:8px;}
   /* v2026.11.08.1 (build queue 024): Log in with EVE in the Pilot section; CCP's own button image, unaltered (DLA 7.2; CCP: "please use
      one of the following images for the button"): hover and focus are drawn on the button around it, never on the image's pixels */
-  .sso-box{margin:0 0 14px;}
   button.sso-btn{display:block; min-height:0; padding:0; border:0; border-radius:4px; background:transparent; cursor:pointer; line-height:0;}
   button.sso-btn img{display:block; width:270px; height:45px;}
   button.sso-btn:hover:not(:disabled){outline:2px solid var(--accent-edge); outline-offset:2px;}
   button.sso-btn:disabled{cursor:not-allowed;}
   button.sso-btn:focus-visible{outline:2px solid var(--cyan); outline-offset:2px;}
   .sso-sub{display:flex; align-items:center; gap:6px; margin-top:6px;}
-  .sso-in{display:flex; align-items:center; gap:8px; min-height:36px;}
-  .sso-in .sso-who{flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:8px; overflow:hidden;}
-  .sso-in .sso-who b{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--heading);}
   .sso-perms{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:6px; font-size:12px; color:var(--text-dim);}   /* v2026.11.08.4 (028) */
   .sso-perms a{margin-left:4px; color:var(--cyan);}
   .it-gl{margin-top:8px;} .it-gl:empty{display:none;}
@@ -3398,9 +3393,7 @@
   .it-offl{display:flex; align-items:center; gap:10px; flex-wrap:wrap;} .it-offl button{padding:6px 12px;}
   @media (max-width:599px){ .it-offl button{min-height:44px;} }
   .sso-tag{flex:none; padding:1px 6px; border-radius:3px; background:var(--tag-fill); color:var(--text-dim); font:600 11px var(--sans);}
-  .sso-in button{padding:6px 12px; flex:none;}
   .side-msg a{color:var(--cyan);}
-  @media (max-width:599px){ .sso-in button{min-height:44px;} }
   .pp-foot{margin-top:12px; font-size:12px; color:var(--text-dim);}
   /* the two sections that were panels of their own: no frame, no position of their own now */
   .pp .side-panel, .pp .mys-panel{position:static; width:auto; max-height:none; overflow:visible; border:none; border-radius:0; box-shadow:none; background:none; padding:0; z-index:auto;}
@@ -3414,7 +3407,7 @@
     .pf-v:has(.pf-vn:not(:empty)) .pf-vw{display:none;} .pf-vn{display:inline;} .pf-vw{min-width:0;}
     .pp-tabs{gap:2px;} button.pp-tab{padding:6px;} .pp-tw{font-size:9.5px;}
     .pp-av{width:52px; height:52px;}
-    .pp-ban button, .pp-go button, .pp .sso-in button, .pp-feat .side-msg button{min-height:44px;}
+    .pp-ban button, .pp-go button, .pp-feat .side-msg button{min-height:44px;}
     .pp, .pp .side-panel, .pp .mys-panel{border-radius:0;}
     .pp{position:fixed; left:0; right:0; bottom:0; top:auto; width:auto; max-height:85vh; border-radius:14px 14px 0 0; z-index:61;}
   }
@@ -3658,9 +3651,9 @@
   .ch-bar{display:flex; align-items:center; gap:8px; padding:8px 4px 0; border-top:1px solid var(--line);} .ch-bar .sh-revall{margin-left:auto;} .ch-lost{padding:6px 4px 0;}   /* delivery 2: one bar under the rows */
   .ch-addp{padding:8px 4px 0; border-top:1px solid var(--line);} .ch-addp .pp-lede{margin-bottom:4px;} .ch-addh{margin-bottom:2px; font:12.5px var(--sans); color:var(--text-dim);} .ch-addh b{font-size:13px; font-weight:600; color:var(--heading);} .ch-addp.ch-for{margin-left:44px; padding-top:0; border-top:0; padding-bottom:4px;} .ch-go{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:6px 0 10px;} .ch-go .sso-sub{order:3; flex-basis:100%; margin-top:0;} .ch-go [data-sso="add-no"]{margin-left:auto;}
   .ch-tk{font-weight:400; color:var(--text-dim); font-size:11.5px;} .sh-ch .ch-nox{flex:none; width:28px;} .sh-ch .sh-mn .pp-fs{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  @media (max-width:599px){ .sh-ch{flex-wrap:wrap;} .sh-ch .sh-mn{flex-basis:calc(100% - 92px);} .sh-ch .ch-nox{width:44px;} .sh-ch button.wh-lib{min-height:44px; width:44px;} .sh-ch .sh-tr{margin-left:auto;} }
+  @media (max-width:599px){ .sh-ch{flex-wrap:wrap;} .sh-ch .sh-mn{flex-basis:calc(100% - 92px);} .sh-ch .ch-nox{width:44px;} .sh-ch > button{min-height:44px;} .sh-ch button.wh-lib{min-height:44px; width:44px;} .sh-ch .sh-tr{margin-left:auto;} }   /* 097: every row button 44 px on a phone (Select, Log in, Continue to EVE, the trash) */
   .sh-ch{display:flex; align-items:center; gap:10px; padding:8px 4px; border-top:1px solid var(--line); min-height:48px; font:13px var(--sans);} .sh-ch:first-child{border-top:0;} .sh-ch .sh-av{width:30px; height:30px; border-radius:50%;}
-  .sh-ch .sso-tag{margin-left:6px;} .sh-tr{display:inline-flex; align-items:center; gap:8px; font:12px var(--sans); color:var(--text-dim);} .sh-revr{display:flex; justify-content:flex-end; gap:8px;}  a.sh-lnk{color:var(--cyan);}
+  .sh-ch .sso-tag{margin-left:6px;} .sh-tr{display:inline-flex; align-items:center; gap:8px; font:12px var(--sans); color:var(--text-dim);}  a.sh-lnk{color:var(--cyan);}
   @media (prefers-reduced-motion: reduce){ button.sh-gh > svg:last-child{transition:none;} }
   @media (max-width:599px){
     .wh-topl .wh-mapb{max-width:170px;} .wh-topl .wh-mapb, .wh-topl .wh-whob{min-height:44px; height:44px;} button.sh-ico{width:44px; height:44px;} button.sh-gh{min-height:44px;} .sh-mem, .sh-hit{min-height:44px;}
@@ -3709,7 +3702,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.12.3</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.13.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4957,8 +4950,8 @@ const ERROR_CODES = {
   "trigger": "A character came back from EVE's login while this browser already keeps 20 characters (CH_MAX).",
   "check": "Remove a character you don't use (its trash button on the Characters tab), then log in again.",
   "why": "Several characters, delivery 2 (build queue 097): logins are kept for every tab of this browser until removed; a limit keeps the list and the hourly login check small.",
-  "since": "2026-12-12 (build queue 097)",
-  "doc": "2026-12-12_characters.html"
+  "since": "v2026.12.13.1 (build queue 097)",
+  "doc": "2026-12-13_characters.html"
  },
  "GRP-01": {
   "title": "No corporation or alliance by that name",
@@ -26092,7 +26085,7 @@ async function chPut(id, o){
 }
 function chDel(id){ return chTx('chars', 'readwrite', s => s.delete(id)).catch(() => {}); }
 // Revoke all: the database deleted, key and all; this tab's connection closed first (an open one holds the deletion back; other tabs
-// close theirs on its versionchange)
+// close theirs on its versionchange). LESSON #194
 async function chWipe(){ const p = ch.dbP; ch.dbP = null; ch.keyP = null; try{ if(p) (await p).close(); }catch(e){ } return new Promise(res => { try{ const r = indexedDB.deleteDatabase(CH_DB); r.onsuccess = r.onerror = () => res(); r.onblocked = () => {}; }catch(e){ res(); } }); }
 // One renewal per character across this browser's tabs (a Web Lock per character); without navigator.locks, this tab only
 function chLock(id, fn){ const L = typeof navigator !== 'undefined' && navigator.locks && typeof navigator.locks.request === 'function' ? navigator.locks : null; return L ? L.request(CH_LOCK + Number(id), fn) : fn(); }
@@ -39649,7 +39642,6 @@ function shDisHtml(b){ return b ? ' disabled' : ''; }
 function shChkHtml(b){ return b ? ' checked' : ''; }
 function shSelHtml(b){ return b ? ' selected' : ''; }
 function shLkHtml(lk){ return lk ? ' aria-disabled="true"' : ' tabindex="0"'; }
-function shLoginTagHtml(b){ return b ? '<span class="sso-tag">EVE login</span>' : ''; }
 function shDotHtml(m, live){ return m ? (live ? '<i class="sh-dot"></i>' : '<i class="sh-dot off"></i>') : ''; }
 function shAvsHtml(a){ return a.map(x => shAvHtml('char', x.id, x.name)).join(''); }
 function shMoreNHtml(k){ return k > 0 ? `<span class="sh-av sh-more-n">+${Number(k)}</span>` : ''; }

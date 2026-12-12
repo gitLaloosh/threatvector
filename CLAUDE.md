@@ -14,10 +14,14 @@ A build session's clone lacks it: copy it in from the Project first (build queue
 **The served copy** (build queue 027; Project doc roadmap/page-publish-plan.md): threatvector.space serves what
 `tools/publish.py` makes from `main` (`.github/workflows/pages.yml`, on every merge): every tracked file as is except the mockups in
 `Claude outputs/` (`NOT_SERVED`, page unchanged after v2026.11.08.4: served, they shared the site's browser storage), the shared maps
-server `server/` (089) and the owner's hand test helpers `tools/handtest/`, and index.html
+server `server/` (089), the owner's hand test helpers `tools/handtest/` and the browser extension `browser-extension/` (097: loaded unpacked
+from a clone, never from the site), and index.html
 without comments (the script through `tools/publish/strip_js.js`: acorn, a copy kept in `tools/publish/`, checked against npm in
 the workflow; CSS and HTML comments by a small scanner; the CSP hash rewritten). The repo keeps the commented source; nothing in
 `_site` is edited by hand. Error reports quote codes, not line numbers, so the two copies needn't line up.
+No served page other than index.html may run script (build queue 097, bug 4; the owner: "Stop publishing it + check (Recommended)"):
+it would run on the same site as the saved EVE logins. `publish.py` refuses to publish one with a `<script>`, an `on…=` attribute or a
+`javascript:` address (read as HTML tags, not words; its `--self-test` holds it); a page that must run script decides its rule in its own build.
 
 **Never get the user's address blocked (LESSON #93).** zKillboard blocks an address that asks too fast
 (its live feed: over 15 requests a second, for an hour). Every request to zKillboard goes through one
@@ -153,10 +157,10 @@ workers: blob:); `<meta name="referrer" content="no-referrer">`. So:
   uses `bypass_csp=True` too; never turn the policy off in csp_check.
 
 **Log in with EVE** (v2026.11.08.1, build queue 024, SSO Phase 1; Project docs roadmap/sso-phase1-plan.md and roadmap/eve-sso-plan.md;
-LESSON #147): CCP's black button is on the profile's EVE tab (since v2026.11.10.1, build queue 032), under the features' switches:
-**choose before you go**, the one trip to EVE asks for exactly what's on (`ssoStart(ssoWant(), 'eve')`; EVE's page is all or cancel);
-logged in, the tab shows the name, an "EVE login" tag and Log out; the typed pilot stays on the Pilot tab. CCP's PKCE recipe, no
-server: no client secret anywhere, **no scope** at login with nothing picked. A switch turned on while logged in without its permission
+LESSON #147): CCP's black button is on the profile's Characters tab (the EVE tab until build queue 097; since v2026.11.10.1, build
+queue 032, on the profile), in **Add character**'s permission list (097, D4: six permissions, all ticked; the trip asks for exactly the
+ticked ones, `ssoStart(want, 'add', true)`, and turns no feature switch on or off; EVE's page is all or cancel). CCP's PKCE recipe, no
+server: no client secret anywhere. A switch turned on while logged in without its permission
 waits ("Needs EVE's OK", the EVE lamp amber) for one Continue to EVE (`data-sso="eve-go"`); it turns off with SSO-07 only when a
 trip comes back without it or ESI answers 403 (the owner, 032). So:
 - **The login is optional, except for shared maps. Nothing else may require it** (build queue 090; the owner: "EVE login + access lists
@@ -167,19 +171,35 @@ trip comes back without it or ESI answers 403 (the owner, 032). So:
   called only from the functions in `SSO_SITES` in `tools/check_request_gates.py`; the host is written once, `const SSO_HOST`.
   Only JSON answers are read (`ssoJson`; an HTML error page is its status number). The endpoints come from CCP's metadata, never
   hard-coded.
-- **Tokens:** the access token in memory only, sent only to ESI by esiFetch's auth branch (Phase 2) and, since build queue 090, once to
-  Threat Vector's own map server as `/auth`'s body by `shAuth` (the one gated path, the owner: "Yes, one gated path (Recommended)"); the refresh token and `{id,
-  name}` in sessionStorage (`tvSsoRefresh`, `tvSsoWho`; `tvSsoPending` for the press; `tvSsoTab` since Phase 2), never localStorage.
-  Log out revokes it and clears the pilot, and keeps the picks (`tvOnlineShow`, `tvEveStand`, `gameLoc`; the owner, 032); the revoke takes the app off EVE's authorized-apps list for that character (the owner's
-  hand test, 2026-11-08: the list shows live logins only, the dev and live apps separately), so never say EVE "keeps" a permission
-  after Log out. The link there (developers.eveonline.com/authorized-apps, through `leaveAsk`) shows only with a permission held
-  ("EVE permissions:"). CCP has no logout page for apps: the player stays signed in on EVE's own site, so nothing may promise more. Another tab changing the pilot logs this tab out.
+- **Tokens:** the access token in memory, sent only to ESI by esiFetch's auth branch (Phase 2) and, since build queue 090, once to
+  Threat Vector's own map server as `/auth`'s body by `shAuth` (the one gated path, the owner: "Yes, one gated path (Recommended)"; `shAuth`
+  waits for the return from EVE, `sso.retP`, and the migration, `ch.migP`, as esiFetch does, 097). **Saved logins** (build queue 097;
+  roadmap/characters-d2-plan.md): every character logged in is kept for all of this browser's tabs until removed: its refresh token and
+  last access token in IndexedDB `tv-logins` (store `chars` `{id, iv, ct}`, AES-GCM under a non-extractable key in store `key`), a
+  token-free list in localStorage `tvChars` `{v: 1, chars: [{id, name, st, scp, chk}]}` (`chList`, `chSet`; at most `CH_MAX` 20, SSO-09);
+  sessionStorage only for `tvSsoPending` (an older tab's `tvSsoWho` / `tvSsoRefresh` move into the store once, `chMigrate`). The selected
+  character is Your pilot (`dscanSide`): another tab switching or typing the pilot is followed (`chFollow`), never a logout. Nothing is
+  revoked except by Remove (a row's trash button, `chRemove`) or Revoke all (`chRevokeAll`, the database deleted): a revoke ends that
+  character's login on every device and browser (the owner's hand test, 2026-12-12) and takes the app off EVE's authorized-apps list for
+  it (2026-11-08: the list shows live logins only, the dev and live apps separately), so never say EVE "keeps" a permission after it.
+  EVE refusing a renewal marks the character "EVE ended this login" (`st: 'login'`) and revokes nothing (097, bug 1). The picks stay
+  (`tvOnlineShow`, `tvEveStand`, `gameLoc`; the owner, 032). The link there (developers.eveonline.com/authorized-apps, through `leaveAsk`)
+  shows only with a permission held ("EVE permissions:") and on the lost-computer line. CCP has no logout page for apps: the player stays
+  signed in on EVE's own site, so nothing may promise more. `characters_check.py` (the shared stand-in `tools/page_checks/sso_standin.py`).
+- **The Characters tab and the switcher** (097; the owner: "\"Characters\", switches below (Recommended)"): the saved characters (the
+  selected one first, tagged Your pilot), then those with a Local log only; each row's one line says only what's known now; a row's
+  Log in (an ended login or a Local-log character alike, E9) opens the permission list right under its row, headed with its name, ticked as
+  its permissions were (E13); + Add character and Revoke all… in one bar under the rows (E12); the four EVE feature switches under them as
+  "EVE features". Opening the tab renews each other saved character once an hour at most (`chCheckAll`, `chk`; E11): EVE refusing marks
+  the row, nothing revoked. A ▾ beside the Pilot lamp (`#profileSw`, `chSwOpen`, the shared `ctxMenuOpen` with `menuitemradio` items)
+  switches the selected character (`chUse`); only the first character added becomes the selected one (E4); removing the selected one hands
+  Your pilot to the next saved one (E5); a typed pilot leaves none selected and pauses the EVE features (E6).
 - **CCP's button image stays as CCP made it** (DLA 7.2; one of its four images, black large here): hover and focus are drawn on the
   `<button>` around it, never a filter, opacity or resize on the image.
 - **The token is checked** (`ssoVerify`): the JWKS key its kid names, RS256 + RSA or ES256 + P-256 only; iss, aud (the Client ID and
   "EVE Online"), exp, sub `CHARACTER:EVE:<id>`. The Client ID comes from the origin (`SSO_APPS`: threatvector.space, the dev app at
-  http://localhost:8000); any other origin shows the button disabled. Errors SSO-01..08 (06-08 Phase 2).
-- **Never a live login in a check:** `tools/page_checks/sso_check.py` serves the page at both origins and answers for CCP with keys
+  http://localhost:8000); any other origin shows the button disabled. Errors SSO-01..09 (06-08 Phase 2; 09 the 20-character limit, 097).
+- **Never a live login in a check:** `tools/page_checks/sso_check.py` serves the page at both origins and answers for CCP (since 097 through the shared stand-in `sso_standin.py`: several made-up characters, a revoke ending the whole grant) with keys
   made per run; made-up tokens in the `madeUp…` form. The only live login is the owner's hand test on the dev app.
 - **Phase 2, Use my game location** (v2026.11.08.4, build queue 028; Project doc roadmap/sso-phase2-plan.md; LESSON #150): a switch on
   the profile's EVE tab (`#ppSw-loc`, `it.set.gameLoc` in `dscanIntel`). Without the permission it waits (above);
@@ -193,15 +213,18 @@ trip comes back without it or ESI answers 403 (the owner, 032). So:
     switch), `itGl.msg` with Log in again, and "No Local log for <name>…" only once the folder is read (`it.read`); otherwise the radios.
     No "Game location" line and no "your login isn't You" warning any more. `sso_game_check.py`.
   `ssoStart(want, from)` asks for `esi-location.read_location.v1` plus what the tab holds and what's on (`ssoWant`; EVE gives a later
-  login only what it asks for, the owner's hand test 2026-11-08, so every trip asks for all of `ssoWant()`, and the EVE tab says how many),
-  never a ship scope (the owner: no feature may suggest the page knows the fit you fly unless it reads ship and fit from the game). The
+  login only what it asks for, the owner's hand test 2026-11-08, so every trip asks for all of `ssoWant()`, and the EVE tab says how many).
+  The ship type permission (`SSO_SHIP`) is asked with every character in Add character's list (097, D5: "yes add it"); nothing reads it
+  before delivery 3, and no feature may suggest the page knows the fit you fly unless it reads ship and fit from the game (the owner). The
   checks run only when the token's `scp` has it (a trip back without it: SSO-07, off). So:
   - **The token goes out only through `esiFetch(url, init, kind, {scope})`:** ESI URLs only, checked before `ssoAccess()`; only there
     Authorization, `X-Compatibility-Date: ESI_COMPAT` (a date ESI answered, never a future one) and `X-User-Agent` (`ESI_UA`). Outside
-    that branch esiFetch still sends what it is given. `ssoAccess` is called only from esiFetch (check_request_gates).
-  - **Renewal** (`ssoAccess`/`ssoRenew`): lazy, under a minute left, one at a time per tab; refresh_token + Client ID, no secret; a new
-    refresh token saved first; invalid_grant ends the login (SSO-06); 429 waits Retry-After; else 30/60/120 s then 5 min. A duplicated
-    tab (same `tvSsoTab` answered on the `tv-sso` channel) drops its copy without revoking.
+    that branch esiFetch still sends what it is given. `ssoAccess` is called only from esiFetch and `shAuth` (check_request_gates).
+  - **Renewal** (`ssoAccess`/`ssoRenew`, one core `chRenewCore` shared with the Characters tab's login check `chCheck`, 097): lazy, under
+    a minute left, one at a time per character across this browser's tabs (a Web Lock `tv-sso:<id>`; a token another tab renewed a moment
+    ago is used as it is); refresh_token + Client ID, no secret; a new refresh token stored first; invalid_grant while another tab stored a
+    newer one: once more with it, else the login ends (SSO-06, nothing revoked); 429 waits Retry-After; else 30/60/120 s then 5 min. The
+    `tv-sso` channel announces a character added, changed or removed (`{chg}`, `{rm}`); 028's duplicated-tab check went with sessionStorage.
   - **The checks** (`itGameLoc`): on Intel's tick only, in the tab holding Intel's lock, while it runs, when the login is Intel's You;
     never before `Expires` (5 s floor), twice as long under 25% of the group's tokens, Retry-After on 420/429; 401 stops it for good
     (SSO-08), 403 turns it off (SSO-07). Newer wins (`itMySys` = `itGlSys` or the log's, `it.me.logAt`); amber when they differ; kept in
@@ -327,6 +350,10 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   add up their kills' ISK (zKillboard's values, `itIsk`). Near You's list scrolls inside its panel (052: the map's height less the rail's
   top and 8 px, `--it-mh`), "+N more systems below" (`itNearMore`, after a draw and on its scroll, never a timer); opening a row or a map press that keeps a route scrolls the list
   (`itNearShow`, never the page); a redraw keeps its scroll and focus. `intel_filters_check.py`.
+  One look for removing (build queue 097, E10/E14; the owner: "can we try to stick to a pattern?", then "should we even do red at all?"):
+  × (`button.x-close`, aria-label starting "Close") only closes a panel; removing an item is the trash button (`button.wh-lib.dl`,
+  `WH_LI.del`), drawn like the buttons beside it; red (`.mys-danger`) only on the button that commits a delete, in its confirm.
+  `check_ui_rules.py` (10).
   One close button (v2026.11.01.3): every info and settings panel (role="dialog") has the shared `button.x-close`, 32 px in its top
   right (44 px on a phone), at every width; Esc and a press outside still close, the focus back on the opener. Menus (⋮ fit actions,
   hull variants, slot menus, the My Fit picker on a wide window) have none. `check_ui_rules.py` (5), `close_buttons_check.py`.
@@ -784,10 +811,11 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
     both Workers, https and wss. Everything that arrives is checked again (`shCheck`: the server's own field rules) before it's drawn; names go
     through `escapeHtml`. Reconnects wait 2, 4, 8 ... 60 s ±30% (`shRetry`); `hello` carries the last seq; 4003 refused (its reason first),
     4004 deleted (the map leaves this browser). Errors WH-02..06.
-  - **Your characters** (the profile's EVE tab, `shCharsHtml`; the owner: "Every Local-log character (Recommended)"): a Track switch per
-    character with a Local log; a tracked one's jumps (`shTrackTick`, read like Intel's logs, also with Intel off) go to your own map and, as
-    ops, to the shared map in front; where they are goes to it as `here` (never stored). × on the login and Revoke all ask first, then log out
-    and revoke at CCP (`ssoLogout`), stop tracking and send a `here` without them; EVE's authorized-apps page is linked.
+  - **Your characters** (the profile's Characters tab, `shCharsHtml`; the owner: "Every Local-log character (Recommended)"; since 097 the
+    saved logins first): a Track switch per character; a tracked one's jumps (`shTrackTick`, read like Intel's logs, also with Intel off) go
+    to your own map and, as ops, to the shared map in front; where they are goes to it as `here` (never stored). Remove (the trash button)
+    and Revoke all ask first, then revoke at CCP (`chRemove`, `chRevokeAll`), stop tracking and send a `here` without them; EVE's
+    authorized-apps page is linked. Switching the selected character reconnects the map in front as it (`chUse`, a new ticket).
   - **Pilots in a system:** the server's `here` as a count on a box (`shDrawPilots`), the hover list (`shPilShow`, the canvas's own title
     emptied) and the System panel's Pilots here (`shPilSecHtml`).
   - **Online pilots only** (v2026.12.12.1, build queue 092; roadmap/online-pilots-plan.md, mockup `Claude outputs/online_pilots_mockup.html`; the owner:

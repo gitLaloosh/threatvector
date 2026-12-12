@@ -206,7 +206,7 @@ with sync_playwright() as p:
         ready(pg)
         setup_logs(pg); pg.evaluate('closeProfile(false)'); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.evaluate('closeProfile(false)'); pg.click('#intelPanel [data-it-act="folder"]'); pg.wait_for_timeout(400)
         if not pg.is_checked('[data-it-chan="region.intel"]'): pg.check('[data-it-chan="region.intel"]')
-        if not pg.is_checked(f'[data-it-me="{MAIN}"]'): pg.evaluate('closeProfile(false)'); pg.check(f'[data-it-me="{MAIN}"]')
+        if pg.query_selector(f'[data-it-me="{MAIN}"]') and not pg.is_checked(f'[data-it-me="{MAIN}"]'): pg.evaluate('closeProfile(false)'); pg.check(f'[data-it-me="{MAIN}"]')   # 097: a second tab starts logged in; with Use my game location on, You follows the login (054) and no radios show
         pg.wait_for_timeout(200); return pg
     def login(pg, scp=(LOC,), exp_s=1200, tab='madeUpTabId0028', tok='madeUpAccessToken', who=(MAIN, 'Your Main')):   # a login as if back from EVE (the flow itself is tested below)
         pg.evaluate("async ([id, nm, scp, exp, tab, rt, tok]) => { sso.who = {id, name: nm}; sso.access = tok; sso.exp = Date.now() + exp * 1000; sso.scp = scp; sso.lost = false;"
@@ -214,8 +214,9 @@ with sync_playwright() as p:
     def add_go(pg, scopes=None):   # 097: Add character's permission list (all six ticked unless scopes), CCP's button, the trip, the return
         prof(pg)
         if not pg.query_selector('#eveTab [data-sso="add-go"]'): pg.click('#eveTab .ch-bar [data-sso="add"]'); pg.wait_for_timeout(120)
-        for c_ in pg.query_selector_all('#eveTab [data-ch-perm]'):
-            if c_.is_checked() != (scopes is None or c_.get_attribute('data-ch-perm') in scopes): c_.click(); pg.wait_for_timeout(30)
+        for s_ in [x.get_attribute('data-ch-perm') for x in pg.query_selector_all('#eveTab [data-ch-perm]')]:   # each looked up again: a tick redraws the tab
+            c_ = pg.query_selector(f'#eveTab [data-ch-perm="{s_}"]')
+            if c_ and c_.is_checked() != (scopes is None or s_ in scopes): c_.click(); pg.wait_for_timeout(30)
         pg.click('#eveTab [data-sso="add-go"]'); pg.wait_for_url(DEV_ORIGIN + '/**', timeout=8000); ready(pg); pg.wait_for_timeout(800)
     def remove(pg, id_=MAIN):   # 097: the trash button on the character's row, then Remove and revoke (Log out is gone)
         prof(pg); pg.click(f'#eveTab [data-chc="rm"][data-id="{id_}"]'); pg.wait_for_timeout(100); pg.click('#eveTab [data-chc="yes"]'); pg.wait_for_timeout(500)
@@ -482,7 +483,7 @@ with sync_playwright() as p:
     check(len(LREQ) == n0, f'Intel off: no more requests ({len(LREQ) - n0})')
     # 097: the login is this browser's: another tab reloads logged in as the same character; nothing is dropped or revoked (028's
     # duplicated-tab check went with sessionStorage)
-    B.reload(); ready(B); B.wait_for_timeout(800); prof(B); sB, sA = st(B), st(A)
+    LOG.clear(); B.reload(); ready(B); B.wait_for_timeout(800); prof(B); sB, sA = st(B), st(A)
     srt = A.evaluate("() => chGet(%d).then(r => r && r.rt)" % MAIN)
     check(sB['who'] and sB['who']['id'] == MAIN and sA['who'] and srt == REFRESH and not any(x[0] == '/v2/oauth/revoke' for x in LOG),
           f"another tab of this browser: logged in as the same character after a reload; the first keeps it; nothing revoked ({sB['who']}, {srt})")

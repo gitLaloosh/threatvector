@@ -218,6 +218,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #190 "Offered, never picked" is for the riskier choice: a held-back safe step offered beside a risky one closes the hole. The finisher's safe trip was a card beside a risky step, so following the steps closed it; follow a planner's own recommended step to the end, over the whole range, in a check. See also #178.
 - #191 A time fixed so a result repeats must not cross a boundary the result depends on: cap it below the next change of state (a polarization ending), so what is shown matches what the game does.
 - #193 A stand-in socket must not stall the others, and a made-up sequence number must be put back: no close() inside Playwright's sync socket handlers; restore made-up state right after.
+- #194 When state moves to longer-lived storage, check what each race case relied on; and a database is deleted only once every connection to it has closed: a reload that now keeps the token no longer forced the race's renewal (its mutant passed); close the page's own connection before deleteDatabase.
 
 **Intel and live data (chat logs, zKillboard's feed)**
 
@@ -1414,7 +1415,9 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   (`refresh_token`) right after the code exchange, then a revoke; a copy of the page with a one-line trace in `ssoAccess`, `ssoRenew`,
   `ssoKeep`, `ssoLost` and `ssoEnd` named the caller (`ssoOnTick` → `ssoOnCheck` → `esiFetch`) on the run that failed.
 - **Do this instead:** keep one promise for each thing that replaces the login while it runs (`sso.retP` for the return, beside
-  `sso.renewP`), and make whatever asks for the token wait for it first (`esiFetch`'s login branch; `ssoAccess` itself may only be called from there). When an answer comes back for a login that was replaced
+  `sso.renewP`), and make whatever asks for the token wait for it first (`esiFetch`'s login branch, and since build queue 097 `shAuth`, the
+  shared map's login, which waits for `sso.retP` and the old login's move into the store, `ch.migP`; `ssoAccess` itself may only be called
+  from those two, `check_request_gates.py`). When an answer comes back for a login that was replaced
   meanwhile, drop it: return the newer token, or say "logged out meanwhile"; never end or revoke from a stale answer. A caller that
   waited checked its permission before the new token existed, so check it again once the token is in hand (`esiFetch`: SSO-07, nothing
   sent). Test a race by holding the stand-in's answer until the case lets it go (never by timing), and keep a mutant of each half.
@@ -3144,4 +3147,18 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **Do this instead:** in Playwright's sync socket routes, don't close a route from inside its handlers (leave `on_close` unset; make a server
   "down" another way, here `/auth` answering 503), and let the stand-in settle its own late sends before each answer. A test that feeds made-up
   state the real server never had (a `seq`, an id) puts it back right after, or every later case runs on a history that never happened.
+
+## 194. When state moves to longer-lived storage, check what each race case relied on; and a database is deleted only once every connection to it has closed
+
+- **What happened (build queue 097, at the build, 2026-12-12):** the saved logins moved the access token from a tab's memory into IndexedDB, so
+  it now survives a reload. `sso_game_check.py`'s race case (#157: back from EVE while logged in, the online check asking meanwhile) relied on
+  the reload having no token, which forced the renewal the race is about. With the token kept, nothing renewed: the case passed on the page and
+  on its mutant alike. Separately, the first Revoke all deleted the database with `indexedDB.deleteDatabase` while the page itself still held a
+  connection to it: the deletion waited ("blocked") and the database, key and all, stayed.
+- **How it was caught:** the mutants. Every case in `characters_check.py` and the 037 race cases run on a page with the rule broken, which must
+  fail them; the Revoke all mutant ("the key left behind") passed because the real page left it behind too.
+- **Do this instead:** when a change moves state to where it lives longer (memory to storage, a tab to the browser), re-read each race and
+  timing case for what it assumed about that state, make the case set it up itself (here the stored token is put near its end before the trip),
+  and keep its mutant. Before deleting an IndexedDB database, close this page's connection, and give every connection an `onversionchange` that
+  closes it, so other tabs let the deletion through. See also #157, #124.
 
