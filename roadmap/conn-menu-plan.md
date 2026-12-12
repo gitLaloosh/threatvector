@@ -1,6 +1,6 @@
 # Wormholes map: right-click a connection line to edit it; seven life values, counted down; every value shows on the line
 
-**Status:** BUILT 2026-12-12, v2026.12.12.3, branch `095-conn-menu` (the "Built" section at the end). Was: PLAN READY 2026-12-12, queued as 095 (`claude/build-queue/095-conn-menu.md`; the owner, after the revised mockup: "queue it"). Written by the research session against main 58583c7, v2026.12.12.1. Mockup `conn_menu_mockup.html` (section 11). check_plan_sources: 0 problems. No questions open.
+**Status:** BUILT 2026-12-12, v2026.12.12.3, pull request #111, branch `095-conn-menu` (the "Built" section at the end). Was: PLAN READY 2026-12-12, queued as 095 (`claude/build-queue/095-conn-menu.md`; the owner, after the revised mockup: "queue it"). Written by the research session against main 58583c7, v2026.12.12.1. Mockup `conn_menu_mockup.html` (section 11). check_plan_sources: 0 problems. No questions open.
 **Build review 2026-12-12** (build session, against main baba728, v2026.12.12.2): the mockup's `patch.py` still applies (all 14 replacements match once); 093 and 094 didn't touch this code; `server/` unchanged. Answers D14–D16 (section 2); snapping to the grid added to this build at the owner's word (section 13, D17–D24). Sections 4, 6, 7, 8, 9, 10, 11 and 12 corrected for them.
 
 Backlog: [[dscan-backlog-12]] "Wormholes map: right-click a connection line to edit it (life, mass, size), the line shows the change"; and "Wormholes map: snap systems to the grid (switch in Wormholes settings)" (section 13).
