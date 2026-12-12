@@ -11,6 +11,11 @@ CCP's wormhole systems from the page's own table (INTEL_WH); the numbers from IT
   * INTEL_WH.effc (tools/jump_table_update.py): the beacon's own class wins (a shattered system at its beacon's class; a C3 system whose
     beacon says 2 shows class 2); an effc of the wrong length is not used;
   * whEffTxt (the hovers): "Pulsar: Shield HP +58% · …";
+  * build queue 093 (Project doc roadmap/wh-effect-colours-plan.md; the owner: "effect values should be green for bufffs and red for debuffs",
+    judged from your own ship's side, D1/D2): this check's own table of every line's direction (DIR_LOW / DIR_HIGH, written from the owner's
+    rule, not read from the page) covers every line in IT_WH_EFF_MOD and equals the page's WH_EFF_LOW; the System panel's numbers for one
+    system of each effect are good (green) when they help and bad (red) when they hurt; the owner's C3 Cataclysmic Variable row by row; the
+    computed colours;
   * mutants; no page errors.
 """
 import sys, os, re, json, tempfile
@@ -47,6 +52,22 @@ def pyfa_rows():   # {letter: {class: sorted percents}} straight from the beacon
         out.setdefault(L[m.group(2)], {})[m.group(1)] = sorted(rows)
     return out
 
+# 093: the direction of every line, from the owner's rule (D1: your own ship's side; D2: the seven where smaller helps). Not read from the page:
+# a line a game update adds or renames fails until someone decides its direction here.
+DIR_LOW = {'Inertia (align time)', 'Capacitor recharge time', 'Missile explosion radius', 'Armor damage taken', 'Shield damage taken', 'Signature radius',
+           'Overheat damage to modules'}
+DIR_HIGH = {'Shield HP', 'Armor HP', 'Ship max speed', 'Targeting range', 'Capacitor capacity', 'Turret, missile, drone and fighter damage',
+            'Small turret, light missile and rocket damage', 'Turret and drone tracking', 'Missile velocity', 'Missile explosion velocity',
+            'Local armor repair', 'Local shield boost', 'Remote armor repair', 'Remote shield repair', 'Remote capacitor transfer',
+            'Neutralizer and nosferatu amount', 'Stasis web strength', 'Target painter strength', 'Smartbomb range', 'Smartbomb and bomb damage',
+            'Overheat bonuses'}
+def want_cls(w, v): return '' if not v else ('good' if (v > 0) == (w in DIR_HIGH) else 'bad')
+# the owner's screenshot, a C3 Cataclysmic Variable (the plan's section 2)
+CV3 = [['Capacitor capacity', '+58%', 'good'], ['Capacitor recharge time', '+29%', 'bad'], ['Local armor repair', '−29%', 'bad'],
+       ['Local shield boost', '−29%', 'bad'], ['Remote armor repair', '+58%', 'good'], ['Remote shield repair', '+58%', 'good'],
+       ['Remote capacitor transfer', '−29%', 'bad']]
+ROWSC = "() => { const e = document.querySelector('#whPnSum [data-wh-eff]'); if(!e) return null; const k = [...e.children]; const o = []; for(let i = 0; i + 1 < k.length; i += 2) o.push([k[i].textContent, k[i + 1].textContent, k[i + 1].className, getComputedStyle(k[i + 1]).color]); return o; }"
+
 SEED = """() => { const T = whTable(), pick = (f) => T.ids.find((id, i) => f(i));
   const c3p = pick(i => T.cls[i] === '3' && T.eff[i] === 'p' && /^J\\d{6}$/.test(T.names[i])), sh = pick(i => T.cls[i] === 's' && T.eff[i] !== '-'),
         dr = pick(i => T.cls[i] === 'd' && T.eff[i] !== '-'), none = pick(i => T.cls[i] === '2' && T.eff[i] === '-');
@@ -64,7 +85,7 @@ def start(b, html, w, errs, h=900):
     pg.wait_for_timeout(300); pg.evaluate("switchTab('wh')"); pg.wait_for_timeout(200)
     return ctx, pg
 
-def cases(b, html, parts=('table', 'panel', 'none', 'effc')):
+def cases(b, html, parts=('table', 'panel', 'colour', 'none', 'effc')):
     out, errs = [], []
     ctx, pg = start(b, html, 1440, errs); ev = pg.evaluate
     S = ev(SEED)
@@ -88,6 +109,29 @@ def cases(b, html, parts=('table', 'panel', 'none', 'effc')):
             out.append('the rows sit right under the Effect line')
         ev(OPEN, S['none']); pg.wait_for_timeout(100)
         if ev(ROWS) is not None: out.append('no effect: no rows')
+    if 'colour' in parts:
+        lines = set(ev("() => Object.values(IT_WH_EFF_MOD).flatMap(e => e.l)"))
+        if DIR_LOW & DIR_HIGH or len(DIR_LOW) != 7 or len(DIR_LOW | DIR_HIGH) != 28: out.append('the check\'s own direction table: 7 smaller-is-better and 21 bigger-is-better lines')
+        if lines - (DIR_LOW | DIR_HIGH): out.append(f'a line with no direction in this check (decide it with the owner): {sorted(lines - (DIR_LOW | DIR_HIGH))}')
+        low = set(ev("() => typeof WH_EFF_LOW === 'undefined' ? [] : [...WH_EFF_LOW]"))
+        if low - lines: out.append(f'WH_EFF_LOW names a line IT_WH_EFF_MOD doesn\'t have: {sorted(low - lines)}')
+        if low != DIR_LOW: out.append(f'WH_EFF_LOW should be the owner\'s seven smaller-is-better lines: missing {sorted(DIR_LOW - low)}, extra {sorted(low - DIR_LOW)}')
+        ids = ev("""() => { const T = whTable(), out = {}; for(const L of Object.keys(IT_WH_EFF_MOD)){ const id = T.ids.find((x, i) => T.eff[i] === L && whEffCls(x) === '3' && /^J\\d{6}$/.test(T.names[i])); if(id) out[L] = id; }
+          const t0 = Date.now() - 1800e3; Object.values(out).forEach((id, i) => whSeen(id, t0 + i * 60e3, false)); whSave(); return out; }""")
+        if sorted(ids) != sorted(ev("Object.keys(IT_WH_EFF_MOD)")): out.append(f'a C3 system of each effect for the colour case: {ids}')
+        good = bad = None
+        for L, n in sorted(ids.items()):
+            ev(OPEN, n); pg.wait_for_timeout(100)
+            rows = ev(ROWSC) or []
+            want = [[w, ev("(v) => whEffPct(v)", v), want_cls(w, v)] for w, v in ev("(n) => whEffLines(n)", n)]
+            got = [r[:3] for r in rows]
+            if not rows or got != want: out.append(f'{L}: each number green when it helps your ship, red when it hurts: {got} (want {want})')
+            for r in rows:
+                if r[2] == 'good' and good is None: good = r[3]
+                if r[2] == 'bad' and bad is None: bad = r[3]
+            if L == 'c' and got != CV3: out.append(f'the owner\'s C3 Cataclysmic Variable: {got}')
+        if good != 'rgb(63, 185, 80)': out.append(f'a good number is --it-clear, rgb(63, 185, 80): {good}')
+        if bad != 'rgb(240, 139, 126)': out.append(f'a bad number is #f08b7e, rgb(240, 139, 126): {bad}')
     if 'none' in parts:
         # 063: the page's INTEL_WH has effc since the Jump table data pull request of build 3720952 (#72): with it, a shattered or Drifter
         # system shows its beacon's own class's numbers (CCP's data, nothing guessed); a table without it (an older page) shows the name alone
@@ -122,6 +166,9 @@ MUTANTS = [
     ('the strength from the system\'s class with effc', "  if(T.effc) return /^[1-6]$/.test(T.effc[i]) ? T.effc[i] : null;\n", "", ('effc',)),
     ('a guess for shattered systems', "  return /^[1-6]$/.test(T.cls[i]) ? T.cls[i] : null;\n}", "  return /^[1-6]$/.test(T.cls[i]) ? T.cls[i] : '6';\n}", ('none',)),
     ('the sign turned', "return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}%`;", "return `${v > 0 ? '−' : v < 0 ? '+' : ''}${Math.abs(v)}%`;", ('panel',)),
+    ('093: a word dropped from WH_EFF_LOW', "'Armor damage taken', 'Shield damage taken', 'Signature radius', 'Overheat", "'Armor damage taken', 'Shield damage taken', 'Overheat", ('colour',)),
+    ('093: good and bad swapped', "(v > 0) !== WH_EFF_LOW.has(w) ? 'good' : 'bad'", "(v > 0) !== WH_EFF_LOW.has(w) ? 'bad' : 'good'", ('colour',)),
+    ('093: the red number\'s colour removed', " .wh-kv > b.bad{color:#f08b7e;}", "", ('colour',)),
     ('no rows under Effect', "<b>${escapeHtml(eff || 'none')}</b></div>${whEffKvHtml(n)}`", "<b>${escapeHtml(eff || 'none')}</b></div>`", ('panel',)),
 ]
 
@@ -137,7 +184,7 @@ if __name__ == '__main__':
         b = p.chromium.launch()
         out, errs = cases(b, HTML)
         for o in out: check(False, o)
-        check(not out, 'Effects: every effect at every class, the panel\'s rows, shattered and Drifter without numbers, effc')
+        check(not out, 'Effects: every effect at every class, the panel\'s rows, green / red by the owner\'s rule, shattered and Drifter without numbers, effc')
         check(not errs, f'no page errors {errs[:3]}')
         for name, old, new, parts in MUTANTS:
             if PAGE.count(old) != 1: check(False, f'mutant "{name}": its line isn\'t in the page once'); continue
