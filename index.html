@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JgtvJwb1whqHtMNrnCbIYay1wb2pGTKEtM6M1p/WLBw='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P1LT1hq/f2qp7SG5v82MmnNIk370N0DX/bRCZH1Aj8E='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3647,6 +3647,7 @@
   .sh-pil{position:absolute; z-index:5; min-width:200px; max-width:min(320px, calc(100% - 8px)); padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--panel); box-shadow:0 8px 24px rgba(0,0,0,.5); pointer-events:none; font:12px var(--sans);} .sh-pil[hidden]{display:none;}
   .sh-pilh{font:700 12px var(--sans); color:var(--heading); margin-bottom:4px;} .sh-pilf{margin-top:4px; padding-top:4px; border-top:1px solid var(--line); color:var(--text-dim); font-size:11px;}
   .sh-pr{display:flex; align-items:center; gap:6px; padding:2px 0;} .sh-pr .sh-av{width:22px; height:22px;} .sh-pn{color:var(--heading); font-weight:600;} .sh-pils{display:flex; flex-direction:column; margin-bottom:6px;}
+  .sh-pr.sh-dim .sh-av, .sh-pr.sh-dim .sh-pn{opacity:.55;} .sh-pst{color:var(--text-dim); font-size:11px; white-space:nowrap;}   /* 092 (D6): logged off / status unknown */
   .sh-chs{display:flex; flex-direction:column;}
   .sh-ch{display:flex; align-items:center; gap:10px; padding:8px 4px; border-top:1px solid var(--line); min-height:48px; font:13px var(--sans);} .sh-ch:first-child{border-top:0;} .sh-ch .sh-av{width:30px; height:30px; border-radius:50%;}
   .sh-ch .sso-tag{margin-left:6px;} .sh-tr{display:inline-flex; align-items:center; gap:8px; font:12px var(--sans); color:var(--text-dim);} .sh-revr{display:flex; justify-content:flex-end; gap:8px;} button.sh-revall{color:var(--danger);} a.sh-lnk{color:var(--cyan);}
@@ -3698,7 +3699,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.11.3</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.12.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4050,9 +4051,9 @@ const CARD_INFO = {
   "[Log out] Ends the login and its permissions with EVE in this tab and clears Your pilot; your picks stay for the next login. It doesn't sign you out of EVE's own website. You can also remove Threat Vector there (Manage on EVE's site)."
  ],
  "side#online": [
-  "Show when I'm online in EVE asks EVE about once a minute whether your logged-in character is in the game: a green dot on your portrait when online; a grey dot and a greyed portrait when logged off.",
+  "Show when I'm online in EVE asks EVE about once a minute whether your logged-in character is in the game: a green dot on your portrait when online; a grey dot and a greyed portrait when logged off. It also tells shared maps that your tracked character is online.",
   "When Intel runs for that character and it logs off, Intel says so, with a button to stop it; Intel never stops by itself.",
-  "[Tabs and what's kept] Only one Threat Vector tab asks for each character; a tab in the background asks only while it runs Intel. Log out stops the checks; the switch stays on for your next login. What EVE answers is kept in memory only."
+  "[Tabs and what's kept] Only one Threat Vector tab asks for each character; a tab in the background asks only while it runs Intel, or shows a live shared map with that character tracked. Log out stops the checks; the switch stays on for your next login. What EVE answers is kept in memory only."
  ],
  "side#eve": [
   "With this on and EVE's OK, your corporation's and alliance's EVE contacts decide who is friendly and hostile everywhere in the tool; an NPC corporation has none, so its pilots use the typed lists.",
@@ -4158,7 +4159,7 @@ const CARD_INFO = {
  "whmap#shared": [
   "A shared map is a chain everyone on its list sees and changes live. Switch maps with the map's name at the top left; your own map stays as it is, only in this browser.",
   "[Who's on the list] As EVE's access lists: Admin, Manager, Member, Viewer, Blocked; characters, corporations and alliances. You open it with your EVE login. Admins and Managers change the list here: drag a member onto a role, or pick members and press one.",
-  "[Your characters] Characters you track (your profile's EVE tab) add their jumps to the map in front and to your own, and show where they are while this site is open. Where they are isn't stored.",
+  "[Your characters] Characters you track (your profile's EVE tab) add their jumps to the map in front and to your own, and show where they are while this site is open. Only pilots EVE says are online show, unless Wormholes settings › Pilots shows logged-off ones too; a logged-off character's place is never sent. Where they are isn't stored.",
   "[Offline] When the server can't be reached, or you're a Viewer, the map is read-only; it catches up when it's back.",
   "[What's kept] The chain with its labels, notes, signatures and layout, and its list, on Threat Vector's server until an Admin deletes the map. Remove all can be restored until the next Remove all."
  ],
@@ -26047,7 +26048,7 @@ function ssoOnSave(v){ ssoOn.show = !!v; try{ localStorage.setItem(SSO_ON_KEY, J
 function ssoOnHere(){ try{ return !!it.on; }catch(e){ return false; } }   // this tab runs Intel
 function ssoOnHidden(){ return typeof document !== 'undefined' && !!document.hidden; }
 function ssoOnHas(){ return sso.scp === null ? true : ssoHeld(SSO_ON); }   // after a reload unknown until the first check renews the token
-function ssoOnCan(){ return !!(ssoOn.show && sso.who && !ssoOn.stop && ssoOnHas() && !sso.leaving && !sso.starting && (ssoOnHere() || !ssoOnHidden())); }
+function ssoOnCan(){ return !!(ssoOn.show && sso.who && !ssoOn.stop && ssoOnHas() && !sso.leaving && !sso.starting && (ssoOnHere() || shOnWanted() || !ssoOnHidden())); }   // 092 (D3): also hidden while a live shared map tracks this character
 // what this tab shows: true online, false logged off, null nothing (off, logged out, no permission, not checked yet)
 function ssoOnShown(){ const s = ssoOn.st; return ssoOn.show && sso.who && ssoOnHas() && s && s.id === sso.who.id ? s.online : null; }
 function ssoOnPortrait(){ try{ return ssoOnShown(); }catch(e){ return null; } }   // renderProfile may run before this part of the script has
@@ -26179,6 +26180,7 @@ function ssoOnInit(){
 // What it shows: the portrait (renderProfile), the row in the Pilot section, Intel's line; each only when it changed
 function ssoOnRedraw(){
   ssoOnPaint();
+  try{ shTrackHere(); shPilSetPaint(); }catch(e){ /* before the shared maps part of the script has run */ }   // 092 (D2): a change of online state goes to the shared map in front
   renderSidePanel();   // 032: the EVE tab's line and the Pilot tab's Status, each written only when it changed
   ssoOnIntelPaint();
 }
@@ -36671,7 +36673,9 @@ function whShellHtml(){
     + `${whAddSelHtml('life')}${whAddSelHtml('mass')}${whAddSelHtml('size')}<label class="wh-dr"><input type="checkbox" name="dr"> Drifter</label><button type="submit">Add</button></form></div>`
     + `<div class="wh-pop hm-pop" data-pop="mass" role="dialog" aria-label="Crit or roll a hole" hidden></div>`   // 070: drawn by hmPaint while open
     + `<div class="wh-pop" data-pop="set" role="dialog" aria-label="Wormholes settings" hidden><div class="wh-poph">Wormholes settings<button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></div>`
-    + `<div class="wh-sub">Map</div><button type="button" data-wh-z="arr">Rearrange as a tree</button><div class="wh-note">Lays the chain out again as a tree from Home (else where you came in), dropping where you moved them; locked systems stay where they are.</div></div>`
+    + `<div class="wh-sub">Map</div><button type="button" data-wh-z="arr">Rearrange as a tree</button><div class="wh-note">Lays the chain out again as a tree from Home (else where you came in), dropping where you moved them; locked systems stay where they are.</div>`
+    + `<div class="wh-sub">Pilots</div><label class="wh-lz"><input type="checkbox" class="mys-sw" role="switch" data-wh-sw="pilall"> Show logged-off pilots</label>`   // 092 (D5)
+    + `<div class="wh-note">Off: only pilots EVE says are online. Pilots tracked only by their Local log count as unknown.</div><div class="wh-note" data-wh-pilme hidden></div></div>`
     + `<div class="wh-pop" data-pop="types" role="dialog" aria-label="Hole types" hidden>${whTyHeadHtml()}<div data-wh-ty-body></div></div>`   // 083: drawn by whTyPaint while open
     + shPopsHtml()   // 090: Maps and the map's panel
     + `<div class="wh-pop" data-pop="share" role="dialog" aria-label="Share your chain" hidden><div class="wh-poph">Share your chain<button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></div>`
@@ -37596,6 +37600,7 @@ function whPop(k){
   el.querySelectorAll('[data-wh-pop]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.whPop === k && !!open)));
   if(k === 'add' && open){ const f = el.querySelector('.wh-addf'); whAddLinkList(f); f.sys.focus(); }
   if(k === 'share' && open) whShareOpen();
+  if(k === 'set' && open) shPilSetPaint();   // 092 (D5)
   if(k === 'mass' && open) hmOpen();   // 070
   if(k === 'types' && open){ whTy.pick = null; whTy.det = ''; whTyPaint(true); }   // 083
   if((k === 'maps' || k === 'live') && open){ sh.form = k === 'maps' ? sh.form : ''; shPaintPops(); if(k === 'maps') shMine(); if(fm) shAclNames(fm); }   // 090
@@ -39296,6 +39301,7 @@ function shRetry(m){
   m.retryAt = Date.now() + ms; clearTimeout(m.timer); m.timer = setTimeout(() => { m.timer = 0; shConnect(m); }, ms); shPaint();
 }
 function shClosed(m, code){
+  ssoOnPump();   // 092 (D3): no live shared map: a hidden tab stops asking whether you're online
   if(code === 4004){ const nm = m.name; shForget(m.id); whMsg(`${nm} was deleted by an Admin.`, true); return; }   // D12a
   if(code === 4003 || code === 4000){ m.why = code === 4000 ? 'old' : 'refused'; shPaint(); return; }   // refused (its reason came first) or an older page
   shRetry(m);
@@ -39303,7 +39309,8 @@ function shClosed(m, code){
 // one message from the server (server/core/room.mjs): checked, applied to the server's copy, your unconfirmed changes again on top (D10)
 function shMsg(m, raw){
   let o; try{ o = JSON.parse(raw); }catch(e){ return; } if(!o || typeof o !== 'object') return;
-  const ppl = (a) => (Array.isArray(a) ? a : []).filter(x => x && Number.isInteger(x.id) && x.id > 0).slice(0, 200).map(x => ({id: x.id, name: whTxt(x.name, 40), ...(x.sys !== undefined ? {sys: shSysOk(x.sys) ? x.sys : 0} : {})}));
+  const ppl = (a) => (Array.isArray(a) ? a : []).filter(x => x && Number.isInteger(x.id) && x.id > 0).slice(0, 200).map(x => ({id: x.id, name: whTxt(x.name, 40), ...(x.sys !== undefined ? {sys: shSysOk(x.sys) ? x.sys : 0} : {}),
+    ...(typeof x.on === 'boolean' ? {on: x.on} : {}), ...(Number.isFinite(x.at) ? {at: x.at} : {})}));   // 092 (D4): here's online state and when its place was read
   const meta = () => { if(SH_ROLES.includes(o.role)) m.role = o.role; if(typeof o.name === 'string' && o.name) m.name = whTxt(o.name, 32); if(o.who) m.who = ppl(o.who); if(o.here) m.here = ppl(o.here).filter(x => x.sys);
     if(Array.isArray(o.acl)) shAclSet(m, o.acl); else if(o.t !== 'snap' || !o.restored) m.acl = m.role === 'admin' || m.role === 'manager' ? m.acl : null; };
   switch(o.t){
@@ -39320,7 +39327,7 @@ function shMsg(m, raw){
     case 'err': return shErr(m, o);
   }
 }
-function shLive(m){ m.conn = 'live'; m.tries = 0; m.why = ''; const L = shList(); if(!L.maps.some(x => x.id === m.id)){ L.maps.push({id: m.id, name: m.name}); shListSave(); } else { const x = L.maps.find(y => y.id === m.id); if(x.name !== m.name){ x.name = m.name; shListSave(); } } shTrackHere(); }
+function shLive(m){ m.conn = 'live'; m.tries = 0; m.why = ''; ssoOnPump(); const L = shList(); if(!L.maps.some(x => x.id === m.id)){ L.maps.push({id: m.id, name: m.name}); shListSave(); } else { const x = L.maps.find(y => y.id === m.id); if(x.name !== m.name){ x.name = m.name; shListSave(); } } shTrackHere(); }
 function shErr(m, o){
   const e = String(o.e || ''), p = o.id !== undefined ? m.pend.find(x => x.id === o.id) : null;
   if(e === 'slow-down' && p){ p.sent = false; clearTimeout(m.slowT); m.slowT = setTimeout(() => shFlush(m), SH_SLOW_MS); return; }   // the server's change cap: sent again shortly
@@ -39677,7 +39684,7 @@ function shTrackSave(){ whPut(SH_TRACK_KEY, {v: 1, on: [...shTrack()]}); }
 function shTrk(id){ if(!sh.trk) sh.trk = new Map(); let t = sh.trk.get(id); if(!t){ t = {last: null, t: 0, st: null, file: '', name: ''}; sh.trk.set(id, t); } return t; }
 function shTrackSet(id, on){
   const T = shTrack(); if(on) T.add(id); else { T.delete(id); if(sh.trk) sh.trk.delete(id); }
-  shTrackSave(); shTrackArm(); shTrackHere(); if(whS && whS.el){ whS.drawKey = ''; whPaint(true); }
+  shTrackSave(); shTrackArm(); shTrackHere(); ssoOnPump(); shPilSetPaint(); if(whS && whS.el){ whS.drawKey = ''; whPaint(true); }   // 092 (D3)
 }
 function shTrackArm(){
   const want = shTrack().size > 0 && !!(it && it.dir);
@@ -39686,6 +39693,7 @@ function shTrackArm(){
 }
 // the newest Local log of each tracked character (looked for again every 30 s: a relog starts a new file), then what each says since the last read
 async function shTrackTick(){
+  shTrackHere();   // 092 (D2): an online answer older than SH_ON_FRESH_MS turns the pilot unknown; sent only when what goes out changed
   if(sh.trkBusy || !it.dir || it.perm === 'prompt' || it.perm === 'denied') return; sh.trkBusy = true;
   try{
     const T = shTrack(), now = Date.now();
@@ -39722,14 +39730,32 @@ function shTrkJump(a, b, t){
   shOnOwn(() => { whAddSys(a, t); whAddSys(b, t); whAddLink(a, b, t); whSave(); });
   const m = shFront(); if(m && !shRo(m)){ whAddSys(a, t); whAddSys(b, t); whAddLink(a, b, t); whSave(); }
 }
-function shMyPilots(){ return [...shTrack()].map(id => ({id, name: (sh.trk && sh.trk.get(id) && sh.trk.get(id).name) || ((it.chars && it.chars.get(id)) || {}).name || '', sys: sh.trk && sh.trk.get(id) ? sh.trk.get(id).last : null})).filter(x => x.sys); }
+// 092 (D2): your tracked pilots with what's known of them: on (the login's character only, from Show when I'm online in EVE, its answer
+// under SH_ON_FRESH_MS old; every other one null, unknown) and at (when its place was read, the Local log line's time)
+const SH_ON_FRESH_MS = 300000;   // the owner: "5 minutes (Recommended)": a tab takes the online check over after 3 minutes of silence (SSO_ON_STALE_MS)
+function shOnNow(id){
+  if(!sso.who || id !== sso.who.id) return null;
+  const v = ssoOnShown(), st = ssoOn.st; if(v === null || !st || !(Date.now() - st.at < SH_ON_FRESH_MS)) return null;
+  return v;
+}
+function shMyPilots(){ return [...shTrack()].map(id => { const t = sh.trk && sh.trk.get(id); return {id, name: (t && t.name) || ((it.chars && it.chars.get(id)) || {}).name || '', sys: t ? t.last : null, on: shOnNow(id), at: t && Number.isFinite(t.t) && t.t > 0 ? Math.round(t.t) : 0}; }).filter(x => x.sys); }
+// what goes to the shared map: never a logged-off character's place (the owner: "Not sent; sender opts in (Recommended)"); on only when known
+function shHereOut(){ return shMyPilots().filter(x => x.on !== false).slice(0, 50).map(x => ({id: x.id, name: x.name.slice(0, 40), sys: x.sys, ...(x.on === true ? {on: true} : {}), ...(x.at ? {at: x.at} : {})})); }
+// D3: this tab keeps asking EVE whether you're online while a live shared map you may edit tracks your login's character, also hidden
+function shOnWanted(){ try{ const m = shFront(); return !!(m && m.conn === 'live' && m.role !== 'viewer' && sso.who && shTrack().has(sso.who.id)); }catch(e){ return false; } }
 function shTrackHere(){
   const m = shFront(); if(!m || m.conn !== 'live' || m.role === 'viewer') return;
-  const pilots = shMyPilots().slice(0, 50).map(x => ({id: x.id, name: x.name.slice(0, 40), sys: x.sys})), k = JSON.stringify(pilots);
+  const pilots = shHereOut(), k = JSON.stringify(pilots);   // 092: on and at in the key, so a change of online state is sent
   if(m.hereSent === k) return; m.hereSent = k; shSend(m, {t: 'here', pilots});
 }
 // who's in a system (D3a): on a shared map every member's switched-on pilots (the server's `here`), on your own map your own
-function shPilotsAt(id){ const m = shFront(); return (m ? m.here : shMyPilots()).filter(x => x.sys === id); }
+// 092 (D5): show logged-off and unknown pilots too (off, the default: only those EVE says are online; the owner: "default should be set to online only")
+const SH_PIL_ALL_KEY = 'tvWhPilAll';
+function shPilAll(){ if(sh.pilAll === undefined){ try{ sh.pilAll = JSON.parse(localStorage.getItem(SH_PIL_ALL_KEY) || 'false') === true; }catch(e){ sh.pilAll = false; } } return sh.pilAll; }
+function shPilAllSet(v){ sh.pilAll = !!v; try{ localStorage.setItem(SH_PIL_ALL_KEY, JSON.stringify(!!v)); }catch(e){ /* this visit only */ } }
+// D6: every pilot in a system, online first; shPilotsAt is what the box tag, the mouse-over list and Pilots here show (both maps)
+function shPilotsIn(id){ const m = shFront(); return (m ? m.here : shMyPilots()).filter(x => x.sys === id).sort((a, b) => (b.on === true) - (a.on === true)); }
+function shPilotsAt(id){ const L = shPilotsIn(id); return shPilAll() ? L : L.filter(x => x.on === true); }
 function shDrawPilots(c, C, font){
   const M = whS.M; if(!M) return;
   for(const [n, p] of M.P){
@@ -39741,20 +39767,31 @@ function shDrawPilots(c, C, font){
     c.fillText(txt, x + 13, y + 10);
   }
 }
-function shPilRowsHtml(L){ return L.map(x => `<div class="sh-pr">${shAvHtml('char', x.id, x.name)}<span class="sh-pn">${escapeHtml(x.name || 'a pilot')}</span></div>`).join(''); }
+function shPilRowsHtml(L){ return L.map(x => { const st = x.on === true ? '' : x.on === false ? 'logged off' : 'status unknown';   // 092 (D6): dimmed with its word
+  return `<div class="sh-pr${escapeHtml(st ? ' sh-dim' : '')}">${shAvHtml('char', x.id, x.name)}<span class="sh-pn">${escapeHtml(x.name || 'a pilot')}</span>${shPstHtml(st)}</div>`; }).join(''); }
+function shPstHtml(st){ return st ? `<span class="sh-pst">${escapeHtml(st)}</span>` : ''; }
+function shPilCountTxt(L){ const on = L.filter(x => x.on === true).length; return `${L.length} pilot${L.length === 1 ? '' : 's'}${on < L.length ? ` · ${on} online` : ''}`; }
 // the mouse-over list beside a box; while it shows it replaces the browser's own tooltip, whose words become its last line (the owner's screenshot)
 function shPilShow(n, q){
   const box = whS.el && whS.el.querySelector('.wh-box'); if(!box) return false;
   let pop = box.querySelector('.sh-pil'); const L = n === null ? [] : shPilotsAt(Number(n));
   if(!L.length){ if(pop) pop.hidden = true; return false; }
   if(!pop){ pop = document.createElement('div'); pop.className = 'sh-pil'; pop.setAttribute('role', 'tooltip'); box.appendChild(pop); }
-  pop.innerHTML = `<div class="sh-pilh">${escapeHtml(`${whName(n)} · ${L.length} pilot${L.length === 1 ? '' : 's'}`)}</div>${shPilRowsHtml(L)}<div class="sh-pilf">${escapeHtml(whHoverTxt(n))}</div>`;
+  pop.innerHTML = `<div class="sh-pilh">${escapeHtml(`${whName(n)} · ${shPilCountTxt(L)}`)}</div>${shPilRowsHtml(L)}<div class="sh-pilf">${escapeHtml(whHoverTxt(n))}</div>`;
   pop.hidden = false;
   const M = whS.M, p = M.P.get(n), bw = box.clientWidth, bh = box.clientHeight, x = (p.x + WH_NW - M.cam.x) * M.cam.s + 6, y = (p.y - M.cam.y) * M.cam.s;
   pop.style.left = Math.max(4, Math.min(x, bw - pop.offsetWidth - 4)) + 'px'; pop.style.top = Math.max(4, Math.min(y, bh - pop.offsetHeight - 4)) + 'px';
   return true;
 }
-function shPilSecHtml(n){ const L = shPilotsAt(Number(n)); return L.length ? `<div class="wh-sub">${escapeHtml(`Pilots here · ${L.length}`)}</div><div class="sh-pils">${shPilRowsHtml(L)}</div>` : ''; }
+// 092 (D5): the settings' Pilots part, drawn when the settings open and when what it says changes (the popover is built once)
+function shPilSetPaint(){
+  const el = whS && whS.el; if(!el) return;
+  const sw = el.querySelector('[data-wh-sw="pilall"]'); if(sw && sw !== document.activeElement) sw.checked = shPilAll();
+  const me = el.querySelector('[data-wh-pilme]'); if(!me) return;
+  const t = sso.who && shTrack().has(sso.who.id) && !ssoOn.show ? `${sso.who.name} shows as online once Show when I'm online in EVE is on (your profile's EVE tab).` : '';
+  if(me.textContent !== t) me.textContent = t; me.hidden = !t;   // your logged-in pilot has no online state without the online check
+}
+function shPilSecHtml(n){ const L = shPilotsAt(Number(n)); return L.length ? `<div class="wh-sub">${escapeHtml(`Pilots here · ${shPilCountTxt(L)}`)}</div><div class="sh-pils">${shPilRowsHtml(L)}</div>` : ''; }
 // the EVE tab's Your characters section (D15), above its EVE connection section
 function shCharsHtml(){
   const T = shTrack(), chars = it && it.chars ? [...it.chars.values()] : [], me = sso.who ? sso.who.id : 0;
@@ -39789,7 +39826,7 @@ function shCharsWire(){
       const all = sh.revAsk === 'all', who = sso.who; sh.revAsk = null;
       if(who) ssoLogout();   // logs out and revokes the refresh token at CCP (ssoRevoke), as Log out does
       if(all){ shTrack().clear(); sh.trk = new Map(); } else if(who) shTrackSet(who.id, false);
-      shTrackSave(); shTrackArm(); const m = shFront(); if(m){ m.hereSent = ''; if(m.conn === 'live' && m.role !== 'viewer') shSend(m, {t: 'here', pilots: all ? [] : shMyPilots()}); }
+      shTrackSave(); shTrackArm(); const m = shFront(); if(m){ m.hereSent = ''; if(m.conn === 'live' && m.role !== 'viewer') shSend(m, {t: 'here', pilots: all ? [] : shHereOut()}); } ssoOnPump();
       sh.revDone = all ? 'Revoked: logged out, the EVE permission withdrawn, all tracking stopped.' : `${who ? who.name : 'The character'} removed: its EVE permission was withdrawn and its tracking stopped.`;
       if(whS && whS.el){ whS.drawKey = ''; whPaint(true); } renderEveTab(); return;
     }
@@ -39835,6 +39872,7 @@ function whWire(el){
     if(f.dataset.whTyFrom !== undefined){ whTy.pick = f.value; whTy.det = ''; whTyPaint(true); const e = whS.el.querySelector('[data-wh-ty-from]'); if(e) e.focus({preventScroll: true}); return; }   // 083: the phone's From
     if(f.closest('[data-wh-ed]')){ whEdit(f); return; }
     if(f.name === 'link' && f.closest('.wh-addf')){ whAddTyList(f.form); return; }   // 061 (D6)
+    if(f.dataset.whSw === 'pilall'){ shPilAllSet(f.checked); whS.drawKey = ''; whPaint(true); whS.pn = {}; whPanels(); return; }   // 092 (D5): both maps, redrawn once
     if(f.dataset.whSw === 'lazy'){ whS.sg.lazy = f.checked; whSgSave(); whPnRedraw('[data-wh-sw="lazy"]'); return; }   // 059 (P5): one setting for every system
     if(f.dataset.whLall){ whLAll(f.dataset.whLall, f.checked); return; }
     if(f.dataset.whRtShort !== undefined){ const R = whRtState(); R.short = f.checked; whRtSave(); R.key = ''; whS.pn = {}; whPanels(); const e = whS.el.querySelector('[data-wh-rt-short]'); if(e) e.focus({preventScroll: true}); return; }   // 062

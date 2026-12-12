@@ -35,6 +35,10 @@ Checks (the plan's numbers):
   -  the token goes only to /auth; every other request carries a ticket;
   -  mutants: the save guard gone (tvWhChain written), a Viewer's edit sent, an emptied field not sent, Ctrl+V sending while read-only, the
      token sent to /maps/mine, two characters sharing a last system: each fails it.
+  092 online pilots: 8b here keeps on/at; online only by default (Pilots here, the hover), Wormholes settings › Pilots › Show logged-off
+     pilots shows all, online first, dimmed with their word, "N pilots · M online", kept after a reload; 6 what goes out (online within 5 minutes,
+     stale or unknown without on, logged off not at all), the server passing on/at back, the hidden-tab online check (D3), your own map
+     following the setting; mutants for each.
 """
 import sys, os, re, json, time, subprocess, threading, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
@@ -447,7 +451,7 @@ def cases(b):
           f'8, D14: a Viewer\'s ⋯ holds Leave only; once left the map isn\'t offered again from /maps/mine ({vi}, {lv[0]!r}, {[x[:8] for x in lv[1]]})')
     pg3.keyboard.press('Escape')
     # ---- 8a: pilots in a system
-    pg.evaluate("() => { const m = shFront(); shMsg(m, JSON.stringify({t: 'here', here: [{id: %d, name: 'Mk Pilot 9002', sys: %d}, {id: %d, name: 'Mk Pilot 9004', sys: %d}]})); }" % (B, j1, D, j1))
+    pg.evaluate("() => { const m = shFront(); shMsg(m, JSON.stringify({t: 'here', here: [{id: %d, name: 'Mk Pilot 9002', sys: %d, on: true}, {id: %d, name: 'Mk Pilot 9004', sys: %d, on: true}]})); }" % (B, j1, D, j1))
     pg.wait_for_timeout(200)
     pa = pg.evaluate("(a) => [shPilotsAt(a).length, shPilSecHtml(a).includes('Pilots here · 2')]", j1)
     hv = pg.evaluate("""(a) => { const M = whS.M, p = M.P.get(a) || M.P.get(String(a)), cv = whS.el.querySelector('.wh-box canvas'), r = cv.getBoundingClientRect();
@@ -456,6 +460,27 @@ def cases(b):
     tip = pg.evaluate("() => { const p = document.querySelector('.sh-pil'); const cv = whS.el.querySelector('.wh-box canvas'); return [p && !p.hidden, p ? p.innerText : '', cv.title]; }")
     check(pa == [2, True] and tip[0] and 'Mk Pilot 9002' in tip[1] and tip[2] == '', f'8a: a here draws 2 pilots; the hover lists them, the canvas\'s own title emptied; the System panel lists them ({pa}, {tip[0]}, {tip[2]!r})')
     pg.mouse.move(5, 5)
+    # ---- 8b (092): online pilots only by default; Wormholes settings › Pilots shows logged-off and unknown ones, dimmed with their word
+    pg.evaluate("() => { const m = shFront(); shMsg(m, JSON.stringify({t: 'here', here: [{id: %d, name: 'Mk Pilot 9004', sys: %d}, {id: 9006, name: 'Mk Pilot 9006', sys: %d, on: false, at: 'x'}, {id: %d, name: 'Mk Pilot 9002', sys: %d, on: true, at: Date.now() - 1000}]})); }" % (D, j1, j1, B, j1))
+    pg.wait_for_timeout(200)
+    kept = pg.evaluate("() => shFront().here.map(x => [x.id, x.on, typeof x.at])")
+    d0 = pg.evaluate("(a) => [shPilotsAt(a).map(x => x.id), shPilSecHtml(a).includes('Pilots here · 1 pilot<'), localStorage.getItem('tvWhPilAll')]", j1)
+    pg.mouse.move(hv[0], hv[1]); pg.wait_for_timeout(150)
+    t0_ = pg.evaluate("() => { const p = document.querySelector('.sh-pil'); return p && !p.hidden ? p.querySelector('.sh-pilh').textContent : ''; }")
+    pg.mouse.move(5, 5)
+    check(kept == [[D, None, 'undefined'], [9006, False, 'undefined'], [B, True, 'number']] and d0 == [[B], True, None] and t0_.endswith('· 1 pilot'),
+          f'8b: here keeps on and at (a bad at dropped); by default only the online pilot shows in Pilots here and the hover; nothing stored ({kept}, {d0}, {t0_!r})')
+    pg.click('[data-wh-pop="set"]'); pg.wait_for_timeout(150)
+    sw = pg.evaluate("() => { const p = document.querySelector('.wh-pop[data-pop=\"set\"]'); const i = p.querySelector('[data-wh-sw=\"pilall\"]'); return [!!i, i && i.checked, [...p.querySelectorAll('.wh-sub')].map(e => e.textContent)]; }")
+    pg.click('[data-wh-sw="pilall"]'); pg.wait_for_timeout(200)
+    d1 = pg.evaluate("(a) => { const h = shPilSecHtml(a), d = document.createElement('div'); d.innerHTML = h; return [shPilotsAt(a).map(x => x.id), [...d.querySelectorAll('.sh-pr')].map(r => [r.classList.contains('sh-dim'), (r.querySelector('.sh-pst') || {}).textContent || '']), d.querySelector('.wh-sub').textContent, localStorage.getItem('tvWhPilAll')]; }", j1)
+    pg.evaluate("() => { sh.pilAll = undefined; }")
+    d2 = pg.evaluate("(a) => [shPilAll(), shPilotsAt(a).length]", j1)
+    check(sw[0] and sw[1] is False and 'Pilots' in sw[2] and d1[0][0] == B and sorted(d1[0]) == sorted([B, D, 9006]) and d1[1] == [[False, ''], [True, 'status unknown'], [True, 'logged off']]
+          and d1[2] == 'Pilots here · 3 pilots · 1 online' and d1[3] == 'true' and d2 == [True, 3],
+          f'8b: Show logged-off pilots (off by default, under Pilots) shows all, online first, the rest dimmed with their word, "3 pilots · 1 online"; kept after a reload ({sw}, {d1}, {d2})')
+    pg.click('[data-wh-sw="pilall"]'); pg.wait_for_timeout(150); pg.evaluate("() => whPopClose()")
+    check(pg.evaluate("(a) => [shPilAll(), shPilotsAt(a).length, localStorage.getItem('tvWhPilAll')]", j1) == [False, 1, 'false'], '8b: the switch off again: online only')
     # ---- 6: Your characters
     t0 = time.time() - 600
     f_a, f_d = fname(A, t0), fname(D, t0 + 5)
@@ -481,6 +506,27 @@ def cases(b):
           f'6: each tracked character\'s jump adds its own connection to the shared map (ops) and to your own map; never across characters ({links})')
     here = [m for s_, m in BR.sent[nj:] if isinstance(m, dict) and m.get('t') == 'here']
     check(here and len(here[-1]['pilots']) == 2, f'6: a here goes with the tracked characters ({here[-1] if here else None})')
+    # 092 (D2): what goes out; the login (A) online, logged off, stale; D (Local log only) always unknown. Done in one go, the setting put back,
+    # so no real online check starts
+    SEND = """([age, online]) => { const o = [ssoOn.show, ssoOn.st, sso.scp]; ssoOn.show = true; sso.scp = null;
+      ssoOn.st = age === null ? null : {id: %d, online, at: Date.now() - age}; const out = shHereOut(), mine = shMyPilots();
+      const r = [out.map(x => [x.id, x.on === undefined ? null : x.on, Number.isInteger(x.at) && x.at > Date.now() - 3600e3]), mine.map(x => [x.id, x.on])];
+      ssoOn.show = o[0]; ssoOn.st = o[1]; sso.scp = o[2]; return r; }""" % A
+    s_on = pg.evaluate(SEND, [30e3, True]); s_4 = pg.evaluate(SEND, [4 * 60e3, True]); s_old = pg.evaluate(SEND, [6 * 60e3, True]); s_off = pg.evaluate(SEND, [30e3, False]); s_no = pg.evaluate(SEND, [None, True])
+    check(s_on[0] == [[A, True, True], [D, None, True]] and s_4[0][0] == [A, True, True] and s_old[0][0] == [A, None, True] and s_off[0] == [[D, None, True]] and s_off[1] == [[A, False], [D, None]] and s_no[0][0] == [A, None, True],
+          f'6, 092: the login\'s character goes as online with when its place was read (an answer up to 5 minutes old); stale or none: unknown; logged off: not sent at all, though your own map knows ({s_on}, {s_4[0]}, {s_old[0]}, {s_off}, {s_no[0]})')
+    nh = len(BR.sent)
+    pg.evaluate("() => { ssoOn.show = true; sso.scp = null; ssoOn.st = {id: %d, online: true, at: Date.now()}; shFront().hereSent = ''; shTrackHere(); ssoOn.show = false; ssoOn.st = null; }" % A)
+    back = until(pg, "(a) => { const x = shFront().here.find(p => p.id === a); return x && x.on === true && Number.isInteger(x.at) ? [x.on, x.sys > 0] : null; }", 3000, A)
+    h3 = [m for s_, m in BR.sent[nh:] if isinstance(m, dict) and m.get('t') == 'here']
+    check(back == [True, True] and h3 and any(p_.get('on') is True for p_ in h3[-1]['pilots']), f'6, 092: the server passes on and at back to the map ({back}, {h3[-1] if h3 else None})')
+    # D3: the online check also runs hidden while a live shared map tracks the login's character
+    d3 = pg.evaluate("""() => { const o = [ssoOn.show, sso.scp, ssoOnHidden, it.on]; ssoOn.show = true; sso.scp = null; ssoOnHidden = () => true; it.on = false;
+      const r = [shOnWanted(), ssoOnCan()]; const m = shFront(), c = m.conn; m.conn = 'off'; r.push(shOnWanted(), ssoOnCan()); m.conn = c;
+      ssoOn.show = o[0]; sso.scp = o[1]; ssoOnHidden = o[2]; it.on = o[3]; return r; }""")
+    check(d3 == [True, True, False, False], f'6, 092 (D3): a hidden tab keeps the online check while a live shared map tracks the login\'s character, not otherwise ({d3})')
+    own = pg.evaluate("(a) => { const f = sh.front; sh.front = ''; const ids = shMyPilots().map(x => x.sys); const r = ids.length ? [shPilotsAt(ids[0]).length, shPilotsIn(ids[0]).length] : null; sh.front = f; return r; }")
+    check(own and own[0] == 0 and own[1] >= 1, f'6, 092: your own map follows the same setting: unknown pilots hidden by default ({own})')
     # × asks first; Cancel changes nothing; yes revokes and sends a here without it
     pg.click('#eveTab [data-shc="rev1"]'); pg.wait_for_timeout(150)
     a1 = pg.evaluate("!!document.querySelector('#eveTab .sh-confirm')")
@@ -531,6 +577,12 @@ MUTANTS = [
     ('an emptied field not sent', "if(J(a[k]) !== J(b[k])) f[k] = k in b ? b[k] : '';", "if(J(a[k]) !== J(b[k]) && k in b) f[k] = b[k];"),
     ('Ctrl+V sending while read-only', "function whSgSave(){ if(sh && sh.front && !sh.swap) return shEdited();", "function whSgSave(){ if(sh && sh.front && !sh.swap){ const m = shFront(); if(shRo(m)){ const W = shToWire(shTake()); shQueue(m, shDiff(m.shown || shView(m), W)); m.shown = W; return; } return shEdited(); }"),
     ('the token sent to /maps/mine', "shFetch('/maps/mine', {ticket: (await shAuth()).ticket})", "shFetch('/maps/mine', {ticket: (await shAuth()).ticket, token: await ssoAccess()})"),
+    ('092: a logged-off character\'s place sent', "function shHereOut(){ return shMyPilots().filter(x => x.on !== false).slice(0, 50)", "function shHereOut(){ return shMyPilots().slice(0, 50)"),
+    ('092: an online answer fresh for 3 minutes only', 'const SH_ON_FRESH_MS = 300000;', 'const SH_ON_FRESH_MS = 180000;'),
+    ('092: an online answer fresh for an hour', 'const SH_ON_FRESH_MS = 300000;', 'const SH_ON_FRESH_MS = 3600e3;'),
+    ('092: every pilot shown whatever the setting', "function shPilotsAt(id){ const L = shPilotsIn(id); return shPilAll() ? L : L.filter(x => x.on === true); }", "function shPilotsAt(id){ return shPilotsIn(id); }"),
+    ('092: here\'s on not kept', "...(typeof x.on === 'boolean' ? {on: x.on} : {}), ", ''),
+    ('092: no online check in a hidden tab for a shared map', '(ssoOnHere() || shOnWanted() || !ssoOnHidden())', '(ssoOnHere() || !ssoOnHidden())'),
     ('two characters sharing a last system', "const prev = t.last; t.last = sys;", "const prev = sh.lastAny || t.last; sh.lastAny = sys; t.last = sys;"),
 ]
 

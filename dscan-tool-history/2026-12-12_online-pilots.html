@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-12 — Online pilots only on the Wormholes maps</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Online pilots only on the Wormholes maps</h1>
+<p><span class="tag">Page</span><span class="tag">Server</span><span class="tag">Wormholes</span> 2026-12-12 &middot; <code>v2026.12.12.1</code> &middot; branch <code>092-online-pilots</code> &middot; build queue 092 &middot; plan <code>roadmap/online-pilots-plan.md</code> &middot; mockup <code>Claude outputs/online_pilots_mockup.html</code>
+
+<h2>Why</h2>
+<ul>
+<li>The owner: "shared maps is currently showing offline pilots in a system. we need to add a setting that allows the user to switch between showing online only or including offline pilots. default should be set to online only."</li>
+<li>Delivery 1 of the several-characters work ("Ship it first (Recommended)"): it uses the one online state the page has today, the logged-in character's ("Show when I'm online in EVE"). Characters tracked only by their Local log are unknown until each has its own login (later deliveries); the owner: "that's fine."</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>The server</b> (<code>server/core/room.mjs</code>): a pilot in a <code>here</code> message may carry <code>on</code> (a boolean) and <code>at</code> (when its place was read, ms, within the last hour and at most 2 minutes ahead of the server's clock); anything else in them is dropped, never refused. <code>here()</code> keeps the newest <code>at</code> per pilot (two devices tracking one character), an entry without <code>at</code> losing; on the same <code>at</code>, the entry that knows <code>on</code>. Still only in the socket's attachment, never stored. No protocol bump.</li>
+<li><b>What a page sends</b> (<code>shHereOut</code>, the one sender): the login's character with <code>on: true</code> while "Show when I'm online in EVE" answered within 5 minutes (<code>SH_ON_FRESH_MS</code>, <code>shOnNow</code>); every other tracked character without <code>on</code> (unknown); a logged-off character's place is never sent. A change of online state is sent again (<code>ssoOnRedraw</code>; each tracking tick for an answer going stale).</li>
+<li><b>The online check in a hidden tab</b> keeps running while a live shared map tracks the login's character (<code>shOnWanted</code> in <code>ssoOnCan</code>), so a member who switches tabs doesn't turn unknown for everyone; the page re-decides when the map goes live or drops and when tracking changes.</li>
+<li><b>What a page shows</b> (both your own map and shared maps): only pilots EVE says are online, unless Wormholes settings &rsaquo; Pilots &rsaquo; Show logged-off pilots (<code>tvWhPilAll</code>). Then logged-off and unknown pilots show too, dimmed with "logged off" / "status unknown", online first; headings say "N pilots &middot; M online". The box's count, the mouse-over list and the System panel's Pilots here follow the setting (<code>shPilotsAt</code>).</li>
+<li><b>Info text:</b> "How shared maps work" [Your characters] says only online pilots show and a logged-off character's place is never sent; "How online status works" says it also tells shared maps, and that a background tab asks while it shows a live shared map with that character tracked.</li>
+<li><b>The hand test page</b> (<code>tools/handtest/handtest.html</code>): a "Pilots here (092)" button sends one pilot with <code>on</code> and <code>at</code> and one with a string <code>on</code> and an <code>at</code> 3 minutes ahead.</li>
+</ul>
+
+<h2>Stored data</h2>
+<ul>
+<li>New localStorage key <code>tvWhPilAll</code> (true/false, written only when the switch is touched). No existing key changes. An older page ignores it; this page without it shows online pilots only. Safe both ways.</li>
+</ul>
+
+<h2>Build review</h2>
+<ul>
+<li>The plan was read against c517008. The owner's answers: freshness "5 minutes (Recommended)" (a tab waiting for the online answer takes over only after 3 minutes of silence, and ESI's answer can be a minute old); clock slack "Up to 2 minutes ahead (Recommended)"; tie rule "The one with a known state (Recommended)"; "How online status works" changed, "Yes, that wording (Recommended)".</li>
+<li>Deploy order: the owner redeploys both Workers before this merges (a new page on the old server sees every pilot as unknown and, by default, shows none). The new server works with the older page.</li>
+<li>Built differently from the mockup: the state word is <code>--text-dim</code> (check_subtext refuses <code>--text-faint</code> for text); the Pilots part of the settings is static markup, its switch and its "shows as online once…" line painted when the settings open (<code>shPilSetPaint</code>); the state word through its own builder (<code>shPstHtml</code>) for check_html_sinks.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li>Server: a new flow in <code>server/test/worker.test.mjs</code> (on/at kept and dropped, clock slack both sides, newest per pilot across two sockets, the tie rule in both orders, never stored, kept through a sleep); 7 new mutants.</li>
+<li><code>shared_map_check.py</code>: 8b (here keeps on/at; online only by default; the switch; dimmed rows online first; "3 pilots &middot; 1 online"; kept after a reload) and 6 (what goes out: online within 5 minutes, stale or none unknown, logged off not at all; the server passing on/at back; the hidden-tab check; your own map following the setting); 6 new mutants.</li>
+<li>The mockup's own checks: 29, 0 failed on the rebuilt mockup and 29, 0 failed run against the built page.</li>
+<li>Page sizes (gzip -9): source 1,159,960 bytes, served 748,475 (ceiling 800,000).</li>
+</ul>
+</body>
+</html>
