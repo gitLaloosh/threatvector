@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P1LT1hq/f2qp7SG5v82MmnNIk370N0DX/bRCZH1Aj8E='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1sqbVsCDvRsyGTmXN7xWNNZikXed2dI7qC8tyHmS2FQ='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3547,7 +3547,7 @@
   .wh-rt-q.fl{box-shadow:0 2px 0 var(--amber);} .wh-rt-strip.hov .wh-rt-q:not(.on){opacity:.3;} .wh-rt-q:focus-visible{outline:2px solid var(--cyan); outline-offset:1px;}
   @media (max-width:599px){ .wh-rt-l1{flex-wrap:wrap;} .wh-rt-strip{min-height:44px; align-content:center; gap:3px;} .wh-rt-q{width:14px; height:14px;}
     .wh-rt-top button, .wh-rt-top label.mys-use, .wh-rt-l1 .wh-n{min-height:44px;} .wh-rt-l1 button.it-sigx{margin:0;} }
-  .wh-kv{display:grid; grid-template-columns:max-content minmax(0, 1fr); gap:2px 8px; font:12px var(--sans);} .wh-kv > span{color:var(--text-dim);} .wh-kv > b{font-weight:600; color:var(--text);}
+  .wh-kv{display:grid; grid-template-columns:max-content minmax(0, 1fr); gap:2px 8px; font:12px var(--sans);} .wh-kv > span{color:var(--text-dim);} .wh-kv > b{font-weight:600; color:var(--text);} .wh-kv > b.good{color:var(--it-clear);} .wh-kv > b.bad{color:#f08b7e;}
   .wh-sub{font:700 11px var(--sans); text-transform:uppercase; letter-spacing:.5px; color:var(--text-dim); margin-top:2px;}
   .wh-rep{display:flex; flex-wrap:wrap; gap:4px;}
   .wh-msg{position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:7; max-width:min(560px, calc(100% - 32px)); padding:7px 12px; border-radius:6px; font:12px var(--sans); color:var(--heading); background:var(--panel-2); border:1px solid var(--cyan); box-shadow:0 6px 20px rgba(0,0,0,.5); pointer-events:none;}
@@ -3638,8 +3638,8 @@
   button.sh-gh span{color:var(--heading);} button.sh-gh > svg:last-child{margin-left:auto; transition:transform .15s;} button.sh-gh[aria-expanded="false"] > svg:last-child{transform:rotate(-90deg);}
   button.sh-gh.drop-ok{border-color:var(--cyan);} button.sh-gh.drop-no{opacity:.35;} button.sh-gh.drop-over{border-style:solid; background:color-mix(in srgb, var(--cyan) 16%, var(--panel-2));}
   input.sh-q{width:100%;}
-  .sh-mem{display:flex; align-items:center; gap:8px; padding:5px 8px; background:var(--panel-2); border-radius:4px; cursor:pointer; font:13px var(--sans);} .sh-mem:focus-visible{outline:2px solid var(--cyan); outline-offset:-2px;}
-  .sh-mem.on{background:color-mix(in srgb, var(--cyan) 14%, var(--panel-2)); box-shadow:inset 3px 0 0 var(--cyan);} .sh-mem.lk{cursor:default;} .sh-mem.drsrc{opacity:.5;}
+  .sh-mem, .sh-hit{display:flex; align-items:center; gap:8px; padding:5px 8px; background:var(--panel-2); border-radius:4px; cursor:pointer; font:13px var(--sans);} .sh-hit{width:100%; border:0; text-align:left; color:var(--text);} .sh-hits{display:flex; flex-direction:column; gap:4px;} .sh-sub{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;} .sh-mem:focus-visible{outline:2px solid var(--cyan); outline-offset:-2px;}
+  .sh-mem.on, .sh-hit.on{background:color-mix(in srgb, var(--cyan) 14%, var(--panel-2)); box-shadow:inset 3px 0 0 var(--cyan);} .sh-mem.lk{cursor:default;} .sh-mem.drsrc{opacity:.5;}
   .sh-role{display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; color:var(--text);} .sh-role svg{width:17px; height:17px;} .sh-role.r-blocked{color:var(--danger);}
   @media (pointer: fine){ .sh-mem:not(.lk){cursor:grab; user-select:none;} }
   body.sh-dragging, body.sh-dragging *{cursor:grabbing !important; user-select:none;}
@@ -3653,7 +3653,7 @@
   .sh-ch .sso-tag{margin-left:6px;} .sh-tr{display:inline-flex; align-items:center; gap:8px; font:12px var(--sans); color:var(--text-dim);} .sh-revr{display:flex; justify-content:flex-end; gap:8px;} button.sh-revall{color:var(--danger);} a.sh-lnk{color:var(--cyan);}
   @media (prefers-reduced-motion: reduce){ button.sh-gh > svg:last-child{transition:none;} }
   @media (max-width:599px){
-    .wh-topl .wh-mapb{max-width:170px;} .wh-topl .wh-mapb, .wh-topl .wh-whob{min-height:44px; height:44px;} button.sh-ico{width:44px; height:44px;} button.sh-gh{min-height:44px;} .sh-mem{min-height:44px;}
+    .wh-topl .wh-mapb{max-width:170px;} .wh-topl .wh-mapb, .wh-topl .wh-whob{min-height:44px; height:44px;} button.sh-ico{width:44px; height:44px;} button.sh-gh{min-height:44px;} .sh-mem, .sh-hit{min-height:44px;}
     .wh-pop.sh-left{right:0; left:0; width:auto;} .wh-pop[data-pop="live"] button, .wh-pop[data-pop="maps"] button, .wh-pop[data-pop="live"] input:not([type="checkbox"]), .wh-pop[data-pop="maps"] input, .wh-pop[data-pop="live"] select{min-height:44px;}
     .sh-rbar button{padding:6px 0;} .sh-rbar span{font-size:10px;} .sh-add{flex-wrap:wrap;} .sh-add input{flex:1 1 100%;} .sh-add select{flex:1 1 auto; width:auto;}
   }
@@ -3699,7 +3699,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.12.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.12.2</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4158,7 +4158,7 @@ const CARD_INFO = {
  ],
  "whmap#shared": [
   "A shared map is a chain everyone on its list sees and changes live. Switch maps with the map's name at the top left; your own map stays as it is, only in this browser.",
-  "[Who's on the list] As EVE's access lists: Admin, Manager, Member, Viewer, Blocked; characters, corporations and alliances. You open it with your EVE login. Admins and Managers change the list here: drag a member onto a role, or pick members and press one.",
+  "[Who's on the list] As EVE's access lists: Admin, Manager, Member, Viewer, Blocked; characters, corporations and alliances. You open it with your EVE login. Admins and Managers change the list here: drag a member onto a role, or pick members and press one. Add shows who a name belongs to before adding it.",
   "[Your characters] Characters you track (your profile's EVE tab) add their jumps to the map in front and to your own, and show where they are while this site is open. Only pilots EVE says are online show, unless Wormholes settings › Pilots shows logged-off ones too; a logged-off character's place is never sent. Where they are isn't stored.",
   "[Offline] When the server can't be reached, or you're a Viewer, the map is read-only; it catches up when it's back.",
   "[What's kept] The chain with its labels, notes, signatures and layout, and its list, on Threat Vector's server until an Admin deletes the map. Remove all can be restored until the next Remove all."
@@ -36381,6 +36381,11 @@ function whEffLines(id){
   return !e || !c || !e.c[c] ? [] : e.l.map((w, k) => [w, e.c[c][k]]);
 }
 function whEffPct(v){ return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}%`; }
+// 093 (the owner: "effect values should be green for bufffs and red for debuffs", judged from your own ship's side, D1/D2): the lines where a
+// smaller number helps you; every other line helps when bigger. The words are tools/gen_wh_table.py's EFF_WORDS: a line renamed there is renamed
+// here (wormhole_effects_check fails until it is).
+const WH_EFF_LOW = new Set(['Inertia (align time)', 'Capacitor recharge time', 'Missile explosion radius', 'Armor damage taken', 'Shield damage taken', 'Signature radius', 'Overheat damage to modules']);
+function whEffGood(w, v){ return !v ? '' : (v > 0) !== WH_EFF_LOW.has(w) ? 'good' : 'bad'; }   // '' at 0: no colour
 function whEffTxt(id){ const e = whEff(id), l = whEffLines(id); return !e ? '' : l.length ? `${e}: ${l.map(([w, v]) => `${w} ${whEffPct(v)}`).join(' · ')}` : e; }
 function whPlace(id){
   if(whIsJ(id)){ const T = whTable(), i = T.at.get(id); if(i === undefined) return ''; const c = T.con[i]; return `${T.cons[c]} / ${T.regions[T.conr[c]]}`; }
@@ -37027,7 +37032,7 @@ function whEffKvHtml(n){   // 062 (E3): one row a line, under the Effect line (t
   const l = whEffLines(n);
   return l.length ? `<div class="wh-kv" data-wh-eff>${whEffRowsHtml(l)}</div>` : '<div class="wh-kv" data-wh-eff><span>Its numbers</span><b>not in the page’s data yet for this system</b></div>';
 }
-function whEffRowsHtml(l){ return l.map(([w, v]) => `<span>${escapeHtml(w)}</span><b>${escapeHtml(whEffPct(v))}</b>`).join(''); }
+function whEffRowsHtml(l){ return l.map(([w, v]) => `<span>${escapeHtml(w)}</span><b class="${escapeHtml(whEffGood(w, v))}">${escapeHtml(whEffPct(v))}</b>`).join(''); }
 function whLockKvHtml(n){ return whLocked(n) ? '<div class="wh-kv"><span>Locked</span><b>can’t be moved or removed until you unlock it</b></div>' : ''; }
 function whRmHtml(n){
   if(whP3(n).ask && whP3(n).ask.k === 'del') return whAskHtml(`Remove ${whName(n)} and its connections?`, [['del-yes', 'Remove'], ['del-no', 'Cancel']]);   // P20: asks first
@@ -39046,7 +39051,8 @@ const SH_LIST_KEY = 'tvWhShList', SH_MAP_PRE = 'tvWhSh:', SH_TRACK_KEY = 'tvWhTr
 const SH_RETRY_S = [2, 4, 8, 16, 32, 60], SH_SLOW_MS = 15000, SH_ROLES = ['admin', 'manager', 'member', 'viewer', 'blocked'];
 const SH_ROLE = {admin: 'Admin', manager: 'Manager', member: 'Member', viewer: 'Viewer', blocked: 'Blocked'}, SH_ROLES_PL = {admin: 'Admins', manager: 'Managers', member: 'Members', viewer: 'Viewers', blocked: 'Blocked'};
 var sh = {front: '', aside: null, swap: false, maps: {}, list: null, auth: null, authAt: 0, mine: null, mid: 0, form: '', ask: '', note: '',
-  sel: new Set(), anc: null, col: new Set(), q: '', addOpen: false, addRole: 'member', addName: '', addErr: '', addDone: null, names: new Map(), dr: null};
+  sel: new Set(), anc: null, col: new Set(), q: '', addOpen: false, addRole: 'member', addName: '', addErr: '', addDone: null, names: new Map(), dr: null,
+  hits: null, hitFor: '', pick: '', look: '', lookGen: 0, lookT: 0, aff: new Map(), org: new Map(), affBusy: false, affMore: false};   // 094
 function shHost(){ return typeof location === 'undefined' ? '' : SH_HOSTS[location.origin] || ''; }
 // ---- the stores
 function shListRead(){
@@ -39524,7 +39530,7 @@ function shClick(ev){
   if(a === 'restore'){ shSend(m, {t: 'restore'}); m.prev = false; shPaintPops(); return true; }
   if(a === 'del-yes'){ sh.ask = ''; shDelete(m); return true; }
   if(a === 'leave-yes'){ sh.ask = ''; const nm = m.name; shForget(m.id, true); whMsg(`Left ${nm}. It isn’t offered again in this browser until you open its link.`, true); return true; }
-  if(a === 'addm'){ sh.addOpen = !sh.addOpen; sh.addErr = ''; sh.addDone = null; shPaintPops(); if(sh.addOpen){ const i = whS.el.querySelector('[data-sh-add]'); if(i) i.focus(); } return true; }
+  if(a === 'addm'){ sh.addOpen = !sh.addOpen; sh.addErr = ''; sh.addDone = null; sh.addName = ''; shAddReset(); shPaintPops(); if(sh.addOpen){ const i = whS.el.querySelector('[data-sh-add]'); if(i) i.focus(); } return true; }
   if(a === 'add'){ shAclAdd(m); return true; }
   return true;
 }
@@ -39540,6 +39546,7 @@ function shAclSet(m, a){
 const shAk = (e) => `${e.kind}:${Number(e.id)}`;
 function shAclAt(m, k){ return (m.acl || []).find(e => shAk(e) === k) || null; }
 async function shAclNames(m){
+  shAclAff(m);   // 094: who each member belongs to (their own requests, beside the names)
   for(const x of m.who.concat(m.here)) if(x.name && !sh.names.has(x.id)) sh.names.set(x.id, x.name);   // names the server already gave
   const want = (m.acl || []).map(e => e.id).concat(m.who.map(x => x.id)).filter(id => !sh.names.has(id));
   if(!want.length || sh.namesBusy) return; sh.namesBusy = true;
@@ -39547,7 +39554,87 @@ async function shAclNames(m){
   finally{ sh.namesBusy = false; }
   shPaintPops();
 }
-const shNm = (e) => sh.names.get(e.id) || `${{char: 'Character', corp: 'Corporation', alliance: 'Alliance'}[e.kind]} ${e.id}`;
+const SH_KIND = {char: 'Character', corp: 'Corporation', alliance: 'Alliance'};
+const shNm = (e) => sh.names.get(e.id) || `${SH_KIND[e.kind]} ${e.id}`;
+// 094 (Project doc roadmap/acl-lookup-plan.md; the owner: "pilots added to access lists need to include their corp/alliance as well to avoid
+// mistakes"): who a character, corporation or alliance belongs to. A character's corporation and alliance from ESI's /characters/affiliation/
+// (saAffiliation, 1000 a request), a corporation's alliance from its record (paAffEsi, kept an hour, the Group Analyzer's key), names and tickers
+// by getOrg (kept a week). Looked up live, kept in memory for the page's life; never sent to the server.
+async function shAffFill(es){
+  const ch = [...new Set(es.filter(e => e.kind === 'char' && !sh.aff.has(shAk(e))).map(e => e.id))], co = es.filter(e => e.kind === 'corp' && !sh.aff.has(shAk(e)));
+  if(ch.length){ try{ for(const a of await saAffiliation(ch)) sh.aff.set('char:' + a.character_id, {corp: a.corporation_id || 0, ally: a.alliance_id || 0}); }catch(x){ /* characters keep their kind word */ } }
+  await analyzeChunks(co, async (e) => { try{ const r = await paAffEsi(`/corporations/${e.id}/`, `corporationinfo:${e.id}`, 'orgs'); sh.aff.set(shAk(e), {corp: e.id, ally: r.alliance_id || 0}); }catch(x){ /* the kind word stays */ } }, 6);
+  for(const e of es) if(e.kind === 'alliance') sh.aff.set(shAk(e), {corp: 0, ally: e.id});
+  const need = new Set();
+  for(const e of es){ const a = sh.aff.get(shAk(e)); if(a){ if(a.corp) need.add('corporation:' + a.corp); if(a.ally) need.add('alliance:' + a.ally); } }
+  await analyzeChunks([...need].filter(k => !sh.org.has(k)), async (k) => { const [kind, id] = k.split(':'); try{ sh.org.set(k, await getOrg(kind, Number(id))); }catch(x){ /* left out */ } }, 6);
+}
+async function shAclAff(m){   // the list's lookups; a list changed while they run (another Admin's add) is looked up once they're done
+  if(sh.affBusy){ sh.affMore = true; return; }
+  sh.affBusy = true;
+  try{ do{ sh.affMore = false; const want = (m.acl || []).filter(e => !sh.aff.has(shAk(e))); if(!want.length) break; try{ await shAffFill(want); }catch(e){ /* rows keep their kind word */ } }while(sh.affMore); }
+  finally{ sh.affBusy = false; }
+  shPaintPops();
+}
+function shOrgTk(kind, id){ const o = id && sh.org.get(`${kind}:${id}`); return o && o.ticker ? (kind === 'alliance' ? `<${o.ticker}>` : `[${o.ticker}]`) : ''; }
+function shOrgNm(kind, id){ const o = id && sh.org.get(`${kind}:${id}`); return o ? o.name || '' : ''; }
+// a row's second line: character [CORP] Corp name <ALLY>; corporation [TICK] <ALLY> Alliance name; alliance: Alliance <TICK> (tickers as the rest of
+// the page writes them, the owner at the build review: "like the rest of the page please"). The kind word until known; the preview puts it first.
+function shSubText(e, kind){
+  const a = sh.aff.get(shAk(e)), K = SH_KIND[e.kind];
+  if(!a) return K;
+  const s = e.kind === 'char' ? [shOrgTk('corporation', a.corp), shOrgNm('corporation', a.corp), shOrgTk('alliance', a.ally)]
+    : e.kind === 'corp' ? [shOrgTk('corporation', e.id), a.ally ? shOrgTk('alliance', a.ally) : '', a.ally ? shOrgNm('alliance', a.ally) : 'No alliance']
+    : ['Alliance', shOrgTk('alliance', e.id)];
+  const t = s.filter(Boolean).join(' ') || K;
+  return kind && e.kind !== 'alliance' ? `${K} · ${t}` : t;
+}
+function shFindText(e){ const a = sh.aff.get(shAk(e)) || {}; return [shNm(e), shSubText(e), shOrgNm('corporation', a.corp), shOrgNm('alliance', a.ally)].join(' ').toLowerCase(); }
+// the Add field's lookup (the owner, 2026-12-11: "After typing stops (Recommended)"; who it is shown before it's added; "Show each, you pick")
+const SH_LOOK_MS = 500, shHitMemo = new Map();
+function shAddReset(){ clearTimeout(sh.lookT); sh.lookGen++; sh.hits = null; sh.hitFor = ''; sh.pick = ''; sh.look = ''; }
+function shAddKey(v){ return String(v || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function shAddType(v){
+  sh.addName = v; sh.addErr = ''; sh.addDone = null; const k = shAddKey(v);
+  if(k !== sh.hitFor) shAddReset();
+  if(k && k !== sh.hitFor) sh.lookT = setTimeout(() => shAddLook(v), SH_LOOK_MS);
+  shPaintPops();
+}
+async function shAddLook(v){
+  const key = shAddKey(v); if(!key) return null;
+  if(sh.hitFor === key && sh.hits) return sh.hits;
+  clearTimeout(sh.lookT); const gen = ++sh.lookGen; sh.hitFor = key; sh.look = 'busy'; shPaintPops();
+  let hits;
+  try{ hits = shHitMemo.get(key) || await shHitsFor(v); shHitMemo.set(key, hits); }
+  catch(e){ if(gen === sh.lookGen){ sh.look = ''; sh.hitFor = ''; sh.addErr = e.message; shPaintPops(); } return null; }
+  if(gen !== sh.lookGen) return null;   // the field changed while this was asked: its answer is dropped
+  sh.hits = hits; sh.look = ''; sh.pick = hits.length === 1 ? shAk(hits[0]) : '';
+  shPaintPops(); return hits;
+}
+async function shHitsFor(v){   // every exact, case-blind match (ESI also answers near ones), a character before a corporation before an alliance
+  const t = String(v).replace(/\s+/g, ' ').trim(), lo = t.toLowerCase(), ids = await resolveNamesToIds([t]), out = [];
+  for(const [a, kind] of [['characters', 'char'], ['corporations', 'corp'], ['alliances', 'alliance']]) for(const x of ids[a] || []) if(String(x.name).toLowerCase() === lo) out.push({kind, id: x.id, name: x.name});
+  await shAffFill(out);
+  for(const e of out) sh.names.set(e.id, e.name);
+  return out;
+}
+function shHitsHtml(m){
+  if(sh.look === 'busy') return `<div class="wh-note">${escapeHtml('Looking up…')}</div>`;
+  if(!sh.hits || !sh.hits.length) return '';
+  const one = (e) => { const k = shAk(e), on = sh.pick === k, had = shAclAt(m, k);
+    return `<button type="button" class="${escapeHtml('sh-hit' + (on ? ' on' : ''))}" data-sh-hit="${escapeHtml(k)}" aria-pressed="${gdTfHtml(on)}">${shAvHtml(e.kind, e.id, e.name)}`
+      + `<span class="sh-mn"><span class="sh-nm">${escapeHtml(e.name)}</span><span class="wh-note sh-sub">${escapeHtml(shSubText(e, true))}</span></span>`
+      + (had ? `<span class="${escapeHtml('sh-role r-' + had.role)}" role="img" aria-label="${escapeHtml('On the list as ' + SH_ROLE[had.role])}" title="${escapeHtml('On the list as ' + SH_ROLE[had.role])}">${shRIconHtml(had.role)}</span>` : '') + '</button>'; };
+  return `<div class="sh-hits" role="group" aria-label="Who to add">${shJoinHtml(sh.hits, one)}</div>`;
+}
+function shAddNoteHtml(m, ad){   // the line under the field: what to do next
+  const hit = sh.hits && sh.hits.find(e => shAk(e) === sh.pick), had = hit && shAclAt(m, shAk(hit)), none = !!sh.hits && !sh.hits.length;
+  const t = sh.look === 'busy' ? '' : none ? `No character, corporation or alliance is named “${sh.addName.trim()}”. Names must match exactly; a ticker isn’t a name.`
+    : sh.hits && sh.hits.length > 1 && !hit ? `${sh.hits.length} share this name: pick the one to add.`
+    : had ? `Already on the list as ${SH_ROLE[had.role]}: Add gives the role picked.`
+    : hit ? '' : 'Type the exact name: who it is shows here before it’s added.' + (ad ? ' Admin and Manager are for characters only.' : '');
+  return !t ? '' : none ? `<div class="wh-note sh-err" role="alert">${escapeHtml(t)}</div>` : `<div class="wh-note">${escapeHtml(t)}</div>`;
+}
 function shLocked(m, e){ return m.role !== 'admin' && (e.role === 'admin' || e.role === 'manager'); }   // a Manager can't touch an Admin's or a Manager's entry
 function shCanGive(m, r, es){ return es.length > 0 && (m.role === 'admin' || !['admin', 'manager'].includes(r)) && !es.some(e => shLocked(m, e)) && !(['admin', 'manager'].includes(r) && es.some(e => e.kind !== 'char')); }
 function shPicked(){ const m = shFront(); return m && m.acl ? m.acl.filter(e => sh.sel.has(shAk(e))) : []; }
@@ -39557,23 +39644,23 @@ function shAccessHtml(m){
   const bar = `<div class="sh-rbar" role="group" aria-label="Give the picked members a role">${shGiveBtnsHtml(m, pk, L)}</div>`;
   const hint = pk.length ? `${pk.length} picked: press a role${fine ? ' or drag them onto one' : ''}. ${fine ? 'Esc' : 'Tap them again'} to let go.` : fine ? `Drag a member onto a role. ${mac ? 'Cmd' : 'Ctrl'}+click picks several, Shift+click a range.` : 'Tap members to pick them, then press a role.';
   const q = sh.q.trim().toLowerCase(), big = L.length > 8 || !!q;
-  const groups = SH_ROLES.map(r => { const all = L.filter(e => e.role === r).sort((a, b) => shNm(a).localeCompare(shNm(b))); return {r, all, hit: q ? all.filter(e => shNm(e).toLowerCase().includes(q)) : all}; }).filter(g => q ? g.hit.length : g.all.length);
+  const groups = SH_ROLES.map(r => { const all = L.filter(e => e.role === r).sort((a, b) => shNm(a).localeCompare(shNm(b))); return {r, all, hit: q ? all.filter(e => shFindText(e).includes(q)) : all}; }).filter(g => q ? g.hit.length : g.all.length);
   const rowHtml = (e) => { const k = shAk(e), lk = shLocked(m, e), on = sh.sel.has(k);
     return `<div class="${escapeHtml('sh-mem' + (on ? ' on' : '') + (lk ? ' lk' : ''))}" data-sh-k="${escapeHtml(k)}" role="option" aria-selected="${gdTfHtml(on)}"${shLkHtml(lk)}>`
-      + `${shAvHtml(e.kind, e.id, shNm(e))}<span class="sh-mn"><span class="sh-nm">${escapeHtml(shNm(e))}</span><span class="wh-note">${escapeHtml({char: 'Character', corp: 'Corporation', alliance: 'Alliance'}[e.kind])}</span></span>`
+      + `${shAvHtml(e.kind, e.id, shNm(e))}<span class="sh-mn"><span class="sh-nm">${escapeHtml(shNm(e))}</span><span class="wh-note sh-sub" title="${escapeHtml(SH_KIND[e.kind])}">${escapeHtml(shSubText(e))}</span></span>`
       + `<span class="${escapeHtml('sh-role r-' + e.role)}" role="img" aria-label="${escapeHtml(SH_ROLE[e.role])}" title="${escapeHtml(SH_ROLE[e.role])}">${shRIconHtml(e.role)}</span>`
       + (lk ? '' : `<button type="button" class="x-close" data-sh-rm="${escapeHtml(k)}" aria-label="${escapeHtml('Take ' + shNm(e) + ' off the list')}" title="Take off the list">×</button>`) + '</div>'; };
   const open = (g) => !!q || !sh.col.has(g.r);
   const grpHtml = (g) => `<div class="sh-grp"><button type="button" class="sh-gh" data-sh-sec="${escapeHtml(g.r)}" aria-expanded="${gdTfHtml(open(g))}" title="${escapeHtml(open(g) ? `Hide the ${SH_ROLES_PL[g.r]}` : `Show the ${SH_ROLES_PL[g.r]}`)}">${shRIconHtml(g.r)}<span>${escapeHtml(SH_ROLES_PL[g.r])}</span><b>${escapeHtml(q ? `${g.hit.length} of ${g.all.length}` : String(g.all.length))}</b>${SH_CHEV}</button>`
     + (open(g) ? `<div class="sh-gl" role="listbox" aria-multiselectable="true" aria-label="${escapeHtml(SH_ROLES_PL[g.r])}">${shJoinHtml(g.hit, rowHtml)}</div>` : '') + '</div>';
-  const none = q && !groups.length ? 'No name on the list has “' + sh.q.trim() + '”.' : '';
-  const find = big ? `<input type="search" class="sh-q" data-sh-q placeholder="Find a member by name" aria-label="Find a member by name" spellcheck="false" value="${escapeHtml(sh.q)}">` : '';
+  const none = q && !groups.length ? 'No member’s name, corporation or alliance has “' + sh.q.trim() + '”.' : '';
+  const find = big ? `<input type="search" class="sh-q" data-sh-q placeholder="Find by name, corp or alliance" aria-label="Find a member by name, corporation or alliance" spellcheck="false" value="${escapeHtml(sh.q)}">` : '';
   const roles = SH_ROLES.filter(r => ad || !['admin', 'manager'].includes(r)), ar = roles.includes(sh.addRole) ? sh.addRole : 'member';
   const done = sh.addDone ? shAclAt(m, sh.addDone.k) : null;
-  const add = !sh.addOpen ? '' : `<div class="sh-addp"><div class="sh-add"><input type="text" placeholder="Exact name of a character, corporation or alliance" aria-label="Name to add" data-sh-add spellcheck="false" value="${escapeHtml(sh.addName)}">`
-    + `<span class="sh-as">as</span><select data-sh-addrole aria-label="Role to give">${shRoleOptsHtml(roles, ar)}</select><button type="button" class="mys-primary" data-sh="add">Add</button></div>`
-    + (sh.addErr ? `<div class="wh-note sh-err" role="alert">${escapeHtml(sh.addErr)}</div>` : done ? `<div class="wh-note sh-done" role="status">${shRIconHtml(done.role)}${escapeHtml(sh.addDone.text + (sh.sel.has(sh.addDone.k) ? ' It’s picked: press a role to change it.' : ''))}</div>`
-      : `<div class="wh-note">${escapeHtml('Found by its exact name, as EVE’s own search does.' + (ad ? ' Admin and Manager are for characters only.' : ''))}</div>`) + '</div>';
+  const add = !sh.addOpen ? '' : `<div class="sh-addp"><div class="sh-add"><input type="text" placeholder="Exact name: character, corporation or alliance" aria-label="Name to add" data-sh-add spellcheck="false" value="${escapeHtml(sh.addName)}">`
+    + `<span class="sh-as">as</span><select data-sh-addrole aria-label="Role to give">${shRoleOptsHtml(roles, ar)}</select><button type="button" class="mys-primary" data-sh="add"${shDisHtml(!sh.pick)} title="${escapeHtml(sh.pick ? 'Add them with the role picked' : 'Shows who it is first')}">Add</button></div>`
+    + shHitsHtml(m) + (sh.addErr ? `<div class="wh-note sh-err" role="alert">${escapeHtml(sh.addErr)}</div>` : done ? `<div class="wh-note sh-done" role="status">${shRIconHtml(done.role)}${escapeHtml(sh.addDone.text + (sh.sel.has(sh.addDone.k) ? ' It’s picked: press a role to change it.' : ''))}</div>`
+      : shAddNoteHtml(m, ad)) + '</div>';
   return `<div class="sh-lh"><span class="sh-h">Access list</span><span class="sh-lha"><button type="button" class="sh-ico" data-sh="addm" aria-expanded="${gdTfHtml(sh.addOpen)}" aria-label="Add members" title="Add members">${SH_ADDM_SVG}</button></span></div>`
     + `<div class="wh-note">${escapeHtml(`${m.name}’s list: who may see and edit this map.`)}</div>` + add + bar + `<div class="wh-note sh-hint">${escapeHtml(hint)}</div>` + find
     + (sh.aclErr ? `<div class="wh-note sh-err" role="alert">${escapeHtml(sh.aclErr)}</div>` : '') + '<div class="sh-mems">' + shJoinHtml(groups, grpHtml) + (none ? `<div class="wh-note">${escapeHtml(none)}</div>` : '') + '</div>';
@@ -39599,14 +39686,13 @@ async function shAclAdd(m){
   const inp = whS.el.querySelector('[data-sh-add]'), rs = whS.el.querySelector('[data-sh-addrole]'), v = (inp && inp.value || '').replace(/\s+/g, ' ').trim(), r = rs ? rs.value : 'member';
   if(!v){ if(inp) inp.focus(); return; }
   sh.addRole = r; sh.addName = v; sh.addErr = ''; sh.addDone = null;
-  let ids; try{ ids = await resolveNamesToIds([v]); }catch(e){ sh.addErr = e.message; shPaintPops(); return; }
-  const f = (a, kind) => { const x = (ids[a] || []).find(y => String(y.name).toLowerCase() === v.toLowerCase()); return x ? {kind, id: x.id, name: x.name} : null; };
-  const hit = f('characters', 'char') || f('corporations', 'corp') || f('alliances', 'alliance');
-  if(!hit){ sh.addErr = `No character, corporation or alliance is named “${v}” (names must match exactly).`; shPaintPops(); return; }
+  if(sh.hitFor !== shAddKey(v) || !sh.hits){ await shAddLook(v); return; }   // 094: pressed before the lookup: who it is shows first, a second press adds
+  const hit = sh.hits.find(e => shAk(e) === sh.pick);
+  if(!hit){ shPaintPops(); return; }
   if(hit.kind !== 'char' && (r === 'admin' || r === 'manager')){ sh.addErr = `${hit.name} is ${hit.kind === 'corp' ? 'a corporation' : 'an alliance'}: only characters can be ${SH_ROLES_PL[r]}. Pick another role.`; shPaintPops(); return; }
   sh.names.set(hit.id, hit.name);
   const k = `${hit.kind}:${hit.id}`, had = shAclAt(m, k); shAclSend(m, {kind: hit.kind, id: hit.id}, r);
-  sh.addName = ''; sh.q = ''; sh.col.delete(r); sh.sel = new Set([k]); sh.anc = k;
+  sh.addName = ''; shAddReset(); sh.q = ''; sh.col.delete(r); sh.sel = new Set([k]); sh.anc = k;
   sh.addDone = {k, text: had ? `${hit.name} was on the list already: now ${SH_ROLE[r]}.` : `Added ${hit.name} as ${SH_ROLE[r]}.`};
   shPaintPops(); const n = whS.el.querySelector('[data-sh-add]'); if(n) n.focus();   // the field stays, for the next name
 }
@@ -39655,7 +39741,8 @@ function shWire(el){
   });
   window.addEventListener('blur', shDrEnd);
   el.addEventListener('mousedown', (e) => { if(e.shiftKey && e.target.closest && e.target.closest('.sh-mem')) e.preventDefault(); });   // Shift+click selects no text
-  el.addEventListener('input', (e) => { if(e.target.matches && e.target.matches('[data-sh-q]')){ sh.q = e.target.value; shPaintPops(); } });
+  el.addEventListener('input', (e) => { if(e.target.matches && e.target.matches('[data-sh-q]')){ sh.q = e.target.value; shPaintPops(); } else if(e.target.matches && e.target.matches('[data-sh-add]')) shAddType(e.target.value); });
+  el.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-sh-hit]'); if(!b) return; sh.pick = b.dataset.shHit; sh.addErr = ''; shPaintPops(); const a = whS.el.querySelector('[data-sh="add"]'); if(a) a.focus(); });   // 094: a match pressed is picked
   el.addEventListener('change', (e) => { if(e.target.matches && e.target.matches('[data-sh-addrole]')){ sh.addRole = e.target.value; if(sh.addErr){ sh.addErr = ''; const i = whS.el.querySelector('[data-sh-add]'); sh.addName = i ? i.value : ''; shPaintPops(); } } });
   el.addEventListener('keydown', (e) => {
     if(e.key === 'Enter' && e.target.matches && e.target.matches('[data-sh-add]')){ e.preventDefault(); const m = shFront(); if(m) shAclAdd(m); return; }

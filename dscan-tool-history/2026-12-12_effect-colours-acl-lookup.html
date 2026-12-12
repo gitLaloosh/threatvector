@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-12 — Effect numbers in colour; the access list shows who a name is</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Effect numbers in colour; the access list shows who a name is</h1>
+<p><span class="tag">Page</span><span class="tag">Wormholes</span> 2026-12-12 &middot; <code>v2026.12.12.2</code> &middot; branch <code>093-094-colours-acl</code> &middot; build queue 093 and 094 (094's order: with the next item taken) &middot; plans <code>roadmap/wh-effect-colours-plan.md</code>, <code>roadmap/acl-lookup-plan.md</code> &middot; mockup <code>Claude outputs/acl_lookup_mockup.html</code> (093: none, the owner's choice)
+
+<h2>Why</h2>
+<ul>
+<li>093, the owner: "effect values should be green for bufffs and red for debuffs". Judged from your own ship's side ("Yes, own-ship side (Recommended)"): bigger helps, except seven lines where smaller helps.</li>
+<li>094, the owner: "need suggestive text or a lookup so you can make sure the name you're about to submit is actually the person or org that you actually want to add", and "pilots added to access lists need to include their corp/alliance as well to avoid mistakes."</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>093, the System panel's Effect rows:</b> each number green (<code>--it-clear</code>) when it helps your ship, red (#f08b7e, the page's red for text) when it hurts; the sign stays, the words stay dim. <code>WH_EFF_LOW</code> holds the seven smaller-is-better lines (inertia, capacitor recharge time, missile explosion radius, armor and shield damage taken, signature radius, overheat damage to modules); <code>whEffGood</code> decides. Intel's map hover (plain text) is unchanged.</li>
+<li><b>094, Add on the access list:</b> 500 ms after typing stops, one <code>/universe/ids/</code> lookup (the same name again in the page's life asks nothing); every exact, case-blind match shown under the field as a button with its portrait or logo, name and "Character &middot; [CORP] Corp name &lt;ALLY&gt;" / "Corporation &middot; [TICK] &lt;ALLY&gt; Alliance" / "Alliance &lt;TICK&gt;", and its role icon if it's on the list already. One match is picked; two or more, none, and Add stays off until one is pressed. Enter or Add before the answer only shows who it is; the next press adds. Typing on clears it; a late answer for an earlier name is dropped.</li>
+<li><b>094, every member's second line:</b> a character's corporation and alliance (<code>saAffiliation</code>), a corporation's alliance (its record through <code>paAffEsi</code>, the Group Analyzer's key), names and tickers by <code>getOrg</code>; in memory only, never sent to the server. The kind word stays until known, and in the row's hover. A failed affiliation lookup leaves characters with their kind word and corporations with their line; members added while the lookups run get theirs once they're done.</li>
+<li><b>094, the list's search</b> also finds members by corporation or alliance name and ticker.</li>
+<li><b>Info text:</b> "How shared maps work" [Who's on the list] gains "Add shows who a name belongs to before adding it." (201 of 210 words). The Wormholes ⓘ is unchanged.</li>
+</ul>
+
+<h2>Stored data</h2>
+<ul>
+<li>None new. The corporation records go into IndexedDB <code>orgs</code> under the key and in the shape the Group Analyzer already writes. The shared-map server is unchanged.</li>
+</ul>
+
+<h2>Build review</h2>
+<ul>
+<li>Both plans were read against c517008 and checked against main 58583c7: 092 hadn't touched either part; the mockup's patch still matched everywhere.</li>
+<li>The owner: <code>&lt;ALLY&gt;</code> rather than the ‹ALLY› he had picked, "like the rest of the page please".</li>
+<li>Added at the review: <code>shAclAff</code> runs again when the list changed while it ran; <code>shAffFill</code> keeps going when the affiliation lookup fails.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>wormhole_effects_check.py</code>: its own table of the 28 lines' directions; every line covered; <code>WH_EFF_LOW</code> equal to the seven; one C3 system of each effect read from the panel; the owner's C3 Cataclysmic Variable row by row; computed colours; 3 new mutants.</li>
+<li><code>shared_map_check.py</code>: <code>acl_cases</code> (the plan's cases 1&ndash;11, Enter before the answer, a list changed during its lookups) with 7 mutants of its own; today's case 7 waits for who a name is before adding. The stand-in ESI learned affiliation, corporation and alliance records, case-blind names and a name a character and a corporation share.</li>
+<li>The mockup's 49 checks: 0 failed on the rebuilt mockup and 0 failed on the built page.</li>
+</ul>
+</body>
+</html>

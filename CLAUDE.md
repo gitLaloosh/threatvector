@@ -699,7 +699,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   line (`whRtTip`: a hole's ID and type only when recorded, never "ID not known") and glows the route on the chain map (`whRtGlow`, `whRtOver`, the EXIT
   pill). No Set destination: nothing goes to EVE (the owner). Signatures' Type sort (`WH_SG_TY_ORDER`, `o`, `sv: 2`); effects with CCP's numbers
   (`IT_WH_EFF_MOD` from `tools/gen_wh_table.py`, the beacon's class `INTEL_WH.effc` from `tools/jump_table_update.py`; `whEffLines`, none guessed for
-  shattered and Drifter systems); k ↔ J jumps add Intel's hole (`itWhJumpAdd`, `jw`, `tvWormholes.auto`; LESSON #175); the chain's k-space ends no
+  shattered and Drifter systems; build queue 093, roadmap/wh-effect-colours-plan.md, the owner: "effect values should be green for bufffs and red for debuffs": each
+  number green when it helps your own ship, red when it hurts, the sign kept, `WH_EFF_LOW` the seven smaller-is-better lines, `whEffGood`); k ↔ J jumps add Intel's hole (`itWhJumpAdd`, `jw`, `tvWormholes.auto`; LESSON #175); the chain's k-space ends no
   longer go on Intel's map (build queue 066, the owner: "B: chains off Intel's map (Recommended)"; `itMapWh` draws Intel's own entries only). `wormhole_routes_check.py`, `wormhole_effects_check.py`, `wormhole_autoadd_check.py`.
   Build queue 063 (the owner: "Only one Home: setting Home on a system clears it from the other, with a line saying so."): one Home (`whHomes`). Setting
   it clears the rest (`whHomeOthersOff`, `whHomeLine`); an import never replaces yours (`whChainMerge`: "do not overwrite the existing home."); two or
@@ -786,6 +787,12 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
     character is unknown; a logged-off character's place is never sent (`shHereOut`, the one sender). Shown (`shPilotsAt`, both maps): online only
     unless Wormholes settings › Pilots › Show logged-off pilots (`tvWhPilAll`, `shPilAll`); logged-off and unknown rows dimmed with their word, online
     first, "N pilots · M online" (`shPilCountTxt`).
+  - **Who a name is** (v2026.12.12.2, build queue 094; roadmap/acl-lookup-plan.md, mockup `Claude outputs/acl_lookup_mockup.html`; the owner: "pilots
+    added to access lists need to include their corp/alliance as well to avoid mistakes"): the access list's Add looks a name up 500 ms after typing stops
+    (`SH_LOOK_MS`, `shAddLook`, one `/universe/ids/` a name a page life, a late answer dropped by `sh.lookGen`) and shows every exact match first
+    (`shHitsHtml`: one picked, two or more none; Add off until one is); Enter before the answer only shows. Each member's second line is its corp and
+    alliance (`shSubText`, tickers `[CORP]` `<ALLY>` as the rest of the page; `shAffFill` / `shAclAff`: `saAffiliation`, `paAffEsi`'s `corporationinfo:`,
+    `getOrg`; memory only, never sent to the server); the search reads them too (`shFindText`). `shared_map_check.py` `acl_cases` (`--acl-only`).
   - Checked by `tools/page_checks/shared_map_check.py`: the real server (`server/worker.mjs`) under node through `shared_map_bridge.mjs`, with
     the server tests' stand-ins; several pages as several members; mutants. Playwright's socket routes: no `on_close` handler (its sync close
     there stalls the other sockets); a server that's down is `/auth` answering 503.

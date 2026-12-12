@@ -39,6 +39,11 @@ Checks (the plan's numbers):
      pilots shows all, online first, dimmed with their word, "N pilots · M online", kept after a reload; 6 what goes out (online within 5 minutes,
      stale or unknown without on, logged off not at all), the server passing on/at back, the hidden-tab online check (D3), your own map
      following the setting; mutants for each.
+  094 the access list's Add (Project doc roadmap/acl-lookup-plan.md; the owner: "need suggestive text or a lookup so you can make sure the name
+     you're about to submit is actually the person or org that you actually want to add", "pilots added to access lists need to include their
+     corp/alliance as well to avoid mistakes"): acl_cases, the plan's cases 1-11 (a lookup only after typing stops, once a name; who it is shown
+     first, one match picked, two none; typing on clears it; a late answer dropped; already on the list; no match; every row's corp and alliance,
+     the kind word when the lookup fails; the search by corp and alliance; nothing new on the socket; 390 px), with their own mutants.
 """
 import sys, os, re, json, time, subprocess, threading, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
@@ -55,6 +60,13 @@ HOST_RX = re.compile(r'^https://threatvector-maps-test\.threatvector\.workers\.d
 WSS_RX = re.compile(r'^wss://threatvector-maps-test\.threatvector\.workers\.dev/.*')
 A, B, C, D = 9001, 9002, 9003, 9004   # made-up characters (the bridge's tokens say "Mk Pilot <id>"); A may make maps
 CORP_B = 98000001
+# 094: made-up corporations and an alliance for the rows' second line, a name a character and a corporation share, and a slow one
+CORP_N, CORP_T, ALLY, TWIN, SLOW = 98000002, 98000003, 99000001, 9005, 9006
+CORPS = {CORP_B: ('Mk Example Corp', 'MKEX', ALLY), CORP_N: ('Mk Lone Corp', 'MKLN', 0), CORP_T: ('Mk Twin', 'TWIN', ALLY)}
+ALLYS = {ALLY: ('Mk Example Alliance', 'MKAL')}
+CHAR_CORP = {A: CORP_B, B: CORP_B, C: CORP_N, D: CORP_B, TWIN: CORP_N, SLOW: CORP_B}
+ESI_IDS = []          # the names each /universe/ids/ asked for
+AFF_FAIL = [False]    # the affiliation lookup answers 500
 
 class Bridge:
     """The real Worker under node; the page's requests and sockets go to it, its answers and messages come back."""
@@ -104,18 +116,34 @@ PAGE_SRC = open(HTML, encoding='utf-8').read()
 PAGE = [PAGE_SRC]
 def serve(route): route.fulfill(status=200, content_type='text/html; charset=utf-8', body=PAGE[0])
 SYS_NAMES = {30000142: 'Jita', 30002187: 'Amarr'}
-ESI_NAMES = {'Mk Pilot 9002': ('characters', B), 'Mk Pilot 9003': ('characters', C), 'Mk Pilot 9004': ('characters', D), 'Mk Example Corp': ('corporations', CORP_B)}
+ESI_NAMES = {'Mk Pilot 9002': ('characters', B), 'Mk Pilot 9003': ('characters', C), 'Mk Pilot 9004': ('characters', D), 'Mk Example Corp': ('corporations', CORP_B),
+             'Mk Lone Corp': ('corporations', CORP_N), 'Mk Example Alliance': ('alliances', ALLY), 'Mk Slow': ('characters', SLOW)}
+ESI_TWINS = {'Mk Twin': [('characters', TWIN), ('corporations', CORP_T)]}   # 094: one name, a character and a corporation
 def esi(route):
     u = route.request.url
+    J = lambda st, body: route.fulfill(status=st, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(body))
     if '/universe/ids' in u:
-        names = json.loads(route.request.post_data or '[]'); out = {}
-        for n in names:
-            if n in ESI_NAMES: k, i = ESI_NAMES[n]; out.setdefault(k, []).append({'id': i, 'name': n})
-        return route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(out))
+        names = json.loads(route.request.post_data or '[]'); out = {}; ESI_IDS.append(names)
+        low = {k.lower(): [v] for k, v in ESI_NAMES.items()}; low.update({k.lower(): v for k, v in ESI_TWINS.items()})
+        for n in names:   # case-blind, answering with the name's own capitals
+            for k, i in low.get(n.lower(), []):
+                nm = next(x for x in list(ESI_NAMES) + list(ESI_TWINS) if x.lower() == n.lower()); out.setdefault(k, []).append({'id': i, 'name': nm})
+        return J(200, out)
+    if '/characters/affiliation/' in u:
+        if AFF_FAIL[0]: return J(500, {'error': 'made-up failure'})
+        ids = json.loads(route.request.post_data or '[]')
+        return J(200, [{'character_id': i, 'corporation_id': CHAR_CORP.get(i, CORP_N), **({'alliance_id': CORPS[CHAR_CORP.get(i, CORP_N)][2]} if CORPS[CHAR_CORP.get(i, CORP_N)][2] else {})} for i in ids])
+    m = re.search(r'/corporations/(\d+)/\?', u)
+    if m and int(m.group(1)) in CORPS:
+        n, t, al = CORPS[int(m.group(1))]; return J(200, {'name': n, 'ticker': t, 'member_count': 3, **({'alliance_id': al} if al else {})})
+    m = re.search(r'/alliances/(\d+)/\?', u)
+    if m and int(m.group(1)) in ALLYS:
+        n, t = ALLYS[int(m.group(1))]; return J(200, {'name': n, 'ticker': t})
     if '/universe/names' in u:
         ids = json.loads(route.request.post_data or '[]'); inv = {i: (k, n) for n, (k, i) in ESI_NAMES.items()}
+        inv.update({TWIN: ('characters', 'Mk Twin'), CORP_T: ('corporations', 'Mk Twin')})
         def one(i):
-            if i in inv: return {'id': i, 'name': inv[i][1], 'category': 'corporation' if i == CORP_B else 'character'}
+            if i in inv: return {'id': i, 'name': inv[i][1], 'category': {'characters': 'character', 'corporations': 'corporation', 'alliances': 'alliance'}[inv[i][0]]}
             if 30000000 <= i < 31000000: return {'id': i, 'name': SYS_NAMES.get(i, f'Mk-{i}'), 'category': 'solar_system'}   # k-space: two real names, the rest made up
             return {'id': i, 'name': f'Mk Pilot {i}', 'category': 'character'}
         body = [one(i) for i in ids]
@@ -321,18 +349,18 @@ def cases(b):
     # ---- 3, 7: another member
     pg.click('.wh-whob'); pg.wait_for_timeout(200)
     pg.click('[data-sh="addm"]'); pg.wait_for_timeout(120)
-    pg.fill('[data-sh-add]', 'Mk Example Corp'); pg.select_option('[data-sh-addrole]', 'admin'); pg.press('[data-sh-add]', 'Enter'); pg.wait_for_timeout(500)
+    acl_seen(pg, 'Mk Example Corp', 'admin'); pg.press('[data-sh-add]', 'Enter'); pg.wait_for_timeout(500)
     e1 = pg.evaluate("(document.querySelector('.sh-addp .sh-err') || {}).textContent || ''")
     check('characters' in e1.lower() and pg.evaluate("shFront().acl.length") == 1, f'7: a corporation refused as Admin, saying why ({e1!r})')
-    pg.fill('[data-sh-add]', 'Mk Pilot 9002'); pg.select_option('[data-sh-addrole]', 'member'); pg.press('[data-sh-add]', 'Enter')
+    acl_seen(pg, 'Mk Pilot 9002', 'member'); pg.press('[data-sh-add]', 'Enter')
     ok = until(pg, "() => (shFront().acl || []).some(e => e.id === %d && e.role === 'member')" % B)
     a7 = pg.evaluate("() => [sh.sel.has('char:%d'), (document.querySelector('.sh-addp .sh-done') || {}).textContent || '', document.activeElement && document.activeElement.matches('[data-sh-add]')]" % B)
-    check(ok and a7[0] and a7[2] and a7[1], f'7: Enter adds a member by exact name; the new entry picked and confirmed, the field keeps the focus ({a7})')
-    pg.fill('[data-sh-add]', 'Mk Pilot 9003'); pg.select_option('[data-sh-addrole]', 'viewer'); pg.click('[data-sh="add"]')
+    check(ok and a7[0] and a7[2] and a7[1], f'7: Enter adds a member by exact name once it shows who it is; the new entry picked and confirmed, the field keeps the focus ({a7})')
+    acl_seen(pg, 'Mk Pilot 9003', 'viewer'); pg.click('[data-sh="add"]')
     until(pg, "() => (shFront().acl || []).some(e => e.id === %d)" % C)
-    pg.fill('[data-sh-add]', 'Mk Pilot 9004'); pg.select_option('[data-sh-addrole]', 'member'); pg.click('[data-sh="add"]')
+    acl_seen(pg, 'Mk Pilot 9004', 'member'); pg.click('[data-sh="add"]')
     until(pg, "() => (shFront().acl || []).some(e => e.id === %d)" % D)
-    pg.fill('[data-sh-add]', 'Mk Example Corp'); pg.select_option('[data-sh-addrole]', 'viewer'); pg.click('[data-sh="add"]')
+    acl_seen(pg, 'Mk Example Corp', 'viewer'); pg.click('[data-sh="add"]')
     until(pg, "() => (shFront().acl || []).some(e => e.id === %d)" % CORP_B)
     # picking: a click picks one, Ctrl+click adds, Esc lets go; picked then a role sets it
     pg.keyboard.press('Escape'); pg.wait_for_timeout(80)
@@ -553,6 +581,146 @@ def cases(b):
     for c_ in (ctx, ctx2, ctx3): c_.close()
     return errs + errs2 + errs3
 
+def acl_seen(pg, name, role='member'):   # 094: type a name and wait for who it is (one match picked, or the answer)
+    pg.fill('[data-sh-add]', name); pg.select_option('[data-sh-addrole]', role)
+    return until(pg, "(n) => sh.hitFor === n.replace(/\\s+/g, ' ').trim().toLowerCase() && !!sh.hits && sh.look !== 'busy'", 4000, name)
+
+HITS = "() => [...document.querySelectorAll('.sh-hit')].map(h => [h.dataset.shHit, h.getAttribute('aria-pressed'), (h.querySelector('.sh-nm') || {}).textContent, (h.querySelector('.sh-sub') || {}).textContent, !!h.querySelector('.sh-role')])"
+ADD_OFF = "() => { const a = document.querySelector('[data-sh=\"add\"]'); return !a || a.disabled || a.getAttribute('aria-disabled') === 'true'; }"
+NOTE = "() => [...document.querySelectorAll('.sh-addp .wh-note:not(.sh-sub)')].map(e => e.textContent).join(' | ')"
+ACL = "() => (shFront().acl || []).map(e => e.kind + ':' + e.id + ':' + e.role).sort()"
+SUBS = "() => { sh.col.clear(); shPaintPops(); return Object.fromEntries([...document.querySelectorAll('.sh-mem[data-sh-k]')].map(r => [r.dataset.shK, (r.querySelector('.sh-sub') || {}).textContent])); }"
+
+def acl_cases(b):
+    """094: the access list's Add shows who a name is first; every row's corporation and alliance; the search by them."""
+    errs = []
+    ESI_IDS.clear(); AFF_FAIL[0] = False
+    ctx, pg = page(b, A, errs=errs, h=1300)
+    wh(pg); create(pg, 'ACL map')
+    s0 = pg.evaluate("window.__wsSent.length")
+    open_pop(pg, 'live'); pg.click('[data-sh="addm"]'); pg.wait_for_timeout(150)
+    # 1, 2: nothing asked while typing; one lookup after the pause; one match picked, shown with who it is (typed in lower case)
+    pg.focus('[data-sh-add]'); pg.keyboard.type('mk pilot 9002', delay=30)
+    n_typing = len(ESI_IDS)
+    until(pg, "() => !!sh.hits && sh.look !== 'busy'", 3000)
+    h1 = pg.evaluate(HITS)
+    check(n_typing == 0 and len(ESI_IDS) == 1, f'094 1: no /universe/ids/ while typing, one after the pause ({n_typing}, {len(ESI_IDS)})')
+    check(h1 == [[f'char:{B}', 'true', 'Mk Pilot 9002', 'Character · [MKEX] Mk Example Corp <MKAL>', False]] and not pg.evaluate(ADD_OFF),
+          f'094 2: one match shown with its portrait, name and "Character · [CORP] Corp name <ALLY>", picked, Add on ({h1})')
+    pg.press('[data-sh-add]', 'Enter')
+    check(bool(until(pg, "() => (shFront().acl || []).some(e => e.id === %d && e.role === 'member')" % B)), '094 2: Enter adds the one picked, as the role picked')
+    acl_seen(pg, 'Mk Pilot 9002')
+    check(len(ESI_IDS) == 1, f'094 1: the same name again in the page\'s life asks nothing ({len(ESI_IDS)} lookups)')
+    # the changed case 7: Enter before the answer shows who it is and adds nothing; the next Enter adds
+    pg.fill('[data-sh-add]', 'Mk Pilot 9003'); pg.select_option('[data-sh-addrole]', 'viewer'); pg.press('[data-sh-add]', 'Enter'); pg.wait_for_timeout(700)
+    e7 = [pg.evaluate("() => (shFront().acl || []).some(e => e.id === %d)" % C), pg.evaluate(HITS)]
+    pg.press('[data-sh-add]', 'Enter')
+    e7b = until(pg, "() => (shFront().acl || []).some(e => e.id === %d && e.role === 'viewer')" % C)
+    check(e7[0] is False and len(e7[1]) == 1 and e7[1][0][0] == f'char:{C}' and bool(e7b), f'094 7: Enter pressed at once shows who it is and adds nothing; the second Enter adds ({e7})')
+    # 3: a character and a corporation of one name: both, none picked, Add off; Enter adds nothing; the corporation pressed is the one added
+    acl_seen(pg, 'Mk Twin', 'member')
+    h3 = pg.evaluate(HITS); off3 = pg.evaluate(ADD_OFF); n3 = pg.evaluate(NOTE); acl3 = pg.evaluate(ACL)
+    pg.press('[data-sh-add]', 'Enter'); pg.wait_for_timeout(400)
+    same3 = pg.evaluate(ACL) == acl3
+    pg.click(f'[data-sh-hit="corp:{CORP_T}"]'); pg.wait_for_timeout(120)
+    f3 = pg.evaluate("() => [sh.pick, document.activeElement && document.activeElement.matches('[data-sh=\"add\"]')]")
+    pg.click('[data-sh="add"]')
+    got3 = until(pg, "() => (shFront().acl || []).some(e => e.kind === 'corp' && e.id === %d)" % CORP_T)
+    check([h[0] for h in h3] == [f'char:{TWIN}', f'corp:{CORP_T}'] and all(h[1] == 'false' for h in h3) and off3 and '2 share this name' in n3 and same3,
+          f'094 3: one name, a character and a corporation: both shown, the character first, none picked, Add off, Enter adds nothing ({h3}, {off3}, {n3!r})')
+    check(h3[1][3] == 'Corporation · [TWIN] <MKAL> Mk Example Alliance' if len(h3) > 1 else False, f'094 3: the corporation\'s line ({h3[1][3] if len(h3) > 1 else None!r})')
+    check(f3 == [f'corp:{CORP_T}', True] and bool(got3) and not pg.evaluate("() => (shFront().acl || []).some(e => e.id === %d)" % TWIN),
+          f'094 3: the corporation pressed is picked, the focus on Add, and Add adds it, not the character ({f3})')
+    # 4: typing on clears who it is and turns Add off before any answer
+    acl_seen(pg, 'Mk Pilot 9004')
+    pg.focus('[data-sh-add]'); pg.keyboard.press('End'); pg.keyboard.type('x')
+    h4 = [pg.evaluate(HITS), pg.evaluate(ADD_OFF)]
+    check(h4 == [[], True], f'094 4: a key pressed clears the preview and turns Add off at once ({h4})')
+    # 5: a slow answer for one name that comes back after the field changed is dropped
+    pg.evaluate("() => { const f = resolveNamesToIds; window.__rn = f; window.resolveNamesToIds = async (n) => { if(String(n[0]).toLowerCase() === 'mk slow') await new Promise(r => setTimeout(r, 1500)); return f(n); }; }")
+    pg.fill('[data-sh-add]', 'Mk Slow'); until(pg, "() => sh.look === 'busy'", 2000)
+    acl_seen(pg, 'Mk Pilot 9004'); pg.wait_for_timeout(1800)
+    h5 = pg.evaluate(HITS)
+    check([h[0] for h in h5] == [f'char:{D}'] and pg.evaluate("sh.hitFor") == 'mk pilot 9004', f'094 5: a late answer for an earlier name is dropped ({h5})')
+    pg.evaluate("() => { window.resolveNamesToIds = window.__rn; }")
+    pg.press('[data-sh-add]', 'Enter'); until(pg, "() => (shFront().acl || []).some(e => e.id === %d)" % D)
+    acl_seen(pg, 'Mk Slow'); pg.press('[data-sh-add]', 'Enter'); until(pg, "() => (shFront().acl || []).some(e => e.id === %d)" % SLOW)
+    # a corporation refused as Admin (today's line), then added as a Viewer
+    acl_seen(pg, 'Mk Example Corp', 'admin'); pg.press('[data-sh-add]', 'Enter'); pg.wait_for_timeout(300)
+    e9 = pg.evaluate("(document.querySelector('.sh-addp .sh-err') || {}).textContent || ''")
+    pg.select_option('[data-sh-addrole]', 'viewer'); pg.press('[data-sh-add]', 'Enter')
+    got9 = until(pg, "() => (shFront().acl || []).some(e => e.id === %d && e.role === 'viewer')" % CORP_B)
+    check('only characters can be Admins' in e9 and bool(got9), f'094: a corporation refused as Admin, saying why; as a Viewer added ({e9!r})')
+    # 7: no match
+    acl_seen(pg, 'MKEX')
+    n7 = pg.evaluate("() => { const e = document.querySelector('.sh-addp .sh-err'); return e ? [e.getAttribute('role'), e.textContent] : null; }")
+    check(n7 and n7[0] == 'alert' and 'No character, corporation or alliance is named “MKEX”' in n7[1] and pg.evaluate(ADD_OFF), f'094 7: no match: the line (an alert), Add off ({n7})')
+    acl_seen(pg, 'Mk Lone Corp'); pg.press('[data-sh-add]', 'Enter'); until(pg, "() => (shFront().acl || []).some(e => e.id === %d)" % CORP_N)
+    acl_seen(pg, 'Mk Example Alliance'); pg.press('[data-sh-add]', 'Enter'); until(pg, "() => (shFront().acl || []).some(e => e.id === %d)" % ALLY)
+    # 6: already on the list: its role icon and the line; Add with another role changes it
+    acl_seen(pg, 'Mk Pilot 9002', 'viewer')
+    h6 = pg.evaluate(HITS); n6 = pg.evaluate(NOTE)
+    pg.click('[data-sh="add"]')
+    got6 = until(pg, "() => (shFront().acl || []).some(e => e.id === %d && e.role === 'viewer')" % B)
+    d6 = pg.evaluate("(document.querySelector('.sh-addp .sh-done') || {}).textContent || ''")
+    check(h6 and h6[0][4] and 'Already on the list as Member' in n6 and bool(got6) and 'was on the list already' in d6, f'094 6: already on the list: its role, the line, Add changes the role ({h6}, {n6!r}, {d6!r})')
+    # 8: every row's second line
+    until(pg, "() => (shFront().acl || []).every(e => sh.aff.has(shAk(e))) && !sh.affBusy", 4000)
+    sub = pg.evaluate(SUBS)
+    want8 = {f'char:{A}': '[MKEX] Mk Example Corp <MKAL>', f'char:{C}': '[MKLN] Mk Lone Corp', f'corp:{CORP_B}': '[MKEX] <MKAL> Mk Example Alliance',
+             f'corp:{CORP_N}': '[MKLN] No alliance', f'alliance:{ALLY}': 'Alliance <MKAL>'}
+    check(all(sub.get(k) == v for k, v in want8.items()), f'094 8: each row\'s corporation and alliance ({ {k: sub.get(k) for k in want8} })')
+    tt = pg.evaluate("() => [...document.querySelectorAll('.sh-mem[data-sh-k] .sh-sub')].every(e => ['Character', 'Corporation', 'Alliance'].includes(e.title))")
+    check(tt, '094 8: the kind word in each row\'s hover')
+    # a list changed while its lookups run is looked up once they're done
+    pg.evaluate("() => { const f = saAffiliation; window.__sa = f; window.saAffiliation = async (ids) => { await new Promise(r => setTimeout(r, 600)); return f(ids); }; sh.aff.delete('char:%d'); shAclAff(shFront()); }" % C)
+    pg.wait_for_timeout(100)
+    pg.evaluate("() => { sh.aff.delete('char:%d'); shAclAff(shFront()); }" % D)
+    more = until(pg, "() => sh.aff.has('char:%d') && sh.aff.has('char:%d') && !sh.affBusy" % (C, D), 4000)
+    pg.evaluate("() => { window.saAffiliation = window.__sa; }")
+    check(bool(more), '094 8: members the list gains while its lookups run get their line once those are done')
+    AFF_FAIL[0] = True
+    pg.evaluate("() => { for(const k of [...sh.aff.keys()]) if(k.startsWith('char:')) sh.aff.delete(k); shAclAff(shFront()); }")
+    until(pg, "() => !sh.affBusy", 3000); pg.wait_for_timeout(200)
+    sub2 = pg.evaluate(SUBS); AFF_FAIL[0] = False
+    check(sub2.get(f'char:{A}') == 'Character' and sub2.get(f'char:{C}') == 'Character' and sub2.get(f'corp:{CORP_N}') == '[MKLN] No alliance',
+          f'094 8: the affiliation lookup failing: characters keep their kind word, corporations their line ({sub2.get(f"char:{A}")!r}, {sub2.get(f"corp:{CORP_N}")!r})')
+    pg.evaluate("() => { sh.aff.clear(); shAclAff(shFront()); }"); until(pg, "() => (shFront().acl || []).every(e => sh.aff.has(shAk(e))) && !sh.affBusy", 4000)
+    # 9: the search by corporation ticker and alliance name
+    pg.fill('[data-sh-q]', 'mkln'); pg.wait_for_timeout(150)
+    q1 = sorted(pg.evaluate(SUBS))
+    pg.fill('[data-sh-q]', 'Mk Example Alliance'); pg.wait_for_timeout(150)
+    q2 = sorted(pg.evaluate(SUBS))
+    pg.fill('[data-sh-q]', ''); pg.wait_for_timeout(100)
+    check(q1 == sorted([f'char:{C}', f'corp:{CORP_N}']), f'094 9: a corporation\'s ticker finds its members ({q1})')
+    check(q2 == sorted([f'char:{A}', f'char:{B}', f'char:{D}', f'char:{SLOW}', f'corp:{CORP_B}', f'corp:{CORP_T}', f'alliance:{ALLY}']), f'094 9: an alliance\'s name finds its members and its corporations ({q2})')
+    # 10: nothing new on the socket: the adds' acl messages only, no names
+    sent = [json.loads(x) for x in pg.evaluate("(s) => window.__wsSent.slice(s)", s0) if x.startswith('{')]
+    kinds = sorted({m.get('t') for m in sent}); names = [m for m in sent if 'Mk ' in json.dumps(m) or 'MK' in json.dumps(m)]
+    check(set(kinds) <= {'acl', 'here', 'ping', 'hello', 'ops'} and not names and all(set(m) <= {'t', 'kind', 'id', 'role', 'seq'} for m in sent if m.get('t') == 'acl'),
+          f'094 10: the socket carries only acl messages for the adds, no names ({kinds}, {names[:1]})')
+    ctx.close()
+    # 11: 390 px
+    ctx, pg = page(b, A, w=390, h=844, touch=True, errs=errs)
+    wh(pg); create(pg, 'ACL phone')
+    pg.tap('.wh-whob'); pg.wait_for_timeout(250); pg.tap('[data-sh="addm"]'); pg.wait_for_timeout(150)
+    acl_seen(pg, 'Mk Twin')
+    hs = pg.evaluate("() => [...document.querySelectorAll('.sh-hit')].map(e => Math.round(e.getBoundingClientRect().height))")
+    sx = pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    check(len(hs) == 2 and all(h >= 44 for h in hs) and sx, f'094 11: 390 px: the matches 44 px, no sideways scroll ({hs}, {sx})')
+    ctx.close()
+    return errs
+
+ACL_MUTANTS = [
+    ('094: Enter adds without showing who it is first', "if(sh.hitFor !== shAddKey(v) || !sh.hits){ await shAddLook(v); return; }", "if(sh.hitFor !== shAddKey(v) || !sh.hits){ await shAddLook(v); if(!sh.pick) return; }"),
+    ('094: the first of two matches picked', "sh.pick = hits.length === 1 ? shAk(hits[0]) : '';", "sh.pick = hits.length ? shAk(hits[0]) : '';"),
+    ('094: no generation check', "if(gen !== sh.lookGen) return null;   // the field changed", "if(false) return null;   // the field changed"),
+    ('094: the preview kept while typing on', "if(k !== sh.hitFor) shAddReset();", "if(k !== sh.hitFor) clearTimeout(sh.lookT);"),
+    ('094: the search by name only', "hit: q ? all.filter(e => shFindText(e).includes(q)) : all", "hit: q ? all.filter(e => shNm(e).toLowerCase().includes(q)) : all"),
+    ('094: the second line always the kind word', "  if(!a) return K;\n", "  return K;\n"),
+    ('094: a list changed during its lookups left without its line', "if(sh.affBusy){ sh.affMore = true; return; }", "if(sh.affBusy) return;"),
+]
+
 def phone(b):
     errs = []
     ctx, pg = page(b, A, w=390, h=844, touch=True, errs=errs)
@@ -592,19 +760,31 @@ def main():
         b = p.chromium.launch()
         BR = Bridge()
         try:
-            errs = cases(b) + phone(b)
+            errs = acl_cases(b) if '--acl-only' in sys.argv else cases(b) + phone(b) + acl_cases(b)   # --acl-only: 094's cases and mutants alone
         finally:
             BR.stop()
         check(not errs, f'9: no page errors ({errs[:3]})')
         if '--no-mutants' not in sys.argv:
             real = fails
-            for name, old, new in MUTANTS:
+            for name, old, new in ([] if '--acl-only' in sys.argv else MUTANTS):
                 if PAGE_SRC.count(old) != 1: print(f'FAIL mutant "{name}": its text is not in the page once'); real += 1; continue
                 PAGE[0] = PAGE_SRC.replace(old, new); fails = 0
                 BR = Bridge()
                 out = sys.stdout; sys.stdout = open(os.devnull, 'w')
                 try:
                     try: cases(b)
+                    except Exception: fails += 1
+                finally:
+                    sys.stdout.close(); sys.stdout = out; BR.stop()
+                print(('ok   ' if fails else 'FAIL ') + f'mutant "{name}" fails the check')
+                if not fails: real += 1
+            for name, old, new in ACL_MUTANTS:   # 094: run against its own cases only
+                if PAGE_SRC.count(old) != 1: print(f'FAIL mutant "{name}": its text is not in the page once'); real += 1; continue
+                PAGE[0] = PAGE_SRC.replace(old, new); fails = 0
+                BR = Bridge()
+                out = sys.stdout; sys.stdout = open(os.devnull, 'w')
+                try:
+                    try: acl_cases(b)
                     except Exception: fails += 1
                 finally:
                     sys.stdout.close(); sys.stdout = out; BR.stop()
