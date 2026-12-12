@@ -28,6 +28,12 @@ const MUTANTS = [
   ['092: a tie to the later, whatever it knows', 'core/room.mjs', "(at(x) === at(y) && !(typeof y.on === 'boolean' && typeof x.on !== 'boolean'))", '(at(x) === at(y))'],
   ['092: a tie to the earlier', 'core/room.mjs', "(at(x) === at(y) && !(typeof y.on === 'boolean' && typeof x.on !== 'boolean'))", "(at(x) === at(y) && typeof x.on === 'boolean' && typeof y.on !== 'boolean')"],
   ['the list sent to a Viewer', 'core/room.mjs', "const mine = s.role === 'admin' || s.role === 'manager' ? this.acl : undefined", 'const mine = this.acl'],
+  ['095: lt refused', 'core/rules.mjs', "lt: (v) => v === '' || (Number.isInteger(v) && v > 0 && v <= Date.now() + HERE_AT_AHEAD) ? v : null,", "lt: (v) => v === '' ? v : null,"],
+  ['095: no translation for proto 1', 'core/rules.mjs', "if(!(ver < PROTO) || !m || typeof m !== 'object') return m;", 'return m;'],
+  ['095: a new value rounded down for proto 1 (< 16 h read as EOL)', 'core/rules.mjs', "lt16h: 'lt1d', lt2d", "lt16h: 'eol', lt2d"],
+  ['095: lt kept for proto 1', 'core/rules.mjs', 'const o = {...f}; delete o.lt;', 'const o = {...f};'],
+  ['095: every socket sent the same version', 'worker.mjs', 'const v = s.ver || PROTO;', 'const v = PROTO;'],
+  ['095 (D16): a life without a time keeps the old lt', 'core/map.mjs', "if(o.f && o.f.life !== undefined && o.f.lt === undefined) o.f = {...o.f, lt: ''};", ''],
 ];
 let caught = 0, survived = 0;
 for(const [what, file, from, to] of MUTANTS){

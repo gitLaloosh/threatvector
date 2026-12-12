@@ -44,6 +44,10 @@ Checks (the plan's numbers):
      corp/alliance as well to avoid mistakes"): acl_cases, the plan's cases 1-11 (a lookup only after typing stops, once a name; who it is shown
      first, one match picked, two none; typing on clears it; a late answer dropped; already on the list; no match; every row's corp and alliance,
      the kind word when the lookup fails; the search by corp and alliance; nothing new on the socket; 390 px), with their own mutants.
+  095 life's seven values and when it was set (Project doc roadmap/conn-menu-plan.md, D9, D10, D14, D16; the owner: "Translate for old tabs
+     (Recommended)"): life_cases (--life-only): another member gets life and its time; a page still on proto 1 (today's page, made from this
+     one: SH_PROTO 1, its strict reader, its three life values) keeps every connection, reads the new values rounded up and no time; its edits
+     leave life alone, its life clears the time for everyone; the new page reads arrivals leniently; with their own mutants.
 """
 import sys, os, re, json, time, subprocess, threading, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
@@ -721,6 +725,60 @@ ACL_MUTANTS = [
     ('094: a list changed during its lookups left without its line', "if(sh.affBusy){ sh.affMore = true; return; }", "if(sh.affBusy) return;"),
 ]
 
+# 095 (Project doc roadmap/conn-menu-plan.md, D9, D10, D14, D16; the owner: "Translate for old tabs (Recommended)"): life's new values and when it
+# was set travel between members; a page still on proto 1 (today's page: SH_PROTO 1, a whole op refused for an unknown field) keeps every
+# connection, reads the new values rounded up and never sees lt; an old page's life clears the time for everyone; the new page reads leniently
+OLD_PAGE = [None]
+def old_page_src():
+    src = PAGE_SRC.replace("SH_PROTO = 2, SH_OPS_MAX", "SH_PROTO = 1, SH_OPS_MAX")
+    src = src.replace("if(!Object.prototype.hasOwnProperty.call(spec, k)) continue; const c = spec[k](v); if(c === null) continue; out[k] = c; }",
+                      "if(!Object.prototype.hasOwnProperty.call(spec, k)) return null; const c = spec[k](v); if(c === null) return null; out[k] = c; }")
+    for x in ("lt4h5: ['<4.5h'", "lt12h: ['<12h'", "lt16h: ['<16h'", "lt2d: ['<48h'"):   # today's page knows only lt1d, eol, lt1h
+        i = src.index(x); j = src.index("], ", i) + 3; src = src[:i] + src[j:]
+    src = src.replace("  lt: (v) => v === '' || (Number.isInteger(v) && v > 0 && v <= Date.now() + 120e3) ? v : null};", "};")
+    return src
+LNK = "([a, b]) => { const l = whLinkOf(a, b); return l ? {life: l.life || '', lt: l.lt || 0, mass: l.mass || '', end: (whEnd(l, a) || {}).sig || ''} : null; }"
+def open_map(pg, mid):
+    wh(pg); pg.click('.wh-mapb'); until(pg, "(m) => !!document.querySelector('.sh-mapi[data-sh-open=\"' + m + '\"]')", 5000, mid)
+    pg.click(f'.sh-mapi[data-sh-open="{mid}"]'); live(pg)
+
+def life_cases(b):
+    errs = []
+    ctx, pg = page(b, A, errs=errs, h=1100)
+    mid = create(pg, 'Life map')
+    j1, j2 = J(pg, 'J100001') or pg.evaluate("whTable().ids.filter(i => whIsJ(i))[0]"), J(pg, 'J100002') or pg.evaluate("whTable().ids.filter(i => whIsJ(i))[1]")
+    at = pg.evaluate("Date.now() - 8 * 3600e3")
+    pg.evaluate("([a, b, t]) => { whAddSys(a); whAddSys(b); const l = whAddLink(a, b); whEndSet(l, a, 'ABC-123', 'K162'); whLifeSet(l, 'lt16h', t); whSave(); whEndSave(); }", [j1, j2, at])
+    live(pg); pg.wait_for_timeout(300)
+    ctx2, pg2 = page(b, A, errs=errs); open_map(pg2, mid)
+    v2 = until(pg2, "(x) => { const l = whLinkOf(x[0], x[1]); return l && l.life ? {life: l.life, lt: l.lt} : null; }", 4000, [j1, j2])
+    check(v2 == {'life': 'lt16h', 'lt': at}, f'095 1: another member reads < 16 h with the same moment it was set ({v2})')
+    PAGE[0] = OLD_PAGE[0]
+    try: ctx3, pg3 = page(b, A, errs=errs)
+    finally: PAGE[0] = PAGE_SRC
+    open_map(pg3, mid)
+    o = until(pg3, LNK, 4000, [j1, j2])
+    check(pg3.evaluate("SH_PROTO") == 1 and o == {'life': 'lt1d', 'lt': 0, 'mass': '', 'end': 'ABC-123'}, f'095 2: a page on proto 1 keeps the connection and its ID, reads < 16 h as < 24 h, no time ({o})')
+    pg.evaluate("([a, b]) => { whLifeSet(whLinkOf(a, b), 'lt2d', Date.now()); whSave(); }", [j1, j2]); live(pg)
+    o = until(pg3, "(x) => { const l = whLinkOf(x[0], x[1]); return l && !l.life ? 'gone-life' : null; }", 4000, [j1, j2])
+    check(o == 'gone-life' and pg3.evaluate(LNK, [j1, j2]) is not None, '095 2: < 48 h reaches the old page as not set; the connection stays')
+    pg3.evaluate("([a, b]) => { whLinkOf(a, b).mass = 'critical'; whSave(); }", [j1, j2]); live(pg3)
+    n = until(pg, "(x) => { const l = whLinkOf(x[0], x[1]); return l && l.mass === 'critical' ? {life: l.life, lt: !!l.lt} : null; }", 4000, [j1, j2])
+    check(n == {'life': 'lt2d', 'lt': True}, f'095 3: the old page\'s mass edit leaves life and its time alone ({n})')
+    pg3.evaluate("([a, b]) => { whLinkOf(a, b).life = 'eol'; whSave(); }", [j1, j2]); live(pg3)
+    n = until(pg, "(x) => { const l = whLinkOf(x[0], x[1]); return l && l.life === 'eol' ? {lt: l.lt || 0} : null; }", 4000, [j1, j2])
+    check(n == {'lt': 0}, f'095 3 (D16): the old page\'s life clears the time for everyone ({n})')
+    ok = pg.evaluate("([a, b]) => { const c = shCheck({op: 'link', a, b, f: {mass: 'critical', zz: 1, life: 'lt99'}}); return !!c && JSON.stringify(c.f) === '{\"mass\":\"critical\"}' && !!shCheck({op: 'link+', a, b, f: {zz: 1}}); }", [j1, j2])
+    check(ok, '095 4: the new page reads arrivals leniently: an unknown field or value is left out, the rest kept')
+    for c in (ctx3, ctx2, ctx): c.close()
+    return errs
+
+LIFE_MUTANTS = [
+    ('095: lt not sent to the shared map', "if(l.life && l.lt) f.lt = l.lt; if(l.dr) f.dr = true; W.links", "if(l.dr) f.dr = true; W.links"),
+    ('095: lt not read from the shared map', "if(f.life && f.lt) l.lt = f.lt; if(f.dr) l.dr = true; st.links.push(l);", "if(f.dr) l.dr = true; st.links.push(l);"),
+    ('095: arrivals strict again', "if(!Object.prototype.hasOwnProperty.call(spec, k)) continue; const c", "if(!Object.prototype.hasOwnProperty.call(spec, k)) return null; const c"),
+]
+
 def phone(b):
     errs = []
     ctx, pg = page(b, A, w=390, h=844, touch=True, errs=errs)
@@ -760,13 +818,14 @@ def main():
         b = p.chromium.launch()
         BR = Bridge()
         try:
-            errs = acl_cases(b) if '--acl-only' in sys.argv else cases(b) + phone(b) + acl_cases(b)   # --acl-only: 094's cases and mutants alone
+            OLD_PAGE[0] = old_page_src()
+            errs = acl_cases(b) if '--acl-only' in sys.argv else life_cases(b) if '--life-only' in sys.argv else cases(b) + phone(b) + acl_cases(b) + life_cases(b)   # --acl-only: 094's cases alone; --life-only: 095's
         finally:
             BR.stop()
         check(not errs, f'9: no page errors ({errs[:3]})')
         if '--no-mutants' not in sys.argv:
             real = fails
-            for name, old, new in ([] if '--acl-only' in sys.argv else MUTANTS):
+            for name, old, new in ([] if ('--acl-only' in sys.argv or '--life-only' in sys.argv) else MUTANTS):
                 if PAGE_SRC.count(old) != 1: print(f'FAIL mutant "{name}": its text is not in the page once'); real += 1; continue
                 PAGE[0] = PAGE_SRC.replace(old, new); fails = 0
                 BR = Bridge()
@@ -778,7 +837,19 @@ def main():
                     sys.stdout.close(); sys.stdout = out; BR.stop()
                 print(('ok   ' if fails else 'FAIL ') + f'mutant "{name}" fails the check')
                 if not fails: real += 1
-            for name, old, new in ACL_MUTANTS:   # 094: run against its own cases only
+            for name, old, new in ([] if '--acl-only' in sys.argv else LIFE_MUTANTS):   # 095: run against its own cases only
+                if PAGE_SRC.count(old) != 1: print(f'FAIL mutant "{name}": its text is not in the page once'); real += 1; continue
+                PAGE[0] = PAGE_SRC.replace(old, new); fails = 0
+                BR = Bridge()
+                out = sys.stdout; sys.stdout = open(os.devnull, 'w')
+                try:
+                    try: life_cases(b)
+                    except Exception: fails += 1
+                finally:
+                    sys.stdout.close(); sys.stdout = out; BR.stop()
+                print(('ok   ' if fails else 'FAIL ') + f'mutant "{name}" fails the check')
+                if not fails: real += 1
+            for name, old, new in ([] if '--life-only' in sys.argv else ACL_MUTANTS):   # 094: run against its own cases only
                 if PAGE_SRC.count(old) != 1: print(f'FAIL mutant "{name}": its text is not in the page once'); real += 1; continue
                 PAGE[0] = PAGE_SRC.replace(old, new); fails = 0
                 BR = Bridge()

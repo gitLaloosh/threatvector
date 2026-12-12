@@ -6,6 +6,8 @@ export const lk = (a, b) => a < b ? `${a}-${b}` : `${b}-${a}`;
 export const GONE_MS = 72 * 3600e3;   // removal records kept 72 h (panel review)
 export function blank(){ return {seq: 0, sys: {}, links: {}, sigs: {}, ends: {}, pos: {}, gone: {}}; }
 function sigCount(S){ let n = 0; for(const r of Object.values(S.sigs)) n += Object.keys(r).length; return n; }
+// 095 (D16): a life written without when it was set clears the old time (a proto-1 page never sends one), so a stale time never counts down a new value
+function lifeLt(o){ if(o.f && o.f.life !== undefined && o.f.lt === undefined) o.f = {...o.f, lt: ''}; return o; }
 function put(o, f){ for(const [k, v] of Object.entries(f)) if(v === '') delete o[k]; else o[k] = v; }   // '' clears: the clear travels
 // apply one op (already shape-checked by check()) to S; returns the op as stored and sent on, or an error string. now: the server's clock.
 export function apply(S, op, now){
@@ -98,8 +100,8 @@ export function check(op){
       return f && {op: 'pos', id: op.id, ...f};
     }
     case 'sys-': return n(op.id) ? {op: 'sys-', id: op.id} : null;
-    case 'link+': { if(!n(op.a) || !n(op.b) || op.a === op.b) return null; const o = opt(op.f, LINK_F); return o && {op: 'link+', a: op.a, b: op.b, ...o}; }
-    case 'link': return n(op.a) && n(op.b) && op.a !== op.b && fields(op.f, LINK_F) ? {op: 'link', a: op.a, b: op.b, f: fields(op.f, LINK_F)} : null;
+    case 'link+': { if(!n(op.a) || !n(op.b) || op.a === op.b) return null; const o = opt(op.f, LINK_F); return o && {op: 'link+', a: op.a, b: op.b, ...lifeLt(o)}; }
+    case 'link': return n(op.a) && n(op.b) && op.a !== op.b && fields(op.f, LINK_F) ? {op: 'link', a: op.a, b: op.b, ...lifeLt({f: fields(op.f, LINK_F)})} : null;
     case 'link-': return n(op.a) && n(op.b) && op.a !== op.b ? {op: 'link-', a: op.a, b: op.b} : null;
     case 'end': return n(op.a) && n(op.b) && op.a !== op.b && n(op.at) && fields(op.f, END_F) ? {op: 'end', a: op.a, b: op.b, at: op.at, f: fields(op.f, END_F)} : null;
     case 'sig': return n(op.sys) && sigIdOk(op.id) && fields(op.f, SIG_F) ? {op: 'sig', sys: op.sys, id: op.id, f: fields(op.f, SIG_F)} : null;
