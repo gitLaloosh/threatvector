@@ -749,6 +749,16 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   third item "always on"), `navigator.clipboard.readText()`; refused, the old box as the fallback (`P.fb`). An empty system is a focusable paste area
   (`whSgDropHtml`). Picking rows is one rule, `whPickRule` (whLPick and hmRowPick): Shift+click a range in the shown order from the anchor (`P.anc`,
   `H.anc`), Ctrl+Shift adds it, Ctrl/Cmd toggles one; a Shift mousedown on a row selects no text. `wormhole_sigs_check.py` (`key_cases`, `range_cases`).
+  Build queue 095 (v2026.12.12.3; roadmap/conn-menu-plan.md, mockup `Claude outputs/conn_menu_mockup.html`; the owner: "we need to add the ability to edit
+  connection properties directly by right clicking the connection", "Count down from when set", "Grouped into four", "Hot pink"): a right-click on a line (a
+  0.55 s hold on a phone; boxes first; `whLinkAt`, `WH_LN_HIT` 8 / 14 px) opens its menu in the system menu's element (`.wh-smenu.wh-lnm`, `whLnMenuOpen`,
+  `whLnAct`, `whS.lnMenu`; the line glows meanwhile): the Mass icon (`whS.hmWant`, read by `hmOpen`) and the page's × (an exception to 051's "no close button"
+  for this menu only, the owner), Life (seven values: `lt1h`, `eol`, `lt4h5`, `lt12h`, `lt16h`, `lt1d` (< 24 h), `lt2d`), Mass, Ship size (the Mass
+  panel's rows, `hmSegBtnsHtml` with `hmSegAttrHtml`), Drifter, Remove (asks). Life is stored with when it was set (`l.lt`, ms) and shown everywhere as the
+  value now (`whLifeNow`; `whLifeSet` is the one writer: a life with no time drops the old one); the line's dash by the value now (`WH_LN_DASH`: dots, short,
+  long, solid), a Drifter diamond in `--it-wh-drifter`; the tab's tick repaints only when a value now moved (in the draw key). Snapping (section 13): Wormholes
+  settings › Map › Snap to the grid (`tvWhSnap`, off by default, `whSnapOn`): a drag's grabbed box's top-left steps on `WH_GRID` (24), the group by the same
+  amount, Alt moves freely; while on, the tree uses `WH_SP_GRID` (`whSp`) and rounds its places (`whGridPt`). `wormhole_lines_check.py`.
   Build queue 073 (v2026.11.26.2; roadmap/wh-tree-layout-plan.md, mockup `Claude outputs/wh_tree_mockup.html`; the owner: "ideally, i'd like to be
   able to move a system w/out it automatically moving any others"): a tree per chain from Home (else your first k-space entry; `whLayout`, Home first,
   a parent centred on its children); placed systems (moved, locked or pinned) never move, every other one grows from the nearest placed system above
@@ -793,6 +803,10 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
     (`shHitsHtml`: one picked, two or more none; Add off until one is); Enter before the answer only shows. Each member's second line is its corp and
     alliance (`shSubText`, tickers `[CORP]` `<ALLY>` as the rest of the page; `shAffFill` / `shAclAff`: `saAffiliation`, `paAffEsi`'s `corporationinfo:`,
     `getOrg`; memory only, never sent to the server); the search reads them too (`shFindText`). `shared_map_check.py` `acl_cases` (`--acl-only`).
+  - **Wire version 2** (build queue 095, the owner: "Translate for old tabs (Recommended)"): life's four new values and `lt`; the server still
+    accepts proto 1 and sends each socket its own version (`forVer` in `server/core/rules.mjs`: no `lt`, the new values rounded up to one still
+    true), so a tab still on the older page keeps every connection. What arrives is read leniently (`shFields` leaves out an unknown field or
+    value, the rest of the op kept), so the next version doesn't need a translation to keep a page whole. `shared_map_check.py` `life_cases`.
   - Checked by `tools/page_checks/shared_map_check.py`: the real server (`server/worker.mjs`) under node through `shared_map_bridge.mjs`, with
     the server tests' stand-ins; several pages as several members; mutants. Playwright's socket routes: no `on_close` handler (its sync close
     there stalls the other sockets); a server that's down is `/auth` answering 503.

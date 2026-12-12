@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-12 — Right-click a connection line; seven life values; snapping to the grid</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Right-click a connection line; seven life values, counted down; snapping to the grid</h1>
+<p><span class="tag">Page</span><span class="tag">Server</span><span class="tag">Wormholes</span> 2026-12-12 &middot; <code>v2026.12.12.3</code> &middot; branch <code>095-conn-menu</code> &middot; pull request #111 &middot; build queue 095 &middot; plan <code>roadmap/conn-menu-plan.md</code></p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner: "we need to add the ability to edit connection properties directly by right clicking the connection. doing so will visually change the connection line." On the mockup: "similar to wanderer, include an option for the lifespan of all wormhole types", then "All seven", "Count down from when set", "Grouped into four".</li>
+<li>At the build review: "can you add snapping to grid with this build?" (the backlog item "snap systems to the grid", the plan's section 13).</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>The line menu:</b> a right-click on a connection (a press and hold on a phone; boxes are tested first) opens a menu in the system menu's element: the Mass icon and the page's × in its heading, Life in two rows, Mass, Ship size, Drifter hole, Remove the connection (asks first). The line glows while its menu is open. <code>whLinkAt</code>, <code>whLnMenuOpen</code>, <code>whLnAct</code>.</li>
+<li><b>Life:</b> seven values (&lt; 1 h, EOL &lt; 4 h, &lt; 4.5 h, &lt; 12 h, &lt; 16 h, &lt; 24 h, &lt; 48 h) stored with when they were set (<code>lt</code>) and shown everywhere as the value now (<code>whLifeNow</code>): the line, the Connections list (its select, its row word, its sort), Intel's tags (counted from the report) and chat reading, the routes' words, Share's export and import. One writer, <code>whLifeSet</code>: a life set without a time drops the old one.</li>
+<li><b>The line's look:</b> dots under an hour, short dashes under 4 / 4.5 h, long dashes under 12–24 h, solid otherwise; a hot pink diamond for a Drifter hole; the tab's own tick repaints only when a value now moves.</li>
+<li><b>Snapping:</b> Wormholes settings &rsaquo; Map &rsaquo; Snap to the grid (off by default, <code>tvWhSnap</code>): while dragging, the grabbed box's top-left steps on the 24-unit dots, the rest of a group by the same amount; Alt moves freely; while on, the tree lays systems out on the grid (144 &times; 72, 144 &times; 96).</li>
+<li><b>The server</b> (wire version 2): accepts the four new life values and <code>lt</code>; a life without a time clears the stored one; each socket gets its own version, so a tab still on the older page gets the new values rounded up to one still true and no <code>lt</code>, and keeps every connection. The page reads what arrives leniently from now on.</li>
+<li><b>Info text:</b> whmap [Connections] (the menu, the count-down, the looks) and [Moving around] (snapping); the whmap cap 492.</li>
+</ul>
+
+<h2>Stored data</h2>
+<ul>
+<li><code>tvWhChain</code> links gain <code>lt</code> beside <code>life</code>; <code>life</code> may hold the four new codes. An older page ignores <code>lt</code> and reads the new codes as not set; going back to it loses those four values on its next save. This page reads older data as before (no <code>lt</code>: not counted).</li>
+<li>New key <code>tvWhSnap</code> (true / false). An older page never reads it.</li>
+</ul>
+
+<h2>Build review</h2>
+<ul>
+<li>The plan was read against 58583c7; on baba728 the mockup's patch still applied. Found: today's page refuses a whole shared-map connection with an unknown field or value, so a tab still on it would have lost connections, not only changes. The owner: "Translate for old tabs (Recommended)" (D14). The Drifter mark: "Hot pink (Recommended)" (D15; the mockup's lilac was the plain wormhole colour). Snapping, D17–D24: "Top-left corner", "While dragging", "Always 24", "Off", "Yes, Alt skips it", Rearrange on the grid only while snapping is on ("ok, let's go with your recommendation."), "Grabbed box snaps", "No mockup".</li>
+<li>Deploy order: the owner redeploys both Workers, then merges the page. The new server works with the older page.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>tools/page_checks/wormhole_lines_check.py</code> (new): the menu at 1440 and 390 px, the looks (dash groups, the Drifter colour, the glow), the count-down tick, a read-only map, life everywhere, snapping; 16 mutants.</li>
+<li><code>shared_map_check.py</code> <code>life_cases</code>: life and its time between members; a page on proto 1 keeps its connections; its edits; lenient arrival; 3 mutants. Server: tests 9 and the per-version flow; 6 new server mutants.</li>
+<li>The mockup rebuilt from its scripts: 65 checks, 0 failed.</li>
+<li>Page sizes (gzip -9): source 1,167,684 bytes, served 753,871 (ceiling 800,000).</li>
+</ul>
+</body>
+</html>

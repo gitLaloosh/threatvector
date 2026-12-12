@@ -5,7 +5,7 @@
 import {eveCheck, ticketMake, ticketRead, jti, TICKET_MS} from './core/auth.mjs';
 import {Room} from './core/room.mjs';
 import {roleOf} from './core/acl.mjs';
-import {mapName} from './core/rules.mjs';
+import {mapName, forVer, PROTO} from './core/rules.mjs';
 import {dirInit, dirPut, dirDrop, dirMine, MAP_ID_RX} from './core/directory.mjs';
 
 export const SSO_HOST = 'https://login.eveonline.com';
@@ -123,8 +123,10 @@ export class MapRoom {
     for(const ws of ctx.getWebSockets()){ let a = null; try{ a = ws.deserializeAttachment(); }catch(e){ a = null; } this.room.adopt(ws, a); }
   }
   save(ws){ try{ ws.serializeAttachment(this.room.state(ws)); }catch(e){ } }
-  toAll(o){ for(const ws of this.room.socks.keys()) send(ws, o); }
+  // 095 (D14): each socket gets the message in its own wire version (forVer), written once per version in use
+  toAll(o){ const by = new Map(); for(const [ws, s] of this.room.socks){ const v = s.ver || PROTO; if(!by.has(v)) by.set(v, JSON.stringify(forVer(v, o))); try{ ws.send(by.get(v)); }catch(e){ } } }
   toMgr(o){ for(const [ws, s] of this.room.socks) if(s.role === 'admin' || s.role === 'manager') send(ws, o); }
+  toMe(ws, o){ const s = this.room.socks.get(ws); send(ws, forVer(s && s.ver || PROTO, o)); }
   async dirPut(){ await dirStub(this.env).fetch(inner('/put', {map: this.ctx.id.toString(), name: this.room.meta.name, acl: this.room.acl})); }
   // what a recheck found: closed sockets told why, changed roles told, the rest's attachments kept; who's on and pilots here again if anyone left
   applyRecheck(out){
@@ -175,7 +177,7 @@ export class MapRoom {
   async webSocketMessage(ws, message){
     if(typeof message !== 'string'){ send(ws, {t: 'err', e: 'bad-json'}); return; }
     const r = this.room.msg(ws, message, Date.now());
-    if(r.me) send(ws, r.me);
+    if(r.me) this.toMe(ws, r.me);
     if(r.save) this.save(ws);
     if(r.recheck) this.applyRecheck(this.room.recheck(null));
     if(r.all) this.toAll(r.all);

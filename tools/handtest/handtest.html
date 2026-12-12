@@ -90,7 +90,7 @@ const wsUrl = (id) => A().replace(/^https/, 'wss') + '/maps/' + id + '/ws';
 let ws = null;
 function open(t, tag){
   const s = new WebSocket(wsUrl(mapId()), ['tv1', 'tk.' + t]);
-  s.addEventListener('open', () => { say('sys', tag, 'open'); s.send(JSON.stringify({t: 'hello', v: 1})); });
+  s.addEventListener('open', () => { say('sys', tag, 'open'); s.send(JSON.stringify({t: 'hello', v: 2})); });
   s.addEventListener('message', e => say(/"t":"err"/.test(e.data) ? 'err' : 'in', tag, '←', e.data));
   s.addEventListener('close', e => { say('sys', tag, 'closed', e.code, e.reason || ''); if(ws === s) ws = null; });
   return s;

@@ -125,7 +125,7 @@ def cases(b, html, phone=True):
     if len(pg.evaluate(SIGS, E)) != 8: out.append(f'at most 8 IDs: {pg.evaluate(SIGS, E)}')
     # ---- tags: the Feed line, Near You's row, the map label
     fd = pg.evaluate("() => [...document.querySelectorAll('#itFeedList .it-fd')].map(r => [...r.querySelectorAll('.it-sig, .it-whi')].map(x => x.textContent.trim()).join(' ')).filter(Boolean)")
-    if not any('RZL-429' in x and 'Z971→C1' in x and '<1 day' in x and 'mass <50%' in x and 'medium' in x for x in fd): out.append(f'the Feed line\'s tags: {fd[:6]}')
+    if not any('RZL-429' in x and 'Z971→C1' in x and '<24h' in x and 'mass <50%' in x and 'medium' in x for x in fd): out.append(f'the Feed line\'s tags: {fd[:6]}')
     nr = pg.evaluate("(id) => { const r = document.querySelector(`#itNearList > .it-nb[data-it-sys=\"${id}\"]`); return r ? [...r.querySelectorAll('.it-sig')].map(x => x.textContent.trim()) : null; }", F)
     if not nr or not any(x.startswith('DEF-777') for x in nr): out.append(f'Near You\'s row: {nr} (want DEF-777)')
     if str(G) in pg.evaluate("[...document.querySelectorAll('#itNearList > .it-nb')].map(r => r.dataset.itSys)"): out.append('a bare wormhole line made a Near You row')

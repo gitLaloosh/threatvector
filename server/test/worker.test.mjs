@@ -221,3 +221,24 @@ test('nothing in the server logs: no console calls in its source', () => {
   const dir = new URL('..', import.meta.url), files = ['worker.mjs', ...readdirSync(new URL('core/', dir)).map(f => 'core/' + f)];
   for(const f of files) assert.ok(!/\bconsole\s*\./.test(readFileSync(new URL(f, dir), 'utf8')), f);
 });
+
+test('flows (095, D14): each socket gets its own wire version; a proto-1 page never sees lt or a life value it doesn\'t know, also after a sleep', async () => {
+  const W = await world();
+  const id = (await (await W.call('/maps', {ticket: (await W.auth(9001)).ticket, name: 'Test'})).json()).id;
+  const a = await W.sock(id, (await W.auth(9001)).ticket);
+  await W.say(id, a, {t: 'acl', kind: 'alliance', id: 99000001, role: 'member'});
+  const o = await W.sock(id, (await W.auth(9002)).ticket);
+  await W.say(id, a, {t: 'hello', v: 2}); await W.say(id, o, {t: 'hello', v: 1});
+  const at = Date.now() - 3600e3, k = `${J1}-${J2}`;
+  await W.say(id, a, {t: 'ops', id: 1, ops: [{op: 'sys+', id: J1}, {op: 'sys+', id: J2}, {op: 'link+', a: J1, b: J2, f: {life: 'lt16h', lt: at, mass: 'reduced'}}]});
+  assert.deepEqual(a.last('ops').ops[2].f, {life: 'lt16h', lt: at, mass: 'reduced'}, 'proto 2 as sent');
+  assert.deepEqual(o.last('ops').ops[2].f, {life: 'lt1d', mass: 'reduced'}, 'proto 1: < 16 h read as < 24 h, no lt');
+  await W.say(id, o, {t: 'hello', v: 1});
+  assert.deepEqual(o.last('snap').map.links[k], {life: 'lt1d', mass: 'reduced'}, 'proto 1 snapshot');
+  W.env.MAPS.wake(id);
+  await W.say(id, a, {t: 'ops', id: 2, ops: [{op: 'link', a: J1, b: J2, f: {life: 'lt2d', lt: at}}]});
+  assert.deepEqual(o.last('ops').ops[0].f, {life: ''}, 'after a sleep the socket keeps its version: < 48 h is "not set" for proto 1');
+  assert.deepEqual(a.last('ops').ops[0].f, {life: 'lt2d', lt: at});
+  await W.say(id, o, {t: 'ops', id: 3, ops: [{op: 'link', a: J1, b: J2, f: {life: 'eol'}}]});
+  assert.deepEqual(a.last('ops').ops[0].f, {life: 'eol', lt: ''}, 'D16: an old tab\'s life clears lt for everyone');
+});

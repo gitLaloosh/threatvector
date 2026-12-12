@@ -171,7 +171,7 @@ MUTANTS = [
     ('+ Add\'s ID on the new system\'s end', "if(sig || tc.type) whEndSet(l, to, sig, tc.type || '');", "if(sig || tc.type) whEndSet(l, id, sig, tc.type || '');", ('ends',)),
     ('a connection deleted without asking', "  if(a === 'del'){ if(!sel.size) return; P.ask = {k}; P.edit[k] = null;", "  if(a === 'del'){ if(!sel.size) return; P.ask = null; whAskAct(k + '-yes'); return;", ('list',)),
     ('Edit several changes the type too', "  if(P.edit.cn === '*'){ for(const l of ls){", "  if(P.edit.cn === '*'){ for(const l of ls){ l.mass = ''; ", ('list',)),
-    ('the IDs written on the lines again', "    c.stroke(); c.setLineDash([]);   // 059: no text on the lines any more", "    c.stroke(); c.setLineDash([]); if(l.sig){ c.fillStyle = C.dim; c.fillText(l.sig, (a.x + b.x) / 2, (a.y + b.y) / 2); }", ('map',)),
+    ('the IDs written on the lines again', "    path(); c.stroke(); c.setLineDash([]); c.lineCap = 'butt';   // 059: no text on the lines any more", "    path(); c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; if(l.sig){ c.fillStyle = C.dim; c.fillText(l.sig, (a.x + b.x) / 2, (a.y + b.y) / 2); }", ('map',)),   # 095: the line drawn by path()
     ('no mark for an old single ID', "function whSide(l, n){ const e = whEnd(l, n); return e && e.sig ? {sig: e.sig, type: e.type || '', own: true, gone: e.gone || 0} : l.sig ?",
      "function whSide(l, n){ const e = whEnd(l, n); return e && e.sig ? {sig: e.sig, type: e.type || '', own: true, gone: e.gone || 0} : false ?", ('ends',)),
     ('marks drawn zoomed far out', "if(!sw || s < WH_END_MIN_S) return;", "if(!sw) return;", ('map',)),
