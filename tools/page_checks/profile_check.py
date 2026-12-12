@@ -144,15 +144,15 @@ def run_main(b):
     st = pg.evaluate("""() => { const t = (id) => document.getElementById(id).textContent.trim();
       return [!!document.querySelector('#profileAv svg'), t('profileName'), t('profileSub'), document.getElementById('profileEve').dataset.l, t('profileFitV'), document.querySelector('#intelNear .pf-vw').textContent,
         document.querySelector('#profile').dataset.p === undefined, /of 3/.test(document.getElementById('profile').innerText + document.getElementById('profileBtn').getAttribute('aria-label')),
-        getComputedStyle(document.querySelector('#tabBtnIntel .tb')).display, document.querySelectorAll('#profile button').length]; }""")
+        getComputedStyle(document.querySelector('#tabBtnIntel .tb')).display, [...document.querySelectorAll('#profile button')].filter(b => !b.hidden).length]; }""")   # 097: the ▾ switcher is there, hidden while nothing is saved
     check(st == [True, 'Set up your profile', 'Log in with EVE', 'off', '+ Add', 'Off', True, False, 'none', 4],
           f'not set up: the silhouette, "Set up your profile", "Log in with EVE", EVE dark, Fit "+ Add", Intel "Off"; no "of 3", no data-p; four lamps {st}')
     pg.click('#profileBtn'); pg.wait_for_selector('#profilePanel:not([hidden])')
     pan = pg.evaluate("""() => { const p = document.querySelector('#profilePanel'), h = p.querySelector('.pp-head'), x = h.lastElementChild.getBoundingClientRect(), hr = h.getBoundingClientRect();
       return [[...p.querySelectorAll('[role="tab"]')].map(t => t.querySelector('.pp-tt').textContent + ':' + t.tabIndex), h.lastElementChild.className, Math.round(x.width), Math.round(x.height),
         Math.round(hr.right - x.right), document.activeElement.id, !!p.querySelector('#profileSteps, .pp-steps'), /of 3/.test(p.innerText)]; }""")
-    check(pan[0] == ['EVE:-1', 'Pilot:0', 'Fits:-1', 'Intel:-1'] and 'x-close' in pan[1] and pan[2] == 32 and pan[3] == 32 and pan[4] <= 0 and pan[5] == 'sidePilot' and not pan[6] and not pan[7],
-          f'the panel: tabs EVE / Pilot / Fits / Intel, only the shown one in the Tab order; the close button last in its head, 32 px; the focus on your pilot; no count {pan}')
+    check(pan[0] == ['Characters:-1', 'Pilot:0', 'Fits:-1', 'Intel:-1'] and 'x-close' in pan[1] and pan[2] == 32 and pan[3] == 32 and pan[4] <= 0 and pan[5] == 'sidePilot' and not pan[6] and not pan[7],
+          f'the panel: tabs Characters (097) / Pilot / Fits / Intel, only the shown one in the Tab order; the close button last in its head, 32 px; the focus on your pilot; no count {pan}')
     pg.focus('#ppTab-pilot'); pg.keyboard.press('ArrowRight'); r1 = pg.evaluate("document.activeElement.id"); pg.keyboard.press('End'); r2 = pg.evaluate("document.activeElement.id")
     pg.keyboard.press('ArrowRight'); r3 = pg.evaluate("[document.activeElement.id, document.getElementById('ppPane-eve').hidden]")
     check([r1, r2, r3] == ['ppTab-fit', 'ppTab-intel', ['ppTab-eve', False]], f'the arrow keys, Home and End move between the tabs, wrapping {[r1, r2, r3]}')

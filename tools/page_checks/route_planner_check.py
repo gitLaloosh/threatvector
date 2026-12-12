@@ -106,8 +106,8 @@ def cases(b, html, phone=True):
         pg.wait_for_function("itm.home >= 0 && itRp.par !== null", timeout=8000)
         return pg
     def login(pg, scp):
-        pg.evaluate("([id, scp]) => { sso.who = {id, name: 'Your Main'}; sso.access = 'madeUpAccessToken'; sso.exp = Date.now() + 1200e3; sso.scp = scp;"
-                    " ssoSet(SSO_REFRESH, 'madeUpRefreshToken0047'); ssoSet(SSO_WHO, JSON.stringify(sso.who)); ssoSet(SSO_TAB, 'madeUpTab0047'); renderSidePanel(); }", [MAIN, list(scp)])
+        pg.evaluate("async ([id, scp]) => { sso.who = {id, name: 'Your Main'}; sso.access = 'madeUpAccessToken'; sso.exp = Date.now() + 1200e3; sso.scp = scp; sso.lost = false;"
+                    " await chPut(id, {rt: 'madeUpRefreshToken0047', at: sso.access, exp: sso.exp}); chSet(id, {name: 'Your Main', st: 'ok', scp}); renderSidePanel(); }", [MAIN, list(scp)])
     # ---- A: the search on a made-up graph
     c = ctx(); pg = start(c)
     g = lambda pref, pen, flags=(), sect=SECT, home=0: pg.evaluate(GRAPH, [EDGES, sect, [list(f) for f in flags], home, pref, pen])

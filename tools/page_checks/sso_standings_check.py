@@ -25,7 +25,7 @@ case sets. Made-up characters, groups, standings and tokens only. Checks:
   * Intel: a report and a kill made while the typed lists said friendly are worked out again when EVE's standings come in (sides, friendlies
     only, the kill's threat ships, Near You), with no alert; a typed-list edit re-works them too;
   * the first read after a reload is waited for (Analyze draws once, with EVE's sides); over 10 s: the typed lists, then a redraw;
-  * a new tab with the setting on: the login says "EVE will ask for 2 permissions"; Log out keeps the pick (the owner: "keep the picks"),
+  * a new tab with the setting on: Add character asks for all six, both contacts among them (097); Remove keeps the pick (the owner: "keep the picks"),
     the typed lists back;
   * 390 px: Continue to EVE 44 px tall, no sideways scroll; no page errors;
   * mutants (the page with one rule broken) each fail the rule cases: typed lists winning, evidence deciding, the corporation winning,
@@ -152,10 +152,12 @@ with sync_playwright() as p:
         pg.evaluate("([s, v]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.removeItem('dscanIntel'); if(v === null) localStorage.removeItem('tvEveStand'); else localStorage.setItem('tvEveStand', JSON.stringify(v)); }", [me, stand])
         pg.reload(); ready(pg); return pg
     def login(pg, scp=(SC, SA_), tab='madeUpTabId0030', tok='madeUpAccessToken'):
-        pg.evaluate("([id, scp, tab, rt, tok]) => { sso.who = {id, name: 'Your Main'}; sso.access = tok; sso.exp = Date.now() + 1200000; sso.scp = scp;"
-                    " ssoSet(SSO_REFRESH, rt); ssoSet(SSO_WHO, JSON.stringify(sso.who)); ssoSet(SSO_TAB, tab); sideEve.stop = ''; renderSidePanel(); }", [MAIN, list(scp), tab, REFRESH, tok])
+        pg.evaluate("async ([id, scp, tab, rt, tok]) => { sso.who = {id, name: 'Your Main'}; sso.access = tok; sso.exp = Date.now() + 1200000; sso.scp = scp; sso.lost = false;"
+                    " await chPut(id, {rt, at: tok, exp: sso.exp}); chSet(id, {name: 'Your Main', st: 'ok', scp}); sideEve.stop = ''; renderSidePanel(); }", [MAIN, list(scp), tab, REFRESH, tok])
     def prof(pg): pg.evaluate("() => { openProfile('pilot'); renderSidePanel(); }"); pg.wait_for_timeout(150)   # 032: Standings on the Pilot tab
     def evetab(pg): pg.evaluate("() => { openProfile('eve'); renderSidePanel(); }"); pg.wait_for_timeout(150)   # the switch on the EVE tab
+    def remove(pg, id_=MAIN):   # 097: the trash button on the character's row, then Remove and revoke (Log out is gone)
+        pg.evaluate("() => openProfile('eve')"); pg.wait_for_timeout(120); pg.click(f'#eveTab [data-chc="rm"][data-id="{id_}"]'); pg.wait_for_timeout(100); pg.click('#eveTab [data-chc="yes"]'); pg.wait_for_timeout(500)
     def tick(pg): evetab(pg); pg.click('#ppSw-stand'); pg.wait_for_timeout(150)
     def go(pg): evetab(pg); pg.click('#eveTab [data-sso="eve-go"]')
     def on(pg): pg.evaluate("() => { sideEveToggle(true); }"); pg.wait_for_function("() => !sideEve.busy && sideEve.tried", timeout=8000); pg.wait_for_timeout(200)
@@ -353,10 +355,11 @@ with sync_playwright() as p:
 
     # ---- a new tab; Log out ----
     c = ctx_new(); pg = page(c, stand=True); prof(pg)
-    evetab(pg); sub = pg.evaluate("() => [...document.querySelectorAll('#eveTab .sso-box .sso-sub .ctx')].map(x => x.textContent)")
-    check(sub == ['EVE will ask for 2 permissions'], f'logged out with it on: the login asks for both ({sub})')
-    login(pg); on(pg); evetab(pg); pg.click('[data-sso="logout"]'); pg.wait_for_timeout(500); prof(pg); s = sec(pg)
-    check(s['on'] and s['ls'] == 'true' and not s['use'] and s['typedHidden'] is False, f"Log out: the pick kept (the owner: \"keep the picks\"), the typed lists back ({s['ls']})")
+    evetab(pg); sub = pg.evaluate("() => [...document.querySelectorAll('#eveTab .ch-addp .sso-sub .ctx')].map(x => x.textContent)")
+    pk = pg.evaluate("() => [...document.querySelectorAll('#eveTab [data-ch-perm]')].filter(c => c.checked).map(c => c.dataset.chPerm)")
+    check(sub == ['EVE asks for 6 permissions'] and SC in pk and SA_ in pk, f'nothing saved, with it on: Add character asks for every permission, both contacts among them (097, D4) ({sub})')
+    login(pg); on(pg); remove(pg); prof(pg); s = sec(pg)
+    check(s['on'] and s['ls'] == 'true' and not s['use'] and s['typedHidden'] is False, f"Remove (097; was Log out): the pick kept (the owner: \"keep the picks\"), the typed lists back ({s['ls']})")
     pg.close(); c.close()
 
     # ---- 390 px ----

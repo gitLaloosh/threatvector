@@ -518,10 +518,12 @@ def cases(b):
     f_a, f_d = fname(A, t0), fname(D, t0 + 5)
     pg.evaluate("([fa, fd, ha, hd]) => { __fs.write(fa, ha); __fs.write(fd, hd); it.dir = __fs.dir; it.perm = 'granted'; it.chars = new Map([[%d, {id: %d, name: 'Mk Pilot 9001', sys: ''}], [%d, {id: %d, name: 'Mk Pilot 9004', sys: ''}]]); }" % (A, A, D, D),
                 [f_a, f_d, header('Mk Pilot 9001', t0) + jline(t0 + 1, 'Jita'), header('Mk Pilot 9004', t0 + 5) + jline(t0 + 6, 'Amarr')])
+    # 097: the login (A) saved in this browser and selected (Your pilot), as a login back from EVE leaves it; D has a Local log only
+    pg.evaluate("async (a) => { await chPut(a, {rt: 'madeUpRefresh' + a, at: '', exp: 0}); chSet(a, {name: 'Mk Pilot ' + a, st: 'ok', scp: []}); side.rec.pilot = {id: a, name: 'Mk Pilot ' + a}; }", A)
     pg.evaluate("() => openProfile('eve')"); pg.wait_for_timeout(250)
-    ev = pg.evaluate("() => { const t = document.getElementById('eveTab'); return {rows: [...t.querySelectorAll('.sh-ch')].map(r => [r.querySelector('[data-sh-trk]').dataset.shTrk, !!r.querySelector('.sso-tag'), !!r.querySelector('[data-shc=\"rev1\"]')]), link: !!t.querySelector('a.sh-lnk'), add: /Add a character|Log in\\b/.test([...t.querySelectorAll('.sh-ch')].map(r => r.innerText).join(' '))}; }")
-    check(ev['rows'] == [[str(A), True, True], [str(D), False, False]] and ev['link'] and not ev['add'],
-          f'6: a Track switch per Local-log character; the login marked with ×; EVE\'s site linked; no Log in per row ({ev})')
+    ev = pg.evaluate("() => { const t = document.getElementById('eveTab'); return {rows: [...t.querySelectorAll('.sh-ch')].map(r => [r.querySelector('[data-sh-trk]').dataset.shTrk, !!r.querySelector('button.wh-lib.dl[data-chc=\"rm\"]'), !!r.querySelector('[data-sso=\"add\"], [data-sso=\"relog\"]'), !!r.querySelector('.x-close')]), link: !!t.querySelector('a.sh-lnk')}; }")
+    check(ev['rows'] == [[str(A), True, False, False], [str(D), False, True, False]] and ev['link'],
+          f'6: a Track switch per character, the saved one first with its Remove (the trash button, 097: never ×), the Local-log one with Log in; EVE\'s site linked ({ev})')
     pg.click(f'#eveTab [data-sh-trk="{A}"]'); pg.click(f'#eveTab [data-sh-trk="{D}"]'); pg.wait_for_timeout(200)
     pg.evaluate("() => { sh.trkScanAt = 0; return shTrackTick(); }"); pg.wait_for_timeout(200)
     nj = len(BR.sent)
@@ -559,18 +561,18 @@ def cases(b):
     check(d3 == [True, True, False, False], f'6, 092 (D3): a hidden tab keeps the online check while a live shared map tracks the login\'s character, not otherwise ({d3})')
     own = pg.evaluate("(a) => { const f = sh.front; sh.front = ''; const ids = shMyPilots().map(x => x.sys); const r = ids.length ? [shPilotsAt(ids[0]).length, shPilotsIn(ids[0]).length] : null; sh.front = f; return r; }")
     check(own and own[0] == 0 and own[1] >= 1, f'6, 092: your own map follows the same setting: unknown pilots hidden by default ({own})')
-    # × asks first; Cancel changes nothing; yes revokes and sends a here without it
-    pg.click('#eveTab [data-shc="rev1"]'); pg.wait_for_timeout(150)
+    # Remove (097: the trash button) asks first; Cancel changes nothing; yes revokes and sends a here without it
+    pg.click(f'#eveTab [data-chc="rm"][data-id="{A}"]'); pg.wait_for_timeout(150)
     a1 = pg.evaluate("!!document.querySelector('#eveTab .sh-confirm')")
-    pg.click('#eveTab [data-shc="rev-no"]'); pg.wait_for_timeout(150)
+    pg.click('#eveTab [data-chc="no"]'); pg.wait_for_timeout(150)
     a2 = pg.evaluate("[!document.querySelector('#eveTab .sh-confirm'), shTrack().has(%d), !!sso.who]" % A)
     nr = len(BR.sent)
-    pg.click('#eveTab [data-shc="rev1"]'); pg.wait_for_timeout(100); pg.click('#eveTab [data-shc="rev-yes"]'); pg.wait_for_timeout(500)
+    pg.click(f'#eveTab [data-chc="rm"][data-id="{A}"]'); pg.wait_for_timeout(100); pg.click('#eveTab [data-chc="yes"]'); pg.wait_for_timeout(500)
     a3 = pg.evaluate("[!!sso.who, shTrack().has(%d), shTrack().has(%d)]" % (A, D))
     h2 = [m for s_, m in BR.sent[nr:] if isinstance(m, dict) and m.get('t') == 'here']
     rv = ctx.__dict__.get('revoked', [])
     check(a1 and a2 == [True, True, True] and a3 == [False, False, True] and h2 and all(p_['id'] != A for p_ in h2[-1]['pilots']) and any('madeUpRefresh' in x for x in rv),
-          f'6: × asks first, Cancel changes nothing, yes logs out, revokes at CCP, stops its tracking and sends a here without it ({a2}, {a3}, {len(rv)} revoke)')
+          f'6: Remove asks first, Cancel changes nothing, yes logs out, revokes at CCP, stops its tracking and sends a here without it ({a2}, {a3}, {len(rv)} revoke)')
     pg.evaluate("() => closeProfile()")
     as_char(pg, A)
     # ---- 5: 4004, deleted
