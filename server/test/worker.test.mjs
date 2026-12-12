@@ -138,6 +138,53 @@ test('flows: Viewers watch only; pilots here pass through the attachment, never 
   assert.equal(v.last('here').here.length, 0, 'gone when the member leaves');
 });
 
+test('flows: pilots here carry on and at (092): checked, the newest per pilot, a tie to the one that knows on, never stored', async () => {
+  const W = await world();
+  const id = (await (await W.call('/maps', {ticket: (await W.auth(9001)).ticket, name: 'Test'})).json()).id;
+  const a = await W.sock(id, (await W.auth(9001)).ticket);
+  await W.say(id, a, {t: 'acl', kind: 'char', id: 9002, role: 'member'});
+  const b = await W.sock(id, (await W.auth(9002)).ticket);
+  const P = (x) => ({id: 7777, name: 'Mk Pilot 7777', sys: J1, ...x}), seen = () => W.room(id).room.here().find(x => x.id === 7777);
+  let now = Date.now();
+  await W.say(id, a, {t: 'here', pilots: [P({on: true, at: now - 1000})]});
+  assert.deepEqual([b.last('here').here[0].on, b.last('here').here[0].at], [true, now - 1000], 'on and at reach everyone');
+  await W.say(id, a, {t: 'here', pilots: [P({on: false})]});
+  assert.equal(seen().on, false, 'a boolean on false is kept');
+  const drop = async (x, what) => { await W.say(id, a, {t: 'here', pilots: [P(x)]}); const e = seen(); assert.ok(e && e.sys === J1, what + ': the pilot is kept'); return e; };
+  assert.equal((await drop({on: 'yes'}, 'a string on')).on, undefined, 'a string on is dropped, not refused');
+  assert.equal((await drop({on: 1}, 'a number on')).on, undefined, 'a number on is dropped');
+  now = Date.now();
+  assert.equal((await drop({at: now + 3 * 60e3}, 'at 3 minutes ahead')).at, undefined, 'an at more than 2 minutes ahead is dropped');
+  const ahead = now + 60e3; assert.equal((await drop({at: ahead}, 'at 1 minute ahead')).at, ahead, 'an at up to 2 minutes ahead is kept (clock slack)');
+  assert.equal((await drop({at: Date.now() - 2 * 3600e3}, 'at 2 hours ago')).at, undefined, 'an at older than an hour is dropped');
+  assert.equal((await drop({at: Date.now() - 1000.5}, 'a fractional at')).at, undefined, 'a fractional at is dropped');
+  assert.equal((await drop({at: String(Date.now())}, 'a string at')).at, undefined, 'a string at is dropped');
+  // two sockets, one pilot (two devices tracking one character): the newest at wins whichever sent it last
+  now = Date.now();
+  await W.say(id, a, {t: 'here', pilots: [P({at: now - 1000, on: true, sys: J1})]});
+  await W.say(id, b, {t: 'here', pilots: [P({at: now - 5000, sys: J2})]});
+  assert.deepEqual([seen().sys, b.last('here').here.length], [J1, 1], 'the older at loses though it came last; one place per pilot');
+  await W.say(id, b, {t: 'here', pilots: [P({sys: J2})]});
+  assert.equal(seen().sys, J1, 'an entry without at loses to one with it');
+  await W.say(id, b, {t: 'here', pilots: [P({at: now - 500, sys: J2})]});
+  assert.equal(seen().sys, J2, 'the newer at wins');
+  // the same at: the entry that knows on wins, in either order
+  await W.say(id, a, {t: 'here', pilots: [P({at: now - 200, on: true, sys: J1})]});
+  await W.say(id, b, {t: 'here', pilots: [P({at: now - 200, sys: J2})]});
+  assert.deepEqual([seen().sys, seen().on], [J1, true], 'a tie goes to the entry with on (it came first)');
+  await W.say(id, b, {t: 'here', pilots: [P({at: now - 200, on: true, sys: J2})]});
+  assert.equal(seen().sys, J2, 'both know on: the later, as before 092');
+  await W.say(id, b, {t: 'here', pilots: [P({at: now - 200, sys: J2})]});
+  await W.say(id, a, {t: 'here', pilots: [P({at: now - 200, on: true, sys: J1})]});
+  assert.equal(seen().sys, J1, 'a tie goes to the entry with on (it came last)');
+  await W.say(id, b, {t: 'here', pilots: [P({at: now - 200, on: false, sys: J2})]});
+  assert.equal(seen().sys, J2, 'both know on, the later wins');
+  const db = W.env.MAPS.objs.get(id).ctx.db, dump = JSON.stringify(db.prepare('SELECT * FROM kv').all()) + JSON.stringify(db.prepare('SELECT * FROM log').all());
+  assert.ok(!dump.includes('Mk Pilot 7777') && !dump.includes(String(now - 200)), 'on and at never in storage');
+  W.env.MAPS.wake(id);
+  assert.deepEqual([seen().sys, seen().at], [J2, now - 200], 'kept through a sleep, in the attachment');
+});
+
 test('flows: the hourly re-check closes a pilot who left the corporation; no alarm without sockets', async () => {
   const W = await world();
   const id = (await (await W.call('/maps', {ticket: (await W.auth(9001)).ticket, name: 'Test'})).json()).id;

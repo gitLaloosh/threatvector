@@ -224,7 +224,7 @@ trip comes back without it or ESI answers 403 (the owner, 032). So:
     stops the checks and keeps the switch (032; was "turns it off").
   - **One tab asks per character:** a Web Lock `tv-online:<id>` (queued; the tab running Intel takes it over with steal and asks on
     Intel's tick, `ssoOnTick`); every other holder has one timer (`ssoOnArm`). Let go before leaving for EVE's page and on pagehide; a
-    hidden tab without Intel leaves the queue; a tab waiting 3 minutes without an answer takes over. The answer `{id, online, at}` goes out
+    hidden tab without Intel leaves the queue, unless a live shared map tracks that character (`shOnWanted`, build queue 092); a tab waiting 3 minutes without an answer takes over. The answer `{id, online, at}` goes out
     on the `tv-online` BroadcastChannel; a tab that opens asks for the last one (`{ask: id}`). Never before Expires, 60 s at least, twice as
     long under a quarter of the group's tokens; 420/429 Retry-After; 401 SSO-08 (never again), 403 SSO-07 (off). Memory only.
   - **Intel**, running as that character and logged off: "Your character is logged off in EVE." with Stop Intel (`ssoOnIntelHtml`), above
@@ -779,6 +779,13 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
     and revoke at CCP (`ssoLogout`), stop tracking and send a `here` without them; EVE's authorized-apps page is linked.
   - **Pilots in a system:** the server's `here` as a count on a box (`shDrawPilots`), the hover list (`shPilShow`, the canvas's own title
     emptied) and the System panel's Pilots here (`shPilSecHtml`).
+  - **Online pilots only** (v2026.12.12.1, build queue 092; roadmap/online-pilots-plan.md, mockup `Claude outputs/online_pilots_mockup.html`; the owner:
+    "default should be set to online only"): a `here` entry may carry `on` (boolean) and `at` (ms, within the last hour, up to 2 minutes ahead; the
+    server drops anything else, never refuses); `here()` keeps the newest `at` per pilot, a tie to the entry that knows `on`. The page sends `on: true`
+    only for the login's character while "Show when I'm online in EVE" answered within `SH_ON_FRESH_MS` (5 min, `shOnNow`); every other tracked
+    character is unknown; a logged-off character's place is never sent (`shHereOut`, the one sender). Shown (`shPilotsAt`, both maps): online only
+    unless Wormholes settings › Pilots › Show logged-off pilots (`tvWhPilAll`, `shPilAll`); logged-off and unknown rows dimmed with their word, online
+    first, "N pilots · M online" (`shPilCountTxt`).
   - Checked by `tools/page_checks/shared_map_check.py`: the real server (`server/worker.mjs`) under node through `shared_map_bridge.mjs`, with
     the server tests' stand-ins; several pages as several members; mutants. Playwright's socket routes: no `on_close` handler (its sync close
     there stalls the other sockets); a server that's down is `/auth` answering 503.

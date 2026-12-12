@@ -5,6 +5,9 @@
 export const PROTO = 1;                       // the wire version; the server accepts PROTO and PROTO - 1
 export const SYS_MAX = 1000, LINK_MAX = 2000, SIG_ROWS = 150, SIG_TOTAL = 10000;
 export const MSG_MAX = 65536, OPS_MAX = 200, OPS_PER_MIN = 240, HERE_MAX = 50;
+// 092 (D1): a pilot here may carry `at`, when its place was read (ms): kept only within the last hour and at most 2 minutes past the server's
+// clock (the game's log time vs this clock, the owner: "Up to 2 minutes ahead (Recommended)"); else dropped, never refused
+export const HERE_AT_PAST = 3600e3, HERE_AT_AHEAD = 120e3;
 export const TAG_MAX = 8, NOTES_MAX = 400, WHO_MAX = 40, NAME_MAX = 32, POS_MAX = 1e6;
 export const ROLES = ['blocked', 'viewer', 'member', 'manager', 'admin'];   // low to high; in game Admin > Manager > Member > Blocked, + Viewer (the owner: "add viewer")
 const CLS = new Set(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c13', 'th', 'dr']);                          // WH_CLS_OPT

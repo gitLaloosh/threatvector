@@ -20,6 +20,13 @@ const MUTANTS = [
   ['another Origin let through', 'worker.mjs', "if(req.headers.get('Origin') !== env.ORIGIN)", 'if(false)'],
   ['a WebSocket ticket not checked', 'worker.mjs', "if(!tk) return json(env, 401, {err: 'bad-ticket'});   // refused before", "if(false) return json(env, 401, {err: 'bad-ticket'});   // refused before"],
   ['pilots here written to storage', 'core/room.mjs', '      s.here = P;\n', "      s.here = P; this.put('here', P);\n"],
+  ['092: a non-boolean on kept', 'core/room.mjs', "if(typeof x.on === 'boolean') p.on = x.on;", 'if(x.on !== undefined) p.on = x.on;'],
+  ['092: no clock slack (at must not be ahead at all)', 'core/rules.mjs', 'HERE_AT_AHEAD = 120e3', 'HERE_AT_AHEAD = 0'],
+  ['092: too much clock slack', 'core/rules.mjs', 'HERE_AT_AHEAD = 120e3', 'HERE_AT_AHEAD = 600e3'],
+  ['092: an at older than an hour kept', 'core/room.mjs', 'x.at > now - HERE_AT_PAST && ', ''],
+  ['092: the last sender wins, whatever its at', 'core/room.mjs', "if(!y || at(x) > at(y) || (at(x) === at(y) && !(typeof y.on === 'boolean' && typeof x.on !== 'boolean'))) out.set(x.id, x);", 'out.set(x.id, x);'],
+  ['092: a tie to the later, whatever it knows', 'core/room.mjs', "(at(x) === at(y) && !(typeof y.on === 'boolean' && typeof x.on !== 'boolean'))", '(at(x) === at(y))'],
+  ['092: a tie to the earlier', 'core/room.mjs', "(at(x) === at(y) && !(typeof y.on === 'boolean' && typeof x.on !== 'boolean'))", "(at(x) === at(y) && typeof x.on === 'boolean' && typeof y.on !== 'boolean')"],
   ['the list sent to a Viewer', 'core/room.mjs', "const mine = s.role === 'admin' || s.role === 'manager' ? this.acl : undefined", 'const mine = this.acl'],
 ];
 let caught = 0, survived = 0;
