@@ -33,7 +33,7 @@
   <div class="row"><button data-a="newmap">2 · New map</button><label>name <input id="mapname" value="Test" size="16"></label><label>map id <input id="mapid" size="66"></label></div>
   <div class="row"><button data-a="connect">3 · Connect</button><button data-a="add">4 · Add a system</button><button data-a="mark">5 · Status, tag, note, place</button><button data-a="bad">5 · Too-long tag</button><button data-a="close" class="quiet">Close socket</button></div>
   <div class="row"><button data-a="acl">6 · Set role</button><label>character id <input id="who" size="12"></label><select id="role"><option value="viewer">viewer</option><option value="member">member</option><option value="manager">manager</option><option value="admin">admin</option><option value="blocked">blocked</option><option value="">remove from the list</option></select></div>
-  <div class="row"><button data-a="reuse">7 · Reuse a ticket</button><button data-a="mine">8 · My maps</button><button data-a="del">10 · Delete the map</button><button data-a="clear" class="quiet">Clear the log</button></div>
+  <div class="row"><button data-a="here">Pilots here (092)</button><button data-a="reuse">7 · Reuse a ticket</button><button data-a="mine">8 · My maps</button><button data-a="del">10 · Delete the map</button><button data-a="clear" class="quiet">Clear the log</button></div>
 </section>
 
 <pre id="log"></pre>
@@ -119,6 +119,11 @@ const acts = {
     const id = Number($('who').value.trim());
     if(!Number.isInteger(id) || id <= 0){ say('err', 'type a character id first (the other character\'s Auth puts it on its clipboard)'); return; }
     send({t: 'acl', kind: 'char', id, role: $('role').value || null});
+  },
+  here(){   // 092: on and at ride along; an at 3 minutes ahead comes back without at, a string on without on (dropped, not refused)
+    const now = Date.now();
+    send({t: 'here', pilots: [{id: 90000001, name: 'Mk Pilot A', sys: 31000005, on: true, at: now - 1000}, {id: 90000002, name: 'Mk Pilot B', sys: 31000005, on: 'yes', at: now + 3 * 60e3}]});
+    say('sys', 'expect ← here: Mk Pilot A with on:true and at; Mk Pilot B with neither');
   },
   async reuse(){ const t = await ticket(); open(t, 'first'); open(t, 'second'); say('sys', 'one of the two should answer ticket-used'); },
   async mine(){ const r = await post('/maps/mine', {ticket: await ticket()}); say(r.status === 200 ? 'in' : 'err', 'my maps', r.status, r.body); },

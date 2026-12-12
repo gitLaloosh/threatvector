@@ -3,7 +3,7 @@
 // short change log compacted every COMPACT changes, so waking up reads at most a few kv rows + COMPACT log rows (Cloudflare counts rows scanned).
 // A socket's own state (who, role, pilots here, its rate window) is plain data the Worker keeps in the socket's attachment, so it survives
 // the object sleeping; nothing about pilots here is ever written to storage.
-import {PROTO, MSG_MAX, OPS_MAX, OPS_PER_MIN, HERE_MAX, sysOk} from './rules.mjs';
+import {PROTO, MSG_MAX, OPS_MAX, OPS_PER_MIN, HERE_MAX, HERE_AT_PAST, HERE_AT_AHEAD, sysOk} from './rules.mjs';
 import {blank, apply, check, needs, sweep} from './map.mjs';
 import {roleOf, canJoin, setEntry} from './acl.mjs';
 export const COMPACT = 100, LOG_KEEP = 1000, RATE_MS = 60e3;
@@ -87,7 +87,10 @@ export class Room {
       const P = [];
       for(const x of m.pilots){
         if(!x || !Number.isInteger(x.id) || x.id <= 0 || !sysOk(x.sys) || typeof x.name !== 'string') return {me: {t: 'err', e: 'bad-here'}};
-        P.push({id: x.id, name: name40(x.name), sys: x.sys});
+        const p = {id: x.id, name: name40(x.name), sys: x.sys};
+        if(typeof x.on === 'boolean') p.on = x.on;   // 092 (D1): online in EVE, when the sender knows; anything else dropped
+        if(Number.isInteger(x.at) && x.at > now - HERE_AT_PAST && x.at <= now + HERE_AT_AHEAD) p.at = x.at;   // when its place was read
+        P.push(p);
       }
       if(!this.rate(s, 1, now)) return {me: {t: 'err', e: 'slow-down'}};
       s.here = P;
@@ -123,7 +126,16 @@ export class Room {
   }
   leave(sock){ const had = this.socks.delete(sock); return had ? {all: {t: 'who', who: this.who()}, here: {t: 'here', here: this.here()}} : null; }
   chars(){ return [...new Set([...this.socks.values()].map(s => s.char))]; }
-  here(){ const out = new Map(); for(const s of this.socks.values()) for(const x of s.here || []) out.set(x.id, x); return [...out.values()]; }   // one place per pilot
+  // one place per pilot (092, D1): two sockets sending the same pilot (two devices tracking one character) keep the newest `at`, an entry without
+  // `at` losing to one with it; on the same `at` the one that knows `on` (the owner: "The one with a known state (Recommended)"), else the later
+  here(){
+    const out = new Map(), at = (x) => Number.isInteger(x.at) ? x.at : -1;
+    for(const s of this.socks.values()) for(const x of s.here || []){
+      const y = out.get(x.id);
+      if(!y || at(x) > at(y) || (at(x) === at(y) && !(typeof y.on === 'boolean' && typeof x.on !== 'boolean'))) out.set(x.id, x);
+    }
+    return [...out.values()];
+  }
   who(){ const seen = new Map(); for(const s of this.socks.values()) seen.set(s.char, s.name); return [...seen].map(([id, name]) => ({id, name})); }
   view(){ const {sys, links, sigs, ends, pos} = this.S; return {sys, links, sigs, ends, pos}; }
   compact(now){
