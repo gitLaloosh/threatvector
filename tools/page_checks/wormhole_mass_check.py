@@ -1328,7 +1328,7 @@ MUTANTS = [
     ('the home side on every row (088, D3)', "(r.here && r.here.id !== whFocus() ?", "(r.here ?", ('saved',)),
     ('+ Finisher not cyan while its row is open (088, D11)', "!full, !!H.addF)", "!full, false)", ('saved',)),
     ('Done under way erasing the run (088, D13)', "  hmRunShut(r.id, true);\n  Object.assign(H,", "  hmReset(); hmRunShut(r.id, true);\n  Object.assign(H,", ('saved',)),
-    ('a run closed with Done opened again by itself (088, D17)', "!x.done && !x.shut && keys", "!x.done && keys", ('saved',)),
+    ('a run closed with Done opened again by itself (088, D17)', "!x.done && !x.shut && (wk", "!x.done && (wk", ('saved',)),   # 095: the line also takes the hole a line's menu asked for
     ('Open leaving the run marked closed (088, D17)', "hmRunShut(r.id, false); delete r.shut; hmRunLoad(r);", "hmRunLoad(r);", ('saved',)),
     ('the end card without its pin (088, D14)', "${hmEndPinHtml(r)}</div>", "</div>", ('saved',)),
     ('Redo kept after a new answer (088, D16)', "c.arr !== r.log || c.len !== r.log.length || c.last !== r.log[r.log.length - 1]){", "c.arr !== r.log){", ('saved',)),

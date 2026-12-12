@@ -203,8 +203,8 @@ def cases(b, html, widths=(1440, 390)):
     return out, errs
 
 MUTANTS = [
-    ('a system not following the placed one above it (one jump only, as before 073)', "add(n, free(u === undefined ? {x: a.x + sh.x, y: a.y + sh.y} : {x: P.get(u).x + a.x - A.get(u).x, y: P.get(u).y + a.y - A.get(u).y}));",
-     "add(n, free({x: a.x + sh.x, y: a.y + sh.y}));", (1440,)),
+    ('a system not following the placed one above it (one jump only, as before 073)', "add(n, free(g(u === undefined ? {x: a.x + sh.x, y: a.y + sh.y} : {x: P.get(u).x + a.x - A.get(u).x, y: P.get(u).y + a.y - A.get(u).y})));",
+     "add(n, free(g({x: a.x + sh.x, y: a.y + sh.y})));", (1440,)),   # 095: the place goes through g (the grid while snapping is on)
     ('no free row', "const free = (p) => { if(!hits(p)) return p;", "const free = (p) => { return p;", (1440,)),
     ('the tree not starting at Home', "(a === home ? 0 : 1) - (b === home ? 0 : 1) || ", '', (1440,)),
     ('a drag that pins nothing', " if(d.from.size) whTreePin(d.from.keys(), d.was);", '', (1440,)),
