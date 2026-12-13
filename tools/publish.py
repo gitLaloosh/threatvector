@@ -20,6 +20,7 @@ outside the script, the output is the source with exactly the comment spans remo
 data-* attribute names and tags; and the size line. Owner's ceiling: 800 KB gzipped for the served copy.
 """
 import sys, os, re, json, shutil, subprocess, gzip, tempfile
+from html.parser import HTMLParser
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)   # -I leaves this folder off the path; csp_hash lives here
 import csp_hash
@@ -173,7 +174,46 @@ def gz(data):
 # Folders kept in the repo but never served (the owner, 2026-11-08: "i'd like you to just take care of it"): the mockups in
 # `Claude outputs/` are copies of the page with made-up data and stand-in logins; served on the site they would share its browser
 # storage (a visitor's Intel settings, Standings, My Fits) and could pass for the real page.
-NOT_SERVED = ('Claude outputs/', 'server/', 'tools/handtest/')   # 089: the shared maps server runs on Cloudflare, not on the site; the owner's hand test helpers (tools/handtest/README.md) run only on his localhost
+NOT_SERVED = ('Claude outputs/', 'server/', 'tools/handtest/', 'browser-extension/')   # 089: the shared maps server runs on Cloudflare, not on the site; the owner's hand test helpers (tools/handtest/README.md) run only on his localhost
+# 097 (the owner: "Stop publishing it + check (Recommended)"): the browser extension is loaded unpacked from a clone (browser-extension/
+# README.md, "Load unpacked"), never from the site; served, its options page ran script on the same site as the saved EVE logins.
+
+# 097, bug 4: a served page other than index.html that runs script would run on the same site as the saved logins (IndexedDB tv-logins)
+# and every setting the page keeps. So nothing else served may: no <script>, no on...= attribute, no javascript: address. Read as HTML
+# (tags and attributes), never as text, so a history note quoting `onmouseover="..."` in its words passes. No exceptions: a later page
+# that must run script (build queue 096's admin.html) decides its own rule in its own build (the owner, 2026-12-12).
+SCRIPT_EXT = ('.html', '.htm', '.xhtml', '.svg')
+
+
+class _ScriptFinder(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.why = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == 'script': self.why.append('<script>')
+        for k, v in attrs:
+            if k.lower().startswith('on'): self.why.append(f'{k}= on <{tag}>')
+            elif v and re.match(r'[\s\x00-\x1f]*javascript:', v, re.I): self.why.append(f'javascript: in {k} of <{tag}>')
+
+    handle_startendtag = handle_starttag
+
+
+def runs_script(text):
+    """What in this page would run script (empty: nothing)."""
+    f = _ScriptFinder()
+    f.feed(text); f.close()
+    return f.why
+
+
+def script_pages(files):
+    """Served pages other than index.html that would run script: [(path, [why])]."""
+    out = []
+    for f in files:
+        if f == 'index.html' or not f.lower().endswith(SCRIPT_EXT): continue
+        why = runs_script(open(os.path.join(ROOT, f), 'rb').read().decode('utf-8', 'replace'))
+        if why: out.append((f, why))
+    return out
 
 
 def tracked():
@@ -204,6 +244,8 @@ def publish(out_dir):
     page = strip_page(src)
     files = tracked()
     if 'index.html' not in files: raise PublishError('index.html is not tracked')
+    bad = script_pages(files)
+    if bad: raise PublishError('a served page other than index.html runs script (097): ' + '; '.join(f'{f} ({", ".join(w[:3])})' for f, w in bad))
     if os.path.isdir(out_dir): shutil.rmtree(out_dir)
     for f in files:
         dst = os.path.join(out_dir, f)
@@ -287,6 +329,16 @@ const div = 4 / 2 / 1;
     if any(part.startswith('.') for f in tracked() for part in f.split('/')): fails.append('a dotfile or .github/ would be served')
     if 'index.html' not in tracked(): fails.append('index.html is not among the files served')
     if any(f.startswith(NOT_SERVED) for f in tracked()): fails.append("a mockup in 'Claude outputs/' would be served")
+    # 097, bug 4: the extension isn't served; no served page but index.html runs script; the finder reads tags, not words
+    if any(f.startswith('browser-extension/') for f in tracked()): fails.append('browser-extension/ would be served')
+    for f, why in script_pages(tracked()): fails.append(f'a served page runs script: {f} ({", ".join(why[:3])})')
+    for name, t in {'a script tag': '<p>x</p><script src="a.js"></script>', 'an inline handler': '<img src="a.png" onerror="go()">',
+                    'a javascript: link': '<a href=" JaVaScript:go()">x</a>', 'a handler in SVG': '<svg><circle onload="go()"/></svg>',
+                    'a handler in capitals': '<body ONLOAD="go()">'}.items():
+        if not runs_script(t): fails.append(f'runs_script missed {name}')
+    for name, t in {'words quoting a handler': '<p>A fit named <code>Brawl" onmouseover="..." x="</code> broke the page.</p>',
+                    'an escaped script tag': '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>', 'a plain link': '<a href="https://example.test/">x</a>'}.items():
+        if runs_script(t): fails.append(f'runs_script refused {name}')
     # a failure exits 1 (here: an output folder that would hold the repo is refused before anything is deleted)
     import io, contextlib
     with contextlib.redirect_stdout(io.StringIO()):

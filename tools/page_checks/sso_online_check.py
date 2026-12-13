@@ -84,12 +84,14 @@ with sync_playwright() as p:
         if not pg.is_checked(f'[data-it-me="{MAIN}"]'): pg.check(f'[data-it-me="{MAIN}"]')
         pg.wait_for_timeout(200)
     def login(pg, scp=(ON,), tab='madeUpTabId0029', tok='madeUpAccessToken'):
-        pg.evaluate("([id, scp, tab, rt, tok]) => { sso.who = {id, name: 'Your Main'}; sso.access = tok; sso.exp = Date.now() + 1200000; sso.scp = scp;"
-                    " ssoSet(SSO_REFRESH, rt); ssoSet(SSO_WHO, JSON.stringify(sso.who)); ssoSet(SSO_TAB, tab); ssoOn.stop = ''; ssoOn.next = 0; renderSidePanel(); ssoOnPump(); ssoOnHello(); }", [MAIN, list(scp), tab, REFRESH, tok])
+        pg.evaluate("async ([id, scp, tab, rt, tok]) => { sso.who = {id, name: 'Your Main'}; sso.access = tok; sso.exp = Date.now() + 1200000; sso.scp = scp; sso.lost = false;"
+                    " await chPut(id, {rt, at: tok, exp: sso.exp}); chSet(id, {name: 'Your Main', st: 'ok', scp}); ssoOn.stop = ''; ssoOn.next = 0; renderSidePanel(); ssoOnPump(); ssoOnHello(); }", [MAIN, list(scp), tab, REFRESH, tok])
     def show_on(pg): pg.evaluate("() => { ssoOnSave(true); ssoOn.next = 0; ssoOnPump(); ssoOnRedraw(); }")
     def now(pg): pg.evaluate("() => { ssoOn.next = 0; ssoOnArm(); }")   # the next check is due
     def gear(pg): pg.evaluate("() => { switchTab('intel'); it.pop = true; itRender(true); }"); pg.wait_for_timeout(100)
     def prof(pg): pg.evaluate("() => { openProfile('eve'); renderSidePanel(); }"); pg.wait_for_timeout(150)   # 032: the switch is on the profile's EVE tab
+    def remove(pg, id_=MAIN):   # 097: the trash button on the character's row, then Remove and revoke (Log out is gone)
+        pg.evaluate("() => openProfile('eve')"); pg.wait_for_timeout(120); pg.click(f'#eveTab [data-chc="rm"][data-id="{id_}"]'); pg.wait_for_timeout(100); pg.click('#eveTab [data-chc="yes"]'); pg.wait_for_timeout(500)
     def intel_on(pg): pg.click('#intelSwLabel'); pg.wait_for_function("it.on", timeout=8000); pg.wait_for_timeout(300)
     def hide(pg, h):
         pg.evaluate("(h) => { Object.defineProperty(document, 'hidden', {value: h, configurable: true}); Object.defineProperty(document, 'visibilityState', {value: h ? 'hidden' : 'visible', configurable: true}); document.dispatchEvent(new Event('visibilitychange')); }", h)
@@ -116,11 +118,11 @@ with sync_playwright() as p:
     check(s['show'] and s['ls'] == 'true' and s['cb'] is True and "Needs EVE's OK" not in s['row'], f"back with it: on, tvOnlineShow true ({s['ls']}; {s['row'][:80]!r})")
     tg = pg.evaluate("() => [...document.querySelectorAll('#eveTab .sso-perms .sso-tag')].map(x => x.textContent)")
     check(tg == ['Online status'], f'the profile: an "Online status" tag {tg}')
-    prof(pg); pg.click('[data-sso="logout"]'); pg.wait_for_timeout(400); s = sto(pg)
-    check(s['show'] and s['ls'] == 'true' and s['dot'] is None and s['on'] is None, f'Log out keeps the pick (the owner: "keep the picks"); nothing on the portrait ({s["ls"]}, {s["dot"]})')
+    remove(pg); s = sto(pg)
+    check(s['show'] and s['ls'] == 'true' and s['dot'] is None and s['on'] is None, f'Remove (097; was Log out) keeps the pick (the owner: "keep the picks"); nothing on the portrait ({s["ls"]}, {s["dot"]})')
     oreset()
     sub = pg.evaluate("() => { renderSidePanel(); return [...document.querySelectorAll('#eveTab .sso-sub .ctx')].map(x => x.textContent); }")
-    check(sub == ['EVE will ask for 1 permission'], f'logged out with it on: the login says "EVE will ask for 1 permission" ({sub})')
+    check(sub == ['EVE asks for 6 permissions'], f'nothing saved, with it on: Add character\'s list asks for all six (097, D4) ({sub})')
     login(pg, scp=()); prof(pg); reset(scp=[])
     pg.click('#eveTab [data-sso="eve-go"]'); pg.wait_for_url(DEV_ORIGIN + '/**', timeout=8000); ready(pg); pg.wait_for_timeout(900); prof(pg); s = sto(pg)
     check(not s['show'] and '(SSO-07)' in s['row'], f"back without the permission: SSO-07, off ({s['row'][-100:]!r})")

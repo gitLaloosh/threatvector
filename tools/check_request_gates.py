@@ -33,7 +33,7 @@ limits errors rather than speed. A new ESI call still has to be listed.
     place a token goes out: it refuses an address that isn't ${ESI}/ before ssoAccess(), and only there are Authorization,
     X-Compatibility-Date and X-User-Agent written; outside that branch esiFetch still sends what it was given. ssoAccess is called
     only from esiFetch. A function that calls esiFetch with the login handles 401 by stopping (`status === 401` and a stop flag),
-    so a refused login is never asked again in a loop. ssoRenew joins SSO_SITES (the renewal).
+    so a refused login is never asked again in a loop. The renewal (chRenewCore since 097, for ssoRenew and chCheck) is in SSO_SITES.
   * v2026.11.04.4 (build queue 012, the lookup budgets): esiFetch is the page's one fetch() to ESI. It sends the request
     it is given as it is (fetch(url, init): no added headers, no cache-busting) and only reads the answer. Every
     esiFetch(...) call names ${ESI}, sits in a function listed in ESI_SITES, and says which kind of lookup it is (a key of
@@ -216,7 +216,7 @@ for m in re.finditer(r'setTimeout\([^;\n]*\bi\s*\*[^;\n]*', src):
 # v2026.11.08.1 (build queue 024, SSO Phase 1): the functions that call ssoFetch (the metadata, the token, the keys, the revoke).
 # The host itself is written once, in `const SSO_HOST = ...` (with SSO_ISS, the token's issuer names), and ssoFetch refuses any
 # address that doesn't start with it, before its fetch().
-SSO_SITES = {'ssoMeta', 'ssoFinish', 'ssoVerify', 'ssoRevoke', 'ssoRenew'}   # v2026.11.08.4 (028): ssoRenew, the renewal
+SSO_SITES = {'ssoMeta', 'ssoFinish', 'ssoVerify', 'ssoRevoke', 'chRenewCore'}   # v2026.11.08.4 (028): the renewal; 097: chRenewCore, one core for ssoRenew (the selected character) and chCheck (the others)
 _sc = re.search(r'<script\b[^>]*>(.*?)</script', src, re.S)
 _off = _sc.start(1) if _sc else 0
 code = (' ' * _off + code_only(_sc.group(1))) if _sc else ''

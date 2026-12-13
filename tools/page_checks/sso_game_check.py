@@ -10,11 +10,12 @@ own IndexedDB store is a stand-in, as in intel_folder_check.py). Made-up charact
   * a new user: sound and desktop notification unchecked, and Intel's switch asks the browser for no notification permission; a saved
     sound and notification stay on;
   * the switch on the profile's EVE tab (032; 054: Intel's settings no longer have a "Game location" line): unchecked, "Not asked for", its info panel
-    with the shared close button; ticked without a login it's kept ("EVE will ask for this when you log in"), no trip; the login then asks
-    EVE for the location scope only (never a ship scope);
+    with the shared close button; ticked without a login it's kept ("EVE will ask for this when you log in"), no trip; Add character then
+    asks EVE for every permission ticked (097, D4: all six, ship type included), only Location when only it is ticked;
   * back from EVE: the scope as an array and as a string turns the switch on; without it, SSO-07 and the switch off; the profile:
     "EVE permissions:" with a Location tag and Manage on EVE's site (through the outside-link gate); the login's line "EVE will ask for 1
-    permission"; Log out keeps the pick (the owner: "keep the picks") and says the permissions ended with it;
+    permission"; Remove (the trash button, 097) keeps the pick (the owner: "keep the picks"); back without the permission the pick waits
+    for EVE's OK (097: Add character turns no switch on or off);
   * logged in, turned on without the permission: it waits (the EVE lamp amber, "Needs EVE's OK"), one Continue to EVE asks for every
     feature on (location and online here), and back from EVE each is on only with its own permission (online without it: SSO-07, off);
   * Intel running, logged in as You: every location request has the token, X-Compatibility-Date and X-User-Agent; the game's system,
@@ -22,7 +23,8 @@ own IndexedDB store is a stand-in, as in intel_folder_check.py). Made-up charact
     the next check never before Expires; twice as long under a quarter of the group's tokens; a 429 waits its Retry-After; a 401: SSO-08
     and no second request; a 403: SSO-07 and the switch off; nothing drawn when an answer changes nothing;
   * renewal: under a minute left renews first (grant_type refresh_token, the refresh token and the Client ID, no secret); two calls at
-    once renew once; a new refresh token is stored before the next request; invalid_grant: SSO-06, the login ends, Log in again; a 429
+    once renew once; a new refresh token is stored (097: in the saved-login store) before the next request; invalid_grant: SSO-06, the
+    login ends, nothing revoked (097, bug 1), Log in again; a 429
     waits its Retry-After; an HTML 500: 30 s;
   * 054, You follows the login while the switch is on (Project doc roadmap/intel-you-follows-login-plan.md): another character picked,
     then logged in: no radios in You, the EVE tab's row there (lamp, name, status line, no switch), You is the login, the pick kept, an
@@ -30,7 +32,7 @@ own IndexedDB store is a stand-in, as in intel_folder_check.py). Made-up charact
     the radios and the old pick back at once; a login with no Local log: "No Local log for <name>…" (only once the folder is read), the
     warning says the system comes from EVE, then the game's system is used; the switch off: the radios back; six mutants each fail it;
   * Intel off, or the tab without the lock: no request; no /ship/ or /online/;
-  * a duplicated tab (the same tvSsoTab answered on the channel) drops its login; the original keeps it;
+  * another tab of this browser is logged in as the same character after a reload (097: logins are this browser's, not a tab's);
   * 037, back from EVE while logged in with the online check asking meanwhile (the stand-in holds the code's answer): the old login
     isn't renewed, the new login stands, nothing revoked; a renewal checked after a newer login replaced it is dropped, nothing
     revoked; a mutant of each (no wait for the return; a stale renewal ending the login) fails;
@@ -204,11 +206,21 @@ with sync_playwright() as p:
         ready(pg)
         setup_logs(pg); pg.evaluate('closeProfile(false)'); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.evaluate('closeProfile(false)'); pg.click('#intelPanel [data-it-act="folder"]'); pg.wait_for_timeout(400)
         if not pg.is_checked('[data-it-chan="region.intel"]'): pg.check('[data-it-chan="region.intel"]')
-        if not pg.is_checked(f'[data-it-me="{MAIN}"]'): pg.evaluate('closeProfile(false)'); pg.check(f'[data-it-me="{MAIN}"]')
+        if pg.query_selector(f'[data-it-me="{MAIN}"]') and not pg.is_checked(f'[data-it-me="{MAIN}"]'): pg.evaluate('closeProfile(false)'); pg.check(f'[data-it-me="{MAIN}"]')   # 097: a second tab starts logged in; with Use my game location on, You follows the login (054) and no radios show
         pg.wait_for_timeout(200); return pg
     def login(pg, scp=(LOC,), exp_s=1200, tab='madeUpTabId0028', tok='madeUpAccessToken', who=(MAIN, 'Your Main')):   # a login as if back from EVE (the flow itself is tested below)
-        pg.evaluate("([id, nm, scp, exp, tab, rt, tok]) => { sso.who = {id, name: nm}; sso.access = tok; sso.exp = Date.now() + exp * 1000; sso.scp = scp;"
-                    " ssoSet(SSO_REFRESH, rt); ssoSet(SSO_WHO, JSON.stringify(sso.who)); ssoSet(SSO_TAB, tab); renderSidePanel(); itRender(true); }", [who[0], who[1], list(scp), exp_s, tab, REFRESH, tok])
+        pg.evaluate("async ([id, nm, scp, exp, tab, rt, tok]) => { sso.who = {id, name: nm}; sso.access = tok; sso.exp = Date.now() + exp * 1000; sso.scp = scp; sso.lost = false;"
+                    " await chPut(id, {rt, at: tok, exp: sso.exp}); chSet(id, {name: nm, st: 'ok', scp}); renderSidePanel(); itRender(true); }", [who[0], who[1], list(scp), exp_s, tab, REFRESH, tok])
+    def add_go(pg, scopes=None):   # 097: Add character's permission list (all six ticked unless scopes), CCP's button, the trip, the return
+        prof(pg)
+        if not pg.query_selector('#eveTab [data-sso="add-go"]'): pg.click('#eveTab .ch-bar [data-sso="add"]'); pg.wait_for_timeout(120)
+        for s_ in [x.get_attribute('data-ch-perm') for x in pg.query_selector_all('#eveTab [data-ch-perm]')]:   # each looked up again: a tick redraws the tab
+            c_ = pg.query_selector(f'#eveTab [data-ch-perm="{s_}"]')
+            if c_ and c_.is_checked() != (scopes is None or s_ in scopes): c_.click(); pg.wait_for_timeout(30)
+        pg.click('#eveTab [data-sso="add-go"]'); pg.wait_for_url(DEV_ORIGIN + '/**', timeout=8000); ready(pg); pg.wait_for_timeout(800)
+    def remove(pg, id_=MAIN):   # 097: the trash button on the character's row, then Remove and revoke (Log out is gone)
+        prof(pg); pg.click(f'#eveTab [data-chc="rm"][data-id="{id_}"]'); pg.wait_for_timeout(100); pg.click('#eveTab [data-chc="yes"]'); pg.wait_for_timeout(500)
+    EXPIRE = "async (ms) => { const r = await chGet(sso.who.id); await chPut(sso.who.id, {rt: r.rt, at: r.at, exp: Date.now() + ms}); sso.exp = Date.now() + ms; }"   # 097: the stored token too
     def on(pg):
         pg.evaluate('closeProfile(false)'); pg.click('#intelSwLabel'); pg.wait_for_function("it.on", timeout=8000); pg.wait_for_timeout(300)
     def gl_on(pg): pg.evaluate("() => itGlToggle({checked: true})")   # the switch's own path (054: it ends in renderSidePanel, where You is decided)
@@ -243,9 +255,9 @@ with sync_playwright() as p:
     pg.reload(); ready(pg); setup_logs(pg); pg.evaluate('closeProfile(false)'); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(300)
     s = st(pg)
     check(s['sound'] and s['notify'], 'a saved sound and notification stay on after the update')
-    reset(); prof(pg); pg.click('#eveTab button.sso-btn'); pg.wait_for_url(DEV_ORIGIN + '/**', timeout=8000); ready(pg); pg.wait_for_timeout(800)
+    reset(); add_go(pg)
     auth = [x for x in LOG if x[0] == '/v2/oauth/authorize']; q = auth[0][2] if auth else {}
-    check(q.get('scope') == LOC, f"the login, with the location picked: EVE is asked for the location scope only ({q.get('scope')!r})")
+    check(LOC in (q.get('scope') or '').split() and len((q.get('scope') or '').split()) == 6, f"Add character (097, D4): EVE is asked for every permission ticked, the location among them ({q.get('scope')!r})")
     s = st(pg)
     gear(pg); s = st(pg)
     check(s['who'] and s['who']['id'] == MAIN and s['gl'] and s['cb'] is True and s['scp'] == [LOC] and s['lamp'] == 'lit', f"back with the scope (an array): logged in, the switch on, the EVE lamp lit ({s['gl']}, {s['scp']}, {s['lamp']})")
@@ -258,23 +270,23 @@ with sync_playwright() as p:
     lv = pg.evaluate("() => { const b = document.getElementById('leaveBox'); return b ? b.textContent : ''; }")
     check("EVE's developer site" in lv, f"Manage on EVE's site asks first (the outside-link gate) ({lv[:40]!r})")
     pg.keyboard.press('Escape')
-    prof(pg); pg.click('[data-sso="logout"]'); pg.wait_for_timeout(400); s = st(pg)
-    check(not s['who'] and s['gl'] and "The permissions you gave EVE ended with it." in s['side'] and any(x[0] == '/v2/oauth/revoke' for x in LOG),
-          f"Log out: the pick kept (the owner: \"keep the picks\"), the token revoked, the permissions ended ({s['side'][-120:]!r})")
-    # the login's line: what it will ask for
+    remove(pg); s = st(pg)
+    check(not s['who'] and s['gl'] and "removed: logged out everywhere and its EVE permission withdrawn" in s['side'] and any(x[0] == '/v2/oauth/revoke' for x in LOG),
+          f"Remove: the pick kept (the owner: \"keep the picks\"), the token revoked, its line ({s['side'][-120:]!r})")
+    # 097: the permission list says how many it asks for, whatever is switched on (D4: everything ticked when added)
     prof(pg)
     sub = pg.evaluate("() => [...document.querySelectorAll('#eveTab .sso-sub .ctx')].map(x => x.textContent)")
-    check(sub == ['EVE will ask for 1 permission'], f'the login\'s line: "EVE will ask for 1 permission" while the switch is on ({sub})')
-    reset(scp=LOC); prof(pg); pg.click('#eveTab button.sso-btn'); pg.wait_for_url(DEV_ORIGIN + '/**', timeout=8000); ready(pg); pg.wait_for_timeout(800)
+    check(sub == ['EVE asks for 6 permissions'], f'the permission list\'s line: "EVE asks for 6 permissions" ({sub})')
+    reset(scp=LOC); add_go(pg, [LOC])
     auth = [x for x in LOG if x[0] == '/v2/oauth/authorize']; q = auth[0][2] if auth else {}; s = st(pg)
-    check(q.get('scope') == LOC and s['who'] and s['scp'] == [LOC], f"the profile's button asks for it; a scope as a string is read ({q.get('scope')!r}, {s['scp']})")
-    # back without the scope: SSO-07, the switch off (032: a trip that came back without it)
-    prof(pg); pg.click('[data-sso="logout"]'); pg.wait_for_timeout(300); pg.evaluate('closeProfile(false)'); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()')
-    reset(scp=[]); prof(pg); pg.click('#eveTab button.sso-btn'); pg.wait_for_url(DEV_ORIGIN + '/**', timeout=8000); ready(pg); pg.wait_for_timeout(800)
+    check(q.get('scope') == LOC and s['who'] and s['scp'] == [LOC], f"only Location ticked: EVE is asked for it alone; a scope as a string is read ({q.get('scope')!r}, {s['scp']})")
+    # back without the scope (Location unticked): 097, Add character turns no switch on or off: the pick stays and waits for EVE's OK
+    remove(pg); pg.evaluate('closeProfile(false)'); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()')
+    reset(scp=[]); add_go(pg, ['esi-location.read_online.v1'])
     gear(pg); s = st(pg)
-    check(s['who'] and not s['gl'] and '(SSO-07)' in s['box'], f"back without the permission: SSO-07, the switch off ({s['box'][-110:]!r})")
+    check(s['who'] and s['gl'] and s['ask'] and "Needs EVE's OK" in s['box'] and '(SSO-07)' not in s['box'], f"back without the permission: the pick kept, waiting for EVE's OK, no SSO-07 ({s['box'][-110:]!r})")
     asked = [x[2].get('scope', '') for x in LOG if x[0] == '/v2/oauth/authorize']
-    check(not any('ship' in a or 'online' in a for a in asked), f'no ship or online scope asked ({asked})')
+    check(asked == ['esi-location.read_online.v1'], f'only what was ticked is asked ({asked})')
     pg.close(); c.close()
     # ---- logged in, turned on later: it waits; one Continue to EVE asks for every feature on; each on only with its own permission ----
     reset(scp=[LOC]); c = ctx_new(); pg = page(c); login(pg, scp=()); gear(pg); pg.click('#ppSw-loc'); pg.wait_for_timeout(150); s = st(pg)
@@ -296,6 +308,8 @@ with sync_playwright() as p:
     def race_return(html, out):   # the code's answer held: nothing renews the old login meanwhile; the new login stands
         reset(scp=[LOC], hold='authorization_code'); c = ctx_new(html=html); pg = page(c); login(pg, scp=()); gear(pg); pg.click('#ppSw-loc'); pg.wait_for_timeout(150)
         pg.evaluate("() => ssoOnToggle(true)"); pg.wait_for_timeout(150)
+        # 097: the store keeps the access token across the reload; near its end there, the reload after EVE needs a renewal (the race)
+        pg.evaluate("async () => { const r = await chGet(sso.who.id); await chPut(sso.who.id, {rt: r.rt, at: r.at, exp: Date.now() + 1000}); }")
         LOG.clear(); go(pg); pg.wait_for_url(DEV_ORIGIN + '/**', timeout=8000); ready(pg)
         asked = False
         for _ in range(40):
@@ -383,23 +397,25 @@ with sync_playwright() as p:
     check('(SSO-07)' in s['ibox'] and s['radios'] and not s['row'], f"054: the switch off: Intel's You shows the radios again, SSO-07 under them ({s['ibox'][-80:]!r})")
     L['mode'] = 'ok'
     # ---- renewal ----
-    gl_on(pg); pg.evaluate("() => { sso.exp = Date.now() + 30000; itGl.next = 0; }"); reset(); n0 = len(LREQ); pg.wait_for_timeout(3000)
+    gl_on(pg); pg.evaluate(EXPIRE, 30000); pg.evaluate("() => { itGl.next = 0; }"); reset(); n0 = len(LREQ); pg.wait_for_timeout(3000)
     rf = [x for x in LOG if x[0] == '/v2/oauth/token']
     f = rf[0][2] if rf else {}
     check(len(rf) == 1 and f == {'grant_type': 'refresh_token', 'refresh_token': REFRESH, 'client_id': DEV}, f'under a minute left: renewed first, refresh token and Client ID only, no secret {sorted(f)}')
-    ss = st(pg)['ss']
-    check(ss.get('tvSsoRefresh') == 'madeUpRotated0001' and len(LREQ) > n0 and LREQ[-1]['h'].get('authorization', '').startswith('Bearer ey'),
-          f"the new refresh token stored; the next request carries the new token ({ss.get('tvSsoRefresh')})")
-    LOG.clear(); pg.evaluate("() => { sso.exp = Date.now() + 1000; return Promise.all([esiFetch(`${ESI}/characters/" + str(MAIN) + "/location/`, {}, 'location', {scope: SSO_LOC}), esiFetch(`${ESI}/characters/" + str(MAIN) + "/location/`, {}, 'location', {scope: SSO_LOC})]).then(() => 1); }")
+    srt = pg.evaluate("() => chGet(sso.who.id).then(r => r && r.rt)")
+    check(srt == 'madeUpRotated0001' and len(LREQ) > n0 and LREQ[-1]['h'].get('authorization', '').startswith('Bearer ey'),
+          f"the new refresh token stored (097: in the saved-login store); the next request carries the new token ({srt})")
+    pg.evaluate(EXPIRE, 1000)
+    LOG.clear(); pg.evaluate("() => { return Promise.all([esiFetch(`${ESI}/characters/" + str(MAIN) + "/location/`, {}, 'location', {scope: SSO_LOC}), esiFetch(`${ESI}/characters/" + str(MAIN) + "/location/`, {}, 'location', {scope: SSO_LOC})]).then(() => 1); }")
     rf = [x for x in LOG if x[0] == '/v2/oauth/token']
     check(len(rf) == 1, f'two calls at once renew once ({len(rf)} renewals)')
     for mode, want, lab in (('429', 40, 'a 429 from the token endpoint waits its Retry-After'), ('html500', 30, 'an HTML 500 waits 30 s')):
-        reset(refresh=mode); pg.evaluate("() => { sso.exp = Date.now() + 1000; sso.fails = 0; sso.renewAt = 0; itGl.next = 0; itGl.msg = null; }"); pg.wait_for_timeout(2600)
+        reset(refresh=mode); pg.evaluate(EXPIRE, 1000); pg.evaluate("() => { sso.fails = 0; sso.renewAt = 0; itGl.next = 0; itGl.msg = null; }"); pg.wait_for_timeout(2600)
         ra = pg.evaluate("() => (sso.renewAt - Date.now()) / 1000"); gear(pg); s = st(pg)
         check(want - 4 <= ra <= want and s['who'] and '(SSO-03)' in s['box'], f'{lab} ({ra:.1f} s; the login kept, SSO-03 in the line)')
     reset(refresh='invalid_grant'); pg.evaluate("() => { sso.renewAt = 0; sso.fails = 0; itGl.next = 0; itGl.msg = null; }"); n0 = len(LREQ); pg.wait_for_timeout(2600); gear(pg); s = st(pg)
-    check(not s['who'] and 'tvSsoRefresh' not in s['ss'] and '(SSO-06)' in s['box'] and 'Log in again' in s['box'] and len(LREQ) == n0,
-          f"invalid_grant: SSO-06, the login ends, Log in again; nothing asked of ESI ({s['box'][-100:]!r})")
+    stc = pg.evaluate("() => (chOf(%d) || {}).st" % MAIN)
+    check(not s['who'] and stc == 'login' and not any(x[0] == '/v2/oauth/revoke' for x in LOG) and '(SSO-06)' in s['box'] and 'Log in again' in s['box'] and len(LREQ) == n0,
+          f"invalid_grant: SSO-06, the login ends (its row: log in again; 097, bug 1: nothing revoked), Log in again; nothing asked of ESI ({stc}; {s['box'][-100:]!r})")
     pg.evaluate('closeProfile(false)'); pg.click('#intelSwLabel'); pg.wait_for_timeout(300); pg.close(); c.close()
 
     # ---- 054: You follows the login while Use my game location is on ----
@@ -422,8 +438,8 @@ with sync_playwright() as p:
         A.evaluate("() => { ssoLost(); }"); n0 = len(LREQ); A.wait_for_timeout(3000); gear(A); s = st(A)
         need(s['row'] and 'Paused: log in again' in s['ibox'] and s['me'] == MAIN and s['radios'] == 0 and len(LREQ) == n0, f"the login ended: the row stays, \"Paused: log in again\", no requests ({len(LREQ) - n0}; {s['ibox'][:80]!r})")
         login(A); A.evaluate('closeProfile(false)'); A.click('#intelSwLabel'); A.wait_for_timeout(300)
-        prof(A); A.click('#eveTab [data-sso="logout"]'); A.wait_for_timeout(150); s = st(A)
-        need(s['me'] == ALT and s['radios'] and s['checked'] == str(ALT) and not s['row'], f"Log out: the radios and the old pick back at once (me {s['me']}, checked {s['checked']})")
+        remove(A); s = st(A)
+        need(s['me'] == ALT and s['radios'] and s['checked'] == str(ALT) and not s['row'], f"Remove (the last character): the radios and the old pick back at once (me {s['me']}, checked {s['checked']})")
         login(A, who=(THIRD, 'Your Third')); gear(A); s = st(A)
         need(s['me'] == THIRD and s['row'] and s['radios'] == 0 and s['nolog'] == 'No Local log for Your Third: your system comes from EVE only', f"a login with no Local log: the stand-in, its line ({s['me']}; {s['nolog']!r})")
         A.evaluate("() => { it.read = false; itRender(true); }"); nl = st(A)['nolog']; A.evaluate("() => { it.read = true; itRender(true); }")
@@ -465,12 +481,12 @@ with sync_playwright() as p:
     check(LREQ and st(B)['other'] and not st(B)['on'] and 'Bearer madeUpAccessTokenB' not in toks, f'the tab without the lock: no request from it ({len(LREQ)} requests, all from the running tab: {sorted(toks)})')
     n0 = len(LREQ); A.evaluate('closeProfile(false)'); A.click('#intelSwLabel'); A.wait_for_timeout(3000)
     check(len(LREQ) == n0, f'Intel off: no more requests ({len(LREQ) - n0})')
-    # duplicated: B gets A's sessionStorage, then reloads
-    ssA = A.evaluate("() => ({w: sessionStorage.getItem('tvSsoWho'), r: sessionStorage.getItem('tvSsoRefresh'), t: sessionStorage.getItem('tvSsoTab')})")
-    B.evaluate("(x) => { sessionStorage.setItem('tvSsoWho', x.w); sessionStorage.setItem('tvSsoRefresh', x.r); sessionStorage.setItem('tvSsoTab', x.t); }", ssA)
-    B.reload(); ready(B); B.wait_for_timeout(800); prof(B); sB, sA = st(B), st(A)
-    check(not sB['who'] and "This tab was copied from another, so it's logged out here." in sB['side'] and sA['who'] and A.evaluate("sessionStorage.getItem('tvSsoRefresh')") == REFRESH,
-          f"a duplicated tab drops its login; the original keeps it ({sB['side'][-70:]!r})")
+    # 097: the login is this browser's: another tab reloads logged in as the same character; nothing is dropped or revoked (028's
+    # duplicated-tab check went with sessionStorage)
+    LOG.clear(); B.reload(); ready(B); B.wait_for_timeout(800); prof(B); sB, sA = st(B), st(A)
+    srt = A.evaluate("() => chGet(%d).then(r => r && r.rt)" % MAIN)
+    check(sB['who'] and sB['who']['id'] == MAIN and sA['who'] and srt == REFRESH and not any(x[0] == '/v2/oauth/revoke' for x in LOG),
+          f"another tab of this browser: logged in as the same character after a reload; the first keeps it; nothing revoked ({sB['who']}, {srt})")
     A.close(); B.close(); c.close()
 
     # ---- the Back-button bug ----

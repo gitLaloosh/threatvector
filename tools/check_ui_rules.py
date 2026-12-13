@@ -171,6 +171,19 @@ for sel, body, ln in rules:
         if not re.search(r'\[type=["\']?(checkbox|radio)', part) or part.startswith(CK) or part.startswith('input[type=radio]'): continue
         if re.search(r'(^|;)\s*(-webkit-)?appearance\s*:|(^|;)\s*background(-color)?\s*:|accent-color', body): problems.append(f'line {ln}: {part}: styles a checkbox or radio outside the one rule (rule C)')
 
+# 10. one look for removing (build queue 097, E10/E14; the owner: "can we try to stick to a pattern?", then "should we even do red at all?"):
+#     × (button.x-close) only closes a panel, so its label starts with "Close"; removing an item is the trash button (button.wh-lib.dl,
+#     WH_LI.del), drawn like the buttons beside it: no rule colours .wh-lib with --danger (red only on a confirm's .mys-danger)
+n_x = 0
+for m_ in re.finditer(r'<button\b[^>]*\bclass="[^"]*\bx-close\b[^"]*"[^>]*>', src):
+    n_x += 1
+    lab = re.search(r'aria-label="([^"]*)"', m_.group(0))
+    if not lab or not lab.group(1).startswith('Close'):
+        problems.append(f'line {src.count(chr(10), 0, m_.start()) + 1}: a × button (x-close) whose label doesn\'t start with "Close": × only closes a panel; removing is the trash button (button.wh-lib.dl)')
+if n_x < 20: problems.append(f'only {n_x} close buttons found: update rule 10')
+for sel, body, ln in rules:
+    if '.wh-lib' in sel and re.search(r'var\(--danger\)', body): problems.append(f'line {ln}: {sel.strip()}: --danger on the trash button (red only on a confirm\'s .mys-danger)')
+
 for p in problems: print('PROBLEM', p)
 print(f'UI RULES: {len(problems)} problems')
 sys.exit(1 if problems else 0)

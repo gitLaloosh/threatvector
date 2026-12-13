@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-13 — Saved characters: the Characters tab, the switcher, four login bugs</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Saved characters: the Characters tab, the switcher, four login bugs</h1>
+<p><span class="tag">Page</span><span class="tag">Tools</span><span class="tag">Login</span> 2026-12-13 &middot; <code>v2026.12.13.1</code> &middot; branch <code>097-characters-d2</code> &middot; build queue 097 &middot; plan <code>roadmap/characters-d2-plan.md</code></p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner plays several characters and wants them all at hand: one selected character for everything, easy to switch (the research's D1), every character added in one trip with a pre-ticked permission list (D4), ship type included ("yes add it", D5).</li>
+<li>A login was kept for one tab only, and four places in the login code would log people out, or revoke another tab's login, as soon as logins were shared between tabs.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>Saved logins:</b> every character logged in is kept for all of this browser's tabs until it is removed: its tokens in IndexedDB <code>tv-logins</code>, encrypted with AES-GCM under a key that script can't export; a token-free list in localStorage <code>tvChars</code> so the header and the tab draw at once. Up to 20 characters (SSO-09). A login kept by an older tab moves in once (<code>chMigrate</code>).</li>
+<li><b>Renewal:</b> one at a time per character across tabs (a Web Lock), through one core, <code>chRenewCore</code>; a token another tab renewed a moment ago is used as it is; EVE refusing marks the character "EVE ended this login" and revokes nothing.</li>
+<li><b>The Characters tab</b> (was EVE): your saved characters, the selected one first as Your pilot, then those known only from a Local log, each with Track; a row's Log in opens the permission list under its own row, headed with its name; + Add character and Revoke all… in one bar under the rows; the four EVE feature switches below as "EVE features". Opening the tab checks each other saved character's login once an hour at most.</li>
+<li><b>The switcher:</b> a ▾ beside the Pilot lamp opens the shared menu: your characters, the selected one ticked, Add character…, Manage characters…. Switching changes Your pilot in every tab; the shared map in front reconnects as the new character.</li>
+<li><b>The four bugs:</b> EVE ending a login no longer revokes a stored token; another tab changing the pilot is followed, not a logout; a second character coming back from EVE no longer revokes the first; <code>browser-extension/</code> is no longer published, and <code>publish.py</code> refuses any served page other than index.html that runs script.</li>
+<li><b>One look for removing:</b> × only closes a panel; removing an item is the trash button, drawn like the buttons beside it (the access list and the Mass panel's ship rows changed); red only on the confirm's delete button.</li>
+<li><b>Info text:</b> side#sso rewritten; side#online, side#eve, side, intel, intel#game, whmap#shared; every "EVE tab" users read says "Characters tab".</li>
+</ul>
+
+<h2>Stored data</h2>
+<ul>
+<li>New: IndexedDB <code>tv-logins</code> (stores <code>chars</code>, <code>key</code>) and localStorage <code>tvChars</code>. Gone after the move: sessionStorage <code>tvSsoWho</code>, <code>tvSsoRefresh</code>, <code>tvSsoTab</code>.</li>
+<li>Upgrading: a tab's login moves into the store on the first load. Reverting: the older page reads only sessionStorage, so it shows "not logged in" with Your pilot kept; it never reads the new stores. Nothing breaks.</li>
+</ul>
+
+<h2>Build review</h2>
+<ul>
+<li>The publish check makes no exception for build queue 096's coming admin page: that build decides its own rule (the owner).</li>
+<li>A bug found at the review in 095's line menu (its class names the connection list's name span too, so the menu can't scroll) went to the backlog, not this build (the owner: "i agree. go ahead with both.").</li>
+<li><code>shAuth</code> waits for the return from EVE and the move into the store before it uses a token (the owner's line on the queue file).</li>
+</ul>
+
+<h2>The owner's hand test</h2>
+<ul>
+<li>With his own long names, Log in wrapped onto two lines and the Your pilot tag was cut off: the row buttons stay on one line, and the name line gives way in the tickers first, then the name, never the tag. <code>characters_check.py</code> case 13 checks long names at 1440 and 390 px, with two mutants.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>tools/page_checks/characters_check.py</code> (new): migration, two tabs one renewal, the four bugs, the retry, the hourly login check, Add character and Log in, Remove, Revoke all, the switcher, the shared map, reload, layout at 1440 and 390 px, <code>shAuth</code>'s wait; 17 mutants.</li>
+<li><code>tools/page_checks/sso_standin.py</code> (new): one stand-in for CCP's login with several made-up characters, renewals returning the same refresh token, a revoke ending the whole grant. <code>sso_check.py</code> rewritten on it; the other login checks updated for the store and the tab.</li>
+<li>The full run: 131 page checks in 86 minutes, 0 failed (pilot_chip_check flaky under load, passed alone); the served copy: 0 failed.</li>
+<li>Page sizes (gzip -9): source 1,173,743 bytes, served 758,865 (ceiling 800,000).</li>
+<li><code>check_ui_rules.py</code> rule 10 (× only closes; no red trash); <code>publish.py --self-test</code> (pages that run script); <code>check_request_gates.py</code> (<code>chRenewCore</code>).</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<ul>
+<li>LESSON #194: when state moves to longer-lived storage, re-check what each race case relied on (a reload that used to drop the token no longer forces the renewal a check tests); and a database is deleted only once every connection to it has closed, this page's own included.</li>
+</ul>
+</body>
+</html>
