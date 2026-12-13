@@ -41,6 +41,11 @@ code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
 <li><code>shAuth</code> waits for the return from EVE and the move into the store before it uses a token (the owner's line on the queue file).</li>
 </ul>
 
+<h2>The owner's hand test</h2>
+<ul>
+<li>With his own long names, Log in wrapped onto two lines and the Your pilot tag was cut off: the row buttons stay on one line, and the name line gives way in the tickers first, then the name, never the tag. <code>characters_check.py</code> case 13 checks long names at 1440 and 390 px, with two mutants.</li>
+</ul>
+
 <h2>Checks</h2>
 <ul>
 <li><code>tools/page_checks/characters_check.py</code> (new): migration, two tabs one renewal, the four bugs, the retry, the hourly login check, Add character and Log in, Remove, Revoke all, the switcher, the shared map, reload, layout at 1440 and 390 px, <code>shAuth</code>'s wait; 17 mutants.</li>

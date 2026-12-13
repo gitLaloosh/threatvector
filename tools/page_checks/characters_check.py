@@ -253,6 +253,18 @@ def c13(new_page, need):
     pg.click(f'#eveTab [data-sso="relog"][data-id="{MK_C}"]'); pg.wait_for_timeout(200)
     s = pg.evaluate("() => [document.documentElement.scrollWidth, innerWidth, Math.min(...[...document.querySelectorAll('#eveTab .sh-ch [data-chc=\"rm\"]')].map(b => b.getBoundingClientRect().height))]")
     need(s[0] <= s[1] and (s[1] > 600 or s[2] >= 44), f'no sideways scroll; the trash buttons 44 px on a phone ({s})')
+    # the owner's hand test 2026-12-12: long names wrapped Log in onto two lines and cut the Your pilot tag off
+    pg.evaluate(f"() => {{ chSet({MK_A}, {{name: 'Mk Alpha Wears A Very Long Made Up Name'}}); it.chars.get({MK_D}).name = 'Mk Delta Wears A Very Long Made Up Name Too'; ch.ask = null; ch.for = 0; renderEveTab(); }}")
+    pg.wait_for_timeout(300)
+    L = pg.evaluate("""() => {
+      const bs = [...document.querySelectorAll('#eveTab .sh-ch > button:not(.wh-lib)')].map(b => [b.textContent.trim(), Math.round(b.getBoundingClientRect().height), b.getClientRects().length, b.scrollWidth <= b.clientWidth + 1]);
+      const t = document.querySelector('#eveTab .ch-me .sso-tag'), m = t && t.closest('.sh-mn');
+      const tr = t && t.getBoundingClientRect(), mr = m && m.getBoundingClientRect();
+      const one = [...document.querySelectorAll('#eveTab .sh-ch > button:not(.wh-lib)')].every(b => { const r = document.createRange(); r.selectNodeContents(b); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size === 1; });
+      return {bs, one, tag: t ? [Math.round(tr.left), Math.round(tr.right), Math.round(mr.right), t.scrollWidth <= t.clientWidth + 1] : null};
+    }""")
+    need(L['one'] and all(x[3] for x in L['bs']), f"every row button's words on one line with long names ({L['bs']})")
+    need(L['tag'] and L['tag'][1] <= L['tag'][2] + 1 and L['tag'][3], f"the Your pilot tag whole beside a long name ({L['tag']})")
 
 def c14(new_page, need):
     pg = new_page(); seed(pg, [(MK_A, 'ok', [])], MK_A)
@@ -299,10 +311,13 @@ with sync_playwright() as p:
             if PAGE.count(a) != 1: check(False, f'{name}: mutant text found once in the page ({PAGE.count(a)}): {a[:60]!r}'); continue
             r = run_case(b, name, fn, PAGE.replace(a, bb, 1))
             check(bool(r), f'{name}: mutant fails it ({a[:50]!r} -> {r[:1]})')
-    if not only:
+    if not only or any(o[7:] == '13' for o in only):
         r = run_case(b, '10 phone', lambda np, nd: c10(np, nd, True), w=390); [print('   ', m) for m in r]; check(not r, '10 the switcher on a phone (390 px)')
         for w in (1440, 390):
             r = run_case(b, '13', c13, w=w); [print('   ', m) for m in r]; check(not r, f'13 layout at {w} px')
+        for a, bb in [(' .sh-ch > button{flex:none; white-space:nowrap;}', ''), (' .sh-ch .ch-nm{display:flex; align-items:baseline; gap:6px; min-width:0;}', '')]:
+            if PAGE.count(a) != 1: check(False, f'13: mutant text found once in the page ({PAGE.count(a)}): {a!r}'); continue
+            r = run_case(b, '13', c13, PAGE.replace(a, bb, 1), w=1440); check(bool(r), f'13: mutant fails it ({a!r} -> {r[:1]})')
     b.close()
 print(f'\nFAILURES: {len(fails)}')
 sys.exit(1 if fails else 0)

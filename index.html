@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4y1+HsgkDeayEjKaJCAXcNsdy/ykJhlPaDeFAQDcXIU='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FoNF9NVQU5HUr5ccQ20W1h4AF1V9IClyJX3FrJeaukc='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3650,7 +3650,7 @@
   @media (max-width:599px){ .ch-perms label{min-height:44px;} }
   .ch-bar{display:flex; align-items:center; gap:8px; padding:8px 4px 0; border-top:1px solid var(--line);} .ch-bar .sh-revall{margin-left:auto;} .ch-lost{padding:6px 4px 0;}   /* delivery 2: one bar under the rows */
   .ch-addp{padding:8px 4px 0; border-top:1px solid var(--line);} .ch-addp .pp-lede{margin-bottom:4px;} .ch-addh{margin-bottom:2px; font:12.5px var(--sans); color:var(--text-dim);} .ch-addh b{font-size:13px; font-weight:600; color:var(--heading);} .ch-addp.ch-for{margin-left:44px; padding-top:0; border-top:0; padding-bottom:4px;} .ch-go{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:6px 0 10px;} .ch-go .sso-sub{order:3; flex-basis:100%; margin-top:0;} .ch-go [data-sso="add-no"]{margin-left:auto;}
-  .ch-tk{font-weight:400; color:var(--text-dim); font-size:11.5px;} .sh-ch .ch-nox{flex:none; width:28px;} .sh-ch .sh-mn .pp-fs{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .ch-tk{font-weight:400; color:var(--text-dim); font-size:11.5px;} .sh-ch .ch-nm{display:flex; align-items:baseline; gap:6px; min-width:0;} .ch-nm .ch-n{flex:0 1 auto; min-width:3em; overflow:hidden; text-overflow:ellipsis;} .ch-nm .ch-tk{flex:0 100 auto; min-width:0; overflow:hidden; text-overflow:ellipsis;} .ch-nm .sso-tag{flex:none; margin-left:0;} .sh-ch > button{flex:none; white-space:nowrap;}   /* the owner's hand test 2026-12-12: long names wrapped Log in onto two lines and cut Your pilot off; the tickers give way first */ .sh-ch .ch-nox{flex:none; width:28px;} .sh-ch .sh-mn .pp-fs{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   @media (max-width:599px){ .sh-ch{flex-wrap:wrap;} .sh-ch .sh-mn{flex-basis:calc(100% - 92px);} .sh-ch .ch-nox{width:44px;} .sh-ch > button{min-height:44px;} .sh-ch button.wh-lib{min-height:44px; width:44px;} .sh-ch .sh-tr{margin-left:auto;} }   /* 097: every row button 44 px on a phone (Select, Log in, Continue to EVE, the trash) */
   .sh-ch{display:flex; align-items:center; gap:10px; padding:8px 4px; border-top:1px solid var(--line); min-height:48px; font:13px var(--sans);} .sh-ch:first-child{border-top:0;} .sh-ch .sh-av{width:30px; height:30px; border-radius:50%;}
   .sh-ch .sso-tag{margin-left:6px;} .sh-tr{display:inline-flex; align-items:center; gap:8px; font:12px var(--sans); color:var(--text-dim);}  a.sh-lnk{color:var(--cyan);}
@@ -40163,7 +40163,7 @@ function chAffLoad(ids){
   saAffiliation(need).then(a => { for(const x of a || []) if(x && x.character_id) ch.aff.set(x.character_id, {c: x.corporation_id, a: x.alliance_id || 0}); })
     .catch(() => { for(const id of need) ch.aff.set(id, null); }).finally(() => { ch.affBusy = false; renderEveTab(); });
 }
-function chTkHtml(id){ const f = ch.aff.get(id); return f ? ` <span class="ch-tk">${orgTickerHtml('corporation', f.c)}${chAllyTkHtml(f.a)}</span>` : ''; }
+function chTkHtml(id){ const f = ch.aff.get(id); return f ? `<span class="ch-tk">${orgTickerHtml('corporation', f.c)}${chAllyTkHtml(f.a)}</span>` : ''; }
 function chAllyTkHtml(a){ return a ? ' ' + orgTickerHtml('alliance', a) : ''; }
 // {t: its line, s: its colour, b: its button (built by chBtnHtml)} for a row
 function chRowLine(c, sel, T, m){
@@ -40179,7 +40179,7 @@ function chBtnHtml(b){ return b ? `<button type="button" data-sso="${escapeHtml(
 function chMeTagHtml(me){ return me ? '<span class="sso-tag">Your pilot</span>' : ''; }
 function chRowHtml(c, sel, T, m){
   const L = chRowLine(c, sel, T, m), on = T.has(c.id), me = c.id === sel;
-  return `<div class="${escapeHtml('sh-ch' + (me ? ' ch-me' : ''))}"><span class="sh-chav">${shAvHtml('char', c.id, c.name)}</span><span class="sh-mn"><span class="sh-nm">${escapeHtml(c.name || 'a character')}${chTkHtml(c.id)}${chMeTagHtml(me)}</span>`
+  return `<div class="${escapeHtml('sh-ch' + (me ? ' ch-me' : ''))}"><span class="sh-chav">${shAvHtml('char', c.id, c.name)}</span><span class="sh-mn"><span class="sh-nm ch-nm"><span class="ch-n">${escapeHtml(c.name || 'a character')}</span>${chTkHtml(c.id)}${chMeTagHtml(me)}</span>`
     + `<span class="pp-fs" data-l="${escapeHtml(L.s)}">${escapeHtml(L.t)}</span></span>${chBtnHtml(ch.ask === 'add' && ch.for === c.id ? null : L.b)}`
     + `<label class="sh-tr"><span>Track</span><input type="checkbox" class="mys-sw" role="switch" data-sh-trk="${Number(c.id)}"${shChkHtml(on)} aria-label="${escapeHtml('Track ' + (c.name || 'this character'))}"></label>`
     + (c.saved ? `<button type="button" class="wh-lib dl" data-chc="rm" data-id="${Number(c.id)}" aria-label="${escapeHtml('Remove ' + c.name)}" title="Remove: logs it out on every device and withdraws its EVE permission">${whLIconHtml('del')}</button>` : '<span class="ch-nox" aria-hidden="true"></span>') + '</div>' + chForBoxHtml(c);   // the page's delete button (the Wormholes lists' Delete selected): × only closes panels
