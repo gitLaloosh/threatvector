@@ -43,7 +43,7 @@ STORED = "(n) => { const s = JSON.parse(localStorage.getItem('tvWhChain') || '{}
 BOX = """(n) => { const M = whS.M, p = M.P.get(n), r = whCv().getBoundingClientRect();
   M.cam = {x: p.x + WH_NW / 2 - r.width / 2, y: p.y + WH_NH / 2 - r.height / 2, s: 1};
   const T = [], f = CanvasRenderingContext2D.prototype.fillText;
-  CanvasRenderingContext2D.prototype.fillText = function(t, x, y, ...z){ if(Math.abs(y - (p.y + 42)) < 0.5 && x >= p.x && x <= p.x + WH_NW) T.push(String(t)); return f.call(this, t, x, y, ...z); };
+  CanvasRenderingContext2D.prototype.fillText = function(t, x, y, ...z){ if(Math.abs(y - (p.y + 33)) < 0.5 && x >= p.x && x <= p.x + WH_NW) T.push(String(t)); return f.call(this, t, x, y, ...z); };
   try{ whDraw(); } finally { CanvasRenderingContext2D.prototype.fillText = f; }
   return T; }"""
 SHORT = "(codes) => codes.map(c => c === 'K162' ? 'exit' : itWhDestTxt(c)[0])"
@@ -152,8 +152,8 @@ MUTANTS = [
      "function whStcOf(n, own = ((whS && whS.st.sys[n]) || {}).statics || ''){ if(own && !whStcList(n)) return", ('typed',)),
     ('no statics without typing', "function whStcList(n){ if(!whIsJ(n)) return '';", "function whStcList(n){ if(n) return '';", ('list',)),
     ('chips in the list\'s order', "function whStcsHtml(v){ return whStcSort(v).split(' ')", "function whStcsHtml(v){ return String(v || '').split(' ')", ('order',)),
-    ('the map box in the list\'s order', "const stc = k ? '' : whStcSort(whStcOf(n).codes);", "const stc = k ? '' : whStcOf(n).codes;", ('order',)),
-    ('the map box with typed statics only', "const stc = k ? '' : whStcSort(whStcOf(n).codes);", "const stc = k ? '' : whStcSort(sy.statics);", ('list',)),
+    ('the map box in the list\'s order', "const stc = whStcSort(whStcOf(n).codes); let sx = X;", "const stc = whStcOf(n).codes; let sx = X;", ('order',)),
+    ('the map box with typed statics only', "const stc = whStcSort(whStcOf(n).codes); let sx = X;", "const stc = whStcSort(whS.st.sys[n].statics || ''); let sx = X;", ('list',)),
     ('no lifetime or mass on hover', "  const d = code === 'K162' ? null : IT_WH_LIFE[code],", "  const d = null,", ('hover',)),
     ('an empty field shows nothing', "  const so = whStcOf(Number(ed.dataset.whEd), whStatics(f.value).ok),", "  const so = {codes: whStatics(f.value).ok, src: 'you'},", ('typed',)),
     ('suggestions without the statics', "  const mine = n === null || n === undefined ? [] : whStcSort(", "  const mine = true ? [] : whStcSort(", ('suggest',)),

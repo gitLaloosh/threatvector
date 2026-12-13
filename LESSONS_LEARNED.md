@@ -174,6 +174,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #186 A function that still handles a place doesn't mean the place still draws the thing: a Near You branch outlived Near You's tickers. Before building on a plan's anchor, check that the builder for that place draws it today.
 - #188 A menu drawn in <body> is outside every panel: a panel that closes on an outside press closes under its own menu. When a panel opens the shared menu (ctxMenuOpen), its outside-press rule must skip `.ctx-menu`; test it with a real pointer press, not `element.click()`.
 - #192 What belongs to a sticky bar goes inside it: a question drawn just after a pinned line scrolls away behind it. Check it with its box scrolled, on a phone, where the box scrolls.
+- #195 A timer that holds the element pressed loses it when the view redraws before it fires: keep its key and look it up again. And a check that flakes only under load can be the page's own race (find it by running copies at once)
 
 **Checks and test machinery**
 
@@ -3162,3 +3163,19 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   and keep its mutant. Before deleting an IndexedDB database, close this page's connection, and give every connection an `onversionchange` that
   closes it, so other tabs let the deletion through. See also #157, #124.
 
+## 195. A timer that holds the element pressed loses it when the view redraws before it fires: keep its key and look it up again
+
+- **What happened (build queue 099, 2026-12-12):** `pilot_chip_check.py`'s press-and-hold case failed once under load in the full runs of 090, 092,
+  095 and 097 and passed alone each time, so it was put down as a slow machine overrunning the 500 ms hold. Its result was always
+  `{'open': 0, 'after': 0, 'armed': False}`: no menu, yet the ending tap did nothing either. The page's hold (076) kept the pressed ticker button
+  in its timer and gave up when that button was no longer in the page (`if(!b.isConnected) return;`). Intel redraws its lists when a line arrives
+  or an age moves; a redraw inside the hold replaced every chip, so the timer found its button gone and the release went to a detached button.
+  A loaded machine only made the redraw land in that window more often; a busy intel channel does the same on a real phone.
+- **How it was caught:** four copies of the check at once until it failed (1 in 8), then the failing case run with the chip replaced by an
+  identical copy 200 ms into the hold: the same result every time. Waiting longer would have hidden it (LESSON #115); waiting for the chip to
+  stop moving (also done) didn't stop it.
+- **Do this instead:** a timer or a later step that needs an element the user pressed keeps the element's key (here the chip's
+  `data-it-chip` and the button's `data-it-grp`, `itGrpHoldFind`), uses the element while it's still in the page and otherwise looks the new
+  one up by that key, and moves anything tied to it (the eaten tap) to the new one. Test it by replacing the element mid-way, not by hoping the
+  redraw doesn't come. When a check flakes only under load, run several copies at once until it fails and read its result for what the page
+  did, before blaming the clock. See also #152, #167, #115.
