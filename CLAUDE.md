@@ -214,10 +214,12 @@ trip comes back without it or ESI answers 403 (the owner, 032). So:
     No "Game location" line and no "your login isn't You" warning any more. `sso_game_check.py`.
   `ssoStart(want, from)` asks for `esi-location.read_location.v1` plus what the tab holds and what's on (`ssoWant`; EVE gives a later
   login only what it asks for, the owner's hand test 2026-11-08, so every trip asks for all of `ssoWant()`, and the EVE tab says how many).
-  The ship type permission (`SSO_SHIP`) is asked with every character in Add character's list (097, D5: "yes add it"); nothing reads it
-  before delivery 3, and no feature may suggest the page knows the fit you fly unless it reads ship and fit from the game (the owner). The
+  The ship type permission (`SSO_SHIP`) is asked with every character in Add character's list (097, D5: "yes add it"); since build queue 105
+  the reader reads a tracked character's ship type, shown on the Characters rows and your own map's pilot rows only, never sent to the map
+  server (`shHereOut` lists its fields; delivery 4), and no feature may suggest the page knows the fit you fly unless it reads ship and fit from the game (the owner). The
   checks run only when the token's `scp` has it (a trip back without it: SSO-07, off). So:
-  - **The token goes out only through `esiFetch(url, init, kind, {scope})`:** ESI URLs only, checked before `ssoAccess()`; only there
+  - **The token goes out only through `esiFetch(url, init, kind, {scope})`:** ESI URLs only, checked before `ssoAccess()` (or, with `auth.id`
+    naming another saved character, before `chAccess(id)`: its own stored token, renewed under its lock, its own `scp`; 105); only there
     Authorization, `X-Compatibility-Date: ESI_COMPAT` (a date ESI answered, never a future one) and `X-User-Agent` (`ESI_UA`). Outside
     that branch esiFetch still sends what it is given. `ssoAccess` is called only from esiFetch and `shAuth` (check_request_gates).
   - **Renewal** (`ssoAccess`/`ssoRenew`, one core `chRenewCore` shared with the Characters tab's login check `chCheck`, 097): lazy, under
@@ -225,10 +227,11 @@ trip comes back without it or ESI answers 403 (the owner, 032). So:
     ago is used as it is); refresh_token + Client ID, no secret; a new refresh token stored first; invalid_grant while another tab stored a
     newer one: once more with it, else the login ends (SSO-06, nothing revoked); 429 waits Retry-After; else 30/60/120 s then 5 min. The
     `tv-sso` channel announces a character added, changed or removed (`{chg}`, `{rm}`); 028's duplicated-tab check went with sessionStorage.
-  - **The checks** (`itGameLoc`): on Intel's tick only, in the tab holding Intel's lock, while it runs, when the login is Intel's You;
-    never before `Expires` (5 s floor), twice as long under 25% of the group's tokens, Retry-After on 420/429; 401 stops it for good
-    (SSO-08), 403 turns it off (SSO-07). Newer wins (`itMySys` = `itGlSys` or the log's, `it.me.logAt`); amber when they differ; kept in
-    memory only (DLA 9.5); redrawn only when `itGlKey` changes (the checked time is its own span).
+  - **The checks** (since build queue 105 the one reader, `chTrk`, below; `itGameLoc` went): while Intel runs as the login's character
+    (`itGlWho`) or the Wormholes tab is in front in a tab in view; never before `Expires` (5 s floor), twice as long under 25% of the
+    character's tokens, Retry-After on 420/429; 401 stops it for good (SSO-08), 403 turns it off (SSO-07). Each tab takes the readings
+    (`chLiveApply`): `itGl.sys`/`at`, `whSeen`. Newer wins (`itMySys` = `itGlSys` or the log's, `it.me.logAt`); amber when they differ; kept
+    in memory only (DLA 9.5); redrawn only when `itGlKey` changes (the checked time is its own span).
   - **The trip to EVE:** `sso.starting` / `sso.leaving` (never `busy`, which is only the return being checked); `pageshow` persisted
     undoes it ("nothing changed"); a load from the Back button within 10 minutes (Chrome couldn't keep the page) counts as Cancel at
     EVE (the owner: "i agree"); any other load drops `tvSsoPending` and starts nothing. Other tabs hear "away" before the page leaves,
@@ -245,14 +248,26 @@ trip comes back without it or ESI answers 403 (the owner, 032). So:
   - **The portrait** (the owner: "A and C"): a dot on its top-right corner (`#profileOn`, `--st-online` / `--text-faint`) and the portrait
     greyed while logged off (`.pf[data-on="off"]`); nothing when off, logged out or without the permission (`ssoOnShown`). Log out
     stops the checks and keeps the switch (032; was "turns it off").
-  - **One tab asks per character:** a Web Lock `tv-online:<id>` (queued; the tab running Intel takes it over with steal and asks on
-    Intel's tick, `ssoOnTick`); every other holder has one timer (`ssoOnArm`). Let go before leaving for EVE's page and on pagehide; a
-    hidden tab without Intel leaves the queue, unless a live shared map tracks that character (`shOnWanted`, build queue 092); a tab waiting 3 minutes without an answer takes over. The answer `{id, online, at}` goes out
-    on the `tv-online` BroadcastChannel; a tab that opens asks for the last one (`{ask: id}`). Never before Expires, 60 s at least, twice as
-    long under a quarter of the group's tokens; 420/429 Retry-After; 401 SSO-08 (never again), 403 SSO-07 (off). Memory only.
+  - **One reader for every saved character** (v2026.12.13.3, build queue 105, delivery 3; roadmap/characters-d3-plan.md, mockup `Claude outputs/
+    characters_d3_mockup.html`; the owner's F1-F8, at the build review G1-G3; it replaced 029's `tv-online:<id>` locks and 028's reads): one tab
+    holds the Web Lock `tv-track` (`chTrkTake`: the tab running Intel steals it; a tab in the background without Intel lets a tab in view take
+    it, `chTrkCan`; a tab waiting `SSO_ON_STALE_MS` without hearing the reader takes it over; let go before leaving for EVE's page and on
+    pagehide) and asks ESI for each saved character with its own token (`chTrkRead`, `esiFetch`'s `auth.id`): online for a tracked one always and
+    for any under this switch while a tab is in view (F3: in the background only tracked ones, and the selected one while Intel runs);
+    location for a tracked one (F2: works without Intel's folder; a newer Local log line still wins, `shMyPilots`) and the selected one as
+    028; ship for a tracked one (F4). One loop on `itSleep` (`chTrkLoop`, `chTrkTurn`); `If-None-Match` with the last ETag (a 304 is one
+    token); never before Expires; 429 that character, 420 all; ESI down (`esiDownNow`, the downtime too): nothing, then restarts spread over
+    30 s; another's 401: renewed once, then "EVE ended this login" (nothing revoked); 403: a row word (`chNoTxt`). It posts each reading on
+    the BroadcastChannel `tv-track` (`{r}`; `{ask}` from a tab that opens, `{ping}` every 30 s answered with `{p}`, where each tab is);
+    every tab keeps them in `ch.live` (memory only) and takes them in `chLiveApply` (the selected one's `ssoOn.st`, `itGl`, jumps), redrawing
+    only when the words change. A tab taking it over goes on from what the last reader said (`chTrkSeed`, LESSON #196). F5 (G1, G2): two EVE
+    readings link only when the second came when due (its planned time + `CH_LINK_GAP_MS`); a late one carries `cut` and is a first reading
+    (`whSeen`'s 5th argument too); a Local log line keeps its rule. Drawn: every saved row "Online · system · ship" / "Logged off · last seen in
+    …" / "Status unknown (EVE downtime)" (`chLiveLine`, `chDt`: the downtime with ESI down), the heading's online count, the switcher online
+    first (`chSwWhere`). `characters_track_check.py`.
   - **Intel**, running as that character and logged off: "Your character is logged off in EVE." with Stop Intel (`ssoOnIntelHtml`), above
     the amber wake line; Intel never stops by itself. Drawn only when what it shows changes (`ssoOnKey`; the time is its own span).
-  - Checked by `tools/page_checks/sso_online_check.py` (Phase 2's stand-ins plus ESI's /online/; never live).
+  - Checked by `tools/page_checks/sso_online_check.py` (Phase 2's stand-ins plus ESI's /online/; never live; since 105 it drives the reader).
 - **Standings from EVE** (v2026.11.09.2, build queue 030, SSO Phase 3; Project doc roadmap/sso-phase3-standings-plan.md; LESSON #151): a
   switch on the profile's EVE tab, "Use my corporation's and alliance's EVE standings" (`#ppSw-stand`; what was read shows in the
   Pilot tab's Standings, `sideEveStHtml`), its two scopes (`SSO_SC`, `SSO_SA`; personal contacts are not read, the owner) through the
@@ -676,7 +691,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   takes every reading of your system (the Local log in `itTick` and the scan, EVE location in `itGameLoc`): newer wins; a change with a wormhole system
   on either side links it to the last system recorded (the owner), unless EVE's answer says you're docked (a clone jump, a pod death); entering J-space
   switches Intel → Wormholes (only from Intel; elsewhere `data-s="in"` on the button), leaving switches back. EVE location is also read while this tab is
-  in front with Intel off (`itGlAsk` / `whLocOn`, D19). In a hole Intel counts from your chain's k-space entrance (`whIntelSys` in `itMySys`, D14;
+  in front with Intel off (`whLocOn`, D19; since 105 read by the one reader, `chLiveGlHere`). In a hole Intel counts from your chain's k-space entrance (`whIntelSys` in `itMySys`, D14;
   never inside the Intel example). `INTEL_WH` (its own block after the INTEL TABLES, written only by `tools/jump_table_update.py` from CCP's SDE:
   names, class from the system / constellation / region, effect from mapSecondarySuns): `whTable`. The map (`whPaint` compares a key, LESSON #120;
   `whDraw` on interactions), its corner buttons the Intel map's (D33), the System panel (`whSumHtml`), + Add (`itWhTyOrCls`, `itWhOptHtml`), "Add a system here" on right-click.
@@ -737,7 +752,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   for the tab (`whMsg(t, true)`). Also 063 (the owner: "Fresh start (Recommended)"): `whSeen(id, t, docked, who)` carries the reading's pilot (`it.me.id`
   for the Local log, the login's id for EVE location); a reading for another pilot, or the first after You becomes another character (`whYouNew` from
   `itMeSync`, by id: a character's log ↔ the login's stand-in isn't a change), is a first reading, whatever its time: no connection, no Intel entry.
-  `wormhole_home_check.py`.
+  Build queue 105 (F5, G1): an EVE location reading that came late after the one before carries `cut` (`whSeen`'s 5th argument): a first reading
+  when nothing newer came since; a Local log line keeps its rule. `wormhole_home_check.py`, `characters_track_check.py`.
   Build queue 070 (v2026.11.23.2; roadmap/hole-mass-plan.md, mockup `Claude outputs/hole_mass_mockup.html`; the owner: "we want simple, clear steps
   that will allow you to quickly identify how best to reach the hole state that is desired"): Mass on the toolbar (`data-wh-pop="mass"`, its
   `.wh-pop` drawn by `hmPaint` from `hmState()` = `whS.hm`; ⓘ `whmap#mass`). Ships are saved fits (their masses from the fit's `estimate.mass`,
@@ -836,9 +852,9 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
     the canvas's own title never set) and the System panel's Pilots here (`shPilSecHtml`).
   - **Online pilots only** (v2026.12.12.1, build queue 092; roadmap/online-pilots-plan.md, mockup `Claude outputs/online_pilots_mockup.html`; the owner:
     "default should be set to online only"): a `here` entry may carry `on` (boolean) and `at` (ms, within the last hour, up to 2 minutes ahead; the
-    server drops anything else, never refuses); `here()` keeps the newest `at` per pilot, a tie to the entry that knows `on`. The page sends `on: true`
-    only for the login's character while "Show when I'm online in EVE" answered within `SH_ON_FRESH_MS` (5 min, `shOnNow`); every other tracked
-    character is unknown; a logged-off character's place is never sent (`shHereOut`, the one sender). Shown (`shPilotsAt`, both maps): online only
+    server drops anything else, never refuses); `here()` keeps the newest `at` per pilot, a tie to the entry that knows `on`. The page sends `on`
+    for every tracked saved character whose online answer from the reader (`ch.live`, build queue 105, F6) is under `SH_ON_FRESH_MS` old (5 min,
+    `shOnNow`; none during EVE's downtime with ESI down); a character known only from a Local log is unknown; a logged-off character's place is never sent (`shHereOut`, the one sender). Shown (`shPilotsAt`, both maps): online only
     unless Wormholes settings › Pilots › Show logged-off pilots (`tvWhPilAll`, `shPilAll`); logged-off and unknown rows dimmed with their word, online
     first, "N pilots · M online" (`shPilCountTxt`).
   - **Who a name is** (v2026.12.12.2, build queue 094; roadmap/acl-lookup-plan.md, mockup `Claude outputs/acl_lookup_mockup.html`; the owner: "pilots

@@ -313,10 +313,11 @@ with sync_playwright() as p:
         LOG.clear(); go(pg); pg.wait_for_url(DEV_ORIGIN + '/**', timeout=8000); ready(pg)
         asked = False
         for _ in range(40):
-            asked = asked or pg.evaluate("() => !!ssoOn.busy")
+            asked = asked or pg.evaluate("() => [...chTrk.per.values()].some(x => x.busy)")   # 105: the reader asking
             if 'held' in S and asked: break
             pg.wait_for_timeout(100)
         if 'held' not in S: out.append('the code was never swapped'); pg.close(); c.close(); return
+        pg.wait_for_timeout(500)   # 105: the reader's read starts a moment after its turn; a renewal it would start has time to reach CCP's stand-in
         if any(x[2].get('grant_type') == 'refresh_token' for x in LOG): out.append('the old login renewed during the return')
         elif not asked: out.append("the online check didn't ask during the return (the case doesn't test the race)")
         S.pop('held')()
@@ -344,7 +345,7 @@ with sync_playwright() as p:
     out = []; race_stale(PAGE, out)
     check(not out, f"a renewal answered after a newer login replaced it: dropped; the newer login kept, nothing revoked ({out})")
     RACE_MUTANTS = [
-        ('no wait for the return', race_return, "    if(sso.retP) await sso.retP.catch(() => {});\n", "\n"),
+        ('no wait for the return', race_return, "    if(!aid && sso.retP) await sso.retP.catch(() => {});\n", "\n"),
         ('a stale renewal ends the login', race_stale, "  if(sso.who !== who){   // 037:", "  if(sso.who !== who) throw ssoLost('x');\n  if(false){   // 037:"),
     ]
     for name_, case, a, bb in RACE_MUTANTS:
@@ -356,6 +357,8 @@ with sync_playwright() as p:
     reset()
 
     # ---- Intel running, logged in as You: the location checks ----
+    NXS = 'const __s = chTrk.per.get(%d) || {next: {loc: 0}, wait: 0};' % MAIN   # 105: the reader's own state for You (it replaced itGl.next)
+    DUE = "() => { const s = chTrk.per.get(%d); if(s){ s.next.loc = 0; s.wait = 0; } chTrkWake(); }" % MAIN   # the next location read is due
     c = ctx_new(); pg = page(c); lreset(); login(pg); gl_on(pg)
     check(not LREQ, 'Intel off: no location request')
     on(pg); pg.wait_for_timeout(2500); gear(pg); s = st(pg)
@@ -365,10 +368,10 @@ with sync_playwright() as p:
           f"the request: the token, X-Compatibility-Date {COMPAT}, X-User-Agent ({sorted(k for k in h if k.startswith('x-') or k == 'authorization')})")
     check(s['my'] == SYSID['8WA-Z6'] and '8WA-Z6 (newer, used)' in s['box'] and 'your Local log still says 1DQ1-A' in s['box'] and 'Your Main in 8WA-Z6' in s['status'],
           f"the game newer than the log: used, the amber line shows both, the status line ({s['box'][-90:]!r}; {s['status'][:40]!r})")
-    nx = pg.evaluate("() => itGl.next - itGl.at")
+    nx = pg.evaluate("() => { %s return __s.next.loc - itGl.at; }" % (NXS,))
     check(4900 <= nx <= 6100, f'the next check at Expires (5 s after the answer), never sooner ({nx / 1000:.1f} s)')
-    n0 = len(LREQ); pg.wait_for_timeout(2500)
-    check(len(LREQ) == n0, f'no request before Expires ({len(LREQ) - n0} more in 2.5 s)')
+    n0 = len(LREQ); pg.wait_for_timeout(2500); gaps = [round(LREQ[i]['t'] - LREQ[i - 1]['t'], 2) for i in range(1, len(LREQ))]
+    check(all(g >= 4.9 for g in gaps), f'no request before Expires (105: the reader asks at Expires, not on a tick; gaps {gaps} s)')   # was: none in a 2.5 s window
     # drawn: a change on screen (the checked time aside), or a forced redraw (itRender(true) skips the page's own compare, LESSON #120)
     pg.evaluate("() => { window.__draws = 0; new MutationObserver((ms) => { for(const m of ms) if(!(m.target.closest && m.target.closest('[data-it-glat]'))) window.__draws++; }).observe(document.querySelector('#intelPanel [data-it-glbox]'), {childList: true, subtree: true, characterData: true});"
                 " const r = itRender; itRender = function(f){ if(f === true) window.__draws++; return r.apply(this, arguments); }; }")
@@ -379,16 +382,16 @@ with sync_playwright() as p:
     gear(pg); s = st(pg)
     check('8WA-Z6, the same as your Local log' in s['box'] and 'checked' in s['box'], f"the log caught up: \"the same as your Local log\" ({s['box'][-80:]!r})")
     # low on tokens: twice as long
-    L['rem'] = 100; pg.wait_for_function("itGl.next - itGl.at > 6500", timeout=12000)
-    nx = pg.evaluate("() => itGl.next - itGl.at")
+    L['rem'] = 100; pg.wait_for_function("(() => { %s return __s.next.loc - itGl.at > 6500; })()" % (NXS,), timeout=12000)
+    nx = pg.evaluate("() => { %s return __s.next.loc - itGl.at; }" % (NXS,))
     check(8000 <= nx <= 12100, f'under a quarter of the tokens left: twice as long ({nx / 1000:.1f} s)')
     L['rem'] = 550
     # 429: Retry-After
-    pg.evaluate("() => { itGl.next = 0; }"); L['mode'] = '429'; L['ra'] = 20; n0 = len(LREQ); pg.wait_for_timeout(2500)
-    nx = pg.evaluate("() => itGl.next - Date.now()"); n1 = len(LREQ); pg.wait_for_timeout(4000)
+    pg.evaluate(DUE); L['mode'] = '429'; L['ra'] = 20; n0 = len(LREQ); pg.wait_for_timeout(2500)
+    nx = pg.evaluate("() => { %s return __s.wait - Date.now(); }" % (NXS,)); n1 = len(LREQ); pg.wait_for_timeout(4000)
     check(n1 == n0 + 1 and 16000 <= nx <= 20100 and len(LREQ) == n1, f'a 429 waits its Retry-After ({nx / 1000:.1f} s; {len(LREQ) - n0} request)')
     # 401: SSO-08, never again
-    pg.evaluate("() => { itGl.next = 0; }"); L['mode'] = '401'; n0 = len(LREQ); pg.wait_for_timeout(8000); gear(pg); s = st(pg)
+    pg.evaluate(DUE); L['mode'] = '401'; n0 = len(LREQ); pg.wait_for_timeout(8000); gear(pg); s = st(pg)
     check(len(LREQ) == n0 + 1 and '(SSO-08)' in s['box'] and 'Log in again' in s['box'], f"a 401: SSO-08 with Log in again, and no second request ({len(LREQ) - n0} requests)")
     check(s['row'] and '(SSO-08)' in s['ibox'] and pg.evaluate("() => !!document.querySelector('#intelPanel [data-it-glbox] [data-it-act=\"gl-again\"]')"), f"054 (D7): SSO-08 and Log in again under Intel's row too ({s['ibox'][-80:]!r})")
     # 403: SSO-07, the switch off
@@ -397,7 +400,7 @@ with sync_playwright() as p:
     check('(SSO-07)' in s['ibox'] and s['radios'] and not s['row'], f"054: the switch off: Intel's You shows the radios again, SSO-07 under them ({s['ibox'][-80:]!r})")
     L['mode'] = 'ok'
     # ---- renewal ----
-    gl_on(pg); pg.evaluate(EXPIRE, 30000); pg.evaluate("() => { itGl.next = 0; }"); reset(); n0 = len(LREQ); pg.wait_for_timeout(3000)
+    gl_on(pg); pg.evaluate(EXPIRE, 30000); pg.evaluate(DUE); reset(); n0 = len(LREQ); pg.wait_for_timeout(3000)
     rf = [x for x in LOG if x[0] == '/v2/oauth/token']
     f = rf[0][2] if rf else {}
     check(len(rf) == 1 and f == {'grant_type': 'refresh_token', 'refresh_token': REFRESH, 'client_id': DEV}, f'under a minute left: renewed first, refresh token and Client ID only, no secret {sorted(f)}')
@@ -409,10 +412,10 @@ with sync_playwright() as p:
     rf = [x for x in LOG if x[0] == '/v2/oauth/token']
     check(len(rf) == 1, f'two calls at once renew once ({len(rf)} renewals)')
     for mode, want, lab in (('429', 40, 'a 429 from the token endpoint waits its Retry-After'), ('html500', 30, 'an HTML 500 waits 30 s')):
-        reset(refresh=mode); pg.evaluate(EXPIRE, 1000); pg.evaluate("() => { sso.fails = 0; sso.renewAt = 0; itGl.next = 0; itGl.msg = null; }"); pg.wait_for_timeout(2600)
+        reset(refresh=mode); pg.evaluate(EXPIRE, 1000); pg.evaluate("() => { sso.fails = 0; sso.renewAt = 0; itGl.msg = null; }"); pg.evaluate(DUE); pg.wait_for_timeout(2600)
         ra = pg.evaluate("() => (sso.renewAt - Date.now()) / 1000"); gear(pg); s = st(pg)
         check(want - 4 <= ra <= want and s['who'] and '(SSO-03)' in s['box'], f'{lab} ({ra:.1f} s; the login kept, SSO-03 in the line)')
-    reset(refresh='invalid_grant'); pg.evaluate("() => { sso.renewAt = 0; sso.fails = 0; itGl.next = 0; itGl.msg = null; }"); n0 = len(LREQ); pg.wait_for_timeout(2600); gear(pg); s = st(pg)
+    reset(refresh='invalid_grant'); pg.evaluate("() => { sso.renewAt = 0; sso.fails = 0; itGl.msg = null; }"); pg.evaluate(DUE); n0 = len(LREQ); pg.wait_for_timeout(2600); gear(pg); s = st(pg)
     stc = pg.evaluate("() => (chOf(%d) || {}).st" % MAIN)
     check(not s['who'] and stc == 'login' and not any(x[0] == '/v2/oauth/revoke' for x in LOG) and '(SSO-06)' in s['box'] and 'Log in again' in s['box'] and len(LREQ) == n0,
           f"invalid_grant: SSO-06, the login ends (its row: log in again; 097, bug 1: nothing revoked), Log in again; nothing asked of ESI ({stc}; {s['box'][-100:]!r})")

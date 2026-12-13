@@ -542,23 +542,24 @@ def cases(b):
     check(here and len(here[-1]['pilots']) == 2, f'6: a here goes with the tracked characters ({here[-1] if here else None})')
     # 092 (D2): what goes out; the login (A) online, logged off, stale; D (Local log only) always unknown. Done in one go, the setting put back,
     # so no real online check starts
-    SEND = """([age, online]) => { const o = [ssoOn.show, ssoOn.st, sso.scp]; ssoOn.show = true; sso.scp = null;
-      ssoOn.st = age === null ? null : {id: %d, online, at: Date.now() - age}; const out = shHereOut(), mine = shMyPilots();
+    # 105: the reader's ch.live holds what EVE said of each saved character (was: ssoOn.st, the login's only)
+    SEND = """([age, online]) => { const a = %d, o = ch.live.get(a);
+      if(age === null) ch.live.delete(a); else ch.live.set(a, {id: a, on: online, onAt: Date.now() - age}); const out = shHereOut(), mine = shMyPilots();
       const r = [out.map(x => [x.id, x.on === undefined ? null : x.on, Number.isInteger(x.at) && x.at > Date.now() - 3600e3]), mine.map(x => [x.id, x.on])];
-      ssoOn.show = o[0]; ssoOn.st = o[1]; sso.scp = o[2]; return r; }""" % A
+      if(o) ch.live.set(a, o); else ch.live.delete(a); return r; }""" % A
     s_on = pg.evaluate(SEND, [30e3, True]); s_4 = pg.evaluate(SEND, [4 * 60e3, True]); s_old = pg.evaluate(SEND, [6 * 60e3, True]); s_off = pg.evaluate(SEND, [30e3, False]); s_no = pg.evaluate(SEND, [None, True])
     check(s_on[0] == [[A, True, True], [D, None, True]] and s_4[0][0] == [A, True, True] and s_old[0][0] == [A, None, True] and s_off[0] == [[D, None, True]] and s_off[1] == [[A, False], [D, None]] and s_no[0][0] == [A, None, True],
           f'6, 092: the login\'s character goes as online with when its place was read (an answer up to 5 minutes old); stale or none: unknown; logged off: not sent at all, though your own map knows ({s_on}, {s_4[0]}, {s_old[0]}, {s_off}, {s_no[0]})')
     nh = len(BR.sent)
-    pg.evaluate("() => { ssoOn.show = true; sso.scp = null; ssoOn.st = {id: %d, online: true, at: Date.now()}; shFront().hereSent = ''; shTrackHere(); ssoOn.show = false; ssoOn.st = null; }" % A)
+    pg.evaluate("(a) => { ch.live.set(a, {id: a, on: true, onAt: Date.now()}); shFront().hereSent = ''; shTrackHere(); ch.live.delete(a); }", A)
     back = until(pg, "(a) => { const x = shFront().here.find(p => p.id === a); return x && x.on === true && Number.isInteger(x.at) ? [x.on, x.sys > 0] : null; }", 3000, A)
     h3 = [m for s_, m in BR.sent[nh:] if isinstance(m, dict) and m.get('t') == 'here']
     check(back == [True, True] and h3 and any(p_.get('on') is True for p_ in h3[-1]['pilots']), f'6, 092: the server passes on and at back to the map ({back}, {h3[-1] if h3 else None})')
-    # D3: the online check also runs hidden while a live shared map tracks the login's character
-    d3 = pg.evaluate("""() => { const o = [ssoOn.show, sso.scp, ssoOnHidden, it.on]; ssoOn.show = true; sso.scp = null; ssoOnHidden = () => true; it.on = false;
-      const r = [shOnWanted(), ssoOnCan()]; const m = shFront(), c = m.conn; m.conn = 'off'; r.push(shOnWanted(), ssoOnCan()); m.conn = c;
-      ssoOn.show = o[0]; sso.scp = o[1]; ssoOnHidden = o[2]; it.on = o[3]; return r; }""")
-    check(d3 == [True, True, False, False], f'6, 092 (D3): a hidden tab keeps the online check while a live shared map tracks the login\'s character, not otherwise ({d3})')
+    # D3 (since 105, F3): a hidden tab keeps reading a tracked character's online status (whatever the switch says), not an untracked one's
+    d3 = pg.evaluate("""(a) => { const o = [ssoOn.show, sso.scp, ssoOnHidden, it.on]; ssoOn.show = true; sso.scp = null; ssoOnHidden = () => true; it.on = false;
+      const c = chOf(a), T = shTrack(), had = T.has(a); T.add(a); const r = [chTrkWant(c).on, chTrkCan()]; T.delete(a); r.push(chTrkWant(c).on, chTrkCan()); if(had) T.add(a);
+      ssoOn.show = o[0]; sso.scp = o[1]; ssoOnHidden = o[2]; it.on = o[3]; return r; }""", A)
+    check(d3 == [True, True, False, False], f'6, 092 (D3), 105 (F3): a hidden tab keeps reading a tracked character\'s online status, not an untracked one\'s ({d3})')
     own = pg.evaluate("(a) => { const f = sh.front; sh.front = ''; const ids = shMyPilots().map(x => x.sys); const r = ids.length ? [shPilotsAt(ids[0]).length, shPilotsIn(ids[0]).length] : null; sh.front = f; return r; }")
     check(own and own[0] == 0 and own[1] >= 1, f'6, 092: your own map follows the same setting: unknown pilots hidden by default ({own})')
     # Remove (097: the trash button) asks first; Cancel changes nothing; yes revokes and sends a here without it
@@ -810,7 +811,7 @@ MUTANTS = [
     ('092: an online answer fresh for an hour', 'const SH_ON_FRESH_MS = 300000;', 'const SH_ON_FRESH_MS = 3600e3;'),
     ('092: every pilot shown whatever the setting', "function shPilotsAt(id){ const L = shPilotsIn(id); return shPilAll() ? L : L.filter(x => x.on === true); }", "function shPilotsAt(id){ return shPilotsIn(id); }"),
     ('092: here\'s on not kept', "...(typeof x.on === 'boolean' ? {on: x.on} : {}), ", ''),
-    ('092: no online check in a hidden tab for a shared map', '(ssoOnHere() || shOnWanted() || !ssoOnHidden())', '(ssoOnHere() || !ssoOnHidden())'),
+    ('105 (F3): a tracked character not read in a hidden tab', "!(sel && ssoOn.stop) && (tr || (ssoOn.show", "!(sel && ssoOn.stop) && ((ssoOn.show"),
     ('two characters sharing a last system', "const prev = t.last; t.last = sys;", "const prev = sh.lastAny || t.last; sh.lastAny = sys; t.last = sys;"),
 ]
 

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7r54TNsADFfq7QuGE1QJkaRYJIa88bejbxZpT9slpc0='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U86x3McL7wVUeUNcQzfu4Xz/Hmwm9qqr8GYsW/WXBRI='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3702,7 +3702,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.13.2</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.13.3</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4055,9 +4055,9 @@ const CARD_INFO = {
   "[Remove and Revoke all] Withdraws the character's permission at CCP, which logs it out on every device and browser. It doesn't sign you out of EVE's own website. A character on another EVE account: press Switch user on EVE's page."
  ],
  "side#online": [
-  "Show when I'm online in EVE asks EVE about once a minute whether your logged-in character is in the game: a green dot on your portrait when online; a grey dot and a greyed portrait when logged off. It also tells shared maps that your tracked character is online.",
+  "Show when I'm online in EVE asks EVE about once a minute whether each of your saved characters is in the game: a green dot on your portrait for the selected one (grey, the portrait greyed, when logged off), and Online or Logged off on each Characters row. It also tells shared maps which of your tracked characters are online.",
   "When Intel runs for that character and it logs off, Intel says so, with a button to stop it; Intel never stops by itself.",
-  "[Tabs and what's kept] Only one Threat Vector tab asks for each character; a tab in the background asks only while it runs Intel, or shows a live shared map with that character tracked. Removing the character, or picking another, stops its checks; the switch stays on. What EVE answers is kept in memory only."
+  "[Tabs and what's kept] One Threat Vector tab asks EVE for all your characters and tells the others. With every tab in the background only tracked characters are asked, and the selected one while Intel runs; a tracked character's status is asked whatever this switch says. Removing a character stops its checks; the switch stays on. What EVE answers is kept in memory only."
  ],
  "side#eve": [
   "With this on and EVE's OK, your corporation's and alliance's EVE contacts decide who is friendly and hostile everywhere in the tool; an NPC corporation has none, so its pilots use the typed lists.",
@@ -4113,8 +4113,8 @@ const CARD_INFO = {
  ],
  "intel#game": [
   "Use my game location asks EVE which system your character is in, every few seconds while Intel runs, so jumps count from where you are before your Local log says so. Whichever is newer wins; when they differ, the status line shows both, in amber.",
-  "[What it needs] Your EVE login in the tab running Intel and EVE's OK to read your location (asked at login, or with Continue to EVE if you turn it on later). While it's on, Intel follows the logged-in character: Intel settings' You shows its status instead of the list.",
-  "[How often, and what's kept] No sooner than EVE says its answer is fresh (about 5 seconds), and slower when EVE says the app's share is running low. Kept in this tab's memory only. Turning it off or switching character stops the checks; the switch stays on."
+  "[What it needs] Your selected character's EVE login and EVE's OK to read your location (asked at login, or with Continue to EVE if you turn it on later). While it's on, Intel follows the logged-in character: Intel settings' You shows its status instead of the list.",
+  "[How often, and what's kept] No sooner than EVE says its answer is fresh (about 5 seconds), and slower when EVE says the app's share is running low. Kept in memory only; one Threat Vector tab asks for all of them. Turning it off or switching character stops the checks; the switch stays on."
  ],
  "onscan": [
   "The ships your D-Scan sees, by hull and by role. D-Scan shows hulls, not fits or pilots, so nothing here is tied to a name in Local.",
@@ -4150,7 +4150,7 @@ const CARD_INFO = {
   "[Kills under a row] The chevron on a row opens their kills in that hull (in the switch's gang size), newest first. The fleet icon beside a kill opens it in the {card:fleet} tab: everyone on that kill in a ship, with their fits."
  ],
  "whmap": [
-  "Your wormhole chain, drawn as you jump: each wormhole system you enter is added with the connection you came through, from your Local log or from EVE with Use my game location on. Landing docked (a jump clone, a pod death) or switching pilots adds no connection.",
+  "Your chain, drawn as you jump: each wormhole system you enter is added with the connection you came through, from your Local log, or EVE with Use my game location on. Landing docked (jump clone, pod death), a gap in EVE's readings or a pilot switch adds none.",
   "[Moving around] Drag to pan, wheel or pinch to zoom, drag a system to move it alone. Select (or Shift) drags a box around a group to move or remove together (Delete); right-click empty space for Select all. ⚙ → Rearrange as a tree starts over from Home; locked ones stay. ⚙ → Snap to the grid lines boxes up; hold Alt to place one freely.",
   "[Focus and adding] Click a system for the System panel (its button, top left): class, effect and its numbers, statics (a community list's until you type your own; hover one for its lifetime and mass), notes, connections, signatures. Right-click it (hold on a phone) for its menu: status, tag, Lock, Remove. + Add adds a system or connection by hand; Mass works out how to crit or roll a hole; Types lists which holes appear where and where they lead; right-click empty space adds one there.",
   "[Connections] The gauge on each line: its ring is the life left (full: a day or more, glowing past it; faint: a default from the hole's type), its letter the biggest ship, its face amber, then red, as mass drops. Hover it (tap on a phone) for life, mass and each side's ID. Right-click a line (hold on a phone) to set life, mass, size or Drifter, open Mass or remove it; life counts down from when set.",
@@ -4163,7 +4163,7 @@ const CARD_INFO = {
  "whmap#shared": [
   "A shared map is a chain everyone on its list sees and changes live. Switch maps with the map's name at the top left; your own map stays as it is, only in this browser.",
   "[Who's on the list] As EVE's access lists: Admin, Manager, Member, Viewer, Blocked; characters, corporations and alliances. You open it with your EVE login. Admins and Managers change the list here: drag a member onto a role, or pick members and press one. Add shows who a name belongs to before adding it.",
-  "[Your characters] Characters you track (your profile's Characters tab) add their jumps to the map in front and to your own, and show where they are while this site is open. Only pilots EVE says are online show, unless Wormholes settings › Pilots shows logged-off ones too; a logged-off character's place is never sent. Where they are isn't stored.",
+  "[Your characters] Characters you track (your profile's Characters tab) add their jumps, from their Local log or from EVE, to the map in front and to your own, and show where they are while this site is open. Only pilots EVE says are online show, unless Wormholes settings › Pilots shows logged-off ones too; a logged-off character's place is never sent. Where they are isn't stored.",
   "[Offline] When the server can't be reached, or you're a Viewer, the map is read-only; it catches up when it's back.",
   "[What's kept] The chain with its labels, notes, signatures and layout, and its list, on Threat Vector's server until an Admin deletes the map. Remove all can be restored until the next Remove all."
  ],
@@ -5252,7 +5252,7 @@ function zkbRetryStep(now){   // one step of every Retry countdown; true while o
 // the panel is open, never in a hidden tab; the zKillboard count ages out on one timeout set for the next expiry (bgAgeArm).
 // ESI is counted by kind of lookup, not by feature (the owner 2026-11-04, "let's go with your recommendation"): the calls sit in
 // helpers that every feature and Intel's background lookups share, so only the kind is known where the request is made.
-const ESI_KINDS = {types: 'Item data', names: 'Names', killmails: 'Killmails', orgs: 'Corporations and alliances', pilots: 'Pilots', systems: 'Systems and gates', status: 'Server status', location: 'Your location', online: 'Your online status', contacts: 'Your standings', waypoints: 'Your destination', sov: 'Sovereignty', activity: 'System activity'};   // waypoints: build queue 047   // sov: build queue 057 (your jump bridges' zones; 065 the map's Sov holder too)   // activity: build queue 065 (jumps and kills in the past hour)
+const ESI_KINDS = {types: 'Item data', names: 'Names', killmails: 'Killmails', orgs: 'Corporations and alliances', pilots: 'Pilots', systems: 'Systems and gates', status: 'Server status', location: 'Your location', online: 'Your online status', ship: 'Your ship', contacts: 'Your standings', waypoints: 'Your destination', sov: 'Sovereignty', activity: 'System activity'};   // waypoints: build queue 047   // sov: build queue 057 (your jump bridges' zones; 065 the map's Sov holder too)   // activity: build queue 065 (jumps and kills in the past hour)
 const ESI_USE_KEY = 'dscanEsiUse', ESI_USE_MIN = 15, ESI_ERR_LIMIT = 100, ESI_ERR_WARN = 50, ESI_GROUP_WARN = 0.2;
 const ZKB_WHO_KEY = 'dscanZkbWho', ZKB_WARN_AT = 80;   // amber from 80 of 100 (the planner's default, kept by the owner 2026-11-04)
 let bgEsiPend = null, bgEsiFlushT = 0, bgOpen = false, bgTimer = 0, bgAgeT = 0, bgRaf = 0, bgLastSegs = '', bgLastBody = '', bgR2Times = [];
@@ -5326,11 +5326,14 @@ async function esiFetch(url, init, kind, auth){
     // 037 (sso_game_check's bug): back from EVE while logged in, the reload keeps the login but not its access token. A feature asking
     // then (the online check) renewed the old login while the new code was being swapped; the new login then landed, the renewal saw
     // another login and ended it, revoking the new refresh token. Wait for the return first, then use what it left. LESSON #157
-    if(sso.retP) await sso.retP.catch(() => {});
-    const tok = await ssoAccess();
+    // 105: auth.id names a saved character other than the selected one (the reader, chTrk): its own token and its own permissions
+    const aid = Number.isInteger(auth.id) && auth.id > 0 && !(sso.who && sso.who.id === auth.id) ? auth.id : 0;
+    if(!aid && sso.retP) await sso.retP.catch(() => {});
+    const tok = aid ? await chAccess(aid, !!auth.force) : await ssoAccess();
     // 037: a caller that waited for the return from EVE (sso.retP) checked the permission before the new token was read: check it
     // again, so ESI is never asked for something this login wasn't allowed (SSO-07's "why"); the return's grants say so to the user
-    if(Array.isArray(sso.scp) && !sso.scp.includes(auth.scope)) throw codedError('SSO-07', "EVE didn't give this login that permission, so nothing was asked.");
+    const scp = aid ? (chOf(aid) || {scp: []}).scp : sso.scp;
+    if(Array.isArray(scp) && !scp.includes(auth.scope)) throw codedError('SSO-07', "EVE didn't give this login that permission, so nothing was asked.");
     init = Object.assign({}, init, {credentials: 'omit', referrerPolicy: 'no-referrer',
       headers: Object.assign({}, init && init.headers, {'Authorization': 'Bearer ' + tok, 'X-Compatibility-Date': ESI_COMPAT, 'X-User-Agent': ESI_UA})});
   }
@@ -25697,8 +25700,8 @@ const sso = {who: null, access: null, busy: false, note: null, meta: null, lost:
 // v2026.11.09.1 (029): Show when I'm online in EVE. show: the setting (localStorage tvOnlineShow, this browser); st: the last answer
 // {id, online, at} (from this tab or the one asking, memory only, DLA 9.5); held / req: this tab's Web Lock for the character, or its
 // place in the queue; next: the next check (the answer's Expires, 60 s at least); stop: 'SSO-06' / 'SSO-08' (never asked again).
-const SSO_ON_KEY = 'tvOnlineShow', SSO_ON_LOCK = 'tv-online', SSO_ON_MIN_MS = 60000, SSO_ON_MAX_MS = 300000, SSO_ON_RETRY_MS = 30000, SSO_ON_STALE_MS = 180000;
-const ssoOn = {show: false, msg: null, st: null, next: 0, busy: false, stop: '', held: null, req: null, timer: 0, bc: null, heard: 0, waitAt: 0, painted: undefined, intel: ''};
+const SSO_ON_KEY = 'tvOnlineShow', SSO_ON_STALE_MS = 180000;   // 105: the reader (chTrk) waits this long for a quiet one before taking over
+const ssoOn = {show: false, msg: null, st: null, stop: '', painted: undefined, intel: ''};
 function ssoClientId(){ try{ return Object.prototype.hasOwnProperty.call(SSO_APPS, location.origin) ? SSO_APPS[location.origin] : null; }catch(e){ return null; } }
 function ssoGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
 function ssoSet(k, v){ try{ sessionStorage.setItem(k, v); return true; }catch(e){ return false; } }
@@ -25753,7 +25756,7 @@ async function ssoStart(want, from, exact){
   if(!cid || sso.busy || sso.starting) return;
   const scopes = [...new Set(exact ? want || [] : [...ssoWant(), ...(sso.scp || []), ...(want || [])])].filter(x => SSO_SCOPE_NAMES[x]);
   sso.starting = true; sso.leaving = 0; sso.note = null; sso.from = SSO_FROM.includes(from) ? from : '';
-  ssoOnPump();   // 029: the online check stops while the tab is away (a page kept in the browser's cache would still hold its lock)
+  chTrkPump();   // 029: the online check stops while the tab is away (a page kept in the browser's cache would still hold its lock)
   ssoMsg(sso.from, "Opening EVE's login…");
   try{
     const m = await ssoMeta();
@@ -25772,7 +25775,7 @@ async function ssoStart(want, from, exact){
     location.assign(m.authorization_endpoint + '?' + q.toString());
     // a backstop: the page never left (the address refused): the button comes back after 30 s
     setTimeout(() => { if(sso.leaving && Date.now() - sso.leaving >= SSO_BACK_MS && !(typeof document !== 'undefined' && document.hidden)) ssoCameBack(); }, SSO_BACK_MS);
-  }catch(e){ sso.starting = false; sso.leaving = 0; ssoMsg(sso.from, withCode(e.message, errorCodeOf(e)), true); ssoOnPump(); }
+  }catch(e){ sso.starting = false; sso.leaving = 0; ssoMsg(sso.from, withCode(e.message, errorCodeOf(e)), true); chTrkPump(); }
 }
 // The Back-button bug ([stated] 2026-11-07, "stuck in an evaluating login result state"): Back on EVE's page may bring this page back from
 // the browser's back/forward cache as it was when it left (pageshow, persisted). Nothing is checked then, so the press is undone.
@@ -25783,7 +25786,7 @@ function ssoCameBack(){   // LESSON #150
   ssoDel(SSO_PENDING);
   try{ if(it.on){ itLk.last = ''; itLockState(); } else itLockPost({back: true}); }catch(e){ }   // other tabs were told "away": still running, or not away after all
   ssoMsg(from, "You came back from EVE's page without logging in, so nothing changed.");
-  ssoOnPump();
+  chTrkPump();
 }
 // The access token (a JWT) checked against CCP's published keys: the key its kid names, RS256 with the RSA key or ES256 with the
 // P-256 key and nothing else; issuer, audience (this app and "EVE Online"), expiry, and a character. Returns {id, name}.
@@ -25914,12 +25917,12 @@ async function ssoFinish(ret){
     if(pick && (!had || had.id !== who.id)){ side.msg.pilot = {text: 'Looking up your pilot…'}; renderSidePanel(); await sideSetPilotId(who.id, who.name); }
     sso.busy = false;
     if(want.includes(SSO_LOC)) itGlGranted();   // on only when its permission came back (else off, SSO-07)
-    ssoOn.stop = ''; ssoOn.next = 0;   // 029: a new login: the online check starts again
+    ssoOn.stop = '';   // 029: a new login: the online check starts again
     try{ itRp.stop = ''; }catch(e){ }   // 047: and Send destination to EVE
     if(want.includes(SSO_ON)) ssoOnGranted();
     if(want.includes(SSO_SC)) sideEveGranted();   // 030: on only with both contacts permissions (else SSO-07)
     if(want.includes(SSO_WP)) itRpGranted();   // 047
-    renderSidePanel(); ssoOnPump(); ssoOnHello();
+    renderSidePanel(); chTrkPump(); chTrkHello();
   }catch(e){
     if(!had) ssoDrop(); else sso.busy = false;
     ssoMsg(from, withCode(e.message, errorCodeOf(e)), true);
@@ -25929,7 +25932,7 @@ async function ssoFinish(ret){
 // This tab stops using the selected character's login (memory only): the stored login stays and nothing is revoked (delivery 2)
 function ssoDrop(){
   sso.who = null; sso.access = null; sso.busy = false; sso.exp = 0; sso.scp = null; sso.fails = 0; sso.renewAt = 0; sso.renewErr = '';
-  ssoOnPump(); ssoOnPaint();   // 029: no login, no online check and nothing on the portrait
+  chTrkPump(); ssoOnPaint();   // 029: no login, no online check and nothing on the portrait
   sideEveDrop();   // 030: no login, no EVE standings: the typed lists again
 }
 async function ssoRevoke(rt){
@@ -26034,7 +26037,7 @@ function ssoInit(panel){
 // (dscanSide), as before (the panel: "Selected character per browser").
 const CH_DB = 'tv-logins', CH_IDX = 'tvChars', CH_LOCK = 'tv-sso:', CH_MAX = 20;
 const CH_PERMS = [SSO_ON, SSO_LOC, SSO_SHIP, SSO_SC, SSO_SA, SSO_WP];   // D4: one trip per character, every permission ticked first
-const ch = {idx: null, dbP: null, keyP: null, migP: null, ask: '', for: 0, checking: false, pick: null, rm: 0, note: null, aff: new Map(), affBusy: false};
+const ch = {live: new Map(), idx: null, dbP: null, keyP: null, migP: null, ask: '', for: 0, checking: false, pick: null, rm: 0, note: null, aff: new Map(), affBusy: false};
 function chList(){ if(!ch.idx) ch.idx = chIdxRead(); return ch.idx; }
 function chIdxRead(){
   let o = null; try{ o = JSON.parse(localStorage.getItem(CH_IDX) || 'null'); }catch(e){ o = null; }
@@ -26047,7 +26050,7 @@ function chOf(id){ return chList().find(c => c.id === id) || null; }
 function chSet(id, o){
   const L = chList(); let c = chOf(id);
   if(!c){ if(L.length >= CH_MAX) return null; c = {id, name: '', st: 'ok', scp: []}; L.push(c); }
-  Object.assign(c, o); chIdxSave(); chPost({chg: id}); return c;
+  Object.assign(c, o); chIdxSave(); chPost({chg: id}); if(o.scp || o.st === 'ok') chTrkFresh(id); return c;
 }
 function chDb(){
   if(!ch.dbP){
@@ -26100,7 +26103,7 @@ function chAdopt(c){
   ssoDrop();
   if(c.st === 'login'){ sso.lost = true; return; }
   sso.who = {id: c.id, name: c.name}; sso.scp = c.scp.length ? c.scp.slice() : null; sso.lost = false;
-  ssoOn.stop = ''; ssoOn.next = 0; ssoOnPump(); ssoOnHello();
+  ssoOn.stop = ''; chLiveSel(); chTrkPump(); chTrkHello();
 }
 // The switcher and the tab's Select: Your pilot becomes this character (every tab follows, through dscanSide), the map in front reconnects as it
 async function chUse(id){
@@ -26125,7 +26128,7 @@ async function chRemove(id){
   if(rec) ssoRevoke(rec.rt);
   await chDel(id);
   const L = chList(), k = L.findIndex(c => c.id === id), name = k >= 0 ? L[k].name : '';
-  if(k >= 0) L.splice(k, 1); chIdxSave(); chPost({rm: id});
+  if(k >= 0) L.splice(k, 1); chIdxSave(); chPost({rm: id}); chTrkGone(id);
   if(shTrack().has(id)) shTrackSet(id, false);
   if(side.rec.pilot && side.rec.pilot.id === id){
     ssoDrop(); sso.lost = false;
@@ -26136,7 +26139,7 @@ async function chRemove(id){
 }
 async function chRevokeAll(){
   for(const c of chList().slice()){ const rec = await chLock(c.id, () => chGet(c.id)); if(rec) ssoRevoke(rec.rt); }
-  ch.idx = []; chIdxSave(); await chWipe(); chPost({rm: 0});
+  ch.idx = []; chIdxSave(); await chWipe(); chPost({rm: 0}); chTrkGone(0);
   shTrack().clear(); sh.trk = new Map(); shTrackSave(); shTrackArm();
   ssoDrop(); sso.lost = false; ssoOnLogout(); itGlLogout(); sideEveLogout(); sideSetPilot('');
 }
@@ -26144,6 +26147,22 @@ async function chRevokeAll(){
 // "yes" to a check instead of a renew button): one renewal under its lock; EVE refusing it marks it 'login' (nothing revoked); anything
 // else (CCP down, 429) leaves it as it was. When it was checked is kept in tvChars (`chk`, a time, no token), so tabs share the hour.
 const CH_CHECK_MS = 3600000;
+// 105: a saved character's access token for the reader (esiFetch's auth.id): the stored one while it has a minute left, else one renewal under its
+// lock (chRenewCore, as chCheck). EVE refusing it marks the character 'login' (nothing revoked: delivery 2's bug 1). force: renewed even if it looks
+// fresh (ESI answered 401 to it). SSO-03 carries waitMs (CCP's Retry-After, else 30 s); SSO-06: its login ended
+async function chAccess(id, force){
+  const cid = ssoClientId(); if(!cid) throw codedError('SSO-06', 'This page has no EVE app at this address.');
+  if(ch.migP) await ch.migP;
+  return chLock(id, async () => {
+    const rec = await chGet(id);
+    if(!rec) throw codedError('SSO-06', 'This character isn’t saved in this browser any more.');
+    if(!force && rec.at && rec.exp - Date.now() > SSO_EARLY_MS) return rec.at;   // still good, or another tab renewed it a moment ago
+    const x = await chRenewCore(id, rec, cid);
+    if(x.err === 'grant' || x.err === 'bad' || x.err === 'other'){ if(chOf(id)) chSet(id, {st: 'login'}); throw codedError('SSO-06', 'EVE ended this character’s login. Log in again on its row.'); }
+    if(x.err){ const e = codedError('SSO-03', "CCP's login couldn't renew this character's login now."); e.waitMs = x.err === 'wait' && x.ra > 0 ? 1000 * x.ra : SSO_BACK_MS; throw e; }
+    return x.at;
+  });
+}
 async function chCheck(id, cid){
   return chLock(id, async () => {
     const rec = await chGet(id); if(!rec) return;
@@ -26191,10 +26210,11 @@ function chCheckAll(){
   (async () => { for(const c of due){ await chCheck(c.id, cid).catch(() => {}); } })().finally(() => { ch.checking = false; renderEveTab(); chSwPaint(); });
 }
 // The switcher (the ▾ beside the Pilot lamp): your saved characters, the selected one ticked, then Add character and Manage characters
+function chSwWhere(id){ const L = chLiveOf(id); return chOnline(id) ? (L.sys ? `online · ${whName(L.sys)}` : 'online') : ''; }
 function chStWord(c){ return c.st === 'login' ? 'log in again' : c.st === 'scope' ? 'needs EVE’s OK' : ''; }
 function chSwOpen(b){
   const sel = side.rec.pilot ? side.rec.pilot.id : 0, r = b.getBoundingClientRect();
-  const items = chList().map(c => ({label: c.name, sub: chStWord(c), on: c.id === sel, act: () => chUse(c.id)}));
+  const items = chList().slice().sort((a, b) => chOnline(b.id) - chOnline(a.id)).map(c => ({label: c.name, sub: chStWord(c) || chSwWhere(c.id), on: c.id === sel, act: () => chUse(c.id)}));
   items.push({label: 'Add character…', act: () => { ch.ask = 'add'; openProfile('eve'); }}, {label: 'Manage characters…', act: () => openProfile('eve')});
   b.setAttribute('aria-expanded', 'true');
   ctxMenuOpen({name: 'Your characters', items, x: r.left, y: r.bottom + 4, opener: b});
@@ -26204,150 +26224,328 @@ function chSwPaint(){ const b = document.getElementById('profileSw'); if(!b) ret
 function ssoTabInit(){
   if(typeof BroadcastChannel !== 'function') return;
   try{ sso.bc = new BroadcastChannel(SSO_BC); }catch(e){ return; }
-  sso.bc.onmessage = (e) => { const m = e && e.data; if(!m || typeof m !== 'object' || !('chg' in m || 'rm' in m)) return; ch.idx = null; chFollow(); chSwPaint(); };
+  sso.bc.onmessage = (e) => { const m = e && e.data; if(!m || typeof m !== 'object' || !('chg' in m || 'rm' in m)) return; ch.idx = null; if(Number.isInteger(m.chg)) chTrkFresh(m.chg); chFollow(); chSwPaint(); chTrkPump(); };
 }
 // ---- v2026.11.09.1 (build queue 029; Project doc roadmap/sso-online-status-plan.md): Show when I'm online in EVE ----
-// The logged-in character's own status (DLA 2.3(c)), with its permission from EVE's page (Phase 2's step). One tab asks per character:
-// a Web Lock per character id (first in the queue; the tab running Intel takes it over and asks on Intel's tick); the others hear the
-// answer on a BroadcastChannel. Never before the answer's Expires and 60 s at least (CCP's rate-limit post: one of /location, /online and
-// /ship has a 1-minute cache); a tab in the background without Intel asks nothing and leaves the queue (LESSON #120). The lock is let go
-// before the page leaves for EVE's page and on pagehide (Phase 2's hand test: a page kept in the browser's cache still held Intel's lock),
-// and a tab waiting 3 minutes without hearing an answer takes it over. 401: SSO-08, never asked again; 403: SSO-07, the setting off.
-// Intel never stops by itself (the owner: "there is a switch for a reason"): a line and Stop Intel.
+// The selected character's own status (DLA 2.3(c)) on the portrait, the Pilot tab and Intel, with its permission from EVE's page. Since
+// build queue 105 the answers come from the one reader for every saved character (chTrk, below): ssoOn keeps what this tab shows of the
+// selected one. 401: SSO-08, never asked again; 403: SSO-07, the setting off. Intel never stops by itself (the owner: "there is a switch
+// for a reason"): a line and Stop Intel.
 const SSO_ON_LOW = 0.25;
 function ssoOnRead(){ try{ return JSON.parse(localStorage.getItem(SSO_ON_KEY) || 'false') === true; }catch(e){ return false; } }
 function ssoOnSave(v){ ssoOn.show = !!v; try{ localStorage.setItem(SSO_ON_KEY, JSON.stringify(!!v)); }catch(e){ /* this visit only */ } }
 function ssoOnHere(){ try{ return !!it.on; }catch(e){ return false; } }   // this tab runs Intel
 function ssoOnHidden(){ return typeof document !== 'undefined' && !!document.hidden; }
 function ssoOnHas(){ return sso.scp === null ? true : ssoHeld(SSO_ON); }   // after a reload unknown until the first check renews the token
-function ssoOnCan(){ return !!(ssoOn.show && sso.who && !ssoOn.stop && ssoOnHas() && !sso.leaving && !sso.starting && (ssoOnHere() || shOnWanted() || !ssoOnHidden())); }   // 092 (D3): also hidden while a live shared map tracks this character
 // what this tab shows: true online, false logged off, null nothing (off, logged out, no permission, not checked yet)
 function ssoOnShown(){ const s = ssoOn.st; return ssoOn.show && sso.who && ssoOnHas() && s && s.id === sso.who.id ? s.online : null; }
 function ssoOnPortrait(){ try{ return ssoOnShown(); }catch(e){ return null; } }   // renderProfile may run before this part of the script has
 function ssoOnKey(){ return [ssoOn.show, ssoOn.msg ? ssoOn.msg.text : '', ssoOn.stop, sso.who ? sso.who.id : 0, ssoOnHas(), ssoOnShown()].join(','); }
-function ssoOnLockName(id){ return `${SSO_ON_LOCK}:${Number(id)}`; }
-// After anything that changes who may ask: in the queue, holding the lock (its one timer), or neither
-function ssoOnPump(){
-  if(ssoOn.held && (!sso.who || ssoOn.held.id !== sso.who.id)) ssoOnFree();
-  if(!ssoOnCan()){ ssoOnFree(); return; }
-  if(!ssoOn.held) ssoOnTake(false);
-  ssoOnArm();
+// ---- Build queue 105 (delivery 3; Project doc roadmap/characters-d3-plan.md, the owner's F1-F8 and the build review's G1-G3): one reader of
+// EVE for every saved character. One tab per browser holds the Web Lock tv-track (the tab running Intel takes it over; a tab waiting
+// SSO_ON_STALE_MS without hearing the reader takes it over too) and asks ESI for each saved character's online status, location and ship
+// with that character's own login (esiFetch's auth.id); it tells the other tabs on the BroadcastChannel tv-track, and every tab keeps what
+// it hears in ch.live (memory only, DLA 9.5) and draws from it. It replaced 029's online check (a lock per character) and 028's location
+// reads (each tab its own), so one character's bucket is spent once. What is read:
+//  * online: a tracked character always; any saved one under Show when I'm online in EVE while a Threat Vector tab is in view (F3: with
+//    every tab in the background only tracked ones, and the selected one while Intel runs). Every Expires, CH_ON_MS at least.
+//  * location: a tracked character (F2), and the selected one while Use my game location is on and Intel runs for it (itGlWho) or the
+//    Wormholes tab is in front in a tab in view (048's D19). Every Expires, CH_LOC_MS at least, while online; logged off: not read (its
+//    last place is "last seen"); online not known (no permission): every CH_LOC_UNK_MS, the selected one every CH_LOC_MS as before.
+//  * ship: a tracked character (F4), on a change of system and every CH_SHIP_MS while online; its name from getType. Never sent to a map
+//    server (shHereOut lists its fields).
+// Each answer's ETag goes back as If-None-Match: a 304 is the same answer again, one token instead of two (the owner's hand test 3). A
+// character's intervals double under a quarter of its bucket (X-Ratelimit-Remaining). 429: that character waits Retry-After; 420: all wait
+// (ESI's error limit covers every route); no answer or 5xx: 30 s; ESI down (esiDownNow, EVE's downtime too): nothing until /status/ answers,
+// then each character after a random 0-30 s. 401: the selected one's feature stops (SSO-08, as before); another's login is renewed and asked
+// once more, then "EVE ended this login" (nothing revoked). 403: the selected one's switch off (SSO-07, as before); another's row names the
+// permission. Jumps (F5; G1, G2): two EVE readings link only when the second came when it was due (the planned time + CH_LINK_GAP_MS); a late
+// one carries `cut` (the earlier reading's time) and is a first reading. A Local log line keeps its own rule (whSeen, shTrackTick).
+const CH_TRK = 'tv-track', CH_LINK_GAP_MS = 10000, CH_ON_MS = 60000, CH_LOC_MS = 5000, CH_LOC_UNK_MS = 30000, CH_SHIP_MS = 60000, CH_MAX_MS = 300000,
+  CH_RETRY_MS = 30000, CH_PING_MS = 30000, CH_PEER_MS = 45000, CH_BACK_MS = 30000, CH_TURN_MS = 250, CH_DOWN_MS = 5000;
+// held/req: the lock (as 029's); per: the reader's own state per character (next reads, ETags, bodies, waits, what EVE refused); peers: the
+// other tabs' answers to the reader's ping (in view, the Wormholes tab in front); dt: the reader's word that ESI is down
+const chTrk = {held: null, req: null, waitAt: 0, heard: 0, wait: 0, wakeF: null, per: new Map(), peers: new Map(), pingAt: 0, p420: 0, down: false, dt: false, bc: null, tab: '', me: ''};
+function chTrkPost(m){ if(chTrk.bc){ try{ chTrk.bc.postMessage(m); }catch(e){ } } }
+function chTrkWhTab(){ try{ return !ssoOnHidden() && whTabNow() === 'wh'; }catch(e){ return false; } }
+function chTrkPresence(force){ const p = {tab: chTrk.tab, vis: !ssoOnHidden(), wh: chTrkWhTab()}, k = JSON.stringify(p); if(!force && k === chTrk.me) return; chTrk.me = k; chTrkPost({p}); }
+// some tab (this one, or another that answered the reader's ping within CH_PEER_MS) in view, or with the Wormholes tab in front
+function chTrkSeen(f){ return (f === 'vis' ? !ssoOnHidden() : chTrkWhTab()) || chTrkPeer(f); }
+function chTrkPeer(f){
+  const now = Date.now(); let y = false;
+  for(const [t, p] of chTrk.peers){ if(now - p.at > CH_PEER_MS) chTrk.peers.delete(t); else if(p[f]) y = true; }
+  return y;
 }
-function ssoOnTake(force){
+function chTrkRec(id){ let s = chTrk.per.get(id); if(!s){ s = {next: {on: 0, loc: 0, ship: 0}, at: {}, tag: {}, body: {}, stop: {}, wait: 0, busy: false}; chTrk.per.set(id, s); chTrkSeed(id, s); } return s; }
+// a tab taking the reader over goes on from what the last one said (the owner's hand test of 029: never sooner than its next read). LESSON #196
+function chTrkSeed(id, s){
+  const L = ch.live.get(id); if(!L) return;   // only what another tab read after this one's own last answer
+  if(L.onAt > (s.at.on || 0)) s.next.on = Math.max(s.next.on, L.onAt + CH_ON_MS);
+  if(L.seen > (s.at.loc || 0) && L.due) s.next.loc = Math.max(s.next.loc, L.due);
+  if(L.shipAt > (s.at.ship || 0)) s.next.ship = Math.max(s.next.ship, L.shipAt + CH_SHIP_MS);
+}
+// a new login or new permissions for a character, or its switch turned on again: what EVE refused before is asked again, at once (nothing else moves)
+function chTrkAgain(){ if(sso.who){ chTrkFresh(sso.who.id); chTrkPost({fresh: sso.who.id}); } }   // the selected one's switch, from any tab
+function chTrkFresh(id){ try{ const s = chTrk.per.get(id); if(s && Object.keys(s.stop).length){ for(const k of Object.keys(s.stop)) s.next[k] = 0; s.stop = {}; chTrkWake(); } }catch(e){ /* chSet before this part of the script has run */ } }
+// what this reader would ask EVE for a saved character now
+function chTrkWant(c){
+  const w = {on: false, loc: false, ship: false};
+  if(!c || c.st === 'login' || sso.leaving || sso.starting || !ssoClientId()) return w;
+  const id = c.id, sel = !!(sso.who && sso.who.id === id), tr = shTrack().has(id), st = chTrk.per.get(id), stop = st ? st.stop : {};
+  const sc = (s) => sel ? sso.scp === null || sso.scp.includes(s) : c.scp.includes(s);
+  const gl = sel && !!(it.set && it.set.gameLoc) && !itGl.stop && (ssoOnHere() ? itGlWho() : whLocOn() && chTrkSeen('wh'));
+  w.loc = sc(SSO_LOC) && !stop.loc && (tr || gl);
+  w.on = sc(SSO_ON) && !stop.on && !(sel && ssoOn.stop) && (tr || (ssoOn.show && (chTrkSeen('vis') || (sel && ssoOnHere()))));
+  w.ship = sc(SSO_SHIP) && !stop.ship && tr;
+  return w;
+}
+function chTrkCan(){
+  if(ssoOnHidden() && !ssoOnHere() && chTrkPeer('vis')) return false;   // a tab in view reads (Chrome may freeze one in the background)
+  return chList().some(c => { const w = chTrkWant(c); return w.on || w.loc || w.ship; });
+}
+// After anything that changes what may be read: in the queue, holding the lock (its loop), or neither
+function chTrkPump(){
+  if(!chTrk.tab) return;   // before chTrkInit (the suites' stub DOM)
+  chTrkPresence(false);
+  if(!chTrkCan()){ chTrkFree(); return; }
+  if(!chTrk.held) chTrkTake(false); else chTrkWake();
+  chTrkArm();
+}
+function chTrkTake(force){
   const L = typeof navigator !== 'undefined' && navigator.locks && typeof navigator.locks.request === 'function' ? navigator.locks : null;
-  if(!L){ ssoOn.held = {id: sso.who.id, rel: null}; return; }   // no Web Locks: this tab asks on its own
-  const steal = !!force || ssoOnHere();   // the tab running Intel asks for everyone, on Intel's tick
-  if(ssoOn.req && (!steal || ssoOn.req.steal)) return;   // already asked
-  if(ssoOn.req && ssoOn.req.ac){ try{ ssoOn.req.ac.abort(); }catch(e){ } }
-  const req = {id: sso.who.id, steal, ac: !steal && typeof AbortController === 'function' ? new AbortController() : null, rel: null};
-  ssoOn.req = req; ssoOn.waitAt = Date.now();
-  L.request(ssoOnLockName(req.id), steal ? {steal: true} : req.ac ? {signal: req.ac.signal} : {}, () => {
-    if(ssoOn.req !== req) return null;   // no longer wanted: let go at once
-    return new Promise((res) => { req.rel = res; ssoOn.req = null; ssoOn.held = req; ssoOnPump(); });
+  if(!L){ if(!chTrk.held){ chTrk.held = {rel: null}; chTrkLoop(chTrk.held); } return; }   // no Web Locks: this tab reads on its own
+  const steal = !!force || ssoOnHere();   // the tab running Intel reads for everyone
+  if(chTrk.req && (!steal || chTrk.req.steal)) return;   // already asked
+  if(chTrk.req && chTrk.req.ac){ try{ chTrk.req.ac.abort(); }catch(e){ } }
+  const req = {steal, ac: !steal && typeof AbortController === 'function' ? new AbortController() : null, rel: null};
+  chTrk.req = req; chTrk.waitAt = Date.now();
+  L.request(CH_TRK, steal ? {steal: true} : req.ac ? {signal: req.ac.signal} : {}, () => {
+    if(chTrk.req !== req) return null;   // no longer wanted: let go at once
+    return new Promise((res) => { req.rel = res; chTrk.req = null; chTrk.held = req; chTrkUnarm(); for(const [id, s] of chTrk.per) chTrkSeed(id, s); chTrkLoop(req); chTrkPump(); });
   }).catch(() => {
-    if(ssoOn.req === req) ssoOn.req = null;
-    if(ssoOn.held === req){ ssoOn.held = null; ssoOnUnarm(); ssoOnPump(); }   // taken over (the tab running Intel): back in the queue
+    if(chTrk.req === req) chTrk.req = null;
+    if(chTrk.held === req){ chTrk.held = null; chTrkWake(); chTrkPump(); }   // taken over: back in the queue
   });
 }
-function ssoOnFree(){
-  const q = ssoOn.req, h = ssoOn.held;
-  ssoOn.req = null; ssoOn.held = null; ssoOnUnarm();
+function chTrkFree(){
+  const q = chTrk.req, h = chTrk.held;
+  chTrk.req = null; chTrk.held = null; chTrkUnarm(); chTrkWake();
   if(q && q.ac){ try{ q.ac.abort(); }catch(e){ } }
   if(h && h.rel) h.rel();
 }
-function ssoOnUnarm(){ if(ssoOn.timer){ clearTimeout(ssoOn.timer); ssoOn.timer = 0; } }
-// One timer at a time: the next check, or (in the queue) a look whether the tab asking went quiet; none while Intel's tick runs here
-function ssoOnArm(){
-  ssoOnUnarm();
-  if(ssoOnHere()) return;
-  const at = ssoOn.held ? Math.max(ssoOn.next, 1) : ssoOn.req ? Math.max(ssoOn.heard, ssoOn.waitAt) + SSO_ON_STALE_MS : 0;
-  if(!at) return;
-  ssoOn.timer = setTimeout(() => { ssoOn.timer = 0; ssoOnTick(); }, Math.max(0, at - Date.now()) + 50);
+// In the queue: one timer, a look whether the reader went quiet (a frozen tab keeps its lock)
+function chTrkUnarm(){ if(chTrk.wait){ clearTimeout(chTrk.wait); chTrk.wait = 0; } }
+function chTrkArm(){
+  chTrkUnarm();
+  if(chTrk.held || !chTrk.req || chTrk.req.steal) return;
+  const at = Math.max(chTrk.heard, chTrk.waitAt) + SSO_ON_STALE_MS;
+  chTrk.wait = setTimeout(() => {
+    chTrk.wait = 0;
+    if(chTrk.req && !chTrk.held && chTrkCan() && Date.now() - Math.max(chTrk.heard, chTrk.waitAt) >= SSO_ON_STALE_MS) chTrkTake(true); else chTrkArm();
+  }, Math.max(0, at - Date.now()) + 50);
 }
-function ssoOnTick(){
-  if(ssoOn.busy) return;
-  if(!ssoOn.held){
-    if(ssoOn.req && !ssoOn.req.steal && ssoOnCan() && Date.now() - Math.max(ssoOn.heard, ssoOn.waitAt) >= SSO_ON_STALE_MS) ssoOnTake(true);
-    else ssoOnArm();
-    return;
+// The reader's loop: one worker timer (itSleep: on time in a hidden tab), woken early by anything that changes what's wanted
+function chTrkWake(){ const f = chTrk.wakeF; chTrk.wakeF = null; if(f) f(); }
+async function chTrkLoop(h){
+  while(chTrk.held === h){
+    if(!chTrkCan()){ chTrkFree(); break; }   // nothing left to read (a 401 or 403 stopped the last of it): the lock goes
+    let ms = CH_RETRY_MS;
+    try{ ms = chTrkTurn(); }catch(e){ ms = CH_RETRY_MS; }
+    await Promise.race([itSleep(Math.max(CH_TURN_MS, ms)), new Promise(res => { chTrk.wakeF = res; })]);
   }
-  if(Date.now() < ssoOn.next){ ssoOnArm(); return; }
-  ssoOnCheck();
 }
-async function ssoOnCheck(){
-  if(!ssoOnCan()){ ssoOnPump(); return; }
-  ssoOn.busy = true;
-  const id = sso.who.id, k0 = ssoOnKey();
+// One turn: what's due is asked (one request at a time per character), and the time until the next
+function chTrkTurn(){
+  const now = Date.now();
+  if(now - chTrk.pingAt >= CH_PING_MS){ chTrk.pingAt = now; chTrkPost({ping: 1}); }   // the others answer with where they are; the queue hears the reader is alive
+  const dn = esiDownNow();
+  if(dn !== chTrk.down){
+    chTrk.down = dn; chTrk.dt = dn; chTrkPost({dt: dn}); renderEveTab();
+    if(!dn) for(const s of chTrk.per.values()) for(const k of Object.keys(s.next)) s.next[k] = Math.max(s.next[k], now + Math.random() * CH_BACK_MS);   // back: not all at once
+  }
+  if(dn) return CH_DOWN_MS;   // ESI down (EVE's downtime too): nothing is asked until /status/ answers (015's check)
+  if(now < chTrk.p420) return chTrk.p420 - now;
+  let soon = now + CH_MAX_MS;
+  for(const c of chList()){
+    const w = chTrkWant(c), L0 = ch.live.get(c.id);
+    if(!w.on && L0 && typeof L0.on === 'boolean' && now - L0.onAt > 2 * CH_ON_MS){ const x = Object.assign({}, L0); delete x.on; delete x.onAt; chTrkSet(x); }   // no longer asked: not shown as if it were known
+    if(!w.on && !w.loc && !w.ship) continue;
+    const s = chTrkRec(c.id); if(s.busy) continue;
+    if(now < s.wait){ soon = Math.min(soon, s.wait); continue; }
+    const L = ch.live.get(c.id), on = w.on && L ? L.on : undefined;
+    const due = {on: w.on, loc: w.loc && on !== false, ship: w.ship && on === true};
+    const k = ['on', 'loc', 'ship'].find(x => due[x] && now >= s.next[x]);
+    if(k){ s.busy = true; chTrkRead(c, k, false).catch(() => { s.next[k] = Date.now() + CH_RETRY_MS; }).finally(() => { s.busy = false; chTrkWake(); }); continue; }
+    for(const x of ['on', 'loc', 'ship']) if(due[x]) soon = Math.min(soon, s.next[x]);
+  }
+  return soon - now;
+}
+// the next read: never before the answer's Expires, base at least; twice as long under a quarter of the character's bucket
+function chTrkNext(h, now, base){
+  const ex = Date.parse(h.get('expires') || '');
+  let next = Math.max(Number.isFinite(ex) ? ex + Math.random() * 1000 : 0, now + base);
+  const lim = /^(\d+)\//.exec(h.get('x-ratelimit-limit') || ''), rem = h.get('x-ratelimit-remaining');
+  if(lim && rem !== null && rem !== '' && Number(rem) < Number(lim[1]) * SSO_ON_LOW) next = now + 2 * (next - now);
+  return Math.min(next, now + CH_MAX_MS);
+}
+async function chTrkRead(c, k, again){
+  const id = c.id, s = chTrkRec(id), was = !!(sso.who && sso.who.id === id), sel = () => was && !!(sso.who && sso.who.id === id);
+  const init = s.tag[k] ? {headers: {'If-None-Match': s.tag[k]}} : {};
+  let r;
   try{
-    let r;
-    try{ r = await esiFetch(`${ESI}/characters/${id}/online/`, {}, 'online', {scope: SSO_ON}); }
-    catch(e){
-      const c = errorCodeOf(e);
-      if(c === 'SSO-06') ssoOn.stop = c;   // the login ended; ssoLost says so in the Pilot section
-      else if(c === 'SSO-03'){ ssoOn.next = Math.max(Date.now() + SSO_ON_RETRY_MS, sso.renewAt); ssoOn.msg = {text: withCode(e.message, c), err: true}; }
-      else ssoOn.next = Date.now() + SSO_ON_RETRY_MS;   // ESI not reached: again in 30 s
+    r = await (k === 'on' ? esiFetch(`${ESI}/characters/${id}/online/`, init, 'online', {scope: SSO_ON, id, force: again})
+      : k === 'loc' ? esiFetch(`${ESI}/characters/${id}/location/`, init, 'location', {scope: SSO_LOC, id, force: again})
+      : esiFetch(`${ESI}/characters/${id}/ship/`, init, 'ship', {scope: SSO_SHIP, id, force: again}));
+  }
+  catch(e){
+    const code = errorCodeOf(e), now = Date.now();
+    if(code === 'SSO-06'){   // the login ended: ssoLost (the selected one) or its row says so; nothing more is asked for it
+      if(was && k === 'on') ssoOn.stop = code;   // was: ssoLost has dropped sso.who by now
+      else if(was && k === 'loc'){ itGl.stop = code; chTrkSelMsg('loc', {text: withCode(e.message, code), err: true, again: true}); }
       return;
     }
-    if(!sso.who || sso.who.id !== id || !ssoOn.show) return;
-    const now = Date.now(), h = r.headers;
-    if(!ssoOnHas()) return;   // the renewed token hasn't the permission: the row says so, with Continue to EVE
-    if(r.status === 401){ ssoOn.stop = 'SSO-08'; ssoOn.msg = {text: withCode("EVE refused the login for Show when I'm online in EVE, so it stopped. Log in again to go on.", 'SSO-08'), err: true, again: true}; return; }
-    if(r.status === 403){ ssoOnSave(false); ssoOn.msg = {text: withCode("EVE didn't allow reading whether you're online (the permission is missing or was taken back), so Show when I'm online in EVE is off.", 'SSO-07'), err: true}; return; }
-    if(r.status === 420 || r.status === 429){ const ra = Number(h.get('retry-after')); ssoOn.next = now + 1000 * (ra > 0 ? ra : 60); return; }
-    if(!r.ok){ ssoOn.next = now + SSO_ON_RETRY_MS; return; }
-    let j = null;
-    try{ j = await r.json(); }catch(e){ j = null; }
-    const ex = Date.parse(h.get('expires') || '');
-    let next = Math.max(Number.isFinite(ex) ? ex + Math.random() * 1000 : 0, now + SSO_ON_MIN_MS);
-    const lim = /^(\d+)\//.exec(h.get('x-ratelimit-limit') || ''), remT = h.get('x-ratelimit-remaining');
-    if(lim && remT !== null && remT !== '' && Number(remT) < Number(lim[1]) * SSO_ON_LOW) next = now + 2 * (next - now);
-    ssoOn.next = Math.min(next, now + SSO_ON_MAX_MS);
-    if(!j || typeof j.online !== 'boolean') return;
-    if(ssoOn.msg && !ssoOn.msg.again) ssoOn.msg = null;
-    ssoOnSeen({id, online: j.online, at: now}, true);
-  }finally{
-    ssoOn.busy = false;
-    if(ssoOnKey() !== k0) ssoOnRedraw(); else ssoOnTimePaint();   // drawn only when what it shows changed (LESSON #120)
-    ssoOnPump();
+    if(code === 'SSO-07'){ s.next[k] = now + CH_MAX_MS; return; }   // this login wasn't given that permission
+    s.next[k] = Math.max(now + CH_RETRY_MS, e.waitMs > 0 ? now + e.waitMs : 0, sel() ? sso.renewAt || 0 : 0);
+    if(code === 'SSO-03' && sel()) chTrkSelMsg(k, {text: withCode(e.message, code), err: true});
+    return;
   }
+  const now = Date.now(), h = r.headers; s.at[k] = now;
+  if(r.status === 401){   // the selected one: SSO-08, never asked again; another: its login renewed and asked once more, then EVE ended it
+    s.stop = Object.assign({}, s.stop, again || (sel() && k === 'ship') ? {[k]: 'SSO-08'} : {});   // the selected one's switches stop on ssoOn.stop / itGl.stop (a new login clears them)
+    if(!again && !sel()) return chTrkRead(c, k, true);
+    if(sel()) s.next[k] = 0;   // asked again as soon as a new login clears the stop
+    if(sel()) chTrkSel401(k); else { if(chOf(id)) chSet(id, {st: 'login'}); chTrkGone(id); renderEveTab(); }   // EVE ended it (nothing revoked)
+    return;
+  }
+  if(r.status === 403){ chTrk403(id, k, sel()); return; }
+  if(r.status === 420){ const ra = Number(h.get('retry-after')); chTrk.p420 = now + 1000 * (ra > 0 ? ra : 60); return; }   // every character waits
+  if(r.status === 429){ const ra = Number(h.get('retry-after')); s.wait = now + 1000 * (ra > 0 ? ra : 60); return; }   // its own bucket
+  if(r.status !== 304 && !r.ok){ s.next[k] = now + CH_RETRY_MS; return; }
+  let j = s.body[k];
+  if(r.status !== 304){ try{ j = await r.json(); }catch(e){ j = null; } const et = h.get('etag'); if(et && j){ s.tag[k] = et; s.body[k] = j; } else { delete s.tag[k]; delete s.body[k]; } }
+  if(!j || typeof j !== 'object'){ s.next[k] = now + CH_RETRY_MS; return; }
+  const L = ch.live.get(id) || {id};
+  if(k === 'on'){
+    if(typeof j.online !== 'boolean'){ s.next.on = now + CH_RETRY_MS; return; }
+    s.next.on = chTrkNext(h, now, CH_ON_MS);
+    if(j.online && L.on !== true){ s.next.loc = 0; s.next.ship = 0; }   // back in the game: where and in what, now
+    chTrkSet(Object.assign({}, L, {on: j.online, onAt: now}));
+    return;
+  }
+  if(k === 'loc'){
+    const sys = Number(j.solar_system_id);
+    if(!(sys > 0)){ s.next.loc = now + CH_RETRY_MS; return; }
+    const on = chTrkWant(c).on ? L.on : undefined;
+    s.next.loc = chTrkNext(h, now, on === true || sel() ? CH_LOC_MS : CH_LOC_UNK_MS);
+    const moved = L.sys !== sys, late = L.seen > 0 && now > (L.due || 0) + CH_LINK_GAP_MS;
+    if(moved) s.next.ship = 0;
+    chTrkSet(Object.assign({}, L, {sys, sysAt: moved || !L.sysAt ? now : L.sysAt, seen: now, due: s.next.loc, cut: late ? L.seen : 0, docked: !!(j.station_id || j.structure_id), pd: !!L.docked}));
+    return;
+  }
+  const tid = Number(j.ship_type_id);
+  s.next.ship = chTrkNext(h, now, CH_SHIP_MS);
+  if(!(tid > 0)) return;
+  let name = L.ship === tid ? L.shipName || '' : '';
+  if(!name){ try{ const t = await getType(tid); name = t && typeof t.name === 'string' ? t.name : ''; }catch(e){ name = ''; } }
+  chTrkSet(Object.assign({}, ch.live.get(id) || L, {ship: tid, shipName: name, shipAt: now}));
 }
-// An answer, this tab's own (posted to the others) or heard; kept only for this tab's character
-function ssoOnSeen(m, mine){
-  if(!m || !Number.isInteger(m.id) || typeof m.online !== 'boolean' || !(m.at > 0) || !sso.who || m.id !== sso.who.id) return;
-  ssoOn.heard = Date.now();
-  // the owner's hand test (2026-11-09): with Intel off, the tab in view takes the check over from the one hidden, and it asked at once
-  // (a request seconds after the other tab's). It waits for the next check the tab that asked had set (its Expires, 60 s at least).
-  if(!mine && Number.isFinite(m.next) && m.next > ssoOn.next) ssoOn.next = Math.min(m.next, Date.now() + SSO_ON_MAX_MS);
-  const o = ssoOn.st;
-  if(o && o.id === m.id && o.at >= m.at) return;
-  const k0 = ssoOnKey();
-  ssoOn.st = {id: m.id, online: m.online, at: m.at};
-  if(mine){ ssoOnPost(); return; }   // ssoOnCheck draws
-  if(ssoOnKey() !== k0) ssoOnRedraw(); else ssoOnTimePaint();
+// The reader's own reading: posted to the other tabs and taken here as they take it
+function chTrkSet(e){ chTrkPost({r: e}); chLiveApply(e); }
+function chTrkSelMsg(k, msg){
+  if(k === 'on'){ ssoOn.msg = msg; ssoOnRedraw(); }
+  else if(k === 'loc'){ itGl.msg = msg; itRender(true); }
 }
-function ssoOnHear(m){
+function chTrkSel401(k){
+  if(k === 'on'){ ssoOn.stop = 'SSO-08'; chTrkSelMsg('on', {text: withCode("EVE refused the login for Show when I'm online in EVE, so it stopped. Log in again to go on.", 'SSO-08'), err: true, again: true}); }
+  else if(k === 'loc'){ itGl.stop = 'SSO-08'; chTrkSelMsg('loc', {text: withCode('EVE refused the login for Use my game location, so it stopped. Log in again to go on.', 'SSO-08'), err: true, again: true}); }
+}
+function chTrk403(id, k, sel){
+  chTrkRec(id).stop[k] = 'SSO-07';
+  if(sel && k === 'on'){ ssoOnSave(false); chTrkSelMsg('on', {text: withCode("EVE didn't allow reading whether you're online (the permission is missing or was taken back), so Show when I'm online in EVE is off.", 'SSO-07'), err: true}); }
+  else if(sel && k === 'loc') itGlOff(withCode("EVE didn't allow reading your location (the permission is missing or was taken back), so Use my game location is off.", 'SSO-07'));
+  const L = ch.live.get(id) || {id}; chTrkSet(Object.assign({}, L, {no: Object.assign({}, L.no, {[k]: true})}));   // another's row names it
+}
+// a character no longer read (removed, its login ended): forgotten in every tab
+function chTrkGone(id){ chTrk.per.delete(id); chTrkPost({gone: id}); chLiveDrop(id); }
+function chLiveDrop(id){ if(id === 0){ ch.live.clear(); chTrk.per.clear(); } else ch.live.delete(id); }
+function chTrkHello(){ chTrkPost({ask: 1}); }   // a tab that opened, or came back into view: the reader posts what it knows
+function chTrkHear(m){
   if(!m || typeof m !== 'object') return;
-  if('ask' in m){ if(ssoOn.held && ssoOn.st && ssoOn.st.id === m.ask) ssoOnPost(); return; }   // a tab that just opened
-  ssoOnSeen(m, false);
+  if(m.p && typeof m.p.tab === 'string'){ chTrk.peers.set(m.p.tab, {vis: m.p.vis === true, wh: m.p.wh === true, at: Date.now()}); if(chTrk.held) chTrkWake(); return; }
+  if(m.ask){ if(chTrk.held){ for(const e of ch.live.values()) chTrkPost({r: e}); chTrkPost({dt: chTrk.down}); } return; }
+  if('fresh' in m){ if(Number.isInteger(m.fresh)) chTrkFresh(m.fresh); return; }
+  chTrk.heard = Date.now();   // only the reader posts the rest
+  if(m.ping){ chTrkPresence(true); chTrkArm(); return; }
+  if('dt' in m){ const v = m.dt === true; if(v !== chTrk.dt){ chTrk.dt = v; renderEveTab(); } return; }
+  if('gone' in m){ if(Number.isInteger(m.gone) && m.gone >= 0){ chLiveDrop(m.gone); renderEveTab(); } return; }
+  const e = chLiveRead(m.r); if(e) chLiveApply(e);
 }
-function ssoOnPost(){ if(ssoOn.bc && ssoOn.st){ try{ ssoOn.bc.postMessage(Object.assign({}, ssoOn.st, {next: ssoOn.next})); }catch(e){ } } }   // the answer and when it may be asked again
-function ssoOnHello(){ if(ssoOn.bc && sso.who && ssoOn.show){ try{ ssoOn.bc.postMessage({ask: sso.who.id}); }catch(e){ } } }
+// what another tab posted, checked field by field (another page's version may add fields: left out)
+function chLiveRead(x){
+  if(!x || typeof x !== 'object' || !Number.isInteger(x.id) || x.id <= 0) return null;
+  const n = (v) => Number.isFinite(v) && v >= 0 ? v : 0, e = {id: x.id};
+  if(typeof x.on === 'boolean'){ e.on = x.on; e.onAt = n(x.onAt); }
+  if(Number.isInteger(x.sys) && x.sys > 0){ e.sys = x.sys; e.sysAt = n(x.sysAt); e.seen = n(x.seen); e.due = n(x.due); e.cut = n(x.cut); e.docked = x.docked === true; e.pd = x.pd === true; }
+  if(Number.isInteger(x.ship) && x.ship > 0){ e.ship = x.ship; e.shipName = typeof x.shipName === 'string' ? x.shipName.slice(0, 100) : ''; e.shipAt = n(x.shipAt); }
+  if(x.no && typeof x.no === 'object') e.no = {on: x.no.on === true, loc: x.no.loc === true, ship: x.no.ship === true};
+  return e;
+}
+// Every tab, the reader too: a reading taken. Jumps go to the maps here (each tab as Local-log tracking does: your own map, and the shared map in
+// front of this tab); what's drawn is redrawn only when its words changed (LESSON #120)
+function chLiveApply(e){
+  const id = e.id, p = ch.live.get(id) || null, sel = !!(sso.who && sso.who.id === id), tr = shTrack().has(id);
+  if(p && e.seen && p.seen && e.seen < p.seen) return;   // an older reading (a reader taking over): the newer one stands
+  ch.live.set(id, e);
+  const key = (x) => x ? [x.on, x.sys, x.shipName, x.no ? [x.no.on, x.no.loc] : ''].join(',') : '';
+  // the selected character: the portrait's dot, the Pilot tab and Intel (029); its location (028) where this tab uses it
+  if(sel && typeof e.on === 'boolean' && (!p || p.onAt !== e.onAt || p.on !== e.on)){
+    const k0 = ssoOnKey(); ssoOn.st = {id, online: e.on, at: e.onAt};
+    if(ssoOn.msg && !ssoOn.msg.again) ssoOn.msg = null;
+    if(ssoOnKey() !== k0) ssoOnRedraw(); else ssoOnTimePaint();
+  }
+  const newLoc = e.sys && (!p || p.seen !== e.seen);
+  if(sel && newLoc && chLiveGlHere()){
+    const k0 = itGlKey(), was = itMySys();
+    whSeen(e.sys, e.seen, e.docked, id, e.cut);   // 063: the login's pilot; 048: docked isn't a hole; 105 (G1): a late reading is a first reading
+    itGl.sys = e.sys; itGl.at = e.seen; if(itGl.msg && !itGl.msg.again) itGl.msg = null;
+    if(itMySys() !== was && it.me) it.me.sysAt = itShown() ? Date.now() : 0;   // a jump seen through the game: the map's beacon, as from the log
+    if(itGlKey() !== k0) itRender(); else itGlTimePaint();
+  }
+  // a tracked character's jump (F5): only between readings that came when due; after a gap a J-space system alone; a first reading here nothing
+  if(tr && newLoc && p && p.sys && p.sys !== e.sys && whKnown(e.sys)){
+    if(!e.cut && !e.docked && !p.docked && whKnown(p.sys) && (whIsJ(p.sys) || whIsJ(e.sys))) shTrkJump(p.sys, e.sys, e.seen);
+    else if(e.cut && !e.docked && whIsJ(e.sys)) shOnOwn(() => { whAddSys(e.sys, e.seen); whSave(); });
+  }
+  if(key(p) === key(e)) return;
+  renderEveTab(); shTrackHere();
+  if(tr && whS && whS.el){ whS.drawKey = ''; whPaint(true); }   // its place and ship in the pilots tab and lists
+}
+// this tab uses the selected character's location: Intel runs for it here, or the Wormholes tab is in front here (048's D19)
+function chLiveGlHere(){ return !!(it.set && it.set.gameLoc && !itGl.stop && (ssoOnHere() ? itGlWho() : whLocOn() && chTrkWhTab())); }
+// the selected character's last online answer, for a tab that switched to it (chAdopt)
+function chLiveSel(){ const L = sso.who && ch.live.get(sso.who.id); ssoOn.st = L && typeof L.on === 'boolean' ? {id: L.id, online: L.on, at: L.onAt} : null; }
+function chTrkInit(){
+  chTrk.tab = Math.random().toString(36).slice(2, 10);
+  if(typeof BroadcastChannel === 'function'){ try{ chTrk.bc = new BroadcastChannel(CH_TRK); chTrk.bc.onmessage = (e) => chTrkHear(e && e.data); }catch(e){ chTrk.bc = null; } }
+  if(typeof window !== 'undefined' && window.addEventListener){
+    window.addEventListener('pagehide', () => { chTrkFree(); chTrkPost({p: {tab: chTrk.tab, vis: false, wh: false}}); });   // a page kept in the browser's cache mustn't keep the lock
+    window.addEventListener('pageshow', (e) => { if(e.persisted) chTrkPump(); });
+  }
+  if(typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => { chTrkPump(); if(!document.hidden) chTrkHello(); });
+  Promise.resolve().then(() => { chTrkPump(); chTrkHello(); });
+}
 function ssoOnInit(){
   ssoOn.show = ssoOnRead();
-  if(typeof BroadcastChannel === 'function'){ try{ ssoOn.bc = new BroadcastChannel(SSO_ON_LOCK); ssoOn.bc.onmessage = (e) => ssoOnHear(e && e.data); }catch(e){ ssoOn.bc = null; } }
   if(typeof window !== 'undefined' && window.addEventListener){
     window.addEventListener('storage', (e) => {   // another tab turned it on or off (or logged out)
       if(e.key !== SSO_ON_KEY && e.key !== null) return;
       const v = ssoOnRead();
       if(v === ssoOn.show) return;
-      ssoOn.show = v; ssoOn.stop = ''; ssoOn.next = 0;
-      ssoOnPump(); ssoOnRedraw(); ssoOnHello();
+      ssoOn.show = v; ssoOn.stop = '';
+      chTrkPump(); ssoOnRedraw(); chTrkHello();
     });
-    window.addEventListener('pagehide', () => ssoOnFree());   // a page kept in the browser's cache mustn't keep the lock
-    window.addEventListener('pageshow', (e) => { if(e.persisted) ssoOnPump(); });
   }
-  if(typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => { ssoOnPump(); if(!document.hidden) ssoOnHello(); });
-  Promise.resolve().then(() => { ssoOnPump(); ssoOnHello(); });
+  chTrkInit();
 }
 // What it shows: the portrait (renderProfile), the row in the Pilot section, Intel's line; each only when it changed
 function ssoOnRedraw(){
@@ -26373,17 +26571,17 @@ function ssoOnTimePaint(){   // only the "checked" time moves; written into its 
 // Continue to EVE (the EVE lamp amber); with it (or after a reload), it starts.
 function ssoOnToggle(on){
   ssoOn.msg = null; ssoOn.stop = '';
-  ssoOnSave(on); ssoOn.next = 0;
-  ssoOnPump(); ssoOnRedraw();
-  if(on) ssoOnHello();
+  ssoOnSave(on); if(on) chTrkAgain();
+  chTrkPump(); ssoOnRedraw();
+  if(on) chTrkHello();
 }
 // Back from EVE (ssoFinish): on only with its permission; a trip that came back without it turns it off (032)
 function ssoOnGranted(){
-  if(ssoHeld(SSO_ON)){ ssoOnSave(true); ssoOn.msg = null; ssoOn.stop = ''; ssoOn.next = 0; }
+  if(ssoHeld(SSO_ON)){ ssoOnSave(true); ssoOn.msg = null; ssoOn.stop = ''; chTrkAgain(); }
   else { ssoOnSave(false); ssoOn.msg = {text: withCode("EVE didn't give the online permission, so Show when I'm online in EVE is off.", 'SSO-07'), err: true}; }
   ssoOnRedraw();
 }
-function ssoOnLogout(){ ssoOn.msg = null; ssoOn.stop = ''; ssoOn.st = null; ssoOnFree(); ssoOnPaint(); ssoOnIntelPaint(); }   // 032: the setting stays
+function ssoOnLogout(){ ssoOn.msg = null; ssoOn.stop = ''; ssoOn.st = null; chTrkPump(); ssoOnPaint(); ssoOnIntelPaint(); }   // 032: the setting stays
 // ---- v2026.11.09.2 (build queue 030, SSO Phase 3; Project doc roadmap/sso-phase3-standings-plan.md): Standings from EVE ----
 // The logged-in pilot's corporation's and alliance's contact lists (DLA 2.3(c): his own side's, with his OK on EVE's page) decide friendly
 // and hostile while the switch in Standings is on (the owner: "manual entries should not "win""): above 0 friendly, below 0 hostile, 0 or
@@ -29802,8 +30000,7 @@ function itLogSys(){ const s = it.me && it.me.sys; return s && it.names ? it.nam
 // ---- each tick: new lines -> reports ----
 async function itTick(){
   if(!it.on || it.busy) return;
-  itGameLoc();   // v2026.11.08.4 (028): Use my game location rides this tick; it waits for its own Expires
-  ssoOnTick();   // v2026.11.09.1 (029): so does the online check, in the tab holding its lock
+  chTrkPump();   // 105: what EVE is asked follows Intel (You, Use my game location); the reader's own loop asks, at its own times
   sideEveNeed();   // v2026.11.09.2 (030): Intel deciding sides is a need for EVE's standings; nothing is asked before they can change
   it.busy = true;
   const gen = it.gen;
@@ -30696,7 +30893,7 @@ async function itStart(move){   // move (v2026.11.08.3, 026): Move Intel here ta
   try{ it.lastScan = Date.now(); await itScan(); }catch(e){ if(gen !== it.gen) return; it.err = withCode(`The page can't read “${it.dirName}” (${e.message}). Choose the folder again under the gear.`, 'INTEL-02'); itStop(); return; }
   if(gen !== it.gen) return;
   itTickerStart();
-  ssoOnPump();   // 029: the tab running Intel asks whether you're online, on its tick
+  chTrkPump();   // 029: the tab running Intel asks whether you're online, on its tick
   itTick();
   itKillPump();
 }
@@ -30708,7 +30905,7 @@ function itStop(moved){   // moved (026): another tab took Intel over; it says s
   if(was && !moved) itLockPost({on: false, why: 'stopped'});
   if(it.lockWhy === 'here') it.lockWhy = '';
   itRender();
-  ssoOnPump();   // 029: the online check goes back to its own timer, or stops while the tab is hidden
+  chTrkPump();   // 029: the online check goes back to its own timer, or stops while the tab is hidden
 }
 // ---- v2026.11.08.3 (build queue 026; Project doc roadmap/intel-one-tab-plan.md): Intel in one tab at a time ----
 // The owner: "we really only want users to utilize a single tab to begin with. multiple tabs complicate things like INTEL requests".
@@ -30814,17 +31011,16 @@ function itLockInit(){
   itLockCheck();
 }
 // ---- v2026.11.08.4 (build queue 028, SSO Phase 2; Project doc roadmap/sso-phase2-plan.md section 4): Use my game location ----
-// Only in the tab running Intel (the lock), only while it runs, only when the login's character is Intel's You. On Intel's tick, never a
-// timer of its own: the next check at the answer's Expires plus up to a second (CCP: "You should not update before that"), 5 s at least,
-// twice as long while under a quarter of the route group's tokens are left, Retry-After after a 420 / 429. 401: SSO-08, never asked
+// While Intel runs for the login's character (or the Wormholes tab is in front, 048's D19). Since build queue 105 the requests come from the
+// one reader for every saved character (chTrk): at the answer's Expires plus up to a second (CCP: "You should not update before that"), 5 s
+// at least, twice as long while under a quarter of the character's tokens are left, Retry-After after a 420 / 429. 401: SSO-08, never asked
 // again; 403: SSO-07, the switch off. Newer wins: the game's answer or the Local log's last "Channel changed to Local". The answers stay
-// in memory (DLA 9.5).
-const IT_GL_MIN_MS = 5000, IT_GL_MAX_MS = 300000, IT_GL_LOW = 0.25, IT_GL_RETRY_MS = 30000;
+// in memory (DLA 9.5); itGl keeps what this tab took of them (chLiveApply).
 const IT_WAKE_NOTE = 'Intel is running again. Click anywhere on the page to turn its sound back on.';
-const itGl = {next: 0, busy: false, sys: 0, at: 0, stop: '', msg: null};
+const itGl = {sys: 0, at: 0, stop: '', msg: null};
 let itLoadedRes = () => {};
 const itLoadedP = new Promise((r) => { itLoadedRes = r; });
-function itGlReset(){ itGl.next = 0; itGl.sys = 0; itGl.at = 0; itGl.stop = ''; }
+function itGlReset(){ itGl.sys = 0; itGl.at = 0; itGl.stop = ''; }
 // ---- build queue 054 (Project doc roadmap/intel-you-follows-login-plan.md): Intel's You follows the EVE login while Use my game
 // location is on (the owner: "only see radio buttons when you're not logged in w/ use my location enabled"). Logged in, or the login ended
 // with its pilot kept (sso.lost, D5): the login's character, its Local log when the folder has one, else a stand-in whose system comes from
@@ -30860,47 +31056,6 @@ function itGlWho(){ return !!(it.set.gameLoc && sso.who && it.me && Number(it.me
 function itGlSys(){ return it.on && itGl.sys && itGlWho() && itGl.at > (it.me.logAt || 0) ? itGl.sys : null; }
 function itGlKey(){ return [it.set.gameLoc, itGl.sys, itGl.stop, itGl.msg ? itGl.msg.text : '', sso.who ? sso.who.id : 0, ssoHeld(SSO_LOC), it.me ? it.me.id : 0, itLogSys(), it.me && it.me.noLog ? 1 : 0, itFollowLogin() ? 1 : 0, sso.lost ? 1 : 0, it.read ? 1 : 0].join(','); }   // 054: who You is, and the D6 line
 function itGlOff(text){ it.set.gameLoc = false; itWriteSet(); itGlReset(); itGl.msg = {text, err: true}; itRender(true); }
-function itGlAsk(){ return it.on ? itGlWho() : whLocOn(); }   // 048 (D19): Intel's tick, or the Wormholes tab in front with Intel off
-async function itGameLoc(){
-  if(!itGlAsk() || itGl.busy || itGl.stop || Date.now() < itGl.next) return;
-  if(sso.scp && !sso.scp.includes(SSO_LOC)){ renderSidePanel(); return; }   // 032: waits for Continue to EVE (the EVE lamp amber); a 403 still turns it off
-  itGl.busy = true;
-  const gen = it.gen, id = sso.who.id, k0 = itGlKey();
-  try{
-    let r;
-    try{ r = await esiFetch(`${ESI}/characters/${id}/location/`, {}, 'location', {scope: SSO_LOC}); }
-    catch(e){
-      const c = errorCodeOf(e);
-      if(c === 'SSO-06'){ itGl.stop = c; itGl.msg = {text: withCode(e.message, c), err: true, again: true}; }
-      else if(c === 'SSO-03'){ itGl.next = Math.max(Date.now() + IT_GL_RETRY_MS, sso.renewAt); itGl.msg = {text: withCode(e.message, c), err: true}; }
-      else itGl.next = Date.now() + IT_GL_RETRY_MS;   // ESI not reached: tried again in 30 s
-      return;
-    }
-    if(gen !== it.gen || !itGlAsk() || !sso.who || sso.who.id !== id) return;
-    const now = Date.now(), h = r.headers;
-    if(sso.scp && !sso.scp.includes(SSO_LOC)){ renderSidePanel(); return; }   // 032: waits for Continue to EVE (the EVE lamp amber); a 403 still turns it off
-    if(r.status === 401){ itGl.stop = 'SSO-08'; itGl.msg = {text: withCode('EVE refused the login for Use my game location, so it stopped. Log in again to go on.', 'SSO-08'), err: true, again: true}; return; }
-    if(r.status === 403){ itGlOff(withCode("EVE didn't allow reading your location (the permission is missing or was taken back), so Use my game location is off.", 'SSO-07')); return; }
-    if(r.status === 420 || r.status === 429){ const ra = Number(h.get('retry-after')); itGl.next = now + 1000 * (ra > 0 ? ra : 60); return; }
-    if(!r.ok){ itGl.next = now + IT_GL_RETRY_MS; return; }
-    let j = null;
-    try{ j = await r.json(); }catch(e){ j = null; }
-    const ex = Date.parse(h.get('expires') || '');
-    let next = Math.max(Number.isFinite(ex) ? ex + Math.random() * 1000 : 0, now + IT_GL_MIN_MS);
-    const lim = /^(\d+)\//.exec(h.get('x-ratelimit-limit') || ''), remT = h.get('x-ratelimit-remaining');
-    if(lim && remT !== null && remT !== '' && Number(remT) < Number(lim[1]) * IT_GL_LOW) next = now + 2 * (next - now);
-    itGl.next = Math.min(next, now + IT_GL_MAX_MS);
-    const sys = Number(j && j.solar_system_id);
-    if(!(sys > 0)) return;
-    whSeen(sys, now, !!(j.station_id || j.structure_id), id);   // 063: the login's pilot (sso.who.id, checked above); 048: docked (a jump clone, a pod death) isn't a hole (the owner: "yes, skip system changes that land you docked")
-    const was = itMySys();
-    itGl.sys = sys; itGl.at = now; if(itGl.msg && !itGl.msg.again) itGl.msg = null;
-    if(itMySys() !== was && it.me) it.me.sysAt = itShown() ? now : 0;   // a jump seen through the game: the map's beacon, as from the log
-  }finally{
-    itGl.busy = false;
-    if(itGlKey() !== k0) itRender(); else itGlTimePaint();   // redrawn only when what it shows changed (LESSON #120)
-  }
-}
 function itGlClock(t){ return new Date(t).toISOString().slice(11, 19); }
 function itGlTimePaint(){   // only the "checked" time moves; written into its own span
   if(typeof document === 'undefined' || !document.querySelectorAll) return;
@@ -30918,13 +31073,13 @@ function itGlHtml(){
   return `${eveFeatHtml('loc', pfModel(), {intel: true, more: itGlNoLogHtml()})}${itGlMsgHtml()}`;
 }
 // The switch, on the profile's EVE tab (032): the pick, kept in this browser. Logged out it waits for the login; logged in without the
-// permission it waits for Continue to EVE (itGameLoc asks nothing until the token has it); with it, on.
+// permission it waits for Continue to EVE (the reader, chTrk, asks nothing until the token has it); with it, on.
 function itGlToggle(t){
-  it.set.gameLoc = !!t.checked; itWriteSet(); itGl.msg = null; itGlReset(); itRender(true); renderSidePanel();
+  it.set.gameLoc = !!t.checked; itWriteSet(); itGl.msg = null; itGlReset(); if(t.checked) chTrkAgain(); itRender(true); renderSidePanel();
 }
 // Back from EVE (ssoFinish): on only with its permission; a trip that came back without it turns it off (032)
 function itGlGranted(){
-  if(ssoHeld(SSO_LOC)){ it.set.gameLoc = true; itWriteSet(); itGl.msg = null; itGlReset(); }
+  if(ssoHeld(SSO_LOC)){ it.set.gameLoc = true; itWriteSet(); itGl.msg = null; itGlReset(); chTrkAgain(); }
   else { it.set.gameLoc = false; itWriteSet(); itGlReset(); itGl.msg = {text: withCode("EVE didn't give the location permission, so Use my game location is off.", 'SSO-07'), err: true}; }
   itRender(true); renderSidePanel();
 }
@@ -36782,16 +36937,17 @@ function whRemoveAsk(n){
 // tree", then "Fresh start (Recommended)"): who is the pilot the reading is for (Intel's You's id for the Local log, the login's for EVE location).
 // A reading for another pilot than the last one's, or the first after You became another character (whYouNew), is a first reading: no connection,
 // no Intel entry, taken whatever its time ("Take it anyway (Recommended)"); the same pilot's readings link as before
-function whSeen(id, t, docked, who){
-  if(sh && sh.front && !sh.swap){ shOnOwn(() => whSeen(id, t, docked, who)); whMark(); whPaint(true); return; }   // 090 (D6): your own map, whatever is in front
+function whSeen(id, t, docked, who, cut){
+  if(sh && sh.front && !sh.swap){ shOnOwn(() => whSeen(id, t, docked, who, cut)); whMark(); whPaint(true); return; }   // 090 (D6): your own map, whatever is in front
   if(typeof id === 'string'){   // a name from the Local log: a k-space one waits for the page's system names
     const r = whIdOf(id);
-    if(!r){ if(!it.names && typeof itLoadNames === 'function') itLoadNames().then(() => { if(it.names) whSeen(id, t, docked, who); }).catch(() => {}); return; }
+    if(!r){ if(!it.names && typeof itLoadNames === 'function') itLoadNames().then(() => { if(it.names) whSeen(id, t, docked, who, cut); }).catch(() => {}); return; }
     id = r;
   }
   const S = whState(); who = Number(who) || 0;
   if(!id || !whKnown(id)) return;
-  const fresh = S.youNew || !!(who && S.who && who !== S.who);
+  // 105 (F5, G1): cut is the time of the EVE reading before a late one: when nothing newer came since (a Local log line keeps its rule), a first reading. LESSON #196
+  const fresh = S.youNew || !!(who && S.who && who !== S.who) || (cut > 0 && S.lastT <= cut);
   if(!fresh && !(t >= S.lastT)) return;
   if(who) S.who = who;
   if(!fresh && id === S.last){ S.lastT = t; return; }
@@ -36834,11 +36990,11 @@ function whMark(){
   const t = inJ ? `You're in a wormhole (${whName(whS.last)}): open Wormholes` : 'Your wormhole chain';
   if(b.title !== t) b.title = t;
 }
-// D19 (the owner: "yes"): EVE location read while this tab is visible and in front, at itGameLoc's own timing; Intel running reads it on its tick
+// D19 (the owner: "yes"): EVE location read while this tab is visible and in front (since 105 by the one reader, chTrk, which hears this tab is in front)
 function whLocOn(){ return !!(it.set && it.set.gameLoc && sso.who && (!it.me || Number(it.me.id) === sso.who.id)); }   // asked only from whLocArm's tick, which runs while this tab is in front
 function whLocArm(){
   const S = whState(), want = whTabNow() === 'wh' && document.visibilityState !== 'hidden';
-  if(want && !S.timer) S.timer = setInterval(() => { if(!it.on) itGameLoc(); whMark(); whPaint(); }, WH_LOC_MS);
+  if(want && !S.timer) S.timer = setInterval(() => { chTrkPump(); whMark(); whPaint(); }, WH_LOC_MS);
   else if(!want && S.timer){ clearInterval(S.timer); S.timer = 0; }
 }
 // ---- the tab
@@ -37072,6 +37228,10 @@ function whPaint(force){
   const bw = box.clientWidth, dpr = window.devicePixelRatio || 1;
   if(cv.width !== Math.round(bw * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(bw * dpr); cv.height = Math.round(H * dpr); cv.style.width = bw + 'px'; cv.style.height = H + 'px'; }
   M.P = whPlaces(phone);
+  // build queue 105's rider (the owner: "at times, while performing a drag of a system or systems, they'll snap back to a previous location"): a
+  // redraw mid-drag (a shared map's message, your position, the location tick) rebuilt M.P from the saved places and the release saved those: the
+  // drag's own offset is put back on what it moves (snapping already in dx/dy)
+  const dg = M.drag; if(dg && dg.kind === 'move' && dg.moved && dg.from) for(const [n, q] of dg.from) if(M.P.has(n)) M.P.set(n, {x: q.x + (dg.dx || 0), y: q.y + (dg.dy || 0)});
   for(const g of [...M.group]) if(!M.P.has(g)) M.group.delete(g);
   const me = S.last;
   if(!M.cam){ M.cam = {x: -20, y: -30, s: 1}; whFit(); if(M.cam.s < 0.7 && me !== null && M.P.has(me)){ M.cam.s = 0.9; whCenter(me); } M.viewFor = me; S.showNew = null; }
@@ -39756,7 +39916,7 @@ function shRetry(m){
   m.retryAt = Date.now() + ms; clearTimeout(m.timer); m.timer = setTimeout(() => { m.timer = 0; shConnect(m); }, ms); shPaint();
 }
 function shClosed(m, code){
-  ssoOnPump();   // 092 (D3): no live shared map: a hidden tab stops asking whether you're online
+  chTrkPump();   // 092 (D3): no live shared map: a hidden tab stops asking whether you're online
   if(code === 4004){ const nm = m.name; shForget(m.id); whMsg(`${nm} was deleted by an Admin.`, true); return; }   // D12a
   if(code === 4003 || code === 4000){ m.why = code === 4000 ? 'old' : 'refused'; shPaint(); return; }   // refused (its reason came first) or an older page
   shRetry(m);
@@ -39782,7 +39942,7 @@ function shMsg(m, raw){
     case 'err': return shErr(m, o);
   }
 }
-function shLive(m){ m.conn = 'live'; m.tries = 0; m.why = ''; ssoOnPump(); const L = shList(); if(!L.maps.some(x => x.id === m.id)){ L.maps.push({id: m.id, name: m.name}); shListSave(); } else { const x = L.maps.find(y => y.id === m.id); if(x.name !== m.name){ x.name = m.name; shListSave(); } } shTrackHere(); }
+function shLive(m){ m.conn = 'live'; m.tries = 0; m.why = ''; chTrkPump(); const L = shList(); if(!L.maps.some(x => x.id === m.id)){ L.maps.push({id: m.id, name: m.name}); shListSave(); } else { const x = L.maps.find(y => y.id === m.id); if(x.name !== m.name){ x.name = m.name; shListSave(); } } shTrackHere(); }
 function shErr(m, o){
   const e = String(o.e || ''), p = o.id !== undefined ? m.pend.find(x => x.id === o.id) : null;
   if(e === 'slow-down' && p){ p.sent = false; clearTimeout(m.slowT); m.slowT = setTimeout(() => shFlush(m), SH_SLOW_MS); return; }   // the server's change cap: sent again shortly
@@ -40219,7 +40379,7 @@ function shTrackSave(){ whPut(SH_TRACK_KEY, {v: 1, on: [...shTrack()]}); }
 function shTrk(id){ if(!sh.trk) sh.trk = new Map(); let t = sh.trk.get(id); if(!t){ t = {last: null, t: 0, st: null, file: '', name: ''}; sh.trk.set(id, t); } return t; }
 function shTrackSet(id, on){
   const T = shTrack(); if(on) T.add(id); else { T.delete(id); if(sh.trk) sh.trk.delete(id); }
-  shTrackSave(); shTrackArm(); shTrackHere(); ssoOnPump(); shPilSetPaint(); if(whS && whS.el){ whS.drawKey = ''; whPaint(true); }   // 092 (D3)
+  shTrackSave(); shTrackArm(); shTrackHere(); chTrkPump(); shPilSetPaint(); if(whS && whS.el){ whS.drawKey = ''; whPaint(true); }   // 092 (D3)
 }
 function shTrackArm(){
   const want = shTrack().size > 0 && !!(it && it.dir);
@@ -40268,16 +40428,11 @@ function shTrkJump(a, b, t){
 // 092 (D2): your tracked pilots with what's known of them: on (the login's character only, from Show when I'm online in EVE, its answer
 // under SH_ON_FRESH_MS old; every other one null, unknown) and at (when its place was read, the Local log line's time)
 const SH_ON_FRESH_MS = 300000;   // the owner: "5 minutes (Recommended)": a tab takes the online check over after 3 minutes of silence (SSO_ON_STALE_MS)
-function shOnNow(id){
-  if(!sso.who || id !== sso.who.id) return null;
-  const v = ssoOnShown(), st = ssoOn.st; if(v === null || !st || !(Date.now() - st.at < SH_ON_FRESH_MS)) return null;
-  return v;
-}
-function shMyPilots(){ return [...shTrack()].map(id => { const t = sh.trk && sh.trk.get(id); return {id, name: (t && t.name) || ((it.chars && it.chars.get(id)) || {}).name || '', sys: t ? t.last : null, on: shOnNow(id), at: t && Number.isFinite(t.t) && t.t > 0 ? Math.round(t.t) : 0}; }).filter(x => x.sys); }
+function shOnNow(id){ if(chDt()) return null; const L = chLiveOf(id); return L && typeof L.on === 'boolean' && Date.now() - L.onAt < SH_ON_FRESH_MS ? L.on : null; }
+function shMyPilots(){ return [...shTrack()].map(id => { const t = sh.trk && sh.trk.get(id), L = chLiveOf(id), lt = t && t.t > 0 ? t.t : 0, e = !!(L && L.sys && L.sysAt > lt);
+  return {id, name: (t && t.name) || (chOf(id) || {}).name || ((it.chars && it.chars.get(id)) || {}).name || '', sys: e ? L.sys : t ? t.last : null, on: shOnNow(id), at: Math.round(e ? L.sysAt : lt) || 0, ship: L && L.on && !chDt() ? L.shipName || '' : ''}; }).filter(x => x.sys); }
 // what goes to the shared map: never a logged-off character's place (the owner: "Not sent; sender opts in (Recommended)"); on only when known
 function shHereOut(){ return shMyPilots().filter(x => x.on !== false).slice(0, 50).map(x => ({id: x.id, name: x.name.slice(0, 40), sys: x.sys, ...(x.on === true ? {on: true} : {}), ...(x.at ? {at: x.at} : {})})); }
-// D3: this tab keeps asking EVE whether you're online while a live shared map you may edit tracks your login's character, also hidden
-function shOnWanted(){ try{ const m = shFront(); return !!(m && m.conn === 'live' && m.role !== 'viewer' && sso.who && shTrack().has(sso.who.id)); }catch(e){ return false; } }
 function shTrackHere(){
   const m = shFront(); if(!m || m.conn !== 'live' || m.role === 'viewer') return;
   const pilots = shHereOut(), k = JSON.stringify(pilots);   // 092: on and at in the key, so a change of online state is sent
@@ -40292,7 +40447,7 @@ function shPilAllSet(v){ sh.pilAll = !!v; try{ localStorage.setItem(SH_PIL_ALL_K
 function shPilotsIn(id){ const m = shFront(); return (m ? m.here : shMyPilots()).filter(x => x.sys === id).sort((a, b) => (b.on === true) - (a.on === true)); }
 function shPilotsAt(id){ const L = shPilotsIn(id); return shPilAll() ? L : L.filter(x => x.on === true); }
 function shPilRowsHtml(L){ return L.map(x => { const st = x.on === true ? '' : x.on === false ? 'logged off' : 'status unknown';   // 092 (D6): dimmed with its word
-  return `<div class="sh-pr${escapeHtml(st ? ' sh-dim' : '')}">${shAvHtml('char', x.id, x.name)}<span class="sh-pn">${escapeHtml(x.name || 'a pilot')}</span>${shPstHtml(st)}</div>`; }).join(''); }
+  return `<div class="sh-pr${escapeHtml(st ? ' sh-dim' : '')}">${shAvHtml('char', x.id, x.name)}<span class="sh-pn">${escapeHtml(x.name || 'a pilot')}</span>${shPstHtml(st || x.ship || '')}</div>`; }).join(''); }
 function shPstHtml(st){ return st ? `<span class="sh-pst">${escapeHtml(st)}</span>` : ''; }
 function shPilCountTxt(L){ const on = L.filter(x => x.on === true).length; return `${L.length} pilot${L.length === 1 ? '' : 's'}${on < L.length ? ` · ${on} online` : ''}`; }
 // 092 (D5): the settings' Pilots part, drawn when the settings open and when what it says changes (the popover is built once)
@@ -40319,14 +40474,29 @@ function chAffLoad(ids){
 function chTkHtml(id){ const f = ch.aff.get(id); return f ? `<span class="ch-tk">${orgTickerHtml('corporation', f.c)}${chAllyTkHtml(f.a)}</span>` : ''; }
 function chAllyTkHtml(a){ return a ? ' ' + orgTickerHtml('alliance', a) : ''; }
 // {t: its line, s: its colour, b: its button (built by chBtnHtml)} for a row
+// Delivery 3 (build queue 105): what the reader (chTrk) knows of each saved character, {on, onAt, sys, sysAt, seen, due, cut, docked, ship,
+// shipName, no}; filled by the tab that reads EVE and heard by the others (chLiveApply)
+function chLiveOf(id){ return ch.live ? ch.live.get(id) || null : null; }
+function chDt(){ const d = sysDowntime(Date.now()); return !!(d && d.k === 'now') && (esiDownNow() || chTrk.dt); }   // EVE's daily downtime with ESI down (the reader's word too): nothing is read, nothing is known
+function chLiveLine(L){   // [its words, its colour] from what's known, or null (not read: the switch off, no permission, not asked yet)
+  if(!L || typeof L.on !== 'boolean') return null;
+  if(chDt()) return ['Status unknown (EVE downtime)', 'dim'];
+  if(!L.on) return ['Logged off' + (L.sys ? ` · last seen in ${whName(L.sys)}` : ''), 'dim'];
+  const p = ['Online']; if(L.sys) p.push(whName(L.sys)); if(L.shipName) p.push(L.shipName);
+  return [p.join(' · '), 'good'];
+}
+function chNoTxt(L, tr){ const n = L && L.no; return !n ? '' : n.on ? ' · no online permission' : n.loc && tr ? ' · no location permission' : ''; }   // what EVE refused (403), another character's
+function chOnline(id){ const L = chLiveOf(id); return !!(L && L.on === true && !chDt()); }
+// {t: its line, s: its colour, b: its button (built by chBtnHtml)} for a row
 function chRowLine(c, sel, T, m){
-  const t = sh.trk && sh.trk.get(c.id), at = T.has(c.id) ? (t && t.last ? ` · tracked, in ${whName(t.last)}` : ' · tracked') : '';
-  if(!c.saved) return {t: 'Local log only' + at, s: 'dim', b: ['add', c.id, 'Log in']};
+  const t = sh.trk && sh.trk.get(c.id), at = T.has(c.id) ? ' · tracked' : '';
+  if(!c.saved) return {t: 'Local log only' + (T.has(c.id) ? (t && t.last ? ` · tracked, in ${whName(t.last)}` : ' · tracked') : ''), s: 'dim', b: ['add', c.id, 'Log in']};
   if(c.st === 'login') return {t: 'EVE ended this login', s: 'warn', b: ['relog', c.id, 'Log in']};
-  if(c.id !== sel) return {t: 'Saved in this browser' + at, s: 'dim', b: ['use', c.id, 'Select']};
-  if(m.pend.length) return {t: 'Needs EVE’s OK for a feature that’s on' + at, s: 'warn', b: ['eve-go', 0, 'Continue to EVE']};
-  const p = []; if(m.online !== null) p.push(m.online ? 'Online' : 'Logged off'); if(m.locSys) p.push(itSysName(m.locSys));
-  return {t: (p.join(' · ') || 'Logged in') + at, s: m.online === true ? 'good' : 'lit', b: null};
+  if(c.id === sel && m.pend.length) return {t: 'Needs EVE’s OK for a feature that’s on' + at, s: 'warn', b: ['eve-go', 0, 'Continue to EVE']};
+  const L = chLiveLine(chLiveOf(c.id)), b = c.id === sel ? null : ['use', c.id, 'Select'];
+  const no = c.id === sel ? '' : chNoTxt(chLiveOf(c.id), T.has(c.id));
+  if(L) return {t: L[0] + at + no, s: L[1], b};
+  return {t: (c.id === sel ? 'Logged in' : 'Saved in this browser') + at + no, s: c.id === sel ? 'lit' : 'dim', b};
 }
 function chBtnHtml(b){ return b ? `<button type="button" data-sso="${escapeHtml(b[0])}" data-id="${Number(b[1])}">${escapeHtml(b[2])}</button>` : ''; }
 function chMeTagHtml(me){ return me ? '<span class="sso-tag">Your pilot</span>' : ''; }
@@ -40382,7 +40552,7 @@ function shCharsHtml(){
   const rows = saved.concat(logs); chAffLoad(rows.map(c => c.id));
   const nt = ch.note ? `<div class="wh-note sh-done" role="status">${escapeHtml(ch.note.text)} ${chBtnHtml(ch.note.id ? ['use', ch.note.id, 'Switch to it'] : null)}</div>` : '';
   const dir = !it || !it.dir ? `<div class="wh-note">${escapeHtml('Characters with a Local log show here once Intel’s chat-log folder is chosen.')} <button type="button" class="sa-link" data-chc="intel">Go to Intel</button></div>` : '';
-  return `<div class="pp-sh">Your characters<span class="pp-sub">${escapeHtml(`${saved.length} saved · ${[...T].filter(id => rows.some(c => c.id === id)).length} tracked`)}</span></div>`
+  return `<div class="pp-sh">Your characters<span class="pp-sub">${escapeHtml(`${saved.length} saved · ${saved.filter(c => chOnline(c.id)).length} online · ${[...T].filter(id => rows.some(c => c.id === id)).length} tracked`)}</span></div>`
     + chAskHtml() + nt + `<div class="sh-chs">${shJoinHtml(rows, (c) => chRowHtml(c, sel, T, m))}</div>` + dir + chAddHtml(saved.length) + chBarHtml(saved.length);
 }
 function shCharsWire(){
@@ -40585,7 +40755,7 @@ function whWireMap(el){
     if(d.kind === 'pan'){ M.cam = {x: d.cam.x - (q.x - d.sx) / M.cam.s, y: d.cam.y - (q.y - d.sy) / M.cam.s, s: M.cam.s}; cv.style.cursor = 'grabbing'; }
     if(d.kind === 'move'){ let dx = (q.x - d.sx) / M.cam.s, dy = (q.y - d.sy) / M.cam.s;
       const h = d.from.get(d.hit); if(h && whSnapOn() && !ev.altKey){ const t = whGridPt({x: h.x + dx, y: h.y + dy}); dx = t.x - h.x; dy = t.y - h.y; }   // 095 (D17-D23): Alt read on each move
-      for(const [n, p] of d.from) M.P.set(n, {x: p.x + dx, y: p.y + dy}); cv.style.cursor = 'move'; }
+      for(const [n, p] of d.from) M.P.set(n, {x: p.x + dx, y: p.y + dy}); d.dx = dx; d.dy = dy; cv.style.cursor = 'move'; }
     if(d.kind === 'band'){ M.band.x1 = q.x; M.band.y1 = q.y; }
     whDraw();
   });
