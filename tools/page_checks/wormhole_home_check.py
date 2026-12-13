@@ -162,7 +162,7 @@ def cases(b, html, parts=('set', 'import', 'saved', 'names', 'pilot')):
     return out, errs
 
 MUTANTS = [
-    ('a reading for another pilot linked (the pilot check removed)', "  const fresh = S.youNew || !!(who && S.who && who !== S.who);", "  const fresh = S.youNew;", ('pilot',)),
+    ('a reading for another pilot linked (the pilot check removed)', "  const fresh = S.youNew || !!(who && S.who && who !== S.who) || (cut > 0 && S.lastT <= cut);", "  const fresh = S.youNew || (cut > 0 && S.lastT <= cut);", ('pilot',)),
     ('a new pilot\'s older reading dropped', "  if(!fresh && !(t >= S.lastT)) return;", "  if(!(t >= S.lastT)) return;", ('pilot',)),
     ('You changing not starting fresh', "  if(k.replace('~', '') !== itMeK.replace('~', '') && typeof whYouNew === 'function') whYouNew();", "", ('pilot',)),
     ('the stand-in counted as another character', "  if(k.replace('~', '') !== itMeK.replace('~', '') && typeof whYouNew === 'function') whYouNew();", "  if(typeof whYouNew === 'function') whYouNew();", ('pilot',)),

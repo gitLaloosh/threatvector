@@ -261,8 +261,8 @@ MUTANTS = [
     ('Share drops lt', "...(l.life && l.lt ? {lt: l.lt} : {})}, e = S.ends", "}, e = S.ends", ('life',)),
     ('snapping with the switch off', "if(h && whSnapOn() && !ev.altKey)", "if(h && !ev.altKey)", ('snap',)),
     ('Alt ignored', "if(h && whSnapOn() && !ev.altKey)", "if(h && whSnapOn())", ('snap',)),
-    ('every box snapped on its own', "      for(const [n, p] of d.from) M.P.set(n, {x: p.x + dx, y: p.y + dy}); cv.style.cursor = 'move'; }",
-     "      for(const [n, p] of d.from) M.P.set(n, whSnapOn() && !ev.altKey ? whGridPt({x: p.x + (q.x - d.sx) / M.cam.s, y: p.y + (q.y - d.sy) / M.cam.s}) : {x: p.x + dx, y: p.y + dy}); cv.style.cursor = 'move'; }", ('snap',)),
+    ('every box snapped on its own', "      for(const [n, p] of d.from) M.P.set(n, {x: p.x + dx, y: p.y + dy}); d.dx = dx; d.dy = dy; cv.style.cursor = 'move'; }",
+     "      for(const [n, p] of d.from) M.P.set(n, whSnapOn() && !ev.altKey ? whGridPt({x: p.x + (q.x - d.sx) / M.cam.s, y: p.y + (q.y - d.sy) / M.cam.s}) : {x: p.x + dx, y: p.y + dy}); d.dx = dx; d.dy = dy; cv.style.cursor = 'move'; }", ('snap',)),
     ('the grid spacing with the switch off', "function whSp(d){ return (whSnapOn() ? WH_SP_GRID : WH_SP)[d]; }", "function whSp(d){ return WH_SP_GRID[d]; }", ('snap',)),
 ]
 
