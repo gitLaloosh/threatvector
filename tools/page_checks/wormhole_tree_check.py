@@ -146,6 +146,12 @@ def run(b, html, w):
     nb = pg.evaluate("() => { const n = CK.fresh(); whAddSys(n); whAddLink(TJ.a2, n); whSave(); whS.drawKey = ''; whPaint(true); return whName(n); }")
     ck(nb not in pg.evaluate(STEP, 1), f"drag: a new hole beyond the dragged system grows beside it: {nb}")
     ck(not pg.evaluate(GEO)['over'], 'drag: none on another')
+    # build queue 105's rider (the owner: "at times, while performing a drag of a system or systems, they'll snap back to a previous location"): a full
+    # redraw between the last move and the release (a shared map's message, your position, the location tick) keeps the drag, and the release saves it
+    seed(pg, 'twentyFive'); before = pg.evaluate(ALL)
+    mid = drag(pg, 'TJ.a2', 60, -200, lambda: (pg.evaluate("() => { whS.drawKey = ''; whPaint(true); }"), pg.evaluate(ALL))[1]); after = pg.evaluate(ALL)
+    near = lambda u, v: u is not None and v is not None and all(abs(x - y) <= 1 for x, y in zip(u, v))
+    ck(mid[a2] != before[a2] and near(after[a2], mid[a2]), f"105: a redraw mid-drag: the system stays under the pointer and is saved where you let go: {before[a2]} {mid[a2]} {after[a2]}")
     seed(pg, 'twentyFive'); before = pg.evaluate(ALL)
     pg.evaluate("() => { whRemoveIds([TJ.b1, TJ.c1, TJ.c2, TJ.c8]); const x = CK.fresh(); whAddSys(x); whAddLink(TJ.b4, x); const y = CK.fresh(); whAddSys(y); whAddLink(TJ.b4, y); whSave(); whS.drawKey = ''; whPaint(true); }"); pg.wait_for_timeout(150)
     after = pg.evaluate(ALL); placed = pg.evaluate("() => Object.keys(whS.st.sys).filter(n => whAt(+n))")
@@ -213,6 +219,7 @@ MUTANTS = [
     ('the view moved during a drag', "if(S.showNew && !M.drag && !M.pinch){", "if(S.showNew){", (1440,)),
     ('074: landmarks counted in the direction (073\'s rule)', "    if(!bfs.some(n => !whAt(n))){ for(const n of bfs) dr.set(n, {d: dep.get(n), r: row}); continue; }\n", '', (1440,)),
     ('074: the shift taken from a landmark', "const t0 = T.trees.find(b => b.some(n => !whAt(n))), r0", "const t0 = T.trees[0], r0", (1440,)),
+    ('105: a redraw mid-drag drops the drag (the rider bug)', "  const dg = M.drag; if(dg && dg.kind === 'move' && dg.moved && dg.from) for(const [n, q] of dg.from) if(M.P.has(n)) M.P.set(n, {x: q.x + (dg.dx || 0), y: q.y + (dg.dy || 0)});\n", '', (1440,)),
     ('Rearrange keeping moves', "S.st.pos = Object.fromEntries(Object.entries(S.st.pos).filter(([k]) => whLocked(k)));", "S.st.pos = {...S.st.pos};", (1440,)),
 ]
 

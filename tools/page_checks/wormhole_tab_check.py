@@ -10,7 +10,7 @@ Made-up Intel (intel_check.py's folder and stand-ins), CCP's wormhole system nam
   * a scripted path from the Local log (k → J1 → J2 → J1 → k2, after a k → k jump): the right systems and connections, a k → k jump records
     nothing; entering J-space from Intel switches to Wormholes, from Pilot Analyzer only marks the button, leaving goes back to Intel;
   * D14: in J-space Intel's system is the k-space entrance and the map says so;
-  * EVE location (a stand-in answer through itGameLoc): a docked answer adds no connection, an undocked one does; read with Intel off while the
+  * EVE location (a stand-in answer through the reader, chTrkRead, since 105): a docked answer adds no connection, an undocked one does; read with Intel off while the
     tab is in front, not while it isn't;
   * the System panel: CCP's class, a k-space name in its security colour, statics chips coloured by where they lead (C5 amber, HS green, K162
     grey), edits saved and kept after a reload; tvWormholes untouched; opened by its rail button (build queue 056: no stacked sections, no
@@ -47,11 +47,13 @@ def jump(pg, name, t): W(pg, F_LOCAL_MAIN, line(t, 'EVE System', f'Channel chang
 
 ST = "() => { const s = JSON.parse(localStorage.getItem('tvWhChain') || 'null'); return s && {sys: Object.keys(s.sys).map(Number).sort(), links: s.links.map(l => [Math.min(l.a, l.b), Math.max(l.a, l.b)]).sort(), pos: s.pos}; }"
 ROW = "() => { const v = [...document.querySelectorAll('.tabs .tab-btn')].filter(e => e.offsetParent); return [v.map(e => e.id), new Set(v.map(e => Math.round(e.getBoundingClientRect().top))).size, document.documentElement.scrollWidth <= innerWidth]; }"
-LOC = """([sys, docked]) => { it.set.gameLoc = true; sso.who = {id: 95000001, name: 'Your Main'}; sso.scp = [SSO_LOC]; itGl.next = 0; itGl.stop = ''; itGl.busy = false;
+# 105: the answer goes through the one reader (chTrkRead, which replaced itGameLoc); a page opened from a file has no EVE app, so one is stood in
+LOC = """([sys, docked]) => { const id = 95000001; it.set.gameLoc = true; ssoClientId = () => 'madeUpClientId'; sso.who = {id, name: 'Your Main'}; sso.scp = [SSO_LOC]; itGl.stop = '';
+  if(!chOf(id)) chSet(id, {name: 'Your Main', st: 'ok', scp: [SSO_LOC]});
   window.__locAsked = (window.__locAsked || 0);
   esiFetch = async () => { window.__locAsked++; const j = {solar_system_id: sys}; if(docked) j.station_id = 60003760;
     return {status: 200, ok: true, headers: new Headers({expires: new Date(Date.now() - 1000).toUTCString()}), json: async () => j}; };
-  return itGameLoc(); }"""
+  return chTrkRead(chOf(id), 'loc', false); }"""
 
 def cases(b, html, parts=('table', 'path', 'loc', 'panel', 'add', 'map', 'phone')):
     out, errs = [], []
@@ -103,12 +105,12 @@ def cases(b, html, parts=('table', 'path', 'loc', 'panel', 'add', 'map', 'phone'
         pg.evaluate(LOC, [pg.evaluate("(n) => whIdOf(n)", J[3]), True]); pg.wait_for_timeout(150)
         s1 = pg.evaluate(ST)
         if len(s1['links']) != n0: out.append(f'a docked answer (a clone jump, a pod death) added a connection: {len(s1["links"])} vs {n0}')
-        pg.evaluate("() => { itGl.next = 0; }"); pg.evaluate(LOC, [pg.evaluate("(n) => whIdOf(n)", J[4]), False]); pg.wait_for_timeout(150)
+        pg.evaluate(LOC, [pg.evaluate("(n) => whIdOf(n)", J[4]), False]); pg.wait_for_timeout(150)
         s2 = pg.evaluate(ST)
         if len(s2['links']) != n0 + 1: out.append(f'an undocked answer from a J-system should add the connection: {len(s2["links"])} vs {n0 + 1}')
         # D19: read with Intel off while the tab is in front (its own tick), not while another tab is
         pg.evaluate("() => { itStop(); }"); pg.click('#tabBtnDscan'); pg.wait_for_timeout(200)
-        pg.evaluate("() => { window.__locAsked = 0; itGl.next = 0; esiFetch = async () => { window.__locAsked++; return {status: 200, ok: true, headers: new Headers(), json: async () => ({solar_system_id: whIdOf('1DQ1-A')})}; }; }")
+        pg.evaluate("() => { window.__locAsked = 0; esiFetch = async () => { window.__locAsked++; return {status: 200, ok: true, headers: new Headers(), json: async () => ({solar_system_id: whIdOf('1DQ1-A')})}; }; const s = chTrkRec(95000001); s.next.loc = 0; s.wait = 0; chTrkPump(); }")   # 105: the reader weighs it here, with another tab in front
         pg.wait_for_timeout(2500); a0 = pg.evaluate("window.__locAsked")
         pg.click('#tabBtnWh'); pg.wait_for_timeout(2600); a1 = pg.evaluate("window.__locAsked")
         if a0 != 0 or a1 < 1: out.append(f'D19: EVE location read only while the tab is in front with Intel off: {a0} on another tab, {a1} on Wormholes')
@@ -190,10 +192,10 @@ def cases(b, html, parts=('table', 'path', 'loc', 'panel', 'add', 'map', 'phone'
 MUTANTS = [
     ('switching from a non-Intel tab', "  if(kind === 'j' && t === 'intel') switchTab('wh');", "  if(kind === 'j') switchTab('wh');", ('path',)),
     ('a k → k jump recorded', "  if(prev !== null && (j || jp) && !docked){", "  if(prev !== null && !docked){", ('path',)),
-    ('docked counted as a hole', "    whSeen(sys, now, !!(j.station_id || j.structure_id), id);", "    whSeen(sys, now, false, id);", ('path', 'loc')),   # 063: the reading's pilot
+    ('docked counted as a hole', "whSeen(e.sys, e.seen, e.docked, id, e.cut);", "whSeen(e.sys, e.seen, false, id, e.cut);", ('path', 'loc')),   # 063: the reading's pilot; 105: the reader's reading (chLiveApply)
     ('Intel in J-space not counting from the entrance (D14)', "function whIntelSys(){ if(itWhAside || !whS || !whInJ()) return undefined;", "function whIntelSys(){ return undefined;", ('path',)),
     ('statics coloured by the system, not where they lead', "  const k = whStcKind(code), [sh, long]", "  const k = WH_BAND[whCls(whFocus())] || 'x', [sh, long]", ('path', 'panel')),
-    ('location read while another tab is in front', "  const S = whState(), want = whTabNow() === 'wh' && document.visibilityState !== 'hidden';", "  const S = whState(), want = document.visibilityState !== 'hidden';", ('path', 'loc')),
+    ('location read while another tab is in front', "function chTrkWhTab(){ try{ return !ssoOnHidden() && whTabNow() === 'wh'; }", "function chTrkWhTab(){ try{ return !ssoOnHidden(); }", ('path', 'loc')),   # 105: the reader asks while the Wormholes tab is in front (chTrkWhTab)
 ]
 
 with sync_playwright() as p:

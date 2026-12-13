@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-13 — One reader of EVE for every saved character (online, location, ship)</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>One reader of EVE for every saved character (online, location, ship)</h1>
+<p><span class="tag">Page</span><span class="tag">Tools</span><span class="tag">Login</span> 2026-12-13 &middot; <code>v2026.12.13.3</code> &middot; branch <code>105-characters-d3</code> &middot; build queue 105 &middot; plan <code>roadmap/characters-d3-plan.md</code> &middot; mockup <code>Claude outputs/characters_d3_mockup.html</code></p>
+
+<h2>Why</h2>
+<ul>
+<li>Delivery 2 saved several characters, but EVE was still read for the selected one only, by two readers of its own (029's online check, 028's game location), so the other characters' rows said nothing and a tracked character needed its Local log.</li>
+<li>The owner's decisions F1–F8 (2026-12-12, all "(Recommended)"), and at the build review G1–G3: the gap rule only between EVE readings ("Only between EVE readings"), back-to-back meaning the next reading on time ("The next reading, on time"), the ship in the map's hover card too.</li>
+<li>Rider: the owner's bug "at times, while performing a drag of a system or systems, they'll snap back to a previous location".</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>The reader (<code>chTrk</code>):</b> one tab per browser holds the Web Lock <code>tv-track</code> and asks ESI for each saved character's online status, location and ship with that character's own token (<code>esiFetch</code>'s <code>auth.id</code>, <code>chAccess</code>); the others hear it on the BroadcastChannel <code>tv-track</code> and keep it in <code>ch.live</code> (memory only). The tab running Intel takes it over; a tab in the background lets a tab in view take it; a quiet one is taken over after 3 minutes. It replaced <code>ssoOnCheck</code> and <code>itGameLoc</code>'s requests; <code>ssoOn</code> and <code>itGl</code> keep what each tab shows of the selected character.</li>
+<li><b>What's read:</b> a tracked character's online, location and ship; any saved one's online under Show when I'm online in EVE while a tab is in view (F3: with every tab in the background only tracked ones); the selected one's location as before. ETags sent back (a 304 costs one token), intervals doubled under a quarter of the bucket, 429 per character, 420 for all, ESI down and EVE's downtime pause everything, restarts spread over 30 s; 401 and 403 as before for the selected one, "EVE ended this login" or a row word for another.</li>
+<li><b>Jumps (F5):</b> two EVE readings link only when the second came when it was due; a late one is a first reading (<code>cut</code>, also in <code>whSeen</code>); a Local log line keeps its rule.</li>
+<li><b>Drawn:</b> every saved character's row "Online · system · ship", "Logged off · last seen in …" or "Status unknown (EVE downtime)"; the heading counts online; the switcher lists online characters first with where they are; your own map's pilot rows show the ship; the shared map's <code>here</code> carries <code>on</code> for every tracked saved character and never the ship.</li>
+<li><b>The drag bug:</b> a full redraw mid-drag rebuilt the places from the saved ones and the release saved those; the drag's offset is now put back after the rebuild.</li>
+<li><b>Checks:</b> new <code>characters_track_check.py</code> (12 cases, 14 mutants); <code>sso_online_check.py</code>, <code>sso_game_check.py</code>, <code>shared_map_check.py</code> case 6 moved onto the reader; <code>wormhole_tree_check.py</code> gained the drag case and its mutant; <code>check_request_gates.py</code> lists <code>chTrkRead</code>.</li>
+</ul>
+
+<h2>Stored data</h2>
+<ul>
+<li>Nothing new is stored; the readings and ETags are memory only. The Web Lock and BroadcastChannel <code>tv-online</code> are replaced by <code>tv-track</code>: an older tab still open beside a new one may ask once more for the selected character. Reverting: nothing to migrate.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<ul>
+<li>A rule about consecutive readings belongs to one source of readings: <code>whSeen</code> is fed by a poll (EVE) and by events (the Local log, one line per jump), and a time-gap rule written for the poll would have dropped every Local-log jump made after sitting in a system. Check every caller of a shared function before giving it a rule meant for one of them.</li>
+<li>A tab that takes over a schedule must go on from what the last holder said, and only from that: seeding from its own old answers pushed a re-ask a minute out after a new login.</li>
+</ul>
+</body>
+</html>

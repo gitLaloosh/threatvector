@@ -9,16 +9,18 @@ made-up Chatlogs folder, quiet R2Z2), plus a stand-in for ESI's /characters/<id>
     its info panel with the shared close button; ticked without the permission it waits ("Needs EVE's OK", one Continue to EVE); unticked,
     off; Continue asks EVE for the online scope (and nothing for a feature that is off); back with it: on, tvOnlineShow true, an "Online
     status" tag; Log out keeps the pick (the owner: "keep the picks"), nothing on the portrait; back without the permission: SSO-07, off;
+  Since build queue 105 the requests come from the one reader for every saved character (chTrk: one Web Lock tv-track, the BroadcastChannel
+  tv-track, ch.live); these cases drive it where they drove 029's per-character lock and timer.
   * one tab, no Intel: one /online/ request with the token, X-Compatibility-Date and X-User-Agent; "Online in EVE · checked hh:mm UTC";
     the portrait's dot (online colour) on its top-right corner, the button's label; the next check at Expires and never under 60 s; no
     request before; logged off: the grey dot, the portrait greyed, "Logged off in EVE"; the same answer again redraws nothing; twice as
     long under a quarter of the group's tokens; a 429 waits its Retry-After; a 401: SSO-08 with Log in again, no second request; a 403:
     SSO-07, off; off: nothing on the portrait, no request; a login without the permission: nothing shown, Continue to EVE; Log out: off, nothing on the portrait;
   * Intel running as You and logged off: "Your character is logged off in EVE." with Stop Intel, above the amber wake line; Intel keeps
-    running; Stop Intel stops it; the checks ride Intel's tick (no timer of its own); another character as You: no line (054: unless Use my
+    running; Stop Intel stops it; the tab running Intel holds the reader; another character as You: no line (054: unless Use my
     game location is on, when You follows the login and the line shows for it);
   * two tabs logged in as the same character: one asks, the other shows what it heard; a tab opened later hears it at once; a hidden tab
-    without Intel lets go and asks nothing, the other takes over; the tab running Intel takes it over; a tab leaving for EVE's page lets
+    without Intel lets a tab in view take over and asks nothing; the tab running Intel takes it over; a tab leaving for EVE's page lets
     go first; a tab waiting 3 minutes without an answer takes over;
   * the dot and Intel's square never overlap (clear, not working, near, in system) at 1440 and 390 px; 390 px: Continue to EVE and Stop
     Intel 44 px tall, no sideways scroll; no page errors.
@@ -51,10 +53,10 @@ toks = lambda: [x['h'].get('authorization', '') for x in OREQ]
 
 STO = """() => { const q = (s) => document.querySelector(s), t = (x) => x ? x.textContent.replace(/\\s+/g, ' ').trim() : '';
   const row = q('#eveTab [data-feat="online"]'), cb = q('#ppSw-online'), dot = q('#profileOn'), pf = q('#profile');
-  return {row: row ? t(row) : null, cb: cb ? cb.checked : null, ask: !!q('#eveTab [data-sso="eve-go"]'), show: ssoOn.show, held: !!ssoOn.held,
-    queued: !!ssoOn.req, stop: ssoOn.stop, st: ssoOn.st, ls: localStorage.getItem('tvOnlineShow'), on: pf.dataset.on || null,
+  return {row: row ? t(row) : null, cb: cb ? cb.checked : null, ask: !!q('#eveTab [data-sso="eve-go"]'), show: ssoOn.show, held: !!chTrk.held,
+    queued: !!chTrk.req, stop: ssoOn.stop, st: ssoOn.st, ls: localStorage.getItem('tvOnlineShow'), on: pf.dataset.on || null,
     dot: dot && !dot.hidden ? (dot.classList.contains('off') ? 'off' : 'on') : null, lbl: q('#profileBtn').getAttribute('aria-label'),
-    av: getComputedStyle(q('#profileAv')).filter, notes: t(q('#itNotes')), it: it.on, timer: ssoOn.timer, who: sso.who, side: t(q('#profilePanel')),
+    av: getComputedStyle(q('#profileAv')).filter, notes: t(q('#itNotes')), it: it.on, timer: !!chTrk.wakeF, who: sso.who, side: t(q('#profilePanel')),
     sw: document.documentElement.scrollWidth, vw: innerWidth}; }"""
 
 from playwright.sync_api import sync_playwright
@@ -85,9 +87,10 @@ with sync_playwright() as p:
         pg.wait_for_timeout(200)
     def login(pg, scp=(ON,), tab='madeUpTabId0029', tok='madeUpAccessToken'):
         pg.evaluate("async ([id, scp, tab, rt, tok]) => { sso.who = {id, name: 'Your Main'}; sso.access = tok; sso.exp = Date.now() + 1200000; sso.scp = scp; sso.lost = false;"
-                    " await chPut(id, {rt, at: tok, exp: sso.exp}); chSet(id, {name: 'Your Main', st: 'ok', scp}); ssoOn.stop = ''; ssoOn.next = 0; renderSidePanel(); ssoOnPump(); ssoOnHello(); }", [MAIN, list(scp), tab, REFRESH, tok])
-    def show_on(pg): pg.evaluate("() => { ssoOnSave(true); ssoOn.next = 0; ssoOnPump(); ssoOnRedraw(); }")
-    def now(pg): pg.evaluate("() => { ssoOn.next = 0; ssoOnArm(); }")   # the next check is due
+                    " await chPut(id, {rt, at: tok, exp: sso.exp}); chSet(id, {name: 'Your Main', st: 'ok', scp});  ssoOn.stop = ''; renderSidePanel(); chTrkPump(); chTrkHello(); }", [MAIN, list(scp), tab, REFRESH, tok])
+    def show_on(pg): pg.evaluate("() => { ssoOnSave(true); chTrkPump(); ssoOnRedraw(); }")
+    def now(pg): pg.evaluate("() => { for(const s of chTrk.per.values()){ s.next.on = 0; s.wait = 0; } chTrkWake(); }")   # the next check is due (the reader's own state)
+    NX = f"(chTrk.per.get({MAIN}) || {{next: {{on: 0}}, wait: 0}})"   # 105: the reader's next online read and its 429 wait
     def gear(pg): pg.evaluate("() => { switchTab('intel'); it.pop = true; itRender(true); }"); pg.wait_for_timeout(100)
     def prof(pg): pg.evaluate("() => { openProfile('eve'); renderSidePanel(); }"); pg.wait_for_timeout(150)   # 032: the switch is on the profile's EVE tab
     def remove(pg, id_=MAIN):   # 097: the trash button on the character's row, then Remove and revoke (Log out is gone)
@@ -143,11 +146,11 @@ with sync_playwright() as p:
     check(col[0] == 'rgb(31, 174, 74)' and col[1] == '#1fae4a', f'the dot in --st-online ({col})')
     pos = pg.evaluate("() => { const a = document.getElementById('profileAv').getBoundingClientRect(), d = document.getElementById('profileOn').getBoundingClientRect(); return [d.left + d.width / 2 - a.right, d.top + d.height / 2 - a.top]; }")
     check(-6 <= pos[0] <= 1 and -1 <= pos[1] <= 6, f'the dot on the portrait\'s top-right corner (its centre {pos[0]:.1f}, {pos[1]:.1f} px from the corner)')
-    nx = pg.evaluate("() => ssoOn.next - ssoOn.st.at")
+    nx = pg.evaluate(f"() => {NX}.next.on - ssoOn.st.at")
     check(59900 <= nx <= 61200, f'the next check at Expires, 60 s here ({nx / 1000:.1f} s)')
     n0 = len(OREQ); pg.wait_for_timeout(2500)
-    check(len(OREQ) == n0 and s['timer'], f'no request before then (one timer armed) ({len(OREQ) - n0})')
-    oreset(exp=5); now(pg); pg.wait_for_timeout(1200); nx = pg.evaluate("() => ssoOn.next - ssoOn.st.at")
+    check(len(OREQ) == n0 and s['timer'], f'no request before then (the reader asleep until then) ({len(OREQ) - n0})')
+    oreset(exp=5); now(pg); pg.wait_for_timeout(1200); nx = pg.evaluate(f"() => {NX}.next.on - ssoOn.st.at")
     check(len(OREQ) == 1 and 59900 <= nx <= 61200, f'Expires in 5 s: still 60 s at least ({nx / 1000:.1f} s)')
     O['online'] = False; O['exp'] = 60; now(pg); pg.wait_for_timeout(1200); s = sto(pg)
     check(s['dot'] == 'off' and s['on'] == 'off' and 'grayscale(1)' in s['av'] and 'Logged off in EVE · checked' in s['row'] and 'logged off in EVE' in s['lbl'],
@@ -156,9 +159,9 @@ with sync_playwright() as p:
                 " new MutationObserver((ms) => { for(const m of ms) if(!(m.target.closest && m.target.closest('[data-sso-onat]'))) window.__d++; }).observe(document.querySelector('#eveTab [data-feat=\"online\"]'), {childList: true, subtree: true, characterData: true}); }")
     n0 = len(OREQ); now(pg); pg.wait_for_timeout(1200); now(pg); pg.wait_for_timeout(1200)
     check(len(OREQ) == n0 + 2 and pg.evaluate("window.__d") == 0, f'the same answer again draws nothing ({len(OREQ) - n0} answers, {pg.evaluate("window.__d")} redraws)')
-    O['rem'] = 100; now(pg); pg.wait_for_timeout(1200); nx = pg.evaluate("() => ssoOn.next - Date.now()")
+    O['rem'] = 100; now(pg); pg.wait_for_timeout(1200); nx = pg.evaluate(f"() => {NX}.next.on - Date.now()")
     check(115000 <= nx <= 122500, f'under a quarter of the tokens left: twice as long ({nx / 1000:.1f} s)')
-    O['rem'] = 1100; O['mode'] = '429'; n0 = len(OREQ); now(pg); pg.wait_for_timeout(1200); nx = pg.evaluate("() => ssoOn.next - Date.now()")
+    O['rem'] = 1100; O['mode'] = '429'; n0 = len(OREQ); now(pg); pg.wait_for_timeout(1200); nx = pg.evaluate(f"() => {NX}.wait - Date.now()")
     check(len(OREQ) == n0 + 1 and 17000 <= nx <= 20100, f'a 429 waits its Retry-After ({nx / 1000:.1f} s)')
     O['mode'] = '401'; n0 = len(OREQ); now(pg); pg.wait_for_timeout(1200); now(pg); pg.wait_for_timeout(1500); prof(pg); s = sto(pg)
     check(len(OREQ) == n0 + 1 and s['stop'] == 'SSO-08' and '(SSO-08)' in s['row'] and 'Log in again' in s['row'] and not s['held'], f"a 401: SSO-08 with Log in again, no second request, the lock let go ({len(OREQ) - n0})")
@@ -167,7 +170,7 @@ with sync_playwright() as p:
     O['mode'] = 'ok'; n0 = len(OREQ); now(pg); pg.wait_for_timeout(1500)
     check(len(OREQ) == n0 and not sto(pg)['held'], 'off: no request, no lock')
     # on in this browser (another tab turned it on), this tab's login without the permission, an answer heard from another tab: nothing shown
-    pg.evaluate("(id) => { sso.scp = []; ssoOnSave(true); ssoOnPump(); ssoOnSeen({id, online: true, at: Date.now() + 1000}, false); ssoOnRedraw(); }", MAIN); prof(pg); s = sto(pg)
+    pg.evaluate("(id) => { sso.scp = []; ssoOnSave(true); chTrkPump(); chLiveApply({id, on: true, onAt: Date.now() + 1000}); ssoOnRedraw(); }", MAIN); prof(pg); s = sto(pg)
     check(s['dot'] is None and s['on'] is None and "Needs EVE's OK" in s['row'] and s['ask'] and not s['held'],
           f"this tab's login without the permission: nothing on the portrait, Continue to EVE ({s['dot']}; {s['row'][-80:]!r})")
     pg.close(); c.close()
@@ -178,9 +181,9 @@ with sync_playwright() as p:
     check(s['dot'] == 'off' and not s['notes'].count('logged off in EVE'), 'Intel off: the portrait says logged off; no line in Intel')
     intel_on(pg); pg.wait_for_timeout(800); s = sto(pg)
     check(s['it'] and 'Your character is logged off in EVE.' in s['notes'] and 'Stop Intel' in s['notes'], f"Intel running as You, logged off: the line and Stop Intel ({s['notes'][:70]!r})")
-    check(s['timer'] == 0 and s['held'], f'the tab running Intel asks on its tick (no timer of its own) ({s["timer"]})')
+    check(s['held'], 'the tab running Intel holds the reader (105: its loop, on a worker timer)')
     n0 = len(OREQ); now(pg); pg.wait_for_timeout(2600)
-    check(len(OREQ) == n0 + 1, f"Intel's tick makes the check when it's due ({len(OREQ) - n0})")
+    check(len(OREQ) == n0 + 1, f"the check is made when it's due ({len(OREQ) - n0})")
     pg.evaluate("() => { it.note = IT_WAKE_NOTE; itRender(true); }"); pg.wait_for_timeout(100)
     od = pg.evaluate("() => { const n = document.getElementById('itNotes'), a = n.querySelector('[data-it-offl]'), w = n.querySelector('.it-wake'); return a && w ? !!(a.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING) : null; }")
     check(od is True, f'the line sits above the amber wake line (the owner, at the review) ({od})')
@@ -190,7 +193,7 @@ with sync_playwright() as p:
     check('logged off in EVE' not in sto(pg)['notes'], 'online again: the line goes')
     O['online'] = False; now(pg); pg.wait_for_timeout(2600)
     pg.click('#itNotes [data-it-act="on-stop"]'); pg.wait_for_timeout(500); s = sto(pg)
-    check(not s['it'] and 'logged off in EVE' not in s['notes'] and s['timer'], f'Stop Intel stops it; the line goes; the check back on its own timer ({s["timer"]})')
+    check(not s['it'] and 'logged off in EVE' not in s['notes'] and s['timer'], f'Stop Intel stops it; the line goes; the tab in view keeps reading ({s["timer"]})')
     gear(pg); pg.check(f'[data-it-me="{ALT}"]'); pg.wait_for_timeout(100); intel_on(pg); pg.wait_for_timeout(500)
     check('logged off in EVE' not in sto(pg)['notes'], 'another character as You: no line')
     pg.evaluate("() => itGlToggle({checked: true})"); pg.wait_for_timeout(300); s = sto(pg)   # 054: with Use my game location on, You follows the login
@@ -215,9 +218,9 @@ with sync_playwright() as p:
     O['online'] = False; now(A); A.wait_for_timeout(1500); sB = sto(B)
     check(sB['dot'] == 'off' and toks().count('Bearer madeUpTokenB') == 0, f"the other tab shows what it heard ({sB['dot']})")
     n0 = len(OREQ); hide(A, True); A.wait_for_timeout(1500); sA, sB = sto(A), sto(B)
-    wB = B.evaluate("() => Math.round((ssoOn.next - ssoOn.st.at) / 1000)")
+    wB = B.evaluate(f"() => Math.round(({NX}.next.on - ssoOn.st.at) / 1000)")
     check(not sA['held'] and not sA['queued'] and sB['held'] and len(OREQ) == n0 and 58 <= wB <= 62,
-          f"a hidden tab without Intel lets go; the other takes over and waits for the other tab's next check, never sooner (the owner's hand test) ({sA['held']}, {sB['held']}, {len(OREQ) - n0} requests, next {wB} s after the last answer)")
+          f"a hidden tab without Intel lets a tab in view take over and waits for the other tab's next check, never sooner (the owner's hand test) ({sA['held']}, {sB['held']}, {len(OREQ) - n0} requests, next {wB} s after the last answer)")
     now(B); B.wait_for_timeout(1500)
     check(toks()[-1] == 'Bearer madeUpTokenB', 'when it is due, the tab that took over asks')
     n0 = len(OREQ); now(A); A.wait_for_timeout(1500)
@@ -230,9 +233,9 @@ with sync_playwright() as p:
     check(sto(A)['held'], 'hidden while it runs Intel: it keeps asking')
     hide(A, False); A.click('#intelSwLabel'); A.wait_for_timeout(500)
     # A leaves for EVE's page: it lets go first, so B takes over at once
-    reset(nav=False); A.evaluate("() => { ssoOn.held || ssoOnTake(false); }"); A.wait_for_timeout(300)
+    reset(nav=False); A.evaluate("() => { chTrk.held || chTrkTake(false); }"); A.wait_for_timeout(300)
     # let go before the page leaves (a page kept in the browser's cache may keep its lock): noted only when not from pagehide
-    A.evaluate("() => { const f = ssoOnFree; ssoOnFree = function(){ if(ssoOn.held && (sso.leaving || sso.starting) && !(window.event && window.event.type === 'pagehide')) __tS('freed', 1); return f.apply(this, arguments); }; }")
+    A.evaluate("() => { const f = chTrkFree; chTrkFree = function(){ if(chTrk.held && (sso.leaving || sso.starting) && !(window.event && window.event.type === 'pagehide')) __tS('freed', 1); return f.apply(this, arguments); }; }")
     hA = sto(A)['held']; A.evaluate("() => { it.set.gameLoc = true; renderSidePanel(); }"); prof(A); A.click('#eveTab [data-sso="eve-go"]'); A.wait_for_url('https://login.eveonline.com/**', timeout=8000)
     B.wait_for_timeout(800); hB = sto(B)['held']
     S['nav'] = True; A.go_back(); ready(A); fr = A.evaluate("() => __tS('freed')")
@@ -241,7 +244,7 @@ with sync_playwright() as p:
     # a tab waiting without hearing an answer for 3 minutes takes over (one that still holds it went quiet)
     C = page(c, first=False); login(C, tab='madeUpTabId0031', tok='madeUpTokenC'); C.wait_for_timeout(500)
     q0 = sto(C)['queued']
-    C.evaluate("() => { ssoOn.heard = ssoOn.waitAt = Date.now() - 181000; ssoOnTick(); }"); C.wait_for_timeout(600); sC, sB = sto(C), sto(B)
+    C.evaluate("() => { chTrk.heard = chTrk.waitAt = Date.now() - 181000; chTrkArm(); }"); C.wait_for_timeout(600); sC, sB = sto(C), sto(B)
     check(q0 and sC['held'] and not sB['held'] and sB['queued'], f'waiting 3 minutes without an answer: it takes over; the other waits in line ({q0}, C {sC["held"]}, B {sB["queued"]})')
     B.close(); C.close(); c.close()
 

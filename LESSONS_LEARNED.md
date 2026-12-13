@@ -240,6 +240,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #153 Read only the parts of an outside file you use, and expect any part to change form: a table you never needed stopped the whole report. See also #89, #147.
 - #187 Joining pairs chains: limit the group, not the link. A limit on each link (a shorter window, a jump limit) does not stop a gang moving one step at a time from walking the chain into one "fight": anchor the group to where it began and test the limit against the anchor.
 - #189 A redirect the browser can't read failed every stats lookup, and each one paused the whole page: a redirect must carry the permission header too, so ask the address it points at; and a failure that isn't a refusal belongs to the lookup that failed, not the whole page's pause. See also #106, #140.
+- #196 A rule about consecutive readings belongs to one source of readings; a tab taking a schedule over goes on from the last holder's answers only: whSeen takes a poll (EVE) and events (the Local log), and a gap rule for the poll would drop Local-log jumps. Check every caller of a shared function first
 
 **Delivery, privacy and the repository**
 
@@ -3179,3 +3180,19 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   one up by that key, and moves anything tied to it (the eaten tap) to the new one. Test it by replacing the element mid-way, not by hoping the
   redraw doesn't come. When a check flakes only under load, run several copies at once until it fails and read its result for what the page
   did, before blaming the clock. See also #152, #167, #115.
+
+## 196. A rule about consecutive readings belongs to one source of readings; a tab taking a schedule over goes on from the last holder's answers only
+
+- **What happened (build queue 105, 2026-12-12):** the plan for reading EVE for every saved character put its jump rule (F5: two readings
+  connect only when back-to-back, 15 s apart at most) into `whSeen`, so the selected character's EVE readings would follow it too. `whSeen` is
+  also how the Local log reports a jump, timed by its "Channel changed to Local" line, and the log reports nothing while you sit in a system:
+  a jump after more than 15 s in a hole would never have been connected. The same rule, at a fixed 15 s, could never connect a character read
+  every 30 s (no Online permission). During the build, a tab taking the reader over seeded its schedule from every answer it held, its own old
+  ones included, which pushed the re-ask after a new login a minute out.
+- **How it was caught:** the build review listed every caller of `whSeen` (`grep -n "whSeen("`) and read what time each passes; the owner
+  then picked "Only between EVE readings (Recommended)" and "The next reading, on time (Recommended)". The schedule bug was caught by
+  `sso_online_check.py`'s 401-then-new-login case.
+- **Do this instead:** before giving a shared function a rule meant for one kind of input, list its callers and what each passes (a poll's
+  time vs an event's time); put the rule where only that input goes, or pass what decides it (here `cut`, the earlier EVE reading's time).
+  Measure "back-to-back" against the reader's own planned interval, not a fixed number. A tab that takes a schedule over seeds it only from
+  answers newer than its own last one. See also #120, #150.
