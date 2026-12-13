@@ -145,12 +145,21 @@ _tail = r'''
     pg.evaluate("() => switchTab('intel')"); tick(pg, 500)
     # without hover (a phone): a press and hold opens it; the tap that ends it does nothing else; a short tap still arms the chip
     pg.set_viewport_size({'width': 390, 'height': 900}); pg.evaluate("() => { window.__nh = itNoHover; window.itNoHover = () => true; it.armed = null; itRenderLists(); }"); tick(pg, 300)
-    TOUCH = """async ([name, ms, android]) => { const b = [...document.querySelectorAll('#itFeedList .it-chip.p')].find(x => x.querySelector('.nm').textContent === name).querySelector('.grp.co');
-      b.scrollIntoView({block: 'center'}); const r = b.getBoundingClientRect(), o = {bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, clientX: r.left + 4, clientY: r.top + 4};
+    TOUCH = """async ([name, ms, android, swap]) => { let b = [...document.querySelectorAll('#itFeedList .it-chip.p')].find(x => x.querySelector('.nm').textContent === name).querySelector('.grp.co');
+      // 099 (dscan-backlog-13, LESSON #115, #195): this case flaked under load with {'open': 0, 'armed': False}: a redraw of Intel's list inside the
+      // hold replaced the pressed button and the page's hold gave up (fixed in the page, itGrpHoldFind; the swap case below). Here: press a chip
+      // that has stopped moving, as a person does, and for a hold wait for the menu itself (the page's state), not a fixed 650 ms.
+      const frame = () => new Promise(r => requestAnimationFrame(() => r()));
+      b.scrollIntoView({block: 'center'}); let last = '';
+      for(let i = 0; i < 120; i++){ await frame(); const q = b.getBoundingClientRect(), k = q.left + ',' + q.top; if(k === last) break; last = k; }
+      const r = b.getBoundingClientRect(), o = {bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, clientX: r.left + 4, clientY: r.top + 4};
       b.dispatchEvent(new PointerEvent('pointerdown', o));
+      if(swap) setTimeout(() => { const c = b.closest('.it-chip'); c.outerHTML = c.outerHTML; }, 200);   // LESSON #195: the list redrawn under the finger
       if(android){ await new Promise(r => setTimeout(r, 200)); b.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: o.clientX, clientY: o.clientY})); }
-      await new Promise(r => setTimeout(r, ms));
+      if(ms > IT_GRP_HOLD_MS){ const t0 = performance.now(); while(!document.querySelector('.ctx-menu') && performance.now() - t0 < 5000) await frame(); await frame(); }
+      else await new Promise(r => setTimeout(r, ms));
       const n = document.querySelectorAll('.ctx-menu').length;
+      if(!b.isConnected) b = document.elementFromPoint(o.clientX, o.clientY).closest('button[data-it-grp]') || b;   // the release lands on what is under the finger now
       b.dispatchEvent(new PointerEvent('pointerup', o)); b.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, detail: 1, clientX: o.clientX, clientY: o.clientY}));
       await new Promise(r => setTimeout(r, 100));
       const c = b.isConnected ? b.closest('.it-chip') : [...document.querySelectorAll('#itFeedList .it-chip.p')].find(x => x.querySelector('.nm').textContent === name);
@@ -161,6 +170,10 @@ _tail = r'''
     pg.evaluate("() => { it.armed = null; itRenderLists(); }"); tick(pg, 200)
     t3 = pg.evaluate(TOUCH, [P_RLH, 650, True])
     pg.evaluate("() => ctxMenuClose(false)"); tick(pg, 100)
+    pg.evaluate("() => { it.armed = null; document.querySelectorAll('#intelPanel .it-chip.armed').forEach(x => x.classList.remove('armed')); }"); tick(pg, 200)   # t3 left its chip armed
+    t4 = pg.evaluate(TOUCH, [P_RLH, 650, False, True])   # LESSON #195: the chip replaced 200 ms into the hold (a redraw): the menu still opens, its tap still eaten
+    pg.evaluate("() => ctxMenuClose(false)"); tick(pg, 100)
+    check(t4['open'] == 1 and t4['after'] == 1 and not t4['armed'] and t4['fl'] == '', f'without hover: the list redrawn during a hold (a line arrived): the menu still opens on the same chip, its ending tap does nothing else {t4}')
     check(t1['open'] == 1 and t1['after'] == 1 and not t1['armed'] and t1['fl'] == '' and t2['open'] == 0 and t2['armed'] and t2['fl'] == ''
           and t3['open'] == 1 and t3['after'] == 1 and t3['fl'] == '',
           f'without hover: a press and hold opens the menu and its ending tap does nothing else; a short tap arms the chip; Android\'s contextmenu during a hold: one menu {t1} {t2} {t3}')

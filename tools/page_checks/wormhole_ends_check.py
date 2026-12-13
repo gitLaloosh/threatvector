@@ -10,8 +10,9 @@ CCP's wormhole system names from the page's own table; IDs made up; no network. 
   * the Connections list (P22): one row per connection, this side's ID and type, the EOL mark, colour by mass; sort by To kept in tvWhSecs.cn;
     Edit one (ID and type checked as + Add's, life / mass / size / Drifter) and several (life and mass only); no Copy; "→" sets the focus to the
     other system; Delete selected asks first, Cancel keeps it, Delete removes the connection and its ends;
-  * the map: no ID written on the lines; a wormhole mark at each end that has an ID, outside its box; the hover names it; a press on it puts it
-    in the message line; two marks too close share one (one line a side); an old single ID said once; none zoomed far out;
+  * the map (since build queue 099, D9: the end marks went, the owner: "now that we're treating connections as their own entity, we can probably
+    drop the "wormhole" symbols on the connections."): no ID written on the map; the gauge on the line's middle has a card naming each side's ID
+    and type; hovering the gauge shows it, a tap on it (a phone) too; an old single ID says "side not known"; no gauge to press zoomed far out;
   * stored data safe both ways: cb9a995's page (056) saving its chain leaves tvWhEnds as it was; an end of a connection the older page deleted
     is dropped here;
   * a phone: the Age column hidden, "→" 44 px; no sideways scroll;
@@ -36,12 +37,14 @@ SEED = """() => { const T = whTable(), J = T.names.filter(n => /^J\\d{6}$/.test(
 CN = "[...document.querySelectorAll('#whPnSum [data-wh-l=\"cn\"][data-wh-lr]')]"
 ROW = lambda k: f'#whPnSum [data-wh-l="cn"][data-wh-lr="{k}"]'
 E = "JSON.parse(localStorage.getItem('tvWhEnds') || 'null')"
-# the camera on a link's middle at zoom s; returns what the end marks drew for it, and every text written on the canvas
+# the camera on a link's middle at zoom s; returns every text written on the canvas and the link's gauge (where, on the canvas, and its card's text)
 VIEW = """([a, b, s]) => { const M = whS.M, pa = M.P.get(a), pb = M.P.get(b), r = whCv().getBoundingClientRect();
   M.cam = {x: (pa.x + pb.x + WH_NW) / 2 - r.width / 2 / s, y: (pa.y + pb.y + WH_NH) / 2 - r.height / 2 / s, s};
   const T = [], f = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function(t, ...x){ T.push(String(t)); return f.call(this, t, ...x); };
   try{ whDraw(); } finally { CanvasRenderingContext2D.prototype.fillText = f; }
-  const k = whLinkKey(a, b); return {texts: T, all: M.ends.length, ends: M.ends.filter(e => e.key === k).map(e => ({x: e.x, y: e.y, n: e.n, txt: e.txt, box: whHit(whToWorld(e.x, e.y))}))}; }"""
+  const k = whLinkKey(a, b), m = (M.gauges || []).find(g => g.key === k), d = document.createElement('div'); if(m) d.innerHTML = whLnCardHtml(m);
+  return {texts: T, g: m ? {x: (m.q.x - M.cam.x) * s, y: (m.q.y - M.cam.y) * s, txt: d.textContent} : null}; }"""
+POP = "(() => { const p = whS.el.querySelector('.wh-box .sh-pil'); return p && !p.hidden ? p.textContent : ''; })()"
 
 def start(b, html, w, errs, h=900, touch=False):
     ctx = b.new_context(bypass_csp=True, viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch)
@@ -96,7 +99,7 @@ def cases(b, html, parts=('ends', 'list', 'map', 'older')):
             if ev(f"document.querySelector('{ROW(kBC)} .wh-llf').textContent") != 'EOL' or 'cm1' not in ev(f"document.querySelector('{ROW(kBC)}').className"): out.append(f'{tag}: the EOL mark and the mass colour')
             if ev("!!document.querySelector('#whPnSum [data-wh-la=\"copy\"][data-wh-l=\"cn\"]')"): out.append(f'{tag}: connections have no Copy')
             pg.click('#whPnSum .wh-lt.cn [data-wh-ls="to"]'); pg.wait_for_timeout(80)
-            names = ev(f"{CN}.map(r => r.querySelector('.wh-lnm').textContent)")
+            names = ev(f"{CN}.map(r => r.querySelector('.wh-lnnm').textContent)")
             if names != sorted(names) or ev("JSON.parse(localStorage.getItem('tvWhSecs')).cn.k") != 'to': out.append(f'{tag}: sort by To, kept: {names}')
             pg.click('#whPnSum [data-wh-lall="cn"]'); pg.wait_for_timeout(80); pg.click('#whPnSum [data-wh-la="edit"][data-wh-l="cn"]'); pg.wait_for_timeout(80)
             if not ev("!!document.querySelector('#whPnSum .wh-le [data-wh-le=\"life\"]') && !document.querySelector('#whPnSum .wh-le [data-wh-le=\"sig\"]')"): out.append(f'{tag}: Edit several: life and mass only')
@@ -122,26 +125,23 @@ def cases(b, html, parts=('ends', 'list', 'map', 'older')):
             ev("([a, b]) => { whEndSet(whLinkOf(a, b), a, 'QRS-111', 'N062'); whEndSet(whLinkOf(a, b), b, 'TUV-222', 'K162'); whEndSave(); }", [B, C])
             v = ev(VIEW, [B, C, 2.0])
             if any(re.search(r'[A-Z]{3}-\d{3}', t) for t in v['texts']): out.append(f'{tag}: an ID is written on the map: {[t for t in v["texts"] if re.search(r"[A-Z]{3}-", t)][:2]}')
-            ends = v['ends']
-            if len(ends) != 2 or {e['n'] for e in ends} != {B, C} or any(e['box'] is not None for e in ends): out.append(f'{tag}: a mark at each end, outside its box: {ends}')
-            elif not any(e['txt'].startswith('QRS-111 N062 in ') for e in ends): out.append(f'{tag}: each mark names its own side: {[e["txt"] for e in ends]}')
+            g = v['g']
+            if not g: out.append(f'{tag}: a gauge on the connection')
+            elif 'QRS-111 N062' not in g['txt'] or 'TUV-222 K162' not in g['txt']: out.append(f'{tag}: the gauge\'s card names each side\'s ID and type: {g["txt"][:160]!r}')
             else:
-                e0 = next(e for e in ends if e['n'] == B); r = ev("(() => { const r = whCv().getBoundingClientRect(); return [r.x, r.y]; })()")
-                if not touch:
-                    pg.mouse.move(r[0] + e0['x'] + 1, r[1] + e0['y']); pg.wait_for_timeout(80)
-                    if ev("whCv().title") != e0['txt']: out.append(f'{tag}: hovering a mark should show its ID: {ev("whCv().title")!r}')
-                    pg.mouse.move(r[0] + e0['x'] + 80, r[1] + e0['y'] + 80); pg.mouse.click(r[0] + e0['x'], r[1] + e0['y'])
-                else: pg.touchscreen.tap(r[0] + e0['x'], r[1] + e0['y'])
-                pg.wait_for_timeout(120)
-                if 'QRS-111 N062' not in ev("document.querySelector('.wh-msg').textContent"): out.append(f'{tag}: a press on a mark puts its ID in the message line')
-            v = ev(VIEW, [B, C, 0.6])
-            if not (len(v['ends']) == 2 or (len(v['ends']) == 1 and v['ends'][0]['txt'].count('\n') == 1 and 'QRS-111' in v['ends'][0]['txt'] and 'TUV-222' in v['ends'][0]['txt'])): out.append(f'{tag}: two marks too close share one, a line a side: {v["ends"]}')
-            v = ev(VIEW, [A, B, 2.0])
-            if [e['txt'].count('ABC-123') + e['txt'].count('RZL-429') for e in v['ends']] and len(v['ends']) != 2: out.append(f'{tag}: a mark at both ends of A-B: {v["ends"]}')
+                r = ev("(() => { const r = whCv().getBoundingClientRect(); return [r.x, r.y]; })()")
+                if not touch: pg.mouse.move(r[0] + g['x'] + 1, r[1] + g['y'])
+                else: pg.touchscreen.tap(r[0] + g['x'], r[1] + g['y'])
+                pg.wait_for_timeout(150); t = ev(POP)
+                if 'QRS-111 N062' not in t or 'TUV-222 K162' not in t: out.append(f'{tag}: {"a tap on" if touch else "hovering"} the gauge shows its card with both IDs: {t[:120]!r}')
+                if touch: pg.touchscreen.tap(r[0] + 5, r[1] + 300); pg.wait_for_timeout(120)
+                else: pg.mouse.move(r[0] + 5, r[1] + 300); pg.wait_for_timeout(80)
+                if ev(POP): out.append(f'{tag}: the card goes when the pointer leaves (or at the next press)')
             ev("([a, b]) => { const S = whS, k = whLinkKey(a, b); delete S.ends[k]; whEndSave(); }", [A, B])
-            v = ev(VIEW, [A, B, 0.6])
-            if v['ends'] and not (len(v['ends']) == 2 or (v['ends'][0]['txt'].count('RZL-429') == 1 and '(side not known)' in v['ends'][0]['txt'])): out.append(f'{tag}: an old single ID shared: said once: {v["ends"]}')
-            if ev(VIEW, [B, C, 0.3])['all'] != 0: out.append(f'{tag}: no marks zoomed far out')
+            v = ev(VIEW, [A, B, 2.0])
+            if not v['g'] or v['g']['txt'].count('RZL-429') < 1 or '(side not known)' not in v['g']['txt']: out.append(f'{tag}: an old single ID says side not known: {(v["g"] or {}).get("txt", "")[:160]!r}')
+            v = ev(VIEW, [B, C, 0.3])
+            if v['g'] and ev("([x, y]) => whGaugeAt({x, y}, 14)", [v['g']['x'], v['g']['y']]) is not None: out.append(f'{tag}: no gauge to press zoomed far out')
         if not ev("document.documentElement.scrollWidth <= innerWidth"): out.append(f'{tag}: sideways scroll')
         ctx.close()
     if 'older' in parts:
@@ -171,10 +171,12 @@ MUTANTS = [
     ('+ Add\'s ID on the new system\'s end', "if(sig || tc.type) whEndSet(l, to, sig, tc.type || '');", "if(sig || tc.type) whEndSet(l, id, sig, tc.type || '');", ('ends',)),
     ('a connection deleted without asking', "  if(a === 'del'){ if(!sel.size) return; P.ask = {k}; P.edit[k] = null;", "  if(a === 'del'){ if(!sel.size) return; P.ask = null; whAskAct(k + '-yes'); return;", ('list',)),
     ('Edit several changes the type too', "  if(P.edit.cn === '*'){ for(const l of ls){", "  if(P.edit.cn === '*'){ for(const l of ls){ l.mass = ''; ", ('list',)),
-    ('the IDs written on the lines again', "    path(); c.stroke(); c.setLineDash([]); c.lineCap = 'butt';   // 059: no text on the lines any more", "    path(); c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; if(l.sig){ c.fillStyle = C.dim; c.fillText(l.sig, (a.x + b.x) / 2, (a.y + b.y) / 2); }", ('map',)),   # 095: the line drawn by path()
+    ('an ID written on the lines again', "    path(); c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; c.globalAlpha = 1;", "    path(); c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; c.globalAlpha = 1; { const sd = whSide(l, l.a); if(sd){ c.fillStyle = C.dim; c.fillText(sd.sig, a.x, a.y); } }", ('map',)),
+    ('the gauge card without the IDs', "${whKvHtml('In ' + whName(l.a), whSideTxt(l, l.a))}${whKvHtml('In ' + whName(l.b), whSideTxt(l, l.b))}", "", ('map',)),
+    ('no tap on a gauge', "if(g){ whCardShow({g, tap: true}, {x: d.sx, y: d.sy}); return; }", "if(g && false){ whCardShow({g, tap: true}, {x: d.sx, y: d.sy}); return; }", ('map',)),
     ('no mark for an old single ID', "function whSide(l, n){ const e = whEnd(l, n); return e && e.sig ? {sig: e.sig, type: e.type || '', own: true, gone: e.gone || 0} : l.sig ?",
      "function whSide(l, n){ const e = whEnd(l, n); return e && e.sig ? {sig: e.sig, type: e.type || '', own: true, gone: e.gone || 0} : false ?", ('ends',)),
-    ('marks drawn zoomed far out', "if(!sw || s < WH_END_MIN_S) return;", "if(!sw) return;", ('map',)),
+    ('a gauge pressed zoomed far out', "if(!M.gauges || s < WH_FAR_S) return null;", "if(!M.gauges) return null;", ('map',)),
     ('ends of deleted connections kept', "    if(!keys.has(k) || !e || typeof e !== 'object') continue;", "    if(!e || typeof e !== 'object') continue;", ('older',)),
 ]
 
@@ -183,7 +185,7 @@ if __name__ == '__main__':
         b = p.chromium.launch()
         out, errs = cases(b, HTML)
         for o in out: check(False, o)
-        check(not out, 'per-end IDs, the Connections list, the end marks on the map, stored data both ways')
+        check(not out, 'per-end IDs, the Connections list, each side\'s ID in the gauge\'s card, stored data both ways')
         check(not errs, f'no page errors {errs[:3]}')
         for name, old, new, parts in MUTANTS:
             if PAGE.count(old) != 1: check(False, f'mutant "{name}": its line isn\'t in the page once'); continue

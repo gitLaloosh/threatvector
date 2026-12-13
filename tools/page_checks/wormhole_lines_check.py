@@ -5,7 +5,7 @@ connection line.", life "for all wormhole types", "Count down from when set", "G
 
 Six of CCP's J-code systems from the page's own table (INTEL_WH), five connections, one per look, made-up signature IDs; no network. Checks:
   * whLinkAt finds each line 6 px off its middle and nothing far from every line; a box under the point wins over a line;
-  * a right-click on a line opens its menu (the system menu's element, .wh-lnm), the line marked as being edited; four rows (life two); the label
+  * a right-click on a line opens its menu (the system menu's element, .wh-lnm; since 099 the Connections list's name span is .wh-lnnm, so the menu scrolls), the line marked as being edited; four rows (life two); the label
     says when and as what life was set; the pressed buttons are the line's values now; the heading names both ends and their IDs; the Mass icon
     and × top right; the menu on screen;
   * a phone: press and hold on a line opens it; every target 44 px or more;
@@ -254,7 +254,7 @@ MUTANTS = [
     ('whLifeNow not counting', "  const left = H - (now - lt) / 3.6e6; return WH_LIFE_UP", "  return life; const left = H - (now - lt) / 3.6e6; return WH_LIFE_UP", ('menu',)),
     ('lt dropped by whRead', "lt: inf('life', l.life) && Number.isInteger(l.lt) && l.lt > 0 ? l.lt : undefined,", "lt: undefined,", ('menu',)),
     ('the Drifter diamond in lilac', "c.fillStyle = C.dr; c.strokeStyle = C.bg;", "c.fillStyle = C.sp; c.strokeStyle = C.bg;", ('draw',)),
-    ('no repaint when a value now moves', "S.st.links.map(l => whLifeNow(l.life, l.lt)).join(), whSnapOn()]", "whSnapOn()]", ('draw',)),
+    ('no repaint when a value now moves', "S.st.links.map(l => whLifeNow(l.life, l.lt)).join(), whSnapOn(), whLifeKey(S.st.links)]", "whSnapOn()]", ('draw',)),
     ('a read-only map still edits', "  if(btn && btn.getAttribute('aria-disabled') === 'true'){ whMsg(shRoText(fm), true); return; }\n", "", ('ro',)),
     ('Intel doesn\'t read < 12 h', "  if(new RegExp(` ${LT}12 ${HR}`).test(t)) put('life', 'lt12h');\n", "", ('life',)),
     ('lt kept when life is written without one (D16)', "if(v && Number.isInteger(at) && at > 0) l.lt = at; else delete l.lt; }", "if(v && Number.isInteger(at) && at > 0) l.lt = at; }", ('life',)),

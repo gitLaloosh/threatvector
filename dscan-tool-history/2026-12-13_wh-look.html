@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-13 — Wormholes map: a new look, shattered systems, a hold that survives a redraw</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Wormholes map: a new look, shattered systems, a hold that survives a redraw</h1>
+<p><span class="tag">Page</span><span class="tag">Tools</span><span class="tag">Wormholes</span> 2026-12-13 &middot; <code>v2026.12.13.2</code> &middot; branch <code>099-wh-look</code> &middot; build queue 099 (100 folded in) &middot; plan <code>roadmap/wh-map-look-plan.md</code> &middot; mockup <code>Claude outputs/wh_map_look_mockup.html</code></p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner, after four rounds of mockups: "I am happy with the changes we've made so far. let's plan the UI changes with the latest wash+emblem design and queue it." Colours that meant nothing went ("do the colors you're applying to systems intuitively tell the user something?"), coloured borders for status went ("i'm not loving ... the borders colored for home, danger, threat"), and pilots had to be found from across the map.</li>
+<li>Shattered systems (folded in from 100): CCP marks the 75 shattered C1–C6 only by their planets; the page showed nothing.</li>
+<li>Two bugs folded in: the connection-line menu couldn't scroll (095 reused <code>.wh-lnm</code>, which the Connections list's name span already had: <code>overflow:hidden</code> won), and <code>pilot_chip_check</code>'s repeat flake under load (the owner: "fix the issue you mentioned in the next delivery").</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>Cards</b> (<code>whCardDraw</code>): J-space neutral, row 1 class · name · effect icon, row 2 → statics as coloured text on a 20% tint; the class word in a blue-to-violet ramp, six tokens <code>--wh-c1</code> … <code>--wh-c6</code> (D12); k-space and the special classes a 4 px bar on the left (D1); a status washes the card with its icon (D6, "Wash + Emblem"); your tag on a tab across the bottom edge, on the half no line leaves from (3 px corners, outline kept: the owner at the build review); the padlock inside the bottom-right corner; four corner brackets round the system in focus.</li>
+<li><b>Pilots tab</b> (<code>whPilTabs</code>, D4) above each card with pilots, cyan with you among them, else green; it replaces the YOU label and ring and the old count tag (<code>shDrawPilots</code> gone).</li>
+<li><b>Gauges</b> (D7) on each connection's middle: a ring of 24 h by hours left (glow past 24 h), the ship size letter, mass as the face's tint, the Drifter diamond. A dark casing under every line; the way home glows; probably gone is faded and dotted (D10, D11).</li>
+<li><b>Defaults, never stored:</b> a life from the hole's type or its two kinds of space (<code>whLifeDflt</code>, D8), and size S on connections to a C13 (<code>whSizeOf</code>, D15), both drawn at half strength.</li>
+<li><b>Hover cards</b> in the page's popover for a system and a gauge (both sides' IDs and types), instead of the browser's tooltip; the end marks went (D9); a tap on a gauge shows its card on a phone.</li>
+<li><b>Shattered</b>: <code>INTEL_WH.sh</code> from CCP's planets (<code>tools/jump_table_update.py</code>, D17), <code>whShattered</code> (C13 always, C1–C6 by the table, never Thera), a purple bar, the hover card's words and a System panel row (D16). The page's table gets <code>sh</code> from the next Jump table Action pull request; until then only C13 is marked.</li>
+<li><b>Drifter cards</b> by their short name (<code>WH_DR_SHORT</code>, D13).</li>
+<li><b>Far out</b> (zoom under 0.45): tiles you can read, a life dot per line.</li>
+<li><b>Press and hold on a ticker</b> (076's menu): if Intel's list redraws during the hold, the same chip's button is found again (<code>itGrpHoldFind</code>), so the menu still opens and its ending tap is still eaten. LESSON #195.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li>New <code>wormhole_look_check.py</code>: plan section 9's cases at 1440 and 390 px, 22 mutants.</li>
+<li>Changed: <code>wormhole_ends_check.py</code> (the gauge's card holds the IDs), <code>wormhole_menu_check.py</code> (the status as a wash; the hover card), <code>wormhole_statics_check.py</code> (row 2), <code>wormhole_lines_check.py</code> (the draw key), <code>pilot_chip_check.py</code> (waits on the page's state; a case with the chip replaced mid-hold).</li>
+<li><code>tools/jump_table_update.py --self-test</code>: the shattered rule's cases (an "any planet" mutant caught); <code>read_wh</code> also run on CCP's file layout made from the page's own table (100 systems, a C13 with a normal planet refused).</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<p>LESSON #195: a timer that holds the element pressed loses it when the view redraws before it fires; keep its key and look it up again. The chip check's flake looked like a slow machine for four deliveries. Running four copies at once until it failed, then replacing the chip mid-hold, reproduced its exact result: the page's own race, not the clock.</p>
+</body>
+</html>

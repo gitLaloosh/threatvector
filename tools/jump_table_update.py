@@ -53,7 +53,10 @@ that order; cls = one character a system for its wormholeClassID (the system's o
 3698585 only the five Drifter systems carry their own): 1-6, s shattered (13), t Thera (12), d a Drifter system (14-18); eff = one character
 a system for the effect its secondary sun's beacon gives (mapSecondarySuns.effectBeaconTypeID, named in types.jsonl "Class N <effect>
 Effects"): b Black Hole, c Cataclysmic Variable, m Magnetar, p Pulsar, r Red Giant, w Wolf-Rayet, "-" none; effc (build queue 062, E2) = one
-character a system, the N of that beacon's name (its strength: shattered and Drifter systems needn't match their class), "-" none; con = uint16 LE index a
+character a system, the N of that beacon's name (its strength: shattered and Drifter systems needn't match their class), "-" none; sh (build queue
+099, D17, roadmap/wh-map-look-plan.md) = one character a system, 1 when it has planets and every one is CCP's type named "Planet (Shattered)"
+(mapPlanets.jsonl's typeID per solarSystemID; the type found by its name in types.jsonl, never a bare ID), else 0; every class-13 system must be
+shattered (the run stops otherwise), and the count goes into the pull request's text (`shattered: N systems (...)`); con = uint16 LE index a
 system into cons (constellation names, sorted by ID), conr = uint8 a constellation into regions (region names, sorted by ID). Build 3698585:
 2,604 systems, 1,038 with an effect. A change opens the same pull request as a gate change.
 
@@ -102,7 +105,7 @@ def latest_build(text):
 def read_sde():
     files = {}
     if SDE and os.path.isdir(SDE):
-        for n in ('mapStargates.jsonl', 'mapSolarSystems.jsonl', 'mapRegions.jsonl', 'mapConstellations.jsonl', 'mapSecondarySuns.jsonl', 'latest.jsonl'):
+        for n in ('mapStargates.jsonl', 'mapSolarSystems.jsonl', 'mapRegions.jsonl', 'mapConstellations.jsonl', 'mapSecondarySuns.jsonl', 'mapPlanets.jsonl', 'latest.jsonl'):
             p = os.path.join(SDE, n)
             if os.path.exists(p): files[n] = open(p, encoding='utf-8').read()
         tp = os.path.join(SDE, 'types.jsonl')
@@ -114,7 +117,7 @@ def read_sde():
             build = latest_build(fetch(f'{BASE}/latest.jsonl').decode('utf-8'))
             blob = fetch(f'{BASE}/eve-online-static-data-{build}-jsonl.zip')
         with zipfile.ZipFile(io.BytesIO(blob)) as z:
-            for n in ('mapStargates.jsonl', 'mapSolarSystems.jsonl', 'mapRegions.jsonl', 'mapConstellations.jsonl', 'mapSecondarySuns.jsonl'): files[n] = z.read(n).decode('utf-8')
+            for n in ('mapStargates.jsonl', 'mapSolarSystems.jsonl', 'mapRegions.jsonl', 'mapConstellations.jsonl', 'mapSecondarySuns.jsonl', 'mapPlanets.jsonl'): files[n] = z.read(n).decode('utf-8')   # 099: mapPlanets for sh
         zb = blob
         types_lines = lambda: io.TextIOWrapper(zipfile.ZipFile(io.BytesIO(zb)).open('types.jsonl'), encoding='utf-8')
     conns, gates = set(), 0
@@ -143,6 +146,13 @@ def read_sde():
 WH_LO, WH_HI = 31000000, 32000000
 WH_CLS = {1: '1', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 12: 't', 13: 's', 14: 'd', 15: 'd', 16: 'd', 17: 'd', 18: 'd'}
 WH_EFF = {'Black Hole': 'b', 'Cataclysmic Variable': 'c', 'Magnetar': 'm', 'Pulsar': 'p', 'Red Giant': 'r', 'Wolf Rayet': 'w'}
+SH_TYPE_NAME = 'Planet (Shattered)'   # 099 (D17): CCP's planet type, found by name in types.jsonl
+SH_MSG = ''   # 099: the shattered count, for the run's output and the pull request's text
+def wh_shattered(ids, cls, planets, shat):   # 099 (D17): 1 when a system has planets and every one is shattered; every class-13 system must be
+    out = ''.join('1' if planets.get(k) and all(t == shat for t in planets[k]) else '0' for k in ids)
+    bad = [k for k, c, x in zip(ids, cls, out) if c == 's' and x != '1']
+    assert not bad, f'class-13 systems whose planets are not all "{SH_TYPE_NAME}": {bad[:5]}'
+    return out
 def read_wh(files, jsys, regions, rcls, types_lines):
     if not jsys: return None   # a copy without mapSolarSystems.jsonl
     cons, ccls = {}, {}
@@ -154,6 +164,20 @@ def read_wh(files, jsys, regions, rcls, types_lines):
         if line.strip():
             o = json.loads(line)
             if WH_LO <= int(o['solarSystemID']) < WH_HI and o.get('effectBeaconTypeID'): beacon[int(o['solarSystemID'])] = int(o['effectBeaconTypeID'])
+    planets = {}   # 099 (D17): each wormhole system's planet types
+    assert 'mapPlanets.jsonl' in files, 'mapPlanets.jsonl is needed for the shattered systems (INTEL_WH.sh)'
+    for line in files['mapPlanets.jsonl'].splitlines():
+        if line.strip():
+            o = json.loads(line); k = int(o['solarSystemID'])
+            if WH_LO <= k < WH_HI: planets.setdefault(k, []).append(int(o['typeID']))
+    shat = None
+    assert types_lines, 'types.jsonl is needed to find the shattered planet type'
+    with types_lines() as fh:
+        for line in fh:
+            if SH_TYPE_NAME not in line: continue
+            o = json.loads(line)
+            if (o.get('name') or {}).get('en') == SH_TYPE_NAME: assert shat is None, f'two types named {SH_TYPE_NAME!r}'; shat = int(o['_key'])
+    assert shat is not None, f'no type named {SH_TYPE_NAME!r} in types.jsonl'
     bname = {}
     if beacon:
         assert types_lines, 'types.jsonl is needed to name the wormhole effects'
@@ -174,13 +198,20 @@ def read_wh(files, jsys, regions, rcls, types_lines):
             assert mm_ and mm_.group(2) in WH_EFF, f'{nm}: effect beacon {beacon[k]} {bname.get(beacon[k])!r}'
             eff.append(WH_EFF[mm_.group(2)]); effc.append(mm_.group(1))   # 062 (E2): the beacon's own class sets the strength (shattered and Drifter systems included)
         else: eff.append('-'); effc.append('-')
+    sh = wh_shattered(ids, cls, planets, shat)
+    global SH_MSG
+    n_of = lambda c: sum(1 for x, y in zip(cls, sh) if x == c and y == '1')
+    scons = sorted({cons[jsys[k][1]][0] for k, x, y in zip(ids, cls, sh) if y == '1' and x in '123456'})
+    SH_MSG = (f"shattered: {sh.count('1')} systems (" + ', '.join(f'C{c} {n_of(c)}' for c in '123456') + f", C13 {n_of('s')}, Thera {'yes' if n_of('t') else 'no'})"
+              + f", constellations: {', '.join(scons) or 'none'}")
+    print(SH_MSG)
     cids = sorted({jsys[k][1] for k in ids}); ci = {c: i for i, c in enumerate(cids)}
     rids = sorted({cons[c][1] for c in cids}); ri = {r: i for i, r in enumerate(rids)}
     assert len(cids) < 65536 and len(rids) < 256 and all('|' not in jsys[k][0] for k in ids)
     d = [ids[0] - WH_LO] + [ids[i] - ids[i - 1] for i in range(1, len(ids))]
     assert all(0 <= v < 65536 for v in d)
     b64 = lambda f, a: base64.b64encode(struct.pack('<%d%s' % (len(a), f), *a)).decode()
-    return {'systems': len(ids), 'sys': b64('H', d), 'names': '|'.join(jsys[k][0] for k in ids), 'cls': ''.join(cls), 'eff': ''.join(eff), 'effc': ''.join(effc),
+    return {'systems': len(ids), 'sys': b64('H', d), 'names': '|'.join(jsys[k][0] for k in ids), 'cls': ''.join(cls), 'eff': ''.join(eff), 'effc': ''.join(effc), 'sh': sh,
             'con': b64('H', [ci[jsys[k][1]] for k in ids]), 'cons': [cons[c][0] for c in cids], 'conr': b64('B', [ri[cons[c][1]] for c in cids]),
             'regions': [regions.get(r, str(r)) for r in rids]}
 
@@ -256,6 +287,12 @@ if '--self-test' in sys.argv:   # 063: the rule's cases (the plan's C1), offline
         if tenth_band(shown_tenth(v)) != sec_band(v): bad.append(f'band of {v}')
     for s, b, want in ((45, 1, 4), (45, 2, 5), (-85, 0, -8), (3, 1, 1), (-5, 0, 0), (95, 2, 10)):   # what the page showed before 063
         if old_shown(s, b) != want: bad.append(f'old_shown({s}, {b}) = {old_shown(s, b)}, not {want}')
+    # 099 (D17): shattered = planets, every one of CCP's shattered type; a class-13 system that isn't stops the run
+    S_ = 30889
+    for planets_, cls_, want in (({1: [S_, S_]}, '4', '1'), ({1: [S_, 11]}, '4', '0'), ({}, '4', '0'), ({1: [S_]}, 's', '1'), ({1: [S_]}, 't', '1')):
+        if wh_shattered([1], cls_, planets_, S_) != want: bad.append(f'shattered {planets_} class {cls_}: not {want}')
+    try: wh_shattered([1], 's', {1: [S_, 11]}, S_); bad.append('a class-13 system with a normal planet passed')
+    except AssertionError: pass
     print('JUMP TABLE self-test: ' + ('ok' if not bad else f'{len(bad)} problem(s): ' + '; '.join(bad)))
     sys.exit(1 if bad else 0)
 SEC_FLAGGED = []   # 063: (system, value, tenth) for each halfway value not in SEC_CHECKED_IN_GAME, for the pull request's text
@@ -334,7 +371,7 @@ for s in SEC_FLAGGED: print('to check in game:', nm(s[0]), s[0], s[1])
 if NW is not None: NW = dict(NW, build=build if PW is None or any(PW.get(k) != NW[k] for k in NW) else PW.get('build'))
 same_wh = NW is None or PW == NW
 if not same_wh:
-    wh_msg = 'wormhole table: missing' if PW is None else f"wormhole table: differs from build {build} ({PW.get('systems')} → {NW['systems']} systems)"
+    wh_msg = ('wormhole table: missing' if PW is None else f"wormhole table: differs from build {build} ({PW.get('systems')} → {NW['systems']} systems)") + (f'; {SH_MSG}' if SH_MSG else '')   # 099: the shattered count for the owner
     print(wh_msg)
 if not added and not gone and same_map and same_wh:
     msg = f"jump table matches CCP's build {build}: {len(conns)} connections ({gates} gates); the page's table is from build {J['build']}"

@@ -329,7 +329,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   the Feed" and "Open in the Group Analyzer". It is the one shared menu for a press on a thing, `ctxMenuOpen({opener, x, y, name, sub, items})`
   (the map menu's look, `.it-rp-menu.ctx-menu`, fixed to the window; no close button; a scroll closes it only when its opener moved): a new
   menu of that kind (the planned Pilot watch list) adds items to it, never a menu of its own. Names elsewhere that open a group are
-  `gdGoBtnHtml` (`button.gd-go`, one listener, `gdGoInit`). Near You has no tickers since layout D (LESSON #186).
+  `gdGoBtnHtml` (`button.gd-go`, one listener, `gdGoInit`). Near You has no tickers since layout D (LESSON #186). A redraw during the hold
+  doesn't lose it: the same chip's button is found again by its keys (`itGrpHoldFind`, 099, LESSON #195).
   One state per dossier (v2026.12.09.1, build queue 086; roadmap/group-dossier-state-plan.md, the owner: "Factory + gd alias (Recommended)"): the
   Group Analyzer's functions that use its state live inside `gdDossier(cfg)` (its tab, element ids through `gdEl`, storage keys, card name, address
   writer); one copy per tab in `GD_TABS` (the Group tab's `GD_TABS.group`; the Systems tab's at delivery 4). `gd`, `gdOpen`, `gdOpenLink` and `gdNm`
@@ -695,14 +696,14 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   the Probe Scanner's paste (`whScanRows`, every row with an ID, anomalies too) into the system in focus; Lazy update (off by default) removes the
   missing only after a question; one-step Undo in memory; the game's icon shapes redrawn (`WH_SG_ICON`), the game's signal bands as colours.
   Connections: this side's ID per end in `tvWhEnds` (`whSide`; an old single `sig` is "side not known"), colour by mass, EOL mark, →. Every
-  deletion asks first. The map: a small wormhole mark at each end (`whEndMarks`), its side's ID on hover or tap; close marks merge. The
+  deletion asks first. The map: each side's ID in the gauge's hover card (since 099; 059's end marks, `whEndMarks`, went). The
   empty-space menu: Select all, Remove all with a verify step (locked kept). Share beside + Add (046's boxes, `itWhShareHtml('chain')`): `{tv:
   'wormholes', v: 1, sys: [], chain}`, `#wh=` links (deflate-raw, at most `WH_LINK_MAX_CH`), the import checked and merged only on the press
   (`whChainMerge`). New keys, each safe both ways: `tvWhSigs`, `tvWhEnds`, `tvWhSecs` (never `tvWhChain`: `whRead` rebuilds from known fields).
   `wormhole_sigs_check.py`, `wormhole_ends_check.py`, `wormhole_chain_share_check.py`.
   Build queue 051 (part 2, v2026.11.15.2; D25, D26, D34): the system menu (`whMenuOpen`, `.wh-smenu`, role menu, no close button) on a right-click
   or a 0.55 s press and hold on a system (empty space keeps "Add a system here", `.wh-hmenu`): a status as the box's border (`WH_ST`, tokens
-  `--wh-st-*`, named in the menu, the System panel's tag and the box's hover `whHoverTxt`), a tag (`WH_TAG_MAX` 8; on the map in the page's tag
+  `--wh-st-*`, named in the menu, the System panel's tag and the box's hover card; since 099 a wash with its icon, not a border), a tag (`WH_TAG_MAX` 8; on the map in the page's tag
   look, the owner: "the page's"), Lock (`whLocked`: no drag, alone or in a group; Rearrange keeps it; `whRemoveSys` refuses with `WH_LOCKED`'s
   words), Copy the name (else selected in the menu), Remove. Kept in their own key `tvWhMarks` (`whMkRead` / `whMkSave`; part 1's `whRead`
   rebuilds systems from known fields), a locked system's place there too (`whAt`). A press and hold that opened a menu cancels its touchend
@@ -786,6 +787,21 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   long, solid), a Drifter diamond in `--it-wh-drifter`; the tab's tick repaints only when a value now moved (in the draw key). Snapping (section 13): Wormholes
   settings › Map › Snap to the grid (`tvWhSnap`, off by default, `whSnapOn`): a drag's grabbed box's top-left steps on `WH_GRID` (24), the group by the same
   amount, Alt moves freely; while on, the tree uses `WH_SP_GRID` (`whSp`) and rounds its places (`whGridPt`). `wormhole_lines_check.py`.
+  Build queue 099 (v2026.12.13.2; roadmap/wh-map-look-plan.md, mockup `Claude outputs/wh_map_look_mockup.html`; the owner: "let's plan the UI changes
+  with the latest wash+emblem design and queue it.", at the review "3 px, keep outline (Recommended)", "All four as shown (Recommended)"): the map's
+  look. `whCardDraw` draws a card: J-space neutral, the class word in its ramp colour (`--wh-c1`..`--wh-c6`, `WH_CLS_INK`, `whClsInk`; C13, Thera,
+  Drifter `--it-wh`), row 2 the statics as coloured text on a 20% tint; k-space and the specials a 4 px bar, no wash; a status a wash with its icon
+  (`whStIcon`), never a coloured border; your tag on a tab across the bottom edge on the half no line leaves from (`whExits`), 3 px corners; the
+  padlock bottom right; four brackets round the focus; far out (`WH_FAR_S`) tiles you can read. Pilots: a tab above the card (`whPilTabs`: cyan
+  with you, else `--st-online`). A gauge on each line's middle (`M.gauges`): a ring of 24 h by hours left, a glow past it, the size letter, mass as
+  the face, the Drifter diamond. Defaults worked out when drawn, never stored: life (`whLifeOf`, `whLifeDflt`: a type at an end, else
+  `whLifePair` over `IT_WH_TYPE` + `IT_WH_FROM`) and size S to a C13 (`whSizeOf`); half strength, said in the card. Probably gone (`WH_STALE_H`)
+  faded and dotted; the way from Home to the focus glows (`whHomePath`). Hover cards (`whCardShow`, `whSysCardHtml`, `whLnCardHtml`) in `.sh-pil`;
+  a tap on a gauge shows its card (`whGaugeAt`); the draw key moves a quarter hour (`whLifeKey`, LESSON #120). Shattered (D14-D17): `INTEL_WH.sh`
+  from CCP's planets (`tools/jump_table_update.py`), `whShattered` (C13 always, C1-C6 by the table, never Thera; a table without it marks C13
+  only), the purple bar, `whShLine` in the card and the System panel (`whShRowHtml`). Drifter cards by `WH_DR_SHORT`. The ⓘ key draws its icons
+  on opening (`whLegPaint`). The Connections list's name span is `.wh-lnnm` (`.wh-lnm` is the line menu's alone, so it scrolls).
+  `wormhole_look_check.py`.
   Build queue 073 (v2026.11.26.2; roadmap/wh-tree-layout-plan.md, mockup `Claude outputs/wh_tree_mockup.html`; the owner: "ideally, i'd like to be
   able to move a system w/out it automatically moving any others"): a tree per chain from Home (else your first k-space entry; `whLayout`, Home first,
   a parent centred on its children); placed systems (moved, locked or pinned) never move, every other one grows from the nearest placed system above
@@ -816,8 +832,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
     to your own map and, as ops, to the shared map in front; where they are goes to it as `here` (never stored). Remove (the trash button)
     and Revoke all ask first, then revoke at CCP (`chRemove`, `chRevokeAll`), stop tracking and send a `here` without them; EVE's
     authorized-apps page is linked. Switching the selected character reconnects the map in front as it (`chUse`, a new ticket).
-  - **Pilots in a system:** the server's `here` as a count on a box (`shDrawPilots`), the hover list (`shPilShow`, the canvas's own title
-    emptied) and the System panel's Pilots here (`shPilSecHtml`).
+  - **Pilots in a system:** the server's `here` as the pilots tab above a box (`whPilTabs`, 099), the system's hover card's rows (`whSysCardHtml`,
+    the canvas's own title never set) and the System panel's Pilots here (`shPilSecHtml`).
   - **Online pilots only** (v2026.12.12.1, build queue 092; roadmap/online-pilots-plan.md, mockup `Claude outputs/online_pilots_mockup.html`; the owner:
     "default should be set to online only"): a `here` entry may carry `on` (boolean) and `at` (ms, within the last hour, up to 2 minutes ahead; the
     server drops anything else, never refuses); `here()` keeps the newest `at` per pilot, a tie to the entry that knows `on`. The page sends `on: true`

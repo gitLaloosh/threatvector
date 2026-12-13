@@ -7,8 +7,8 @@ Made-up Intel (intel_check.py's folder and stand-ins), CCP's wormhole system nam
   * the empty map is as tall as the full one (to the bottom of the screen), at 1440 and 390 px; adding the first system resizes nothing;
   * the menu: a right-click on a system opens it (a menu: no close button, focus on its first item, the arrows move, Esc closes and gives the
     focus back to the map), on empty space "Add a system here" still opens; "Pin route" and "Routes from here" (build queue 062) in the menu;
-  * status: the six and No status; the box's border in the status colour (read off the canvas), its name in the System panel (the page's tag) and
-    in the box's hover; kept after a reload (tvWhMarks);
+  * status: the six and No status; the card washed in the status colour (read off the canvas; since build queue 099, D6 "Wash + Emblem", in place
+    of the coloured border), its name in the System panel (the page's tag) and in the box's hover card; kept after a reload (tvWhMarks);
   * the tag: cut to 8, shown in the System panel and kept after a reload;
   * Lock: the message (D34's words); the locked system doesn't move when dragged, alone or in a group (the others do); Rearrange leaves it;
     Remove is greyed with "(unlock first)" in the menu and refuses there and in the System panel; a connection touching it can still be deleted;
@@ -32,7 +32,6 @@ check = NS['check']
 PAGE = open(HTML, encoding='utf-8').read()
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 PART1 = '9459b35'   # v2026.11.15.1, the last main with part 1 only: never origin/main, which is this page once it's merged (LESSON #168)
-DANGER = (0xe5, 0x53, 0x4b)
 
 def start(b, html, w, errs, h=1000, touch=False, chain=None):
     ctx = b.new_context(bypass_csp=True, viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch, device_scale_factor=2 if touch else 1)
@@ -55,10 +54,10 @@ AT = """(id) => { const M = whS.M, cv = whCv(); if(!whInView(id)){ whCenter(id);
   const at = () => { const p = M.P.get(id), c = M.cam, r = cv.getBoundingClientRect(); return {x: r.x + (p.x + 56 - c.x) * c.s, y: r.y + (p.y + 24 - c.y) * c.s, ex: r.x + (p.x - c.x) * c.s, ey: r.y + (p.y + 24 - c.y) * c.s, wx: p.x, wy: p.y}; };
   for(let k = 0; k < 6; k++){ const a = at(); if(document.elementFromPoint(a.x, a.y) === cv && document.elementFromPoint(a.ex + 1, a.ey) === cv) return a; M.cam = {...M.cam, x: M.cam.x - 70 / M.cam.s, y: M.cam.y - 90 / M.cam.s}; whDraw(); }   // not under the overview or a panel
   return at(); }"""
-PIX = """([x, y, w]) => { const cv = whCv(), r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1, cx = cv.getContext('2d'); let best = null, bd = 1e9;   // across the border's edge: the pixel nearest the colour w
-  for(let dx = -2; dx <= 3; dx++){ const g = cx.getImageData(Math.round((x - r.x) * d) + dx, Math.round((y - r.y) * d), 1, 1).data, v = [g[0], g[1], g[2], g[3]], dd = Math.abs(v[0] - w[0]) + Math.abs(v[1] - w[1]) + Math.abs(v[2] - w[2]); if(dd < bd){ bd = dd; best = v; } }
-  return best; }"""
 MK = "() => JSON.parse(localStorage.getItem('tvWhMarks') || 'null')"
+# 099 (D6): a status washes the card, strongest at the top: the pixel just inside its top edge, left of the status icon
+TOP = """(id) => { const M = whS.M, cv = whCv(), p = M.P.get(id), c = M.cam, d = window.devicePixelRatio || 1, g = cv.getContext('2d').getImageData(Math.round((p.x + 30 - c.x) * c.s * d), Math.round((p.y + 3 - c.y) * c.s * d), 1, 1).data; return [g[0], g[1], g[2]]; }"""
+def washed(c): return c[0] - c[1] >= 20   # the Dangerous wash: red over the panel's grey
 # 056: the press-and-hold case needs a menu item under the finger once the menu opens (else the release presses nothing and LESSON #167 isn't
 # tested). The menu opens at the press, pushed in from the map's edges: opened at the bottom right it sits where any press near there puts it, so
 # the finger goes on its Home item and the system is moved under it.
@@ -68,13 +67,12 @@ LP_AT = """(id) => { const S = whS, M = S.M, cv = whCv(), r = cv.getBoundingClie
   M.cam = {x: p.x + WH_NW / 2 - x / M.cam.s, y: p.y + WH_NH / 2 - y / M.cam.s, s: M.cam.s}; whDraw();
   return {x: r.x + x, y: r.y + y, on: document.elementFromPoint(r.x + x, r.y + y) === cv && whHit(whToWorld(x, y)) === id}; }"""
 MENU = "() => { const m = document.querySelector('.wh-smenu'); return m && !m.hidden; }"
-# 059: a point on empty map space (no box, no end mark, nothing over the canvas), on the screen
+# 059: a point on empty map space (no box, no gauge or line (099: the end marks went), nothing over the canvas), on the screen
 EMPTY = """() => { const cv = whCv(), r = cv.getBoundingClientRect();
   for(let y = r.height * 0.75; y > 60; y -= 23) for(let x = r.width * 0.5; x < r.width - 20; x += 31){ const X = r.x + x, Y = r.y + y;
-    if(Y < innerHeight - 10 && document.elementFromPoint(X, Y) === cv && whHit(whToWorld(x, y)) === null && !whEndAt(x, y)) return {x: X, y: Y}; }
+    if(Y < innerHeight - 10 && document.elementFromPoint(X, Y) === cv && whHit(whToWorld(x, y)) === null && !whGaugeAt({x, y}, 14) && !whLinkAt({x, y}, 14)) return {x: X, y: Y}; }
   return null; }"""
 
-def near(c, want, tol=40): return c[3] > 200 and all(abs(a - b) <= tol for a, b in zip(c[:3], want))
 
 def menu_on(pg, sid):   # a right-click on the system; if another box lies over that point (a locked system keeps its place while the tree moves), its own menu by script
     a = pg.evaluate(AT, sid)
@@ -120,15 +118,15 @@ def cases(b, html, parts=('empty', 'menu', 'lock', 'copy', 'store', 'all', 'phon
             if pg.evaluate(MENU): out.append('a pick closes the menu')
             mk = pg.evaluate(MK)
             if not mk or (mk['sys'].get(str(j1)) or {}).get('st') != 'danger': out.append(f'the status stored in tvWhMarks: {mk}')
-            a = pg.evaluate(AT, j1); c = pg.evaluate(PIX, [a['ex'], a['ey'], list(DANGER)])
-            if not near(c, DANGER): out.append(f'the box\'s border in the Dangerous colour: {c}')
-            a0 = pg.evaluate(AT, j0); c0 = pg.evaluate(PIX, [a0['ex'], a0['ey'], list(DANGER)])
-            if near(c0, DANGER): out.append('a system with no status keeps its neutral border')
+            a = pg.evaluate(AT, j1); c = pg.evaluate(TOP, j1)
+            if not washed(c): out.append(f'the card washed in the Dangerous colour: {c}')
+            a0 = pg.evaluate(AT, j0); c0 = pg.evaluate(TOP, j0)
+            if washed(c0): out.append(f'a system with no status keeps its neutral card: {c0}')
             sp = pg.evaluate("() => [...document.querySelectorAll('[data-pnb=\"sum\"] .wh-sh .it-gtag.wh-st')].map(e => [e.textContent, e.className])")
             if not sp or sp[0][0] != 'Dangerous' or 'st-danger' not in sp[0][1]: out.append(f'the System panel names the status in the page\'s tag: {sp}')
             pg.mouse.move(a['x'], a['y']); pg.mouse.move(a['x'] + 2, a['y'] + 1); pg.wait_for_timeout(80)
-            ti = pg.evaluate("whCv().title")
-            if 'status: Dangerous' not in ti: out.append(f'the box\'s hover names its status: {ti!r}')
+            ti = pg.evaluate("(() => { const p = whS.el.querySelector('.wh-box .sh-pil'); return p && !p.hidden ? p.textContent : ''; })()")
+            if 'StatusDangerous' not in ti: out.append(f'the box\'s hover card names its status: {ti!r}')
             menu_on(pg, j1); pg.evaluate("() => { document.querySelector('.wh-smenu [data-wh-mtag]').value = 'ABCDEFGHIJKL'; }")
             pg.click('.wh-smenu [data-wh-m="tag"]'); pg.wait_for_timeout(150)
             tg = (pg.evaluate(MK)['sys'].get(str(j1)) or {}).get('tag'); tp = pg.evaluate("() => [...document.querySelectorAll('[data-pnb=\"sum\"] .wh-sh .it-gtag.wh-st')].map(e => e.textContent)")
@@ -137,9 +135,9 @@ def cases(b, html, parts=('empty', 'menu', 'lock', 'copy', 'store', 'all', 'phon
             if (pg.evaluate(MK)['sys'].get(str(j0)) or {}).get('tag') != 'HOME' or pg.evaluate(MENU): out.append('Enter in the tag field sets the tag and closes the menu')
             pg.reload(); pg.wait_for_timeout(500); pg.click('#tabBtnWh'); pg.wait_for_timeout(400)
             pg.evaluate("(id) => whSelect(id)", j1); pg.wait_for_timeout(150)
-            a = pg.evaluate(AT, j1); c = pg.evaluate(PIX, [a['ex'], a['ey'], list(DANGER)])
+            a = pg.evaluate(AT, j1); c = pg.evaluate(TOP, j1)
             sp = pg.evaluate("() => [...document.querySelectorAll('[data-pnb=\"sum\"] .wh-sh .it-gtag.wh-st')].map(e => e.textContent)")
-            if not near(c, DANGER) or sp != ['Dangerous', 'ABCDEFGH']: out.append(f'status and tag kept after a reload: border {c}, panel {sp}')
+            if not washed(c) or sp != ['Dangerous', 'ABCDEFGH']: out.append(f'status and tag kept after a reload: card {c}, panel {sp}')
         e = pg.evaluate("""() => { const cv = whCv(), r = cv.getBoundingClientRect(), v = whFree();
           for(let y = v.t + 20; y < v.b - 20; y += 23) for(let x = v.l + 20; x < v.r - 20; x += 31){ if(whHit(whToWorld(x, y)) === null && document.elementFromPoint(r.x + x, r.y + y) === cv) return [r.x + x, r.y + y]; } return null; }""")
         pg.mouse.click(e[0], e[1], button='right'); pg.wait_for_timeout(150)
@@ -305,7 +303,7 @@ MUTANTS = [
     ('Remove all without its verify step (059)', "  if(a === 'rm'){ m.innerHTML = whHereAskHtml(); whAskFocus(m); whMenuReplace(m); }", "  if(a === 'rm'){ whHereClose(); whRemoveAll(); }", ('all',)),
     ('Remove all takes a locked system (059)', "keep = have.filter(whLocked), go = have.filter(n => !whLocked(n));", "keep = [], go = have;", ('all',)),   # 065a: in whRemoveIds, which Remove all calls
     ('the menu\'s Remove without asking (059)', "    it0.outerHTML = whAskHtml(`Remove ${nm} and its connections?`, [['m-yes', 'Remove'], ['m-no', 'Cancel']]); const sm = S.el.querySelector('.wh-smenu'); whAskFocus(sm); whMenuReplace(sm); return;", "    whMenuClose(true); whRemoveAsk(n); return;", ('lock',)),
-    ('the status drawn on no border', "c.strokeStyle = sc || C.line; c.lineWidth = sc ? 2.2 : 1.2;", "c.strokeStyle = C.line; c.lineWidth = 1.2;", ('menu',)),
+    ('the status not drawn on the card', "mk = whMk(n), st = mk.st || '', sc = st ? C.st[st] : null, W = WH_NW", "mk = whMk(n), st = mk.st || '', sc = null, W = WH_NW", ('menu',)),
 ]
 
 with sync_playwright() as p:
