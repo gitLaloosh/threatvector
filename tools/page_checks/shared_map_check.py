@@ -48,6 +48,10 @@ Checks (the plan's numbers):
      (Recommended)"): life_cases (--life-only): another member gets life and its time; a page still on proto 1 (today's page, made from this
      one: SH_PROTO 1, its strict reader, its three life values) keeps every connection, reads the new values rounded up and no time; its edits
      leave life alone, its life clears the time for everyone; the new page reads arrivals leniently; with their own mutants.
+  108 who's on counts who EVE says is online (Project doc roadmap/sh-online-count-plan.md section 9; the owner: "show N online, N offline"):
+     on_cases (--on-only), the plan's cases 1-8: "3 online, 6 offline" (short "3 on · 6 off" at 390 px, one form shown), online faces first
+     and the rest dimmed, a zero offline left out and a zero online kept, the unknown named under Offline (D9's wording), Online and Offline
+     rows, the Maps list's row, Viewer and not connected unchanged, a here message alone repaints; with their own mutants.
 """
 import sys, os, re, json, time, subprocess, threading, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
@@ -303,7 +307,7 @@ def cases(b):
     check(bool(mid) and fm and fm['conn'] == 'live' and fm['role'] == 'admin' and fm['name'] == 'Home chain', f'8: a new map is in front, live, you its Admin, its panel open to add members ({fm})')
     check(pg.__dict__.get('made_open'), '8: a new map opens its panel')
     top = pg.inner_text('.wh-topl')
-    check('Home chain' in top and '1 on' in top and pg.evaluate("!!document.querySelector('.wh-mapb .sh-dot:not(.off)')"), f'8: the map button names it with a live dot; who\'s on beside it ({top!r})')
+    check('Home chain' in top and '0 online, 1 offline' in top and pg.evaluate("!!document.querySelector('.wh-mapb .sh-dot:not(.off)')"), f'8: the map button names it with a live dot; who\'s on beside it, 108: EVE hasn\'t said you\'re online ({top!r})')
     wsa = pg.evaluate("__wsArgs.map(a => [a[0], a[1]])")
     tickets = [json.loads(bd).get('ticket') for p_, bd in BR.http[h0:] if p_ != '/auth' and bd]
     check(len(wsa) == 1 and wsa[0][0].endswith('/maps/' + mid + '/ws') and wsa[0][1][0] == 'tv1' and wsa[0][1][1].startswith('tk.') and len(wsa[0][1]) == 2,
@@ -784,6 +788,84 @@ LIFE_MUTANTS = [
     ('095: arrivals strict again', "if(!Object.prototype.hasOwnProperty.call(spec, k)) continue; const c", "if(!Object.prototype.hasOwnProperty.call(spec, k)) return null; const c"),
 ]
 
+# 108 (Project doc roadmap/sh-online-count-plan.md section 9; the owner: "show N online, N offline"): who's on counts who EVE says is online.
+# `who` and `here` are handed to the page's own reader (shMsg) as the server would send them; made-up "Mk …" characters, never a live call.
+ON_IDS = [9101, 9102, 9103, 9104, 9105, 9106, 9107, 9108, 9109]
+ON_NM = ['Mk Alpha', 'Mk Bravo', 'Mk Charlie', 'Mk Delta', 'Mk Echo', 'Mk Foxtrot', 'Mk Golf', 'Mk Hotel', 'Mk India']   # initials MA..MI tell the faces apart (no portraits here)
+# mixed: online 2, 5, 8 (not the lowest ids, so "online first" shows); logged off with places 0, 3; a place without on 6; no place 1, 4, 7
+ON_SCENES = {'mixed': (range(9), {2: True, 5: True, 8: True, 0: False, 3: False, 6: None}),
+             'all': (range(3), {0: True, 1: True, 2: True}),
+             'none': (range(4), {0: False, 1: False})}
+ON_FEED = """([who, here]) => { const m = shFront(), J = whTable().ids.filter(i => whIsJ(i)).slice(0, 3);
+  if(who) shMsg(m, JSON.stringify({t: 'who', who}));
+  shMsg(m, JSON.stringify({t: 'here', here: here.map(([id, name, on], k) => ({id, name, sys: J[k % 3], ...(on === null ? {} : {on})}))})); }"""
+ON_PILL = """() => { const b = document.querySelector('.wh-topl .wh-whob'); if(!b) return null;
+  const lab = [...b.querySelectorAll('.mys-use-long, .mys-use-short')].filter(s => s.offsetParent), r = b.getBoundingClientRect();
+  const faces = [...b.querySelectorAll('.sh-av')].map(a => a.classList.contains('sh-more-n') ? a.textContent : [(a.querySelector('img') ? a.querySelector('img').dataset.initials : a.textContent), a.classList.contains('sh-avoff'), getComputedStyle(a).opacity]);
+  return {text: lab.length ? lab.map(s => s.textContent).join('|') : b.lastElementChild.textContent, spans: lab.length, faces, h: Math.round(r.height)}; }"""
+ON_PANEL = """() => { const p = document.querySelector('.wh-pop[data-pop="live"]'); if(!p || p.hidden) return null;
+  return {heads: [...p.querySelectorAll('.sh-h')].map(e => e.textContent).filter(t => t === 'Online' || t === 'Offline' || t === 'On now'),
+          rows: [...p.querySelectorAll('.sh-on')].map(e => e.textContent), unk: [...p.querySelectorAll('.wh-note')].map(e => e.textContent).filter(t => t.startsWith('Status unknown'))}; }"""
+def on_scene(pg, sc, who=True):
+    ix, st = ON_SCENES[sc]
+    w = [{'id': ON_IDS[i], 'name': ON_NM[i]} for i in ix] if who else None
+    pg.evaluate(ON_FEED, [w, [[ON_IDS[i], ON_NM[i], on] for i, on in sorted(st.items())]]); pg.wait_for_timeout(120)
+
+def on_cases(b):
+    errs = []
+    ctx, pg = page(b, A, errs=errs, h=1100)
+    create(pg, 'Online map')
+    on_scene(pg, 'mixed'); p = pg.evaluate(ON_PILL)
+    check(p and p['text'] == '3 online, 6 offline' and p['spans'] == 1, f'108 1: 1440 px: the pill reads "3 online, 6 offline", one of its two forms shown ({p and (p["text"], p["spans"])})')
+    fids = [f[0] for f in p['faces'][:3]] if p else []
+    check(p and fids == ['MC', 'MF', 'MI'] and not any(f[1] for f in p['faces'][:3]) and p['faces'][3] == '+6', f'108 2: the online faces first, then +6 ({p and p["faces"]})')
+    open_pop(pg, 'live'); q = pg.evaluate(ON_PANEL)
+    check(q and q['heads'] == ['Online', 'Offline'] and 'Mk Charlie' in q['rows'][0] and 'Mk Alpha' in q['rows'][1], f'108 5: the panel: Online, then Offline, no On now ({q and (q["heads"], q["rows"])})')
+    check(q and q['unk'] and q['unk'][0].startswith('Status unknown: Mk Bravo, Mk Echo and 2 more (') and 'logged off with the location kept private' in q['unk'][0],
+          f'108 4: unknown (no place, or a place without on) offline and named; logged off with a place not named (D9 wording) ({q and q["unk"]})')
+    pg.evaluate("() => whPopClose()"); open_pop(pg, 'maps')
+    mr = pg.evaluate("(id) => (document.querySelector('.sh-mapi[data-sh-open=\"' + id + '\"]') || {}).textContent || ''", pg.evaluate("sh.front"))
+    check('Shared. Admin. 3 online, 6 offline' in mr, f'108 6: the Maps list\'s row: "3 online, 6 offline" ({mr!r})')
+    pg.evaluate("() => whPopClose()")
+    # 8: one pilot changes to online in a here message, nothing else
+    pg.evaluate(ON_FEED, [None, [[ON_IDS[i], ON_NM[i], True if i == 3 else on] for i, on in sorted(ON_SCENES['mixed'][1].items())]]); pg.wait_for_timeout(120)
+    p = pg.evaluate(ON_PILL)
+    check(p and p['text'] == '4 online, 5 offline', f'108 8: a here message alone repaints the pill ({p and p["text"]!r})')
+    # 3: zeros; 2: nobody online, the faces dimmed as 092's rows are
+    on_scene(pg, 'all'); p = pg.evaluate(ON_PILL)
+    check(p and p['text'] == '3 online', f'108 3: a zero offline is left out ({p and p["text"]!r})')
+    open_pop(pg, 'live'); q = pg.evaluate(ON_PANEL); pg.evaluate("() => whPopClose()")
+    check(q and q['heads'] == ['Online'] and not q['unk'], f'108 5: no Offline row when everyone is online ({q and q["heads"]})')
+    on_scene(pg, 'none'); p = pg.evaluate(ON_PILL)
+    check(p and p['text'] == '0 online, 4 offline', f'108 3: a zero online is kept ({p and p["text"]!r})')
+    check(p and len(p['faces']) >= 3 and all(f[1] and abs(float(f[2]) - 0.55) < 0.01 for f in p['faces'][:3]), f'108 2: nobody online: the faces dimmed (sh-avoff, .55) ({p and p["faces"][:3]})')
+    open_pop(pg, 'live'); q = pg.evaluate(ON_PANEL); pg.evaluate("() => whPopClose()")
+    check(q and q['heads'] == ['Offline'] and q['unk'] and q['unk'][0].startswith('Status unknown: Mk Charlie and Mk Delta ('), f'108 5: no Online row when nobody is online ({q and (q["heads"], q["unk"])})')
+    # 7: a Viewer and a map not connected keep their words
+    pg.evaluate("() => { const m = shFront(); m.role = 'viewer'; shPaint(); }"); v = (pg.evaluate(ON_PILL) or {}).get('text')
+    pg.evaluate("() => { const m = shFront(); m.role = 'admin'; m.conn = 'connecting'; shPaint(); }"); o = (pg.evaluate(ON_PILL) or {}).get('text')
+    pg.evaluate("() => { const m = shFront(); m.conn = 'live'; shPaint(); }")
+    check(v == 'Viewer, read-only' and o == 'Offline, read-only', f'108 7: Viewer and not connected unchanged ({v!r}, {o!r})')
+    ctx.close()
+    # 1: a phone: the short form, the pill 44 px, no sideways scroll
+    ctx, pg = page(b, A, w=390, h=844, touch=True, errs=errs)
+    create(pg, 'Online phone'); on_scene(pg, 'mixed'); p = pg.evaluate(ON_PILL)
+    sx = pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    check(p and p['text'] == '3 on · 6 off' and p['spans'] == 1 and p['h'] >= 44 and sx, f'108 1: 390 px: "3 on · 6 off", one form shown, 44 px, no sideways scroll ({p and (p["text"], p["spans"], p["h"])}, {sx})')
+    ctx.close()
+    return errs
+
+ON_MUTANTS = [
+    ('108: the pill counts who (as before)', "<span>${shOnPillHtml(m, live, s)}</span>", "<span>${escapeHtml(!live ? 'Offline, read-only' : m.role === 'viewer' ? 'Viewer, read-only' : m.who.length + ' on')}</span>"),
+    ('108: faces in who\'s order', "${shFacesHtml(s.all, 3)}", "${shFacesHtml(m.who, 3)}"),
+    ('108: offline faces not dimmed', "x.off ? 'sh-avoff' : ''", "''"),
+    ('108: a zero online dropped too', "(b ? `${a} online, ${b} offline` : `${a} online`)", "(b ? (a ? `${a} online, ${b} offline` : `${b} offline`) : `${a} online`)"),
+    ('108: unknown counted as online', "if(x && x.on === true) on.push(w)", "if(x && x.on !== false) on.push(w)"),
+    ('108: the Maps list counts who (as before)', "${live ? ' ' + shOnText(shOnSplit(m), false) : ''}", "${live ? ` ${m.who.length} on now` : ''}"),
+    ('108: no unknown line', "${shOnUnkHtml(unk)}</div>", "</div>"),
+    ('108: no long and short forms', "<span class=\"mys-use-long\">${escapeHtml(shOnText(s, false))}</span><span class=\"mys-use-short\">${escapeHtml(shOnText(s, true))}</span>", "${escapeHtml(shOnText(s, false))}"),
+]
+
 def phone(b):
     errs = []
     ctx, pg = page(b, A, w=390, h=844, touch=True, errs=errs)
@@ -824,13 +906,15 @@ def main():
         BR = Bridge()
         try:
             OLD_PAGE[0] = old_page_src()
-            errs = acl_cases(b) if '--acl-only' in sys.argv else life_cases(b) if '--life-only' in sys.argv else cases(b) + phone(b) + acl_cases(b) + life_cases(b)   # --acl-only: 094's cases alone; --life-only: 095's
+            ONLY = {'--acl-only': acl_cases, '--life-only': life_cases, '--on-only': on_cases}
+            only = next((f for k, f in ONLY.items() if k in sys.argv), None)
+            errs = only(b) if only else cases(b) + phone(b) + acl_cases(b) + life_cases(b) + on_cases(b)   # --acl-only: 094's cases alone; --life-only: 095's; --on-only: 108's
         finally:
             BR.stop()
         check(not errs, f'9: no page errors ({errs[:3]})')
         if '--no-mutants' not in sys.argv:
             real = fails
-            for name, old, new in ([] if ('--acl-only' in sys.argv or '--life-only' in sys.argv) else MUTANTS):
+            for name, old, new in ([] if only else MUTANTS):
                 if PAGE_SRC.count(old) != 1: print(f'FAIL mutant "{name}": its text is not in the page once'); real += 1; continue
                 PAGE[0] = PAGE_SRC.replace(old, new); fails = 0
                 BR = Bridge()
@@ -842,7 +926,7 @@ def main():
                     sys.stdout.close(); sys.stdout = out; BR.stop()
                 print(('ok   ' if fails else 'FAIL ') + f'mutant "{name}" fails the check')
                 if not fails: real += 1
-            for name, old, new in ([] if '--acl-only' in sys.argv else LIFE_MUTANTS):   # 095: run against its own cases only
+            for name, old, new in ([] if only and only is not life_cases else LIFE_MUTANTS):   # 095: run against its own cases only
                 if PAGE_SRC.count(old) != 1: print(f'FAIL mutant "{name}": its text is not in the page once'); real += 1; continue
                 PAGE[0] = PAGE_SRC.replace(old, new); fails = 0
                 BR = Bridge()
@@ -854,13 +938,25 @@ def main():
                     sys.stdout.close(); sys.stdout = out; BR.stop()
                 print(('ok   ' if fails else 'FAIL ') + f'mutant "{name}" fails the check')
                 if not fails: real += 1
-            for name, old, new in ([] if '--life-only' in sys.argv else ACL_MUTANTS):   # 094: run against its own cases only
+            for name, old, new in ([] if only and only is not acl_cases else ACL_MUTANTS):   # 094: run against its own cases only
                 if PAGE_SRC.count(old) != 1: print(f'FAIL mutant "{name}": its text is not in the page once'); real += 1; continue
                 PAGE[0] = PAGE_SRC.replace(old, new); fails = 0
                 BR = Bridge()
                 out = sys.stdout; sys.stdout = open(os.devnull, 'w')
                 try:
                     try: acl_cases(b)
+                    except Exception: fails += 1
+                finally:
+                    sys.stdout.close(); sys.stdout = out; BR.stop()
+                print(('ok   ' if fails else 'FAIL ') + f'mutant "{name}" fails the check')
+                if not fails: real += 1
+            for name, old, new in ([] if only and only is not on_cases else ON_MUTANTS):   # 108: run against its own cases only
+                if PAGE_SRC.count(old) != 1: print(f'FAIL mutant "{name}": its text is not in the page once'); real += 1; continue
+                PAGE[0] = PAGE_SRC.replace(old, new); fails = 0
+                BR = Bridge()
+                out = sys.stdout; sys.stdout = open(os.devnull, 'w')
+                try:
+                    try: on_cases(b)
                     except Exception: fails += 1
                 finally:
                     sys.stdout.close(); sys.stdout = out; BR.stop()
