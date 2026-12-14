@@ -3,9 +3,14 @@
 // WH_CLS_OPT, whStatics, IT_WH_INFO_TXT, WH_ST, WH_TAG_MAX / whTagClean, the signature patterns WH_SIG_RX / WH_SIGP_RX and WH_SG_ROWS,
 // a system's `who` (40) and `notes` (400). The page checks everything again on arrival (plan 1b).
 // Build queue 095 (v2026.12.12.3): life's seven values and `lt` (IT_WH_INFO_TXT, whLifeNow), PROTO 2, and forVer for a page still on proto 1.
-export const PROTO = 2;                       // the wire version; the server accepts PROTO and PROTO - 1 (build queue 095: 2, life's new values and `lt`)
+// Build queue 107 (delivery 4a; Project doc roadmap/characters-d4a-plan.md section 4): PROTO 3, hello's `share`, `ship` in pilots here, `you` in
+// the hello's answer; a page on proto 2 gets exactly what it got before (forVer), proto 1 is refused (pages before v2026.12.12.3).
+export const PROTO = 3;                       // the wire version; the server accepts PROTO and PROTO - 1 (107: 3, several characters per socket)
 export const SYS_MAX = 1000, LINK_MAX = 2000, SIG_ROWS = 150, SIG_TOTAL = 10000;
 export const MSG_MAX = 65536, OPS_MAX = 200, OPS_PER_MIN = 240, HERE_MAX = 50;
+// 107: a socket may carry up to SHARE_MAX of one browser's characters (the page's CH_MAX); a ship is a type id (G8)
+export const SHARE_MAX = 20, SHIP_MAX = 2147483647;
+export const shipOk = (v) => Number.isInteger(v) && v > 0 && v <= SHIP_MAX;
 // 092 (D1): a pilot here may carry `at`, when its place was read (ms): kept only within the last hour and at most 2 minutes past the server's
 // clock (the game's log time vs this clock, the owner: "Up to 2 minutes ahead (Recommended)"); else dropped, never refused
 export const HERE_AT_PAST = 3600e3, HERE_AT_AHEAD = 120e3;
@@ -51,22 +56,18 @@ export const LINK_F = {
   dr: (v) => v === '' || v === true ? v : null,
   lt: (v) => v === '' || (Number.isInteger(v) && v > 0 && v <= Date.now() + HERE_AT_AHEAD) ? v : null,   // 095 (D10): when life was set (ms), at most the 092 slack ahead
 };
-// 095 (D14, the owner: "Translate for old tabs (Recommended)"): a page on proto 1 refuses a whole connection with a field or value it doesn't know
-// (its shFields), so what goes to its socket is translated: no `lt`, and the four new life values rounded up to one that's still true
-const LIFE_V1 = {lt4h5: 'lt1d', lt12h: 'lt1d', lt16h: 'lt1d', lt2d: ''};
-function linkV1(f){ const o = {...f}; delete o.lt; if(Object.prototype.hasOwnProperty.call(LIFE_V1, o.life)) o.life = LIFE_V1[o.life]; return o; }
-function opV1(op){
-  if(!op || (op.op !== 'link' && op.op !== 'link+') || !op.f) return op;
-  const f = linkV1(op.f), {f: _, ...rest} = op;
-  if(Object.keys(f).length) return {...rest, f};
-  return op.op === 'link+' ? rest : null;   // an add with nothing left is a plain add; a change with nothing left (only `lt`) isn't sent
+// 095 (D14, the owner: "Translate for old tabs (Recommended)") and 107 (P3): each socket gets the messages of its own wire version, one step per
+// version, so proto 2 gets exactly what it got before 107: pilots here without `ship`, the hello's answer without `you`. Proto 1 is refused at
+// hello (107), so there is no step for it. The message passed in is never changed.
+const noShip = (L) => Array.isArray(L) ? L.map(x => { if(!x || typeof x !== 'object' || !('ship' in x)) return x; const {ship: _, ...o} = x; return o; }) : L;
+function toV2(m){
+  if(m.t === 'here') return {...m, here: noShip(m.here)};
+  if(m.t === 'snap' || m.t === 'catchup'){ const {you: _, ...o} = m; if(Array.isArray(o.here)) o.here = noShip(o.here); return o; }
+  return m;
 }
 export function forVer(ver, m){
   if(!(ver < PROTO) || !m || typeof m !== 'object') return m;
-  if(m.t === 'ops' && Array.isArray(m.ops)) return {...m, ops: m.ops.map(opV1).filter(Boolean)};
-  if(m.t === 'catchup' && Array.isArray(m.logs)) return {...m, logs: m.logs.map(L => ({...L, ops: Array.isArray(L.ops) ? L.ops.map(opV1).filter(Boolean) : L.ops}))};
-  if(m.t === 'snap' && m.map && m.map.links) return {...m, map: {...m.map, links: Object.fromEntries(Object.entries(m.map.links).map(([k, f]) => [k, linkV1(f || {})]))}};
-  return m;
+  return toV2(m);
 }
 export const END_F = {sig: LINK_F.sig, type: LINK_F.type, gone: (v) => v === '' || v === true ? v : null};
 const sigTxt = (n) => (v) => { if(v === '') return ''; if(typeof v !== 'string') return null; return v.replace(CTRL_NL, ' ').trim().slice(0, n); };

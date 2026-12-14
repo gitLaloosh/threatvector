@@ -18,9 +18,16 @@ export function dirPut(sql, map, name, acl){
   return true;
 }
 export function dirDrop(sql, map){ if(MAP_ID_RX.test(map)) sql.run('DELETE FROM entry WHERE map = ?', map); return true; }
+// who: {char, corp, alliance}, or (107) {own: [{char, corp, alliance}, ...]}: the maps any of them is let into, each once
 export function dirMine(sql, who){
-  const out = new Map();
-  const q = [['char', who.char], ['corp', who.corp], ['alliance', who.alliance]].filter(([, id]) => Number.isInteger(id) && id > 0);
-  for(const [kind, id] of q) for(const r of sql.all('SELECT map, name FROM entry WHERE kind = ? AND id = ?', kind, id)){ if(out.size >= MINE_MAX) break; out.set(r.map, r.name); }
+  const out = new Map(), L = who && Array.isArray(who.own) && who.own.length ? who.own : [who];
+  const q = [];
+  for(const o of L) if(o) q.push(['char', o.char], ['corp', o.corp], ['alliance', o.alliance]);
+  const seen = new Set();
+  for(const [kind, id] of q){
+    if(!(Number.isInteger(id) && id > 0) || seen.has(kind + id)) continue;
+    seen.add(kind + id);
+    for(const r of sql.all('SELECT map, name FROM entry WHERE kind = ? AND id = ?', kind, id)){ if(out.size >= MINE_MAX) break; out.set(r.map, r.name); }
+  }
   return [...out].map(([id, name]) => ({id, name}));
 }

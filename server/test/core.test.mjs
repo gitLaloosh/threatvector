@@ -132,11 +132,12 @@ test('6. a room: join by role, single-use ticket, Viewer read only, numbered cha
   assert.equal(send(r, m, {t: 'ops', id: 3, ops: [{op: 'clear'}]}).me.e, 'admin-only');
   assert.equal(send(r, m, {t: 'ops', id: 3, ops: [{op: 'sys+', id: J1}, {op: 'sys', id: J1, f: {who: 'z'.repeat(41)}}]}).me.e, 'bad-op', 'a bad op refuses the whole message');
   send(r, m, {t: 'ops', id: 4, ops: [{op: 'link', a: J1, b: J2, f: {mass: 'critical'}}]});
-  const c = send(r, v, {t: 'hello', v: 1, since: 2});
+  const c = send(r, v, {t: 'hello', v: 2, since: 2});
   assert.equal(c.me.t, 'catchup'); assert.equal(c.me.logs.length, 1); assert.equal(c.me.acl, undefined, 'the list goes to Admins and Managers only');
-  assert.equal(send(r, a, {t: 'hello', v: 1}).me.acl.length, 3);
-  assert.equal(send(r, v, {t: 'hello', v: 1, since: 3}).me.logs.length, 0, 'up to date: an empty catch-up');
-  assert.equal(send(r, v, {t: 'hello', v: 1}).me.t, 'snap');
+  assert.equal(send(r, a, {t: 'hello', v: 2}).me.acl.length, 3);
+  assert.equal(send(r, v, {t: 'hello', v: 2, since: 3}).me.logs.length, 0, 'up to date: an empty catch-up');
+  assert.equal(send(r, v, {t: 'hello', v: 2}).me.t, 'snap');
+  assert.equal(send(r, v, {t: 'hello', v: 1}).me.e, 'old-version', '107: proto 1 (pages before v2026.12.12.3) refused');
   const old = send(r, v, {t: 'hello', v: 9}); assert.equal(old.me.e, 'old-version'); assert.equal(old.close, true);
   send(r, a, {t: 'ops', id: 5, ops: [{op: 'clear'}]});
   assert.equal(Object.keys(r.S.sys).length, 0); assert.equal(Object.keys(r.S.pos).length, 0);
@@ -177,13 +178,14 @@ test('8a. pilots here are passed on, never stored, gone when the member leaves; 
   const [r, db] = mkRoom(); const a = {}, v = {};
   r.join(a, tk(9001, 1), NOW); setEntry(r.acl, 'admin', {kind: 'char', id: 9004, role: 'viewer'}); r.join(v, tk(9004, 1), NOW);
   const o = send(r, a, {t: 'here', pilots: [{id: 9001, name: 'Mk Pilot 9001', sys: J1}, {id: 9002, name: 'Mk Pilot 9002', sys: K1}]});
-  assert.equal(o.all.here.length, 2); assert.equal(o.save, true, 'kept in the socket\'s attachment');
+  assert.equal(o.here, true, 'the Worker sends the merged list on its timer (107, H4)'); assert.equal(o.save, true, 'kept in the socket\'s attachment');
+  assert.deepEqual(r.here().map(x => x.id), [9001], '107: a pilot this socket doesn\'t show (9002, not proven by its ticket) is dropped');
   assert.equal(send(r, v, {t: 'here', pilots: [{id: 9004, name: 'x', sys: J1}]}).me.e, 'viewer');
   assert.equal(send(r, a, {t: 'here', pilots: [{id: 9001, name: 'x', sys: 32000001}]}).me.e, 'bad-here', 'only map systems');
   assert.equal(send(r, a, {t: 'here', pilots: Array.from({length: 51}, (_, i) => ({id: 9100 + i, name: 'x', sys: J1}))}).me.e, 'bad-here', '50 at most');
   const all = db.prepare("SELECT group_concat(v) AS v FROM kv").get().v + db.prepare("SELECT group_concat(ops) AS v FROM log").get().v;
   assert.ok(!String(all).includes('Mk Pilot 9002'), 'not in storage or the change log');
-  assert.equal(r.leave(a).here.here.length, 0, 'gone when the member leaves');
+  assert.equal(r.leave(a).here, true, 'the leaver had pilots: a send is due'); assert.equal(r.here().length, 0, 'gone when the member leaves');
 });
 
 test('4a. the directory: a list change updates it, Blocked isn\'t listed, removing an entry or deleting the map drops it', () => {
@@ -201,9 +203,9 @@ test('4a. the directory: a list change updates it, Blocked isn\'t listed, removi
   assert.equal(dirPut(s, 'not-an-id', 'x', []), false);
 });
 
-test('9. build queue 095: seven life values and `lt`; a life without a time clears it; a proto-1 socket gets old values and no `lt`', async () => {
-  const {forVer, PROTO} = await import('../core/rules.mjs');
-  assert.equal(PROTO, 2);
+test('9. build queue 095: seven life values and `lt`; a life without a time clears it (107: proto 1 refused)', async () => {
+  const {PROTO} = await import('../core/rules.mjs');
+  assert.equal(PROTO, 3, '107');
   for(const v of ['lt2d', 'lt1d', 'lt16h', 'lt12h', 'lt4h5', 'eol', 'lt1h']) assert.equal(check({op: 'link', a: J1, b: J2, f: {life: v, lt: NOW}}).f.life, v, v);
   assert.equal(check({op: 'link', a: J1, b: J2, f: {life: 'lt3h'}}), null, 'an unknown life value');
   assert.equal(check({op: 'link', a: J1, b: J2, f: {life: 'lt16h', lt: Date.now()}}).f.lt > 0, true, 'lt kept');
@@ -217,26 +219,14 @@ test('9. build queue 095: seven life values and `lt`; a life without a time clea
   assert.deepEqual(S.links[`${J1}-${J2}`], {life: 'lt16h', lt: NOW});
   apply(S, check({op: 'link', a: J1, b: J2, f: {life: 'eol'}}), NOW);
   assert.deepEqual(S.links[`${J1}-${J2}`], {life: 'eol'}, 'D16: the old time is gone with a life set without one');
-  // forVer: proto 2 as is; proto 1 without lt, the new values rounded up (lt4h5/lt12h/lt16h -> lt1d, lt2d -> not set)
-  const k = `${J1}-${J2}`, ops = {t: 'ops', seq: 5, ops: [{op: 'link', a: J1, b: J2, f: {life: 'lt16h', lt: NOW, mass: 'reduced'}}, {op: 'link', a: J1, b: J2, f: {lt: NOW}},
-    {op: 'link+', a: J1, b: J2, f: {lt: NOW}}, {op: 'link', a: J1, b: J2, f: {life: 'lt2d', lt: NOW}}, {op: 'sys', id: J1, f: {notes: 'x'}}]};
-  assert.deepEqual(forVer(2, ops), ops, 'proto 2: as sent');
-  assert.deepEqual(forVer(1, ops).ops, [{op: 'link', a: J1, b: J2, f: {life: 'lt1d', mass: 'reduced'}}, {op: 'link+', a: J1, b: J2}, {op: 'link', a: J1, b: J2, f: {life: ''}}, {op: 'sys', id: J1, f: {notes: 'x'}}]);
-  for(const [v, w] of [['lt4h5', 'lt1d'], ['lt12h', 'lt1d'], ['lt16h', 'lt1d'], ['lt2d', ''], ['lt1d', 'lt1d'], ['eol', 'eol'], ['lt1h', 'lt1h']])
-    assert.equal(forVer(1, {t: 'snap', map: {sys: {}, links: {[k]: {life: v, lt: NOW}}}}).map.links[k].life, w, `${v} for proto 1`);
-  assert.deepEqual(forVer(1, {t: 'snap', map: {links: {[k]: {life: 'lt12h', lt: NOW, size: 'xl'}}}}).map.links[k], {life: 'lt1d', size: 'xl'}, 'a snapshot without lt');
-  assert.deepEqual(forVer(1, {t: 'catchup', logs: [{seq: 3, ops: [{op: 'link', a: J1, b: J2, f: {life: 'lt4h5', lt: NOW}}]}]}).logs[0].ops, [{op: 'link', a: J1, b: J2, f: {life: 'lt1d'}}], 'a catch-up log too');
-  assert.equal(ops.ops[0].f.lt, NOW, 'the original message is never changed');
-  // a room: a proto-1 socket's hello gets the snapshot translated by the worker (forVer of its me); the room keeps the version
-  const [r] = mkRoom(), a = {}, o = {};
-  r.join(a, tk(9001, 98000099), NOW); r.join(o, tk(9002, 98000001), NOW);
-  send(r, a, {t: 'hello', v: 2}); send(r, o, {t: 'hello', v: 1});
-  assert.equal(r.socks.get(o).ver, 1); assert.equal(r.socks.get(a).ver, 2);
+  // 107: proto 1 is refused at hello (pages before v2026.12.12.3), so its translation went; a life without a time still clears lt
+  const [r] = mkRoom(), a = {};
+  r.join(a, tk(9001, 98000099), NOW);
+  assert.equal(send(r, a, {t: 'hello', v: 1}).me.e, 'old-version');
+  send(r, a, {t: 'hello', v: 2});
   send(r, a, {t: 'ops', id: 1, ops: [{op: 'sys+', id: J1}, {op: 'sys+', id: J2}, {op: 'link+', a: J1, b: J2, f: {life: 'lt16h', lt: NOW}}]});
-  const snap = send(r, o, {t: 'hello', v: 1}).me;
-  assert.deepEqual(forVer(r.socks.get(o).ver, snap).map.links[k], {life: 'lt1d'});
-  assert.equal(r.view().links[k].lt, NOW, 'the stored map keeps lt');
-  const old = send(r, o, {t: 'ops', id: 2, ops: [{op: 'link', a: J1, b: J2, f: {life: 'eol'}}]});
-  assert.deepEqual(r.view().links[k], {life: 'eol'}, 'D16: an old tab\'s life clears lt on the server');
-  assert.deepEqual(old.all.ops[0].f, {life: 'eol', lt: ''}, 'and newer tabs are told to clear it');
+  assert.equal(r.view().links[`${J1}-${J2}`].lt, NOW, 'the stored map keeps lt');
+  const old = send(r, a, {t: 'ops', id: 2, ops: [{op: 'link', a: J1, b: J2, f: {life: 'eol'}}]});
+  assert.deepEqual(r.view().links[`${J1}-${J2}`], {life: 'eol'}, 'D16: a life with no time clears lt on the server');
+  assert.deepEqual(old.all.ops[0].f, {life: 'eol', lt: ''}, 'and every tab is told to clear it');
 });
