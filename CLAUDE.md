@@ -194,7 +194,10 @@ trip comes back without it or ESI answers 403 (the owner, 032). So:
   "EVE features". Opening the tab renews each other saved character once an hour at most (`chCheckAll`, `chk`; E11): EVE refusing marks
   the row, nothing revoked. A ▾ beside the Pilot lamp (`#profileSw`, `chSwOpen`, the shared `ctxMenuOpen` with `menuitemradio` items)
   switches the selected character (`chUse`); only the first character added becomes the selected one (E4); removing the selected one hands
-  Your pilot to the next saved one (E5); a typed pilot leaves none selected and pauses the EVE features (E6).
+  Your pilot to the next saved one (E5); a typed pilot leaves none selected and pauses the EVE features (E6). Since build queue 109 (ridden on 106; roadmap/sw-icons-plan.md):
+  its list holds only the characters; Add character and Manage characters are icons in its heading (`ctxMenuOpen`'s `o.tools`, `button.sh-ico`);
+  every shared menu is no taller than the window and only its list scrolls; with `CH_MAX` saved, a new character's box says so before the trip to EVE
+  (`chFullHtml`; SSO-09 stays for another tab).
 - **CCP's button image stays as CCP made it** (DLA 7.2; one of its four images, black large here): hover and focus are drawn on the
   `<button>` around it, never a filter, opacity or resize on the image.
 - **The token is checked** (`ssoVerify`): the JWKS key its kid names, RS256 + RSA or ES256 + P-256 only; iss, aud (the Client ID and
@@ -820,6 +823,14 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   only), the purple bar, `whShLine` in the card and the System panel (`whShRowHtml`). Drifter cards by `WH_DR_SHORT`. The ⓘ key draws its icons
   on opening (`whLegPaint`). The Connections list's name span is `.wh-lnnm` (`.wh-lnm` is the line menu's alone, so it scrolls).
   `wormhole_look_check.py`.
+  Build queue 106 (v2026.12.14.3; roadmap/combat-sites-plan.md, mockup `Claude outputs/combat_sites_mockup.html`; the owner: "information on combat
+  sites by wh class > site name ... dps/tank required ... a "triggers" view"): Sites on the header after Types (`data-wh-pop="sites"`, `WH_CS_SVG`), a
+  `.wh-pop` by class C1-C6 (opens on the class in focus, `whCsFocus`), each class's 4 combat, 2 data, 2 relic sites; Site view (hardest wave, reps to
+  break, HP, blue loot, Your DPS per class in `tvWhCsDps`) and Triggers view (kill order `whCsOrder`: scram, web, neut, then remote repairers, then
+  damage; the trigger last). The figures are worked out on the page (`whCsWave`, `whCsSite`) from `data/wh-sites.json`, fetched once on the first opening
+  (`whCsLoad`, the one same-origin fetch: connect-src `'self'`; WH-07); the file is made only by `tools/gen_wh_sites.py` from the hand-kept
+  `tools/wh_sites.txt` (players' wave reports adapted from the EVE University wiki, CC BY-SA 4.0, NOTICE.md) and CCP's Sleeper stats, never by hand.
+  `combat_sites_check.py`.
   Build queue 073 (v2026.11.26.2; roadmap/wh-tree-layout-plan.md, mockup `Claude outputs/wh_tree_mockup.html`; the owner: "ideally, i'd like to be
   able to move a system w/out it automatically moving any others"): a tree per chain from Home (else your first k-space entry; `whLayout`, Home first,
   a parent centred on its children); placed systems (moved, locked or pinned) never move, every other one grows from the nearest placed system above

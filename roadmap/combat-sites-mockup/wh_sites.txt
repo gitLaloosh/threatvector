@@ -1,0 +1,260 @@
+# Combat sites guide: wave data adapted from the EVE University wiki's per-site pages (https://wiki.eveuniversity.org, CC BY-SA 4.0,
+# https://creativecommons.org/licenses/by-sa/4.0/): counts reorganised, triggers marked with *, notes rewritten. Read 2026-12-12.
+# Format: SITE|class|kind (a combat, d data, r relic)|name|blue loot ISK|page edited; W: a wave (count name, * = trigger, 0-1 = may spawn);
+# E: 1st | 2nd capital escalation; T: N text = an action trigger after wave N; R: random = triggers are random; N: a note (our words)
+SITE|1|a|Perimeter Ambush Point|8600000|2023-01-15
+W: 2 Vigilant Sentry Tower; 1 Emergent Escort; 1 Awakened Escort*
+W: 3 Emergent Patroller; 2 Awakened Escort*
+W: 2 Awakened Escort; 2 Awakened Patroller
+SITE|1|a|Perimeter Camp|9600000|2025-03-07
+W: 2 Vigilant Sentry Tower; 4 Emergent Patroller; 2 Emergent Watchman*
+W: 5 Emergent Patroller; 3 Emergent Watchman; 1 Awakened Patroller*
+W: 2 Emergent Patroller; 2 Awakened Patroller; 1 Awakened Watchman
+SITE|1|a|Phase Catalyst Node|7400000|2023-01-15
+W: 4 Vigilant Sentry Tower*; 2 Emergent Escort; 4 Emergent Watchman
+W: 1 Awakened Escort*; 2 Awakened Patroller
+W: 6 Emergent Patroller; 3 Emergent Watchman
+N: highest DPS of the C1 sites; many frigates
+SITE|1|a|The Line|10400000|2023-01-15
+W: 0-4 Emergent Patroller; 3 Emergent Watchman; 1 Awakened Watchman*
+W: 3 Emergent Escort; 2 Awakened Patroller*
+W: 5 Awakened Watchman
+N: wave 3 may spawn early (seen with all but one wave-2 trigger dead); wave 3 neuts hard: passive tank; site 100-150 km across, waves 70-90 km out
+SITE|1|d|Unsecured Perimeter Amplifier|10200000|2023-01-15
+W: 2 Awakened Patroller*
+W: 3 Emergent Watchman; 3 Awakened Escort*
+W: 2 Awakened Escort; 2 Awakened Watchman
+SITE|1|d|Unsecured Perimeter Information Center|11800000|2023-01-15
+W: 3 Emergent Patroller; 1 Emergent Watchman; 1 Awakened Patroller*
+W: 1 Emergent Escort; 3 Awakened Patroller*
+W: 2 Emergent Patroller; 2 Awakened Patroller; 3 Awakened Watchman
+SITE|1|r|Forgotten Perimeter Coronation Platform|12800000|2023-01-15
+W: 1 Emergent Escort; 2 Emergent Patroller; 2 Awakened Patroller*
+W: 1 Emergent Escort; 3 Awakened Patroller*
+W: 3 Emergent Patroller; 2 Awakened Patroller; 3 Awakened Watchman
+SITE|1|r|Forgotten Perimeter Power Array|9200000|2023-01-15
+W: 2 Awakened Patroller*
+W: 3 Emergent Watchman; 3 Awakened Escort*
+W: 2 Awakened Escort; 2 Awakened Watchman
+SITE|2|a|Perimeter Checkpoint|12900000|2025-03-07
+W: 2 Vigilant Sentry Tower; 2 Emergent Patroller; 2-3 Awakened Patroller*
+W: 2 Awakened Escort; 2 Awakened Patroller*
+W: 3 Emergent Patroller; 1 Sleepless Patroller
+N: waves spawn 50-110 km out
+SITE|2|a|Perimeter Hangar|15600000|2023-01-15
+W: 2 Emergent Watchman; 3 Awakened Patroller*
+W: 2 Awakened Escort*; 1 Sleepless Watchman
+W: 2 Awakened Escort; 1 Sleepless Escort
+SITE|2|a|The Ruins of Enclave Cohort 27|15600000|2023-01-15
+W: 6 Emergent Patroller*; 0-1 Sleepless Patroller
+W: 1 Emergent Watchman; 5 Awakened Patroller*
+W: 0-1 Sleepless Escort
+N: the last wave may not spawn (seen when wave 1 had no battleship)
+SITE|2|a|Sleeper Data Sanctuary|11600000|2024-06-23
+W: 3 Vigilant Sentry Tower; 3 Emergent Patroller; 2 Awakened Escort*
+W: 4 Emergent Escort; 1 Sleepless Escort*
+W: 1 Sleepless Outguard
+SITE|2|d|Unsecured Perimeter Comms Relay|18300000|2024-06-29
+W: 3 Awakened Patroller; 2 Awakened Watchman*; 0-1 Sleepless Outguard
+W: 2 Emergent Watchman; 1 Sleepless Patroller*
+W: 2 Emergent Patroller; 1 Sleepless Escort; 1 Sleepless Watchman
+SITE|2|d|Unsecured Perimeter Transponder Farm|26700000|2024-06-23
+W: 2 Emergent Escort*; 1 Emergent Patroller; 3 Awakened Patroller
+W: 2 Emergent Escort; 4 Awakened Patroller*; 1 Awakened Watchman
+W: 4 Emergent Escort*; 4 Emergent Patroller; 1 Sleepless Patroller
+W: 4 Emergent Escort; 3 Awakened Escort; 5 Awakened Patroller
+SITE|2|r|Forgotten Perimeter Gateway|19100000|2024-06-23
+W: 4 Awakened Patroller; 1 Awakened Watchman*
+W: 2 Emergent Watchman; 1 Sleepless Patroller*
+W: 4 Emergent Patroller; 1 Sleepless Escort; 1 Sleepless Watchman
+SITE|2|r|Forgotten Perimeter Habitation Coils|25400000|2024-06-29
+W: 2 Emergent Escort*; 2 Emergent Patroller; 3 Awakened Patroller
+W: 4 Emergent Escort; 4 Awakened Patroller*
+W: 4 Emergent Escort; 4 Emergent Patroller; 1 Sleepless Patroller*
+W: 3 Emergent Escort; 2 Awakened Escort; 1 Awakened Patroller; 1 Sleepless Watchman
+SITE|3|a|Fortification Frontier Stronghold|41100000|2025-03-07
+W: 2 Emergent Defender; 2 Awakened Defender*
+W: 2 Awakened Defender; 2 Awakened Upholder*
+W: 2 Awakened Defender; 1 Awakened Preserver; 1 Awakened Upholder; 1 Sleepless Upholder
+N: no warp scrambling; killing the last wave's Awakened Preserver despawns the site early; waves 1 and 3 on the Enclave, wave 2 50-60 km off
+SITE|3|a|Outpost Frontier Stronghold|45100000|2023-01-15
+W: 3 Wakeful Sentry Tower; 1 Sleepless Defender*
+W: 4 Awakened Defender*
+W: 4 Emergent Defender; 2 Sleepless Defender
+N: no neuts; sentries first; about 20 minutes solo
+SITE|3|a|Solar Cell|43000000|2025-01-19
+W: 1 Emergent Preserver*; 1 Awakened Upholder; 0-1 Sleepless Defender
+W: 2 Emergent Defender; 2 Emergent Upholder*; 3 Awakened Defender; 1 Awakened Upholder
+W: 2 Awakened Defender; 1 Sleepless Defender; 1 Sleepless Preserver
+N: the only C3 anomaly with warp disruption; killing the last wave's Preserver despawns the site early
+SITE|3|a|The Oruze Construct|41600000|2026-08-02
+W: 2 Wakeful Sentry Tower; 4 Awakened Upholder*; 0-1 Awakened Preserver
+W: 4 Emergent Defender; 1 Sleepless Defender*
+W: 2 Awakened Preserver; 1 Sleepless Upholder
+N: killing the last wave's Sleepless Upholder despawns the site; rats sit far off (players warp to the snake-shaped asteroid at 100 km)
+SITE|3|d|Unsecured Frontier Database|88400000|2024-06-11
+W: 3 Emergent Preserver*; 3 Awakened Defender
+W: 4 Awakened Defender*; 4 Awakened Upholder
+W: 3 Emergent Defender; 3 Awakened Upholder; 1 Sleepless Upholder*
+W: 2 Emergent Preserver; 3 Awakened Upholder; 2 Sleepless Upholder
+N: heavy neuting; drones on passive; triggers last
+SITE|3|d|Unsecured Frontier Receiver|75100000|2023-01-15
+W: 5 Emergent Defender; 3 Awakened Preserver*
+W: 3 Awakened Defender; 1 Awakened Preserver*; 3 Awakened Upholder
+W: 3 Emergent Upholder; 1 Sleepless Defender*
+W: 4 Emergent Defender; 2 Sleepless Preserver
+N: wave 3's battleship starts wave 4 when attacked, not when killed; drones on passive; triggers last
+SITE|3|r|Forgotten Frontier Quarantine Outpost|76500000|2023-01-15
+W: 6 Emergent Defender; 3 Awakened Preserver*
+W: 3 Awakened Defender*; 2 Awakened Preserver; 3 Awakened Upholder
+W: 4 Emergent Upholder*; 1 Sleepless Defender
+W: 4 Emergent Defender; 2 Sleepless Preserver
+N: triggers last; some neut pressure
+SITE|3|r|Forgotten Frontier Recursive Depot|92500000|2023-01-15
+W: 4 Emergent Preserver; 2 Awakened Defender*
+W: 3 Awakened Defender*; 4 Awakened Upholder
+W: 2 Emergent Defender; 2 Awakened Upholder; 2 Sleepless Upholder*
+W: 2 Emergent Preserver; 1 Awakened Upholder; 3 Sleepless Upholder
+N: triggers last
+SITE|4|a|Frontier Barracks|86700000|2023-01-15
+W: 1 Sleepless Preserver*; 1 Sleepless Upholder
+W: 2 Awakened Preserver; 3 Sleepless Upholder*
+W: 3 Emergent Preserver; 4 Awakened Preserver; 2 Sleepless Preserver
+SITE|4|a|Frontier Command Post|92300000|2023-01-15
+W: 5 Wakeful Sentry Tower; 4 Emergent Defender; 4 Emergent Preserver*
+W: 4 Emergent Upholder; 6 Awakened Defender*; 2 Sleepless Defender
+W: 2 Awakened Defender; 2 Awakened Preserver; 3 Sleepless Preserver
+N: the last wave's Awakened Preservers complete the site when killed
+SITE|4|a|Integrated Terminus|55300000|2023-01-15
+W: 4 Wakeful Sentry Tower; 3 Emergent Upholder; 4 Awakened Defender*
+W: 2 Emergent Preserver; 2 Awakened Preserver; 4 Awakened Upholder*
+W: 4 Emergent Defender; 2 Emergent Upholder; 1 Sleepless Safeguard
+N: easiest C4 anomaly; a well-tanked battleship or T3 cruiser; wiki wave totals 574 / 384 / 782 DPS
+SITE|4|a|Sleeper Information Sanctum|81800000|2023-01-15
+W: 2 Awakened Upholder; 2 Sleepless Preserver*; 0-2 Emergent Upholder
+W: 3 Sleepless Defender; 1 Sleepless Safeguard*
+W: 2 Emergent Preserver; 3 Emergent Upholder; 2 Awakened Preserver; 2 Awakened Upholder
+N: the last wave's Awakened Preservers finish the site when killed
+SITE|4|d|Unsecured Frontier Digital Nexus|115000000|2025-01-30
+W: 4 Emergent Defender; 6 Awakened Defender; 0-1 Sleepless Safeguard
+W: 4 Emergent Preserver; 4 Awakened Defender; 3 Sleepless Defender*
+W: 4 Sleepless Safeguard
+T: 1 hacking any can starts wave 2
+N: the wave-1 Safeguard comes only when a Talocan relic can spawns
+SITE|4|d|Unsecured Frontier Trinary Hub|115000000|2023-01-15
+W: 4 Emergent Defender; 1 Sleepless Preserver; 0-1 Sleepless Defender
+W: 4 Awakened Defender; 2 Sleepless Preserver*
+W: 2 Sleepless Defender; 2 Sleepless Preserver
+T: 1 failing a hack on a can starts wave 2
+N: the wave-1 Defender comes only when a Talocan relic can spawns; waves match Evacuation Center's (possible copy on the wiki)
+SITE|4|r|Forgotten Frontier Conversion Module|115000000|2023-01-15
+W: 1 Wakeful Sentry Tower; 6 Emergent Defender; 6 Awakened Defender; 1 Sleepless Upholder; 0-1 Sleepless Safeguard
+W: 5 Emergent Defender; 5 Awakened Defender; 3 Sleepless Defender*
+W: 4 Sleepless Safeguard
+T: 1 failing a hack on a can starts wave 2
+N: the wave-1 Safeguard comes only when a Talocan relic can spawns
+SITE|4|r|Forgotten Frontier Evacuation Center|115000000|2023-01-15
+W: 4 Emergent Defender; 1 Sleepless Preserver*; 0-1 Sleepless Defender
+W: 4 Awakened Defender; 2 Sleepless Preserver*
+W: 2 Sleepless Defender; 2 Sleepless Preserver
+N: the wave-1 Defender comes only when a Talocan relic can spawns; waves match Trinary Hub's (possible copy on the wiki)
+SITE|5|a|Core Garrison|253000000|2024-06-12
+W: 3 Restless Sentry Tower; 5 Emergent Sentinel; 5 Awakened Sentinel*
+W: 6 Emergent Keeper*; 3 Sleepless Sentinel
+W: 5 Awakened Sentinel; 3 Awakened Keeper; 3 Sleepless Sentinel*
+W: 3 Emergent Warden; 2 Awakened Sentinel; 2 Sleepless Keeper
+E: 6 Sleepless Guardian | 8 Sleepless Guardian
+SITE|5|a|Core Stronghold|234900000|2024-06-12
+W: 6 Restless Sentry Tower; 4 Emergent Sentinel*
+W: 2 Sleepless Keeper; 2 Sleepless Warden*
+W: 6 Emergent Warden; 7 Awakened Sentinel*
+W: 4 Awakened Warden; 2 Sleepless Keeper; 3 Sleepless Warden
+E: 6 Sleepless Guardian | 8 Sleepless Guardian
+SITE|5|a|Oruze Osobnyk|164700000|2023-01-15
+W: 4 Emergent Sentinel; 1 Sleepless Keeper; 3 Sleepless Sentinel*
+W: 6 Awakened Sentinel; 1 Sleepless Guardian*
+W: 4 Emergent Keeper; 2 Emergent Warden; 3 Awakened Warden
+E: 6 Sleepless Guardian | 8 Sleepless Guardian
+SITE|5|a|Quarantine Area|146900000|2023-01-15
+W: 4 Restless Sentry Tower; 3 Emergent Escort; 2 Awakened Keeper; 1 Sleepless Sentinel
+W: 4 Awakened Sentinel; 2 Sleepless Sentinel
+W: 5 Emergent Sentinel; 3 Awakened Warden; 2 Sleepless Keeper
+E: 6 Sleepless Guardian | 8 Sleepless Guardian
+R: random
+N: triggers are random
+SITE|5|d|Unsecured Frontier Enclave Relay|329900000|2023-01-15
+W: 3 Sleepless Keeper*; 0-1 Sleepless Sentinel
+W: 5 Emergent Keeper; 4 Awakened Warden; 2-3 Sleepless Keeper*
+W: 3 Emergent Keeper; 4 Emergent Warden; 3 Awakened Sentinel; 4 Awakened Warden; 2 Sleepless Keeper*
+W: 3 Emergent Warden; 3 Awakened Warden; 5 Sleepless Warden
+E: 6 Sleepless Guardian | 8 Sleepless Guardian
+N: 114 M of the blue loot is in the waves before hacking; the wave-1 Sentinel comes only when a Talocan relic can spawns
+SITE|5|d|Unsecured Frontier Server Bank|272100000|2023-01-15
+W: 5 Emergent Sentinel; 5 Awakened Keeper*
+W: 3 Emergent Keeper; 3 Emergent Warden; 4 Awakened Keeper*; 2 Awakened Sentinel; 4 Awakened Warden
+W: 5 Emergent Warden; 2 Sleepless Keeper*; 1 Sleepless Sentinel
+W: 2 Awakened Keeper; 3 Awakened Warden; 2 Sleepless Keeper; 2 Sleepless Warden
+E: 6 Sleepless Guardian | 8 Sleepless Guardian
+SITE|5|r|Forgotten Core Data Field|279000000|2023-01-15
+W: 5 Emergent Sentinel; 5 Awakened Keeper*
+W: 4 Emergent Keeper; 4 Emergent Warden; 3 Awakened Keeper*; 2 Awakened Sentinel; 3 Awakened Warden
+W: 6 Emergent Warden; 2 Sleepless Keeper*; 2 Sleepless Sentinel
+W: 2 Awakened Keeper; 2 Awakened Warden; 2 Sleepless Keeper; 2 Sleepless Warden
+E: 6 Sleepless Guardian | 8 Sleepless Guardian
+SITE|5|r|Forgotten Core Information Pen|330000000|2023-01-15
+W: 3 Sleepless Keeper*; 0-1 Sleepless Sentinel
+W: 4 Emergent Keeper; 4 Awakened Warden; 2 Sleepless Keeper
+W: 3 Emergent Keeper; 3 Emergent Warden; 3 Awakened Sentinel; 4 Awakened Warden*; 3 Sleepless Keeper
+W: 4 Emergent Warden; 4 Awakened Keeper; 5 Sleepless Keeper
+T: 3 hacking or failing 1-3 cans starts wave 3 (at random)
+N: the wave-1 Sentinel comes only when a Talocan relic can spawns
+SITE|6|a|Core Citadel|610100000|2023-01-15
+W: 1 Sleepless Keeper; 1 Sleepless Sentinel; 1 Sleepless Warden*
+W: 8 Emergent Keeper; 3 Sleepless Sentinel; 1 Sleepless Warden*
+W: 8 Emergent Keeper; 3 Sleepless Keeper*; 3 Sleepless Warden
+W: 8 Emergent Keeper; 2 Sleepless Guardian
+E: 6 Sleepless Warden | 8 Sleepless Warden
+SITE|6|a|Core Bastion|455600000|2023-01-15
+W: 3 Restless Sentry Tower; 2 Sleepless Sentinel; 3 Awakened Sentinel; 3 Awakened Warden; 3 Awakened Keeper; 3 Emergent Keeper*; 3 Emergent Sentinel
+W: 4 Awakened Sentinel; 4 Awakened Warden*; 4 Sleepless Keeper
+W: 6 Emergent Warden; 5 Awakened Warden; 5 Sleepless Guardian*
+W: 4 Sleepless Sentinel; 2 Sleepless Guardian
+E: 6 Sleepless Warden | 8 Sleepless Warden
+SITE|6|a|Strange Energy Readings|293000000|2023-01-15
+W: 5 Awakened Warden*; 5 Emergent Keeper; 0-2 Sleepless Keeper
+W: 6 Awakened Keeper; 3 Sleepless Guardian*
+W: 6 Emergent Keeper; 4 Awakened Warden; 5 Sleepless Keeper
+N: no capital escalation listed on the wiki
+SITE|6|a|The Mirror|363000000|2023-01-15
+W: 6 Restless Sentry Tower; 2 Sleepless Sentinel; 3 Sleepless Warden*; 4 Awakened Warden; 6 Emergent Warden
+W: 6 Emergent Sentinel; 2 Sleepless Keeper; 3 Sleepless Guardian*
+W: 4 Emergent Keeper; 4 Emergent Warden; 4 Awakened Keeper; 4 Awakened Warden; 4 Sleepless Keeper
+E: 6 Sleepless Warden | 8 Sleepless Warden
+SITE|6|d|Unsecured Core Backup Array|688300000|2025-09-04
+W: 3 Wakeful Sentry Tower; 3 Restless Sentry Tower; 10 Emergent Sentinel; 3 Sleepless Keeper; 2 Sleepless Sentinel; 2 Sleepless Warden*; 0-1 Sleepless Guardian
+W: 6 Awakened Keeper; 3 Sleepless Sentinel; 3 Sleepless Keeper; 2 Sleepless Warden*
+W: 4 Awakened Warden; 3 Sleepless Sentinel; 3 Sleepless Keeper; 3 Sleepless Warden*
+W: 10 Emergent Sentinel; 8 Awakened Sentinel; 6 Sleepless Guardian
+E: 6 Sleepless Warden | 8 Sleepless Warden
+N: the wave-1 Guardian comes only when a Talocan relic can spawns
+SITE|6|d|Unsecured Core Emergence|627100000|2023-01-15
+W: 4 Wakeful Sentry Tower; 4 Restless Sentry Tower; 9 Emergent Sentinel; 9 Emergent Keeper; 9 Emergent Warden*; 1-2 Sleepless Guardian
+W: 4 Emergent Warden; 7 Awakened Sentinel; 7 Awakened Keeper; 7 Awakened Warden*
+W: 5 Emergent Sentinel; 3 Sleepless Sentinel; 3 Sleepless Keeper; 3 Sleepless Warden; 1 Sleepless Guardian*
+W: 4 Emergent Sentinel; 4 Emergent Keeper; 4 Awakened Sentinel; 4 Awakened Keeper; 4 Awakened Warden; 2 Sleepless Sentinel; 2 Sleepless Keeper; 2 Sleepless Warden
+E: 6 Sleepless Warden | 8 Sleepless Warden
+N: a second wave-1 Guardian comes only when a Talocan relic can spawns; waves nearly match Circuitry Disassembler's (possible copy on the wiki)
+SITE|6|r|Forgotten Core Assembly Hall|642500000|2023-01-15
+W: 6 Restless Sentry Tower; 5 Emergent Sentinel; 3 Sleepless Keeper; 3 Sleepless Sentinel; 3 Sleepless Warden*; 0-1 Sleepless Guardian
+W: 6 Awakened Keeper; 3 Sleepless Keeper; 2 Sleepless Sentinel; 1 Sleepless Warden*
+W: 6 Awakened Warden; 3 Sleepless Keeper; 2 Sleepless Sentinel; 2 Sleepless Warden*
+W: 10 Emergent Sentinel; 6 Awakened Sentinel; 6 Sleepless Guardian
+E: 6 Sleepless Guardian | 8 Sleepless Guardian
+N: the wave-1 Guardian comes only when a Talocan relic can spawns
+SITE|6|r|Forgotten Core Circuitry Disassembler|657600000|2023-01-15
+W: 3 Wakeful Sentry Tower; 4 Restless Sentry Tower; 9 Emergent Sentinel; 9 Emergent Keeper; 9 Emergent Warden*; 1 Sleepless Guardian
+W: 4 Emergent Warden; 7 Awakened Sentinel; 7 Awakened Keeper; 7 Awakened Warden*
+W: 5 Emergent Sentinel; 3 Sleepless Sentinel; 3 Sleepless Keeper; 3 Sleepless Warden; 1 Sleepless Guardian*
+W: 4 Emergent Sentinel; 4 Emergent Keeper; 4 Awakened Sentinel; 4 Awakened Keeper; 4 Awakened Warden; 2 Sleepless Sentinel; 2 Sleepless Keeper; 2 Sleepless Warden; 3 Sleepless Guardian
+E: 6 Sleepless Warden | 8 Sleepless Warden
+N: waves nearly match Unsecured Core Emergence's (possible copy on the wiki)

@@ -261,7 +261,7 @@ def c10b(new_page, need):
     pg.wait_for_timeout(200)   # the scroll event comes after: scrolling the menu's own list must not close it
     bx = pg.evaluate("() => { const L = document.querySelector('.ctx-menu .it-rp-btns'); L.scrollTop = 0; const r = L.getBoundingClientRect(); return [r.left + 40, r.top + 40]; }")
     pg.wait_for_timeout(150); pg.mouse.move(*bx); pg.mouse.wheel(0, 600); pg.wait_for_timeout(300)
-    k = pg.evaluate("() => { const m = document.querySelector('.ctx-menu'); return [!!(m && m.isConnected), m ? Math.round(m.querySelector('.it-rp-btns').scrollTop) : -1]; }")   # a fixed menu has no offsetParent
+    k = pg.evaluate("() => { const m = document.querySelector('.ctx-menu'); return [!!(m && m.isConnected), m ? Math.round(m.querySelector('.it-rp-btns').scrollTop) : -1]; }")   # a fixed menu has no offsetParent (LESSON #198)
     need(k[0] and k[1] > 0, f'the menu stays open while its list is scrolled (by code and by the wheel) ({k})')
 
 def c10c(new_page, need):

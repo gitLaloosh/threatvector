@@ -220,6 +220,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #191 A time fixed so a result repeats must not cross a boundary the result depends on: cap it below the next change of state (a polarization ending), so what is shown matches what the game does.
 - #193 A stand-in socket must not stall the others, and a made-up sequence number must be put back: no close() inside Playwright's sync socket handlers; restore made-up state right after.
 - #194 When state moves to longer-lived storage, check what each race case relied on; and a database is deleted only once every connection to it has closed: a reload that now keeps the token no longer forced the race's renewal (its mutant passed); close the page's own connection before deleteDatabase.
+- #198 A `position: fixed` element has no offsetParent: test that it is still there with isConnected, not offsetParent: a check read "closed" and nearly sent the build after a bug that wasn't one.
 
 **Intel and live data (chat logs, zKillboard's feed)**
 
@@ -3211,3 +3212,16 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   earliest, and let the handler work out which jobs are due; whatever it can't know after a wake (a send pending), do once rather than never.
   A decision to reconnect starts from "is there a socket at all", then whether what it would send has changed. See also #194, #157.
 
+## 198. A `position: fixed` element has no offsetParent: test that it is still there with isConnected, not offsetParent
+
+- **What happened (build queue 106 with 109, 2026-12-14):** a new case in `characters_check.py` (10b) scrolled the switcher's list and then
+  asked whether the menu was still open with `!!(m && m.offsetParent)`. It said no, a probe written the same way agreed, and a guard went into
+  the shared menu's scroll handler for a "bug" where the menu closed on its own scroll. The guard changed nothing: the shared menu
+  (`.ctx-menu`) is `position: fixed`, and the browser gives every fixed element `offsetParent === null`, open or not. The menu had never
+  closed.
+- **How it was caught:** with the guard in, the case still "failed"; tracing `ctxMenuClose` showed no call, and the menu was still in the
+  page. The guard was taken out again, and the case checks `isConnected`.
+- **Do this instead:** `offsetParent` answers "is it laid out under a positioned box", not "is it shown". It is null for `display: none`,
+  for a fixed element and for `<body>`. To test that a fixed or floating element (menus, pop-ups, sheets, toasts) is still there, use
+  `el.isConnected` (or `document.querySelector(...)` for one that is removed when closed), and `getClientRects().length` when it may be
+  hidden rather than removed. When a check says something broke, confirm it a second way before changing the page. See also #169.
