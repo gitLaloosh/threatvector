@@ -9,13 +9,19 @@ its address in the page. It is deployed by hand (the owner's choice), never by a
 
 | Route | Who | What |
 |---|---|---|
-| `POST /auth` `{token}` | anyone logged in with EVE | Checks the page's EVE access token (CCP's keys, RS256 or ES256, issuer, audience, expiry), looks up the character's corporation and alliance (ESI's public affiliation call), answers `{ticket, char, name, corp, alliance, exp, creator}`. The token is never stored or logged. |
-| `POST /maps` `{ticket, name}` | characters in `CREATORS` | Makes a map; you are its first Admin. Answers `{id}`. |
-| `POST /maps/mine` `{ticket}` | anyone with a ticket | The maps your character, corporation or alliance is listed on: `[{id, name}]`. |
+| `POST /auth` `{tokens}` (or `{token}`) | anyone logged in with EVE | Checks each of the page's EVE access tokens, up to 20, the selected character's first (CCP's keys, RS256 or ES256, issuer, audience, expiry), looks up the characters' corporations and alliances (one call to ESI's public affiliation lookup), answers `{ticket, char, name, corp, alliance, exp, own, bad, creator}`: `own` the ids it proved, `bad` the places of tokens that failed (the selected one failing refuses the whole call). The tokens are never stored or logged. |
+| `POST /maps` `{ticket, name}` | characters in `CREATORS` | Makes a map; the ticket's first character in `CREATORS` is its first Admin. Answers `{id}`. |
+| `POST /maps/mine` `{ticket}` | anyone with a ticket | The maps any of the ticket's characters, or their corporations or alliances, is listed on: `[{id, name}]`. |
 | `GET /maps/<id>/ws` | anyone the map's list lets in | The live map (WebSocket, subprotocols `tv1` and `tk.<ticket>`). |
-| `POST /maps/<id>/delete` `{ticket}` | the map's Admins | Deletes the map, its list and its log. |
+| `POST /maps/<id>/delete` `{ticket}` | the map's Admins | Deletes the map, its list and its log (any of the ticket's characters an Admin). |
 
-- **Tickets:** signed by the server (`TICKET_SECRET`), good for 120 seconds; opening a socket or deleting a map uses one up.
+- **Tickets:** signed by the server (`TICKET_SECRET`), good for 120 seconds; opening a socket or deleting a map uses one up. Since build
+  queue 107 a ticket carries every character its `/auth` proved (`own`).
+- **Several characters per socket** (107; `roadmap/characters-d4a-plan.md`): a socket's `hello` (wire version 3) says which of its proven
+  characters go on the map (`share`); each one that is listed and not Blocked shows in `who` with its own role, and pilots here are taken only
+  from those that are Members or more, under the name they were proven with. Sharing none shows the first, as before. `who` and pilots here
+  are sent in id order; pilots here go to everyone at most every 5 seconds (the map's alarm, which also runs the hourly re-check). A page on
+  wire version 2 gets exactly the messages it got before; version 1 is refused.
 - **Access lists:** as in game, plus Viewer: Blocked wins, otherwise the highest matching role; corporations and alliances are Member, Viewer or
   Blocked only; a map always keeps an Admin character.
 - **What a map keeps:** systems, connections, each end's ID, signatures, each system's status, tag, notes and "who's there", the layout and

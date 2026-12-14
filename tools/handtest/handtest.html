@@ -29,11 +29,11 @@
 
 <section>
   <h2>Steps</h2>
-  <div class="row"><button data-a="auth">1 · Auth</button><span class="sys">shows the fields and creator; copies your character id</span></div>
+  <div class="row"><button data-a="auth">1 · Auth</button><span class="sys">every saved character's token (107): shows own, bad and creator; copies your character id</span></div>
   <div class="row"><button data-a="newmap">2 · New map</button><label>name <input id="mapname" value="Test" size="16"></label><label>map id <input id="mapid" size="66"></label></div>
   <div class="row"><button data-a="connect">3 · Connect</button><button data-a="add">4 · Add a system</button><button data-a="mark">5 · Status, tag, note, place</button><button data-a="bad">5 · Too-long tag</button><button data-a="close" class="quiet">Close socket</button></div>
   <div class="row"><button data-a="acl">6 · Set role</button><label>character id <input id="who" size="12"></label><select id="role"><option value="viewer">viewer</option><option value="member">member</option><option value="manager">manager</option><option value="admin">admin</option><option value="blocked">blocked</option><option value="">remove from the list</option></select></div>
-  <div class="row"><button data-a="here">Pilots here (092)</button><button data-a="reuse">7 · Reuse a ticket</button><button data-a="mine">8 · My maps</button><button data-a="del">10 · Delete the map</button><button data-a="clear" class="quiet">Clear the log</button></div>
+  <div class="row"><button data-a="here">Pilots here (092, 107)</button><button data-a="reuse">7 · Reuse a ticket</button><button data-a="mine">8 · My maps</button><button data-a="del">10 · Delete the map</button><button data-a="clear" class="quiet">Clear the log</button></div>
 </section>
 
 <pre id="log"></pre>
@@ -67,8 +67,16 @@ async function token(){
   const w = pg.contentWindow;
   if(!w || typeof w.ssoAccess !== 'function') throw new Error('the page did not load in the hidden frame');
   try{ return await w.ssoAccess(); }
-  catch(e){ throw new Error('this tab is not logged in: open http://localhost:8000/ in this tab, log in on the EVE tab, then come back here'); }
+  catch(e){ throw new Error('this tab is not logged in: open http://localhost:8000/ in this tab, log in on the Characters tab, then come back here'); }
 }
+// 107: the selected character's token first, then every other saved character's (the page's own shTokens, as its /auth sends them)
+async function tokens(){
+  await token();
+  const w = pg.contentWindow;
+  if(typeof w.shTokens !== 'function') return [await token()];
+  return (await w.shTokens()).tokens;
+}
+let own = [];   // the ids the last /auth proved: hello shares them all, here sends one of them
 token().then(() => { $('login').textContent = 'ready (this tab is logged in with EVE)'; $('login').className = 'ok'; })
        .catch(e => { $('login').textContent = e.message; $('login').className = 'bad'; });
 
@@ -80,8 +88,9 @@ async function post(path, body){
   return {status: r.status, body: j};
 }
 async function ticket(){
-  const r = await post('/auth', {token: await token()});
+  const r = await post('/auth', {tokens: await tokens()});
   if(!r.body || !r.body.ticket) throw new Error('/auth answered ' + r.status + ' ' + JSON.stringify(r.body));
+  own = r.body.own || [r.body.char];
   return r.body.ticket;
 }
 const mapId = () => { const id = $('mapid').value.trim(); if(!/^[0-9a-f]{64}$/.test(id)) throw new Error('no map id yet: press New map, or paste one'); return id; };
@@ -90,7 +99,7 @@ const wsUrl = (id) => A().replace(/^https/, 'wss') + '/maps/' + id + '/ws';
 let ws = null;
 function open(t, tag){
   const s = new WebSocket(wsUrl(mapId()), ['tv1', 'tk.' + t]);
-  s.addEventListener('open', () => { say('sys', tag, 'open'); s.send(JSON.stringify({t: 'hello', v: 2})); });
+  s.addEventListener('open', () => { say('sys', tag, 'open'); s.send(JSON.stringify({t: 'hello', v: 3, share: own})); say('out', '→ hello v3, sharing', own.length, 'character(s)'); });
   s.addEventListener('message', e => say(/"t":"err"/.test(e.data) ? 'err' : 'in', tag, '←', e.data));
   s.addEventListener('close', e => { say('sys', tag, 'closed', e.code, e.reason || ''); if(ws === s) ws = null; });
   return s;
@@ -102,8 +111,9 @@ function send(m){
 
 const acts = {
   async auth(){
-    const r = await post('/auth', {token: await token()}), b = r.body || {};
-    say(r.status === 200 ? 'in' : 'err', 'auth', r.status, b.err ? {err: b.err} : {fields: Object.keys(b).join(', '), creator: b.creator, corp: b.corp ? 'yes' : 'none', alliance: b.alliance ? 'yes' : 'none'});
+    const T = await tokens(), r = await post('/auth', {tokens: T}), b = r.body || {};
+    if(b.own) own = b.own;
+    say(r.status === 200 ? 'in' : 'err', 'auth', r.status, b.err ? {err: b.err} : {fields: Object.keys(b).join(', '), sent: T.length, proved: (b.own || []).length, bad: b.bad, creator: b.creator, corp: b.corp ? 'yes' : 'none', alliance: b.alliance ? 'yes' : 'none'});
     if(b.char){ try{ await navigator.clipboard.writeText(String(b.char)); say('sys', 'your character id is on the clipboard'); }catch(e){ say('sys', 'your character id: ' + b.char); } }
   },
   async newmap(){
@@ -120,10 +130,11 @@ const acts = {
     if(!Number.isInteger(id) || id <= 0){ say('err', 'type a character id first (the other character\'s Auth puts it on its clipboard)'); return; }
     send({t: 'acl', kind: 'char', id, role: $('role').value || null});
   },
-  here(){   // 092: on and at ride along; an at 3 minutes ahead comes back without at, a string on without on (dropped, not refused)
+  here(){   // 092: on and at ride along; 107: only your proven, shared characters (a made-up id is dropped), the ship kept, the name the proven one
+    if(!own.length){ say('err', 'press Connect first'); return; }
     const now = Date.now();
-    send({t: 'here', pilots: [{id: 90000001, name: 'Mk Pilot A', sys: 31000005, on: true, at: now - 1000}, {id: 90000002, name: 'Mk Pilot B', sys: 31000005, on: 'yes', at: now + 3 * 60e3}]});
-    say('sys', 'expect ← here: Mk Pilot A with on:true and at; Mk Pilot B with neither');
+    send({t: 'here', pilots: [{id: own[0], sys: 31000005, on: true, at: now - 1000, ship: 587}, {id: 90000002, name: 'Mk Pilot B', sys: 31000005, on: true, at: now - 1000}]});
+    say('sys', 'expect ← here (within 5 s): your character with on:true, at and ship 587, under its own name; Mk Pilot B (not yours) left out');
   },
   async reuse(){ const t = await ticket(); open(t, 'first'); open(t, 'second'); say('sys', 'one of the two should answer ticket-used'); },
   async mine(){ const r = await post('/maps/mine', {ticket: await ticket()}); say(r.status === 200 ? 'in' : 'err', 'my maps', r.status, r.body); },

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-14 — Your characters on shared maps: proven, chosen per map, ship type, Send to</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Your characters on shared maps: proven, chosen per map, ship type, Send to</h1>
+<p><span class="tag">Page</span><span class="tag">Server</span><span class="tag">Tools</span> 2026-12-14 &middot; <code>v2026.12.14.1</code> &middot; branch <code>107-characters-d4a</code> &middot; build queue 107 &middot; plan <code>roadmap/characters-d4a-plan.md</code> &middot; mockup <code>Claude outputs/characters_d4a_mockup.html</code></p>
+
+<h2>Why</h2>
+<ul>
+<li>Delivery 3 read EVE for every saved character, but a shared map still knew only the selected one by its login; every other pilot it showed was whatever id and name a page sent, so any member could put any character on any map.</li>
+<li>The owner's decisions G1–G10, H1–H5 and J1–J2 (2026-12-13; a 3-helper panel review before them), and at the build review "A": a map that refuses your selected character before you've answered for it shows only its card.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>The server (protocol 3):</b> <code>/auth</code> takes every saved character's token (up to 20, the selected one first and required), checks each, and puts the proven ones in the ticket's <code>own</code>; a socket's <code>hello</code> says which of them go on the map (<code>share</code>). Each shared character on the list and not Blocked shows in <code>who</code> with its own role (G1, H1, H2, J1); pilots here come only from those that are Members or more, under the name they were proven with, and may carry a ship's type id (G8). <code>who</code> and pilots here go out in id order (P1); pilots here at most every 5 s, on the map's alarm, which also keeps the hourly recheck (its time now in storage). The recheck, <code>/delete</code>, <code>/maps</code> and <code>/maps/mine</code> read every proven character; the affiliation lookup asks 1,000 ids a call (P8). A protocol-2 page gets exactly the messages it got before (checked byte for byte against main's server); protocol 1 is refused.</li>
+<li><b>The share card:</b> a shared map you haven't answered for opens its panel on "What you share on &lt;map&gt;": every saved character (the selected one first) and tracked Local-log-only ones (switched off: they can't be proven), each with On this map; the logged-off switch (G7); Share / Not now. Afterwards "On this map as …" with Change; a character the server left out says so. Nothing of yours goes to a map before you answer (G5).</li>
+<li><b>What goes to the map:</b> only your characters on it that are tracked, their system and, while online, their ship's type id; a logged-off one's last place only with the map's switch on. A tracked character's jumps go to the shared map in front only when that character is on it (G6); your own map as before.</li>
+<li><b>Refused:</b> before answering, only the card with "Your selected character isn't on this map's list: pick which of your characters go on it." (the owner's A); after, the reason with Try again and Change what I share; never a reconnect by itself (H5).</li>
+<li><b>Send to:</b> with two or more saved characters holding Waypoints, the Intel map's menu has a To: line: another character (its own login) or All online in your system (EVE's route, one request each); a 401 stops that character only.</li>
+<li><b>Found on the way:</b> a reconnected socket never sent its places again until something changed (<code>hereSent</code> wasn't reset); fixed.</li>
+<li><b>Checks:</b> the server's tests S1–S18 with 22 new mutants (46 in all) and the protocol-2 recording; new <code>characters_share_check.py</code> (C1–C9, C12, the owner's A; 10 mutants); Send to in <code>route_planner_check.py</code> (C10, C11; 4 mutants); <code>shared_map_check.py</code>, <code>characters_track_check.py</code>, <code>characters_check.py</code> and <code>check_request_gates.py</code> follow the new rules; the server hand test page speaks protocol 3.</li>
+</ul>
+
+<h2>Stored data</h2>
+<ul>
+<li>One new key, <code>tvWhShare</code> <code>{v: 1, maps: {&lt;mapId&gt;: {ids, off}}}</code>. Upgrading: no entry means not answered, so every map you're on asks once. Reverting: the older page never reads it; on the new server it is a protocol-2 page and shares only its selected character.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<ul>
+<li>LESSON #197: a Durable Object has one alarm and forgets its memory in a sleep, so a second job on the alarm keeps its own due time in storage; and a reconnect decision connects whenever there is no socket, not only when what it would send changed.</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,204 @@
+[
+ {
+  "t": "snap",
+  "seq": 0,
+  "role": "member",
+  "map": {
+   "sys": {},
+   "links": {},
+   "sigs": {},
+   "ends": {},
+   "pos": {}
+  },
+  "name": "Test",
+  "who": [
+   {
+    "id": 9001,
+    "name": "Mk Pilot 9001"
+   },
+   {
+    "id": 9002,
+    "name": "Mk Pilot 9002"
+   }
+  ],
+  "here": []
+ },
+ {
+  "t": "who",
+  "who": [
+   {
+    "id": 9001,
+    "name": "Mk Pilot 9001"
+   },
+   {
+    "id": 9002,
+    "name": "Mk Pilot 9002"
+   }
+  ]
+ },
+ {
+  "t": "ops",
+  "seq": 1,
+  "ops": [
+   {
+    "op": "sys+",
+    "id": 31000005
+   },
+   {
+    "op": "sys+",
+    "id": 31000007
+   },
+   {
+    "op": "link+",
+    "a": 31000005,
+    "b": 31000007,
+    "f": {
+     "mass": "reduced",
+     "life": "lt16h",
+     "lt": 1765399940000
+    }
+   }
+  ]
+ },
+ {
+  "t": "here",
+  "here": [
+   {
+    "id": 9001,
+    "name": "Mk Pilot 9001",
+    "sys": 31000005,
+    "on": true,
+    "at": 1765400005000
+   }
+  ]
+ },
+ {
+  "t": "here",
+  "here": [
+   {
+    "id": 9001,
+    "name": "Mk Pilot 9001",
+    "sys": 31000005,
+    "on": true,
+    "at": 1765400005000
+   },
+   {
+    "id": 9002,
+    "name": "Mk Pilot 9002",
+    "sys": 31000007,
+    "at": 1765400011500
+   }
+  ]
+ },
+ {
+  "t": "here",
+  "here": [
+   {
+    "id": 9001,
+    "name": "Mk Pilot 9001",
+    "sys": 31000007,
+    "on": true,
+    "at": 1765400017000
+   },
+   {
+    "id": 9002,
+    "name": "Mk Pilot 9002",
+    "sys": 31000007,
+    "at": 1765400011500
+   }
+  ]
+ },
+ {
+  "t": "ops",
+  "seq": 2,
+  "ops": [
+   {
+    "op": "sys",
+    "id": 31000007,
+    "f": {
+     "st": "home",
+     "tag": "Test"
+    }
+   }
+  ]
+ },
+ {
+  "t": "catchup",
+  "seq": 2,
+  "role": "member",
+  "logs": [
+   {
+    "seq": 2,
+    "ops": [
+     {
+      "op": "sys",
+      "id": 31000007,
+      "f": {
+       "st": "home",
+       "tag": "Test"
+      }
+     }
+    ]
+   }
+  ],
+  "name": "Test",
+  "who": [
+   {
+    "id": 9001,
+    "name": "Mk Pilot 9001"
+   },
+   {
+    "id": 9002,
+    "name": "Mk Pilot 9002"
+   }
+  ],
+  "here": [
+   {
+    "id": 9001,
+    "name": "Mk Pilot 9001",
+    "sys": 31000007,
+    "on": true,
+    "at": 1765400017000
+   },
+   {
+    "id": 9002,
+    "name": "Mk Pilot 9002",
+    "sys": 31000007,
+    "at": 1765400011500
+   }
+  ]
+ },
+ {
+  "t": "who",
+  "who": [
+   {
+    "id": 9001,
+    "name": "Mk Pilot 9001"
+   },
+   {
+    "id": 9002,
+    "name": "Mk Pilot 9002"
+   }
+  ]
+ },
+ {
+  "t": "who",
+  "who": [
+   {
+    "id": 9002,
+    "name": "Mk Pilot 9002"
+   }
+  ]
+ },
+ {
+  "t": "here",
+  "here": [
+   {
+    "id": 9002,
+    "name": "Mk Pilot 9002",
+    "sys": 31000007,
+    "at": 1765400011500
+   }
+  ]
+ }
+]

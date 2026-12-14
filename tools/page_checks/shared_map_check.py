@@ -217,6 +217,7 @@ def until(pg, js, ms=4000, arg=None):
     while time.time() < t:
         v = pg.evaluate(js, arg) if arg is not None else pg.evaluate(js)
         if v: return v
+        if BR and not BR.dead: BR.call({'c': 'tick'})   # 107: the server's alarms run while we wait (pilots here at most every 5 s)
         pg.wait_for_timeout(60)
     return pg.evaluate(js, arg) if arg is not None else pg.evaluate(js)
 def live(pg, ms=5000): return until(pg, "() => { const m = shFront(); return !!m && m.conn === 'live' && !m.pend.length; }", ms)
@@ -230,7 +231,9 @@ def create(pg, name):
     if not pg.evaluate("!!document.querySelector('[data-sh-name]')"): pg.click('[data-sh="newform"]'); pg.wait_for_timeout(250)
     pg.fill('[data-sh-name]', name); pg.click('[data-sh="new"]')
     live(pg)
-    opened = pop_open(pg, 'live'); pg.evaluate("() => whPopClose()")   # a new map opens its panel (to add members); shut for the next steps
+    opened = pop_open(pg, 'live') and pg.evaluate("!!document.querySelector('[data-sh=\"share-no\"]')")   # a new map opens its panel on its share card (107)
+    if opened: pg.click('[data-sh="share-no"]'); pg.wait_for_timeout(150); live(pg)   # 107: Not now: the map as before 107 (the selected one shown, nothing of yours sent)
+    pg.evaluate("() => whPopClose()")   # shut for the next steps
     pg.__dict__['made_open'] = opened
     return pg.evaluate("sh.front")
 
@@ -308,7 +311,7 @@ def cases(b):
     tok = pg.evaluate("window.__tok")
     bad = [p_ for p_, bd in BR.http if tok in bd and p_ != '/auth']
     check(not bad and any(p_ == '/auth' and tok in bd for p_, bd in BR.http) and all(tickets), f'the token only in /auth\'s body; every other request carries a ticket ({bad})')
-    pg.click('.wh-whob'); pg.wait_for_timeout(200)
+    open_pop(pg, 'live')
     t1 = pg.evaluate("[document.querySelector('[data-pop=\"live\"]').hidden, document.querySelector('[data-sh-title]').textContent, document.querySelector('[data-sh-role]').textContent]")
     check(t1 == [False, 'Home chain', 'Admin'], f'8: who\'s on opens the map\'s panel, titled with its name and your role ({t1})')
     pg.click('[data-sh="link"]'); pg.wait_for_timeout(250)
@@ -351,7 +354,7 @@ def cases(b):
     pg.click(f'.sh-mapi[data-sh-open="{mid}"]'); live(pg)
     check(pg.evaluate("sh.front") == mid and pg.evaluate("() => !!whS.st.sys[%d] && !!whS.st.sys[%d].notes" % (j1, j1)), '8: a press switches back to the shared map as it was')
     # ---- 3, 7: another member
-    pg.click('.wh-whob'); pg.wait_for_timeout(200)
+    open_pop(pg, 'live')
     pg.click('[data-sh="addm"]'); pg.wait_for_timeout(120)
     acl_seen(pg, 'Mk Example Corp', 'admin'); pg.press('[data-sh-add]', 'Enter'); pg.wait_for_timeout(500)
     e1 = pg.evaluate("(document.querySelector('.sh-addp .sh-err') || {}).textContent || ''")
@@ -398,7 +401,7 @@ def cases(b):
     f2 = front(pg2)
     check(f2 and f2['id'] == mid and f2['role'] == 'member' and pg2.evaluate("() => !!whS.st.sys[%d] && whS.st.sys[%d].notes === 'Mk note'" % (j1, j1)),
           f'3: a member\'s link opens the map with its snap drawn ({f2})')
-    pg2.evaluate("() => openProfile && 0"); pg2.click('.wh-whob'); pg2.wait_for_timeout(200)
+    pg2.evaluate("() => openProfile && 0"); open_pop(pg2, 'live')
     m7 = pg2.evaluate("document.querySelector('[data-pop=\"live\"] [data-sh-body]').innerText")
     check('Only the list' in m7 and not pg2.evaluate("!!document.querySelector('.sh-mem')"), f'7: a Member sees only the line, not the list ({m7[:60]!r})')
     pg2.keyboard.press('Escape')
@@ -414,7 +417,7 @@ def cases(b):
     # a Manager is offered three roles
     pg.evaluate("() => { sh.sel = new Set(['char:%d']); shGive('manager', shPicked()); }" % B)
     until(pg2, "() => shFront().role === 'manager'")
-    pg2.click('.wh-whob'); pg2.wait_for_timeout(250); pg2.click('[data-sh="addm"]'); pg2.wait_for_timeout(150)
+    open_pop(pg2, 'live'); pg2.click('[data-sh="addm"]'); pg2.wait_for_timeout(150)
     ro = pg2.evaluate("[...document.querySelectorAll('[data-sh-addrole] option')].map(o => o.value)")
     lk = pg2.evaluate("[...document.querySelectorAll('.sh-mem.lk')].map(r => r.dataset.shK).sort()")
     check(ro == ['member', 'viewer', 'blocked'] and f'char:{A}' in lk and f'char:{B}' in lk, f'7: a Manager is offered three roles; Admin and Manager rows locked for it ({ro}, {lk})')
@@ -461,7 +464,7 @@ def cases(b):
     t4 = pg2.inner_text('.wh-topl')
     check(bool(why), f'5: blocked, the socket closes with its reason and the map stays read-only ({t4!r})')
     # ---- 8: the ⋯ menu, Remove all and Restore, Leave, Delete
-    pg.click('.wh-whob'); pg.wait_for_timeout(200)
+    open_pop(pg, 'live')
     pg.click('[data-sh="more"]'); pg.wait_for_timeout(150)
     items = pg.evaluate("[...document.querySelectorAll('.ctx-menu [role=menuitem], .ctx-menu button')].map(b => b.textContent.trim())")
     check(any('Leave' in i for i in items) and any('Remove all' in i for i in items) and any('Delete' in i for i in items), f'8: ⋯ for an Admin: Leave, Remove all, Delete ({items})')
@@ -520,6 +523,9 @@ def cases(b):
                 [f_a, f_d, header('Mk Pilot 9001', t0) + jline(t0 + 1, 'Jita'), header('Mk Pilot 9004', t0 + 5) + jline(t0 + 6, 'Amarr')])
     # 097: the login (A) saved in this browser and selected (Your pilot), as a login back from EVE leaves it; D has a Local log only
     pg.evaluate("async (a) => { await chPut(a, {rt: 'madeUpRefresh' + a, at: '', exp: 0}); chSet(a, {name: 'Mk Pilot ' + a, st: 'ok', scp: []}); side.rec.pilot = {id: a, name: 'Mk Pilot ' + a}; }", A)
+    # 107: A is on this map (its share list), so its place goes there; D (Local log only) can't be proven, so it never reaches a shared map
+    pg.evaluate("(a) => { shShareSet(sh.front, [a], false); const m = shFront(); shClose(m); shConnect(m); }", A); live(pg)
+    until(pg, "(a) => (shFront().you || []).includes(a)", 4000, A)
     pg.evaluate("() => openProfile('eve')"); pg.wait_for_timeout(250)
     ev = pg.evaluate("() => { const t = document.getElementById('eveTab'); return {rows: [...t.querySelectorAll('.sh-ch')].map(r => [r.querySelector('[data-sh-trk]').dataset.shTrk, !!r.querySelector('button.wh-lib.dl[data-chc=\"rm\"]'), !!r.querySelector('[data-sso=\"add\"], [data-sso=\"relog\"]'), !!r.querySelector('.x-close')]), link: !!t.querySelector('a.sh-lnk')}; }")
     check(ev['rows'] == [[str(A), True, False, False], [str(D), False, True, False]] and ev['link'],
@@ -536,23 +542,26 @@ def cases(b):
     own_after = json.loads(pg.evaluate("localStorage.getItem('tvWhChain')"))
     own_links = [(l['a'], l['b']) for l in own_after['links']]
     cross = [l for l in links if set(l) & {ja} and set(l) & {jd}]
-    check(len(links) == 2 and not cross and any(ja in l for l in links) and any(jd in l for l in links) and any(ja in l for l in own_links) and any(jd in l for l in own_links),
-          f'6: each tracked character\'s jump adds its own connection to the shared map (ops) and to your own map; never across characters ({links})')
+    check(len(links) == 1 and not cross and any(ja in l for l in links) and not any(jd in l for l in links) and any(ja in l for l in own_links) and any(jd in l for l in own_links),
+          f'6, 107 (G6, D15): a tracked character\'s jump goes to your own map, and to the shared map only for one shared there; never across characters ({links})')
     here = [m for s_, m in BR.sent[nj:] if isinstance(m, dict) and m.get('t') == 'here']
-    check(here and len(here[-1]['pilots']) == 2, f'6: a here goes with the tracked characters ({here[-1] if here else None})')
+    check(here and [p_['id'] for p_ in here[-1]['pilots']] == [A], f'6, 107: a here goes with the tracked characters shared on the map (not the Local-log-only one) ({here[-1] if here else None})')
     # 092 (D2): what goes out; the login (A) online, logged off, stale; D (Local log only) always unknown. Done in one go, the setting put back,
     # so no real online check starts
     # 105: the reader's ch.live holds what EVE said of each saved character (was: ssoOn.st, the login's only)
     SEND = """([age, online]) => { const a = %d, o = ch.live.get(a);
-      if(age === null) ch.live.delete(a); else ch.live.set(a, {id: a, on: online, onAt: Date.now() - age}); const out = shHereOut(), mine = shMyPilots();
+      if(age === null) ch.live.delete(a); else ch.live.set(a, {id: a, on: online, onAt: Date.now() - age}); const out = shHereOut(shFront()), mine = shMyPilots();
       const r = [out.map(x => [x.id, x.on === undefined ? null : x.on, Number.isInteger(x.at) && x.at > Date.now() - 3600e3]), mine.map(x => [x.id, x.on])];
       if(o) ch.live.set(a, o); else ch.live.delete(a); return r; }""" % A
     s_on = pg.evaluate(SEND, [30e3, True]); s_4 = pg.evaluate(SEND, [4 * 60e3, True]); s_old = pg.evaluate(SEND, [6 * 60e3, True]); s_off = pg.evaluate(SEND, [30e3, False]); s_no = pg.evaluate(SEND, [None, True])
-    check(s_on[0] == [[A, True, True], [D, None, True]] and s_4[0][0] == [A, True, True] and s_old[0][0] == [A, None, True] and s_off[0] == [[D, None, True]] and s_off[1] == [[A, False], [D, None]] and s_no[0][0] == [A, None, True],
+    check(s_on[0] == [[A, True, True]] and s_4[0][0] == [A, True, True] and s_old[0][0] == [A, None, True] and s_off[0] == [] and s_off[1] == [[A, False], [D, None]] and s_no[0][0] == [A, None, True],
           f'6, 092: the login\'s character goes as online with when its place was read (an answer up to 5 minutes old); stale or none: unknown; logged off: not sent at all, though your own map knows ({s_on}, {s_4[0]}, {s_old[0]}, {s_off}, {s_no[0]})')
+    pg.evaluate("(a) => shShareSet(sh.front, [a], true)", A); s_offon = pg.evaluate(SEND, [30e3, False]); pg.evaluate("(a) => shShareSet(sh.front, [a], false)", A)
+    check(s_offon[0] == [[A, False, True]], f'6, 107 (G7): with the map\'s switch on, a logged-off character\'s last place goes, with on: false ({s_offon[0]})')
     nh = len(BR.sent)
-    pg.evaluate("(a) => { ch.live.set(a, {id: a, on: true, onAt: Date.now()}); shFront().hereSent = ''; shTrackHere(); ch.live.delete(a); }", A)
-    back = until(pg, "(a) => { const x = shFront().here.find(p => p.id === a); return x && x.on === true && Number.isInteger(x.at) ? [x.on, x.sys > 0] : null; }", 3000, A)
+    pg.evaluate("(a) => { ch.live.set(a, {id: a, on: true, onAt: Date.now()}); shFront().hereSent = ''; shTrackHere(); }", A)
+    back = until(pg, "(a) => { const x = shFront().here.find(p => p.id === a); return x && x.on === true && Number.isInteger(x.at) ? [x.on, x.sys > 0] : null; }", 7000, A)   # 107 (H4): the server sends pilots here at most every 5 s
+    pg.evaluate("(a) => ch.live.delete(a)", A)
     h3 = [m for s_, m in BR.sent[nh:] if isinstance(m, dict) and m.get('t') == 'here']
     check(back == [True, True] and h3 and any(p_.get('on') is True for p_ in h3[-1]['pilots']), f'6, 092: the server passes on and at back to the map ({back}, {h3[-1] if h3 else None})')
     # D3 (since 105, F3): a hidden tab keeps reading a tracked character's online status (whatever the switch says), not an untracked one's
@@ -710,7 +719,7 @@ def acl_cases(b):
     # 11: 390 px
     ctx, pg = page(b, A, w=390, h=844, touch=True, errs=errs)
     wh(pg); create(pg, 'ACL phone')
-    pg.tap('.wh-whob'); pg.wait_for_timeout(250); pg.tap('[data-sh="addm"]'); pg.wait_for_timeout(150)
+    (pg.tap('.wh-whob') if not pop_open(pg, 'live') else None); pg.wait_for_timeout(250); pg.tap('[data-sh="addm"]'); pg.wait_for_timeout(150)
     acl_seen(pg, 'Mk Twin')
     hs = pg.evaluate("() => [...document.querySelectorAll('.sh-hit')].map(e => Math.round(e.getBoundingClientRect().height))")
     sx = pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
@@ -733,7 +742,7 @@ ACL_MUTANTS = [
 # connection, reads the new values rounded up and never sees lt; an old page's life clears the time for everyone; the new page reads leniently
 OLD_PAGE = [None]
 def old_page_src():
-    src = PAGE_SRC.replace("SH_PROTO = 2, SH_OPS_MAX", "SH_PROTO = 1, SH_OPS_MAX")
+    src = PAGE_SRC.replace("SH_PROTO = 3, SH_OPS_MAX", "SH_PROTO = 1, SH_OPS_MAX")   # 107: proto 3 now; a proto-1 page is refused
     src = src.replace("if(!Object.prototype.hasOwnProperty.call(spec, k)) continue; const c = spec[k](v); if(c === null) continue; out[k] = c; }",
                       "if(!Object.prototype.hasOwnProperty.call(spec, k)) return null; const c = spec[k](v); if(c === null) return null; out[k] = c; }")
     for x in ("lt4h5: ['<4.5h'", "lt12h: ['<12h'", "lt16h: ['<16h'", "lt2d: ['<48h'"):   # today's page knows only lt1d, eol, lt1h
@@ -760,17 +769,10 @@ def life_cases(b):
     try: ctx3, pg3 = page(b, A, errs=errs)
     finally: PAGE[0] = PAGE_SRC
     open_map(pg3, mid)
-    o = until(pg3, LNK, 4000, [j1, j2])
-    check(pg3.evaluate("SH_PROTO") == 1 and o == {'life': 'lt1d', 'lt': 0, 'mass': '', 'end': 'ABC-123'}, f'095 2: a page on proto 1 keeps the connection and its ID, reads < 16 h as < 24 h, no time ({o})')
-    pg.evaluate("([a, b]) => { whLifeSet(whLinkOf(a, b), 'lt2d', Date.now()); whSave(); }", [j1, j2]); live(pg)
-    o = until(pg3, "(x) => { const l = whLinkOf(x[0], x[1]); return l && !l.life ? 'gone-life' : null; }", 4000, [j1, j2])
-    check(o == 'gone-life' and pg3.evaluate(LNK, [j1, j2]) is not None, '095 2: < 48 h reaches the old page as not set; the connection stays')
-    pg3.evaluate("([a, b]) => { whLinkOf(a, b).mass = 'critical'; whSave(); }", [j1, j2]); live(pg3)
-    n = until(pg, "(x) => { const l = whLinkOf(x[0], x[1]); return l && l.mass === 'critical' ? {life: l.life, lt: !!l.lt} : null; }", 4000, [j1, j2])
-    check(n == {'life': 'lt2d', 'lt': True}, f'095 3: the old page\'s mass edit leaves life and its time alone ({n})')
-    pg3.evaluate("([a, b]) => { whLinkOf(a, b).life = 'eol'; whSave(); }", [j1, j2]); live(pg3)
-    n = until(pg, "(x) => { const l = whLinkOf(x[0], x[1]); return l && l.life === 'eol' ? {lt: l.lt || 0} : null; }", 4000, [j1, j2])
-    check(n == {'lt': 0}, f'095 3 (D16): the old page\'s life clears the time for everyone ({n})')
+    # 107 (P3): proto 1 (pages before v2026.12.12.3) is refused: the page says to reload, keeps its last copy, and doesn't reconnect
+    o = until(pg3, "() => shFront() && shFront().why === 'old'", 5000)
+    txt = pg3.evaluate("() => shLiveHtml(shFront())") if o else ''
+    check(pg3.evaluate("SH_PROTO") == 1 and o and 'older than the shared map' in txt, f'095 2, 107: a page on proto 1 is told to reload ({o}, {txt[:80]!r})')
     ok = pg.evaluate("([a, b]) => { const c = shCheck({op: 'link', a, b, f: {mass: 'critical', zz: 1, life: 'lt99'}}); return !!c && JSON.stringify(c.f) === '{\"mass\":\"critical\"}' && !!shCheck({op: 'link+', a, b, f: {zz: 1}}); }", [j1, j2])
     check(ok, '095 4: the new page reads arrivals leniently: an unknown field or value is left out, the rest kept')
     for c in (ctx3, ctx2, ctx): c.close()
@@ -787,7 +789,7 @@ def phone(b):
     ctx, pg = page(b, A, w=390, h=844, touch=True, errs=errs)
     wh(pg); mid = create(pg, 'Phone map')
     sizes = pg.evaluate("() => [...document.querySelectorAll('.wh-mapb, .wh-whob')].map(e => Math.round(e.getBoundingClientRect().height))")
-    pg.tap('.wh-whob'); pg.wait_for_timeout(250)
+    (pg.tap('.wh-whob') if not pop_open(pg, 'live') else None); pg.wait_for_timeout(250)
     inner = pg.evaluate("() => [...document.querySelectorAll('[data-pop=\"live\"] .sh-ico, [data-pop=\"live\"] .x-close, [data-pop=\"live\"] .sh-rbar button')].filter(e => e.offsetParent).map(e => Math.round(Math.min(e.getBoundingClientRect().height, e.getBoundingClientRect().width)))")
     sx = pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
     check(all(s >= 44 for s in sizes) and inner and all(s >= 44 for s in inner) and sx, f'9: 390 px: the top left and the map\'s panel 44 px, no sideways scroll ({sizes}, {inner}, {sx})')
@@ -806,11 +808,11 @@ MUTANTS = [
     ('an emptied field not sent', "if(J(a[k]) !== J(b[k])) f[k] = k in b ? b[k] : '';", "if(J(a[k]) !== J(b[k]) && k in b) f[k] = b[k];"),
     ('Ctrl+V sending while read-only', "function whSgSave(){ if(sh && sh.front && !sh.swap) return shEdited();", "function whSgSave(){ if(sh && sh.front && !sh.swap){ const m = shFront(); if(shRo(m)){ const W = shToWire(shTake()); shQueue(m, shDiff(m.shown || shView(m), W)); m.shown = W; return; } return shEdited(); }"),
     ('the token sent to /maps/mine', "shFetch('/maps/mine', {ticket: (await shAuth()).ticket})", "shFetch('/maps/mine', {ticket: (await shAuth()).ticket, token: await ssoAccess()})"),
-    ('092: a logged-off character\'s place sent', "function shHereOut(){ return shMyPilots().filter(x => x.on !== false).slice(0, 50)", "function shHereOut(){ return shMyPilots().slice(0, 50)"),
+    ('092: a logged-off character\'s place sent', "shShownHere(m, x.id) && (x.on !== false || e.off)", "shShownHere(m, x.id)"),
     ('092: an online answer fresh for 3 minutes only', 'const SH_ON_FRESH_MS = 300000;', 'const SH_ON_FRESH_MS = 180000;'),
     ('092: an online answer fresh for an hour', 'const SH_ON_FRESH_MS = 300000;', 'const SH_ON_FRESH_MS = 3600e3;'),
     ('092: every pilot shown whatever the setting', "function shPilotsAt(id){ const L = shPilotsIn(id); return shPilAll() ? L : L.filter(x => x.on === true); }", "function shPilotsAt(id){ return shPilotsIn(id); }"),
-    ('092: here\'s on not kept', "...(typeof x.on === 'boolean' ? {on: x.on} : {}), ", ''),
+    ('092: here\'s on not kept', "...(typeof x.on === 'boolean' ? {on: x.on} : {}), ...(Number.isFinite(x.at)", "...(Number.isFinite(x.at)"),
     ('105 (F3): a tracked character not read in a hidden tab', "!(sel && ssoOn.stop) && (tr || (ssoOn.show", "!(sel && ssoOn.stop) && ((ssoOn.show"),
     ('two characters sharing a last system', "const prev = t.last; t.last = sys;", "const prev = sh.lastAny || t.last; sh.lastAny = sys; t.last = sys;"),
 ]
