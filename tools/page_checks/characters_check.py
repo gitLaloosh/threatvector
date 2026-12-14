@@ -26,6 +26,7 @@ fail it. Cases:
      icons in the heading (32 px, 44 px on a phone), the first focus on a character, Add opens the Characters tab with its box open, Manage
      with it closed;
  10b a long list (20 saved, 1440 x 600 and 390 x 844): the menu inside the window, only the list scrolls, the heading stays at the top;
+     scrolling the list (by code and by the wheel) leaves the menu open (its opener didn't move: 076's rule);
  10c the limit said before EVE: 20 saved, Add character (the icon and the tab's + Add character) and an unsaved Local-log character's Log in
      show the note, no permission list, no EVE button, nothing asked of CCP; 19 saved: the list and the button; Log in again on a saved
      character at 20: its list and button;
@@ -242,7 +243,7 @@ def c10(new_page, need, phone=False):
     need(pg.evaluate("() => [side.rec.pilot && side.rec.pilot.id, sso.who && sso.who.id]") == [MK_B, MK_B], 'a pick switches Your pilot')
     for k, want in ((0, True), (1, False)):
         sw.click(); pg.wait_for_timeout(200); pg.click(f'.ctx-menu [data-ctx-t="{k}"]'); pg.wait_for_timeout(300)
-        s = pg.evaluate("() => [!!document.querySelector('#profilePanel:not([hidden]) #eveTab'), !!document.querySelector('#eveTab .ch-addp'), !document.querySelector('.ctx-menu') || !document.querySelector('.ctx-menu').offsetParent]")
+        s = pg.evaluate("() => [!!document.querySelector('#profilePanel:not([hidden]) #eveTab'), !!document.querySelector('#eveTab .ch-addp'), !document.querySelector('.ctx-menu')]")
         need(s == [True, want, True], f"{'Add' if k == 0 else 'Manage'} opens the Characters tab with its box {'open' if want else 'closed'}, the menu shut ({s})")
         pg.evaluate("() => closeProfile(false)"); pg.wait_for_timeout(100)
 
@@ -257,6 +258,11 @@ def c10b(new_page, need):
                     " return [L.children.length, Math.round(r.top), Math.round(r.bottom), innerHeight, L.scrollHeight > L.clientHeight + 1, Math.round(t0), Math.round(t1), Math.round(L.lastElementChild.getBoundingClientRect().bottom)]; }")
     need(m[0] == 20 and m[1] >= 0 and m[2] <= m[3], f'20 characters: the menu inside the window ({m[:4]})')
     need(m[4] and m[5] == m[6] and m[7] <= m[2], f'only the list scrolls; the heading stays at the top when it is scrolled to the end ({m})')
+    pg.wait_for_timeout(200)   # the scroll event comes after: scrolling the menu's own list must not close it
+    bx = pg.evaluate("() => { const L = document.querySelector('.ctx-menu .it-rp-btns'); L.scrollTop = 0; const r = L.getBoundingClientRect(); return [r.left + 40, r.top + 40]; }")
+    pg.wait_for_timeout(150); pg.mouse.move(*bx); pg.mouse.wheel(0, 600); pg.wait_for_timeout(300)
+    k = pg.evaluate("() => { const m = document.querySelector('.ctx-menu'); return [!!(m && m.isConnected), m ? Math.round(m.querySelector('.it-rp-btns').scrollTop) : -1]; }")   # a fixed menu has no offsetParent
+    need(k[0] and k[1] > 0, f'the menu stays open while its list is scrolled (by code and by the wheel) ({k})')
 
 def c10c(new_page, need):
     pg = new_page()
@@ -357,7 +363,8 @@ CASES = [
                               ("  const tools = [{label: 'Add character…', ico: 'addm', act: () => { ch.ask = 'add'; openProfile('eve'); }}, {label: 'Manage characters…', ico: 'list', act: () => { ch.ask = ''; ch.for = 0; openProfile('eve'); }}];   // Manage: the tab with no Add box left open",
                                "  const tools = [{label: 'Add character…', ico: 'addm', act: () => openProfile('eve')}, {label: 'Manage characters…', ico: 'list', act: () => { ch.ask = ''; ch.for = 0; openProfile('eve'); }}];   // Manage: the tab with no Add box left open"),
                               ("act: () => { ch.ask = ''; ch.for = 0; openProfile('eve'); }}];   // Manage", "act: () => openProfile('eve')}];   // Manage")]),
-    ('10b a long list', c10b, [(" display:flex; flex-direction:column; max-height:calc(100vh - 8px); max-height:calc(100dvh - 8px);}", "}")]),
+    ('10b a long list', c10b, [(" display:flex; flex-direction:column; max-height:calc(100vh - 8px); max-height:calc(100dvh - 8px);}", "}"),
+                               ("  st.away = () => { const r = st.opener", "  st.away = () => { ctxMenuClose(false); const r = st.opener")]),
     ('10c the limit said before EVE', c10c, [("  if((!c || !chOf(c.id)) && chList().length >= CH_MAX) return chFullHtml(c);", "  if(false) return chFullHtml(c);")]),
     ('10d other menus unchanged', c10d, [("function ctxMenuToolsHtml(o){ return o.tools ?", "function ctxMenuToolsHtml(o){ o.tools = o.tools || [{label: 'x', ico: 'list'}]; return o.tools ?")]),
     ('11 the shared map reconnects', c11, [("  try{ const m = shFront(); if(m && m.ws){ shClose(m); sh.auth = null; shConnect(m); } }catch(e){ }", "")]),
