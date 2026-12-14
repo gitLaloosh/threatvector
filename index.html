@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2urwKwhhXDBVI8MsrGNHIcTcjlPaUJprxlH+Wd8+Swg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D+22c/fm3TChhsHdQmmJqVhcDXZvZ0fiwmafIhCC0k0='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -2857,7 +2857,11 @@
   .it-rp-btns button[disabled]{opacity:.45; cursor:default;} .it-rp-btns .it-rp-av{border-top:1px solid var(--line); border-radius:0 0 4px 4px;}
   .it-map-tip.it-rp-act{pointer-events:auto; z-index:5;} .it-rp-intip{margin-top:6px;} .it-rp-intip button{min-height:44px; border:1px solid var(--line); margin-top:4px;}
   /* build queue 076 (D17): the shared menu (ctxMenuOpen), the map menu's look laid over the page at the press */
-  .it-rp-menu.ctx-menu{position:fixed; z-index:70; max-width:calc(100vw - 8px);}
+  .it-rp-menu.ctx-menu{position:fixed; z-index:70; max-width:calc(100vw - 8px); display:flex; flex-direction:column; max-height:calc(100vh - 8px); max-height:calc(100dvh - 8px);}
+  /* 109 (ridden on 106): a shared menu no taller than the window, only its list scrolls (the owner: "Only the characters scroll (Recommended)"); a
+     heading with tools (the switcher's Add / Manage icons, button.sh-ico) lays them out on the right: .ctx-mt / .ctx-tl, no menu heading had buttons before */
+  .ctx-menu .it-rp-btns{min-height:0; overflow-y:auto; overscroll-behavior:contain;} .ctx-tl svg:not([width]){width:15px; height:15px;}
+  .ctx-menu .it-rp-mh.ctx-mt{display:flex; align-items:center; gap:6px; padding:0 0 6px 6px;} .ctx-mt .ctx-tl{margin-left:auto; display:inline-flex; gap:4px;}
   @media (max-width:599px){ .ctx-menu .it-rp-btns button{min-height:44px;} }
   /* 107: Send to (the menu's To: line; nothing in the page was a chooser inside a menu): the button as the menu's own rows, its list in its own group */
   .it-rp-to{display:flex; align-items:center; gap:8px; padding:4px 8px 6px; border-bottom:1px solid var(--line); margin-bottom:4px;}
@@ -26251,15 +26255,16 @@ function chCheckAll(){
   for(const c of due) c.chk = now; chIdxSave();
   (async () => { for(const c of due){ await chCheck(c.id, cid).catch(() => {}); } })().finally(() => { ch.checking = false; renderEveTab(); chSwPaint(); });
 }
-// The switcher (the ▾ beside the Pilot lamp): your saved characters, the selected one ticked, then Add character and Manage characters
+// The switcher (the ▾ beside the Pilot lamp): your saved characters, the selected one ticked; Add character and Manage characters as icons in
+// its heading (build queue 109, ridden on 106: they read as character names when they were rows; only the list scrolls, the heading stays)
 function chSwWhere(id){ const L = chLiveOf(id); return chOnline(id) ? (L.sys ? `online · ${whName(L.sys)}` : 'online') : ''; }
 function chStWord(c){ return c.st === 'login' ? 'log in again' : c.st === 'scope' ? 'needs EVE’s OK' : ''; }
 function chSwOpen(b){
-  const sel = side.rec.pilot ? side.rec.pilot.id : 0, r = b.getBoundingClientRect();
+  const sel = side.rec && side.rec.pilot ? side.rec.pilot.id : 0, r = b.getBoundingClientRect();
   const items = chList().slice().sort((a, b) => chOnline(b.id) - chOnline(a.id)).map(c => ({label: c.name, sub: chStWord(c) || chSwWhere(c.id), on: c.id === sel, act: () => chUse(c.id)}));
-  items.push({label: 'Add character…', act: () => { ch.ask = 'add'; openProfile('eve'); }}, {label: 'Manage characters…', act: () => openProfile('eve')});
+  const tools = [{label: 'Add character…', ico: 'addm', act: () => { ch.ask = 'add'; openProfile('eve'); }}, {label: 'Manage characters…', ico: 'list', act: () => openProfile('eve')}];
   b.setAttribute('aria-expanded', 'true');
-  ctxMenuOpen({name: 'Your characters', items, x: r.left, y: r.bottom + 4, opener: b});
+  ctxMenuOpen({name: 'Your characters', items, tools, x: r.left, y: r.bottom + 4, opener: b});
 }
 function chSwPaint(){ const b = document.getElementById('profileSw'); if(!b) return; const h = !chList().length; if(b.hidden !== h) b.hidden = h; if(!b.firstChild) b.innerHTML = SH_CHEV; }
 // BroadcastChannel tv-sso: a character added, changed or removed in another tab (2026-12-12: the duplicate-tab check went with sessionStorage)
@@ -31351,6 +31356,7 @@ function ctxMenuOpen(o){
   // a scroll or resize closes it only when its opener moved under it (a list redrawn or scrolled elsewhere on the page leaves it open)
   st.away = () => { const r = st.opener && st.opener.isConnected ? at(st.opener) : null; if(!r || !st.r0 || Math.abs(r[0] - st.r0[0]) > 4 || Math.abs(r[1] - st.r0[1]) > 4) ctxMenuClose(false); };
   m.addEventListener('click', (e) => {
+    const t = e.target.closest('button[data-ctx-t]'); if(t){ const x = (o.tools || [])[Number(t.dataset.ctxT)]; ctxMenuClose(false); if(x && x.act) x.act(); return; }
     const b = e.target.closest('button[data-ctx-i]'); if(!b) return;
     const it = st.items[Number(b.dataset.ctxI)]; ctxMenuClose(false); if(it && it.act) it.act();
   });
@@ -31358,9 +31364,12 @@ function ctxMenuOpen(o){
   document.addEventListener('pointerdown', st.out, true);
   window.addEventListener('scroll', st.away, true); window.addEventListener('resize', st.away);
   ctxMenu = st;
-  const b = m.querySelector('button'); if(b) b.focus({preventScroll: true});
+  const b = m.querySelector('.it-rp-btns button') || m.querySelector('button'); if(b) b.focus({preventScroll: true});
 }
-function ctxMenuHeadHtml(o){ return o.name ? `<div class="it-rp-mh"><b>${escapeHtml(o.name)}</b> <span class="d">${escapeHtml(o.sub || '')}</span></div>` : ''; }
+function ctxMenuHeadHtml(o){ return o.name ? `<div class="${escapeHtml(o.tools ? 'it-rp-mh ctx-mt' : 'it-rp-mh')}"><b>${escapeHtml(o.name)}</b> <span class="d">${escapeHtml(o.sub || '')}</span>${ctxMenuToolsHtml(o)}</div>` : ''; }
+function ctxMenuToolsHtml(o){ return o.tools ? `<span class="ctx-tl">${shJoinHtml(o.tools.map((t, k) => ({t, k})), ctxMenuToolHtml)}</span>` : ''; }
+function ctxMenuToolHtml(x){ return `<button type="button" class="sh-ico" role="menuitem" data-ctx-t="${Number(x.k)}" aria-label="${escapeHtml(x.t.label)}" title="${escapeHtml(x.t.label)}">${ctxToolSvgHtml(x.t.ico)}</button>`; }
+function ctxToolSvgHtml(k){ return k === 'addm' ? SH_ADDM_SVG : k === 'list' ? CHG_LIST_SVG : ''; }   // the tools' icons: constants only
 function ctxMenuItemsHtml(o){ return o.items.map((it, k) => `<button type="button" role="${escapeHtml('on' in it ? 'menuitemradio' : 'menuitem')}"${ctxMenuOnHtml(it)} data-ctx-i="${Number(k)}" title="${escapeHtml(it.title || it.label)}">${escapeHtml((it.on ? '✓ ' : '') + it.label)}${ctxMenuSubHtml(it)}</button>`).join(''); }
 function ctxMenuOnHtml(it){ return 'on' in it ? ` aria-checked="${escapeHtml(String(!!it.on))}"` : ''; }   // delivery 2: the switcher's ticked character
 function ctxMenuSubHtml(it){ return it.sub ? ` <span>${escapeHtml(it.sub)}</span>` : ''; }
@@ -40952,6 +40961,7 @@ function chAddLede(c, n){
 }
 function chCancelHtml(b){ return b ? '<button type="button" data-sso="add-no">Cancel</button>' : ''; }
 function chAddBoxHtml(c, n){
+  if((!c || !chOf(c.id)) && chList().length >= CH_MAX) return chFullHtml(c);
   const pick = ch.pick || new Set(CH_PERMS), H = chAddHead(c, n);
   return `<div class="${escapeHtml('ch-addp' + (c ? ' ch-for' : ''))}" role="group" aria-label="${escapeHtml(H.join(' ').trim())}"><div class="ch-addh">${escapeHtml(H[0])} <b>${escapeHtml(H[1])}</b></div><p class="pp-lede">${escapeHtml(chAddLede(c, n))}</p>`
     + `<div class="ch-perms">${shJoinHtml(CH_PERMS, (s) => `<label><input type="checkbox" data-ch-perm="${escapeHtml(s)}"${shChkHtml(pick.has(s))}><span>${escapeHtml(SSO_SCOPE_NAMES[s])}</span></label>`)}</div>`
@@ -40959,6 +40969,7 @@ function chAddBoxHtml(c, n){
     + `<span class="sso-sub">${ctxHtml(`EVE asks for ${pick.size} permission${pick.size === 1 ? '' : 's'}`)}${infoBtnHtml('side#sso')}</span>`
     + `${chCancelHtml(n || c)}</div></div>`;
 }
+function chFullHtml(c){ return `<div class="${escapeHtml('ch-addp' + (c ? ' ch-for' : ''))}" role="group" aria-label="Add a character"><div class="ch-addh">${escapeHtml(c ? 'Log in:' : 'Add a character')} <b>${escapeHtml(c ? c.name : '')}</b></div><div class="wh-note">${escapeHtml(`This browser keeps up to ${CH_MAX} characters. Remove one to add another.`)}</div><div class="ch-go">${chCancelHtml(1)}</div></div>`; }
 function chForBoxHtml(c){ return ch.ask === 'add' && ch.for === c.id ? chAddBoxHtml(c, 1) : ''; }   // under its own row
 function chAddHtml(n){ return (n && ch.ask !== 'add') || (ch.for && chForOf()) ? '' : chAddBoxHtml(null, n); }   // closed (or open under a row): nothing here
 function chAskHtml(){
