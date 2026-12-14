@@ -131,6 +131,9 @@ def fast(html):
         # build queue 061: the community list's statics block (sound on its own; against Wanderer's pinned file when it can be reached)
         ('wormhole statics and type origins (INTEL_WH_STC, IT_WH_FROM)', q('gen_wh_statics.py') + ' --check', lambda l: l.endswith(' 0 problems')),
         ('wormhole statics self-test', 'python3 -I tools/gen_wh_statics.py --self-test', lambda l: l.endswith(': ok')),
+        # build queue 106: the combat sites guide's data file, from the hand-kept table and CCP's Sleeper stats (pyfa's SDE, PYFA_SRC)
+        ('combat sites data (data/wh-sites.json)', 'python3 -I tools/gen_wh_sites.py --check', lambda l: l.endswith(' 0 problems')),
+        ('combat sites table self-test', 'python3 -I tools/gen_wh_sites.py --self-test', lambda l: l.endswith(': ok')),
         # build queue 034 (LESSON #153): the patch-day report on made-up CCP data, a local stand-in for CCP's site (seconds, no network)
         ('the patch-day report (made-up CCP data)', f'python3 -I tools/independent_checks/check_sde_change_report.py {html}', lambda l: l.endswith(': 0 problems')),
         ('error codes and ERRORS.md', q('gen_errors_md.py'), lambda l: l.endswith('ERRORS.md is up to date')),
