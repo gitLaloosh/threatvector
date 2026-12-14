@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D+22c/fm3TChhsHdQmmJqVhcDXZvZ0fiwmafIhCC0k0='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3Di7th0dagQIG924v7b7foxwlgqzqaY7EMJfjeLnJxk='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -26262,7 +26262,7 @@ function chStWord(c){ return c.st === 'login' ? 'log in again' : c.st === 'scope
 function chSwOpen(b){
   const sel = side.rec && side.rec.pilot ? side.rec.pilot.id : 0, r = b.getBoundingClientRect();
   const items = chList().slice().sort((a, b) => chOnline(b.id) - chOnline(a.id)).map(c => ({label: c.name, sub: chStWord(c) || chSwWhere(c.id), on: c.id === sel, act: () => chUse(c.id)}));
-  const tools = [{label: 'Add character…', ico: 'addm', act: () => { ch.ask = 'add'; openProfile('eve'); }}, {label: 'Manage characters…', ico: 'list', act: () => openProfile('eve')}];
+  const tools = [{label: 'Add character…', ico: 'addm', act: () => { ch.ask = 'add'; openProfile('eve'); }}, {label: 'Manage characters…', ico: 'list', act: () => { ch.ask = ''; ch.for = 0; openProfile('eve'); }}];   // Manage: the tab with no Add box left open
   b.setAttribute('aria-expanded', 'true');
   ctxMenuOpen({name: 'Your characters', items, tools, x: r.left, y: r.bottom + 4, opener: b});
 }
