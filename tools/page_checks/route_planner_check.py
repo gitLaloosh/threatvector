@@ -312,6 +312,9 @@ def cases(b, html, phone=True):
     if WREQ or 'log in again' not in pg.inner_text('.it-rp-note'): out.append(f'after a 401 nothing more is sent until a new login (SSO-08): {len(WREQ)} {pg.inner_text(".it-rp-note")!r}')
     pg.click('.it-rp-note [data-it-rp-nx]')
     if pg.evaluate("!document.querySelector('.it-rp-note').hidden"): out.append('the note should close from its close button')
+    # ---- 107 (delivery 4a, plan section 9 C10, C11): Send to. Three more saved characters (made up): Bravo and Delta with Waypoints, Charlie
+    # without; the reader stood in (ch.live: you and Bravo online in your system, Delta logged off elsewhere); another's token is its own
+    send_to(pg, d, out, login)
     # storage: only the new keys; dscanIntel keeps its keys
     keys = pg.evaluate("() => Object.keys(JSON.parse(localStorage.getItem('dscanIntel')))")
     if any('rp' in k.lower() or 'route' in k.lower() for k in keys): out.append(f'dscanIntel should not change: {keys}')
@@ -334,7 +337,53 @@ def cases(b, html, phone=True):
         c.close()
     return out, errs
 
+B7, C7, D7 = 95100001, 95100002, 95100003
+SEND_TO = """([MAIN, B, C, D, WP, LOC]) => {
+  chTrkPump = () => {}; chAccess = async (id) => 'madeUpToken' + id;
+  chSet(B, {name: 'Mk Bravo', st: 'ok', scp: [LOC, WP]}); chSet(C, {name: 'Mk Charlie', st: 'ok', scp: [LOC]}); chSet(D, {name: 'Mk Delta', st: 'ok', scp: [LOC, WP]});
+  const here = itRpHereSys(), other = itGraphGet().ids.find(x => x !== here), now = Date.now();
+  ch.live.set(MAIN, {on: true, onAt: now, sys: here, sysAt: now, seen: now}); ch.live.set(B, {on: true, onAt: now, sys: here, sysAt: now, seen: now});
+  ch.live.set(D, {on: false, onAt: now, sys: other, sysAt: now, seen: now}); itRp.to = 0; itRp.stop = ''; itRp.cstop.clear();
+  return [here, other]; }"""
+def send_to(pg, d, out, login):
+    login(pg, [LOC, WP]); here, other = pg.evaluate(SEND_TO, [MAIN, B7, C7, D7, WP, LOC])
+    menu = lambda: pg.evaluate("(i) => { itRpMenuOpen(i, 60, 60, null); }", d['i'])
+    menu(); pg.wait_for_timeout(100)
+    tob = pg.evaluate("() => { const b = itRp.menu && itRp.menu.querySelector('.it-rp-tob'); return b ? [b.textContent, b.getAttribute('aria-expanded')] : null; }")
+    if not tob or 'Your Main' not in tob[0] or tob[1] != 'false': out.append(f'107 C10: two or more characters with Waypoints: a To: line naming the selected one, its list shut: {tob}')
+    pg.click('.it-rp-menu .it-rp-tob'); pg.wait_for_timeout(100)
+    items = pg.evaluate("() => [...itRp.menu.querySelectorAll('.it-rp-tol button')].map(b => [b.textContent, b.disabled, b.getAttribute('role'), b.getAttribute('aria-checked')])")
+    names = [i[0] for i in items]
+    if len(items) != 4 or 'Your Main' not in names[0] or 'Mk Bravo' not in names[1] or 'Mk Delta' not in names[2] or not items[2][1] or 'logged off' not in names[2] \
+       or not names[3].startswith('All online in') or '(2)' not in names[3] or any('Charlie' in n for n in names) or items[0][2] != 'menuitemradio' or items[0][3] != 'true':
+        out.append(f'107 C10: To:\'s list: you first (checked), Bravo, Delta greyed (logged off), All online in your system (2); not Charlie (no Waypoints): {items}')
+    pg.click('.it-rp-menu .it-rp-tol button:nth-child(2)'); pg.wait_for_timeout(100)
+    st = pg.evaluate("() => [itRp.menu.querySelector('.it-rp-tob').textContent, !!itRp.menu.querySelector('.it-rp-tol'), itRp.menu.querySelector('[data-it-rp-go=\"tv\"]').disabled, document.activeElement && document.activeElement.className]")
+    if 'Mk Bravo' not in st[0] or st[1] or st[2] or 'it-rp-tob' not in (st[3] or ''): out.append(f'107 C10: picking Bravo: To: names it, the list shuts, the focus back on To:, Threat Vector\'s route open (same system): {st}')
+    wreset(); pg.evaluate("(i) => { itRpGo('eve', i); }", d['i']); pg.wait_for_function("!itRp.busy", timeout=8000)
+    if len(WREQ) != 1 or WREQ[0]['h'].get('authorization') != f'Bearer madeUpToken{B7}' or 'for Mk Bravo' not in pg.inner_text('.it-rp-note'):
+        out.append(f"107 C10: Bravo's destination with Bravo's own token, the note says for whom: {[w['h'].get('authorization') for w in WREQ]} {pg.inner_text('.it-rp-note')!r}")
+    pg.evaluate("([B, o]) => { const L = ch.live.get(B); L.sys = o; }", [B7, other]); menu(); pg.wait_for_timeout(100)
+    tv = pg.evaluate("() => { const b = itRp.menu.querySelector('[data-it-rp-go=\"tv\"]'); return [b.disabled, b.textContent]; }")
+    if not tv[0] or 'starts from' not in tv[1]: out.append(f"107 C10: Bravo in another system: Threat Vector's route off, saying why: {tv}")
+    pg.evaluate("([B, h]) => { ch.live.get(B).sys = h; itRp.to = 'all'; }", [B7, here]); menu(); pg.wait_for_timeout(100)
+    tv = pg.evaluate("() => itRp.menu.querySelector('[data-it-rp-go=\"tv\"]').disabled")
+    wreset(); pg.evaluate("(i) => { itRpGo('eve', i); }", d['i']); pg.wait_for_function("!itRp.busy", timeout=8000)
+    auths = sorted(w['h'].get('authorization') for w in WREQ)
+    if not tv or auths != sorted(['Bearer madeUpAccessToken', f'Bearer madeUpToken{B7}']) or 'Destination set for 2 characters' not in pg.inner_text('.it-rp-note'):
+        out.append(f"107 C10: All online: Threat Vector's route off; one EVE's-route request each with its own token, the note names them: {tv} {auths} {pg.inner_text('.it-rp-note')!r}")
+    # C11: a 401 for one character stops that one only
+    wreset(fail_at=2, fail=401); pg.evaluate("(i) => { itRpGo('eve', i); }", d['i']); pg.wait_for_function("!itRp.busy", timeout=8000)
+    nt = pg.inner_text('.it-rp-note'); stop = pg.evaluate("[itRp.stop, [...itRp.cstop.keys()]]")
+    if len(WREQ) != 2 or 'SSO-08' not in nt or 'Destination set for 1 character' not in nt or stop != ['', [B7]]: out.append(f'107 C11: a 401 for Bravo: the other still gets it, Bravo alone stopped: {len(WREQ)} {stop} {nt!r}')
+    wreset(); pg.evaluate("(i) => { itRpGo('eve', i); }", d['i']); pg.wait_for_function("!itRp.busy", timeout=8000)
+    if [w['h'].get('authorization') for w in WREQ] != ['Bearer madeUpAccessToken']: out.append(f'107 C11: after its 401, Bravo is skipped until it logs in again; you still get it: {[w["h"].get("authorization") for w in WREQ]}')
+    pg.evaluate("() => { itRp.to = 0; itRp.cstop.clear(); itRpMenuClose(false); itRpNote(null); }")
 MUTANTS = [
+    ("107: the selected one's token for every character", "'waypoints', {scope: SSO_WP, id: cid});", "'waypoints', {scope: SSO_WP});"),
+    ('107: a 401 stops every character', "if(cid === sel) itRp.stop = 'SSO-08'; else itRp.cstop.set(cid, 'SSO-08');", "itRp.stop = 'SSO-08';"),
+    ("107: Threat Vector's route for All online", "if(t === 'all') return 'one destination each: EVE plans every route';", "if(t === 'all') return '';"),
+    ('107: a logged-off character offered', "const L = chLiveOf(c.id), off = !chDt() && !!L && L.on === false;", "const L = chLiveOf(c.id), off = false;"),
     ("the game's avoidance list not said (047, the hand test)", ", ['d', IT_RP_GAME_AVOID]];", "];"),
     ('sent while known logged off (047, the hand test)', "  if(onl === false && !force){", "  if(false){"),
     ('sending with the switch off (047, the hand test)', "  if(!itRpSendOn()){ itRpNote({off: true}); return; }", "  if(false){ itRpNote({off: true}); return; }"),
@@ -343,8 +392,8 @@ MUTANTS = [
     ('cost before the flagged count (no detours)', "    const fx = f[x] + (x !== src && flag(x) ? 1 : 0);   // a system counts once you go through it: the destination never does\n", "    const fx = 0;\n"),   # 062: in itRpSearch, shared with the Routes panel
     ('the destination named in the warning', "return path.slice(1, -1).filter(x => itRp.flags.has(x))", "return path.slice(1).filter(x => itRp.flags.has(x))"),
     ('every waypoint clearing the others', "clear_other_waypoints: done === 0 ? 'true' : 'false'", "clear_other_waypoints: 'true'"),
-    ('the waypoints sent at once', "      const r = await esiFetch(`${ESI}/ui/autopilot/waypoint/?${q}`, {method: 'POST'}, 'waypoints', {scope: SSO_WP});\n      if(r.status === 204 || r.ok)",
-     "      const r = {status: 204}; esiFetch(`${ESI}/ui/autopilot/waypoint/?${q}`, {method: 'POST'}, 'waypoints', {scope: SSO_WP});\n      if(r.status === 204 || r.ok)"),
+    ('the waypoints sent at once', "        const r = await esiFetch(`${ESI}/ui/autopilot/waypoint/?${q}`, {method: 'POST'}, 'waypoints', {scope: SSO_WP, id: cid});",
+     "        const r = {status: 204}; esiFetch(`${ESI}/ui/autopilot/waypoint/?${q}`, {method: 'POST'}, 'waypoints', {scope: SSO_WP, id: cid});"),
     ("the Intel example on Threat Vector's route", "  const rpAside = itRpAside; itRpAside = true;   // 047: its map keeps the shortest stargate routes (the build review)", "  const rpAside = itRpAside;"),
     ('kills still on the hostiles box (048, the owner)', "    if(s.kill && (st.kills || []).some(x => x.t >= keep)) add(i, 'kills');   // 048: its own box\n", "    if(s.host && (st.kills || []).some(x => x.t >= keep)) add(i, 'kills');\n"),
     ('a saved setting without kill avoids kills (048)', "    s.kill = typeof o.kill === 'boolean' ? o.kill : s.host;\n", "    s.kill = typeof o.kill === 'boolean' ? o.kill : true;\n"),

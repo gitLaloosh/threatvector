@@ -20,8 +20,8 @@ must fail it:
   8. F5 (G1, G2): readings on time J -> J: a connection on your own map; a late one: the system alone; docked: none; whSeen the same for the
      selected one, a Local log line as before (mutants: no gap rule in the reader; none in whSeen);
   9. F2: the newer of the Local log's line and EVE's reading gives a tracked character's place (mutant: EVE always wins);
- 10. F4/F6: the ship on your own map's pilot rows; the shared map's here has no ship and on:true for a tracked other character (mutants: the
-     ship sent; on only for the selected one);
+ 10. F4/F6: the ship on your own map's pilot rows; the shared map's here has the ship's type id (107, G8) and on:true for a tracked other
+     character shared there (mutants: the ship not sent; on only for the selected one);
  11. take-over: the reader tab closes, another takes over; a quiet one (frozen) is taken over after 3 minutes (mutant: no take-over);
  12. layout: the rows at 1440 and 390 px, no sideways scroll; no page errors anywhere.
 """
@@ -40,6 +40,8 @@ def ereset():
     for i in (A, B, C): E[i] = {'on': True, 'sys': K1, 'docked': False, 'ship': 11178, 'mode': {}}
 ereset()
 EXPIRES = {'online': 60, 'location': 5, 'ship': 5}
+# 107: what goes to a shared map now needs the map, these characters on its share list and shown by the server (a made-up map, no socket)
+HERE_OUT = "(ids) => { const m = {id: 'f'.repeat(64), you: ids}; sh.share = Object.assign(sh.share || {}, {[m.id]: {ids, off: false}}); return shHereOut(m); }"
 def esi_char(tag):
     def h(route):
         u = route.request.url
@@ -165,7 +167,7 @@ with sync_playwright() as p:
         pg.evaluate("() => { openProfile('eve'); renderEveTab(); }"); pg.wait_for_timeout(200)
         rows = dict(pg.evaluate(ROWS))
         if not all(rows.get(NAMES[i], '').startswith('Status unknown (EVE downtime)') for i in (A, B, C)): out.append(f'rows during the downtime ({rows})')
-        here = pg.evaluate("() => shHereOut()")
+        here = pg.evaluate(HERE_OUT, [A, B, C])
         if any('on' in x for x in here) or not here: out.append(f'here during the downtime ({here})')
         pg.evaluate("() => { esiDown.on = false; sysDowntime = window.__dt; chTrkWake(); }"); pg.wait_for_timeout(600)
         nx = pg.evaluate("() => { const now = Date.now(), v = []; for(const s of chTrk.per.values()) for(const k of ['on', 'loc', 'ship']) if(s.next[k]) v.push(s.next[k] - now); return v; }")
@@ -193,10 +195,10 @@ with sync_playwright() as p:
           ch.live.get(c).sysAt = now + 1000; const b = shMyPilots().find(x => x.id === c).sys; return [a === k1, b === j]; }""", [C, K1])
         if r != [True, True]: out.append(f'9, F2: the newer of the log and EVE ({r})')
         r = pg.evaluate("""(c) => { const now = Date.now(), L = ch.live.get(c); Object.assign(L, {on: true, onAt: now, ship: 11178, shipName: 'Mk Hull'});
-          const me = shMyPilots().find(x => x.id === c), html = shPilRowsHtml([me]), out = shHereOut().find(x => x.id === c);
-          return [me.ship, html.includes('Mk Hull'), out ? Object.keys(out).sort().join(',') : null, out ? out.on : null]; }""", C)
+          const me = shMyPilots().find(x => x.id === c), html = shPilRowsHtml([me]), out = (""" + HERE_OUT + """)([c]).find(x => x.id === c);
+          return [me.ship, html.includes('Mk Hull'), out ? Object.keys(out).sort().join(',') : null, out ? out.on : null, out ? out.ship : null]; }""", C)
         if r[0] != 'Mk Hull' or not r[1]: out.append(f'10, F4: the ship on your own map\'s rows ({r})')
-        if r[2] is None or 'ship' in r[2] or r[3] is not True: out.append(f'10, F6: here has no ship, and on for a tracked other character ({r})')
+        if r[2] is None or r[4] != 11178 or r[3] is not True: out.append(f'10, F6, 107 (G8): here carries the ship\'s type id, and on for a tracked other character shared on the map ({r})')
         c.close(); return out
     def case11(html):   # take-over
         out = []; ereset(); reset(); c = ctx_new(html); P1 = open_page(c, 'P1'); seed(P1); P1.wait_for_timeout(1500); P2 = open_page(c, 'P2'); seed(P2); P2.wait_for_timeout(800)
@@ -241,7 +243,7 @@ with sync_playwright() as p:
         ('no gap rule in the reader', case8, "late = L.seen > 0 && now > (L.due || 0) + CH_LINK_GAP_MS;", "late = false;"),
         ('no gap rule in whSeen', case8, " || (cut > 0 && S.lastT <= cut);", ";"),
         ('EVE always wins', case_pure, "e = !!(L && L.sys && L.sysAt > lt);", "e = !!(L && L.sys);"),
-        ('the ship sent', case_pure, "map(x => ({id: x.id, name: x.name.slice(0, 40), sys: x.sys,", "map(x => ({id: x.id, name: x.name.slice(0, 40), sys: x.sys, ship: x.ship,"),
+        ('107 (G8): the ship not sent', case_pure, "...(x.at ? {at: x.at} : {}), ...(x.tid ? {ship: x.tid} : {})}));", "...(x.at ? {at: x.at} : {})}));"),
         ('on only for the selected one', case_pure, "const L = chLiveOf(id); return L && typeof L.on === 'boolean'", "const L = sso.who && sso.who.id === id ? chLiveOf(id) : null; return L && typeof L.on === 'boolean'"),
         ('no take-over', case11, "if(chTrk.req && !chTrk.held && chTrkCan() && Date.now() - Math.max(chTrk.heard, chTrk.waitAt) >= SSO_ON_STALE_MS) chTrkTake(true); else chTrkArm();", "chTrkArm();"),
     ]

@@ -7,6 +7,9 @@
 //                                                                 routes don't show the subprotocols; the check reads them in the page)
 //   {c: 'msg', sid, data} / {c: 'close', sid}
 //   {c: 'state', id}                        -> {map, acl, seq}   the room's copy, for the check to compare with the page's
+//   {c: 'tick'}                             -> {}                nothing but the alarms below (the check sends it while it waits)
+// Before every command, each room whose alarm is due gets it, cleared first, as Cloudflare runs a Durable Object's alarm (107: pilots
+// here wait for the alarm when they came within 5 s of the last send).
 // Every answer carries out: [{sid, msg} | {sid, close: [code, reason]}], what the server sent to the page's sockets since the last answer.
 import {createInterface} from 'node:readline';
 import worker, {MapRoom, Directory, R, keysReset} from '../../server/worker.mjs';
@@ -30,7 +33,12 @@ R.upgraded = (client) => ({status: 101, webSocket: client, server: R.lastServer}
 let lastTicket = '';
 const room = (id) => { const o = env.MAPS.objs.get(id); return o && o.obj; };
 
+async function alarms(){
+  for(const o of env.MAPS.objs.values()){ const st = o.ctx.storage, t = st.alarm; if(t !== null && t <= Date.now()){ st.alarm = null; await o.obj.alarm(); } }
+}
 async function run(q){
+  await alarms();
+  if(q.c === 'tick') return {};
   if(q.c === 'token') return {token: await token(K, claims(q.char, {exp: Math.floor(Date.now() / 1000) + 900}))};
   if(q.c === 'http'){
     const h = {}; if(q.origin !== null) h.Origin = q.origin || ORIGIN; if(q.body) h['Content-Type'] = 'application/json';

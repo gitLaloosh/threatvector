@@ -148,7 +148,7 @@ export class MapRoom {
     if(this.hereAt === null || now - this.hereAt >= HERE_FLUSH_MS){ this.hereSend(now); return; }
     this.herePend = true; await this.alarmSet();
   }
-  // one alarm, two jobs: a waiting pilots-here send and the hourly re-check (its time kept in storage, room.rk, so a sleep can't lose it)
+  // one alarm, two jobs: a waiting pilots-here send and the hourly re-check (its time kept in storage, room.rk, so a sleep can't lose it). LESSON #197
   async alarmSet(){
     if(!this.room.socks.size) return;
     const want = Math.min(this.room.rk || Infinity, this.herePend ? this.hereAt + HERE_FLUSH_MS : Infinity);

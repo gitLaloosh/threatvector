@@ -154,7 +154,16 @@ for _h in ('X-Compatibility-Date', 'X-User-Agent'):
 for _m in re.finditer(r'(?<![\w.$])ssoAccess\(', code_only(src)):
     if src[:_m.start()].rstrip().endswith('function'): continue
     _fn = enclosing(starts, _m.start())
-    if _fn not in ('esiFetch', 'shAuth'): problems.append(f'index.html:{line(src, _m.start())}: ssoAccess() in {_fn}(): only esiFetch and shAuth renew the login')
+    if _fn not in ('esiFetch', 'shTokens'): problems.append(f'index.html:{line(src, _m.start())}: ssoAccess() in {_fn}(): only esiFetch and shTokens (for shAuth) renew the login')
+# build queue 107 (delivery 4a): every saved character's token goes to the map server in /auth's body: chAccess (a saved character's own token) only
+# from esiFetch's auth branch and shTokens, and shTokens only from shAuth
+for _m in re.finditer(r'(?<![\w.$])chAccess\(', code_only(src)):
+    if src[:_m.start()].rstrip().endswith('function'): continue
+    _fn = enclosing(starts, _m.start())
+    if _fn not in ('esiFetch', 'shTokens'): problems.append(f'index.html:{line(src, _m.start())}: chAccess() in {_fn}(): only esiFetch and shTokens hand out a saved character\'s token')
+for _m in re.finditer(r'(?<![\w.$])shTokens\(', code_only(src)):
+    if src[:_m.start()].rstrip().endswith('function'): continue
+    if enclosing(starts, _m.start()) != 'shAuth': problems.append(f'index.html:{line(src, _m.start())}: shTokens() from {enclosing(starts, _m.start())}(): only shAuth sends the tokens (in /auth\'s body)')
 for _fn in sorted(auth_callers):
     _b = body(src, _fn) or ''
     if not re.search(r'status === 401\)\s*\{[^}]*\.stop\s*=', _b): problems.append(f'{_fn}() calls esiFetch with the login but doesn\'t stop on a 401 (SSO-08: never asked again)')
@@ -249,7 +258,7 @@ for f in glob.glob(os.path.join(ROOT, 'browser-extension', '*.js')):
 # build queue 090 (plan 1b D7, D8; the owner at the build review: "Yes, one gated path (Recommended)"): the EVE access token reaches Threat Vector's
 # own map server only in /auth's body, from shAuth; the servers are written once, in SH_HOSTS, as the two neutral workers.dev addresses
 _b = body(src, 'shAuth') or ''
-if "const tok = await ssoAccess(), r = await shFetch('/auth', {token: tok});" not in _b: problems.append("shAuth must send the token only as /auth's body: const tok = await ssoAccess(), r = await shFetch('/auth', {token: tok});")
+if "const T = await shTokens(), r = await shFetch('/auth', {tokens: T.tokens});" not in _b: problems.append("shAuth must send the tokens only as /auth's body: const T = await shTokens(), r = await shFetch('/auth', {tokens: T.tokens});")   # 107
 for _m in re.finditer(r'(?<![\w.$])tok\b', code_only(body(src, 'shAuth') or '')): pass
 if not re.search(r"const SH_HOSTS = \{'http://localhost:8000': 'https://threatvector-maps-test\.threatvector\.workers\.dev', 'https://threatvector\.space': 'https://threatvector-maps\.threatvector\.workers\.dev'\};", src):
     problems.append('SH_HOSTS must name exactly the two shared map servers (test for localhost:8000, live for threatvector.space)')

@@ -172,7 +172,8 @@ trip comes back without it or ESI answers 403 (the owner, 032). So:
   Only JSON answers are read (`ssoJson`; an HTML error page is its status number). The endpoints come from CCP's metadata, never
   hard-coded.
 - **Tokens:** the access token in memory, sent only to ESI by esiFetch's auth branch (Phase 2) and, since build queue 090, once to
-  Threat Vector's own map server as `/auth`'s body by `shAuth` (the one gated path, the owner: "Yes, one gated path (Recommended)"; `shAuth`
+  Threat Vector's own map server as `/auth`'s body by `shAuth` (the one gated path, the owner: "Yes, one gated path (Recommended)"; since build queue 107
+  every saved character's token, gathered by `shTokens`, called only from `shAuth`; `shAuth`
   waits for the return from EVE, `sso.retP`, and the migration, `ch.migP`, as esiFetch does, 097). **Saved logins** (build queue 097;
   roadmap/characters-d2-plan.md): every character logged in is kept for all of this browser's tabs until removed: its refresh token and
   last access token in IndexedDB `tv-logins` (store `chars` `{id, iv, ct}`, AES-GCM under a non-extractable key in store `key`), a
@@ -215,13 +216,14 @@ trip comes back without it or ESI answers 403 (the owner, 032). So:
   `ssoStart(want, from)` asks for `esi-location.read_location.v1` plus what the tab holds and what's on (`ssoWant`; EVE gives a later
   login only what it asks for, the owner's hand test 2026-11-08, so every trip asks for all of `ssoWant()`, and the EVE tab says how many).
   The ship type permission (`SSO_SHIP`) is asked with every character in Add character's list (097, D5: "yes add it"); since build queue 105
-  the reader reads a tracked character's ship type, shown on the Characters rows and your own map's pilot rows only, never sent to the map
-  server (`shHereOut` lists its fields; delivery 4), and no feature may suggest the page knows the fit you fly unless it reads ship and fit from the game (the owner). The
+  the reader reads a tracked character's ship type, shown on the Characters rows and your own map's pilot rows, and (107, G8) sent as its type id
+  to a shared map the character is on (`shHereOut` lists its fields), and no feature may suggest the page knows the fit you fly unless it reads ship and fit from the game (the owner). The
   checks run only when the token's `scp` has it (a trip back without it: SSO-07, off). So:
   - **The token goes out only through `esiFetch(url, init, kind, {scope})`:** ESI URLs only, checked before `ssoAccess()` (or, with `auth.id`
     naming another saved character, before `chAccess(id)`: its own stored token, renewed under its lock, its own `scp`; 105); only there
     Authorization, `X-Compatibility-Date: ESI_COMPAT` (a date ESI answered, never a future one) and `X-User-Agent` (`ESI_UA`). Outside
-    that branch esiFetch still sends what it is given. `ssoAccess` is called only from esiFetch and `shAuth` (check_request_gates).
+    that branch esiFetch still sends what it is given. `ssoAccess` is called only from esiFetch and `shTokens` (for `shAuth`), `chAccess` only from
+    esiFetch and `shTokens` (check_request_gates).
   - **Renewal** (`ssoAccess`/`ssoRenew`, one core `chRenewCore` shared with the Characters tab's login check `chCheck`, 097): lazy, under
     a minute left, one at a time per character across this browser's tabs (a Web Lock `tv-sso:<id>`; a token another tab renewed a moment
     ago is used as it is); refresh_token + Client ID, no secret; a new refresh token stored first; invalid_grant while another tab stored a
@@ -845,7 +847,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
     4004 deleted (the map leaves this browser). Errors WH-02..06.
   - **Your characters** (the profile's Characters tab, `shCharsHtml`; the owner: "Every Local-log character (Recommended)"; since 097 the
     saved logins first): a Track switch per character; a tracked one's jumps (`shTrackTick`, read like Intel's logs, also with Intel off) go
-    to your own map and, as ops, to the shared map in front; where they are goes to it as `here` (never stored). Remove (the trash button)
+    to your own map and, as ops, to the shared map in front when that character is on it (107); where they are goes to it as `here` (never stored). Remove (the trash button)
     and Revoke all ask first, then revoke at CCP (`chRemove`, `chRevokeAll`), stop tracking and send a `here` without them; EVE's
     authorized-apps page is linked. Switching the selected character reconnects the map in front as it (`chUse`, a new ticket).
   - **Pilots in a system:** the server's `here` as the pilots tab above a box (`whPilTabs`, 099), the system's hover card's rows (`whSysCardHtml`,
@@ -854,7 +856,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
     "default should be set to online only"): a `here` entry may carry `on` (boolean) and `at` (ms, within the last hour, up to 2 minutes ahead; the
     server drops anything else, never refuses); `here()` keeps the newest `at` per pilot, a tie to the entry that knows `on`. The page sends `on`
     for every tracked saved character whose online answer from the reader (`ch.live`, build queue 105, F6) is under `SH_ON_FRESH_MS` old (5 min,
-    `shOnNow`; none during EVE's downtime with ESI down); a character known only from a Local log is unknown; a logged-off character's place is never sent (`shHereOut`, the one sender). Shown (`shPilotsAt`, both maps): online only
+    `shOnNow`; none during EVE's downtime with ESI down); a character known only from a Local log is unknown; a logged-off character's place is sent only with
+    the map's own switch on (107, G7; `shHereOut`, the one sender). Shown (`shPilotsAt`, both maps): online only
     unless Wormholes settings › Pilots › Show logged-off pilots (`tvWhPilAll`, `shPilAll`); logged-off and unknown rows dimmed with their word, online
     first, "N pilots · M online" (`shPilCountTxt`).
   - **Who a name is** (v2026.12.12.2, build queue 094; roadmap/acl-lookup-plan.md, mockup `Claude outputs/acl_lookup_mockup.html`; the owner: "pilots
@@ -867,6 +870,20 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
     accepts proto 1 and sends each socket its own version (`forVer` in `server/core/rules.mjs`: no `lt`, the new values rounded up to one still
     true), so a tab still on the older page keeps every connection. What arrives is read leniently (`shFields` leaves out an unknown field or
     value, the rest of the op kept), so the next version doesn't need a translation to keep a page whole. `shared_map_check.py` `life_cases`.
+  - **Your characters on a map** (v2026.12.14.1, build queue 107, delivery 4a; roadmap/characters-d4a-plan.md, mockup `Claude outputs/characters_d4a_mockup.html`;
+    the owner's G1-G10, H1-H5, J1-J2, at the build review "A"): one `/auth` proves every saved character (`shTokens`; the server's ticket `own`), and
+    each map has its own list, `tvWhShare` `{v: 1, maps: {<mapId>: {ids, off}}}` (no entry: not answered; nothing of yours goes, G5). The map's
+    panel opens on the share card (`shShareCardHtml`; every saved character, the selected one first, tracked Local-log-only ones off: D15) until
+    answered, then "On this map as" (`shYouHtml`, Change). Hello v3 carries `share` (`shShareIds`); each one on the list and not Blocked is its own
+    `who` entry with its own role (J1: an untracked Admin character brings its rights), the server's `you` says which; pilots here only for shown,
+    tracked ones (`shShownHere`), the ship's type id (G8), logged-off places only with `off` (G7); jumps to the map in front only for a character on it
+    (`shTrkJump`'s id, G6). Refused before answering: only the card (`shShareCardHtml(m, true)`, the owner's A); after: the reason, Try again and
+    Change what I share; never a reconnect by itself (H5). The server sorts `who` and pilots here by id and sends pilots at most every 5 s on the
+    map's alarm (`HERE_FLUSH_MS`; its recheck time `room.rk` in storage, LESSON #197). Send to (D2): with two or more saved characters holding
+    Waypoints, the Intel map's menu has a To: line (`itRpToHtml`, `itRp.to`): another character with its own login, or All online in your
+    system (EVE's route, each); a 401 stops that character only (`itRp.cstop`). `characters_share_check.py`; Send to in `route_planner_check.py`.
+  - **Wire version 3** (107, P3): `hello`'s `share`, `you` in its answer, `ship` in pilots here; a protocol-2 page gets byte for byte what it got before
+    (`forVer`; `server/test/proto2_e50c2b2.json`, case S15), protocol 1 is refused (`old-version`: the page says to reload).
   - Checked by `tools/page_checks/shared_map_check.py`: the real server (`server/worker.mjs`) under node through `shared_map_bridge.mjs`, with
     the server tests' stand-ins; several pages as several members; mutants. Playwright's socket routes: no `on_close` handler (its sync close
     there stalls the other sockets); a server that's down is `/auth` answering 503.

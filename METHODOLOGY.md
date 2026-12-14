@@ -787,3 +787,13 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
     at least 5 minutes each), the step also offers the least risky group at least twice as heavy, with its odds and how long the plan takes
     if you keep taking the faster jumps (never one sending a finisher when the finisher is the only safe step). It is never chosen for you:
     pressed, that one step is the faster one, with "Back to the safe way"; the step after it is chosen as before.
+- **Shared maps: which of your characters are on one** (build queue 107, delivery 4a; roadmap/characters-d4a-plan.md): each connection proves
+  every character saved in this browser to Threat Vector's map server in one step (the server checks each one's EVE login, then forgets the
+  logins; nothing about them is stored), and each map asks which of them go on it, kept in this browser (tvWhShare). Nothing of yours is
+  shared on a map until you answer. Each character you put on a map that is on its access list (and not Blocked) is its own entry in its members
+  list, with its own role: a connection may do what the best of them may, and every one of them shows. One not on the list, or Blocked, is left
+  out on that map ("not on this map's list: left out"); the others still connect. A tracked one also sends its system and, while it's in the
+  game, its ship type; a Viewer's position isn't taken. A logged-off character's last place goes only with the map's own switch on. The server
+  sends who's on and where pilots are in character-id order, and pilots at most every 5 seconds, so a member's characters don't arrive as one
+  group, but they still connect and leave together, so other members may guess they belong to one person. A tracked character's jumps go to
+  your own map and to the shared map in front when that character is on it.

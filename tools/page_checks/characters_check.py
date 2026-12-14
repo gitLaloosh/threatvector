@@ -277,7 +277,7 @@ def c14(new_page, need):
     pg.wait_for_timeout(200)
     need(pg.evaluate("() => !!sso.retP"), 'back from EVE, the return still being worked out')
     need(bool(SI.held), 'the return waits for the code (the case tests the race)')
-    pg.evaluate("() => { window.__tk = []; shFetch = async (path, body) => { __tk.push([path, body && body.token]); return {status: 200, body: {ticket: 'madeUpTicket', char: sso.who ? sso.who.id : 0, exp: Date.now() + 100e3}}; }; sh.auth = null; window.__r = shAuth().then(a => 'ok', e => 'err ' + e.message); }")
+    pg.evaluate("() => { window.__tk = []; shFetch = async (path, body) => { __tk.push([path, body && (body.tokens ? body.tokens[0] : body.token)]);   /* 107: /auth sends {tokens}, the selected one's first */ return {status: 200, body: {ticket: 'madeUpTicket', char: sso.who ? sso.who.id : 0, exp: Date.now() + 100e3}}; }; sh.auth = null; window.__r = shAuth().then(a => 'ok', e => 'err ' + e.message); }")
     pg.wait_for_timeout(400); SI.release(); pg.wait_for_timeout(1500)
     tk = pg.evaluate("() => window.__tk"); r = pg.evaluate("() => window.__r")
     need(r == 'ok' and tk and tk[0][1] != 'madeUpOldAccess' and str(tk[0][1]).startswith('ey'), f"the map's login waited: the new login's token, not the old one ({r}, {[(p, str(t)[:12]) for p, t in tk]})")
@@ -296,7 +296,7 @@ CASES = [
     ('10 the switcher', c10, [("function ctxMenuOnHtml(it){ return 'on' in it ?", "function ctxMenuOnHtml(it){ return false ?")]),
     ('11 the shared map reconnects', c11, [("  try{ const m = shFront(); if(m && m.ws){ shClose(m); sh.auth = null; shConnect(m); } }catch(e){ }", "")]),
     ('12 a reload', c12, [("if(c && c.st === 'login') sso.lost = true; else if(c){ sso.who", "if(c && c.st === 'login') sso.lost = true; else if(false && c){ sso.who")]),
-    ('14 the map login waits for the return', c14, [("  if(sso.retP) await sso.retP.catch(() => {});\n  if(ch.migP) await ch.migP;\n  if(sh.auth", "  if(sh.auth")]),
+    ('14 the map login waits for the return', c14, [("  if(sso.retP) await sso.retP.catch(() => {});\n  if(ch.migP) await ch.migP;\n  const key = chList()", "  const key = chList()")]),
 ]
 
 with sync_playwright() as p:

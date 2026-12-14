@@ -241,6 +241,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #187 Joining pairs chains: limit the group, not the link. A limit on each link (a shorter window, a jump limit) does not stop a gang moving one step at a time from walking the chain into one "fight": anchor the group to where it began and test the limit against the anchor.
 - #189 A redirect the browser can't read failed every stats lookup, and each one paused the whole page: a redirect must carry the permission header too, so ask the address it points at; and a failure that isn't a refusal belongs to the lookup that failed, not the whole page's pause. See also #106, #140.
 - #196 A rule about consecutive readings belongs to one source of readings; a tab taking a schedule over goes on from the last holder's answers only: whSeen takes a poll (EVE) and events (the Local log), and a gap rule for the poll would drop Local-log jumps. Check every caller of a shared function first
+- #197 A Durable Object has one alarm and forgets its memory in a sleep; a reconnect decision connects whenever there is no socket: a second job on the alarm keeps its own due time in storage
 
 **Delivery, privacy and the repository**
 
@@ -3196,3 +3197,17 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   time vs an event's time); put the rule where only that input goes, or pass what decides it (here `cut`, the earlier EVE reading's time).
   Measure "back-to-back" against the reader's own planned interval, not a fixed number. A tab that takes a schedule over seeds it only from
   answers newer than its own last one. See also #120, #150.
+
+## 197. A Durable Object has one alarm and forgets its memory in a sleep; a reconnect decision connects whenever there is no socket
+
+- **What happened (build queue 107, 2026-12-13):** the plan sent the shared map's pilots at most every 5 s on the map's alarm (never
+  `setTimeout`, which keeps the object awake and billed) and said the alarm "then puts the hourly recheck back". The alarm is one slot per object,
+  so setting it for the 5 s send dropped the recheck's time, and the object's memory (the last send, whether one waits) is gone after it sleeps.
+  On the page, Share after a refusal didn't reconnect: it reconnected only when the shared set differed from what an open socket had sent, and
+  after a refusal there was no socket.
+- **How it was caught:** the build review read `MapRoom.alarm` and `fetch` (one `setAlarm` for the recheck) against the plan; the page bug by
+  `characters_share_check.py` C8 (refused, Change what I share, Share: not live again).
+- **Do this instead:** keep each job's due time where a sleep can't lose it (here `room.rk`, one write an hour), set the one alarm to the
+  earliest, and let the handler work out which jobs are due; whatever it can't know after a wake (a send pending), do once rather than never.
+  A decision to reconnect starts from "is there a socket at all", then whether what it would send has changed. See also #194, #157.
+

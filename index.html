@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U86x3McL7wVUeUNcQzfu4Xz/Hmwm9qqr8GYsW/WXBRI='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OYrsAbJS+xRtFDFnjFGYUvWWZhTkFTz8RwD9EJHjPu4='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -2859,6 +2859,12 @@
   /* build queue 076 (D17): the shared menu (ctxMenuOpen), the map menu's look laid over the page at the press */
   .it-rp-menu.ctx-menu{position:fixed; z-index:70; max-width:calc(100vw - 8px);}
   @media (max-width:599px){ .ctx-menu .it-rp-btns button{min-height:44px;} }
+  /* 107: Send to (the menu's To: line; nothing in the page was a chooser inside a menu): the button as the menu's own rows, its list in its own group */
+  .it-rp-to{display:flex; align-items:center; gap:8px; padding:4px 8px 6px; border-bottom:1px solid var(--line); margin-bottom:4px;}
+  .it-rp-tob{display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:3px 8px; border:1px solid var(--line); border-radius:4px; background:transparent; color:var(--text); font:600 12px var(--sans); cursor:pointer;}
+  .it-rp-tob:hover, .it-rp-tob:focus-visible{border-color:var(--cyan); outline:none;}
+  .it-rp-tol{margin:0 0 6px; padding-bottom:4px; border-bottom:1px solid var(--line);}
+  @media (max-width:599px){ .it-rp-tob, .it-rp-tol button{min-height:44px;} }
   button.it-seg.grp{-webkit-touch-callout:none;}   /* 076: a press and hold opens the ticker menu, not the browser's own */
   .it-rp-w{color:var(--amber);} .it-rp-n b{color:var(--heading);}
   .it-rp-note{position:absolute; left:8px; right:8px; bottom:8px; z-index:5; padding:8px 40px 8px 10px; border:1px solid var(--cyan); border-radius:6px; background:rgba(18,23,28,.96); font:400 12px/1.4 var(--sans); color:var(--text);}
@@ -3653,7 +3659,8 @@
   .ch-tk{font-weight:400; color:var(--text-dim); font-size:11.5px;} .sh-ch .ch-nm{display:flex; align-items:baseline; gap:6px; min-width:0;} .ch-nm .ch-n{flex:0 1 auto; min-width:3em; overflow:hidden; text-overflow:ellipsis;} .ch-nm .ch-tk{flex:0 100 auto; min-width:0; overflow:hidden; text-overflow:ellipsis;} .ch-nm .sso-tag{flex:none; margin-left:0;} .sh-ch > button{flex:none; white-space:nowrap;}   /* the owner's hand test 2026-12-12: long names wrapped Log in onto two lines and cut Your pilot off; the tickers give way first */ .sh-ch .ch-nox{flex:none; width:28px;} .sh-ch .sh-mn .pp-fs{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   @media (max-width:599px){ .sh-ch{flex-wrap:wrap;} .sh-ch .sh-mn{flex-basis:calc(100% - 92px);} .sh-ch .ch-nox{width:44px;} .sh-ch > button{min-height:44px;} .sh-ch button.wh-lib{min-height:44px; width:44px;} .sh-ch .sh-tr{margin-left:auto;} }   /* 097: every row button 44 px on a phone (Select, Log in, Continue to EVE, the trash) */
   .sh-ch{display:flex; align-items:center; gap:10px; padding:8px 4px; border-top:1px solid var(--line); min-height:48px; font:13px var(--sans);} .sh-ch:first-child{border-top:0;} .sh-ch .sh-av{width:30px; height:30px; border-radius:50%;}
-  .sh-ch .sso-tag{margin-left:6px;} .sh-tr{display:inline-flex; align-items:center; gap:8px; font:12px var(--sans); color:var(--text-dim);}  a.sh-lnk{color:var(--cyan);}
+  .sh-ch .sso-tag{margin-left:6px;} .sh-tr{display:inline-flex; align-items:center; gap:8px; font:12px var(--sans); color:var(--text-dim);}
+  .sh-shoff{display:flex; justify-content:space-between;} .sh-you .d{color:var(--text-dim);}   /* 107: the share card's logged-off switch; On this map as */  a.sh-lnk{color:var(--cyan);}
   @media (prefers-reduced-motion: reduce){ button.sh-gh > svg:last-child{transition:none;} }
   @media (max-width:599px){
     .wh-topl .wh-mapb{max-width:170px;} .wh-topl .wh-mapb, .wh-topl .wh-whob{min-height:44px; height:44px;} button.sh-ico{width:44px; height:44px;} button.sh-gh{min-height:44px;} .sh-mem, .sh-hit{min-height:44px;}
@@ -3702,7 +3709,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.13.3</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.14.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4051,7 +4058,7 @@ const CARD_INFO = {
  "side#sso": [
   "Logging in with EVE saves a character in this browser: every Threat Vector tab uses it until you remove it. The selected one is Your pilot; switch with ▾ beside your portrait.",
   "**Permissions:** Add character lists them all ticked; untick what that character shouldn't give. EVE shows them on its page and asks once, all or nothing.",
-  "[How long it lasts] Until you remove it or EVE ends it (then: Log in on its row). Its keys stay in this browser, encrypted. Only the map server sees your login, once per connection, to check who you are.",
+  "[How long it lasts] Until you remove it or EVE ends it (then: Log in on its row). Its keys stay in this browser, encrypted. Only the map server sees your logins, once per connection, to check which characters are yours.",
   "[Remove and Revoke all] Withdraws the character's permission at CCP, which logs it out on every device and browser. It doesn't sign you out of EVE's own website. A character on another EVE account: press Switch user on EVE's page."
  ],
  "side#online": [
@@ -4107,7 +4114,7 @@ const CARD_INFO = {
   "[Map] A ring's colour is the standing, its size the gang (solo, 2–10, 11+); ✕ counts kills by who died (friendly, hostile, neutral). Filters (left): one colour (press it again for none), Sov holder, Jumps and Kills (past hour) from ESI: who holds each system (by your standings or one colour per alliance; zoomed in, its logo) and the past hour's jumps or kills; Only filters, any number, all must match (their settings beside them; Distance counts stargate jumps, or light years where a jump drive can land; Region pick: the regions you tick; Sov hubs: sov fights coming up and vulnerable hubs, from ESI; Activity: at least N jumps or kills in the past hour); Paths to you, routes from hostiles in your alert range as a tree. Matches stay bright, the rest dim; rings never fade; the chip steps through matches. Wormholes: reported, kept 24 h, edited and shared in its list (a name there shows it on the map). With no Only filter or ESI colour on, systems past {card:itnear}'s range fade. Set as Home (right-click): a house marks it, hovers count jumps from it, the top house button centers on it, its menu shows the route.",
   "[Jumps and your system] Your system comes from your character's Local log, or from EVE with Use my game location on (whichever is newer). Jumps are by stargate; in a wormhole, from the system you came in through. The map's drawn route follows Intel settings → Routes; its jump counts are the shortest by stargate, plus jump bridges you can use with Use jump bridges on the map (green curves, the bridge button hides them; the alert glow and Paths to you stay by stargate).",
   "[Routes] Intel settings → Routes: Prefer shorter, safer or less secure (with the security penalty, as in EVE), and what to avoid: gate camps, bubbles, reported hostiles, neutrals or ESS, kills, and your avoid list. A flagged system is avoided when any route goes round it, however long; otherwise the route passes the fewest and says which. For shorter routes, turn an avoid option off. The search box finds a system and keeps its route. Add your game's avoided systems here too: EVE doesn't share that list. With Use jump bridges on, routes take only bridge jumps arriving in the ticked zones (zone 1 free by default).",
-  "[Send destination to EVE] Right-click a system (on a phone, press it, then its tooltip's buttons). Threat Vector's route sends every system as a waypoint, in order, so EVE follows it; EVE's route sends the destination only, and EVE plans it with your game's settings. Both need your EVE login with the Waypoints permission (Set my destination in EVE, on your profile's Characters tab). Send it while in the game: logged off, EVE drops it.",
+  "[Send destination to EVE] Right-click a system (on a phone, press it, then its tooltip's buttons). Threat Vector's route sends every system as a waypoint; EVE's route only the destination, planned by your game. Both need the Waypoints permission (Set my destination in EVE, your profile's Characters tab). Send it while in the game: logged off, EVE drops it. To: picks which of your characters; All online in your system sends EVE's route to each.",
   "[Privacy and tabs] Nothing from your logs leaves the browser except the words looked up on ESI; only wormhole reports and sov lists are kept after you close the page.",
   "[Reloads] Chrome or Edge read the folder once you allow it, and ask again on a later visit unless you picked Allow on every visit."
  ],
@@ -4161,11 +4168,12 @@ const CARD_INFO = {
   "[Kept] In this browser only, until you remove it: nothing expires. Lock a system (your home, say) so it can't be moved or removed; Remove all leaves locked ones. In a wormhole, Intel counts jumps from where you came into the chain."
  ],
  "whmap#shared": [
-  "A shared map is a chain everyone on its list sees and changes live. Switch maps with the map's name at the top left; your own map stays as it is, only in this browser.",
-  "[Who's on the list] As EVE's access lists: Admin, Manager, Member, Viewer, Blocked; characters, corporations and alliances. You open it with your EVE login. Admins and Managers change the list here: drag a member onto a role, or pick members and press one. Add shows who a name belongs to before adding it.",
-  "[Your characters] Characters you track (your profile's Characters tab) add their jumps, from their Local log or from EVE, to the map in front and to your own, and show where they are while this site is open. Only pilots EVE says are online show, unless Wormholes settings › Pilots shows logged-off ones too; a logged-off character's place is never sent. Where they are isn't stored.",
-  "[Offline] When the server can't be reached, or you're a Viewer, the map is read-only; it catches up when it's back.",
-  "[What's kept] The chain with its labels, notes, signatures and layout, and its list, on Threat Vector's server until an Admin deletes the map. Remove all can be restored until the next Remove all."
+  "A chain everyone on its list sees and changes live. Switch maps with the map's name at the top left; your own map stays only in this browser.",
+  "[Who's on the list] As EVE's access lists: Admin, Manager, Member, Viewer, Blocked; characters, corporations and alliances. Admins and Managers drag a member onto a role, or pick members and press one. Add shows who a name belongs to.",
+  "[What you share] Each map asks which of your saved characters go on it (Change in its panel). Each one on its list is its own entry with its own role; tracked ones show their system and ship, logged-off ones only with the map's switch on. Members may guess they're one person's: they come and go together.",
+  "[Your characters] Tracked characters (your profile's Characters tab) add their jumps to your own map and, where shared, to the map in front. Only pilots EVE says are online show, unless Wormholes settings › Pilots shows logged-off ones. Places aren't stored.",
+  "[Offline] Unreachable, or as a Viewer, the map is read-only; it catches up when it's back.",
+  "[What's kept] The chain, labels, notes, signatures, layout and list, on Threat Vector's server until an Admin deletes the map; Remove all can be undone until the next one."
  ],
  "whmap#types": [
   "Which hole types can appear in each kind of system (rows) and where each leads (columns). The row of the system in focus is lit; on a phone, pick From.",
@@ -26513,7 +26521,7 @@ function chLiveApply(e){
   }
   // a tracked character's jump (F5): only between readings that came when due; after a gap a J-space system alone; a first reading here nothing
   if(tr && newLoc && p && p.sys && p.sys !== e.sys && whKnown(e.sys)){
-    if(!e.cut && !e.docked && !p.docked && whKnown(p.sys) && (whIsJ(p.sys) || whIsJ(e.sys))) shTrkJump(p.sys, e.sys, e.seen);
+    if(!e.cut && !e.docked && !p.docked && whKnown(p.sys) && (whIsJ(p.sys) || whIsJ(e.sys))) shTrkJump(p.sys, e.sys, e.seen, id);
     else if(e.cut && !e.docked && whIsJ(e.sys)) shOnOwn(() => { whAddSys(e.sys, e.seen); whSave(); });
   }
   if(key(p) === key(e)) return;
@@ -35491,7 +35499,7 @@ const IT_RP_OFF_NOTE = "EVE answers OK while you're logged off, but the game dro
 const IT_RP_GAME_AVOID = "It can't read your game's avoidance list: put those systems on Threat Vector's avoid list too (Intel ⚙ → Routes).";   // the owner's hand test: a game-avoided system stays in the route as a waypoint; ESI can't read that list
 const IT_RP_PREF_NAME = {Shorter: 'Prefer shorter', Safer: 'Prefer safer', LessSecure: 'Prefer less secure'};
 const IT_RP_DEF = {pref: 'Shorter', pen: 50, camp: true, bub: true, host: true, kill: true, mine: true, list: []};   // 048: kill its own box (the owner)
-const itRp = {stop: '', set: null, key: '', home: -1, par: null, f: null, len: null, flags: new Map(), menu: null, opener: null, out: null, sel: -1, busy: false, wait: false, prog: null, note: null, msg: null, sends: 0, force: false};
+const itRp = {to: 0, toOpen: false, cstop: new Map(), stop: '', set: null, key: '', home: -1, par: null, f: null, len: null, flags: new Map(), menu: null, opener: null, out: null, sel: -1, busy: false, wait: false, prog: null, note: null, msg: null, sends: 0, force: false};
 let itRpAside = false;   // inside the Intel example's sandbox: the shortest stargate routes (itm.par)
 function itRpRead(){
   const s = {...IT_RP_DEF, list: []}, g = itGraphGet();
@@ -35624,12 +35632,60 @@ function itRpTipHtml(i){
 // the menu's (and the phone tooltip's) three buttons, then Home's (071)
 function itRpBtnsHtml(i, inTip){
   const ids = itGraphGet().ids, gid = ids[i], d = itm.D[i], can = d > 0, path = can ? itRpPath(i) : null, w = itRpWarn(path), on = itRpSet().list.includes(gid);
-  return `<div class="it-rp-btns${escapeHtml(inTip ? ' it-rp-intip' : '')}"${itRpGroupHtml(inTip, gid)}>`
+  const tvWhy = can ? itRpToTvWhy() : '';   // 107: Threat Vector's route starts in your system: not for a character elsewhere, nor All online
+  return `${itRpToHtml(inTip)}<div class="it-rp-btns${escapeHtml(inTip ? ' it-rp-intip' : '')}"${itRpGroupHtml(inTip, gid)}>`
     + `<button type="button"${itRpRoleHtml(inTip)} data-it-rp-go="eve" data-it-rp-i="${Number(i)}"${itOnHtml(!can, 'disabled')}>Send destination to EVE <span>(EVE's route)</span></button>`
-    + `<button type="button"${itRpRoleHtml(inTip)} data-it-rp-go="tv" data-it-rp-i="${Number(i)}"${itOnHtml(!can, 'disabled')}>Send destination to EVE <span>(Threat Vector's route)</span>${itRpSubHtml(path, w)}</button>`
+    + `<button type="button"${itRpRoleHtml(inTip)} data-it-rp-go="tv" data-it-rp-i="${Number(i)}"${itOnHtml(!can || !!tvWhy, 'disabled')}>Send destination to EVE <span>(Threat Vector's route)</span>${itRpTvSubHtml(tvWhy, path, w)}</button>`
     + `<button type="button"${itRpRoleHtml(inTip)} class="it-rp-av" data-it-rp-av="${Number(gid)}"${itOnHtml(i === itm.home, 'disabled')}>${escapeHtml(on ? 'Stop avoiding' : 'Avoid this system')}</button>${itHoBtnsHtml(i, inTip)}</div>`;   // 071: Home's items
 }
-function itRpRoleHtml(inTip){ return inTip ? '' : ' role="menuitem"'; }   // the menu's items; in a phone's tooltip they are plain buttons in a group
+function itRpRoleHtml(inTip){ return inTip ? '' : ' role="menuitem"'; }
+// ---- build queue 107 (D2; Project doc roadmap/characters-d4a-plan.md section 5, mockup cases Send to): with two or more saved characters holding the
+// Waypoints permission, a To: line under the menu's heading picks who gets the destination: one of them (with its own login, esiFetch's auth.id)
+// or All online in your system (each one EVE places there, EVE's route only: Threat Vector's route would be a request a jump for each). The pick
+// is kept for the visit (itRp.to; 0 = the selected character, as before 107). A 401 stops that character only (itRp.cstop)
+function itRpTos(){
+  const sel = sso.who ? sso.who.id : 0; if(!sel || !ssoHeld(SSO_WP)) return [];
+  const L = chList().filter(c => c.st !== 'login' && (c.id === sel || ssoScp(c).includes(SSO_WP)));
+  return L.length >= 2 ? L.sort((a, b) => (b.id === sel) - (a.id === sel)) : [];
+}
+function itRpToOf(){ const L = itRpTos(), t = itRp.to; return !L.length ? 0 : t === 'all' || L.some(c => c.id === t && c.id !== L[0].id) ? t : 0; }
+function itRpHereSys(){ return itm.home >= 0 ? itGraphGet().ids[itm.home] : 0; }   // your system on the map: where Threat Vector's route starts
+function itRpAllHere(){ const h = itRpHereSys(); return chDt() || !h ? [] : itRpTos().filter(c => { const L = chLiveOf(c.id); return !!(L && L.on === true && L.sys === h); }); }
+function itRpToTvWhy(){
+  const t = itRpToOf(); if(!t) return '';
+  if(t === 'all') return 'one destination each: EVE plans every route';
+  const L = chLiveOf(t), c = chOf(t); if(L && L.sys === itRpHereSys()) return '';
+  return `it starts from ${sso.who ? sso.who.name : 'your'}’s system; ${c ? c.name : 'this character'} is ${L && L.sys ? 'in ' + whName(L.sys) : 'somewhere else'}`;
+}
+function itRpTvSubHtml(why, path, w){ return why ? `<small>${escapeHtml(why)}</small>` : itRpSubHtml(path, w); }
+function itRpChkHtml(inTip, on){ return inTip ? (on ? ' aria-pressed="true"' : ' aria-pressed="false"') : (on ? ' role="menuitemradio" aria-checked="true"' : ' role="menuitemradio" aria-checked="false"'); }
+function itRpExpHtml(on){ return on ? ' aria-expanded="true"' : ' aria-expanded="false"'; }
+function itRpToItemHtml(inTip, to, c, sel){
+  const L = chLiveOf(c.id), off = !chDt() && !!L && L.on === false;
+  const sub = off ? 'logged off' : [c.id === sel ? 'selected' : '', L && L.sys && !chDt() ? 'in ' + whName(L.sys) : ''].filter(Boolean).join(' · ');
+  return `<button type="button"${itRpChkHtml(inTip, (to || sel) === c.id)} data-it-rp-to="${Number(c.id)}"${itOnHtml(off, 'disabled')}>${escapeHtml(c.name)} <span>${escapeHtml(sub)}</span></button>`;
+}
+function itRpToHtml(inTip){
+  const L = itRpTos(); if(!L.length) return '';
+  const to = itRpToOf(), sel = L[0].id, all = itRpAllHere(), here = itSysName(itRpHereSys()), allT = `All online in ${here} (${all.length})`;
+  const who = to === 'all' ? allT : to ? (chOf(to) || {}).name || 'a character' : L[0].name;
+  return `<div class="it-rp-to"><span class="d">To:</span><button type="button" class="it-rp-tob"${itRpRoleHtml(inTip)} aria-haspopup="true"${itRpExpHtml(itRp.toOpen)} data-it-rp-to="open">${escapeHtml(who)}${SH_CHEV}</button></div>${itRpToListHtml(inTip, to, L, sel, all, allT)}`;
+}
+function itRpToListHtml(inTip, to, L, sel, all, allT){
+  if(!itRp.toOpen) return '';
+  return `<div class="it-rp-btns it-rp-tol" role="group" aria-label="Send to">${shJoinHtml(L, (c) => itRpToItemHtml(inTip, to, c, sel))}`
+    + `<button type="button"${itRpChkHtml(inTip, to === 'all')} data-it-rp-to="all"${itOnHtml(!all.length, 'disabled')}>${escapeHtml(allT)} <span>EVE’s route only</span></button></div>`;
+}
+// a press in the To: line: open or shut its list, or pick; the menu (or the phone's tooltip) drawn again with the focus on To:
+function itRpToPress(b){
+  const v = b.dataset.itRpTo, inMenu = !!(itRp.menu && itRp.menu.contains(b));
+  if(v === 'open') itRp.toOpen = !itRp.toOpen;
+  else { itRp.to = v === 'all' ? 'all' : Number(v); itRp.toOpen = false; if(sso.who && itRp.to === sso.who.id) itRp.to = 0; }
+  if(inMenu){ const i = itRp.menuI, mh = itRp.menu.querySelector('.it-rp-mh'); itRp.menu.innerHTML = (mh ? mh.outerHTML : '') + itRpBtnsHtml(i, false); }
+  else if(itm.tipAt) itMapTip(...itm.tipAt);
+  const host = inMenu ? itRp.menu : itm.tip, f = host && (host.querySelector(itRp.toOpen ? '.it-rp-tol button[aria-checked="true"], .it-rp-tol button[aria-pressed="true"]' : '.it-rp-tob') || host.querySelector('.it-rp-tob'));
+  if(f) f.focus({preventScroll: true});
+}   // the menu's items; in a phone's tooltip they are plain buttons in a group
 function itRpGroupHtml(inTip, gid){ return inTip ? ` role="group" aria-label="${escapeHtml(itSysName(gid))}"` : ''; }
 function itRpSubHtml(path, w){ const b = itRpJbOn() ? itRpJbSteps(path).length : 0; return path ? `<small>${escapeHtml(`${path.length - 1} jump${path.length === 2 ? '' : 's'}${b ? ` · ${b} by jump bridge` : ''}${w.length ? ` · ⚠ ${w.length} flagged` : ''}`)}</small>` : '';
 }
@@ -35641,6 +35697,7 @@ function itRpMenuOpen(i, x, y, opener){
   if(i < 0 || !itm.box || itRpAside) return;
   const ids = itGraphGet().ids, m = document.createElement('div');
   m.className = 'it-rp-menu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', itSysName(ids[i]));   // 071: the system alone (it holds Home's items too)
+  itRp.menuI = i; itRp.toOpen = false;   // 107: Send to's list starts shut
   m.innerHTML = `<div class="it-rp-mh"><b>${escapeHtml(itSysName(ids[i]))}</b>${itRpWhereHtml(i)}</div>${itRpBtnsHtml(i, false)}`;
   itm.box.appendChild(m); itRp.menu = m; itRp.opener = opener || null;
   const mw = m.offsetWidth, mh = m.offsetHeight;
@@ -35697,29 +35754,49 @@ async function itRpGo(mode, i){
   if(!ssoClientId()){ itRpNote({head: 'Setting your destination in EVE works on threatvector.space', lines: [], warn: true}); return; }
   if(!sso.who || !ssoHeld(SSO_WP)){ itRpNote({ask: true}); return; }   // the build review's choice: one trip to EVE, then "press again"
   if(!itRpSendOn()){ itRpNote({off: true}); return; }   // the owner's hand test: turned off on the EVE tab, nothing is sent (it was sent, and the switch turned itself back on)
-  if(itRp.stop){ itRpNote({head: withCode('ESI refused this login, so nothing is sent until you log in again.', itRp.stop), lines: [['d', "Log in again on the profile's Characters tab."]], warn: true}); return; }
-  // the owner's hand test: logged off in the game, ESI still answers 204 and the game drops the destination. Known logged off (Show when I'm
-  // online in EVE): not sent, with Retry (sends: that status may be a minute behind; "Send anyway" until the owner's hand test read it as
-  // "send away", scrap it); not known: the note says so after the send
-  const onl = typeof ssoOnShown === 'function' ? ssoOnShown() : null, force = itRp.force; itRp.force = false;
+  // 107 (D2): who gets it: the selected character (as before), another saved one with its own login, or All online in your system (EVE's route only)
+  const sel = sso.who.id, to = itRpToOf(), ids = to === 'all' ? itRpAllHere().map(c => c.id) : [to || sel];
+  if(mode === 'tv' && itRpToTvWhy()) return;
+  if(!ids.length){ itRpNote({head: 'None of your characters is online in your system now.', lines: [], warn: true}); return; }
+  const nm = (id) => id === sel ? sso.who.name : (chOf(id) || {}).name || 'a character', stopOf = (id) => id === sel ? itRp.stop : itRp.cstop.get(id) || '';
+  if(ids.length === 1 && stopOf(ids[0])){ itRpNote({head: withCode(`ESI refused ${ids[0] === sel ? 'this login' : nm(ids[0]) + '’s login'}, so nothing is sent until you log in again.`, stopOf(ids[0])), lines: [['d', "Log in again on the profile's Characters tab."]], warn: true}); return; }
+  // the owner's hand test: logged off in the game, ESI still answers 204 and the game drops it. Known logged off (Show when I'm online in EVE, or the
+  // reader for another character): not sent, with Retry (sends: that status may be a minute behind); not known: the note says so after the send
+  const onOf = (id) => id === sel ? (typeof ssoOnShown === 'function' ? ssoOnShown() : null) : (chDt() ? null : typeof (chLiveOf(id) || {}).on === 'boolean' ? chLiveOf(id).on : null);
+  const onl = ids.length === 1 ? onOf(ids[0]) : true, force = itRp.force; itRp.force = false;
   if(onl === false && !force){ itRpNote({offline: true, mode: mode === 'tv' ? 'tv' : 'eve', i: Number(i)}); return; }
   let path = null;
   if(mode === 'tv'){ itRpUpdate(); path = itRpPath(i); if(!path) return; if(!itm.pinned.has(gid)) itMapPin(gid); }
   const legs = mode === 'tv' ? path.slice(1).map(x => g.ids[x]) : [gid], w = mode === 'tv' ? itRpWarn(path) : [], name = itSysName(gid);
-  let done = 0, err = null;
-  itRp.prog = () => itRpNote({head: `Setting your destination: ${name}…`, lines: [...(legs.length > 1 ? [['d', done ? `waypoint ${done} of ${legs.length}` : `${legs.length} waypoints, one after another`]] : []),
-    ...(itRp.wait ? [['it-rp-w', 'Still setting this destination: wait for it to finish, then press again.']] : [])]});
+  const who = ids.filter(id => !stopOf(id)), many = ids.length > 1;
+  let done = 0, err = null, n = 0;
+  itRp.prog = () => itRpNote({head: `Setting ${many ? `${who.length} characters’` : ids[0] === sel ? 'your' : nm(ids[0]) + '’s'} destination: ${name}…`, lines: [...(legs.length > 1 ? [['d', done ? `waypoint ${done} of ${legs.length}` : `${legs.length} waypoints, one after another`]] : []),
+    ...(many && n ? [['d', `${n} of ${who.length} done`]] : []), ...(itRp.wait ? [['it-rp-w', 'Still setting this destination: wait for it to finish, then press again.']] : [])]});
   itRp.busy = true; itRp.wait = false; itRp.prog();
-  try{
-    for(const id of legs){
-      const q = new URLSearchParams({add_to_beginning: 'false', clear_other_waypoints: done === 0 ? 'true' : 'false', destination_id: String(id)});
-      const r = await esiFetch(`${ESI}/ui/autopilot/waypoint/?${q}`, {method: 'POST'}, 'waypoints', {scope: SSO_WP});
-      if(r.status === 204 || r.ok){ done++; itRp.prog(); continue; }
-      if(r.status === 401){ itRp.stop = 'SSO-08'; err = 401; break; }   // never asked again until a new login (SSO-08, as the other features)
-      err = r.status; break;
-    }
-  }catch(e){ err = e; }
+  const got = [], failed = [];
+  for(const cid of who){
+    done = 0; err = null;
+    try{
+      for(const id of legs){
+        const q = new URLSearchParams({add_to_beginning: 'false', clear_other_waypoints: done === 0 ? 'true' : 'false', destination_id: String(id)});
+        const r = await esiFetch(`${ESI}/ui/autopilot/waypoint/?${q}`, {method: 'POST'}, 'waypoints', {scope: SSO_WP, id: cid});   // 107: each with its own login (auth.id; the selected one's is the usual)
+        if(r.status === 204 || r.ok){ done++; itRp.prog(); continue; }
+        if(r.status === 401){ if(cid === sel) itRp.stop = 'SSO-08'; else itRp.cstop.set(cid, 'SSO-08'); err = 401; break; }   // never asked again until a new login (SSO-08, as the other features); 107: that character only
+        err = r.status; break;
+      }
+    }catch(e){ err = e; }
+    n++; if(err === null) got.push(cid); else failed.push([cid, err]);
+  }
   itRp.busy = false; itRp.wait = false; itRp.prog = null;
+  if(many){   // All online: who got it, who didn't
+    const lines = [['d', "EVE plans each route with that character's autopilot settings."]];
+    for(const [cid, e] of failed) lines.push(['it-rp-w', `${nm(cid)}: ${e === 401 ? withCode('ESI refused its login; log in again on its row.', 'SSO-08') : e === 403 ? withCode('no Waypoints permission.', 'SSO-07') : e && e.code ? withCode(e.message, e.code) : withCode(`EVE didn't take it (${typeof e === 'number' ? `ESI answered ${e}` : 'ESI couldn\'t be reached'}).`, 'ROUTE-01')}`]);
+    for(const cid of ids) if(stopOf(cid) && !failed.some(f => f[0] === cid)) lines.push(['it-rp-w', `${nm(cid)}: not sent: log in again on its row.`]);
+    if(got.length) itRp.sends++;
+    itRpNote({head: got.length ? `Destination set for ${got.length} character${got.length === 1 ? '' : 's'}: ${got.map(nm).join(', ')}` : withCode('EVE didn\'t take the destination for any of them.', 'ROUTE-01'), lines, warn: !!failed.length || !got.length});
+    return;
+  }
+  const one = ids[0], whose = one === sel ? '' : ` for ${nm(one)}`;
   if(err === null){
     itRp.sends++;
     const lines = mode === 'eve' ? [['d', "EVE plans the route with your game's autopilot settings."]]
@@ -35727,15 +35804,16 @@ async function itRpGo(mode, i){
     const nj = mode === 'tv' && itRpJbOn() ? itRpJbSteps(path).length : 0;   // 057 (D6): the game routes between two waypoints a bridge apart itself
     if(nj) lines.push(['d', `Your route takes ${nj} jump bridge${nj === 1 ? '' : 's'}: EVE uses them only with Include Jump Bridges in Route on (EVE's route settings).`]);
     if(onl !== true) lines.push(['d', IT_RP_OFF_NOTE]);   // not known to be in the game (or sent anyway): EVE says OK either way
-    itRpNote({head: mode === 'eve' ? `Destination set: ${name}` : `Destination set: ${name}, ${legs.length} jump${legs.length === 1 ? '' : 's'}`, lines, warn: w.length > 0});
+    itRpNote({head: mode === 'eve' ? `Destination set${whose}: ${name}` : `Destination set${whose}: ${name}, ${legs.length} jump${legs.length === 1 ? '' : 's'}`, lines, warn: w.length > 0});
     return;
   }
   // what stopped it: the waypoints that went in stay in EVE
   const at = done ? ` It stopped after waypoint ${done} of ${legs.length} (${itSysName(legs[done - 1])}).` : '';
-  if(err === 401) itRpNote({head: withCode('ESI refused the login, so nothing more was sent.' + at, 'SSO-08'), lines: [['d', 'Log in again on the profile\'s Characters tab.']], warn: true});
-  else if(err === 403){ itRpSendSave(false); renderSidePanel(); itRpNote({head: withCode("EVE didn't give this login the Waypoints permission, so Set my destination in EVE is off." + at, 'SSO-07'), lines: [], warn: true}); }
+  if(err === 401) itRpNote({head: withCode(`ESI refused ${one === sel ? 'the login' : nm(one) + '’s login'}, so nothing more was sent.` + at, 'SSO-08'), lines: [['d', 'Log in again on the profile\'s Characters tab.']], warn: true});
+  else if(err === 403 && one === sel){ itRpSendSave(false); renderSidePanel(); itRpNote({head: withCode("EVE didn't give this login the Waypoints permission, so Set my destination in EVE is off." + at, 'SSO-07'), lines: [], warn: true}); }
+  else if(err === 403) itRpNote({head: withCode(`EVE didn't give ${nm(one)} the Waypoints permission.` + at, 'SSO-07'), lines: [['d', 'Log in again on its row with Waypoints ticked.']], warn: true});
   else if(err && err.code) itRpNote({head: withCode(err.message + at, err.code), lines: [], warn: true});
-  else itRpNote({head: withCode(`EVE didn't take the destination (${typeof err === 'number' ? `ESI answered ${err}` : 'ESI couldn\'t be reached'}).${at}`, 'ROUTE-01'), lines: [['d', 'Check that your character is logged in to the game, then press again.']], warn: true});
+  else itRpNote({head: withCode(`EVE didn't take the destination${whose} (${typeof err === 'number' ? `ESI answered ${err}` : 'ESI couldn\'t be reached'}).${at}`, 'ROUTE-01'), lines: [['d', 'Check that the character is logged in to the game, then press again.']], warn: true});
 }
 // back from EVE's page (ssoFinish): the switch stays on only with its permission
 function itRpGranted(){
@@ -35988,6 +36066,8 @@ function itRpBind(el){
   el.addEventListener('click', (e) => {
     const go = e.target.closest && e.target.closest('[data-it-rp-go]');
     if(go){ e.preventDefault(); if(!go.disabled) itRpGo(go.dataset.itRpGo, Number(go.dataset.itRpI)); return; }
+    const to = e.target.closest && e.target.closest('[data-it-rp-to]');
+    if(to){ e.preventDefault(); if(!to.disabled) itRpToPress(to); return; }   // 107: Send to
     const av = e.target.closest && e.target.closest('[data-it-rp-av]');
     if(av){ e.preventDefault(); const inBox = !!av.closest('[data-it-rp-box]'); itRpAvoid(Number(av.dataset.itRpAv)); if(inBox){ const b = document.querySelector('[data-it-rp-box] [data-it-rp-av]') || document.querySelector('[data-it-rp-box] input[name=sys]'); if(b) b.focus({preventScroll: true}); } return; }
     const ho = e.target.closest && e.target.closest('[data-it-ho]');
@@ -39648,15 +39728,20 @@ function whTyTap(b){   // D4: the details in the sticky top, so they show wherev
 //     "Remember it here (Recommended)"), not offered again from /maps/mine until their link is opened
 //   tvWhSh:<id> {v: 1, seq, name, role, base, page: {st, mk, sg, ends}}: each shared map's last copy (base: the server's, page: as drawn)
 //   tvWhTrack {v: 1, on: [characterId]}: Your characters' Track switches (D16; off at first)
+//   tvWhShare {v: 1, maps: {<mapId>: {ids: [characterId], off}}}: build queue 107 (delivery 4a; roadmap/characters-d4a-plan.md, the owner's
+//     G1-G10, H1-H5, J1-J2): which of your saved characters are on each shared map (J1: "On this map"; a tracked one also sends its system and
+//     ship), and `off` whether logged-off ones' last place goes too (G7). A map with no entry hasn't been answered: nothing of yours goes (G5)
 // Your own map keeps today's keys (tvWhChain, tvWhMarks, tvWhSigs, tvWhEnds), written only while it is in front or by shOnOwn (D4, D5).
 // The server's address per place the page runs (D8; the account's workers.dev subdomain renamed to a neutral one at the build review)
 const SH_HOSTS = {'http://localhost:8000': 'https://threatvector-maps-test.threatvector.workers.dev', 'https://threatvector.space': 'https://threatvector-maps.threatvector.workers.dev'};
-const SH_LIST_KEY = 'tvWhShList', SH_MAP_PRE = 'tvWhSh:', SH_TRACK_KEY = 'tvWhTrack', SH_ID_RX = /^[0-9a-f]{64}$/, SH_PROTO = 2, SH_OPS_MAX = 200;   // 095: proto 2 (life's four new values and `lt`)
+const SH_LIST_KEY = 'tvWhShList', SH_MAP_PRE = 'tvWhSh:', SH_TRACK_KEY = 'tvWhTrack', SH_ID_RX = /^[0-9a-f]{64}$/, SH_PROTO = 3, SH_OPS_MAX = 200;   // 095: proto 2 (life's four new values and `lt`); 107: proto 3 (hello's share, here's ship, you)
+const SH_SHARE_KEY = 'tvWhShare';   // 107
 const SH_RETRY_S = [2, 4, 8, 16, 32, 60], SH_SLOW_MS = 15000, SH_ROLES = ['admin', 'manager', 'member', 'viewer', 'blocked'];
 const SH_ROLE = {admin: 'Admin', manager: 'Manager', member: 'Member', viewer: 'Viewer', blocked: 'Blocked'}, SH_ROLES_PL = {admin: 'Admins', manager: 'Managers', member: 'Members', viewer: 'Viewers', blocked: 'Blocked'};
 var sh = {front: '', aside: null, swap: false, maps: {}, list: null, auth: null, authAt: 0, mine: null, mid: 0, form: '', ask: '', note: '',
   sel: new Set(), anc: null, col: new Set(), q: '', addOpen: false, addRole: 'member', addName: '', addErr: '', addDone: null, names: new Map(), dr: null,
-  hits: null, hitFor: '', pick: '', look: '', lookGen: 0, lookT: 0, aff: new Map(), org: new Map(), affBusy: false, affMore: false};   // 094
+  hits: null, hitFor: '', pick: '', look: '', lookGen: 0, lookT: 0, aff: new Map(), org: new Map(), affBusy: false, affMore: false,   // 094
+  share: null, shEdit: '', shPick: null, shOff: null, shipNm: new Map()};   // 107: the share lists, the card open again (Change), its picks while open, ship names
 function shHost(){ return typeof location === 'undefined' ? '' : SH_HOSTS[location.origin] || ''; }
 // ---- the stores
 function shListRead(){
@@ -39667,6 +39752,18 @@ function shListRead(){
 }
 function shList(){ if(!sh.list) sh.list = shListRead(); return sh.list; }
 function shListSave(){ const L = shList(); whPut(SH_LIST_KEY, {v: 1, maps: L.maps, left: L.left}); }
+// 107: what you share on each map (tvWhShare; an older page never reads it). Anything unreadable is left out, so that map is asked again
+function shShareRead(){
+  const o = whJson(SH_SHARE_KEY), M = o && o.maps && typeof o.maps === 'object' && !Array.isArray(o.maps) ? o.maps : {}, out = {};
+  for(const [id, e] of Object.entries(M)) if(SH_ID_RX.test(id) && e && typeof e === 'object' && Array.isArray(e.ids))
+    out[id] = {ids: [...new Set(e.ids.filter(n => Number.isInteger(n) && n > 0))].slice(0, CH_MAX), off: e.off === true};
+  return out;
+}
+function shShares(){ if(!sh.share) sh.share = shShareRead(); return sh.share; }
+function shShareOf(id){ return shShares()[id] || null; }
+function shShareSet(id, ids, off){ const S = shShares(); if(ids === null) delete S[id]; else S[id] = {ids: [...new Set(ids)].slice(0, CH_MAX), off: !!off}; whPut(SH_SHARE_KEY, {v: 1, maps: S}); }
+// a character of yours is on the map in front: shared there, and the server showed it (its `you`, H2: one not on the list is left out)
+function shShownHere(m, id){ const e = m && shShareOf(m.id); return !!(e && e.ids.includes(id) && Array.isArray(m.you) && m.you.includes(id)); }
 function shMap(id, name){   // a shared map's record in memory (made from its cache the first time)
   if(sh.maps[id]) return sh.maps[id];
   const c = whJson(SH_MAP_PRE + id), m = sh.maps[id] = {id, name: whTxt(name, 32) || 'Shared map', role: '', seq: -1, base: null, page: null, shown: null, pend: [],
@@ -39700,8 +39797,10 @@ function shSwitch(id){
   shPut(nx); if(!S.sg) S.sg = whSgRead(S.st.sys); if(!S.ends) S.ends = whEndRead(S.st); if(!id && !Object.keys(S.mk).length) S.mk = whMkRead(S.st.sys);
   S.sel = null; S.pn = {}; S.drawKey = ''; S.p3 = whP3Blank(null); if(S.M){ S.M.group.clear(); S.M.cam = null; S.M.P = new Map(); }
   if(typeof tabLinkSet === 'function') tabLinkSet('wh', id ? '#whmap=' + id : null);   // D13: the Wormholes tab's link while a shared map is in front
+  sh.share = null; sh.shEdit = ''; sh.shPick = null; sh.shOff = null;   // 107: read again (another tab may have answered)
   if(id) shConnect(shFront());
   whPaint(true); shPaint();
+  if(id && !shShareOf(id) && sso.who) shLivePop();   // 107 (G5, D12): not answered yet: the map's panel opens on its card
 }
 // your own map whatever is in front (D6, D19): Intel's "where you came in", your jumps (whSeen) and Your characters' jumps go to it. Saves made
 // inside write your own map's keys; nothing is drawn until it's back
@@ -39887,12 +39986,28 @@ async function shAuth(){
   // as esiFetch does, so a map opened while ssoFinish runs never renews the old login during the new one (LESSON #157)
   if(sso.retP) await sso.retP.catch(() => {});
   if(ch.migP) await ch.migP;
-  if(sh.auth && sh.auth.exp - Date.now() > 20000 && sso.who && sh.auth.char === sso.who.id) return sh.auth;
+  const key = chList().map(c => c.id + c.st).join();   // 107: a character added, removed or logged out proves the set again
+  if(sh.auth && sh.auth.exp - Date.now() > 20000 && sso.who && sh.auth.char === sso.who.id && sh.auth.key === key) return sh.auth;
   if(!sso.who) throw codedError('WH-03', chList().length ? 'Shared maps need an EVE character: pick one on your profile’s Characters tab.' : 'Shared maps need your EVE login: log in on your profile’s Characters tab.');
-  const tok = await ssoAccess(), r = await shFetch('/auth', {token: tok});
+  // 107 (plan section 5): one /auth proves every saved character (the server sees them, nobody else does, nothing is stored); the socket then
+  // says which of them it puts on that map (hello's share)
+  const T = await shTokens(), r = await shFetch('/auth', {tokens: T.tokens});
   if(r.status !== 200 || typeof r.body.ticket !== 'string') throw codedError('WH-04', `The map server didn’t accept your EVE login (${r.status}${r.body.err ? ' ' + String(r.body.err).slice(0, 30) : ''}).`);
-  sh.auth = {ticket: r.body.ticket, char: Number(r.body.char), name: whTxt(r.body.name, 40), corp: Number(r.body.corp) || 0, alliance: Number(r.body.alliance) || 0, exp: Number(r.body.exp) || Date.now() + 100e3, creator: r.body.creator === true};
+  const own = Array.isArray(r.body.own) ? r.body.own.filter(n => Number.isInteger(n) && n > 0) : [Number(r.body.char)];
+  const bad = (Array.isArray(r.body.bad) ? r.body.bad : []).map(i => T.ids[i]).filter(n => Number.isInteger(n));
+  sh.auth = {ticket: r.body.ticket, char: Number(r.body.char), name: whTxt(r.body.name, 40), corp: Number(r.body.corp) || 0, alliance: Number(r.body.alliance) || 0, exp: Number(r.body.exp) || Date.now() + 100e3, creator: r.body.creator === true,
+    own, bad: bad.concat(T.miss), key};
   return sh.auth;
+}
+// 107: the tokens for /auth, the selected character's first (ssoAccess), then every other saved character whose login works (its own, renewed
+// only under a minute left: chAccess); one that can't be had is left out (miss) and its card row says so. Called only from shAuth (and the
+// owner's hand test page, tools/handtest/handtest.html, which sends them to the test Worker as shAuth does)
+async function shTokens(){
+  const sel = sso.who.id, tokens = [await ssoAccess()], ids = [sel], miss = [];
+  for(const c of chList()) if(c.id !== sel && c.st !== 'login' && ids.length < CH_MAX){
+    try{ tokens.push(await chAccess(c.id)); ids.push(c.id); }catch(e){ miss.push(c.id); }
+  }
+  return {tokens, ids, miss};
 }
 async function shTicket(){ sh.auth = null; return (await shAuth()).ticket; }   // a socket or a delete uses a ticket up: a fresh one each time
 function shClose(m){ clearTimeout(m.timer); m.timer = 0; const w = m.ws; m.ws = null; m.conn = 'off'; if(w){ try{ w.close(1000, 'done'); }catch(e){ } } }
@@ -39906,10 +40021,13 @@ async function shConnect(m){
   if(sh.front !== m.id){ m.conn = 'off'; return; }
   let ws; try{ ws = new WebSocket(shHost().replace(/^https:/, 'wss:') + '/maps/' + m.id + '/ws', ['tv1', 'tk.' + tk]); }catch(e){ m.conn = 'off'; shRetry(m); return; }
   m.ws = ws;
-  ws.addEventListener('open', () => { if(m.ws !== ws) return; const h = {t: 'hello', v: SH_PROTO}; if(m.base && m.seq >= 0) h.since = m.seq; shSend(m, h); });
+  ws.addEventListener('open', () => { if(m.ws !== ws) return; const h = {t: 'hello', v: SH_PROTO, share: shShareIds(m)}; if(m.base && m.seq >= 0) h.since = m.seq; m.hereSent = ''; m.shareSent = JSON.stringify(h.share); shSend(m, h); });   // 107: a new socket sends its places again
   ws.addEventListener('message', (e) => { if(m.ws === ws) shMsg(m, e.data); });
   ws.addEventListener('close', (e) => { if(m.ws !== ws) return; m.ws = null; m.conn = 'off'; for(const p of m.pend) if(p.ack < 0) p.sent = false; shClosed(m, e.code); });
 }
+// 107: the characters this browser puts on the map (its list, those the server proved); none answered or none chosen: [] (the server shows the
+// selected one then, as before 107)
+function shShareIds(m){ const e = shShareOf(m.id), own = sh.auth && Array.isArray(sh.auth.own) ? sh.auth.own : []; return e ? e.ids.filter(id => own.includes(id)) : []; }
 function shRetry(m){
   if(sh.front !== m.id || m.why === 'refused') return;
   const s = SH_RETRY_S[Math.min(m.tries++, SH_RETRY_S.length - 1)], ms = Math.round(s * 1000 * (0.7 + Math.random() * 0.6));   // D11: a spread of ±30%
@@ -39925,8 +40043,9 @@ function shClosed(m, code){
 function shMsg(m, raw){
   let o; try{ o = JSON.parse(raw); }catch(e){ return; } if(!o || typeof o !== 'object') return;
   const ppl = (a) => (Array.isArray(a) ? a : []).filter(x => x && Number.isInteger(x.id) && x.id > 0).slice(0, 200).map(x => ({id: x.id, name: whTxt(x.name, 40), ...(x.sys !== undefined ? {sys: shSysOk(x.sys) ? x.sys : 0} : {}),
-    ...(typeof x.on === 'boolean' ? {on: x.on} : {}), ...(Number.isFinite(x.at) ? {at: x.at} : {})}));   // 092 (D4): here's online state and when its place was read
-  const meta = () => { if(SH_ROLES.includes(o.role)) m.role = o.role; if(typeof o.name === 'string' && o.name) m.name = whTxt(o.name, 32); if(o.who) m.who = ppl(o.who); if(o.here) m.here = ppl(o.here).filter(x => x.sys);
+    ...(typeof x.on === 'boolean' ? {on: x.on} : {}), ...(Number.isFinite(x.at) ? {at: x.at} : {}), ...(Number.isInteger(x.ship) && x.ship > 0 ? {ship: x.ship} : {})}));   // 092 (D4): here's online state and when its place was read; 107 (G8): its ship's type id
+  const meta = () => { if(Array.isArray(o.you)) m.you = o.you.filter(n => Number.isInteger(n) && n > 0).slice(0, CH_MAX);   // 107: which of yours it shows (to this socket only)
+    if(SH_ROLES.includes(o.role)) m.role = o.role; if(typeof o.name === 'string' && o.name) m.name = whTxt(o.name, 32); if(o.who) m.who = ppl(o.who); if(o.here) m.here = ppl(o.here).filter(x => x.sys);
     if(Array.isArray(o.acl)) shAclSet(m, o.acl); else if(o.t !== 'snap' || !o.restored) m.acl = m.role === 'admin' || m.role === 'manager' ? m.acl : null; };
   switch(o.t){
     case 'snap': { const b = shWireRead(o.map); if(!b) return; m.base = b; m.seq = Number.isInteger(o.seq) ? o.seq : 0; meta(); if(o.restored) m.prev = false; shLive(m); for(const p of m.pend) if(p.ack >= 0 && p.ack <= m.seq) p.drop = true; m.pend = m.pend.filter(p => !p.drop); shRefresh(m); shFlush(m); return; }
@@ -39947,7 +40066,7 @@ function shErr(m, o){
   const e = String(o.e || ''), p = o.id !== undefined ? m.pend.find(x => x.id === o.id) : null;
   if(e === 'slow-down' && p){ p.sent = false; clearTimeout(m.slowT); m.slowT = setTimeout(() => shFlush(m), SH_SLOW_MS); return; }   // the server's change cap: sent again shortly
   if(p){ m.pend = m.pend.filter(x => x !== p); shRefresh(m); whMsg(withCode(`${m.name} refused a change (${e.slice(0, 30)}).`, 'WH-05'), true); return; }
-  if(e === 'not-on-list' || e === 'blocked'){ m.why = 'refused'; m.refused = e; shPaint(); return; }
+  if(e === 'not-on-list' || e === 'blocked'){ m.why = 'refused'; m.refused = e; shPaint(); if(!shShareOf(m.id)) shLivePop(); return; }   // 107 (the owner's A): not answered yet: the card asks
   if(e === 'old-version'){ m.why = 'old'; shPaint(); return; }
   if(['admin-only', 'char-only', 'no-right', 'last-admin', 'list-full', 'bad-entry', 'nothing-to-restore'].includes(e)){ sh.aclErr = shAclErrText(e); shPaint(); }
 }
@@ -39957,6 +40076,7 @@ function shForget(id, left){
   if(m) shClose(m);
   if(sh.front === id) shSwitch('');
   delete sh.maps[id]; try{ localStorage.removeItem(SH_MAP_PRE + id); }catch(e){ }
+  if(shShareOf(id)) shShareSet(id, null);   // 107: its share list goes with it (a map opened again is asked again)
   L.maps = L.maps.filter(x => x.id !== id); if(left && !L.left.includes(id)) L.left.push(id); if(!left) L.left = L.left.filter(x => x !== id);
   shListSave(); if(sh.mine) sh.mine = sh.mine.filter(x => x.id !== id); shPaint();
 }
@@ -40052,16 +40172,67 @@ function shFormHtml(){
 // the map's panel (D2): a question in its body when one is asked; the Live line; who's on; Restore after Remove all; the access list
 function shLiveHtml(m){
   if(sh.ask) return shAskHtml(m);
-  const live = m.conn === 'live';
-  const line = m.why === 'refused' ? `<div class="sh-live off"><i></i>${escapeHtml(m.refused === 'blocked' ? 'You’re blocked on this map’s list.' : 'Your character isn’t on this map’s list: ask one of its Admins or Managers to add you.')}</div>`
+  const live = m.conn === 'live', ask = !shShareOf(m.id) || sh.shEdit === m.id;
+  // 107: refused before you answered (the owner's A): only the card, with its one line; after: why, with Try again and Change what I share
+  if(m.why === 'refused' && ask) return shShareCardHtml(m, true);
+  const line = m.why === 'refused' ? `<div class="sh-live off"><i></i>${escapeHtml(m.refused === 'blocked' ? 'Every character you share here is blocked on this map’s list.' : 'None of the characters you share here is on this map’s list: ask one of its Admins or Managers to add one, or share another.')}</div>`
+      + '<div class="sh-ca"><button type="button" class="mys-primary" data-sh="retry">Try again</button><button type="button" data-sh="share-edit">Change what I share</button></div>'
     : m.why === 'old' ? `<div class="sh-live off"><i></i>${escapeHtml('This page is older than the shared map’s server: reload the page.')}</div>`
     : m.why === 'login' ? `<div class="sh-live off"><i></i>${escapeHtml('Log in with EVE, or pick a character, on your profile’s Characters tab to open it.')}</div>`
     : !live ? `<div class="sh-live off"><i></i>${escapeHtml(m.conn === 'connecting' ? 'Connecting…' : `Offline: read-only until the server is back.${m.retryAt > Date.now() ? ` Trying again in ${Math.max(1, Math.round((m.retryAt - Date.now()) / 1000))} s.` : ''}`)}</div>`
     : `<div class="sh-live"><i></i>${escapeHtml(m.role === 'viewer' ? 'Live. You’re a Viewer: you can watch but not change it.' : 'Live: changes from everyone show as they happen.')}</div>`;
-  return line + (live && m.who.length ? `<div class="sh-sec"><div class="sh-h">On now</div><div class="sh-on">${shFacesHtml(m.who)}<span>${escapeHtml(shNames(m.who))}</span></div></div>` : '')
+  if(m.why === 'refused') return line;
+  return line + (ask ? shShareCardHtml(m, false) : shYouHtml(m)) + (live && m.who.length ? `<div class="sh-sec"><div class="sh-h">On now</div><div class="sh-on">${shFacesHtml(m.who)}<span>${escapeHtml(shNames(m.who))}</span></div></div>` : '')
     + (m.prev && m.role === 'admin' ? `<div class="sh-undo">${escapeHtml('Every system was removed.')} <button type="button" class="sa-link" data-sh="restore">Restore the map</button></div>` : '')
     + `<div class="sh-sec">${shAccessHtml(m)}</div>`;
 }
+// ---- 107 (delivery 4a, plan section 5; mockup Claude outputs/characters_d4a_mockup.html): the share card. Every saved character whose login
+// works, then tracked Local-log-only ones (D15: those can't be proven, so their switch is off and says why), the selected one first, as the
+// Characters tab's rows; each with "On this map" (J1: on = in the members list with its own role; its system and ship only if it's tracked);
+// G7's switch; Share / Not now (Save / Cancel when changing). Nothing of yours is shared until it's answered (G5)
+function shShareRows(){
+  const sel = sso.who ? sso.who.id : 0, T = shTrack();
+  const saved = chList().filter(c => c.st !== 'login').map(c => ({id: c.id, name: c.name, saved: true}));
+  const logs = [...T].filter(id => !chOf(id)).map(id => ({id, name: ((it.chars && it.chars.get(id)) || (sh.trk && sh.trk.get(id)) || {}).name || 'a character', saved: false}));
+  return saved.sort((a, b) => (b.id === sel) - (a.id === sel)).concat(logs);
+}
+function shShareLine(c){   // [its words, its colour, its switch off]
+  if(!c.saved) return ['Local log only: log in to share it', 'dim', true];
+  if(sh.auth && sh.auth.bad.includes(c.id)) return ['Not accepted by the map server: log in again on its row', 'warn', true];
+  if(!shTrack().has(c.id)) return ['Not tracked: on the list only, no position', 'dim', false];
+  const L = chLiveLine(chLiveOf(c.id)); return L ? [L[0], L[1], false] : ['Tracked', 'dim', false];
+}
+function shShrSwHtml(on, id, label, dis){ return `<input type="checkbox" class="mys-sw" role="switch" data-sh-shr="${Number(id)}"${shChkHtml(on)}${shDisHtml(dis)} aria-label="${escapeHtml(label)}">`; }
+function shShareRowHtml(c, m, pick, sel){
+  const L = shShareLine(c), me = c.id === sel;
+  return `<div class="${escapeHtml('sh-ch' + (me ? ' ch-me' : ''))}"><span class="sh-chav">${shAvHtml('char', c.id, c.name)}</span><span class="sh-mn"><span class="sh-nm ch-nm"><span class="ch-n">${escapeHtml(c.name)}</span>${chMeTagHtml(me)}</span>`
+    + `<span class="pp-fs" data-l="${escapeHtml(L[1])}">${escapeHtml(L[0])}</span></span>`
+    + `<label class="sh-tr"><span>On this map</span>${shShrSwHtml(pick.has(c.id) && !L[2], c.id, `${c.name} on ${m.name}`, L[2])}</label></div>`;
+}
+function shShareWhyHtml(refused){ return refused ? `<div class="sh-live off"><i></i>${escapeHtml('Your selected character isn’t on this map’s list: pick which of your characters go on it.')}</div>` : ''; }
+function shShareCardHtml(m, refused){
+  const cur = shShareOf(m.id), pick = sh.shPick || new Set(cur ? cur.ids : []), off = sh.shOff !== null ? sh.shOff : !!(cur && cur.off), sel = sso.who ? sso.who.id : 0;
+  return `<div class="sh-sec" role="group" aria-label="${escapeHtml('What you share on ' + m.name)}"><div class="sh-h">${escapeHtml('What you share on ' + m.name)}</div>${shShareWhyHtml(refused)}`
+    + `<div class="wh-note">${escapeHtml('Members see each character you switch on as its own entry, with its role; tracked ones also show their system and ship. Nothing is shared until you choose.')}</div>`
+    + `<div class="sh-chs">${shJoinHtml(shShareRows(), (c) => shShareRowHtml(c, m, pick, sel))}</div>`
+    + `<label class="sh-tr sh-shoff"><span>Show where my logged-off characters were last</span><input type="checkbox" class="mys-sw" role="switch" data-sh-shoff${shChkHtml(off)} aria-label="Show where my logged-off characters were last"></label>`
+    + `<div class="sh-ca"><button type="button" class="mys-primary" data-sh="share-go">${escapeHtml(cur ? 'Save' : 'Share')}</button><button type="button" data-sh="share-no">${escapeHtml(cur ? 'Cancel' : 'Not now')}</button></div></div>`;
+}
+// after answering: who you're on the map as, each marked when it sends no position or the server left it out (H2), and Change
+function shYouPartHtml(m, id){
+  const you = Array.isArray(m.you) ? m.you : null, why = m.conn === 'live' && you && !you.includes(id) ? '(not on this map’s list: left out)' : !shTrack().has(id) ? '(no position: not tracked)' : '';
+  return escapeHtml((chOf(id) || {}).name || 'a character') + (why ? ` <span class="d">${escapeHtml(why)}</span>` : '');
+}
+function shYouListHtml(m, e){
+  if(!e.ids.length) return escapeHtml(sso.who ? `${sso.who.name}, with no position (you chose nobody)` : 'nobody');
+  return shJoinHtml(e.ids, (id) => (id === e.ids[0] ? '' : ', ') + shYouPartHtml(m, id));
+}
+function shYouHtml(m){
+  const e = shShareOf(m.id);
+  return `<div class="sh-sec"><div class="sh-h">On this map as</div><div class="wh-note sh-you">${shYouListHtml(m, e)}${escapeHtml(e.ids.length && e.off ? ' · with where logged-off ones were last' : '')} <button type="button" class="sa-link" data-sh="share-edit">Change</button></div></div>`;
+}
+// the map's panel opened (not toggled shut) when the card needs answering
+function shLivePop(){ const el = whS && whS.el, P = el && el.querySelector('.wh-pop[data-pop="live"]'); if(P && P.hidden) whPop('live'); else shPaintPops(); }
 function shAskHtml(m){
   const A = {clear: [`Remove every system from ${m.name}?`, 'Everyone on it sees an empty map. You can restore it until the next Remove all.', 'Remove all systems', 'clear-yes'],
     del: [`Delete ${m.name}?`, 'It goes for everyone on its list, with its chain. This can’t be undone.', 'Delete map', 'del-yes'],
@@ -40093,7 +40264,7 @@ async function shCreate(){
     const r = await shFetch('/maps', {ticket: a.ticket, name});
     if(r.status !== 200 || !SH_ID_RX.test(r.body.id || '')){ sh.note = withCode(`The map server couldn’t make it (${r.status}${r.body.err ? ' ' + String(r.body.err).slice(0, 30) : ''}).`, 'WH-04'); shPaintPops(); return; }
     const L = shList(); L.maps.push({id: r.body.id, name}); shListSave();
-    shOpen(r.body.id, name); whPop('live'); whMsg(`Made ${name}. Add who may open it to its access list, then send them its invite link (the share icon).`, true);
+    shOpen(r.body.id, name); shLivePop(); whMsg(`Made ${name}. Add who may open it to its access list, then send them its invite link (the share icon).`, true);
   }catch(e){ sh.note = e.message; shPaintPops(); }
 }
 function shJoin(){
@@ -40110,11 +40281,17 @@ async function shDelete(m){
 // an invite link (D13): #whmap=<id> opens the Wormholes tab with that map (your EVE login first if needed: the panel says so)
 function shLinkOpen(){
   const m = /(?:^|[#&])whmap=([0-9a-f]{64})\b/.exec(typeof location === 'undefined' ? '' : location.hash || ''); if(!m) return;
-  switchTab('wh'); whMake(); if(!whS.el) return; shOpen(m[1]); whPop('live');
+  switchTab('wh'); whMake(); if(!whS.el) return; shOpen(m[1]); shLivePop();
 }
 // ---- the clicks (from whWire's click listener, before its own): true when it was one of these
 function shClick(ev){
-  const t = ev.target.closest && ev.target.closest('[data-sh], [data-sh-open], [data-sh-rm], [data-sh-give], [data-sh-sec], .sh-mem'); if(!t || !whS.el.contains(t)) return false;
+  const t = ev.target.closest && ev.target.closest('[data-sh], [data-sh-open], [data-sh-rm], [data-sh-give], [data-sh-sec], [data-sh-shr], [data-sh-shoff], .sh-mem'); if(!t || !whS.el.contains(t)) return false;
+  if(t.dataset.shShr !== undefined || t.dataset.shShoff !== undefined){   // 107: the card's switches (their state is already toggled): kept until Share
+    const mm = shFront(), cur = mm && shShareOf(mm.id);
+    if(t.dataset.shShoff !== undefined) sh.shOff = t.checked;
+    else { if(!sh.shPick) sh.shPick = new Set(cur ? cur.ids : []); const id = Number(t.dataset.shShr); if(t.checked) sh.shPick.add(id); else sh.shPick.delete(id); }
+    return true;
+  }
   if(sh.drSkip){ sh.drSkip = false; ev.preventDefault(); return true; }   // the click a drop leaves behind
   const m = shFront();
   if(t.classList.contains('sh-mem')){ if(ev.target.closest('button')) return false; shPick(ev, t); return true; }
@@ -40138,6 +40315,16 @@ function shClick(ev){
   if(a === 'restore'){ shSend(m, {t: 'restore'}); m.prev = false; shPaintPops(); return true; }
   if(a === 'del-yes'){ sh.ask = ''; shDelete(m); return true; }
   if(a === 'leave-yes'){ sh.ask = ''; const nm = m.name; shForget(m.id, true); whMsg(`Left ${nm}. It isn’t offered again in this browser until you open its link.`, true); return true; }
+  if(a === 'share-go' || a === 'share-no'){   // 107: answered; the shown set is fixed at hello, so a change reconnects
+    const cur = shShareOf(m.id);
+    if(a === 'share-go') shShareSet(m.id, [...(sh.shPick || new Set(cur ? cur.ids : []))].sort((x, y) => x - y), sh.shOff !== null ? sh.shOff : !!(cur && cur.off));
+    else if(!cur) shShareSet(m.id, [], false);
+    sh.shEdit = ''; sh.shPick = null; sh.shOff = null;
+    if(!m.ws || m.why === 'refused' || m.shareSent !== JSON.stringify(shShareIds(m))){ m.why = ''; m.tries = 0; shClose(m); shConnect(m); }   // not connected (refused, say), or other characters; LESSON #197
+    else { m.hereSent = ''; shTrackHere(); }   // the same characters: only what goes with them (G7's switch) may have changed
+    shPaintPops(); return true; }
+  if(a === 'share-edit'){ sh.shEdit = m.id; sh.shPick = null; sh.shOff = null; if(m.why === 'refused') m.why = ''; shPaintPops(); const n = whS.el.querySelector('[data-sh-shr]:not([disabled])'); if(n) n.focus(); return true; }
+  if(a === 'retry'){ m.why = ''; m.tries = 0; shClose(m); shConnect(m); return true; }
   if(a === 'addm'){ sh.addOpen = !sh.addOpen; sh.addErr = ''; sh.addDone = null; sh.addName = ''; shAddReset(); shPaintPops(); if(sh.addOpen){ const i = whS.el.querySelector('[data-sh-add]'); if(i) i.focus(); } return true; }
   if(a === 'add'){ shAclAdd(m); return true; }
   return true;
@@ -40410,7 +40597,7 @@ async function shTrackTick(){
         if(first || t.last === null){ t.last = sys; t.t = l.t; moved = true; continue; }   // a first reading: where it is, no connection (D19)
         if(sys === t.last) continue;
         const prev = t.last; t.last = sys; t.t = l.t; moved = true;
-        if(whIsJ(prev) || whIsJ(sys)) shTrkJump(prev, sys, l.t);
+        if(whIsJ(prev) || whIsJ(sys)) shTrkJump(prev, sys, l.t, id);
       }
       if(first && t.last === null){ const c = it.chars && it.chars.get(id); if(c && c.sys){ const s = whIdOf(c.sys); if(s){ t.last = s; t.t = c.sysT || now; moved = true; } } }
     }
@@ -40419,24 +40606,33 @@ async function shTrackTick(){
   }catch(e){ /* the folder can't be read now: Intel's own setup says why */ }
   finally{ sh.trkBusy = false; }
 }
-// a tracked character's jump (D19, D20): both systems and the connection, to your own map and to the shared map in front if you may edit it; who
-// jumped isn't sent
-function shTrkJump(a, b, t){
+// a tracked character's jump (D19, D20): both systems and the connection, to your own map and to the shared map in front if you may edit it and
+// (107, G6) that character is on it (shared there and shown); who jumped isn't sent
+function shTrkJump(a, b, t, id){
   shOnOwn(() => { whAddSys(a, t); whAddSys(b, t); whAddLink(a, b, t); whSave(); });
-  const m = shFront(); if(m && !shRo(m)){ whAddSys(a, t); whAddSys(b, t); whAddLink(a, b, t); whSave(); }
+  const m = shFront(); if(m && !shRo(m) && shShownHere(m, id)){ whAddSys(a, t); whAddSys(b, t); whAddLink(a, b, t); whSave(); }
 }
 // 092 (D2): your tracked pilots with what's known of them: on (the login's character only, from Show when I'm online in EVE, its answer
 // under SH_ON_FRESH_MS old; every other one null, unknown) and at (when its place was read, the Local log line's time)
 const SH_ON_FRESH_MS = 300000;   // the owner: "5 minutes (Recommended)": a tab takes the online check over after 3 minutes of silence (SSO_ON_STALE_MS)
 function shOnNow(id){ if(chDt()) return null; const L = chLiveOf(id); return L && typeof L.on === 'boolean' && Date.now() - L.onAt < SH_ON_FRESH_MS ? L.on : null; }
 function shMyPilots(){ return [...shTrack()].map(id => { const t = sh.trk && sh.trk.get(id), L = chLiveOf(id), lt = t && t.t > 0 ? t.t : 0, e = !!(L && L.sys && L.sysAt > lt);
-  return {id, name: (t && t.name) || (chOf(id) || {}).name || ((it.chars && it.chars.get(id)) || {}).name || '', sys: e ? L.sys : t ? t.last : null, on: shOnNow(id), at: Math.round(e ? L.sysAt : lt) || 0, ship: L && L.on && !chDt() ? L.shipName || '' : ''}; }).filter(x => x.sys); }
-// what goes to the shared map: never a logged-off character's place (the owner: "Not sent; sender opts in (Recommended)"); on only when known
-function shHereOut(){ return shMyPilots().filter(x => x.on !== false).slice(0, 50).map(x => ({id: x.id, name: x.name.slice(0, 40), sys: x.sys, ...(x.on === true ? {on: true} : {}), ...(x.at ? {at: x.at} : {})})); }
+  const on = L && L.on && !chDt();
+  return {id, name: (t && t.name) || (chOf(id) || {}).name || ((it.chars && it.chars.get(id)) || {}).name || '', sys: e ? L.sys : t ? t.last : null, on: shOnNow(id), at: Math.round(e ? L.sysAt : lt) || 0, ship: on ? L.shipName || '' : '', tid: on && L.ship > 0 ? L.ship : 0}; }).filter(x => x.sys); }
+// what goes to the shared map in front (107, plan section 5): only your characters on it (shared there and shown by the server: its `you`), tracked;
+// a logged-off one's last place only with the map's switch (G7; before 107 never, the owner: "Not sent; sender opts in (Recommended)"); on only when
+// known; the ship's type id while online (G8). `at` is when the place last changed (delivery 3), so an unchanged place isn't sent again (H4, P6)
+function shHereOut(m){
+  const e = m && shShareOf(m.id); if(!e || !Array.isArray(m.you)) return [];
+  return shMyPilots().filter(x => shShownHere(m, x.id) && (x.on !== false || e.off)).slice(0, 50).map(x => ({id: x.id, name: x.name.slice(0, 40), sys: x.sys,
+    ...(typeof x.on === 'boolean' ? {on: x.on} : {}), ...(x.at ? {at: x.at} : {}), ...(x.tid ? {ship: x.tid} : {})}));
+}
 function shTrackHere(){
   const m = shFront(); if(!m || m.conn !== 'live' || m.role === 'viewer') return;
-  const pilots = shHereOut(), k = JSON.stringify(pilots);   // 092: on and at in the key, so a change of online state is sent
-  if(m.hereSent === k) return; m.hereSent = k; shSend(m, {t: 'here', pilots});
+  const pilots = shHereOut(m), k = JSON.stringify(pilots);   // 092: on and at in the key, so a change of online state is sent
+  if(m.hereSent === k) return;
+  if(!m.hereSent && !pilots.length){ m.hereSent = k; return; }   // 107: nothing of yours yet: nothing to say (the server holds none for this socket)
+  m.hereSent = k; shSend(m, {t: 'here', pilots});
 }
 // who's in a system (D3a): on a shared map every member's switched-on pilots (the server's `here`), on your own map your own
 // 092 (D5): show logged-off and unknown pilots too (off, the default: only those EVE says are online; the owner: "default should be set to online only")
@@ -40447,7 +40643,15 @@ function shPilAllSet(v){ sh.pilAll = !!v; try{ localStorage.setItem(SH_PIL_ALL_K
 function shPilotsIn(id){ const m = shFront(); return (m ? m.here : shMyPilots()).filter(x => x.sys === id).sort((a, b) => (b.on === true) - (a.on === true)); }
 function shPilotsAt(id){ const L = shPilotsIn(id); return shPilAll() ? L : L.filter(x => x.on === true); }
 function shPilRowsHtml(L){ return L.map(x => { const st = x.on === true ? '' : x.on === false ? 'logged off' : 'status unknown';   // 092 (D6): dimmed with its word
-  return `<div class="sh-pr${escapeHtml(st ? ' sh-dim' : '')}">${shAvHtml('char', x.id, x.name)}<span class="sh-pn">${escapeHtml(x.name || 'a pilot')}</span>${shPstHtml(st || x.ship || '')}</div>`; }).join(''); }
+  return `<div class="sh-pr${escapeHtml(st ? ' sh-dim' : '')}">${shAvHtml('char', x.id, x.name)}<span class="sh-pn">${escapeHtml(x.name || 'a pilot')}</span>${shPstHtml(st || shShipTxt(x.ship))}</div>`; }).join(''); }
+// a pilot's ship: your own map has its name; a shared map's `here` its type id (107, G8), named from the item data (looked up once, then drawn again)
+function shShipTxt(v){
+  if(typeof v === 'string') return v;
+  if(!(Number.isInteger(v) && v > 0)) return '';
+  if(sh.shipNm.has(v)) return sh.shipNm.get(v);
+  sh.shipNm.set(v, ''); getType(v).then(t => { sh.shipNm.set(v, t && typeof t.name === 'string' ? t.name : ''); if(whS && whS.el){ whS.drawKey = ''; whPaint(true); } shPaintPops(); }, () => {});
+  return '';
+}
 function shPstHtml(st){ return st ? `<span class="sh-pst">${escapeHtml(st)}</span>` : ''; }
 function shPilCountTxt(L){ const on = L.filter(x => x.on === true).length; return `${L.length} pilot${L.length === 1 ? '' : 's'}${on < L.length ? ` · ${on} online` : ''}`; }
 // 092 (D5): the settings' Pilots part, drawn when the settings open and when what it says changes (the popover is built once)
