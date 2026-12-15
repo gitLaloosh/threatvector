@@ -99,7 +99,7 @@ with sync_playwright() as p:
             if k in ('reports', 'near') and w > 600 and pg.evaluate("() => (document.activeElement || {dataset: {}}).dataset.imF") != k: out.append(f'{k}: the focus not back on its button')
         s = pg.evaluate(OFF_STATE)
         if s['pressed'] != ['sec'] or s['st'] != st0 or s['set'] != set0: out.append(f"the presses changed what's on or saved: {s['pressed']} {s['st'] == st0} {s['set'] == set0}")
-        if not press(pg, w, 'jumps'): return out + ['Jumps from you pressed again: no panel']
+        if (press(pg, w, 'jumps') or [0, 0])[1] != ['eve']: return out + ['Jumps from you pressed again: no panel']
         pg.click('#intelPanel [data-it-need="eve"]'); pg.wait_for_timeout(200)
         if not pg.evaluate("() => { const e = document.querySelector('#eveTab'); return !!e && e.checkVisibility(); }"): out.append("Open the EVE settings didn't open them")
         pg.evaluate('closeProfile(false)')
@@ -108,7 +108,7 @@ with sync_playwright() as p:
           ['[data-it-rp-box]', '[data-it-jb-box]', '[data-it-alias]'].every(q => e.querySelector(q)), document.documentElement.scrollWidth <= innerWidth] : null; }""")
         if not r or r[0] != ['1 · Chat logs folder', '2 · Intel channels', '3 · You', '4 · Range and alerts'] or not r[1].startswith('Pick the chat logs folder (1)') or not all(r[2:]): out.append(f'the settings from the line: {r}')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
-        if not press(pg, w, 'reports'): return out + ['Intel reports pressed again: no panel']
+        if (press(pg, w, 'reports') or [0, 0])[1] != ['setup']: return out + ['Intel reports pressed again: no panel']
         pg.click('#intelPanel [data-it-need="setup"]'); pg.wait_for_timeout(200)
         if not pg.evaluate("() => { const e = document.querySelector('#intelPanel .it-pop'); return !!e && e.contains(document.activeElement); }"): out.append("Set up Intel didn't open the settings with the focus in them")
         c.close(); return out
