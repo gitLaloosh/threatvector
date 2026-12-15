@@ -823,7 +823,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   only), the purple bar, `whShLine` in the card and the System panel (`whShRowHtml`). Drifter cards by `WH_DR_SHORT`. The ⓘ key draws its icons
   on opening (`whLegPaint`). The Connections list's name span is `.wh-lnnm` (`.wh-lnm` is the line menu's alone, so it scrolls).
   `wormhole_look_check.py`.
-  Build queue 106 (v2026.12.14.3; roadmap/combat-sites-plan.md, mockup `Claude outputs/combat_sites_mockup.html`; the owner: "information on combat
+  Build queue 106 (v2026.12.15.1; roadmap/combat-sites-plan.md, mockup `Claude outputs/combat_sites_mockup.html`; the owner: "information on combat
   sites by wh class > site name ... dps/tank required ... a "triggers" view"): Sites on the header after Types (`data-wh-pop="sites"`, `WH_CS_SVG`), a
   `.wh-pop` by class C1-C6 (opens on the class in focus, `whCsFocus`), each class's 4 combat, 2 data, 2 relic sites; Site view (hardest wave, reps to
   break, HP, blue loot, Your DPS per class in `tvWhCsDps`) and Triggers view (kill order `whCsOrder`: scram, web, neut, then remote repairers, then
