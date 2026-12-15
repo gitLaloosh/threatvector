@@ -14,10 +14,11 @@
   - Routes, Jump bridges and Shorthands were missing from the settings until Intel was set up, though the map uses the first two with Intel off: always there now;
   - Intel starting dropped EVE's answer from a moment ago and began from an older Local log line until the next reading: an answer under a minute old is kept (`itGlStart`);
   - with Near You remembered open, Intel starting put its panel over the middle of a map centred on you: a start view nobody has moved is worked out again beside it;
+  - the page opened scrolled down about 40 px on a first visit (the setup line appearing above the map, and 047's rule that keeps the map in place): with Intel off and the page at its top it stays there;
   - a "Ready: the switch beside the gear turns Intel on." line at the top of the settings once they're done (one line, not in the mockup);
   - the settings shut when Intel starts, and an error from choosing the folder shows in them (they lie over the card's own notes).
 - **The example's map picture** and everything only it used are gone (`itExMapPic`, `itExMeasure`, the still copies of 055, `itRpAside`, `itHoAside`, the sandbox's stack swap).
-- **Check:** `tools/page_checks/intel_off_map_check.py` (7 cases at 1440 and 390 px, 13 mutants). The checks that set Intel up open the gear as a user does (`it_gear`, `it_folder` in `intel_check.py`).
+- **Check:** `tools/page_checks/intel_off_map_check.py` (7 cases at 1440 and 390 px, 14 mutants). The checks that set Intel up open the gear as a user does (`it_gear`, `it_folder` in `intel_check.py`).
 
 ## 1. The owner's decisions (2026-12-14)
 - **Why:** [stated] "any downside to having the galazy map visible while intel is turned off? it just wouldn't show intel channel specific content (or kill feed). instead it could rely on SSO and ESI data." and [stated] "there are multiple filters and pieces of functionality that use ESI and SSO data like pilot location w/out relying on intel channels or kill feeds at all."

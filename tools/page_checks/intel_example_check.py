@@ -90,7 +90,7 @@ def layout(b, html, widths=(1440, 899, 760, 390, 320)):
     return out, errs
 # each mutant's line is one line with no leading space: the served copy (tools/publish.py) drops comments and indentation
 MUTANTS = [
-    ('the example above the live map', "${itMapTopHtml()}${itExampleHtml()}`;\n  } else {", "${itExampleHtml()}${itMapTopHtml()}`;\n  } else {", (1440,)),
+    ('the example above the live map', "${itMapTopHtml()}${itExampleHtml()}`;", "${itExampleHtml()}${itMapTopHtml()}`;", (1440,)),
     ('the lists never stacked', "@media (max-width:899px){ .itx-cols{grid-template-columns:minmax(0, 1fr);} }", "", (390,)),
     ('a fifth marker', "function itExMarksHtml(){ return [1, 2, 3, 4].map(", "function itExMarksHtml(){ return [1, 2, 3, 4, 5].map(", (1440,)),
     ('Intel\'s state not put back', "for(const k of keys){ if(has[k]) it[k] = save[k]; else delete it[k]; }", "", (1440,)),
