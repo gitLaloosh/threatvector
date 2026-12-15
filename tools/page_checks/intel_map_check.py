@@ -190,7 +190,7 @@ _tail = r'''
     ctx2.add_init_script(FS); route(ctx2); m = ctx2.new_page(); m.goto('file://' + HTML)
     m.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); }", SIDE)
     m.evaluate("(o) => localStorage.setItem('dscanIntel', JSON.stringify(o))", old); m.reload(); m.wait_for_timeout(400)
-    m.eval_on_selector('#tabBtnIntel', 'b => b.click()'); setup_logs(m); m.click('[data-it-act="folder"]'); m.wait_for_timeout(500); m.click('#intelSwLabel'); tick(m, 3000)
+    m.eval_on_selector('#tabBtnIntel', 'b => b.click()'); setup_logs(m); it_folder(m); m.wait_for_timeout(500); m.click('#intelSwLabel'); tick(m, 3000)
     for _, txt in REP[:3]: W(m, F_INTEL, line(time.time(), 'Scout Alt', txt))
     tick(m, 4000)
     # build queue 052: no List | Map switch on a phone: the map always drawn, Near You's list (seeded open) a panel inside it; shut for the map's own checks

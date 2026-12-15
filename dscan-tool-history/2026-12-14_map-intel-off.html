@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-14 — The galaxy map with Intel off</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>The galaxy map with Intel off</h1>
+<p><span class="tag">Page</span><span class="tag">Tools</span> 2026-12-14 &middot; <code>v2026.12.15.2</code> &middot; branch <code>110-map-intel-off</code> &middot; build queue 110 &middot; plan <code>roadmap/map-intel-off-plan.md</code> &middot; mockup <code>Claude outputs/map_intel_off_mockup.html</code></p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner: "any downside to having the galazy map visible while intel is turned off? it just wouldn't show intel channel specific content (or kill feed). instead it could rely on SSO and ESI data." Most of the map (regions, security, sov, jumps and kills in the past hour, sov fights, routes) never needed a chat log.</li>
+<li>At the build review: stopped with rows in the Feed keeps today's layout; jump bridge zones work with Intel off too; tracked characters in wormholes aren't marked.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>The card with Intel off</b> is the live map (with an INTEL OFF tag) and the example; the setup steps are in Intel's settings, whose gear is amber, with a line under the intro, until a folder and a channel are picked or while the folder needs its OK this visit.</li>
+<li><b>Where you are</b> comes from EVE with Use my game location on while the Intel tab is in front, at the reader's usual pace; without it the whole galaxy, no "you".</li>
+<li><b>Greyed, pressable buttons</b> for what needs Intel (Intel reports, Kills from Intel, Paths to you, Near You) or your system (Jumps from you, Distance): a press says what's missing and has the button that gets it. Saved filters wait and come back.</li>
+<li><b>Tracked characters</b> are a cyan diamond and a name on the map, Intel on or off.</li>
+<li><b>The example</b> loses its map picture and the code only it used: Near You and the Feed side by side, four notes.</li>
+<li><b>Also fixed on the way:</b> Intel starting no longer drops where EVE said you were a moment ago; a map centred on you moves beside Near You when its panel opens with Intel.</li>
+<li><b>Checks:</b> new <code>intel_off_map_check.py</code> (7 cases at 1440 and 390 px, 14 mutants); the checks that set Intel up open the gear as a user does.</li>
+</ul>
+
+<h2>Stored data</h2>
+<ul>
+<li>None new. Saved filters and Near You's "open" keep their value while Intel is off.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<ul>
+<li>LESSON #199: controls moved into another container take on its rules (here, "don't redraw the settings in use"); go through a whole first use by clicks alone; a mutant that dies on the check's own error wasn't caught.</li>
+</ul>
+</body>
+</html>

@@ -108,7 +108,7 @@ def start(b, html, w, errs, h=1000, touch=False):
     pg = ctx.new_page(); pg.goto('file://' + html)
     pg.evaluate("([s]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: false, channels: ['region.intel'], me: 95000001, range: 3, nearRange: 8, mapReach: 10, sound: false, notify: false, forget: 15, hideFriendly: true})); }", [SIDE])
     pg.reload(); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.click('[data-it-act="folder"]'); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
     tick(pg, 2500)
     pg.evaluate("() => document.querySelector('#intelPanel .it-map-box').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(200)
     return ctx, pg
@@ -238,7 +238,7 @@ def run(b, html, w):
         if pg.evaluate("() => [itMapSt().hub, itMapSt().only.hub]") != [{'fight': True, 'fightH': 30, 'vuln': False, 'vulnH': 2}, True]: out.append(f'{w}: not kept across a reload')
         setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(300)
         # ---- the panel on this width
-        if not pg.evaluate("() => !!(itm.el && itm.el.isConnected)"): pg.click('[data-it-act="folder"]'); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
+        if not pg.evaluate("() => !!(itm.el && itm.el.isConnected)"): it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
         pg.evaluate("() => document.querySelector('#intelPanel .it-map-box').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(150)
         pg.evaluate("() => itMpOpen('hub')"); pg.wait_for_timeout(250)
         r = pg.evaluate("() => { if(!itMpShown()) return null; const p = itMp.el.getBoundingClientRect(), rows = [...itMp.el.querySelectorAll('.it-sov-k')].map(l => l.getBoundingClientRect().height); return {l: p.left, r: p.right, rows, steppers: itMp.el.querySelectorAll('.rs[data-rs]').length}; }")
@@ -263,7 +263,7 @@ def cases(b, html, widths=(1440, 390)):
 MUTANTS = [
     ('started fights left out', "function itHubFight(L, now, h){ return L ? L.find(c => c.t - now <= h * 3600000) || null : null; }", "function itHubFight(L, now, h){ return L ? L.find(c => c.t > now && c.t - now <= h * 3600000) || null : null; }"),
     ('an ended window matches', "function itHubVulnIn(w, now, h){ return !!w && w[0] - now <= h * 3600000 && w[1] > now; }", "function itHubVulnIn(w, now, h){ return !!w && w[0] - now <= h * 3600000; }"),
-    ('tags with the filter off', "const s = itMapSt(); if(!itMapHubOn() || !s.hub.fight", "const s = itMapSt(); if(!s.hub.fight"),
+    ('tags with the filter off', "const s = itMapEf(); if(!itMapHubOn() || !s.hub.fight", "const s = itMapEf(); if(!s.hub.fight"),
     ('the key without the data flag', "|c${itCamp.d ? 1 : 0}.${itCamp.at}|", "|c${itCamp.at}|"),
     ('the key without the minute', "|m${Math.floor(Date.now() / 60000)}`; }", "`; }"),
     ('no sovereignty read for the windows', "if((k === 'sov' || k === 'camp') && itMapHubOn()) return true;", "if(k === 'camp' && itMapHubOn()) return true;"),

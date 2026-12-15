@@ -204,7 +204,7 @@ with sync_playwright() as p:
             pg.evaluate("([s, i]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); if(i) localStorage.setItem('dscanIntel', JSON.stringify(i)); else localStorage.removeItem('dscanIntel'); }", [side, intel])
             pg.reload()
         ready(pg)
-        setup_logs(pg); pg.evaluate('closeProfile(false)'); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.evaluate('closeProfile(false)'); pg.click('#intelPanel [data-it-act="folder"]'); pg.wait_for_timeout(400)
+        setup_logs(pg); pg.evaluate('closeProfile(false)'); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.evaluate('closeProfile(false)'); it_folder(pg); pg.wait_for_timeout(400)
         if not pg.is_checked('[data-it-chan="region.intel"]'): pg.check('[data-it-chan="region.intel"]')
         if pg.query_selector(f'[data-it-me="{MAIN}"]') and not pg.is_checked(f'[data-it-me="{MAIN}"]'): pg.evaluate('closeProfile(false)'); pg.check(f'[data-it-me="{MAIN}"]')   # 097: a second tab starts logged in; with Use my game location on, You follows the login (054) and no radios show
         pg.wait_for_timeout(200); return pg
@@ -261,7 +261,7 @@ with sync_playwright() as p:
     s = st(pg)
     gear(pg); s = st(pg)
     check(s['who'] and s['who']['id'] == MAIN and s['gl'] and s['cb'] is True and s['scp'] == [LOC] and s['lamp'] == 'lit', f"back with the scope (an array): logged in, the switch on, the EVE lamp lit ({s['gl']}, {s['scp']}, {s['lamp']})")
-    check('From your EVE login' in s['box'], f"its line says where it comes from ({s['box'][-60:]!r})")
+    check('Game: ' in s['box'] and 'checked' in s['box'], f"its line says where you are and when EVE was asked (110: with Intel off too, the Intel tab in front) ({s['box'][-60:]!r})")
     prof(pg)
     pm = pg.evaluate("() => { const x = document.querySelector('.sso-perms'); return x ? [x.textContent.replace(/\\s+/g, ' ').trim(), (x.querySelector('a') || {}).href || ''] : null; }")
     check(pm and 'EVE permissions:' in pm[0] and 'Location' in pm[0] and "Manage on EVE's site" in pm[0] and pm[1].startswith('https://developers.eveonline.com/'),
@@ -289,7 +289,7 @@ with sync_playwright() as p:
     check(asked == ['esi-location.read_online.v1'], f'only what was ticked is asked ({asked})')
     pg.close(); c.close()
     # ---- logged in, turned on later: it waits; one Continue to EVE asks for every feature on; each on only with its own permission ----
-    reset(scp=[LOC]); c = ctx_new(); pg = page(c); login(pg, scp=()); gear(pg); pg.click('#ppSw-loc'); pg.wait_for_timeout(150); s = st(pg)
+    reset(scp=[LOC]); c = ctx_new(); pg = page(c); lreset(); login(pg, scp=()); gear(pg); pg.click('#ppSw-loc'); pg.wait_for_timeout(150); s = st(pg)
     check(s['gl'] and s['ask'] and "Needs EVE's OK" in s['box'] and s['lamp'] == 'warn' and not LREQ, f"logged in without the permission, ticked: it waits, the EVE lamp amber, Continue to EVE; nothing asked of ESI ({s['box'][:90]!r}, {s['lamp']})")
     pg.evaluate("() => ssoOnToggle(true)"); pg.wait_for_timeout(150); prof(pg)
     nb = pg.evaluate("() => document.querySelectorAll('#profilePanel [data-sso=\"eve-go\"]').length")
@@ -431,23 +431,25 @@ with sync_playwright() as p:
         A.evaluate('closeProfile(false)'); A.check(f'[data-it-me="{ALT}"]'); A.wait_for_timeout(100); gl_on(A); gear(A); s = st(A)
         need(s['radios'] and not s['row'] and s['me'] == ALT, f"logged out, the switch on: the radios, You the pick ({s['radios']}, {s['me']})")
         A.evaluate("(x) => { itGl.sys = x; itGl.at = Date.now(); }", SYSID['T5ZI-S'])   # an old game answer (problem 2)
+        L['mode'] = '429'; L['ra'] = 1   # 110: EVE, asked at once with the Intel tab in front, doesn't answer yet
         login(A); A.wait_for_timeout(100); gear(A); s = st(A)
         need(s['me'] == MAIN and s['setme'] == ALT, f"logged in: You is the login, the pick kept (me {s['me']}, pick {s['setme']})")
         need(s['radios'] == 0 and s['row'] and s['rowsw'] == 0 and 'Use my game location' in s['ibox'], f"logged in: no radios; the EVE tab's row, no switch ({s['radios']}, {s['row']}, {s['rowsw']}; {s['ibox'][:80]!r})")
         need('Game location:' not in s['ibox'] and 'Your EVE login is' not in s['box'], f"no \"Game location\" line, no \"not You\" warning ({s['box'][-100:]!r})")
         need(s['glsys'] == 0, f"a change of You drops the old game answer (itGl.sys {s['glsys']})")
-        on(A); A.wait_for_timeout(3000); gear(A); s = st(A)
+        L['mode'] = 'ok'; on(A); A.wait_for_timeout(3000); gear(A); s = st(A)
         need(LREQ and {x['id'] for x in LREQ} == {MAIN} and 'Your Main in 8WA-Z6' in s['status'], f"Intel follows the login: requests for it, its system ({len(LREQ)}; {s['status'][:40]!r})")
         A.evaluate("() => { ssoLost(); }"); n0 = len(LREQ); A.wait_for_timeout(3000); gear(A); s = st(A)
         need(s['row'] and 'Paused: log in again' in s['ibox'] and s['me'] == MAIN and s['radios'] == 0 and len(LREQ) == n0, f"the login ended: the row stays, \"Paused: log in again\", no requests ({len(LREQ) - n0}; {s['ibox'][:80]!r})")
         login(A); A.evaluate('closeProfile(false)'); A.click('#intelSwLabel'); A.wait_for_timeout(300)
         remove(A); s = st(A)
         need(s['me'] == ALT and s['radios'] and s['checked'] == str(ALT) and not s['row'], f"Remove (the last character): the radios and the old pick back at once (me {s['me']}, checked {s['checked']})")
+        L['mode'] = '429'; L['ra'] = 3; n0 = len(LREQ)   # 110: EVE is asked as soon as the login is there, the Intel tab in front
         login(A, who=(THIRD, 'Your Third')); gear(A); s = st(A)
         need(s['me'] == THIRD and s['row'] and s['radios'] == 0 and s['nolog'] == 'No Local log for Your Third: your system comes from EVE only', f"a login with no Local log: the stand-in, its line ({s['me']}; {s['nolog']!r})")
         A.evaluate("() => { it.read = false; itRender(true); }"); nl = st(A)['nolog']; A.evaluate("() => { it.read = true; itRender(true); }")
         need(nl == '', f"the folder not read yet: no \"No Local log\" line (owner at the review) ({nl!r})")
-        L['mode'] = '429'; L['ra'] = 3; n0 = len(LREQ); on(A); A.wait_for_timeout(1200); s = st(A)
+        on(A); A.wait_for_timeout(1200); s = st(A)
         need('it comes from EVE once it answers' in s['warn'], f"before EVE answers: the warning says it comes from EVE ({s['warn'][:90]!r})")
         L['mode'] = 'ok'
         try: A.wait_for_function(f"itMySys() === {SYSID['8WA-Z6']}", timeout=12000)
@@ -482,8 +484,10 @@ with sync_playwright() as p:
     B = page(c, first=False); login(B, tab='madeUpTabId0029', tok='madeUpAccessTokenB'); B.evaluate("() => { it.set.gameLoc = true; itGlReset(); }"); B.wait_for_timeout(3000)
     toks = {x['h'].get('authorization') for x in LREQ}
     check(LREQ and st(B)['other'] and not st(B)['on'] and 'Bearer madeUpAccessTokenB' not in toks, f'the tab without the lock: no request from it ({len(LREQ)} requests, all from the running tab: {sorted(toks)})')
-    n0 = len(LREQ); A.evaluate('closeProfile(false)'); A.click('#intelSwLabel'); A.wait_for_timeout(3000)
-    check(len(LREQ) == n0, f'Intel off: no more requests ({len(LREQ) - n0})')
+    A.evaluate('closeProfile(false)'); A.click('#intelSwLabel'); A.wait_for_timeout(300)
+    for pg_ in (A, B): pg_.evaluate("() => switchTab('pilot')")   # 110: with Intel off EVE is asked only while the Intel (or Wormholes) tab is in front
+    A.wait_for_timeout(1500); n0 = len(LREQ); A.wait_for_timeout(8000)
+    check(len(LREQ) == n0, f'Intel off and another tab of the page in front: no more requests ({len(LREQ) - n0})')
     # 097: the login is this browser's: another tab reloads logged in as the same character; nothing is dropped or revoked (028's
     # duplicated-tab check went with sessionStorage)
     LOG.clear(); B.reload(); ready(B); B.wait_for_timeout(800); prof(B); sB, sA = st(B), st(A)
@@ -540,7 +544,7 @@ with sync_playwright() as p:
     check('Click anywhere' not in st(pg)['notes'], 'gone after the first click')
     c.close()
     c, pg = trip(True, perm='prompt'); s = st(pg); r0 = pg.evaluate("__fs.reads")
-    al = pg.evaluate("() => !!document.querySelector('#intelPanel [data-it-act=\"allow\"]')")
+    pg.evaluate('closeProfile(false)'); it_gear(pg); pg.wait_for_timeout(150); al = pg.evaluate("() => !!document.querySelector('#intelPanel [data-it-act=\"allow\"]')")   # 110: in Intel's settings (the gear, amber)
     pg.wait_for_timeout(2500)
     check(not s['on'] and al and pg.evaluate("__fs.reads") == r0, f'the folder needs a click: Allow reading, nothing read until it is pressed ({pg.evaluate("__fs.reads") - r0} reads)')
     pg.evaluate("() => { __fs.answer = 'granted'; }"); pg.evaluate('closeProfile(false)'); pg.click('#intelPanel [data-it-act="allow"]'); pg.wait_for_timeout(1500)

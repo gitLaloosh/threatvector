@@ -23,13 +23,12 @@ named PTnn-Z here; every pilot and line is made up. The expected tree is worked 
     drag (which presses nothing);
   * redrawn only when what it shows changed: map draws and refreshes with nothing new write nothing; a new report joins (once); a jump
     rebuilds from the new system; Security brings the map back;
-  * the Intel example's picture drawn while it's on leaves it on;
   * the timings at the largest alert range (10, every system within it reported; LESSON #160): a build and a write, a build with
     nothing new (printed for the history doc; a write under 200 ms);
   * 390 px: the opened filter row of eight 44 px buttons inside the map box, Wormholes and its list button side by side; the tree's
     buttons 44 px; fitted no smaller than 0.75; no sideways scroll;
   * mutants, each must fail: one route per system; Near You's range for the alert range; the security number back; Wormholes no longer
-    last; the tree written on every draw; the example's picture hiding it; the grey gate tag shown;
+    last; the tree written on every draw; the grey gate tag shown;
   * no page errors. v2026.11.12.4 fails (no Paths to you filter).
 """
 import sys, os, re, json, time, tempfile
@@ -108,7 +107,7 @@ def start(b, html, w, errs, h=1000, touch=False):
     pg.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: true, channels: ['region.intel'], me: 95000001, range: %d, sound: false, notify: false, forget: 15, hideFriendly: true})); }" % R, SIDE)
     pg.reload(); pg.wait_for_timeout(400)
     setup_logs(pg); W(pg, F_LOCAL_MAIN, line(time.time() - 600, 'EVE System', f'Channel changed to Local : {SYSNAME[HOME]}*'))
-    pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.click('[data-it-act="folder"]'); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
+    pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
     t0 = time.time()
     W(pg, F_INTEL, line(t0, 'Scout Alt', f'{SYSNAME[S1]} 2 reds gate camp on {SYSNAME[NB1]} gate') + line(t0 + 1, 'Scout Alt', f'{SYSNAME[S2]} 3 reds hacking the ess')
       + line(t0 + 2, 'Gate Watcher', f'{SYSNAME[TWO]} {HOST} sabre on {SYSNAME[NBT]} gate') + line(t0 + 3, 'Gate Watcher', f'{SYSNAME[S4]} 2 neuts')
@@ -130,7 +129,7 @@ TREE = """() => { const g = itGraphGet(), box = itm.box.getBoundingClientRect();
     edges: [...document.querySelectorAll('.pt-ov .pt-e')].map(p => [g.ids[Number(p.dataset.x)], g.ids[Number(p.dataset.y)]]),
     head: (document.querySelector('.pt-head') || {}).textContent, hidden: itPt.ov ? itPt.ov.hidden : true, home: g.ids[itm.home]}; }"""
 
-def cases(b, html, parts=('bar', 'tree', 'look', 'badges', 'chrome', 'trace', 'view', 'redraw', 'example', 'time', 'phone')):
+def cases(b, html, parts=('bar', 'tree', 'look', 'badges', 'chrome', 'trace', 'view', 'redraw', 'time', 'phone')):
     out, errs = [], []
     ctx, pg = start(b, html, 1440, errs)
     if not pg.evaluate("IT_MAP_FILTERS.some(f => f.k === 'paths') && typeof itPtPaint === 'function'"):
@@ -229,9 +228,6 @@ def cases(b, html, parts=('bar', 'tree', 'look', 'badges', 'chrome', 'trace', 'v
         s = pg.evaluate("[itPt.ov.hidden, getComputedStyle(itm.cv).visibility, itm.el.classList.contains('pt-on')]")
         if s != [True, 'visible', False]: out.append(f'Security: the tree hidden, the map back {s}')
         pg.click('[data-im-f="paths"]'); pg.wait_for_timeout(200)
-    if 'example' in parts:
-        e = pg.evaluate("() => { itEx.map = null; itExMapPic(600); return [itMapPaths() ? 'paths' : itMapSt().colour, itPt.ov.hidden, itm.el.classList.contains('pt-on')]; }")
-        if e != ['paths', False, True]: out.append(f'the Intel example\'s picture changed the tree: {e} (want paths, shown)')
     if 'time' in parts:   # the largest alert range (10) with a report in every system within it (LESSON #160): a build and a write, printed
         far = [x for x in AREA if 1 <= DH[x] <= 10] + [x for x, v in sorted(DH.items()) if 8 <= v <= 10 and x not in AREA]
         W(pg, F_INTEL, ''.join(line(time.time(), 'Scout Alt', f'{SYSNAME[x]} 2 reds') for x in far if x in AREA)); tick(pg, 3500)
@@ -264,7 +260,6 @@ MUTANTS = [
     ('the security number back', '<span class="it-sn s${Number(itMapSecClass(n.i))}">${escapeHtml(name)}</span>', '<span class="it-sn s${Number(itMapSecClass(n.i))}">${escapeHtml(name)} ${escapeHtml(itMapSecText(n.i))}</span>', ('look',)),
     ('Paths to you no longer last (052)', "function itMapFbtnsHtml(){ return Object.keys(IT_MAP_FG).map(", "function itMapFbtnsHtml(){ return ['colour', 'view', 'only'].map(", ('bar',)),   # 065: the groups' order
     ('the tree written on every draw', "    if(text === itPt.html) return;   // written only when what it shows changed\n", "", ('redraw',)),
-    ('the example\'s picture hiding it', "  if(itm.cv.parentNode === itm.box) itPtHide();\n", "  itPtHide();\n", ('example',)),
     ('the grey gate tag shown', "  if(short && cls === 'gt') return '';   // the tree shows camps only\n", "", ('badges',)),
 ]
 
@@ -272,7 +267,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     out, errs = cases(b, HTML)
     for o in out: check(False, o)
-    check(not out, f"Paths to you: the bar, the tree around a made-up area ({len(expect(SRC)[0])} systems, {len(expect(SRC)[1])} gates; {SYSNAME[TWO]} two routes), its look, badges, trace, pan and zoom, redraws, the example, 390 px")
+    check(not out, f"Paths to you: the bar, the tree around a made-up area ({len(expect(SRC)[0])} systems, {len(expect(SRC)[1])} gates; {SYSNAME[TWO]} two routes), its look, badges, trace, pan and zoom, redraws, 390 px")
     check(not errs, f'no page errors {errs[:3]}')
     for name, old, new, parts in MUTANTS:
         if PAGE.count(old) != 1: check(False, f'mutant "{name}": its line isn\'t in the page once'); continue

@@ -69,7 +69,7 @@ def start(b, html, w, errs, h=1000, touch=False, stack=None):
     pg.evaluate("([s, w, st]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: false, channels: ['region.intel'], me: 95000001, range: 3, sound: false, notify: false, forget: 15, hideFriendly: true}));"
                 " localStorage.setItem('tvWormholes', JSON.stringify(w)); if(st !== null) localStorage.setItem('tvMapStack', st); }", [SIDE, wh_seed(time.time()), stack])
     pg.reload(); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.click('[data-it-act="folder"]'); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
     W(pg, F_INTEL, line(T0, 'Scout Alt', f'{SYSNAME[near[0]]} {HOST} sabre') + line(T0 + 1, 'Scout Alt', f'{SYSNAME[near[2]]} 3 red') + line(T0 + 2, 'Gate Watcher', f'{SYSNAME[near[4]]} 2 neut'))
     tick(pg, 3200)
     pg.evaluate(SOV_SEED); pg.wait_for_timeout(200)
@@ -311,11 +311,11 @@ def cases(b, html, parts=('col', 'soft', 'ex', 'colour', 'kills', 'rings', 'glow
                 r = pg.evaluate("() => itMapStackRead()")
                 ok = r['colour'] == 'sec' and r['view'] == 'map' and not any(r['only'].values()) and r['secr'] == {'lo': -5, 'hi': -3} and r['near'] == {'n': 5, 'mode': 'j', 'ly': 70} and r['sovLv'] == ([3] if '"v": 1' in bad else [])
                 if not ok: out.append(f'a bad tvMapStack {bad[:30]!r} read as {r}')
-        if 'example' in parts:
+        if 'example' in parts:   # 110: the Intel example has no map of its own any more; drawing it leaves the live map's filters and the store alone
             before = pg.evaluate("() => { const v = JSON.stringify(Object.assign(itMapStackBlank(), {colour: '', only: {secr: true, near: false, reports: false, kills: false, wh: false, sov: false}})); localStorage.setItem('tvMapStack', v); return v; }")
             pg.reload(); pg.wait_for_timeout(500)   # the card draws the example on load: the store must still be what was written
-            r = pg.evaluate("() => { itEx.map = null; const u = itExMapPic(800); return [!!u, localStorage.getItem('tvMapStack')]; }")
-            if not r[0] or r[1] != before: out.append(f'the Intel example: {r[:1]} picture, the store {"changed" if r[1] != before else "kept"}')
+            r = pg.evaluate("() => { itEx.html = null; const h = itExampleHtml(); return [h.includes('itx-near'), itMapSt().colour, itMapSt().only.secr, localStorage.getItem('tvMapStack')]; }")
+            if not r[0] or r[1:3] != ['', True] or r[3] != before: out.append(f'the Intel example: {r[:3]} (want it drawn, the live map\'s own filters), the store {"changed" if r[3] != before else "kept"}')
         ctx.close()
 
     if 'phone' in parts:
@@ -348,14 +348,13 @@ MUTANTS = [
     ('the stack not kept (Q11)', "function itMapStackSave(){ try{ localStorage.setItem(MAP_STACK_KEY, JSON.stringify(itMapSt())); }", "function itMapStackSave(){ try{ }", ('store',)),
     ('a ring faded off the matches (Q7)', "c.lineWidth = big ? 2.5 : 2.2; c.globalAlpha = 0.95;", "c.lineWidth = big ? 2.5 : 2.2; c.globalAlpha = itMapDimmed(i) ? 0.2 : 0.95;", ('rings',)),
     ('the alert glow at today\'s size zoomed out', "big ? r + 9 : 11 * Math.min(1.4", "big ? r + 9 : 22 * Math.min(1.4", ('glow',)),
-    ('no soft colour (Q15)', "function itMapFcol(i){ const c = itMapColRaw(i); return i === itm.home || itMapMatched(i) ? c : itMapMix(c, IT_MAP_SOFT); }", "function itMapFcol(i){ return itMapColRaw(i); }", ('soft',)),
+    ('no soft colour (Q15)', "function itMapFcol(i){ const c = itMapColRaw(i); return i === itMapYou() || itMapMatched(i) ? c : itMapMix(c, IT_MAP_SOFT); }", "function itMapFcol(i){ return itMapColRaw(i); }", ('soft',)),
     ('a match not bigger (Q8)', "hit === '1' ? dotR + 1.6 : dotR;", "dotR;", ('ex',)),
     ('the table\'s tenth rounded again (063: Juddi 0.7)', "function itMapSecT(i){ return itMapTable().secT[i]; }", "function itMapSecT(i){ const t = itMapTable().secT[i]; return t === 6 ? 7 : t; }", ('sec',)),
-    ('a number in the circles with no colour', "const col = itMapSt().colour, ln = col ? itMapLvNum(i) : null; if(col) c.fillText(", "const col = itMapSt().colour || 'sec', ln = col ? itMapLvNum(i) : null; if(col) c.fillText(", ('colour',)),
-    ('the settings only open with the filter on (060\'s bug)', "  if(!itm.box || !IT_MP_KEYS.includes(k)) return;", "  if(!itm.box || !itMapSt().only[k] || !IT_MP_KEYS.includes(k)) return;", ('panel',)),
+    ('a number in the circles with no colour', "const col = itMapEf().colour, ln = col ? itMapLvNum(i) : null; if(col) c.fillText(", "const col = itMapEf().colour || 'sec', ln = col ? itMapLvNum(i) : null; if(col) c.fillText(", ('colour',)),
+    ('the settings only open with the filter on (060\'s bug)', "  if(!itm.box || (!need && !IT_MP_KEYS.includes(k))) return;", "  if(!itm.box || !itMapSt().only[k] || !IT_MP_KEYS.includes(k)) return;", ('panel',)),
     ('the panel\'s numbers cut off (the hand test)', ".it-mpp .rs-v{width:5.2ch;}", ".it-mpp .rs-v{}", ('panel',)),
-    # 055: the example's stack is set aside for everything it draws, in itExSandbox (it was set only for the picture, in itExMapPic)
-    ('the example writing the user\'s stack', "itm.st = itMapStackBlank(); itm.mt = null;", "itMapSt().colour = 'region'; itMapStackSave(); itm.mt = null;", ('example',)),
+    ('the example writing the user\'s stack', "itEx.html = itExSandbox(() => {", "itMapSt().colour = 'region'; itMapStackSave(); itEx.html = itExSandbox(() => {", ('example',)),
 ]
 
 with sync_playwright() as p:

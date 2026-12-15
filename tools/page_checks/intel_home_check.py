@@ -17,7 +17,7 @@ in 1DQ1-A); real systems and gates, made-up pilots. Checks:
     when you move (the map's own kept routes cleared), Hide turns it off; in Home the route item is off "(you are here)"; Hide all routes
     clear of the top row with the house shown, and with the bridge lines button too; Remove Home clears storage, the house, the hover line,
     the legend entry and the button;
-  * storage: an unknown version and bad JSON ignored, a route read back, another tab's change picked up; the Intel example has no Home;
+  * storage: an unknown version and bad JSON ignored, a route read back, another tab's change picked up;
   * a phone (390 px, touch): the top row's buttons 44 px and at most five, none under Hide all routes; the bridge lines button and Hide
     all routes down the rail's column under Near You's button; a kept system's tooltip buttons end with Set as Home; your own system's
     tooltip holds Home's buttons alone; no sideways scroll;
@@ -51,7 +51,7 @@ def start(b, html, w, errs, h=1000, touch=False):
     pg = ctx.new_page(); pg.set_default_timeout(8000); pg.goto('file://' + html)
     pg.evaluate("([s]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({channels: ['region.intel'], me: 95000001, range: 3, nearRange: 15, mapReach: 15, sound: false, notify: false, forget: 15, hideFriendly: true})); }", [SIDE])
     pg.reload(); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.click('[data-it-act="folder"]'); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
     pg.evaluate("() => document.querySelector('#intelPanel .it-map-box').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(200)
     return ctx, pg
 
@@ -170,7 +170,7 @@ def cases(b, html, parts=('wide', 'phone')):
         t = pg.evaluate("(id) => { const i = itGraphGet().at.get(id); itMapTip(i, 60, 60); return itm.tip.innerText; }", OTHER)
         if pg.evaluate(STORED) is not None or g()['vis'] or 'from Home' in t or 'Home (' in pg.evaluate(LEG) or pg.evaluate("itm.hoBox") is not None:
             out.append(f'Remove Home: storage, the button, the hover line, the legend entry and the house gone ({pg.evaluate(STORED)}, {g()})')
-        # storage both ways, another tab, the Intel example
+        # storage both ways, another tab
         r = pg.evaluate("""(id) => { const o = [];
           localStorage.setItem('tvHome', JSON.stringify({v: 2, id})); itHoRead(); o.push(itHo.id);
           localStorage.setItem('tvHome', 'not json'); itHoRead(); o.push(itHo.id);
@@ -179,9 +179,8 @@ def cases(b, html, parts=('wide', 'phone')):
           localStorage.removeItem('tvHome'); itHoRead();
           localStorage.setItem('tvHome', JSON.stringify({v: 1, id, route: false})); window.dispatchEvent(new StorageEvent('storage', {key: 'tvHome'}));
           const b = itm.box.querySelector('[data-im-z="home"]'); o.push(itHo.id === id && !b.hidden, itMapKey().includes('|ho:' + id + '.0'));
-          o.push(itExSandbox(() => [itHoIdx(), itHoTipHtml(0), itHoLegHtml(), itHoBtnsHtml(0, false)]));
           return o; }""", OTHER)
-        if r[:6] != [0, 0, 0, True, True, True] or r[6] != [-1, '', '', '']: out.append(f'storage (v2, bad JSON, a bad id ignored; a route read back; another tab\'s change; the map key) and the Intel example\'s sandbox: {r}')
+        if r[:6] != [0, 0, 0, True, True, True]: out.append(f'storage (v2, bad JSON, a bad id ignored; a route read back; another tab\'s change; the map key): {r}')
         if not pg.evaluate("() => document.scrollingElement.scrollWidth <= innerWidth + 1"): out.append('1440 px: sideways scroll')
         ctx.close()
     if 'phone' in parts:
@@ -220,11 +219,10 @@ MUTANTS = [
     ("Home's own menu offers Set as Home", "if(gid === itHo.id && itHoIdx() >= 0){", "if(false){", ('wide',)),
     ('a version 2 value read', "o.v === 1 && Number.isInteger(o.id)", "Number.isInteger(o.id)", ('wide',)),
     ('another tab not heard', "if(e.key === IT_HO_KEY){ itHoRead(); itHoChanged(); }", "if(e.key === 'tvHomeX'){ itHoRead(); itHoChanged(); }", ('wide', 'phone')),
-    ('the Intel example keeps Home', "const hoAside = itHoAside; itHoAside = true;", "const hoAside = itHoAside;", ('wide',)),
     ('wide: Hide all routes not moved for the house', ".it-map-box:has(.it-map-zoom [data-im-z=\"home\"]:not([hidden])) button.it-map-clr{right:182px;}", ".x-none{right:182px;}", ('wide',)),
     ('a phone: Hide all routes back at the top left', ".it-map-box button.it-map-clr{top:160px; left:auto; right:8px; width:44px; height:44px; min-height:44px; padding:0;}", ".it-map-box button.it-map-clr{top:8px; left:8px; right:auto; min-height:44px;}", ('phone',)),
     ('a phone: the bridge lines button in the top row', ".it-map-zoom button[data-im-z=\"jb\"]{position:absolute; top:152px; right:0;}", ".x-none{top:152px;}", ('phone',)),
-    ("a phone: your own system's tooltip without Home", "if(i === itm.home) return itRpTouch() && !itHoAside ?", "if(i === itm.home) return false ?", ('phone',)),
+    ("a phone: your own system's tooltip without Home", "if(i === itMapYou()) return itRpTouch() ?", "if(i === itm.home) return false ?", ('phone',)),
 ]
 
 with sync_playwright() as p:

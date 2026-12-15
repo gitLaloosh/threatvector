@@ -81,11 +81,12 @@ with sync_playwright() as p:
         setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(300)
         # the stand-in folder lives in the page, so its files are written after the page's own first read: look again (as on focus)
         pg.evaluate("() => window.dispatchEvent(new Event('focus'))"); pg.wait_for_timeout(500)
+        it_gear(pg); pg.wait_for_timeout(100)   # build queue 110: the steps are in Intel's settings
     c = ctx_new(); pg = c.new_page(); pg.goto('file://' + HTML)
     pg.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.removeItem('dscanIntel'); }", SIDE); pg.reload(); pg.wait_for_timeout(500)
     setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(200)
     # ---- chosen ----
-    pg.click('#intelPanel [data-it-act="folder"]'); pg.wait_for_timeout(500)
+    it_folder(pg); pg.wait_for_timeout(500)
     s = pg.evaluate(ST)
     check(s['perm'] == 'granted' and s['read'] and s['me'] == ['Your Alt 8WA-Z6', 'Your Main 1DQ1-A'] and not s['wait2'] and not s['allow'],
           f"chosen: the folder read, both characters listed, nothing waiting {s['me']}")
@@ -152,13 +153,13 @@ with sync_playwright() as p:
     c.close()
     # ---- a folder with no chat logs at all: read, so step 3 says so (not "Reading the folder…") ----
     c = ctx_new(); pg = c.new_page(); pg.goto('file://' + HTML); pg.wait_for_function("typeof it !== 'undefined' && it.loaded")
-    pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.click('#intelPanel [data-it-act="folder"]'); pg.wait_for_function("it.perm === 'granted'"); pg.wait_for_timeout(300)
+    pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_function("it.perm === 'granted'"); pg.wait_for_timeout(300)
     s = pg.evaluate(ST)
     check(s['read'] and 'No Local log in this folder' in s['b3'] and '(INTEL-04)' in s['notes'], f"a folder with no chat logs: read, step 3 says no Local log, INTEL-04 ({s['b3'][:60]!r})")
     c.close()
     # ---- phone ----
     c = ctx_new(390); pg = c.new_page(); pg.goto('file://' + HTML); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(200); pg.click('#intelPanel [data-it-act="folder"]')
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(200); it_folder(pg)
     pg.wait_for_function("it.perm === 'granted' && JSON.parse(window.name || '{}').saved === 1")
     reload(pg, 'prompt'); s = pg.evaluate(ST)
     check(s['allow'] and s['allowH'] >= 44 and s['sw'] <= s['vw'], f"390 px: Allow reading {s['allowH']:.0f} px tall, no sideways scroll ({s['perm']}, {s['b1'][:60]!r})")

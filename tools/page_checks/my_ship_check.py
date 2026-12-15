@@ -121,7 +121,7 @@ def main_desktop(b):
     # reload: kept, and no ESI request until it is needed
     esi_calls.clear(); pg.reload(); pg.wait_for_timeout(600)
     check('Vexor' in pg.evaluate("document.getElementById('profile').textContent + ' ' + document.getElementById('profileFitL').title"), 'reload: the Fit lamp still shows my ship')
-    check(not [u for u in esi_calls if '/universe/' in u], f'reload: no ESI request on page load ({len(esi_calls)})')
+    check(not [u for u in esi_calls if '/universe/' in u and '/universe/names/' not in u], f'reload: no ESI request for the fit on page load ({len(esi_calls)})')   # 110: the Intel map's system names, kept once read, aren't the fit's
     open_panel(pg); wait_tiles(pg)
     check(tile(pg, 'EHP') == ref['ehp'], 'reload: recomputed summary equals the first one')
     pg.mouse.click(30, 880)  # outside the panel

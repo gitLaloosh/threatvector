@@ -161,7 +161,7 @@ def cases(b, html, parts=('rows', 'strip', 'hover', 'again', 'pin', 'from', 'esi
             RUN = """() => { const M = itMapTable(), out = []; if(!itm.P) itm.P = new Float32Array(2);
               const fl = new Map([[17, ['camp']], [530, ['hostiles']], [1200, ['kills']], [4021, ['bubble']], [33, ['ESS']]]); itRpFlags = () => fl;
               for(const [home, pref, pen] of [[5, 'Shorter', 0], [17, 'Safer', 5], [100, 'Safer', 5], [2600, 'Safer', 10], [4100, 'LessSecure', 7], [5000, 'Safer', 1]]){
-                Object.assign(itRpSet(), {pref, pen}); itm.home = home; itRp.key = ''; itRpUpdate(); let h = 0; for(let i = 0; i < itRp.par.length; i++) h = (Math.imul(h, 31) + itRp.par[i] + 7 * itRp.len[i] + 13 * itRp.f[i]) | 0; out.push(h); }
+                Object.assign(itRpSet(), {pref, pen}); itm.home = home; itm.noYou = false; itRp.key = ''; itRpUpdate(); let h = 0; for(let i = 0; i < itRp.par.length; i++) h = (Math.imul(h, 31) + itRp.par[i] + 7 * itRp.len[i] + 13 * itRp.f[i]) | 0; out.push(h); }
               return out; }"""
             res = []
             for f in (old, html):

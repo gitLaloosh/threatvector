@@ -158,7 +158,7 @@ _tail = r'''
     ctx3.add_init_script(FS); route(ctx3); r = ctx3.new_page(); r.goto('file://' + HTML)
     r.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); }", SIDE)
     r.evaluate("(o) => localStorage.setItem('dscanIntel', JSON.stringify(o))", old); r.reload(); r.wait_for_timeout(400)
-    r.eval_on_selector('#tabBtnIntel', 'b => b.click()'); setup_logs(r); r.click('[data-it-act="folder"]'); r.wait_for_timeout(500); r.click('#intelSwLabel'); tick(r, 3500)
+    r.eval_on_selector('#tabBtnIntel', 'b => b.click()'); setup_logs(r); it_folder(r); r.wait_for_timeout(500); r.click('#intelSwLabel'); tick(r, 3500)
     rm0 = r.evaluate("() => [itm.draws > 0, itm.beacons]")
     W(r, F_LOCAL_MAIN, line(time.time(), 'EVE System', 'Channel changed to Local : 8WA-Z6*')); tick(r, 3500)
     rm1 = r.evaluate("() => [itSysName(itMySys()), itm.beacons]")
@@ -169,12 +169,13 @@ _tail = r'''
     ctx2.add_init_script(FS); route(ctx2); m = ctx2.new_page(); m.goto('file://' + HTML)
     m.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); }", SIDE)
     m.evaluate("(o) => localStorage.setItem('dscanIntel', JSON.stringify(o))", old); m.reload(); m.wait_for_timeout(400)
-    m.eval_on_selector('#tabBtnIntel', 'b => b.click()'); setup_logs(m); m.click('[data-it-act="folder"]'); m.wait_for_timeout(500); m.click('#intelSwLabel'); tick(m, 3000)
+    m.eval_on_selector('#tabBtnIntel', 'b => b.click()'); setup_logs(m); it_folder(m); m.wait_for_timeout(500); m.click('#intelSwLabel'); tick(m, 3000)
     if m.query_selector('[data-it-nv="map"]'): m.click('[data-it-nv="map"]'); tick(m, 600)   # before 052 (no List | Map switch since)
     m.evaluate("() => document.querySelector('.it-map-box').scrollIntoView({block: 'center'})"); tick(m, 300)
     bs = m.evaluate("() => [...document.querySelectorAll('.it-map-zoom button:not([hidden])')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })")
     m.evaluate("(id) => { const i = itGraphGet().at.get(id); itm.view.tx = itm.W / 2 - itm.P[2 * i] * itm.view.k; itm.view.ty = itm.H / 3 - itm.P[2 * i + 1] * itm.view.k; itMapDraw(); }", SYSID['E-VKJV'])   # 039: zoomed in on you, it may sit under the filter button
     x, y = m.evaluate("(id) => { const i = itGraphGet().at.get(id), r = itm.cv.getBoundingClientRect(); return [r.left + itm.Q[2 * i], r.top + itm.Q[2 * i + 1]]; }", SYSID['E-VKJV'])
+    m.mouse.move(x, y)   # 110: a phone has no mouse: the one Playwright left on the switch, over the tabs now, took the hover back after the tap
     m.touchscreen.tap(x, y); tick(m, 400)
     pt = m.evaluate("() => [itm.tip.hidden, itm.tip.innerText.split('\\n')[1] || '']")
     m.evaluate("() => { itm.view.tx = -3000; itMapDraw(); }"); tick(m, 200)

@@ -13,7 +13,7 @@ address (http://localhost:8000/) with intel_check.py's made-up folder and Intel.
     round however long the detour (the owner: "keep my rule"); with no clean route the fewest flagged, named in the warning; the destination
     and your own system never count;
   * on the real map: jump numbers stay the shortest by stargate (itm.D), the drawn route follows Threat Vector's route, the tooltip says
-    "Threat Vector's route: N jumps (shortest M)" and what it couldn't avoid; the Intel example's map keeps the shortest routes;
+    "Threat Vector's route: N jumps (shortest M)" and what it couldn't avoid;
   * logged off in the game (ESI answers 204, the game drops it): known logged off, nothing sent and Retry (was Send anyway, read as "send away"); not known, the note says
     to send it while in the game (047's hand test);
   * the EVE tab's switch off: nothing sent even with the permission held, the note's Turn it on (047's hand test);
@@ -23,7 +23,7 @@ address (http://localhost:8000/) with intel_check.py's made-up folder and Intel.
     for your own system; Avoid this system adds it to the list (and Stop avoiding takes it off), the route then goes round it;
   * a phone (390 px): a pressed system's tooltip carries the three buttons, 44 px each, and takes presses; no sideways scroll;
   * Intel settings → Routes: each control saves tvRoute and changes the route; the slider is off while Prefer shorter; the list's Avoid and
-    Remove; an unknown system refused; not in the Intel example's numbered setup;
+    Remove; an unknown system refused; in the settings before Intel is set up too (110);
   * setting the destination: not logged in, or without the permission: the note asks, Continue to EVE asks EVE for Waypoints, and nothing is
     sent; back from EVE with it: the EVE tab's switch on, "press again"; without it: SSO-07 and the switch off; EVE's route: one request with
     clear_other_waypoints=true and add_to_beginning=false, the token and X-Compatibility-Date; Threat Vector's route: one request per jump, in
@@ -100,7 +100,7 @@ def cases(b, html, phone=True):
         pg = c.new_page(); pg.goto(DEV_ORIGIN + '/')
         pg.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({channels: ['region.intel'], me: %d, range: 3, forget: 15})); localStorage.removeItem('tvRoute'); localStorage.removeItem('tvRouteSend'); }" % MAIN, YOU)
         pg.reload(); pg.wait_for_function("typeof it !== 'undefined' && it.loaded", timeout=10000); pg.wait_for_timeout(300)
-        setup_logs(pg); pg.evaluate('closeProfile(false)'); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.click('#intelPanel [data-it-act="folder"]'); pg.wait_for_timeout(400)
+        setup_logs(pg); pg.evaluate('closeProfile(false)'); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(400)
         pg.click('#intelSwLabel'); pg.wait_for_function("it.on", timeout=8000); tick(pg)
         if phone: pg.evaluate("() => { const nv = document.querySelector('[data-it-nv=\"map\"]'); if(nv) nv.click(); }"); pg.wait_for_timeout(300)   # a phone: the map is Near You's Map view
         pg.wait_for_function("itm.home >= 0 && itRp.par !== null", timeout=8000)
@@ -154,8 +154,6 @@ def cases(b, html, phone=True):
     if t['len'] is not None and t['len'] != d['d'] and f"Threat Vector's route: {t['len']} jumps (shortest {d['d']})" not in t['tip']:
         out.append(f'the tooltip should say Threat Vector\'s route and the shortest: {t["tip"]!r}')
     if 'right-click: send destination to EVE' not in t['tip']: out.append('the tooltip should say right-click: send destination to EVE on a wide screen')
-    ex = pg.evaluate("() => { let same = null; itExSandbox(() => { same = itRpParNow() === itm.par; }); return same; }")
-    if not ex: out.append("the Intel example's map should keep the shortest stargate routes")
     pg.evaluate("() => { const s = itRpSet(); s.list = []; itRpSave(); itRpRefresh(); }")
     # ---- the search box
     # 047, the owner's hand test ("search box is white, should match the background color, no?"): drawn as the site's one text field
@@ -215,7 +213,7 @@ def cases(b, html, phone=True):
         if pg.evaluate("JSON.parse(localStorage.getItem('tvRoute')).list") != [d['id']]: out.append('Avoid in the box should add the system')
         pg.click('[data-it-rp-box] [data-it-rp-av]'); pg.wait_for_timeout(150)
         if pg.evaluate("JSON.parse(localStorage.getItem('tvRoute')).list.length") != 0: out.append('Remove should take it off')
-    if pg.evaluate("itSettingsHtml(true).includes('data-it-rp-box')"): out.append("the Routes box shouldn't be in the Intel example's numbered setup")
+    if not pg.evaluate("['data-it-rp-box', 'data-it-jb-box', 'data-it-alias'].every(k => itSettingsHtml(true).includes(k))"): out.append("110: Routes, Jump bridges and Shorthands should be in the settings before Intel is set up too (the map uses them with Intel off)")
     # 048 (the owner: "separate kills as their own avoid option"): its own box; a setting saved before it keeps what `host` did for kills;
     # hostiles, neutrals and ESS stay on `host` (the owner: "ESS by itself indicates someone is in it")
     mg = pg.evaluate("""() => { const r = (o) => { localStorage.setItem('tvRoute', JSON.stringify(o)); itRp.set = null; return itRpSet().kill; };
@@ -394,7 +392,6 @@ MUTANTS = [
     ('every waypoint clearing the others', "clear_other_waypoints: done === 0 ? 'true' : 'false'", "clear_other_waypoints: 'true'"),
     ('the waypoints sent at once', "        const r = await esiFetch(`${ESI}/ui/autopilot/waypoint/?${q}`, {method: 'POST'}, 'waypoints', {scope: SSO_WP, id: cid});",
      "        const r = {status: 204}; esiFetch(`${ESI}/ui/autopilot/waypoint/?${q}`, {method: 'POST'}, 'waypoints', {scope: SSO_WP, id: cid});"),
-    ("the Intel example on Threat Vector's route", "  const rpAside = itRpAside; itRpAside = true;   // 047: its map keeps the shortest stargate routes (the build review)", "  const rpAside = itRpAside;"),
     ('kills still on the hostiles box (048, the owner)', "    if(s.kill && (st.kills || []).some(x => x.t >= keep)) add(i, 'kills');   // 048: its own box\n", "    if(s.host && (st.kills || []).some(x => x.t >= keep)) add(i, 'kills');\n"),
     ('a saved setting without kill avoids kills (048)', "    s.kill = typeof o.kill === 'boolean' ? o.kill : s.host;\n", "    s.kill = typeof o.kill === 'boolean' ? o.kill : true;\n"),
     ('no permission check before sending', "  if(!sso.who || !ssoHeld(SSO_WP)){ itRpNote({ask: true}); return; }", "  if(!sso.who){ itRpNote({ask: true}); return; }"),
