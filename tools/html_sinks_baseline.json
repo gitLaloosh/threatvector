@@ -683,7 +683,6 @@
   "opts␟n(4, 'Range and alerts')": 1,
   "opts␟n(5, 'Links outside this site')": 1,
   "opts␟notifyNote": 1,
-  "opts␟numbered ? '' : itAliasBoxHtml()": 1,
   "opts␟opts(IT_FORGET, it.set.forget, ' min')": 1,
   "opts␟unit": 1,
   "opts␟v": 2,

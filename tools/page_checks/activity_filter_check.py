@@ -73,7 +73,7 @@ def start(b, html, w, errs, h=1000, touch=False):
     pg = ctx.new_page(); pg.goto('file://' + html)
     pg.evaluate("([s]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: false, channels: ['region.intel'], me: 95000001, range: 3, nearRange: 8, mapReach: 10, sound: false, notify: false, forget: 15, hideFriendly: true})); }", [SIDE])
     pg.reload(); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.click('[data-it-act="folder"]'); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
     tick(pg, 2500)
     pg.evaluate("() => document.querySelector('#intelPanel .it-map-box').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(200)
     return ctx, pg
@@ -185,7 +185,7 @@ def run(b, html, w):
         pg.reload(); pg.wait_for_timeout(500)
         if pg.evaluate("() => [itMapSt().act, itMapSt().only.act]") != [{'k': 'sp', 'j': 50, 'sp': 5, 'npc': 200}, True]: out.append(f'{w}: not kept across a reload')
         setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(300)
-        if not pg.evaluate("() => !!(itm.el && itm.el.isConnected)"): pg.click('[data-it-act="folder"]'); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
+        if not pg.evaluate("() => !!(itm.el && itm.el.isConnected)"): it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
         pg.evaluate("() => document.querySelector('#intelPanel .it-map-box').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(150)
         # ---- the panel on this width
         pg.evaluate("() => itMpOpen('act')"); pg.wait_for_timeout(250)
@@ -219,13 +219,13 @@ def cases(b, html, widths=(1440, 390)):
     return out, errs
 
 MUTANTS = [
-    ('the panel\'s count not following a read', "  if(itm.cv.parentNode === itm.box) itMpCountPaint();", ""),
+    ('the panel\'s count not following a read', "itMpCountPaint(); itMapLvPrep();", "itMapLvPrep();"),
     ('> instead of >=', "if(L.d) for(let i = 0; i < n; i++) if(itActCount(ids[i], a.k, L) >= min){", "if(L.d) for(let i = 0; i < n; i++) if(itActCount(ids[i], a.k, L) > min){"),
     ('one minimum shared by every kind', "set: (v) => { const a = itMapSt().act; a[a.k] = v; },", "set: (v) => { const a = itMapSt().act; a.j = a.sp = a.npc = v; },"),
     ('a missing system read as no data, not 0', "return k === 'j' ? x || 0 : x ?", "return k === 'j' ? x : x ?"),
     ('the key without the data flag', "|d${L.d ? 1 : 0}.${L.at}`; }", "|d${L.at}`; }"),
-    ('the reader not asked for the filter', "  if((k === 'jumps' || k === 'kills') && itMapActOn() && IT_ACT_KINDS[itMapSt().act.k].lv === k) return true;", ""),
-    ('both lists read whatever the kind', "if((k === 'jumps' || k === 'kills') && itMapActOn() && IT_ACT_KINDS[itMapSt().act.k].lv === k) return true;", "if((k === 'jumps' || k === 'kills') && itMapActOn()) return true;"),
+    ('the reader not asked for the filter', "  if((k === 'jumps' || k === 'kills') && itMapActOn() && IT_ACT_KINDS[itMapEf().act.k].lv === k) return true;", ""),
+    ('both lists read whatever the kind', "if((k === 'jumps' || k === 'kills') && itMapActOn() && IT_ACT_KINDS[itMapEf().act.k].lv === k) return true;", "if((k === 'jumps' || k === 'kills') && itMapActOn()) return true;"),
     ('the hover said twice', "  if(c === (a.k === 'j' ? 'jumph' : 'killh')) return '';\n", ""),
     ('ship + pod counts ships only', "(k === 'sp' ? x[0] + x[1] : x[2])", "(k === 'sp' ? x[0] : x[2])"),
     ('its settings not opened the first time', "|| k === 'hub' || k === 'act') && !s.seen[k]", "|| k === 'hub') && !s.seen[k]"),

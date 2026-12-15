@@ -71,7 +71,7 @@ def start(b, html, w, errs, h=1000, touch=False):
     # a saved setting from before 041: no bridges, no bridgesOn
     pg.evaluate("([s]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: true, channels: ['region.intel'], me: 95000001, range: 3, nearRange: 15, mapReach: 15, sound: false, notify: false, forget: 15, hideFriendly: true})); }", [SIDE])
     pg.reload(); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.click('[data-it-act="folder"]'); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
     W(pg, F_INTEL, line(T0, 'Scout Alt', f'{nm(FAR)} 2 red') + line(T0 + 1, 'Scout Alt', f'{nm(at(2, 1))} 3 red'))
     tick(pg, 3200)
     pg.evaluate("() => document.querySelector('#intelPanel .it-map-box').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(200)
@@ -89,8 +89,8 @@ STATE = """([far, near]) => { const g = itGraphGet(), i = g.at.get(far), D = itm
   return {D: D[i], Dg: Dg[i], same: D === Dg, longer, ij: itJumps(itMySys(), far), ijn: itJumps(itMySys(), near), src: itPtSources().includes(i), i}; }"""
 
 # 059: the route to a system pinned, its canvas curves counted (a bridge step is a curve, D13)
-ROUTE_Q = """([id]) => { const a = itRpAside; itRpAside = true; itm.pinned.add(id); window.__rec = {glow: [], qc: []}; itMapDraw(); const q = window.__rec.qc; window.__rec = null;
-  itm.pinned.delete(id); itRpAside = a; itMapDraw(); return q.length; }"""
+ROUTE_Q = """([id]) => { const a = itRp.par; itRp.par = null; itm.pinned.add(id); window.__rec = {glow: [], qc: []}; itMapDraw(); const q = window.__rec.qc; window.__rec = null;
+  itm.pinned.delete(id); itRp.par = a; itMapDraw(); return q.length; }"""
 
 def cases(b, html, parts=('list', 'counts', 'lines', 'ui', 'phone')):
     out, errs = [], []
@@ -170,13 +170,13 @@ def cases(b, html, parts=('list', 'counts', 'lines', 'ui', 'phone')):
             if 'your jump bridges counted' not in r[3] or 'your jump bridges counted' not in r[4] or 'your jump bridges counted' not in r[5] or 'your jump bridges counted' not in r[6]: out.append('on: the Jumps legend, title, Within N note or filter note doesn\'t say the bridges are counted')
             if r[7] == r[0] or r[8] or 'your jump bridges counted' in r[9] or 'your jump bridges counted' in r[10] or r[11] != '' or not r[12]: out.append(f'off again: Jumps {r[7]} (on {r[0]}), Within 3 {r[8]}, key {r[11]!r}, D is Dg {r[12]} (want stargates, no bridge words)')
             if not r[13]: out.append('on again: Within 3 jumps lost the bridged system')
-            # D13: a route step that isn't a gate is drawn as its bridge's curve (the Intel example's / not-yet-worked-out fallback, itm.par)
-            r = pg.evaluate("""([i, id]) => { const a = itRpAside; itRpAside = true; itm.pinned.add(id); window.__rec = {glow: [], qc: []}; itMapDraw(); const q = window.__rec.qc; window.__rec = null;
-              itm.pinned.delete(id); itRpAside = a; itMapDraw(); return q.filter(c => c !== '#00a800').length; }""", [st['i'], FAR])
+            # D13: a route step that isn't a gate is drawn as its bridge's curve (the not-yet-worked-out fallback, itm.par)
+            r = pg.evaluate("""([i, id]) => { const a = itRp.par; itRp.par = null; itm.pinned.add(id); window.__rec = {glow: [], qc: []}; itMapDraw(); const q = window.__rec.qc; window.__rec = null;
+              itm.pinned.delete(id); itRp.par = a; itMapDraw(); return q.filter(c => c !== '#00a800').length; }""", [st['i'], FAR])
             if r < 1: out.append('on: a route over a bridge drew its bridge step as a straight line (D13)')
-            # the Intel example draws with the setting off and leaves the live search alone
-            r = pg.evaluate("() => { const D = itm.D, k = itm.jbKey; itEx.map = null; const u = itExMapPic(800); return [!!u, itm.D === D, itm.jbKey === k, it.set.bridgesOn]; }")
-            if r != [True, True, True, True]: out.append(f'the Intel example: {r} (want a picture, the live map\'s search and the setting untouched)')
+            # drawing the Intel example leaves the live search and the setting alone
+            r = pg.evaluate("() => { const D = itm.D, k = itm.jbKey; itEx.html = null; const u = itExSandbox(() => 1); return [!!u, itm.D === D, itm.jbKey === k, it.set.bridgesOn]; }")
+            if r != [True, True, True, True]: out.append(f'the Intel example: {r} (want the live map\'s search and the setting untouched)')
         ctx.close()
     if 'lines' in parts:   # 059: the jump bridge lines button (the owner: "button defaults to on when jump bridges are enabled ... just shows off state when they're turned off")
         ctx, pg = start(b, html, 1440, errs)
@@ -243,7 +243,7 @@ MUTANTS = [
     ('a separator line refused for a third name', "ids = [L[L.length - 1], R[0]].filter(x => x !== undefined); }",
      "const u = [...new Set([...L, ...R])]; if(u.length > 2) return rows.push({n, ln, st: 'bad', msg: 'more than two systems'}); ids = u; }", ('list',)),
     ('sovBridgeEnds empty with the switch off', "function sovBridgeEnds(){ return itBridges().ends; }", "function sovBridgeEnds(){ return itBridgeOn() ? itBridges().ends : []; }", ('list',)),
-    ('Within N not told the count changed', "${itMapStKey()}|${itm.home}|${itm.jbKey || ''}|", "${itMapStKey()}|${itm.home}|", ('counts',)),
+    ('Within N not told the count changed', "${itMapStKey()}|${itMapYou()}|${itm.jbKey || ''}|", "${itMapStKey()}|${itMapYou()}|", ('counts',)),
     ('the map not searched again on a change', "const jbMoved = !moved && itBridgeKey() !== itm.jbKey;", "const jbMoved = false;", ('ui',)),
     ('no curves', "  if(itm.jbKey && !itJbHidden()){", "  if(false){", ('counts',)),   # 057: the curves' loop
     ('a bridge step drawn straight (D13)', "if(T.adj[a].includes(b)) { c.moveTo", "if(true) { c.moveTo", ('counts',)),

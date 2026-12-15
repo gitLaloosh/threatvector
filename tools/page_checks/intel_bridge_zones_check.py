@@ -25,7 +25,7 @@ Checks:
   * tvRouteJb: default [1], a bad value [1], kept after a reload, tvRoute's form unchanged; the Routes box's zone rows after the avoid list,
     the status line, a click on zone 2 saves and routes again;
   * the map: b4 / b5 dashed (D5), the colour #00a800; the hover on a bridge line (both directions, zones, the capital, how routes use it);
-  * 1440 and 390 px (zone rows 44 px), no sideways scroll, no page errors; the Intel example asks nothing;
+  * 1440 and 390 px (zone rows 44 px), no sideways scroll, no page errors;
   * mutants, each must fail (see MUTANTS).
 v2026.11.16.5 fails (no zones).
 """
@@ -51,7 +51,7 @@ def start(b, html, w, errs, h=1000, touch=False):
     pg.evaluate("() => localStorage.setItem('tvRoute', JSON.stringify({pref: 'Shorter', pen: 50, camp: false, bub: false, host: false, kill: false, mine: false, list: []}))")
     pg.evaluate("([s]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: false, channels: ['region.intel'], me: 95000001, range: 3, nearRange: 15, mapReach: 30, sound: false, notify: false, forget: 15, hideFriendly: true})); }", [SIDE])
     pg.reload(); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.click('[data-it-act="folder"]'); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
     tick(pg, 2500)
     pg.evaluate("() => document.querySelector('#intelPanel .it-map-box').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(200)
     return ctx, pg
@@ -228,8 +228,6 @@ def cases(b, html, parts=('zones', 'map', 'read', 'ui', 'phone')):
         pg.evaluate("() => { itRpJbZones = [1]; it.set.bridges = ''; itSov.exp = 0; itBridgePaint(); itMapRefresh(); }"); pg.wait_for_timeout(300)
         if len(SOV['asked']) != n + 1: out.append('no bridge listed: asked anyway')
         pg.evaluate("([t]) => { it.set.bridges = t; itWriteSet(); itBridgePaint(); itMapRefresh(); }", [text]); pg.wait_for_timeout(400)
-        r = pg.evaluate("() => { const a = itRpAside; itRpAside = true; const w = itSovWanted(), j = itRpJbOn(); itRpAside = a; return [w, j]; }")
-        if r != [False, False]: out.append(f'the Intel example: {r} (want no read and stargate routes)')
     if 'map' in parts:
         # the hover on b1's line, at a point with no system near it
         pt = pg.evaluate("""([a, b]) => { const P = itm.P, v = itm.view, mx = (P[2*a] + P[2*b]) / 2, my = (P[2*a+1] + P[2*b+1]) / 2, len = Math.hypot(P[2*a] - P[2*b], P[2*a+1] - P[2*b+1]) || 1;
@@ -295,7 +293,7 @@ MUTANTS = [
     ('a direction used with its zone unticked', "return {from: x, to: y, toId: to, z, ly, use: zs.includes(z)};", "return {from: x, to: y, toId: to, z, ly, use: true};", ('zones',)),
     ('a two-alliance bridge used (logged out)', "else if(ha !== hb) why = {k: 'two'};", "else if(false) why = {k: 'two'};", ('zones',)),
     ('5.00 LY read as zone 2', "return v <= 5 ? 1 : v <= 10 ? 2", "return v < 5 ? 1 : v <= 10 ? 2", ('zones',)),
-    ('a sov read with no bridge listed', "return (!!(it.on && it.set && it.set.bridgesOn) && itBridges().edges.length > 0) || itMapLvWant('sov');", "return !!(it.on && it.set && it.set.bridgesOn) || itMapLvWant('sov');", ('read',)),   # 065: or the map's Sov holder
+    ('a sov read with no bridge listed', "return (itJbRun() && !!(it.set && it.set.bridgesOn) && itBridges().edges.length > 0) || itMapLvWant('sov');", "return (itJbRun() && !!(it.set && it.set.bridgesOn)) || itMapLvWant('sov');", ('read',)),   # 065: or the map's Sov holder
     ('bridges in the route with the switch off', "const st = !on ? 'off' : !B.edges.length", "const st = false ? 'off' : !B.edges.length", ('zones',)),
     ('zones on the rows with the switch off', "Z = it.set && it.set.bridgesOn ? itJbZones() : null;", "Z = itJbZones();", ('zones',)),
     ('another alliance\'s bridge counted on the map', "for(const [a, b] of B.edges){ if(Z.bad.has(itJbPair(a, b))) continue; B.adj[a].push(b);", "for(const [a, b] of B.edges){ B.adj[a].push(b);", ('map',)),

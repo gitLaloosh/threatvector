@@ -83,8 +83,8 @@ def cases(b, html, parts=('add', 'merge', 'skip', 'setting', 'end', 'reload', 'o
         if ev("itWhStore().auto") is not True: out.append('a store without the field (an older page\'s): on')
         ev("() => { const d = document.createElement('div'); d.innerHTML = itSettingsHtml(false); document.body.appendChild(d); d.id = 'mkSet'; }")
         ev("() => { const c = document.querySelector('#mkSet [data-it-whauto]'); c.checked = false; c.dispatchEvent(new Event('change', {bubbles: true})); }")
-        if ev("itWhStore().auto") is not False:   # the settings' own change handler lives on Intel's card: press it there
-            ev("() => { const c = document.querySelector('#tabIntel [data-it-whauto]'); if(c){ c.checked = false; c.dispatchEvent(new Event('change', {bubbles: true})); } }")
+        if ev("itWhStore().auto") is not False:   # the settings' own change handler lives on Intel's card: press it there (110: in the gear's settings, Intel off too)
+            ev("() => { it.pop = true; itRender(true); const c = document.querySelector('#tabIntel [data-it-whauto]'); if(c){ c.checked = false; c.dispatchEvent(new Event('change', {bubbles: true})); } }")
         if ev("itWhStore().auto") is not False or (ev(ST) or {}).get('auto') is not False: out.append('unticking it turns it off, kept in tvWormholes')
         seen(S['k1'], 0); seen(S['j3'], 1)
         if (ev(ST) or {}).get('rep'): out.append('off: a jump adds nothing')

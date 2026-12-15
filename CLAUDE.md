@@ -233,7 +233,7 @@ trip comes back without it or ESI answers 403 (the owner, 032). So:
     newer one: once more with it, else the login ends (SSO-06, nothing revoked); 429 waits Retry-After; else 30/60/120 s then 5 min. The
     `tv-sso` channel announces a character added, changed or removed (`{chg}`, `{rm}`); 028's duplicated-tab check went with sessionStorage.
   - **The checks** (since build queue 105 the one reader, `chTrk`, below; `itGameLoc` went): while Intel runs as the login's character
-    (`itGlWho`) or the Wormholes tab is in front in a tab in view; never before `Expires` (5 s floor), twice as long under 25% of the
+    (`itGlWho`) or the Wormholes tab or, since 110, the Intel tab is in front in a tab in view; never before `Expires` (5 s floor), twice as long under 25% of the
     character's tokens, Retry-After on 420/429; 401 stops it for good (SSO-08), 403 turns it off (SSO-07). Each tab takes the readings
     (`chLiveApply`): `itGl.sys`/`at`, `whSeen`. Newer wins (`itMySys` = `itGlSys` or the log's, `it.me.logAt`); amber when they differ; kept
     in memory only (DLA 9.5); redrawn only when `itGlKey` changes (the checked time is its own span).
@@ -403,32 +403,48 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   A word before "gate" is read among the gates of the system the line is in (LESSON #112); one tag per Near You row for a gate:
   red "Camp · X gate" from a report, orange from 2+ kills at that gate, grey a gate with no camp words (`intel_gates_check.py`).
 - **Intel's example for new users** (v2026.11.07.7, build queue 017; Project docs roadmap/intel-example-plan.md and
-  roadmap/intel-example-build-review.md; mockup `Claude outputs/intel_example_mockup.html`): under the setup steps (and below the empty
-  lists on a quiet start), a framed, `inert` example: the page's own Map (a picture, `itExMapPic`: the map's code on a canvas of its own,
-  `itm` set aside and put back; its filters today's defaults, `itMapStackBlank`, never the user's `tvMapStack`, 058), Near You and the Feed's first 5 rows, drawn once from `IT_EXAMPLE` by the real builders inside
-  `itExSandbox` (Intel's state, Standings and the map's pins set aside and put back; entries are history, so no alert); five markers placed
+  roadmap/intel-example-build-review.md; mockup `Claude outputs/intel_example_mockup.html`): under the live map (110; below the empty
+  lists on a quiet start), a framed, `inert` example: Near You and the Feed's first 5 rows, side by side (stacked under 900 px), drawn once
+  from `IT_EXAMPLE` by the real builders inside
+  `itExSandbox` (Intel's state, Standings and the map's pins set aside and put back; entries are history, so no alert); four markers placed
   after the draw and on a width change (`itExPlace`, one ResizeObserver), never a timer. Made-up pilots and groups with negative ids:
   nothing about them is asked of anyone (`itExOrg` answers itLogo / itTkHtml / itGrpTk with inline emblems); `tools/check_example_names.py`
   (offline lint; `--live` once by hand, the owner checks the tickers on zKillboard). Gone once a real report or kill arrives, remembered in
   `dscanItExGone` only while the folder is linked (`it.dir`); "See an example" in Intel's info panel brings it back with the shared close
-  button. A browser without the folder picker gets an amber note above the steps (`itNoFsHtml`; Brave, by `navigator.brave` only, the
+  button. A browser without the folder picker gets an amber note above the map (`itNoFsHtml`; Brave, by `navigator.brave` only, the
   flag's address as text); INTEL-01 says the same (`itNoFsText`). The switch stays off until a channel is ticked, and unticking the last
   one stops Intel (the owner, at the review). v2026.11.07.8 (the owner: "disable the on/off switch until a folder is chosen and at least one
   channel is checked"): `#intelSw` is disabled (`itSwLocked`, dimmed, no amber breathing) with a hover saying what's missing (`itSwTitle`);
   `itSwSync` keeps the box in step with `it.on` after a press. `intel_example_check.py`.
-  Build queue 055 (v2026.11.16.4; roadmap/intel-example-controls-plan.md, mockup `Claude outputs/intel_example_controls_mockup.html`; the owner:
-  "should accurately reflect changes made to the functioning map"): the example's map carries still copies (`itExStill`: no id, no `data-im`/
-  `data-it`/`data-rs` hook, nothing focusable) of every control the live map shows at rest, made by the live map's own builders (`itMapZoomHtml`,
-  `itRpSearchHtml`, `itMapFbarHtml` marked by `itMapFbarMark`, `itMapRailHtml`, `itMapRowHtml`), so a new map control reaches the example by itself;
-  `intel_example_check` fails if the live map's markup (`itMapMarkupHtml`) shows one at rest that the example lacks. The picture is the live map's
-  height (`itMapH`), centred on you in the part its Near You list doesn't cover (`itExMeasure`; `itm.exFree` / `itm.exFb` read by `itMapFree` and
-  `itMapDraw` only while it is drawn), marker 3 at its bottom-left. `itExSandbox` sets the map's stack aside for everything the example draws.
+  Build queue 110 took out its map picture and 055's still copies of the live map's controls: the live map itself is on the card now.
+- **The galaxy map with Intel off** (v2026.12.15.2, build queue 110; roadmap/map-intel-off-plan.md, mockup `Claude outputs/map_intel_off_mockup.html`;
+  the owner: "it just wouldn't show intel channel specific content (or kill feed). instead it could rely on SSO and ESI data."): the card with
+  Intel off and nothing in the Feed (`itOffCard`) is the intro, the setup line, the live map (`itMapTopHtml`, one builder for both cards) with an
+  INTEL OFF tag (`itOffTagHtml`), then the example. Stopped with rows in the Feed keeps the running layout, plus the tag (the owner: "Keep today's
+  layout (Recommended)"). So:
+  - **The setup steps are only in Intel's settings** (the gear; the owner: "intel setup steps are only in settings default"), numbered until Intel is
+    set up, with Routes, Jump bridges and Shorthands always there. `itSetupDue` (can run here, off, no other tab has it, not set up or the folder
+    needs its OK this visit) is the one test for the amber gear and the line under the intro (`itSetupLineHtml`). With Intel off a press in the
+    settings redraws them (`itPopBusy`); while Intel runs its redraws leave the settings in use alone; starting Intel shuts them.
+  - **Where you are:** `itMySys` as ever; `itGlSys` (EVE's answer) counts while `itGlTab()`: Intel on, or the Intel or Wormholes tab in front here.
+    The reader asks for it then too (`chTrkMapTab`, `map` in each tab's presence), so a hole jump seen with only the Intel tab open goes to your own
+    Wormholes map (the owner: "oh. ok well that's the desired result").
+  - **No system of yours** (`itMapNoYou`, kept as `itm.noYou`; Intel off only): the whole galaxy, laid out for `IT_OFF_CENTER`, which must never read
+    as you: anything about *you* on the map asks `itMapYou()` (-1 then), never `itm.home`. `itNoSysWhy` says why and whether the EVE settings help.
+  - **Greyed controls** (`itOffNeed(k)`: 'intel' / 'loc' / ''; `aria-disabled`, so they stay pressable): a press opens `itMp`, the filters' settings
+    panel, with what it needs and one button (`itOffNeedHtml`, `itOffGo`). Saved filters wait: the map reads `itMapEf()`, the stack without
+    what's greyed; only code that changes or saves the stack uses `itMapSt()`. Near You counts as shut on this card, `nearShown` unchanged.
+  - **Tracked characters** (`itMapTrk`, `itMapTrkDraw`; the owner: "Yes, mark them"): a cyan diamond and the name, Intel on or off, dimmed when not known
+    to be online; none in J-space ("Yes, leave them off (Recommended)").
+  - ESI's filters and 057's bridge zones (`itJbRun`) work while the map shows, Intel on or off; nothing is asked by a timer with Intel off, only
+    after a draw, a filter press or the tab coming back (`itShowAgain`). The alert glow and Near You's fade only with Intel on / a Near You.
+  - `intel_off_map_check.py`. A check that sets Intel up opens the gear as a user does (`it_gear`, `it_folder` in `intel_check.py`).
 - **The chat-logs folder after a reload** (v2026.11.08.2, build queue 025; Project doc roadmap/intel-folder-permission-plan.md): Chrome
   asks again for a folder kept from an earlier visit, and asking needs a click, so the page keeps what the browser says (`it.perm`: none /
-  prompt / granted / denied, `itPermRead`) and never asks on its own. `prompt`: step 1 "Needs your OK this visit" with **Allow reading**
+  prompt / granted / denied, `itPermRead`) and never asks on its own. `prompt`: step 1 (in Intel's settings since 110) "Needs your OK this visit" with **Allow reading**
   (`itAllowRead`, from the click; requestPermission is its first await) and Change…; `denied`: the blocked line. Steps 2 and 3 wait
   ("Waiting for the folder (1)", `itWaiting`) and say "No Local log" only after a read that found none (`it.read`). Look again
-  (`itLookAgain`) on tab shown / focus and, while the setup card shows, every `IT_RESCAN_MS`: nothing while hidden, redrawn only when
+  (`itLookAgain`) on tab shown / focus and, while Intel is off, every `IT_RESCAN_MS`: nothing while hidden, redrawn only when
   `itFoundKey` changed. A permission taken back while Intel runs: INTEL-02 (`itPermLostText`) with Allow reading in the error line
   (`itAllowNoteHtml`). `intel_folder_check.py` (a stand-in folder whose answers switch, and a stand-in store so a reload restores it).
   Which log is read (v2026.11.12.1, LESSON #158): per channel the one written to last (`getFile().lastModified` at each look), yours
@@ -563,8 +579,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   inside the alert range (`it.set.range`, never Near You's), each system a button; no security number; the count a 3 px tag (`.it-kl
   kh/kn`); Camp / ESS / Bubble / kills from Near You's own rules in short form (`itEssTagHtml`, `itGateTagHtml(st, now, true)`,
   `itBubTagHtml`, `itKillBadges(ks, 0, true)`) and, since 045, a short WH / DRIFTER badge (`itWhNear`); a tag never makes a source.
-  Written only when its text changes (from itMapDraw and itMapRefresh; ages on `it.drawNow`), never in
-  the Intel example's picture (`itPtLive`: the live canvas only). Fitted (`itPtFit`, between the filter column and the rail or Near You
+  Written only when its text changes (from itMapDraw and itMapRefresh; ages on `it.drawNow`). Fitted (`itPtFit`, between the filter column and the rail or Near You
   since 052) when shown, when you move, the range changes, the box resizes or Near You opens or shuts, and when the tree grows or shrinks
   unless the view was zoomed or dragged by hand since the last fit (`itPt.hand`; the owner: "paths to you map mode should run "fit" every
   time the layout changes", then "your choice is fine"). `paths_to_you_check.py`.
@@ -608,7 +623,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   The cost is CCP's route guide's (exp(0.15 x penalty), into null 2p, low p or 0.90, high 0.90 or p) by the band of the tenth shown
   (`itRpBand`, 063 above; 047 read `INTEL_MAP.band`, never the hundredths: 19 systems showed 0.45 and are low), matched against ESI's POST /route on 40
   routes at the build review. Only the drawn route and the tooltip's route list follow it (`itMapRoute` via `itRpParNow`); every jump number
-  stays `itm.D`; the Intel example keeps the shortest (`itRpAside`). The map's search box (`.it-rp-search`, a combobox), a right-click menu
+  stays `itm.D`. The map's search box (`.it-rp-search`, a combobox), a right-click menu
   (`itRpMenuOpen`: no close button, Esc / outside / pick), on a phone the pressed system's tooltip carries the buttons (`it-rp-act`, 44 px).
   Send destination to EVE (`itRpGo`; "Set destination" until the owner's hand test): EVE's route one `POST /ui/autopilot/waypoint` (clear_other_waypoints=true), Threat Vector's route one per jump,
   in order, each waiting for the last, through `esiFetch(…, 'waypoints', {scope: SSO_WP})`; needs the login and Waypoints (`SSO_WP`, the EVE
@@ -675,7 +690,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
 - **Jump bridges** (v2026.11.16.5, build queue 041; roadmap/jump-bridges-plan.md, mockup `Claude outputs/jump_bridges_mockup.html`; the owner: "add
   jump bridges to the map (as a setting that can be toggled off and on). when turned on, jump ranges will be calculated using bridges. default
   setting will be off.", "ideally i'd like to only have near you not use bridges", at the re-plan "Both count bridges", "Switch governs both; gates
-  until 057"): Intel settings → Jump bridges, gear only, right after Routes (`itBridgeBoxHtml`): "Use jump bridges on the map" (`bridgesOn`, off
+  until 057"): Intel settings → Jump bridges, right after Routes (`itBridgeBoxHtml`): "Use jump bridges on the map" (`bridgesOn`, off
   by default) and a pasted list (`bridges`, `IT_BRIDGE_MAX`), both in `dscanIntel`. His list is alliance data: never in a check, a mockup or the
   repo. `itBridges()` is the one reader (memo on the text and `it.names`): the pair around a separator (`IT_BRIDGE_SEP`, D7), else exactly two
   names; ✓ / ⚠ (one per system, over 5 LY: CCP's type 35841) counted / a reverse line a dim repeat (D6) / ✗; `ends` is `sovBridgeEnds()` (053's
@@ -688,7 +703,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   `itMapArc`) while counted; a route step that isn't a gate is its bridge's curve (D13). The lines button (059, the owner: "button defaults
   to on when jump bridges are enabled ... just shows off state when they're turned off"): `[data-im-z="jb"]` under ⌖ in the zoom column
   (`IT_JB_ICON`, `itJbBtnPaint`), shown only while `itBridgeOn()`; off (`it.set.jbHide`, `itJbHidden`) hides the curves and their hover
-  (`itMapPickBridge`), never the counts or a route's bridge step. The Intel example: off. `intel_bridges_check.py`.
+  (`itMapPickBridge`), never the counts or a route's bridge step. `intel_bridges_check.py`.
 - **The Wormholes tab** (v2026.11.14.1, build queue 048, part 1 of the Project doc roadmap/wormhole-mapping-plan.md; mockup `Claude outputs/
   wormholes_tab_mockup.html` stays with the plan in Project docs until its last part): `#tabBtnWh` right after Intel (`TAB_PANELS`), out of beta
   since build queue 072 (the owner: "remove "beta" tag from wormholes tab."); its name is `CARD_NAMES.whmap`, the label's own text. The chain is `tvWhChain` `{v: 1, sys, links, pos}` (D32: its own
@@ -905,7 +920,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   phone in a kept system's tooltip, and alone in your own system's); a house we draw (`itHoHouse`, `--wh-st-home`, no CCP art) above Home, its
   box kept from names (`itm.hoBox`); "N jumps from Home" in every hover (`itHoDist`, the graph the map counts on); the top row's house centers
   it (`itMapCenter(draw, i)`); the route to Home a kept route in the house colour that a move or Hide all routes doesn't clear; the legend's
-  entries; `itMapKey` carries it. Never in the Intel example (`itHoAside`). A phone's top row holds only + − ⤢ ⌂ ⌖: the bridge lines button and
+  entries; `itMapKey` carries it. A phone's top row holds only + − ⤢ ⌂ ⌖: the bridge lines button and
   Hide all routes (an icon, `IT_CLR_ICON`) go down the rail's column (the owner at the review: "go with your suggestion"; LESSON #179); a wide
   map's Hide all routes moves over for the house. `intel_home_check.py`.
 - **Kills and losses in the system** (v2026.11.02.3, Project doc roadmap/system-activity-plan.md): one zKillboard request per

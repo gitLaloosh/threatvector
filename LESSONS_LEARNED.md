@@ -175,6 +175,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #188 A menu drawn in <body> is outside every panel: a panel that closes on an outside press closes under its own menu. When a panel opens the shared menu (ctxMenuOpen), its outside-press rule must skip `.ctx-menu`; test it with a real pointer press, not `element.click()`.
 - #192 What belongs to a sticky bar goes inside it: a question drawn just after a pinned line scrolls away behind it. Check it with its box scrolled, on a phone, where the box scrolls.
 - #195 A timer that holds the element pressed loses it when the view redraws before it fires: keep its key and look it up again. And a check that flakes only under load can be the page's own race (find it by running copies at once)
+- #199 Controls moved into another container take on its rules; a mutant that dies on the check's own error wasn't caught: the setup steps moved into Intel's settings met "don't redraw the settings in use", and Choose folder showed nothing. Go through one whole first use by hand, and count a mutant as caught only when a case says why, never on a timeout.
 
 **Checks and test machinery**
 
@@ -3225,3 +3226,19 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   for a fixed element and for `<body>`. To test that a fixed or floating element (menus, pop-ups, sheets, toasts) is still there, use
   `el.isConnected` (or `document.querySelector(...)` for one that is removed when closed), and `getClientRects().length` when it may be
   hidden rather than removed. When a check says something broke, confirm it a second way before changing the page. See also #169.
+
+## 199. Controls moved into another container take on its rules; a mutant that dies on the check's own error wasn't caught
+
+- **What happened (build queue 110, 2026-12-14):** Intel's setup steps moved from the card into its settings (the gear's panel). The panel had a
+  rule of its own, right for a panel over a running card: `itRender` never redraws while the focus is in it. So after Choose folder… nothing
+  appeared: no channels, no characters, the switch still greyed. Two more of the same kind: the settings hid Routes and Jump bridges from a
+  "numbered" setup (written for the old card), though the map now uses them before any setup; and the new amber gear waited for "the kept folder
+  has been looked up", which the redraw key (`itQuickKey`) didn't hold, so it could come 30 seconds late. The mockup and the first screenshots
+  showed none of it: they set the state and forced a redraw.
+- **How it was caught:** `intel_check.py`'s own setup, changed to go through the gear as a user does; the amber one by the new check's first case, on a
+  page opened with nothing saved and nothing forced. The new check's mutants first all "passed": every one died on the same slip in the check (a
+  helper of the harness overwritten), and an error counted as caught.
+- **Do this instead:** before moving controls, list what the new container does to its contents (when it redraws, what it hides, what shuts it, what
+  its key holds) and check each for the controls moving in. Then go through a whole first use on a fresh page by clicks alone, forcing nothing.
+  In a mutant run count only a case's own words as a catch: an exception or a timeout means the case has to say what the user would miss. See
+  also #120, #152, #188, #195.

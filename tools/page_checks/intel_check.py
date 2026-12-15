@@ -196,6 +196,11 @@ SIDE = {'pilot': {'id': 90000001, 'name': 'Test Pilot'}, 'corp': {'id': M.CORP, 
 JN = "const jn = (t) => t.replace(/ ?(\\d+) Jumps?$/, (m, n) => (m.startsWith(' ') ? ' ' : '') + n + 'j').replace(/ ?In system$/, (m) => (m.startsWith(' ') ? ' ' : '') + '0j');"
 NEAR = """() => { """ + JN + """ return [...document.querySelectorAll('#intelPanel .it-nb')].map(r => [r.querySelector('.sys').textContent, jn(r.querySelector('.j').textContent), (r.querySelector('.wl .st b') || {}).textContent || (r.querySelector('.tg .clr') ? 'clear' : ''), r.querySelector('.who').textContent, r.classList.contains('alert')]); }"""   # v2026.10.31.6 (layout D): the word on the names line; a clear row's word is its green Clear tag
 FEED = """() => { """ + JN + """ return [...document.querySelectorAll('#intelPanel .it-fd')].map(r => { const fj = ((r.querySelector('.fj') || {}).textContent || '').trim(); const cs = [...r.querySelectorAll('.it-chip')]; const s0 = cs.find(c => c.classList.contains('sys')); return ({chips: cs.map(c => [c.className.replace('it-chip ', '').replace(/^p /, '').replace(' it-sysb', ''), c.classList.contains('sys') ? jn(c.textContent.trim() + (c === s0 && fj ? ' ' + fj : '')) : (c.querySelector('.nm') || c).textContent]), left: (r.querySelector('.it-left') || {}).textContent || '', raw: ((r.querySelector('.it-raw .who') || {}).textContent || '') + ' > ' + r.querySelector('.raw').textContent}); }); }"""   # v2026.10.30.1: the first system's jump count is in its own column (.fj)
+def it_gear(pg):   # build queue 110: the setup steps are in Intel's settings (the gear), opened as a user does; Intel's start shuts them
+    if not pg.query_selector('#intelPanel .it-pop'): pg.click('#intelPanel .it-gear')
+def it_folder(pg):
+    it_gear(pg)
+    pg.click('#intelPanel .it-pop [data-it-act="folder"]')
 def tick(pg, ms=2600): pg.wait_for_timeout(ms)
 
 with sync_playwright() as p:
@@ -207,18 +212,18 @@ with sync_playwright() as p:
         ctx.add_init_script(FS); route(ctx); return ctx
     ctx = new_ctx(1440)
     pg = ctx.new_page(); pg.goto('file://' + HTML)
-    pg.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({sound: true, notify: true, nearShown: true})); }", SIDE); pg.reload(); pg.wait_for_timeout(400)   # 052: Near You's panel open (its default, shut, is intel_map_layout_check's); v2026.11.08.4 (028): a new user's alerts start off; these cases are a player who turned them on
+    pg.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({sound: true, notify: true, nearShown: true})); }", SIDE); pg.reload(); NAMES_CALLS.clear(); pg.wait_for_timeout(400)   # 052: Near You's panel open (its default, shut, is intel_map_layout_check's); v2026.11.08.4 (028): a new user's alerts start off; these cases are a player who turned them on
     tabs = pg.evaluate("() => [...document.querySelectorAll('.tabs .tab-btn')].filter(b => b.checkVisibility()).map(b => b.textContent)")
     check(tabs == ['Intel', 'Wormholes', 'System Analyzer', 'Group Analyzer', 'Pilot Analyzer', 'Fit Analyzer'], f'the tabs in the order of use, Intel first (v2026.10.30.1, the owner: "intel > system > pilot > fit") {tabs}')
     hdr = pg.evaluate("() => { const b = document.querySelector('#intelNear'); return [b.closest('#profile') ? 'profile' : '', b.hidden, document.querySelectorAll('#myShipBar input[aria-label=\"Watch the intel channels\"]').length, document.querySelector('#profile').dataset.s, b.querySelector('.pf-vw').textContent]; }")
     check(hdr == ['profile', False, 0, 'off', 'Off'], f'v2026.10.29.1: no Intel switch in the header; 032: Intel\'s lamp on the profile, "Off" while Intel is off {hdr}')
-    pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(200)
+    pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(200); it_gear(pg)
     box = pg.evaluate("() => [...document.querySelectorAll('#intelPanel .it-setup .it-box .k')].map(k => k.textContent)")
-    check(box == ['1 · Chat logs folder', '2 · Intel channels', '3 · You', '4 · Range and alerts'], f'the card: four setup boxes {box}')
+    check(box == ['1 · Chat logs folder', '2 · Intel channels', '3 · You', '4 · Range and alerts', 'Routes', 'Jump bridges', 'Shorthands'], f'Intel settings (the gear, 110): four numbered setup boxes, then what the map uses with Intel off too {box}')
     sws = pg.evaluate("() => { const l = document.querySelector('#intelSwLabel'); return [document.querySelectorAll('input.mys-sw[aria-label=\"Watch the intel channels\"]').length, !!l && !!l.closest('#intelPanel .it-head'), l && l.nextElementSibling && l.nextElementSibling.dataset.itAct, l && l.querySelector('input').checked, l && l.textContent.trim(), (document.querySelector('#intelPanel .it-sub') || {}).textContent || '']; }")
     check(sws[:5] == [1, True, 'gear', False, 'Off'] and 'The switch beside the gear starts and stops it' in sws[5], f'v2026.10.29.1 (the owner: users "didn\'t see how to turn intel on while on the intel tab"): one on/off switch, on the Intel card beside the gear, off; the card says so {sws[:5]}')
     setup_logs(pg)
-    pg.click('[data-it-act="folder"]'); pg.wait_for_timeout(500)
+    it_folder(pg); pg.wait_for_timeout(500)
     chans = pg.evaluate("() => [...document.querySelectorAll('[data-it-chan]')].map(c => [c.dataset.itChan, c.checked])")
     check(chans == [['other.intel', False], ['region.intel', False]], f'the channels of the last 2 days, the old Corp log left out, none guessed with two intel channels {chans}')
     me = pg.evaluate("() => [...document.querySelectorAll('[data-it-me]')].map(c => [c.closest('label').textContent.trim(), c.checked])")
@@ -230,7 +235,7 @@ with sync_playwright() as p:
     pg.click('#intelSwLabel'); tick(pg)
     on = pg.evaluate("() => [document.querySelector('#intelSw').checked, document.querySelectorAll('input.mys-sw[aria-label=\"Watch the intel channels\"]').length, document.querySelector('#intelSwLabel').textContent.trim(), it.ticker && it.ticker.kind]")
     check(on == [True, 1, 'On', 'worker'], f'the switch on the card turns it on ("On"), still one switch, a worker ticks {on}')
-    check(NAMES_CALLS == [1000] * (len(ids) // 1000) + [len(ids) % 1000], f'the system names asked once: {len(NAMES_CALLS)} requests {NAMES_CALLS}')
+    check(NAMES_CALLS == [1000] * (len(ids) // 1000) + [len(ids) % 1000], f'the system names asked once (110: by the map, before Intel is on): {len(NAMES_CALLS)} requests {NAMES_CALLS}')
     status = pg.inner_text('#intelPanel [data-it-status]')
     check(status.startswith('Your Main in 1DQ1-A (Delve) · 1 channel · last line '), f'the status line, the channel counted, not named (v2026.10.30.1; the region since build queue 038) ({status!r})')
     jumps = pg.evaluate("(names) => Object.fromEntries(names.map(n => [n, itJumps(it.names.byLower.get('1dq1-a'), it.names.byLower.get(n.toLowerCase()))]))", list(REAL.values()))
@@ -383,7 +388,7 @@ with sync_playwright() as p:
     # ---- v2026.10.29.5: no build warning ----
     STATUS['v'] = str(J['build'] + 1); pg.reload(); pg.wait_for_timeout(300); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()')
     STATUS['asked'] = 0   # v2026.11.04.3: the page's own /status/ as it loads (item data after a patch, game_data_check.py) is not Intel's
-    setup_logs(pg); pg.click('[data-it-act="folder"]'); pg.wait_for_timeout(300)   # the made-up folder can't be kept in IndexedDB: chosen again
+    setup_logs(pg); it_folder(pg); pg.wait_for_timeout(300)   # the made-up folder can't be kept in IndexedDB: chosen again
     pg.click('#intelSwLabel'); tick(pg)
     warn = pg.evaluate("() => [...document.querySelectorAll('#intelPanel .it-warn')].map(e => e.textContent)")
     info = pg.evaluate("() => CARD_INFO.intel.join(' ')")
@@ -399,18 +404,18 @@ with sync_playwright() as p:
     ctx = new_ctx(1440, 'window.__noFsApi = true;'); pg = ctx.new_page(); pg.goto('file://' + HTML); pg.wait_for_timeout(300)
     pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(200)
     dis = pg.evaluate("() => [document.querySelector('#intelSw').disabled, document.querySelector('#intelSw').checked]")   # v2026.11.07.8: can't be pressed here
-    pg.click('[data-it-act="folder"]'); pg.wait_for_timeout(300)
+    it_folder(pg); pg.wait_for_timeout(300)
     e = pg.inner_text('#intelPanel .pr-msg.err')
     check(e.endswith('(INTEL-01)') and dis == [True, False], f'no File System Access API: the switch disabled (v2026.11.07.8), "Choose folder" says INTEL-01 ({e!r}) {dis}')
     ctx.close()
     ctx = new_ctx(1440); pg = ctx.new_page(); pg.goto('file://' + HTML); pg.wait_for_timeout(300); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()')
-    W(pg, 'notes.txt', 'x'); pg.click('[data-it-act="folder"]'); pg.wait_for_timeout(300)
+    W(pg, 'notes.txt', 'x'); it_folder(pg); pg.wait_for_timeout(300)
     e = pg.inner_text('#intelPanel .pr-msg.err'); check(e.endswith('(INTEL-04)'), f'a folder with no chat logs: INTEL-04 ({e!r})')
     ctx.close()
     STATUS['names_fail'] = True
     ctx = new_ctx(390); pg = ctx.new_page(); pg.goto('file://' + HTML); pg.wait_for_timeout(300)
     pg.evaluate("(s) => localStorage.setItem('dscanSide', JSON.stringify(s))", SIDE); pg.reload(); pg.wait_for_timeout(300)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.click('[data-it-act="folder"]'); pg.wait_for_timeout(300)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300)
     pg.check('[data-it-chan="region.intel"]'); pg.check(f'[data-it-me="{MAIN}"]'); pg.click('#intelSwLabel'); tick(pg)
     e = pg.inner_text('#intelPanel .pr-msg.err')
     check(e.endswith('(INTEL-03)') and not pg.evaluate("() => it.on"), f'the system names fail: INTEL-03, off ({e!r})')

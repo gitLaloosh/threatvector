@@ -1,6 +1,6 @@
 # Character switcher: Add / Manage as heading icons, a list that scrolls, the 20-character limit said before EVE (109, also a rider)
 
-**Status:** BUILT 2026-12-14 in 106's pull request (v2026.12.15.1, branch `106-combat-sites`; the first waiting item built after the RIDER
+**Status:** BUILT 2026-12-14 in 106's pull request (v2026.12.15.1 (#118), branch `106-combat-sites`; the first waiting item built after the RIDER
 lines). PLAN READY 2026-12-14 (research session, main 6d8dfeb, v2026.12.14.1); queued as 109 (`claude/build-queue/109-sw-icons.md`,
 the owner: "queue it"). Also a RIDER line on top of every waiting queue file (096, 098, 101, 102, 103, 104, 106; not 003, on hold; not 108,
 in build when written). The first of them or 109 to be built fixes it, deletes the RIDER line from the others and deletes 109's queue file

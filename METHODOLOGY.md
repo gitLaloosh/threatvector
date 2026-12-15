@@ -428,9 +428,15 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
 
 ## Intel
 
-- **Start:** in EVE, Settings → Chat → Log Chat to File. On the page: choose the Chatlogs folder, tick your intel
-  channels, then turn on the switch (amber while Intel is off). Intel settings hold the ranges, the time a report stays,
-  the sounds and your own shorthands.
+- **Start:** in EVE, Settings → Chat → Log Chat to File. On the page: in Intel's settings (the gear, amber until this is done) choose
+  the Chatlogs folder and tick your intel channels, then turn on the switch (amber while Intel is off). The settings also hold the
+  ranges, the time a report stays, the sounds, your routes, jump bridges and your own shorthands.
+- **The map with Intel off** (build queue 110): the map needs no chat logs: regions, security, sov holders, jumps and kills in the past
+  hour and sov fights come from CCP's data and ESI. Where you are comes from EVE with Use my game location on, read while the Intel or
+  Wormholes tab is open; without it the map shows the whole galaxy with no "you", and nothing that counts from you (jumps, distance, routes) applies.
+  Reports, Intel's kills, Paths to you and Near You need Intel on: their buttons are greyed and a press says what they need. Filters of
+  theirs you had on wait, saved, until Intel is on again. Characters you track are marked with a cyan diamond at the system EVE or
+  their Local log last gave, dimmed when they aren't known to be online; one in a wormhole system isn't on this map.
 - **How a line is read:** systems, ship names (English or Chinese), counts (+5, x2) and words like clr and nv; the rest
   is looked up on ESI as pilot names and coloured by your Standings. One word typed by hand is a pilot only in the
   name's own capitals, and report words like linked, drag, hot or kill only when dragged in from chat. A word it can't
@@ -531,7 +537,7 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
   costs capacitor by the light-years from where it **arrives** to the owning alliance's capital: zone 1 up to 5 LY free, zone 2 to
   10 LY ×2, zone 3 to 15 ×6, zone 4 to 20 ×9, zone 5 past 20 ×15; only pilots of the alliance holding sov over the starting system
   may use it; an alliance that lost its capital pays zone 5 on every jump until a new one is set. So each direction of a bridge has
-  its own zone. With Use jump bridges on the map on, while Intel runs, the page reads ESI's `/sovereignty/systems` (who holds each
+  its own zone. With Use jump bridges on the map on, while Intel runs or its map shows, the page reads ESI's `/sovereignty/systems` (who holds each
   system and which is each alliance's capital; public, kept in memory only, at most once per ESI's Expires, about 5 minutes). Your
   alliance is the EVE login's while it is Your pilot; logged out, each bridge's holder when both its ends agree. A bridge is usable
   when your alliance holds both ends; otherwise its row and its hover say why, and it is left out of Threat Vector's route and of the
@@ -660,7 +666,7 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
   on the steps 1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000; a typed number goes to the
   nearest step. A system missing from ESI's list had none that hour (0); before a list is read nothing matches but your system and
   the legend says "no data yet", never 0. Only the picked kind's list is read, at most once an hour, while the filter is on and the map
-  updates (it updates while Intel runs); nothing is kept after the page closes. The legend says "at least N … in the past hour", how many
+  shows (with Intel off it is asked for after a filter press or a move and when the tab comes back, never by a timer); nothing is kept after the page closes. The legend says "at least N … in the past hour", how many
   systems on the map have that many, and "ESI HH:MM", the EVE time the counts are as of. The hover gives the system's count of the picked
   kind, unless Jumps or Kills (past hour) is the colour, whose own line already says it. The filter adds no numbers to the map: put the
   matching colour on to see them. Your choices are kept with the other filters (`tvMapStack`: `only.act`, `act`, `seen.act`).
