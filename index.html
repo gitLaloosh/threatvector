@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CUIR+P2nfss+bKdA4t4dd+7C81YQuwtZ8TE2LF3VhzY='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ysUBgsOi83tEETlUhQWY1pkBzvFsuvIxU8qsdq89TU8='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -32408,6 +32408,7 @@ function itAnchorOff(){
 }
 function itKeepPlace(y0, a0){   // 047: after a redraw, the page scrolled so the map is where it was on screen (else the page where it was)
   if(typeof window === 'undefined' || !window.scrollBy) return;
+  if(!it.on && !y0 && !window.scrollY) return;   // 110: at the top with Intel off the page stays there: the setup line coming or going above the map isn't a feed moving it
   if(a0 !== null && itm.el && itm.el.isConnected){ const d = itm.el.getBoundingClientRect().top - a0; if(Math.abs(d) >= 1) window.scrollBy(0, d); }
   else if(Math.abs(window.scrollY - y0) >= 1) window.scrollTo(window.scrollX, y0);
 }

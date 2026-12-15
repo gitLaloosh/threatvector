@@ -34,7 +34,7 @@ OFF_STATE = r"""() => { const P = document.querySelector('#intelPanel'), q = (s)
     due: q('.it-gear').classList.contains('due'), gearT: q('.it-gear').title, line: [...P.querySelectorAll('.it-card > .it-why')].map(x => x.textContent).join('|'), tag: !!q('.it-mapcol .it-gtag.gt') && /Intel off/i.test(q('.it-mapcol .it-gtag.gt').textContent),
     grey: [...P.querySelectorAll('[aria-disabled="true"]')].map(b => b.dataset.imF || (b.dataset.itNy !== undefined ? 'ny' : b.className)).sort(), pressed: [...P.querySelectorAll('.it-map-fbtns [data-im-f][aria-pressed="true"]')].map(b => b.dataset.imF).sort(),
     you: itMapYou(), me: vis(q('[data-im-z="me"]')), step: vis(q('.it-map-rs')), leg, ctx: q('[data-it-mapctx]').textContent, all: [inV, itm.P.length / 2], names: !!it.names, trk: [...itm.trk].map(([i, e]) => [itGraphGet().ids[i], e.names.join(','), e.on]),
-    sw: document.documentElement.scrollWidth <= innerWidth, swOff: q('#intelSw').disabled, st: localStorage.getItem('tvMapStack'), set: localStorage.getItem('dscanIntel')}; }"""
+    sw: document.documentElement.scrollWidth <= innerWidth, top: scrollY, swOff: q('#intelSw').disabled, st: localStorage.getItem('tvMapStack'), set: localStorage.getItem('dscanIntel')}; }"""
 OFF_TIP = "(id) => { const i = id ? itGraphGet().at.get(id) : itm.home; itMapTip(i, 60, 60); const t = itm.tip.innerText; itMapTip(-1); return t; }"
 OFF_GLOW = """() => { const C = CanvasRenderingContext2D.prototype; if(!C.__io){ C.__io = true; const arc = C.arc;
     C.arc = function(){ if(window.__glow && this.canvas === itm.cv && String(this.fillStyle).replace(/\\s/g, '') === 'rgba(217,154,60,0.07)') window.__glow.push(1); return arc.apply(this, arguments); }; }
@@ -82,7 +82,7 @@ with sync_playwright() as p:
         if s['all'][0] != s['all'][1]: out.append(f"the whole galaxy in view {s['all']}")
         if not s['ctx'].startswith('the whole galaxy · log in with EVE and turn on Use my game location') or not s['names']: out.append(f"the context line {s['ctx']!r}, the names loaded {s['names']}")
         if re.search(r'\byou\b|hostile|neutral|alert range|gang|kills|route', s['leg']): out.append(f"the legend {s['leg']!r}")
-        if not s['sw']: out.append('sideways scroll')
+        if not s['sw'] or s['top']: out.append(f"sideways scroll {not s['sw']}, the page opened scrolled down {s['top']} px (the setup line came above the map)")
         for i in (None, NEXT):
             t = pg.evaluate(OFF_TIP, i)
             if re.search(r'you are here|LY from|\bjumps?\b.*from|\d+ jumps?\b', t) or not t: out.append(f'the hover counts from the stand-in: {t!r}')
@@ -92,7 +92,7 @@ with sync_playwright() as p:
         for k, act, word in [('reports', 'setup', 'your scouts reported'), ('kills', 'setup', 'kills Intel has read'), ('paths', 'setup', 'routes to you'), ('ny', 'setup', 'reports near you'), ('jumps', 'eve', 'your system'), ('near', 'eve', 'your system')]:
             r = press(pg, w, k)
             if not r or word not in r[0] or r[1] != [act] or not r[2]: out.append(f'{k} pressed: {r}'); continue
-            if k == 'ny': pg.mouse.click(w / 2, 5)
+            if k == 'ny': pg.click('#intelPanel .it-mapcol .it-h h3')   # a press outside: the map's heading
             else: pg.keyboard.press('Escape')
             pg.wait_for_timeout(150)
             if not shut(pg): out.append(f'{k}: the panel still open'); pg.evaluate("() => itMpOpen('', false)")
@@ -216,6 +216,7 @@ with sync_playwright() as p:
         ('the settings left open when Intel starts', case3, "it.kf = itKfNew(); it.kfNote = '';", "it.kf = itKfNew(); it.kfNote = ''; setTimeout(() => { it.pop = true; itRender(true); }, 0);"),
         ('the alert glow with Intel off', case3, "if(it.on) for(const i of itm.vis) if(Dg[i] >= 0", "for(const i of itm.vis) if(Dg[i] >= 0"),
         ('every reading draws the map', case6, "if(key(p) === key(e)) return;", "if(key(p) === key(e)){ itMapDraw(); return; }"),
+        ('the page opened scrolled down', case1, "if(!it.on && !y0 && !window.scrollY) return;", ""),
         ('zones only while Intel runs', case7, "function itJbRun(){ try{ return !!it.on || itMapVisible(); }", "function itJbRun(){ try{ return !!it.on; }"),
         ('Turn Intel on while another tab has it', case4, "if(it.other || it.lockWhy === 'away') return h + p('Intel is on in another tab.')", "if(false) return h + p('Intel is on in another tab.')"),
     ]
