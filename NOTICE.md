@@ -32,6 +32,11 @@ is why this project uses it.
   wormhole system's statics come from its community list (`priv/repo/data/wormholeSystems.json`; the commit is in the page's `INTEL_WH_STC`),
   and where each wormhole type can appear from its `priv/repo/data/wormholes.json` (the same commit, in the page's `IT_WH_FROM`; the
   Wormholes tab's Types lookup), both written into the page by `tools/gen_wh_statics.py`, which keeps its license text.
+- **EVE University wiki** (<https://wiki.eveuniversity.org/>), CC BY-SA 4.0 (<https://creativecommons.org/licenses/by-sa/4.0/>): the wave
+  and trigger lists in `tools/wh_sites.txt` and `data/wh-sites.json` (the Wormholes tab's combat sites guide) are adapted from its
+  per-site pages, read 2026-12-12 (ship counts reorganised, triggers marked, notes rewritten). Creative Commons lists GPL v3 as a
+  BY-SA 4.0 compatible license (<https://creativecommons.org/compatiblelicenses/>), so the adapted lists are shared under GPL v3 here.
+  The ship stats beside them are CCP's.
 - **acorn** (<https://github.com/acornjs/acorn>), the JavaScript parser, MIT license: a copy of its `dist/acorn.js` (8.18.0)
   is kept in `tools/publish/` (with its license, `acorn-LICENSE`) to take the comments out of the copy of the page the site serves.
 

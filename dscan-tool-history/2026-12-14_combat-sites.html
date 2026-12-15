@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-14 — Wormholes: a combat sites guide; the character switcher's icons</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Wormholes: a combat sites guide; the character switcher's icons</h1>
+<p><span class="tag">Page</span><span class="tag">Tools</span><span class="tag">Data</span> 2026-12-14 &middot; <code>v2026.12.15.1</code> &middot; branch <code>106-combat-sites</code> &middot; build queue 106 (with 109 riding on it) &middot; plans <code>roadmap/combat-sites-plan.md</code>, <code>roadmap/sw-icons-plan.md</code> &middot; mockups <code>Claude outputs/combat_sites_mockup.html</code>, <code>Claude outputs/sw_icons_mockup.html</code></p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner: "I'd like you to plan a tool added to the wormholes map that provides information on combat sites by wh class &gt; site name. would include dps/tank required. summarizing what the site entails and how best to approach it. add a "triggers" view that lets you see each wave, kill order, triggers, etc." His answers D1–D10 are in the plan.</li>
+<li>109, the switcher: "add character and manage characters are treated like pilot names. need to correct this and i'd recommend the fix include moving those features to the top rather than the bottom." It rode on every waiting queue item ("Rider on every waiting item (Recommended)"); 106 was the first built.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>Sites</b> on the Wormholes header after Types (the Signatures list's combat site icon): a pop-up by class (C1–C6, opening on the class of the system in focus), each class's 4 combat, 2 data and 2 relic sites. A site's Site view: hardest wave, the DPS on one ship to break its wave's repairs, HP in all, blue loot, Your DPS (kept per class, <code>tvWhCsDps</code>, a new key) with a clear time, a summary and "How to run it" in the page's own words. Its Triggers view: each wave's ships in kill order (scram, web and neut first, then remote repairers, then the most damage; the trigger last) with their tags, action triggers and the capital escalations.</li>
+<li><b>The data</b>, <code>data/wh-sites.json</code>, fetched once on the first opening (<code>whCsLoad</code>; the CSP's connect-src gains <code>'self'</code>; WH-07 on a failure, asked again on the next opening). Made by <code>tools/gen_wh_sites.py</code> from the hand-kept <code>tools/wh_sites.txt</code> (waves and triggers as players report them, adapted from the EVE University wiki, CC BY-SA 4.0: NOTICE.md) and CCP's Sleeper stats (pyfa's SDE). <code>--check</code> and <code>--self-test</code> are fast lints; <code>pyfa_update_check.py --run</code> runs it.</li>
+<li><b>The switcher</b> (109): the list holds only the characters; Add character and Manage characters are the Person + and List icons in its heading; only the list scrolls in a menu no taller than the window (every shared menu); 20 saved: Add character and an unsaved character's Log in say "This browser keeps up to 20 characters. Remove one to add another." before the trip to EVE. Manage opens the Characters tab with no Add box left open.</li>
+<li><code>tools/check_request_gates.py</code>: <code>whCsLoad</code> fetches only a relative <code>data/*.json</code> path, called only from <code>whCsOpen</code>. <code>check_subtext.py</code>: whmap's cap 501.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li>New <code>tools/page_checks/combat_sites_check.py</code>: the page and the real data file served from a made-up origin; every wave of every site against sums worked out from the file; reps to break; kill order; escalations; Your DPS; a failed load; the wiki link; a phone. Seven mutants.</li>
+<li><code>characters_check.py</code>: case 10 for the icons; 10b (a long list, inside the window, only the list scrolls, stays open while scrolled), 10c (the limit said before EVE), 10d (other menus unchanged); seven mutants.</li>
+<li>Page size: served 772,669 → 778,329 bytes (ceiling 800,000); source 1,194,467 → 1,202,323.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<p>LESSON #198: a <code>position: fixed</code> element has no <code>offsetParent</code>, shown or not. A new check asked whether the switcher's menu (fixed) was still open with <code>offsetParent</code>, read "closed", and a guard went into the shared menu for a bug that wasn't there; the menu had never closed. Test that a fixed or floating element is there with <code>isConnected</code> (or its rects), and confirm a failure a second way before changing the page.</p>
+</body>
+</html>

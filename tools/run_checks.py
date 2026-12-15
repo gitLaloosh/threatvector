@@ -49,6 +49,7 @@ AREAS = {
     'wormhole_autoadd_check': ['intel'],   # 062
     'wormhole_home_check': ['intel'],   # 063: one Home; system names from the map's table
     'wormhole_types_check': ['intel', 'layout'],   # 083: the Types lookup (which hole types appear where, where they lead)
+    'combat_sites_check': ['intel', 'wh', 'layout'],   # 106: the combat sites guide (the Wormholes header's Sites)
     'shared_map_check': ['intel', 'wh', 'layout'],   # 090: shared wormhole maps against the real map server (node); its mutants
     'wormhole_mass_check': ['intel', 'layout'],   # 070: the Mass panel (crit or roll a hole), the steps replayed, + Add's Linked to
     'dashless_search_check': ['intel', 'system', 'layout'],   # 064: system names without their "-" in every box; the J-space lines; no map, only its message
@@ -81,7 +82,7 @@ AREAS = {
 NAMES = sorted({a for v in AREAS.values() for a in v})
 # v2026.10.31.7: a page check gets 5 minutes, these more (their longest run under load, x1.5); a hung check fails fast
 PAGE_TIMEOUT = 300
-SLOW = {'shared_map_check': 1200, 'characters_share_check': 1800, 'characters_track_check': 900, 'wormhole_look_check': 900, 'group_analyzer_check': 1200, 'tab_links_check': 1200, 'activity_filter_check': 1500, 'sov_hubs_check': 1500, 'ly_distance_check': 600, 'live_map_filters_check': 2400, 'intel_home_check': 1200, 'wormhole_mass_check': 3600, 'wormhole_types_check': 900, 'map_kill_counts_check': 900, 'system_boxes_check': 900, 'wormhole_layout_check': 900, 'wormhole_tree_check': 900, 'wormhole_lines_check': 900, 'ewar_drain_check': 900, 'intel_map_layout_check': 900, 'intel_map_stack_check': 900, 'intel_bridges_check': 900, 'wormhole_sigs_check': 900, 'wormhole_ends_check': 900, 'wormhole_chain_share_check': 900, 'intel_bridge_zones_check': 1500, 'sov_upgrades_check': 900, 'dossier_fights_check': 600, 'intel_kills_check': 600, 'wormhole_tab_check': 900, 'wormhole_menu_check': 900, 'wormhole_remove_check': 900, 'wormhole_home_check': 900, 'dashless_search_check': 600, 'wormhole_filter_check': 900, 'wormhole_sig_check': 900, 'wormhole_share_check': 900, 'route_planner_check': 900, 'intel_map_look_check': 600, 'region_names_check': 600, 'zkb_slow_check': 600, 'outage_check': 900, 'sso_game_check': 900}
+SLOW = {'shared_map_check': 1200, 'characters_share_check': 1800, 'characters_track_check': 900, 'wormhole_look_check': 900, 'group_analyzer_check': 1200, 'tab_links_check': 1200, 'activity_filter_check': 1500, 'sov_hubs_check': 1500, 'ly_distance_check': 600, 'live_map_filters_check': 2400, 'intel_home_check': 1200, 'wormhole_mass_check': 3600, 'wormhole_types_check': 900, 'combat_sites_check': 900, 'map_kill_counts_check': 900, 'system_boxes_check': 900, 'wormhole_layout_check': 900, 'wormhole_tree_check': 900, 'wormhole_lines_check': 900, 'ewar_drain_check': 900, 'intel_map_layout_check': 900, 'intel_map_stack_check': 900, 'intel_bridges_check': 900, 'wormhole_sigs_check': 900, 'wormhole_ends_check': 900, 'wormhole_chain_share_check': 900, 'intel_bridge_zones_check': 1500, 'sov_upgrades_check': 900, 'dossier_fights_check': 600, 'intel_kills_check': 600, 'wormhole_tab_check': 900, 'wormhole_menu_check': 900, 'wormhole_remove_check': 900, 'wormhole_home_check': 900, 'dashless_search_check': 600, 'wormhole_filter_check': 900, 'wormhole_sig_check': 900, 'wormhole_share_check': 900, 'route_planner_check': 900, 'intel_map_look_check': 600, 'region_names_check': 600, 'zkb_slow_check': 600, 'outage_check': 900, 'sso_game_check': 900}
 QUARANTINE_MAX_DAYS = 14
 # build queue 027 (Project doc roadmap/page-publish-plan.md): the page checks run on the served copy before every pull request.
 # The source-form checks (the PYFA CORE lock, the HTML-sink baseline, LESSON markers) read comments, so they stay on the source.
@@ -131,6 +132,9 @@ def fast(html):
         # build queue 061: the community list's statics block (sound on its own; against Wanderer's pinned file when it can be reached)
         ('wormhole statics and type origins (INTEL_WH_STC, IT_WH_FROM)', q('gen_wh_statics.py') + ' --check', lambda l: l.endswith(' 0 problems')),
         ('wormhole statics self-test', 'python3 -I tools/gen_wh_statics.py --self-test', lambda l: l.endswith(': ok')),
+        # build queue 106: the combat sites guide's data file, from the hand-kept table and CCP's Sleeper stats (pyfa's SDE, PYFA_SRC)
+        ('combat sites data (data/wh-sites.json)', 'python3 -I tools/gen_wh_sites.py --check', lambda l: l.endswith(' 0 problems')),
+        ('combat sites table self-test', 'python3 -I tools/gen_wh_sites.py --self-test', lambda l: l.endswith(': ok')),
         # build queue 034 (LESSON #153): the patch-day report on made-up CCP data, a local stand-in for CCP's site (seconds, no network)
         ('the patch-day report (made-up CCP data)', f'python3 -I tools/independent_checks/check_sde_change_report.py {html}', lambda l: l.endswith(': 0 problems')),
         ('error codes and ERRORS.md', q('gen_errors_md.py'), lambda l: l.endswith('ERRORS.md is up to date')),

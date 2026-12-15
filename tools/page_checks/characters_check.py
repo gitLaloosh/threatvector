@@ -21,7 +21,17 @@ fail it. Cases:
    8 Remove: the confirm, one revoke with that character's token, Your pilot to the next saved one, its tracking off, another tab hears it;
    9 Revoke all: a revoke per character, the database gone (key and all), tvChars empty, Your pilot cleared;
   10 the switcher: hidden with nothing saved, the characters with the selected ticked (menuitemradio, aria-checked), arrows and Esc, a pick
-     switches Your pilot; 44 px items on a phone;
+     switches Your pilot; 44 px items on a phone; since build queue 109 (ridden on 106; roadmap/sw-icons-plan.md, the owner: "add character
+     and manage characters are treated like pilot names"): the list holds only the characters, Add character and Manage characters are two
+     icons in the heading (32 px, 44 px on a phone), the first focus on a character, Add opens the Characters tab with its box open, Manage
+     with it closed;
+ 10b a long list (20 saved, 1440 x 600 and 390 x 844): the menu inside the window, only the list scrolls, the heading stays at the top;
+     scrolling the list (by code and by the wheel) leaves the menu open (its opener didn't move: 076's rule);
+ 10c the limit said before EVE: 20 saved, Add character (the icon and the tab's + Add character) and an unsaved Local-log character's Log in
+     show the note, no permission list, no EVE button, nothing asked of CCP; 19 saved: the list and the button; Log in again on a saved
+     character at 20: its list and button;
+ 10d other menus unchanged: a menu opened as Intel's group chip menu and the shared map's member menu open theirs (no tools) has no tools
+     and focuses its first item;
   11 the shared map in front reconnects as the new character when you switch;
   12 a reload: logged in as the selected character with nothing fetched; one whose login ended shows the profile's banner;
   13 no sideways scroll at 390 px, no page errors;
@@ -216,16 +226,71 @@ def c10(new_page, need, phone=False):
     sw = pg.query_selector('#profileSw'); bx = sw.bounding_box()
     need(sw.is_visible() and bx['height'] >= 44 and (bx['width'] >= 44 if phone else True), f'the switcher beside the Pilot lamp ({bx})')
     sw.click(); pg.wait_for_timeout(200)
-    it_ = pg.evaluate("() => [...document.querySelectorAll('.ctx-menu button')].map(b => [b.textContent, b.getAttribute('role'), b.getAttribute('aria-checked'), Math.round(b.getBoundingClientRect().height)])")
+    first = pg.evaluate("() => document.activeElement && document.activeElement.textContent")
+    need(first == '✓ Mk Alpha', f'the first focus on a character, not a tool ({first!r})')
+    it_ = pg.evaluate("() => [...document.querySelectorAll('.ctx-menu .it-rp-btns button')].map(b => [b.textContent, b.getAttribute('role'), b.getAttribute('aria-checked'), Math.round(b.getBoundingClientRect().height)])")
+    tl = pg.evaluate("() => [...document.querySelectorAll('.ctx-menu .it-rp-mh [data-ctx-t]')].map(b => [b.getAttribute('aria-label'), b.title, Math.round(b.getBoundingClientRect().height), b.classList.contains('sh-ico')])")
     need([x[0] for x in it_][:3] == ['✓ Mk Alpha', 'Mk Bravo', 'Mk Charlie log in again'] and it_[0][1] == 'menuitemradio' and it_[0][2] == 'true' and it_[1][2] == 'false', f'the characters, the selected ticked ({it_[:3]})')
-    need([x[0] for x in it_][3:] == ['Add character…', 'Manage characters…'], f'then Add character and Manage characters ({it_[3:]})')
+    need(len(it_) == 3, f'the list holds only the characters ({[x[0] for x in it_]})')
+    need([x[:2] for x in tl] == [['Add character…', 'Add character…'], ['Manage characters…', 'Manage characters…']] and all(x[3] for x in tl) and all(x[2] >= (44 if phone else 32) for x in tl),
+         f'Add character and Manage characters as two icons in the heading, {44 if phone else 32} px ({tl})')
     if phone: need(min(x[3] for x in it_) >= 44, f'44 px items on a phone ({[x[3] for x in it_]})')
     pg.keyboard.press('ArrowDown'); pg.wait_for_timeout(50)
     f = pg.evaluate("() => document.activeElement && document.activeElement.textContent")
     pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
     need(f and pg.evaluate("() => { const m = document.querySelector('.ctx-menu'); return !m || m.hidden || !m.offsetParent; }"), f'arrows move, Esc closes ({f!r})')
-    sw.click(); pg.wait_for_timeout(200); pg.click('.ctx-menu button:nth-child(2)'); pg.wait_for_timeout(800)
+    sw.click(); pg.wait_for_timeout(200); pg.click('.ctx-menu .it-rp-btns button:nth-child(2)'); pg.wait_for_timeout(800)
     need(pg.evaluate("() => [side.rec.pilot && side.rec.pilot.id, sso.who && sso.who.id]") == [MK_B, MK_B], 'a pick switches Your pilot')
+    for k, want in ((0, True), (1, False)):
+        sw.click(); pg.wait_for_timeout(200); pg.click(f'.ctx-menu [data-ctx-t="{k}"]'); pg.wait_for_timeout(300)
+        s = pg.evaluate("() => [!!document.querySelector('#profilePanel:not([hidden]) #eveTab'), !!document.querySelector('#eveTab .ch-addp'), !document.querySelector('.ctx-menu')]")
+        need(s == [True, want, True], f"{'Add' if k == 0 else 'Manage'} opens the Characters tab with its box {'open' if want else 'closed'}, the menu shut ({s})")
+        pg.evaluate("() => closeProfile(false)"); pg.wait_for_timeout(100)
+
+MORE = 'async (n) => { for(let k = 1; k <= n; k++){ const id = 93000000 + k; await chPut(id, {rt: "madeUpRefresh" + id, at: "", exp: 0}); chSet(id, {name: "Mk Extra " + String(k).padStart(2, "0"), st: "ok", scp: []}); } }'
+
+def c10b(new_page, need):
+    pg = new_page(); w = pg.viewport_size['width']; pg.set_viewport_size({'width': w, 'height': 600 if w > 600 else 844})   # the plan: 1440 x 600, 390 x 844
+    seed(pg, [(MK_A, 'ok', []), (MK_B, 'ok', [])], MK_A); pg.evaluate(MORE, 18); pg.wait_for_timeout(200)
+    pg.click('#profileSw'); pg.wait_for_timeout(250)
+    m = pg.evaluate("() => { const m = document.querySelector('.ctx-menu'), L = m.querySelector('.it-rp-btns'), hd = m.querySelector('.it-rp-mh'), r = m.getBoundingClientRect();"
+                    " const t0 = hd.getBoundingClientRect().top; L.scrollTop = L.scrollHeight; const t1 = hd.getBoundingClientRect().top;"
+                    " return [L.children.length, Math.round(r.top), Math.round(r.bottom), innerHeight, L.scrollHeight > L.clientHeight + 1, Math.round(t0), Math.round(t1), Math.round(L.lastElementChild.getBoundingClientRect().bottom)]; }")
+    need(m[0] == 20 and m[1] >= 0 and m[2] <= m[3], f'20 characters: the menu inside the window ({m[:4]})')
+    need(m[4] and m[5] == m[6] and m[7] <= m[2], f'only the list scrolls; the heading stays at the top when it is scrolled to the end ({m})')
+    pg.wait_for_timeout(200)   # the scroll event comes after: scrolling the menu's own list must not close it
+    bx = pg.evaluate("() => { const L = document.querySelector('.ctx-menu .it-rp-btns'); L.scrollTop = 0; const r = L.getBoundingClientRect(); return [r.left + 40, r.top + 40]; }")
+    pg.wait_for_timeout(150); pg.mouse.move(*bx); pg.mouse.wheel(0, 600); pg.wait_for_timeout(300)
+    k = pg.evaluate("() => { const m = document.querySelector('.ctx-menu'); return [!!(m && m.isConnected), m ? Math.round(m.querySelector('.it-rp-btns').scrollTop) : -1]; }")   # a fixed menu has no offsetParent (LESSON #198)
+    need(k[0] and k[1] > 0, f'the menu stays open while its list is scrolled (by code and by the wheel) ({k})')
+
+def c10c(new_page, need):
+    pg = new_page()
+    pg.evaluate(f"() => {{ it.dir = {{}}; it.chars = new Map([[{MK_D}, {{id: {MK_D}, name: 'Mk Delta', sys: ''}}]]); }}")
+    seed(pg, [(MK_A, 'ok', []), (MK_C, 'login', [])], MK_A); pg.evaluate(MORE, 17); pg.wait_for_timeout(200)
+    box = "() => { const b = document.querySelector('#eveTab .ch-addp'); return b ? [b.querySelector('.ch-addh').textContent.trim(), (b.querySelector('.wh-note') || {}).textContent || '', !!b.querySelector('[data-sso=\"add-go\"]'), document.querySelectorAll('#eveTab [data-ch-perm]').length] : null; }"
+    prof(pg); pg.click('#eveTab .ch-bar [data-sso="add"]'); pg.wait_for_timeout(200)
+    need(pg.evaluate(box) == ['Add a character', '', True, 6], f'19 saved: the permission list and the EVE button ({pg.evaluate(box)})')
+    pg.click('#eveTab [data-sso="add-no"]'); pg.wait_for_timeout(100)
+    pg.evaluate(MORE.replace('93000000', '94000000'), 1); pg.evaluate("() => { closeProfile(false); }"); pg.wait_for_timeout(150)
+    note = 'This browser keeps up to 20 characters. Remove one to add another.'
+    pg.click('#profileSw'); pg.wait_for_timeout(200); pg.click('.ctx-menu [data-ctx-t="0"]'); pg.wait_for_timeout(250)
+    need(pg.evaluate(box) == ['Add a character', note, False, 0], f"20 saved, the switcher's Add: the note, no list, no EVE button ({pg.evaluate(box)})")
+    pg.click('#eveTab [data-sso="add-no"]'); pg.wait_for_timeout(100); pg.click('#eveTab .ch-bar [data-sso="add"]'); pg.wait_for_timeout(200)
+    need(pg.evaluate(box) == ['Add a character', note, False, 0], f"20 saved, the tab's + Add character: the note ({pg.evaluate(box)})")
+    pg.click('#eveTab [data-sso="add-no"]'); pg.wait_for_timeout(100); pg.click(f'#eveTab [data-sso="add"][data-id="{MK_D}"]'); pg.wait_for_timeout(200)
+    need(pg.evaluate(box) == ['Log in: Mk Delta', note, False, 0], f"20 saved, an unsaved Local-log character's Log in: the note ({pg.evaluate(box)})")
+    pg.click('#eveTab [data-sso="add-no"]'); pg.wait_for_timeout(100); pg.click(f'#eveTab [data-sso="relog"][data-id="{MK_C}"]'); pg.wait_for_timeout(200)
+    b2 = pg.evaluate(box)
+    need(b2 and b2[0] == 'Log in again: Mk Charlie' and b2[2] and b2[3] == 6, f'20 saved, Log in again on a saved character: its list and button ({b2})')
+    need(not SI.hits('/v2/oauth/authorize'), 'nothing asked of CCP')
+
+def c10d(new_page, need):
+    pg = new_page()
+    for what, o in (("Intel's group chip menu", "{opener: document.body, x: 40, y: 40, name: 'Made Up Corp', sub: '[MADE]', items: [{label: 'Show only this corporation in the Feed', act: () => {}}, {label: 'Open in the Group Analyzer', act: () => {}}]}"),
+                    ("the shared map's member menu", "{opener: document.body, x: 40, y: 40, name: 'Made up map', sub: 'Admin', items: [{label: 'Leave map', act: () => {}}, {label: 'Delete map…', act: () => {}}]}")):
+        s = pg.evaluate(f"() => {{ ctxMenuOpen({o}); const m = document.querySelector('.ctx-menu'); const r = [!!m.querySelector('.ctx-tl, [data-ctx-t]'), m.querySelector('.it-rp-mh').className, (document.activeElement || {{}}).textContent]; ctxMenuClose(false); return r; }}")
+        need(s[0] is False and s[1] == 'it-rp-mh' and s[2] in ('Show only this corporation in the Feed', 'Leave map'), f'{what}: no tools, its first item focused ({s})')
 
 def c11(new_page, need):
     pg = new_page(); seed(pg, [(MK_A, 'ok', []), (MK_B, 'ok', [])], MK_A)
@@ -293,7 +358,15 @@ CASES = [
     ('7 Add character and Log in', c7, [("exact ? want || [] :", "false ? want || [] :"), ("Array.isArray(pend.want) && pend.from !== 'add' ?", "Array.isArray(pend.want) ?"), ("if(k === 'login' || k === 'eve-go' || k === 'on-again' || k === 'st-again')", "if(k === 'login' || k === 'eve-go' || k === 'on-again' || k === 'st-again' || k === 'relog')")]),
     ('8 Remove', c8, [("  if(rec) ssoRevoke(rec.rt);\n  await chDel(id);", "  await chDel(id);")]),
     ('9 Revoke all', c9, [("const r = indexedDB.deleteDatabase(CH_DB); r.onsuccess = r.onerror = () => res();", "res();")]),
-    ('10 the switcher', c10, [("function ctxMenuOnHtml(it){ return 'on' in it ?", "function ctxMenuOnHtml(it){ return false ?")]),
+    ('10 the switcher', c10, [("function ctxMenuOnHtml(it){ return 'on' in it ?", "function ctxMenuOnHtml(it){ return false ?"),
+                              ("  const b = m.querySelector('.it-rp-btns button') || m.querySelector('button'); if(b)", "  const b = m.querySelector('button'); if(b)"),
+                              ("  const tools = [{label: 'Add character…', ico: 'addm', act: () => { ch.ask = 'add'; openProfile('eve'); }}, {label: 'Manage characters…', ico: 'list', act: () => { ch.ask = ''; ch.for = 0; openProfile('eve'); }}];   // Manage: the tab with no Add box left open",
+                               "  const tools = [{label: 'Add character…', ico: 'addm', act: () => openProfile('eve')}, {label: 'Manage characters…', ico: 'list', act: () => { ch.ask = ''; ch.for = 0; openProfile('eve'); }}];   // Manage: the tab with no Add box left open"),
+                              ("act: () => { ch.ask = ''; ch.for = 0; openProfile('eve'); }}];   // Manage", "act: () => openProfile('eve')}];   // Manage")]),
+    ('10b a long list', c10b, [(" display:flex; flex-direction:column; max-height:calc(100vh - 8px); max-height:calc(100dvh - 8px);}", "}"),
+                               ("  st.away = () => { const r = st.opener", "  st.away = () => { ctxMenuClose(false); const r = st.opener")]),
+    ('10c the limit said before EVE', c10c, [("  if((!c || !chOf(c.id)) && chList().length >= CH_MAX) return chFullHtml(c);", "  if(false) return chFullHtml(c);")]),
+    ('10d other menus unchanged', c10d, [("function ctxMenuToolsHtml(o){ return o.tools ?", "function ctxMenuToolsHtml(o){ o.tools = o.tools || [{label: 'x', ico: 'list'}]; return o.tools ?")]),
     ('11 the shared map reconnects', c11, [("  try{ const m = shFront(); if(m && m.ws){ shClose(m); sh.auth = null; shConnect(m); } }catch(e){ }", "")]),
     ('12 a reload', c12, [("if(c && c.st === 'login') sso.lost = true; else if(c){ sso.who", "if(c && c.st === 'login') sso.lost = true; else if(false && c){ sso.who")]),
     ('14 the map login waits for the return', c14, [("  if(sso.retP) await sso.retP.catch(() => {});\n  if(ch.migP) await ch.migP;\n  const key = chList()", "  const key = chList()")]),
@@ -313,6 +386,7 @@ with sync_playwright() as p:
             check(bool(r), f'{name}: mutant fails it ({a[:50]!r} -> {r[:1]})')
     if not only or any(o[7:] == '13' for o in only):
         r = run_case(b, '10 phone', lambda np, nd: c10(np, nd, True), w=390); [print('   ', m) for m in r]; check(not r, '10 the switcher on a phone (390 px)')
+        r = run_case(b, '10b phone', c10b, w=390); [print('   ', m) for m in r]; check(not r, '10b a long list on a phone (390 px)')
         for w in (1440, 390):
             r = run_case(b, '13', c13, w=w); [print('   ', m) for m in r]; check(not r, f'13 layout at {w} px')
         for a, bb in [(' .sh-ch > button{flex:none; white-space:nowrap;}', ''), (' .sh-ch .ch-nm{display:flex; align-items:baseline; gap:6px; min-width:0;}', '')]:

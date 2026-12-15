@@ -61,9 +61,12 @@ def washed(c): return c[0] - c[1] >= 20   # the Dangerous wash: red over the pan
 # 056: the press-and-hold case needs a menu item under the finger once the menu opens (else the release presses nothing and LESSON #167 isn't
 # tested). The menu opens at the press, pushed in from the map's edges: opened at the bottom right it sits where any press near there puts it, so
 # the finger goes on its Home item and the system is moved under it.
+# The finger goes on the Home item where the menu opens (clamped to the bottom-right corner), on bare map: 106 put a fourth button on the phone
+# toolbar's second row, over the item's middle, so the first spot along the item clear of the controls is taken.
 LP_AT = """(id) => { const S = whS, M = S.M, cv = whCv(), r = cv.getBoundingClientRect(), bx = S.el.querySelector('.wh-box');
   whMenuOpen(id, bx.clientWidth, bx.clientHeight); const h = S.el.querySelector('.wh-smenu [data-wh-m="st:home"]').getBoundingClientRect(); whMenuClose(false);
-  const x = h.left + h.width / 2 - r.x, y = h.top + h.height / 2 - r.y, p = M.P.get(id);
+  const fx = [0.5, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9].find(f => document.elementFromPoint(h.left + h.width * f, h.top + h.height / 2) === cv) || 0.5;
+  const x = h.left + h.width * fx - r.x, y = h.top + h.height / 2 - r.y, p = M.P.get(id);
   M.cam = {x: p.x + WH_NW / 2 - x / M.cam.s, y: p.y + WH_NH / 2 - y / M.cam.s, s: M.cam.s}; whDraw();
   return {x: r.x + x, y: r.y + y, on: document.elementFromPoint(r.x + x, r.y + y) === cv && whHit(whToWorld(x, y)) === id}; }"""
 MENU = "() => { const m = document.querySelector('.wh-smenu'); return m && !m.hidden; }"

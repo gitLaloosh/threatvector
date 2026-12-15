@@ -51,6 +51,7 @@ SITES = {
     'esiFetch': 'esi',   # v2026.11.04.4: the one fetch() to ESI; its callers are ESI_SITES
     'ssoFetch': 'sso',   # v2026.11.08.1 (build queue 024): the one fetch() to CCP's login; its callers are SSO_SITES
     'shFetch': 'sh',   # build queue 090: the one fetch() to Threat Vector's shared map server (shHost(), SH_HOSTS)
+    'whCsLoad': 'self',   # build queue 106: the combat sites guide's data file, this site's own data/wh-sites.json (no gate: at most one request per opening of Sites, none once loaded)
 }
 # function -> its esiFetch calls (v2026.11.04.4; before, each of these had its own fetch() to ESI)
 ESI_SITES = {'resolveNamesToIds', 'getType', 'getGroup', 'resolveIdsToNames', 'fetchKillmail',
@@ -98,6 +99,10 @@ for m in re.finditer(r'(?<![\w.$])fetch\(', src):
         if not arg.startswith('url, '): problems.append(f'index.html:{line(src, m.start())}: ssoFetch must fetch its url argument')
     elif fn == 'shFetch':
         if not arg.startswith('h + path, {') or 'const h = shHost()' not in (body(src, 'shFetch') or '') or "credentials: 'omit'" not in arg: problems.append(f'index.html:{line(src, m.start())}: shFetch must fetch shHost() + its path, without cookies')
+    elif fn == 'whCsLoad':   # build queue 106: this site's own file only (a relative data/ path, so connect-src 'self' is all it needs), from whCsOpen only
+        if not arg.startswith('WH_CS_URL)') or not re.search(r"const WH_CS_URL = 'data/[a-z0-9-]+\.json'", src): problems.append(f'index.html:{line(src, m.start())}: whCsLoad must fetch WH_CS_URL, a relative data/*.json path')
+        callers = sorted({enclosing(starts, c.start()) for c in re.finditer(r'(?<![\w.])whCsLoad\(', code_only(src)) if enclosing(starts, c.start()) != 'whCsLoad'} - {None})
+        if callers != ['whCsOpen']: problems.append(f'whCsLoad() must be called only from whCsOpen(), not {callers}')
     elif fn == 'esiFetch':
         if not arg.startswith('url, init)'): problems.append(f'index.html:{line(src, m.start())}: esiFetch must send the request it was given as it is: fetch(url, init)')
     elif not re.search(HOST_RX[host], arg.split(')')[0] if host != 'esi' else arg):
