@@ -254,7 +254,7 @@ MUTANTS = [
     ('whLifeNow not counting', "  const left = H - (now - lt) / 3.6e6; return WH_LIFE_UP", "  return life; const left = H - (now - lt) / 3.6e6; return WH_LIFE_UP", ('menu',)),
     ('lt dropped by whRead', "lt: inf('life', l.life) && Number.isInteger(l.lt) && l.lt > 0 ? l.lt : undefined,", "lt: undefined,", ('menu',)),
     ('the Drifter diamond in lilac', "c.fillStyle = C.dr; c.strokeStyle = C.bg;", "c.fillStyle = C.sp; c.strokeStyle = C.bg;", ('draw',)),
-    ('no repaint when a value now moves', "S.st.links.map(l => whLifeNow(l.life, l.lt)).join(), whSnapOn(), whLifeKey(S.st.links)]", "whSnapOn()]", ('draw',)),
+    ('no repaint when a value now moves', "S.st.links.map(l => whLifeNow(l.life, l.lt)).join(), whSnapOn(), whLifeKey(S.st.links), whBmKey()]", "whSnapOn(), whBmKey()]", ('draw',)),
     ('a read-only map still edits', "  if(btn && btn.getAttribute('aria-disabled') === 'true'){ whMsg(shRoText(fm), true); return; }\n", "", ('ro',)),
     ('Intel doesn\'t read < 12 h', "  if(new RegExp(` ${LT}12 ${HR}`).test(t)) put('life', 'lt12h');\n", "", ('life',)),
     ('lt kept when life is written without one (D16)', "if(v && Number.isInteger(at) && at > 0) l.lt = at; else delete l.lt; }", "if(v && Number.isInteger(at) && at > 0) l.lt = at; }", ('life',)),

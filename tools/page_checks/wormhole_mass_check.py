@@ -410,6 +410,15 @@ def calc103(pg, out):
     r = pg.evaluate(SWEEP103, ['N766', 'crit', 'reduced', [mega, SHIPS['bs']], [1]])
     if r['ends'].get('rolled', 0) + r['ends'].get('closed', 0) + r['ends'].get('stranded', 0) > 1: out.append(f'103 D3: N766 at less than 50%, a Megathron + a Battleship finisher, Crit: more than one run closes ({r})')
 
+    # a finisher only a little safer (a 165,000 t one: 17% against the Megathron's 25%) stays home; a far safer one (140,000 t: 11%) goes
+    g = pg.evaluate("""([mega]) => [140000, 165000].map(cold => { const h = hmHole('D382'), f = {name: 'Finisher', label: 'Finisher', fin: true, modes: [{k: 'hot', lab: 'MWD on', m: cold + 50000}, {k: 'cold', lab: 'prop off', m: cold}]};
+      const pl = {H: h, M0: h.M0, goal: 'crit', fin: 'this', here: 'A', there: 'B', ships: [mega, f].map(s => ({...s, modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})), P: hmPoss(h.M0, 'reduced'), obs: 'reduced', hist: [], done: '', reset: false, free: [], part: null};
+      return hmNext(pl, Date.now()).g.map(x => x.i).join(); })""", [mega])
+    if g != ['1', '0']: out.append(f'103 D3: the finisher goes when far safer, stays home when only a little: {g}')
+    # 081's look-ahead still counts the risk on the way (103 changed the cases that showed it): U210, Crit, 3 Megathrons + a Phobos never meets a risky step
+    r = pg.evaluate(SWEEP081, ['U210', 'crit', [mega] * 3 + [SHIPS['phobos']], 20])['res']['pick']
+    if r['risky'] or r['fail']: out.append(f'081: the look-ahead takes a faster way that meets a risky step ({r})')
+
 def calc_cases(pg, out, parts):
     if parts is None or 'calc' in parts:
         calc103(pg, out)
