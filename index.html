@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kvIv9ZrFHoD78fHZ9rOiAX3NUpG7P66km9HUHIM547w='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mb6alXS1zjSLkGpQxSkWlIErV1vGVT8wO+p2GdAlXsM='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3572,6 +3572,7 @@
   @media (max-width:599px){ .wh-rt-l1{flex-wrap:wrap;} .wh-rt-strip{min-height:44px; align-content:center; gap:3px;} .wh-rt-q{width:14px; height:14px;}
     .wh-rt-top button, .wh-rt-top label.mys-use, .wh-rt-l1 .wh-n{min-height:44px;} .wh-rt-l1 button.it-sigx{margin:0;} }
   .wh-kv{display:grid; grid-template-columns:max-content minmax(0, 1fr); gap:2px 8px; font:12px var(--sans);} .wh-kv > span{color:var(--text-dim);} .wh-kv > b{font-weight:600; color:var(--text);} .wh-kv > b.good{color:var(--it-clear);} .wh-kv > b.bad{color:#f08b7e;}
+  .wh-kv.wh-bmk{margin-top:6px;} .wh-bmk .wh-sc, .wh-cnw .wh-kv .wh-sc{font-size:11px;}   /* 111: bookmarks in the hover card, chips in a row of text */
   .wh-sub{font:700 11px var(--sans); text-transform:uppercase; letter-spacing:.5px; color:var(--text-dim); margin-top:2px;}
   .wh-rep{display:flex; flex-wrap:wrap; gap:4px;}
   .wh-msg{position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:7; max-width:min(560px, calc(100% - 32px)); padding:7px 12px; border-radius:6px; font:12px var(--sans); color:var(--heading); background:var(--panel-2); border:1px solid var(--cyan); box-shadow:0 6px 20px rgba(0,0,0,.5); pointer-events:none;}
@@ -3733,7 +3734,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.15.2</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.16.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4186,18 +4187,19 @@ const CARD_INFO = {
   "[Focus and adding] Click a system for the System panel (its button, top left): class, effect and its numbers, statics (a community list's until you type your own; hover one for its lifetime and mass), notes, connections, signatures. Right-click it (hold on a phone) for its menu: status, tag, Lock, Remove. + Add adds a system or connection by hand; Mass works out how to crit or roll a hole; Types lists which holes appear where and where they lead; Sites guides each class’s combat, data and relic sites; right-click empty space adds one there.",
   "[Connections] The gauge on each line: its ring is the life left (full: a day or more, glowing past it; faint: a default from the hole's type), its letter the biggest ship, its face amber, then red, as mass drops. Hover it (tap on a phone) for life, mass and each side's ID. Right-click a line (hold on a phone) to set life, mass, size or Drifter, open Mass or remove it; life counts down from when set.",
   "[Signatures] Copy the game's Probe Scanner list (Ctrl+A, Ctrl+C), then Ctrl+V on this tab (phone: the paste icon) for the system in focus. Colours follow the game's signal. In the list: Ctrl-click adds, Shift-click a range, Ctrl+A all, Ctrl+C copies, Ctrl+Z undoes a paste. Lazy update on: a paste is the whole list; missing signatures go after you confirm.",
+  "[Bookmarks] Copy a system's bookmarks in the game, select it here, Ctrl+V: bookmarked statics are outlined, +N counts the holes not mapped.",
   "[Routes] Its panel (the button under System's) shows the way to Home, the nearest highsec and lowsec and the systems you pin (type one, or right-click → Pin route or Routes from here), again each time you move. One square a jump, round through a hole; hover one for its system. For reference only: nothing is sent to EVE.",
   "[Sharing] Share copies your chain as text or a link: positions and locks stay with you, notes and who's there only if ticked. Import shows what it adds first; the newer edit wins and nothing of yours is removed.",
   "[Shared maps] Switch maps with the map's name, top left; who's on opens its panel.",
-  "[Kept] In this browser only, until you remove it: nothing expires. Lock a system (your home, say) so it can't be moved or removed; Remove all leaves locked ones. In a wormhole, Intel counts jumps from where you came into the chain."
+  "[Kept] In this browser only, until you remove it; bookmarks go after 24 hours. Lock a system (your home, say) so it can't be moved or removed; Remove all leaves locked ones. In a wormhole, Intel counts jumps from where you came into the chain."
  ],
  "whmap#shared": [
-  "A chain everyone on its list sees and changes live. Switch maps with the map's name at the top left; your own map stays only in this browser.",
+  "A chain everyone on its list sees and changes live. Switch maps with the map's name, top left; your own map stays only in this browser.",
   "[Who's on the list] As EVE's access lists: Admin, Manager, Member, Viewer, Blocked; characters, corporations and alliances. Admins and Managers drag a member onto a role, or pick members and press one. Add shows who a name belongs to.",
   "[What you share] Each map asks which of your saved characters go on it (Change in its panel). Each one on its list is its own entry with its own role; tracked ones show their system and ship, logged-off ones only with the map's switch on. Members may guess they're one person's: they come and go together.",
   "[Your characters] Tracked characters (your profile's Characters tab) add their jumps to your own map and, where shared, to the map in front. Only pilots EVE says are online show, unless Wormholes settings › Pilots shows logged-off ones. Places aren't stored.",
   "[Offline] Unreachable, or as a Viewer, the map is read-only; it catches up when it's back.",
-  "[What's kept] The chain, labels, notes, signatures, layout and list, on Threat Vector's server until an Admin deletes the map; Remove all can be undone until the next one."
+  "[What's kept] The chain, labels, notes, signatures, layout and list, on Threat Vector's server until an Admin deletes it (bookmarks: 24 hours); Remove all can be undone until the next one."
  ],
  "whmap#types": [
   "Which hole types can appear in each kind of system (rows) and where each leads (columns). The row of the system in focus is lit; on a phone, pick From.",
@@ -36958,7 +36960,7 @@ function whSave(){ if(sh && sh.front && !sh.swap) return shEdited(); try{ localS
 function whState(){
   if(!whS){
     whS = {st: whRead(), last: null, lastT: 0, kind: null, sel: null, el: null, drawKey: '', pn: {}, msgT: 0, here: null, timer: 0, M: null, mk: {}, menu: null};
-    whS.mk = whMkRead(whS.st.sys); whS.sg = whSgRead(whS.st.sys); whS.ends = whEndRead(whS.st); whS.secs = whSecRead();
+    whS.mk = whMkRead(whS.st.sys); whS.sg = whSgRead(whS.st.sys); whS.ends = whEndRead(whS.st); whS.bm = whBmRead(whS.st.sys); whS.secs = whSecRead();
     whS.p3 = whP3Blank(null);   // 059: what the System panel's lists hold for the system in focus (selection, edit, a question, the last paste)
   }
   return whS;
@@ -37068,6 +37070,107 @@ function whScanRows(text){
   }
   return {rows, bad, over};
 }
+// ---- build queue 111 (roadmap/wh-bookmarks-plan.md; mockup Claude outputs/bookmark_chips_mockup.html; the owner: "we'd want statics to be called out
+// distinctly still", "how about showing the bookmarks on hover?", "Shared on the map", "The selected system", "24 hours (Recommended)"): a system's
+// bookmarks, pasted from the game's Locations window. Only the latest paste, no matching of jumps to holes: a hole counts as on the map once its 3
+// letters are on one of the system's connection ends, as signatures match. A shared map carries them as its signatures (ops bm / bm-, 1a's server).
+//   tvWhBms {v: 1, sys: {id: {t, rows: [{sig, to, type}]}}}: your own map's (its own key: an older page never reads it). Never the label typed in the game
+const WH_BM_KEY = 'tvWhBms', WH_BM_ROWS = 50, WH_BM_SYS = 200, WH_BM_MS = 24 * 3600e3;
+// where a hole leads: the word shown and its chip's colour (.wh-sc, the statics' own); the server's BM_TO holds the same keys
+const WH_BM_TO = {c1: ['C1', 'd-c1'], c2: ['C2', 'd-c2'], c3: ['C3', 'd-c3'], c4: ['C4', 'd-c4'], c5: ['C5', 'd-c5'], c6: ['C6', 'd-c6'], c13: ['C13', 'd-sp'], 'c1-3': ['C1–3', 'd-c2'], 'c4-5': ['C4–5', 'd-c5'],
+  hs: ['High', 'it-sn s6'], ls: ['Low', 'it-sn s3'], ns: ['Null', 'it-sn s0'], th: ['Thera', 'd-sp'], po: ['Pochven', 'd-sp'], dr: ['Drifter', 'd-sp']};
+const WH_BM_SAY = {high: 'hs', low: 'ls', null: 'ns', thera: 'th', pochven: 'po', drifter: 'dr'};   // both forms (the owner: "Both forms (Recommended)"); the keys above are read too
+function whBmRows(v){   // rows from storage, the server or a paste, checked: anything unknown left out, each hole once
+  const seen = new Set(), out = [];
+  for(const r of Array.isArray(v) ? v : []){
+    if(!r || typeof r !== 'object' || !/^[A-Z]{3}$/.test(r.sig || '') || seen.has(r.sig)) continue;
+    const to = Object.hasOwn(WH_BM_TO, r.to || '') ? r.to : '', type = r.type === 'K162' || (typeof r.type === 'string' && Object.hasOwn(IT_WH_TYPE, r.type)) ? r.type : '';
+    if(to || type){ seen.add(r.sig); out.push({sig: r.sig, to, type}); }
+  }
+  return out.slice(0, WH_BM_ROWS);
+}
+function whBmRead(sys){
+  const o = whJson(WH_BM_KEY) || {}, out = {};
+  for(const [k, e] of Object.entries(o.sys && typeof o.sys === 'object' ? o.sys : {})){ const rows = sys[k] && e && whTm(e.t) ? whBmRows(e.rows) : []; if(rows.length && Date.now() - e.t < WH_BM_MS) out[k] = {t: e.t, rows}; }
+  return out;
+}
+function whBmSave(){ if(sh && sh.front && !sh.swap) return shEdited(); const S = whS, sys = {}; for(const [k, e] of Object.entries(S.bm)) if(S.st.sys[k] && Date.now() - e.t < WH_BM_MS) sys[k] = e; whPut(WH_BM_KEY, {v: 1, sys}); }
+function whBmOf(n){ const e = whS.bm[n]; return e && Date.now() - e.t < WH_BM_MS ? e : null; }   // past its 24 hours it's as if it weren't there
+// a label: [.N | *N] SIG WHERE [TYPE] [anything], the first column of a line (folder and expiry ignored, the owner: "exclude the dates from the paste").
+// "*" is the way home, already on the map; a line with no signature, or neither where nor type, is left out
+function whBmParse(text){
+  const rows = []; let skip = 0;
+  for(const line of String(text || '').split(/\r?\n/)){
+    const lab = line.split('\t')[0].trim(); if(!lab) continue;
+    const m = /^(?:([.*])\s*\d{0,2}\s*)?([A-Z]{3})(?:-\d{0,3})?(?:\s+(.*))?$/.exec(lab), r = m && m[1] !== '*' ? {sig: m[2], to: '', type: ''} : null;
+    for(const w of r && m[3] ? m[3].split(/\s+/) : []){
+      const lo = w.toLowerCase().replace('–', '-'), up = w.toUpperCase(), to = Object.hasOwn(WH_BM_TO, lo) ? lo : Object.hasOwn(WH_BM_SAY, lo) ? WH_BM_SAY[lo] : '';
+      if(to){ if(!r.to) r.to = to; } else if(!r.type && (up === 'K162' || Object.hasOwn(IT_WH_TYPE, up))) r.type = up;
+    }
+    if(r && !r.to && Object.hasOwn(WH_BM_TO, IT_WH_TYPE[r.type] || '')) r.to = IT_WH_TYPE[r.type];
+    if(r && (r.to || r.type)) rows.push(r); else skip++;
+  }
+  const out = whBmRows(rows); return {rows: out, skip: skip + rows.length - out.length};
+}
+// what's shown: the statics first. A static's bookmark is the first row of its type, else the first with no type leading where it leads; a second one
+// of the same type is another hole. left: the other holes not on the map yet, the tab's number
+function whBmView(n){
+  const e = whBmOf(n); if(!e) return null;
+  const codes = whIsJ(n) ? whStcSort(whStcOf(n).codes).split(' ').filter(Boolean) : [], by = new Map();
+  for(const c of codes){ const r = e.rows.find(x => !by.has(x) && x.type === c) || e.rows.find(x => !by.has(x) && !x.type && x.to === IT_WH_TYPE[c]); if(r) by.set(r, c); }
+  const on = (r) => { const l = whLinksOf(n).find(q => { const s = whSide(q, n); return !!s && s.sig.slice(0, 3) === r.sig; }); return l ? (l.a === n ? l.b : l.a) : null; };
+  const st = [...by].map(([r, c]) => ({...r, code: c, on: on(r)})), ot = e.rows.filter(r => !by.has(r)).map(r => ({...r, code: '', on: on(r)}));
+  return {t: e.t, st, ot, codes: new Set(by.values()), left: ot.filter(r => r.on === null).length};
+}
+function whBmKey(){ return Object.keys(whS.bm).map(k => { const v = whBmView(Number(k)); return v ? [k, v.t, v.left, ...v.codes].join(':') : ''; }).join(); }   // in the map's draw key (LESSON #120): a paste, an end's ID, a list's 24 hours
+// D3: "+N" in a tab on the card's top edge at the right, the pilots tab's mirror (whPilTabs); in map units, neutral
+function whBmTab(c, p, C, font, left){
+  c.font = `800 9.5px ${font}`; const t = '+' + left, w = c.measureText(t).width + 10, x = p.x + WH_NW - 8 - w, y = p.y - 13;
+  c.fillStyle = C.panel; c.beginPath(); c.roundRect(x, y, w, 13, [3, 3, 0, 0]); c.fill();
+  c.strokeStyle = C.line; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y + 13); c.lineTo(x, y + 3); c.arcTo(x, y, x + 3, y, 3); c.lineTo(x + w - 3, y); c.arcTo(x + w, y, x + w, y + 3, 3); c.lineTo(x + w, y + 13); c.stroke();
+  c.fillStyle = C.text; c.fillText(t, x + 5, y + 10);
+}
+function whBmToHtml(r){ const w = WH_BM_TO[r.to]; return w ? `<span class="wh-sc ${escapeHtml(w[1])}">${escapeHtml(w[0])}</span>` : ''; }
+function whBmOnHtml(r){ return r.on === null ? '' : ` <span class="wh-note">→ ${escapeHtml(whName(r.on))}</span>`; }
+function whBmRowHtml(r){ return `<span>${escapeHtml(r.sig)}</span><b>` + (r.code ? whStcHtml(r.code) + ' <span class="wh-note">static</span>' : whBmToHtml(r) + escapeHtml(r.type ? ' ' + r.type : '')) + whBmOnHtml(r) + '</b>'; }
+// the hover card's rows, after the page's own (a phone has none: the System panel there)
+function whBmOneHtml(r){ return escapeHtml(r.sig) + ' ' + (whBmToHtml(r) || escapeHtml(r.type)) + whBmOnHtml(r); }
+function whBmOnesHtml(L, sep){ return L.map(whBmOneHtml).join(sep); }
+function whBmRowsHtml(L){ return L.map(whBmRowHtml).join(''); }
+function whBmCardHtml(n){
+  const v = whBmView(n); if(!v) return '';
+  return '<div class="wh-kv wh-bmk">' + (v.st.length ? '<span>Static bookmarks</span><b>' + whBmOnesHtml(v.st, ' · ') + '</b>' : '') + (v.ot.length ? '<span>Other holes</span><b>' + whBmOnesHtml(v.ot, '<br>') + '</b>' : '')
+    + `<span>Pasted</span><b>${escapeHtml(whAge(v.t))} ago</b></div>`;
+}
+// the System panel's block, after Connections: only while the system has a list, or the last paste's result or Undo to show
+function whBmSecHtml(n){
+  const v = whBmView(n); if(!v && !whBmRes(n)) return '';
+  return `<div class="wh-cnw" data-wh-bm><div class="wh-sech"><span class="wh-sub wh-secn">Bookmarks</span>${whBmRmHtml(n)}</div>${whBmResHtml(n)}${whBmListHtml(v)}</div>`;
+}
+function whBmRes(n){ const r = whP3(n).res; return !!(r && r.bm); }
+function whBmResHtml(n){ return whBmRes(n) ? whSgResHtml(n) : ''; }
+function whBmListHtml(v){
+  if(!v) return ''; const ms = WH_BM_MS - (Date.now() - v.t), left = ms >= 3600e3 ? `${Math.ceil(ms / 3600e3)} h` : `${Math.ceil(ms / 60e3)} min`;
+  return '<div class="wh-kv">' + whBmRowsHtml(v.st.concat(v.ot)) + `</div><div class="wh-note">${escapeHtml(`Pasted ${whAge(v.t)} ago · gone in ${left}`)}</div>`;
+}
+function whBmRmHtml(n){   // the trash button; it asks first, as every deletion (059 P20, the owner: "any deletions should require verification.")
+  if(!whBmOf(n)) return ''; const P = whP3(n), tip = 'Remove these bookmarks' + (sh.front ? ' for everyone on the map' : '');
+  return P.ask && P.ask.k === 'bm' ? whAskHtml(tip + '?', [['bm-yes', 'Remove'], ['bm-no', 'Cancel']]) : `<button type="button" class="wh-lib dl" data-wh-la="del" data-wh-l="bm" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">${whLIconHtml('del')}</button>`;
+}
+// Q3 (the owner: "The selected system"), else the one you're in; never a guess, since on a shared map a paste replaces the list for everyone (the build
+// review). One step back with Ctrl+Z, as a scan's (P.undo.bm)
+function whBmPaste(r){
+  const S = whState(), on = (x) => x !== null && !!S.st.sys[x], n = on(S.sel) ? S.sel : on(S.last) ? S.last : null, fm = shFront();
+  if(fm && shRo(fm)){ whMsg(shRoText(fm), true); return true; }
+  if(n === null){ whMsg('Select the system these bookmarks are in, then paste again.'); return true; }
+  if(!whBmOf(n) && Object.keys(S.bm).filter(whBmOf).length >= WH_BM_SYS){ whMsg(`Bookmarks are kept for ${WH_BM_SYS} systems at most: remove some first.`); return true; }
+  const P = whP3(n), old = whBmOf(n), k = r.rows.length; S.bm[n] = {t: Date.now(), rows: r.rows}; whBmSave();
+  const st = whBmView(n).st.length, txt = `Bookmarks for ${whName(n)}: ${k} hole${k === 1 ? '' : 's'}${st ? ` (${st} static${st === 1 ? '' : 's'})` : ''}`, away = S.last !== null && S.last !== n ? `Read into ${whName(n)}; you’re in ${whName(S.last)}.` : '';
+  P.undo = {bm: old}; P.ask = null; P.fb = false; P.res = {bm: true, txt, tip: r.skip ? `${r.skip} line${r.skip === 1 ? '' : 's'} left out: the way home, or no signature, class or type` : '', away};
+  S.drawKey = ''; whPaint(true); whPnRedraw(); whMsg(txt + (away ? ` · ${away}` : '') + (S.M && S.M.phone ? '' : ' · Ctrl+Z undoes'));
+  return true;
+}
+function whBmPut(n, e){ if(e) whS.bm[n] = e; else delete whS.bm[n]; whBmSave(); whS.drawKey = ''; whPaint(true); }
 function whAddSys(id, t = Date.now()){ const st = whState().st; if(!st.sys[id] && Object.keys(st.sys).length < WH_SYS_MAX) st.sys[id] = {cls: null, statics: '', who: '', notes: '', t, u: t, src: 'you'}; return !!st.sys[id]; }
 function whAddLink(a, b, t = Date.now()){
   const st = whState().st, l = whLinkOf(a, b); if(l){ l.seen = t; return l; }
@@ -37076,18 +37179,18 @@ function whAddLink(a, b, t = Date.now()){
 }
 function whRemoveSys(id){   // false while locked (the owner: "locked systems cannot be deleted until unlocked.")
   const st = whState().st; if(whLocked(id)) return false;
-  delete st.sys[id]; delete st.pos[id]; delete whS.mk[id]; delete whS.sg.sys[id]; st.links = st.links.filter(l => l.a !== id && l.b !== id); if(whS.sel === id) whS.sel = null;
-  whSave(); whMkSave(); whSgSave(); whEndSave(); return true;   // 059: its signatures and its connections' ends go with it
+  delete st.sys[id]; delete st.pos[id]; delete whS.mk[id]; delete whS.sg.sys[id]; delete whS.bm[id]; st.links = st.links.filter(l => l.a !== id && l.b !== id); if(whS.sel === id) whS.sel = null;
+  whSave(); whMkSave(); whSgSave(); whEndSave(); whBmSave(); return true;   // 059: its signatures and its connections' ends go with it
 }
 // 059 (P13): every system not locked, with its connections, marks, signatures and ends; one save, one repaint, one Intel map refresh.
 // 065a (the owner: "when multiple are selected, right click > delete (can we have this work with the delete key?) should delete everything
 // that's selected"): the same for any list of systems (whRemoveIds); the selection is cleared after
 function whRemoveIds(ids, what){
   const S = whState(), st = S.st, have = [...new Set(ids.map(Number))].filter(n => st.sys[n]), keep = have.filter(whLocked), go = have.filter(n => !whLocked(n));
-  for(const n of go){ delete st.sys[n]; delete st.pos[n]; delete S.mk[n]; delete S.sg.sys[n]; }
+  for(const n of go){ delete st.sys[n]; delete st.pos[n]; delete S.mk[n]; delete S.sg.sys[n]; delete S.bm[n]; }
   st.links = st.links.filter(l => st.sys[l.a] && st.sys[l.b]);
   if(S.sel !== null && !st.sys[S.sel]) S.sel = null; if(S.M) S.M.group.clear();
-  whSave(); whMkSave(); whSgSave(); whEndSave(); S.pn = {}; S.drawKey = ''; whPaint(true); if(typeof itMapRefresh === 'function') itMapRefresh(true);
+  whSave(); whMkSave(); whSgSave(); whEndSave(); whBmSave(); S.pn = {}; S.drawKey = ''; whPaint(true); if(typeof itMapRefresh === 'function') itMapRefresh(true);
   whMsg(`Removed ${go.length} ${what ? `${what} ` : ''}system${go.length === 1 ? '' : 's'}${keep.length ? `; ${keep.length} locked kept` : ''}.`);
 }
 function whRemoveAll(){ whRemoveIds(Object.keys(whState().st.sys)); }
@@ -37387,7 +37490,7 @@ function whPaint(force){
   const phone = box.clientWidth < 600, top = Math.round(box.getBoundingClientRect().top + scrollY), H = Math.round(Math.max(phone ? 420 : 520, innerHeight - top - (phone ? 8 : 12)));
   if(box.style.getPropertyValue('--whH') !== H + 'px') box.style.setProperty('--whH', H + 'px');
   if(!n){ box.querySelector('.wh-mini').hidden = true; return; }
-  const key = JSON.stringify([S.st.sys, S.st.links, S.st.pos, S.mk, S.last, whFocus(), box.clientWidth, phone, innerHeight, top, !!it.names, S.st.links.map(l => whLifeNow(l.life, l.lt)).join(), whSnapOn(), whLifeKey(S.st.links)]);   // 095 (D10): the count-down moves a line's look only when its value now changes
+  const key = JSON.stringify([S.st.sys, S.st.links, S.st.pos, S.mk, S.last, whFocus(), box.clientWidth, phone, innerHeight, top, !!it.names, S.st.links.map(l => whLifeNow(l.life, l.lt)).join(), whSnapOn(), whLifeKey(S.st.links), whBmKey()]);   // 095 (D10): the count-down moves a line's look only when its value now changes
   if(!force && key === S.drawKey) return;
   S.drawKey = key; M.phone = phone;
   const bw = box.clientWidth, dpr = window.devicePixelRatio || 1;
@@ -37532,6 +37635,7 @@ function whCardDraw(c, n, p, C, font, far, s, me, fo){
     const rx = p.x + W - tw - (mk.lock ? 24 : 8), tx = hit(rx) && !hit(p.x + 8) ? p.x + 8 : rx;
     c.fillStyle = C.panel; c.beginPath(); c.roundRect(tx, ty, tw, 12, 3); c.fill(); c.fillStyle = whRgba(col, 0.22); c.fill(); c.strokeStyle = whRgba(col, 0.9); c.lineWidth = 1; c.stroke();
     c.fillStyle = sc || C.text; c.fillText(tg, tx + 5, ty + 9); }
+  const bm = whBmView(n); if(bm && bm.left) whBmTab(c, p, C, font, bm.left);   // 111 (D3)
   if(k){
     let fz = 12.5; c.font = `800 ${fz}px ${font}`; const nm = whName(n); while(fz > 10 && c.measureText(nm).width > R - X){ fz -= 0.5; c.font = `800 ${fz}px ${font}`; }
     c.fillStyle = C.text; c.fillText(nm, X, Y1);
@@ -37549,12 +37653,15 @@ function whCardDraw(c, n, p, C, font, far, s, me, fo){
   if(eff){ c.save(); c.translate(R - 5, Y1 - 4.5); c.scale(1.15, 1.15); whEffIcon(c, eff, 0, 0, C.text); c.restore(); }
   const stc = whStcSort(whStcOf(n).codes); let sx = X;
   if(dr){ c.font = `600 10px ${font}`; c.fillStyle = C.dim; c.fillText('Drifter', sx, Y2); sx += c.measureText('Drifter').width + 5; }
-  c.font = `800 9.5px ${font}`; c.fillStyle = C.dim; c.fillText('→', sx, Y2); sx += 12;
+  // 111 (D4, D5; the owner: "do we even need the little arrow to the left of the static badges?", "i want to see the statics"): no arrow, so three fit beside the lock
+  c.font = `800 9.5px ${font}`; c.fillStyle = C.dim;
   if(!stc){ c.font = `600 10px ${font}`; c.fillText('statics not known', sx, Y2); return; }
   for(const code of stc.split(' ')){   // D12 (the owner: "Tinted text for all", "Keep 20% (Recommended)"): coloured text on a 20% tint of where it leads
     const kk = whStcKind(code), t = code === 'K162' ? 'exit' : itWhDestTxt(code)[0], dc = /^s\d+$/.test(kk) ? IT_MAP_SEC[Number(kk.slice(1))] : whClsInk(IT_WH_TYPE[code], C, C.text), tw = c.measureText(t).width + 9;
     if(sx + tw > r2) break;
-    c.fillStyle = whRgba(dc, 0.2); c.beginPath(); c.roundRect(sx, Y2 - 9.5, tw, 12.5, 3); c.fill(); c.fillStyle = dc; c.fillText(t, sx + 4.5, Y2); sx += tw + 3; }
+    c.fillStyle = whRgba(dc, 0.2); c.beginPath(); c.roundRect(sx, Y2 - 9.5, tw, 12.5, 3); c.fill(); c.fillStyle = dc; c.fillText(t, sx + 4.5, Y2);
+    if(bm && bm.codes.has(code)){ c.strokeStyle = dc; c.lineWidth = 1.2; c.beginPath(); c.roundRect(sx + 0.6, Y2 - 8.9, tw - 1.2, 11.3, 2.5); c.stroke(); }   // 111 (D2): a static with a bookmark
+    sx += tw + 3; }
 }
 // D4 (the owner: "attach pilot count to the top left corner (on the outside)", "cyan if includes the user's logged character"): a tab standing on the card's
 // top edge at the left, flat where it meets it, a person and the count; cyan with you among them (your system, or your login's character), else the online
@@ -37649,7 +37756,7 @@ function whSysCardHtml(n){
   return `<div class="sh-pilh">${escapeHtml(whName(n) + (L.length ? ' · ' + shPilCountTxt(L) : ''))}</div><div class="wh-kv">`
     + `${whKvHtml(k ? 'Security' : 'Class', k ? whSecTxt(n) : whClsName(cl) + (whShattered(n) ? ' · shattered' : ''), whShLine(n))}${whKvHtml('Effect', k ? '' : whEff(n))}`
     + `${whKvHtml('Statics', k ? '' : whStcSort(whStcOf(n).codes))}${whKvHtml('Status', [whStLabel(mk.st), mk.tag || ''].filter(Boolean).join(' · '))}${whKvHtml('Locked', mk.lock ? 'can’t be moved or removed' : '')}`
-    + `${whKvHtml('From Home', fh)}${whKvHtml('Holes', holes)}</div>${whPilsHtml(L)}<div class="sh-pilf">Click for its panel · right-click (hold on a phone) for its menu</div>`;
+    + `${whKvHtml('From Home', fh)}${whKvHtml('Holes', holes)}</div>${whBmCardHtml(n)}${whPilsHtml(L)}<div class="sh-pilf">Click for its panel · right-click (hold on a phone) for its menu</div>`;
 }
 function whLnCardHtml(m){
   const l = m.l, L = m.L, sz = m.sz, how = L.dflt ? `default: ${L.dflt}, counted from when the connection was made ${whAgo(l.t)} ago` : l.life && l.lt ? `set ${whAgo(l.lt)} ago` : '';
@@ -37716,14 +37823,14 @@ function whSumHtml(n){
     // 059 (P1): Class and Statics first (the owner: "connections change, class and statics do not."), then Connections and Signatures, used together while scanning
     + (k ? '' : `<div class="wh-ed" data-wh-ed="${Number(n)}"><label>Class<select data-f="cls">${whOptsHtml(WH_CLS_OPT, whCls(n))}</select><span class="wh-note">${escapeHtml(own ? 'changed by you' : 'from CCP’s data')}</span></label>`
       + `<label>Statics<input type="text" data-f="statics" value="${escapeHtml(s.statics)}" placeholder="e.g. D845 U210" maxlength="40" autocomplete="off"><span class="wh-stc" data-wh-stc>${whStcsHtml(so.codes)}</span>${whStcNoteHtml(so.src)}<span class="wh-note" data-wh-bad hidden>Codes are a letter and three digits, e.g. U210</span></label></div>`)
-    + `<div class="wh-cnw"><div class="wh-sub">Connections</div>${whCnListHtml(n)}</div>${whSigSecHtml(n)}`
+    + `<div class="wh-cnw"><div class="wh-sub">Connections</div>${whCnListHtml(n)}</div>${whBmSecHtml(n)}${whSigSecHtml(n)}`
     + `<div class="wh-ed" data-wh-ed="${Number(n)}"><label>Who’s there<input type="text" data-f="who" value="${escapeHtml(s.who)}" placeholder="corp or alliance ticker" maxlength="40" autocomplete="off"></label>`
     + `<label class="wide">Notes<textarea data-f="notes" rows="2" maxlength="400">${escapeHtml(s.notes)}</textarea></label></div>`
     + (rep && ((rep.sigs || []).length || (rep.raws || []).length) ? `<div class="wh-sub">Intel’s wormhole reports here</div><div class="wh-rep">${itWhSigsHtml(rep.sigs, 6)}</div>${itWhRawLinesHtml(rep.raws || [])}` : '')
     + `<div class="wh-acts"><a href="https://evemaps.dotlan.net/system/${escapeHtml(encodeURIComponent(whName(n)))}">${escapeHtml(whName(n))} on DOTLAN ↗</a>${whRmHtml(n)}</div>`
     + '<div class="wh-note">Right-click the system on the map (press and hold on a phone) for its status, tag, lock and more.</div>';
 }
-function whStHtml(n){ const k = whMk(n).st; return k ? `<span class="it-gtag wh-st st-${escapeHtml(k)}" title="Status: the box's border on the map">${escapeHtml(whStLabel(k))}</span>` : ''; }
+function whStHtml(n){ const k = whMk(n).st; return k ? `<span class="it-gtag wh-st st-${escapeHtml(k)}" title="Status: the card's colour and icon on the map">${escapeHtml(whStLabel(k))}</span>` : ''; }
 function whTagPillHtml(n){ const m = whMk(n); return m.tag ? `<span class="it-gtag wh-st${escapeHtml(m.st ? ' st-' + m.st : '')}" title="Tag">${escapeHtml(m.tag)}</span>` : ''; }
 function whEffKvHtml(n){   // 062 (E3): one row a line, under the Effect line (the panel's own label / value rows)
   if(!whEff(n)) return '';
@@ -37833,7 +37940,7 @@ function whSgPos(x){ return Number.isFinite(x.o) ? x.o : 1e6; }
 function whSigSecHtml(n){
   const S = whS, s = S.sg.sys[n], rows = s ? s.rows : [], open = S.secs.sigs, note = rows.length ? `${rows.length} · scanned ${whAge(s.t)} ago` : 'none kept';
   const sw = {k: 'lazy', label: 'Lazy update', on: S.sg.lazy, title: 'On: a paste is the whole list, and signatures missing from it go (it asks first). Off: a paste only adds and updates.'};
-  return `<div class="wh-sec">${whSecHeadHtml('sigs', 'Signatures', note, open, sw)}` + (open ? `<div class="wh-secbd" id="whSec-sigs">${whPasteHtml(n)}${whLazyAskHtml(n)}${whSgResHtml(n)}${whSgListHtml(n)}</div>` : '') + '</div>';
+  return `<div class="wh-sec">${whSecHeadHtml('sigs', 'Signatures', note, open, sw)}` + (open ? `<div class="wh-secbd" id="whSec-sigs">${whPasteHtml(n)}${whLazyAskHtml(n)}${whSgResOwnHtml(n)}${whSgListHtml(n)}</div>` : '') + '</div>';
 }
 // 091 (D1, D4; the owner: "can we get rid of the input box and treat the list area like it's the input itself?"): no box; Ctrl+V reads at once
 // (whSgPaste). The box comes back only as the fallback when the browser refused the clipboard read behind the Paste icon (P.fb), and goes after a read
@@ -37843,10 +37950,11 @@ function whPasteHtml(n){
   return `<div class="it-whp-bs" role="status">${escapeHtml(WH_PASTE_FB)}</div><div class="wh-paste" id="whPaste">` + (has ? whPasteTgHtml(true) : '') + `<textarea rows="4" data-wh-ta spellcheck="false" placeholder="Paste the Probe Scanner list (Ctrl+A, Ctrl+C in the game)" aria-label="${escapeHtml('Probe Scanner list for ' + whName(n))}">${escapeHtml(P.text)}</textarea>`
     + '<div class="it-whp-brow"><button type="button" data-wh-read>Read scan</button></div></div>';
 }
-const WH_PASTE_TIP = 'Paste a scan (Ctrl+V anywhere on this tab)';
+const WH_PASTE_TIP = 'Paste a scan or bookmarks (Ctrl+V anywhere on this tab)';
 const WH_PASTE_FB = 'This browser didn’t let the page read the clipboard. Paste the list here, then Read scan.';
 function whPasteTgHtml(open){ return `<button type="button" class="it-whp-xb" data-wh-paste aria-expanded="${escapeHtml(String(!!open))}" aria-controls="whPaste">${IT_CHEV}<span>Paste a new scan</span></button>`; }
 function whLazyAskHtml(n){ const a = whP3(n).lazyAsk; return a ? whAskHtml(`This scan would remove ${a.ids.length} of ${a.of} signatures.`, [['lazy-rm', 'Remove them'], ['lazy-keep', 'Keep them']], 'Not in this scan: ' + a.ids.join(', ')) : ''; }
+function whSgResOwnHtml(n){ return whBmRes(n) ? '' : whSgResHtml(n); }   // 111: a bookmark paste's result shows in the Bookmarks block
 function whSgResHtml(n){
   const r = whP3(n).res; if(!r) return '';
   if(r.err) return `<div class="it-whp-bs" role="status">${escapeHtml(r.err)}</div>`;
@@ -37951,6 +38059,7 @@ function whLSort(k, key){
 }
 function whLAct(k, a, btn){
   const n = whFocus(), P = whP3(n), sel = P.sel[k]; if(n === null) return;
+  if(k === 'bm'){ P.ask = {k}; whPnRedraw('[data-wh-ask="bm-no"]'); return; }   // 111: the bookmarks' trash button asks first, as every deletion
   if(a === 'edit'){ if(!sel.size) return; P.edit[k] = sel.size === 1 ? [...sel][0] : '*'; P.ask = null; whPnRedraw('[data-wh-le]'); return; }
   if(a === 'del'){ if(!sel.size) return; P.ask = {k}; P.edit[k] = null; whPnRedraw('[data-wh-ask="' + k + '-no"]'); return; }
   if(a === 'cancel'){ P.edit[k] = null; whPnRedraw(); return; }
@@ -38005,6 +38114,7 @@ function whAskAct(a){
   if(a === 'lazy-rm' || a === 'lazy-keep'){ const q = P.lazyAsk; if(q) whScanApply(n, q.text, a === 'lazy-rm' ? 'rm' : 'keep'); whPnRedraw('[data-wh-paste]'); return; }
   if(a === 'del-yes'){ P.ask = null; whRemoveAsk(n); return; }
   if(a.endsWith('-no')){ const k = a.slice(0, -3); P.ask = null; whPnRedraw(k === 'del' ? '[data-wh-del]' : '[data-wh-la="del"][data-wh-l="' + k + '"]'); return; }
+  if(a === 'bm-yes'){ P.ask = null; P.undo = {bm: whBmOf(n)}; P.res = {bm: true, txt: 'Bookmarks removed.'}; whBmPut(n, null); whPnRedraw('[data-wh-undo]'); return; }   // 111
   if(a === 'sg-yes'){
     const s = S.sg.sys[n], gone = [...P.sel.sg]; P.ask = null; P.sel.sg.clear();
     if(s){ s.rows = s.rows.filter(x => !gone.includes(x.id)); if(!s.rows.length) delete S.sg.sys[n]; whSgSave(); }
@@ -38029,6 +38139,7 @@ function whAllAct(a){
 function whScanRead(){
   const n = whFocus(); if(n === null) return; const P = whP3(n), ta = whS.el.querySelector('#whPnSum [data-wh-ta]');
   if(ta) P.text = ta.value;
+  if(!whScanRows(P.text).rows.length){ const bm = whBmParse(P.text); if(bm.rows.length){ P.open = false; P.text = ''; whBmPaste(bm); return; } }   // 111
   whScanApply(n, P.text);
   whPnRedraw(P.lazyAsk ? null : P.res && P.res.err ? '[data-wh-ta]' : '[data-wh-la="paste"]');   // 091: after a read the fallback box goes; the Paste icon keeps the focus
   if(P.lazyAsk) whAskFocus(whS.el.querySelector('#whPnSum'));
@@ -38061,9 +38172,10 @@ function whScanApply(n, text, force){
 // 091 (D1-D3, D7): a paste read into the system in focus. loud: the paste was aimed at Signatures (its section, or the Paste icon), so text that isn't a
 // scan says so; elsewhere it's left to the browser (false). A closed System panel opens and a folded Signatures section unfolds to show the result.
 function whSgPaste(text, loud){
+  const sc = whScanRows(text).rows.length, bm = sc ? null : whBmParse(text); if(bm && bm.rows.length) return whBmPaste(bm);   // 111: a Locations list; a scan is never read as one
   const n = whFocus(); if(n === null){ whMsg('Pick a system first: a paste goes to the system in focus.'); return true; }
   const S = whS, P = whP3(n), pn = S.el.querySelector('#whPnSum');
-  if(!whScanRows(text).rows.length && !loud) return false;
+  if(!sc && !loud) return false;
   const inPanel = !!(pn && pn.contains(document.activeElement)), was = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-wh-lr]');
   if(S.open !== 'sum') whPnSet('sum', true);
   if(!S.secs.sigs){ S.secs.sigs = true; whSecSave(); }
@@ -38081,11 +38193,13 @@ function whSgPaste(text, loud){
 }
 function whSgCopyText(rows){ return rows.map(x => [x.id, x.sg || 'Cosmic Signature', x.grp, x.nm, x.pct.toFixed(1) + '%', ''].join('\t')).join('\n'); }   // the game's own copy format (059's 5c)
 function whSgUndo(n){
-  const S = whS, P = whP3(n), u = P.undo; if(!u) return;
+  const S = whS, P = whP3(n), u = P.undo; if(!u) return '';
+  if('bm' in u){ P.undo = null; P.res = null; P.ask = null; whBmPut(n, u.bm); return 'Undone: the bookmarks are back as they were.'; }   // 111
   if(u.rows.length) S.sg.sys[n] = {t: u.t, rows: u.rows}; else delete S.sg.sys[n];
   for(const [k, e] of u.ends){ const l = S.st.links.find(x => whLinkKey(x.a, x.b) === k); if(!l) continue; const all = S.ends[k] || (S.ends[k] = {}); if(e) all[n] = e; else delete all[n]; if(!Object.keys(all).length) delete S.ends[k]; }
   whSgSave(); whEndSave(); S.drawKey = ''; whPaint(true);
   P.undo = null; P.res = {txt: 'Undone: the list is back as it was before the last paste.'};
+  return 'Undone: the signatures are back as they were before the last paste.';
 }
 // ---- 059 (P14-P18): Share. 046's format with `chain` beside `sys` (v stays 1, so 046's reader never calls it "from a newer version"; it reads only
 // `sys`, empty here, Q5 "Chain only"). Never in it: positions, locks and their places, src, gone marks, your location; who's there and notes only when
@@ -38909,6 +39023,13 @@ function hmNew(H, ships){
   const S = ships.map(s => ({...s, modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})).filter(s => s.modes.length);
   return {H: h, M0: h.M0, goal: H.goal, fin: H.fin, here: whName(n), there: o !== null ? whName(o) : 'the other side', ships: S, P: hmPoss(h.M0, H.st), obs: H.st, hist: [], done: '', reset: false, free: [], part: null};
 }
+// 103 (D3, the owner: "Shown step when ≤ half as risky (Recommended)"): nothing is safe, and the least stuck step with a finisher has at most th times
+// the stuck and the risk odds of the least stuck one without (one of them lower)
+function hmFinLess(C, nf, th){
+  if(C.some(c => c.risk === 0)) return false;
+  const by = (a, b) => a.stuck - b.stuck || a.risk - b.risk, n = nf.slice().sort(by)[0], f = C.filter(c => c.fin).sort(by)[0];
+  return !!(n && f && f.stuck <= n.stuck * th && f.risk <= n.risk * th && (f.stuck < n.stuck || f.risk < n.risk));
+}
 const hmCmp = (a, b) => { for(let k = 0; k < a.length; k++) if(a[k] !== b[k]) return a[k] - b[k]; return 0; };
 // the next step: {g: [{i, mo}] lightest first, dir, m, risk, stuck, col, need, wait, safe, home, lastIn, fast}; {none} when no ship can jump;
 // null once done. 072 (the owner: "% chance that it closes behind <ship> should clarify if it means close on the wrong side of the connection or if
@@ -38945,7 +39066,8 @@ function hmNext(pl, now, o){
         // all in, Crit: closing on the last one is everyone home and the hole gone; part of them: closing strands the rest
         const risk = hmShare(P, close ? pre : m), stuck = close ? risk : all ? hmShare(P, pre) : risk;
         const keep = close ? hmLe(P, m) + (P.length - hmLe(P, m + light)) : 0;   // after it: closed, or the next trip over still safe
-        const k = [risk > 0 ? 1 : 0, stuck, risk, fin(g), all ? 0 : 1, -keep, -m]; if(!best || hmCmp(k, best.k) < 0) best = {g, k, risk, stuck, need: close ? pre : m};
+        // 103 (D1): coming home to close, a way that closes the hole now counts twice, so nobody is sent home in ZPME (which never closes it) to go out again
+        const k = [risk > 0 ? 1 : 0, stuck, risk, fin(g), all ? 0 : 1, -(keep + (close ? hmLe(P, m) : 0)), -m]; if(!best || hmCmp(k, best.k) < 0) best = {g, k, risk, stuck, need: close ? pre : m};
         if(A) A.push({g, k, risk, stuck, need: close ? pre : m});
       }
     }
@@ -38967,7 +39089,8 @@ function hmNext(pl, now, o){
   // a finisher is kept until it's needed: once the hole says less than 10%, when nothing else can jump, when it's the only safe step (080 D1: every
   // group without it risky, one with it safe; the owner: "Roll and Crit (Recommended)"; it stays a finisher afterwards, D3), or when a saved run of
   // the older page sent it (Send X instead, 072 decision 6, replayed as {t: 'free'}); the owner: "shouldn't the heron be saved until the end in this case?"
-  const nf = C.filter(c => !c.fin), finSafe = !nf.some(c => c.risk === 0) && C.some(c => c.risk === 0), pool = pl.obs === 'critical' || !nf.length || finSafe ? C : nf;   // LESSON #190
+  // 103 (D3, D4): also when nothing is safe and its step is at most half as risky as the best without it (hmFinLess), Roll and Crit
+  const nf = C.filter(c => !c.fin), finSafe = !nf.some(c => c.risk === 0) && C.some(c => c.risk === 0), pool = pl.obs === 'critical' || !nf.length || finSafe || hmFinLess(C, nf, 0.5) ? C : nf;   // LESSON #190
   const fk = finSafe ? 'fn' : 'fin';   // D2: the only safe steps hold a finisher: the fewest finishers first, then the heaviest
   pool.sort((a, b) => (a.risk > 0) - (b.risk > 0) || (a.risk > 0 ? a.stuck - b.stuck || a.risk - b.risk || a.m - b.m : a[fk] - b[fk] || b.m - a.m) || a.g.length - b.g.length);   // safe: no finisher first, then heaviest; risky: least stuck, least risk
   const best = pool[0], fr = best.wait ? pool.find(c => c.risk === best.risk && c[fk] <= best[fk] && !c.wait && c.m >= best.m * 0.75) : null;   // a free group nearly as heavy beats a wait
@@ -40025,7 +40148,8 @@ function shMap(id, name){   // a shared map's record in memory (made from its ca
   if(sh.maps[id]) return sh.maps[id];
   const c = whJson(SH_MAP_PRE + id), m = sh.maps[id] = {id, name: whTxt(name, 32) || 'Shared map', role: '', seq: -1, base: null, page: null, shown: null, pend: [],
     ws: null, conn: 'off', why: '', who: [], here: [], acl: null, tries: 0, timer: 0, prev: false};
-  if(c){ const b = shWireRead(c.base); if(b){ m.base = b; m.seq = Number.isInteger(c.seq) ? c.seq : -1; m.role = SH_ROLES.includes(c.role) ? c.role : ''; if(c.name) m.name = whTxt(c.name, 32) || m.name; m.page = shFromWire(b, null); } }
+  if(c){ const b = shWireRead(c.base); if(b){ m.base = b; m.seq = Number.isInteger(c.seq) && c.base.bms ? c.seq : -1;   // 111: a copy an older page kept has no bookmarks and never saw their changes: ask for the whole map
+     m.role = SH_ROLES.includes(c.role) ? c.role : ''; if(c.name) m.name = whTxt(c.name, 32) || m.name; m.page = shFromWire(b, null); } }
   return m;
 }
 function shCacheSave(m){
@@ -40041,17 +40165,17 @@ function shRoText(m){
   return `${m.name} is offline: read-only until it’s back. Your own map still works.`;
 }
 // ---- kept apart (D4-D6): one switch of the whole map state; your own map aside while a shared one is in front
-function shTake(){ const S = whState(); return {st: S.st, mk: S.mk, sg: S.sg, ends: S.ends}; }
-function shPut(P){ const S = whState(); S.st = P.st; S.mk = P.mk; S.sg = P.sg; S.ends = P.ends; }
+function shTake(){ const S = whState(); return {st: S.st, mk: S.mk, sg: S.sg, ends: S.ends, bm: S.bm}; }
+function shPut(P){ const S = whState(); S.st = P.st; S.mk = P.mk; S.sg = P.sg; S.ends = P.ends; S.bm = P.bm || null; }
 function shSwitch(id){
   const S = whState(); id = id || ''; if(sh.front === id) return;
   const cur = shTake();
   if(!sh.front) sh.aside = cur; else { const o = shFront(); if(o){ o.page = cur; shCacheSave(o); shClose(o); } }
   sh.front = id; sh.ask = ''; sh.sel.clear(); sh.q = ''; sh.addOpen = false; sh.addDone = null; sh.addErr = '';
   let nx;
-  if(id){ const m = shMap(id); nx = m.page || {st: whBlank(), mk: {}, sg: {v: 1, lazy: false, sort: {k: 'ty', d: 1}, sys: {}}, ends: {}}; m.shown = shToWire(nx); }
-  else { nx = sh.aside || {st: whRead(), mk: {}, sg: null, ends: null}; sh.aside = null; }
-  shPut(nx); if(!S.sg) S.sg = whSgRead(S.st.sys); if(!S.ends) S.ends = whEndRead(S.st); if(!id && !Object.keys(S.mk).length) S.mk = whMkRead(S.st.sys);
+  if(id){ const m = shMap(id); nx = m.page || {st: whBlank(), mk: {}, sg: {v: 1, lazy: false, sort: {k: 'ty', d: 1}, sys: {}}, ends: {}, bm: {}}; m.shown = shToWire(nx); }
+  else { nx = sh.aside || {st: whRead(), mk: {}, sg: null, ends: null, bm: null}; sh.aside = null; }
+  shPut(nx); if(!S.sg) S.sg = whSgRead(S.st.sys); if(!S.ends) S.ends = whEndRead(S.st); if(!S.bm) S.bm = whBmRead(S.st.sys); if(!id && !Object.keys(S.mk).length) S.mk = whMkRead(S.st.sys);
   S.sel = null; S.pn = {}; S.drawKey = ''; S.p3 = whP3Blank(null); if(S.M){ S.M.group.clear(); S.M.cam = null; S.M.P = new Map(); }
   if(typeof tabLinkSet === 'function') tabLinkSet('wh', id ? '#whmap=' + id : null);   // D13: the Wormholes tab's link while a shared map is in front
   sh.share = null; sh.shEdit = ''; sh.shPick = null; sh.shOff = null;   // 107: read again (another tab may have answered)
@@ -40063,15 +40187,15 @@ function shSwitch(id){
 // inside write your own map's keys; nothing is drawn until it's back
 function shOnOwn(fn){
   if(!sh.front || sh.swap) return fn();
-  const keep = shTake(), f = sh.front, S = whState(), own = sh.aside || {st: whRead(), mk: whMkRead(whRead().sys), sg: null, ends: null};
-  shPut(own); if(!S.sg) S.sg = whSgRead(S.st.sys); if(!S.ends) S.ends = whEndRead(S.st);
+  const keep = shTake(), f = sh.front, S = whState(), own = sh.aside || {st: whRead(), mk: whMkRead(whRead().sys), sg: null, ends: null, bm: null};
+  shPut(own); if(!S.sg) S.sg = whSgRead(S.st.sys); if(!S.ends) S.ends = whEndRead(S.st); if(!S.bm) S.bm = whBmRead(S.st.sys);
   sh.front = ''; sh.swap = true;
   try{ return fn(); }
   finally{ sh.aside = shTake(); shPut(keep); sh.front = f; sh.swap = false; S.drawKey = ''; }
 }
 // ---- the wire: the server's form of a map ({sys, links, sigs, ends, pos}, server/core/map.mjs) from the page's, and back
 function shToWire(P){
-  const W = {sys: {}, links: {}, sigs: {}, ends: {}, pos: {}};
+  const W = {sys: {}, links: {}, sigs: {}, ends: {}, pos: {}, bms: {}};
   for(const [k, s] of Object.entries(P.st.sys)){
     const f = {}, m = P.mk[k] || {}, at = m.lock && m.at ? m.at : P.st.pos[k], p = {};
     if(s.cls) f.cls = s.cls; if(s.statics) f.statics = s.statics; if(s.notes) f.notes = s.notes; if(s.who) f.who = s.who; if(m.st) f.st = m.st; if(m.tag) f.tag = m.tag;
@@ -40089,6 +40213,7 @@ function shToWire(P){
     for(const r of s.rows) o[r.id] = {sg: r.sg, grp: r.grp, nm: r.nm, pct: r.pct};
     if(Object.keys(o).length) W.sigs[k] = o;
   }
+  for(const [k, e] of Object.entries(P.bm || {})) if(W.sys[k]) W.bms[k] = {t: e.t, rows: e.rows};   // 111
   return W;
 }
 // the page's form, keeping what only this browser knows (when each item was first seen, a signature row's place in the last paste)
@@ -40118,7 +40243,8 @@ function shFromWire(W, prev){
     const R = Object.entries(rows).map(([id, f]) => { const o = om.get(id), r = {id, sg: f.sg || '', grp: f.grp || '', nm: f.nm || '', pct: Number(f.pct) || 0, f: o ? o.f : now, t: o ? o.t : now}; if(o && o.o !== undefined) r.o = o.o; return r; });
     if(R.length) sg.sys[k] = {t: os ? os.t : now, rows: R};
   }
-  return {st, mk, sg, ends};
+  const bm = {}; for(const [k, e] of Object.entries(W.bms)) if(st.sys[k] && now - e.t < WH_BM_MS) bm[k] = e;   // 111: never one past its 24 hours
+  return {st, mk, sg, ends, bm};
 }
 // what changed between two wire copies, as the server's ops (1a section 4): adds first, removals last; an emptied field sends '' (D9)
 function shDiff(A, B){
@@ -40132,6 +40258,9 @@ function shDiff(A, B){
   for(const k of Object.keys(B.sys)){ const ra = A.sigs[k] || {}, rb = B.sigs[k] || {};
     for(const [id, f] of Object.entries(rb)) if(J(ra[id]) !== J(f)) ops.push({op: 'sig', sys: N(k), id, f});
     if(A.sys[k]) for(const id of Object.keys(ra)) if(!rb[id]) ops.push({op: 'sig-', sys: N(k), id}); }
+  // 111: a list is sent whole; its own time only when it isn't a fresh paste (an undo), so the server doesn't make an old list new
+  for(const [k, e] of Object.entries(B.bms)) if(J(A.bms[k]) !== J(e)) ops.push({op: 'bm', sys: N(k), rows: e.rows, ...(Date.now() - e.t > 5000 ? {t: e.t} : {})});
+  for(const k of Object.keys(A.bms)) if(!B.bms[k] && B.sys[k]) ops.push({op: 'bm-', sys: N(k)});
   for(const k of Object.keys(A.links)){ const [a, b] = ab(k); if(!B.links[k] && B.sys[a] && B.sys[b]) ops.push({op: 'link-', a, b}); }
   for(const k of Object.keys(A.sys)) if(!B.sys[k]) ops.push({op: 'sys-', id: N(k)});
   return ops;
@@ -40169,6 +40298,8 @@ function shCheck(op){
     case 'end': return n(op.a) && n(op.b) && (op.at === op.a || op.at === op.b) && shFields(op.f, SH_END_F) ? {op: 'end', a: op.a, b: op.b, at: op.at, f: shFields(op.f, SH_END_F)} : null;
     case 'sig': return n(op.sys) && WH_SIG_RX.test(op.id || '') && shFields(op.f, SH_SIG_F) ? {op: 'sig', sys: op.sys, id: op.id, f: shFields(op.f, SH_SIG_F)} : null;
     case 'sig-': return n(op.sys) && WH_SIG_RX.test(op.id || '') ? {op: 'sig-', sys: op.sys, id: op.id} : null;
+    case 'bm': { const rows = whBmRows(op.rows); return n(op.sys) && rows.length ? {op: 'bm', sys: op.sys, rows, t: Number.isInteger(op.t) && op.t > 0 ? op.t : Date.now()} : null; }   // 111
+    case 'bm-': return n(op.sys) ? {op: 'bm-', sys: op.sys} : null;
     case 'clear': return {op: 'clear'};
   }
   return null;
@@ -40181,29 +40312,32 @@ function shApply(W, op){
     case 'sys+': W.sys[op.id] = W.sys[op.id] || {}; if(op.f) shPutF(W.sys[op.id], op.f); break;
     case 'sys': if(W.sys[op.id]) shPutF(W.sys[op.id], op.f); break;
     case 'pos': if(W.sys[op.id]){ const p = W.pos[op.id] || (W.pos[op.id] = {}); shPutF(p, Object.fromEntries(['at', 'lock'].filter(x => x in op).map(x => [x, op[x]]))); if(!Object.keys(p).length) delete W.pos[op.id]; } break;
-    case 'sys-': delete W.sys[op.id]; delete W.sigs[op.id]; delete W.pos[op.id]; for(const x of Object.keys(W.links)){ const [a, b] = x.split('-').map(Number); if(a === op.id || b === op.id){ delete W.links[x]; delete W.ends[x]; } } break;
+    case 'sys-': delete W.sys[op.id]; delete W.sigs[op.id]; delete W.pos[op.id]; delete W.bms[op.id]; for(const x of Object.keys(W.links)){ const [a, b] = x.split('-').map(Number); if(a === op.id || b === op.id){ delete W.links[x]; delete W.ends[x]; } } break;
     case 'link+': if(W.sys[op.a] && W.sys[op.b]){ W.links[k] = W.links[k] || {}; if(op.f) shPutF(W.links[k], op.f); } break;
     case 'link': if(W.links[k]) shPutF(W.links[k], op.f); break;
     case 'link-': delete W.links[k]; delete W.ends[k]; break;
     case 'end': if(W.links[k]){ const e = W.ends[k] || (W.ends[k] = {}), x = e[op.at] || (e[op.at] = {}); shPutF(x, op.f); if(!Object.keys(x).length) delete e[op.at]; if(!Object.keys(e).length) delete W.ends[k]; } break;
     case 'sig': if(W.sys[op.sys]){ const r = W.sigs[op.sys] || (W.sigs[op.sys] = {}); r[op.id] = r[op.id] || {}; shPutF(r[op.id], op.f); } break;
     case 'sig-': if(W.sigs[op.sys]){ delete W.sigs[op.sys][op.id]; if(!Object.keys(W.sigs[op.sys]).length) delete W.sigs[op.sys]; } break;
-    case 'clear': W.sys = {}; W.links = {}; W.sigs = {}; W.ends = {}; W.pos = {}; break;
+    case 'bm': if(W.sys[op.sys]) W.bms[op.sys] = {t: op.t || Date.now(), rows: op.rows}; break;   // 111
+    case 'bm-': delete W.bms[op.sys]; break;
+    case 'clear': W.sys = {}; W.links = {}; W.sigs = {}; W.ends = {}; W.pos = {}; W.bms = {}; break;
   }
 }
 // a whole map from the server or the cache: rebuilt op by op through shCheck, so a bad item is dropped and the rest kept
 function shWireRead(o){
   if(!o || typeof o !== 'object') return null;
-  const W = {sys: {}, links: {}, sigs: {}, ends: {}, pos: {}}, tryOp = (op) => { const c = shCheck(op); if(c) shApply(W, c); }, obj = (x) => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+  const W = {sys: {}, links: {}, sigs: {}, ends: {}, pos: {}, bms: {}}, tryOp = (op) => { const c = shCheck(op); if(c) shApply(W, c); }, obj = (x) => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
   for(const [k, f] of Object.entries(obj(o.sys)).slice(0, WH_SYS_MAX)) tryOp(Object.keys(obj(f)).length ? {op: 'sys+', id: Number(k), f} : {op: 'sys+', id: Number(k)});
   for(const [k, p] of Object.entries(obj(o.pos))) tryOp({op: 'pos', id: Number(k), ...obj(p)});
   for(const [k, f] of Object.entries(obj(o.links)).slice(0, WH_LINK_MAX)){ const [a, b] = k.split('-').map(Number); if(k === whLinkKey(a, b)) tryOp(Object.keys(obj(f)).length ? {op: 'link+', a, b, f} : {op: 'link+', a, b}); }
   for(const [k, e] of Object.entries(obj(o.ends))){ const [a, b] = k.split('-').map(Number); for(const [n, f] of Object.entries(obj(e))) tryOp({op: 'end', a, b, at: Number(n), f}); }
   for(const [k, rows] of Object.entries(obj(o.sigs))) for(const [id, f] of Object.entries(obj(rows)).slice(0, WH_SG_ROWS)) tryOp({op: 'sig', sys: Number(k), id, f});
+  for(const [k, e] of Object.entries(obj(o.bms)).slice(0, WH_BM_SYS)) tryOp({op: 'bm', sys: Number(k), ...obj(e)});   // 111
   return W;
 }
 const shClone = (W) => JSON.parse(JSON.stringify(W));
-function shView(m){ const W = shClone(m.base || {sys: {}, links: {}, sigs: {}, ends: {}, pos: {}}); for(const p of m.pend) for(const op of p.ops) shApply(W, op); return W; }
+function shView(m){ const W = shClone(m.base || {sys: {}, links: {}, sigs: {}, ends: {}, pos: {}, bms: {}}); for(const p of m.pend) for(const op of p.ops) shApply(W, op); return W; }
 // the map as the server has it plus what you sent and it hasn't confirmed yet; drawn again when it is the one in front (one repaint a message)
 function shRefresh(m){
   const W = shView(m);
@@ -40427,7 +40561,7 @@ function shMapsHtml(){
   h += '</div>';
   if(!shHost()) h += `<div class="wh-note sh-priv-l">${escapeHtml('Shared maps work only on threatvector.space.')}</div>`;
   else if(!sso.who) h += `<div class="wh-note sh-priv-l">${escapeHtml('Log in with EVE, or pick a character, on your profile’s Characters tab to make, join or open a shared map.')}</div>`;
-  return h + `<div class="wh-note sh-priv-l">${escapeHtml('A shared map’s chain, labels, notes and layout are kept on Threat Vector’s server until an Admin deletes it; your own map stays in this browser.')}</div>`;
+  return h + `<div class="wh-note sh-priv-l">${escapeHtml('A shared map’s chain, labels, notes and layout are kept on Threat Vector’s server until an Admin deletes it, bookmarks for 24 hours; your own map stays in this browser.')}</div>`;
 }
 function shFormHtml(){
   const off = !shHost() || !sso.who;
@@ -41078,7 +41212,7 @@ function whWire(el){
     if(d.whSec){ whS.secs.sigs = !whS.secs.sigs; whSecSave(); whPnRedraw('[data-wh-sec="sigs"]'); return; }
     if(d.whPaste !== undefined){ const P = whP3(whFocus()), o = b.getAttribute('aria-expanded') !== 'true'; P.open = o; if(o) P.res = null; whPnRedraw(o ? '[data-wh-ta]' : '[data-wh-paste]'); return; }
     if(d.whRead !== undefined){ whScanRead(); return; }
-    if(d.whUndo !== undefined){ whSgUndo(whFocus()); whPnRedraw('[data-wh-paste]'); return; }
+    if(d.whUndo !== undefined){ const u = whP3(whFocus()).undo, t = whSgUndo(whFocus()); if(u && 'bm' in u) whMsg(t); whPnRedraw('[data-wh-paste]'); return; }   // 111: the Bookmarks block may be gone with its result, so it's said on the map
     if(d.whLa){ whLAct(d.whL, d.whLa, b); return; }
     if(d.whLs){ whLSort(d.whL, d.whLs); return; }
     if(b.closest('.wh-pop[data-pop="share"]') && whShareClick(b)) return;   // 059 (P14): Share's Export / Import (046's boxes)
@@ -41187,7 +41321,7 @@ function whWireKeys(el){
     if(!(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey) return;
     const t = document.activeElement, key = String(ev.key).toLowerCase(); if(whKeyOff(t)) return;   // the key can arrive as "A" (the plan's Sources)
     if(key === 'a'){ const k = whKeyList(t); if(!k || (k === 'sg' && !whS.sg.sys[whFocus()])) return; ev.preventDefault(); whLAll(k, true); return; }   // the select-all box's job
-    if(key === 'z' && !ev.repeat){ const n = whFocus(); if(n === null || !whP3(n).undo) return; ev.preventDefault(); whSgUndo(n); whPnRedraw(); whMsg('Undone: the signatures are back as they were before the last paste.'); }
+    if(key === 'z' && !ev.repeat){ const n = whFocus(); if(n === null || !whP3(n).undo) return; ev.preventDefault(); const t = whSgUndo(n); whPnRedraw(); whMsg(t); }
   });
   document.addEventListener('copy', (ev) => {
     const t = ev.target; if(whKeyOff(t) || whKeyList(t) !== 'sg') return;

@@ -17,6 +17,8 @@ todo-inbox/
 !/apple-touch-icon.png
 # - old copies of the page
 index-[0-9]*.html
+# - a changed copy of the page a check is using, left behind when its run was cut off (LESSON #200)
+/tmp????????.html
 # Python caches
 __pycache__/
 *.pyc

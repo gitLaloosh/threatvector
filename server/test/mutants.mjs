@@ -32,6 +32,14 @@ const MUTANTS = [
   ['107: no translation for proto 2', 'core/rules.mjs', "if(!(ver < PROTO) || !m || typeof m !== 'object') return m;", 'return m;'],
   ['095: every socket sent the same version', 'worker.mjs', 'const v = s.ver || PROTO;', 'const v = PROTO;'],
   ['095 (D16): a life without a time keeps the old lt', 'core/map.mjs', "if(o.f && o.f.life !== undefined && o.f.lt === undefined) o.f = {...o.f, lt: ''};", ''],
+  // 111 (a system's bookmarks)
+  ['111: the page\'s clock trusted', 'core/map.mjs', 'op.t !== undefined && op.t <= now ? op.t : now', 'op.t !== undefined ? op.t : now'],
+  ['111: an undo made a fresh list', 'core/map.mjs', 'op.t !== undefined && op.t <= now ? op.t : now', 'now'],
+  ['111: the label let through', 'core/rules.mjs', ' && Object.keys(r).length === 3', ''],
+  ['111: a removed system\'s bookmarks kept', 'core/map.mjs', ' delete S.bms[op.id];', ''],
+  ['111: no limit on the systems with a list', 'core/map.mjs', "if(!S.bms[op.sys] && Object.keys(S.bms).length >= BM_SYS) return 'map-full';", ''],
+  ['111: a day-old list handed out on a quiet map', 'core/room.mjs', '      bmOld(this.S, now);   // 111', '      // 111'],
+  ['111: bms in every answer, a list or not', 'core/room.mjs', '...(Object.keys(bms).length ? {bms} : {})', 'bms'],
   // 107 (delivery 4a, plan section 9 S1-S18)
   ['107 S1: a bad token kept', 'worker.mjs', "vs.forEach((v, i) => { if(v.err) bad.push(i); else if(!seen.has(v.char)){", "vs.forEach((v, i) => { if(v.err){ bad.push(i); good.push({char: 9999, name: 'x'}); } else if(!seen.has(v.char)){"],
   ['107 S2: {token} refused', 'worker.mjs', "const L = Array.isArray(b.tokens) ? b.tokens : b.token !== undefined ? [b.token] : null;", "const L = Array.isArray(b.tokens) ? b.tokens : null;"],

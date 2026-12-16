@@ -175,6 +175,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #188 A menu drawn in <body> is outside every panel: a panel that closes on an outside press closes under its own menu. When a panel opens the shared menu (ctxMenuOpen), its outside-press rule must skip `.ctx-menu`; test it with a real pointer press, not `element.click()`.
 - #192 What belongs to a sticky bar goes inside it: a question drawn just after a pinned line scrolls away behind it. Check it with its box scrolled, on a phone, where the box scrolls.
 - #195 A timer that holds the element pressed loses it when the view redraws before it fires: keep its key and look it up again. And a check that flakes only under load can be the page's own race (find it by running copies at once)
+- #200 A long job that reports only at its end loses everything when it is cut off: save each piece as it finishes, carry on from what was saved, and never let an unfinished run read as a pass.
 - #199 Controls moved into another container take on its rules; a mutant that dies on the check's own error wasn't caught: the setup steps moved into Intel's settings met "don't redraw the settings in use", and Choose folder showed nothing. Go through one whole first use by hand, and count a mutant as caught only when a case says why, never on a timeout.
 
 **Checks and test machinery**
@@ -3242,3 +3243,18 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   its key holds) and check each for the controls moving in. Then go through a whole first use on a fresh page by clicks alone, forcing nothing.
   In a mutant run count only a case's own words as a catch: an exception or a timeout means the case has to say what the user would miss. See
   also #120, #152, #188, #195.
+
+## 200. A long job that reports only at its end loses everything when it is cut off: save each piece as it finishes
+
+- **What happened (build queues 105, 106 and 110, 2026-12-13 to 15):** a full check run takes over two hours, and a command in the build session's
+  environment is stopped at two; the environment also restarts now and then. `run_checks.py` kept every result in memory and printed them after the
+  last check, so a run stopped at 1:59 had nothing to show. Three deliveries worked around it by hand (two half runs, then one check at a time with
+  each result written down), each session finding its own way, with ledger rows written by hand.
+- **How it was caught:** the owner, 2026-12-15: "the last few builds have had issues w/ running past the two hour limit on your end. can we make sure
+  something is in place to avoid losing results from the work that's done prior to it running out of time?"
+- **Do this instead:** print and save each result the moment it is known, on disk, tied to a hash of exactly the files it was about; running the same
+  command again takes those and does the rest (`run_checks.py`, `Saved`, `run_pages`). Stop on purpose before the limit, starting nothing that may not
+  end in time, and say "NOT FINISHED" with its own exit code: a part of a run must never read as a pass. Nothing that failed is kept as done, and
+  what failed before and passes now on the same files is called flaky. Test it by killing a real run: that showed the checks' own temporary copies of
+  the page, left in the repo, would have changed the hash and thrown everything away; and its first full run failed on one stale check, whose mending
+  would have thrown away 120 good results, so each result's hash now covers only what that check uses. See also #115, #116, #168.

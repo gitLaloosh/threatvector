@@ -31,7 +31,7 @@
   <h2>Steps</h2>
   <div class="row"><button data-a="auth">1 · Auth</button><span class="sys">every saved character's token (107): shows own, bad and creator; copies your character id</span></div>
   <div class="row"><button data-a="newmap">2 · New map</button><label>name <input id="mapname" value="Test" size="16"></label><label>map id <input id="mapid" size="66"></label></div>
-  <div class="row"><button data-a="connect">3 · Connect</button><button data-a="add">4 · Add a system</button><button data-a="mark">5 · Status, tag, note, place</button><button data-a="bad">5 · Too-long tag</button><button data-a="close" class="quiet">Close socket</button></div>
+  <div class="row"><button data-a="connect">3 · Connect</button><button data-a="add">4 · Add a system</button><button data-a="mark">5 · Status, tag, note, place</button><button data-a="bad">5 · Too-long tag</button><button data-a="bm">Bookmarks (111)</button><button data-a="close" class="quiet">Close socket</button></div>
   <div class="row"><button data-a="acl">6 · Set role</button><label>character id <input id="who" size="12"></label><select id="role"><option value="viewer">viewer</option><option value="member">member</option><option value="manager">manager</option><option value="admin">admin</option><option value="blocked">blocked</option><option value="">remove from the list</option></select></div>
   <div class="row"><button data-a="here">Pilots here (092, 107)</button><button data-a="reuse">7 · Reuse a ticket</button><button data-a="mine">8 · My maps</button><button data-a="del">10 · Delete the map</button><button data-a="clear" class="quiet">Clear the log</button></div>
 </section>
@@ -125,6 +125,7 @@ const acts = {
   add(){ send({t: 'ops', id: 1, ops: [{op: 'sys+', id: 31000005}]}); },
   mark(){ send({t: 'ops', id: 2, ops: [{op: 'sys', id: 31000005, f: {st: 'home', tag: 'Test', notes: 'hello'}}, {op: 'pos', id: 31000005, at: [100, 50], lock: true}]}); },
   bad(){ send({t: 'ops', id: 3, ops: [{op: 'sys', id: 31000005, f: {tag: 'TOOLONGTAG'}}]}); },
+  bm(){ send({t: 'ops', id: 4, ops: [{op: 'bm', sys: 31000005, rows: [{sig: 'ABC', to: 'c2', type: 'D382'}, {sig: 'DEF', to: 'ls', type: ''}]}]}); },   // 111: everyone gets it back with the server's time `t`; after 4 · Add a system
   acl(){
     const id = Number($('who').value.trim());
     if(!Number.isInteger(id) || id <= 0){ say('err', 'type a character id first (the other character\'s Auth puts it on its clipboard)'); return; }

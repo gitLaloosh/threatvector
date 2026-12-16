@@ -92,7 +92,7 @@ PROBE = """() => {
   R.cls = {}; for(const k of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c13', 'th']){ const n = {c1: S.c1, c2: S.c2, c3: S.c3w, c4: S.home, c5: S.c5p, c6: S.c6b, c13: S.c13, th: S.th}[k];
     const o = inCard(card(n), n).find(o => Math.abs(o.y - (__at(n).y + 14.5)) < 0.6 && o.t === whClsName(k)); R.cls[k] = o ? [o.st, k === 'c13' || k === 'th' ? C.sp : C.cls[k]] : null; }
   // 3. statics on c2's card: its texts on row 2 and the chips' fills
-  { const ops = card(S.c2), p2 = __at(S.c2), row = inCard(ops, S.c2).filter(o => Math.abs(o.y - (p2.y + 33)) < 0.6 && o.t !== '→');
+  { const ops = card(S.c2), p2 = __at(S.c2), row = inCard(ops, S.c2).filter(o => Math.abs(o.y - (p2.y + 33)) < 0.6);
     R.stc = row.map(o => [o.t, o.st]); R.stcFills = ops.filter(o => o.k === 'fill').map(o => o.st); }
   // 4. Drifter cards
   R.dr = [S.d1, S.d2, S.d3, S.d4, S.d6].map(n => { const ops = inCard(card(n), n), p = __at(n), r1 = ops.filter(o => Math.abs(o.y - (p.y + 14.5)) < 0.6), r2 = ops.filter(o => Math.abs(o.y - (p.y + 33)) < 0.6);

@@ -1,10 +1,10 @@
 // One shared map's state (build queue 089, from the research prototype). The server numbers every change on arrival (never the members'
 // clocks) and applies it per field, last to arrive wins. Removals are explicit ops and leave a removal record so an edit made against an older
 // copy can't bring the item back; only an explicit add ("sys+" / "link+") does. The snapshot holds no authors (DLA 9.5).
-import {SYS_MAX, LINK_MAX, SIG_ROWS, SIG_TOTAL, SYS_F, LINK_F, END_F, SIG_F, POS_F, sysOk, sigIdOk, fields} from './rules.mjs';
+import {SYS_MAX, LINK_MAX, SIG_ROWS, SIG_TOTAL, SYS_F, LINK_F, END_F, SIG_F, POS_F, BM_SYS, BM_MS, sysOk, sigIdOk, bmRows, fields} from './rules.mjs';
 export const lk = (a, b) => a < b ? `${a}-${b}` : `${b}-${a}`;
 export const GONE_MS = 72 * 3600e3;   // removal records kept 72 h (panel review)
-export function blank(){ return {seq: 0, sys: {}, links: {}, sigs: {}, ends: {}, pos: {}, gone: {}}; }
+export function blank(){ return {seq: 0, sys: {}, links: {}, sigs: {}, ends: {}, pos: {}, bms: {}, gone: {}}; }
 function sigCount(S){ let n = 0; for(const r of Object.values(S.sigs)) n += Object.keys(r).length; return n; }
 // 095 (D16): a life written without when it was set clears the old time (a proto-1 page never sends one), so a stale time never counts down a new value
 function lifeLt(o){ if(o.f && o.f.life !== undefined && o.f.lt === undefined) o.f = {...o.f, lt: ''}; return o; }
@@ -12,7 +12,7 @@ function put(o, f){ for(const [k, v] of Object.entries(f)) if(v === '') delete o
 // apply one op (already shape-checked by check()) to S; returns the op as stored and sent on, or an error string. now: the server's clock.
 export function apply(S, op, now){
   const g = (k) => S.gone[k] && now - S.gone[k] < GONE_MS;
-  S.pos = S.pos || {};
+  S.pos = S.pos || {}; S.bms = S.bms || {};
   switch(op.op){
     case 'sys+': {   // add a system (a jump, or + Add): brings back a removed one
       if(!S.sys[op.id]){ if(Object.keys(S.sys).length >= SYS_MAX) return 'map-full'; S.sys[op.id] = {}; }
@@ -34,7 +34,7 @@ export function apply(S, op, now){
     }
     case 'sys-': {   // remove a system, its connections, signatures, ends and place
       if(!S.sys[op.id]) return 'no-such-system';
-      delete S.sys[op.id]; delete S.sigs[op.id]; delete S.pos[op.id]; S.gone['s' + op.id] = now;
+      delete S.sys[op.id]; delete S.sigs[op.id]; delete S.pos[op.id]; delete S.bms[op.id]; S.gone['s' + op.id] = now;
       for(const k of Object.keys(S.links)){ const [a, b] = k.split('-').map(Number); if(a === op.id || b === op.id){ delete S.links[k]; delete S.ends[k]; S.gone['l' + k] = now; } }
       return op;
     }
@@ -77,10 +77,25 @@ export function apply(S, op, now){
       delete S.sigs[op.sys][op.id];
       return op;
     }
+    case 'bm': {   // 111: a system's bookmarks, the whole list (N3, the owner: "Their paste replaces it (Recommended)")
+      if(!S.sys[op.sys]) return 'no-such-system';
+      // stamped with the server's clock; an undo sends back the time of the list it restores (op.t), so an old list doesn't become a fresh one
+      const t = op.t !== undefined && op.t <= now ? op.t : now;
+      if(now - t >= BM_MS) return 'too-old';
+      bmOld(S, now);
+      if(!S.bms[op.sys] && Object.keys(S.bms).length >= BM_SYS) return 'map-full';
+      S.bms[op.sys] = {t, rows: op.rows};
+      return {...op, t};
+    }
+    case 'bm-': {
+      if(!S.bms[op.sys]) return 'no-such-list';
+      delete S.bms[op.sys];
+      return op;
+    }
     case 'clear': {   // Remove all (Admin only: checked by the caller); the snapshot before it is kept for Restore
       for(const id of Object.keys(S.sys)) S.gone['s' + id] = now;
       for(const k of Object.keys(S.links)) S.gone['l' + k] = now;
-      S.sys = {}; S.links = {}; S.sigs = {}; S.ends = {}; S.pos = {};
+      S.sys = {}; S.links = {}; S.sigs = {}; S.ends = {}; S.pos = {}; S.bms = {};
       return op;
     }
   }
@@ -106,10 +121,16 @@ export function check(op){
     case 'end': return n(op.a) && n(op.b) && op.a !== op.b && n(op.at) && fields(op.f, END_F) ? {op: 'end', a: op.a, b: op.b, at: op.at, f: fields(op.f, END_F)} : null;
     case 'sig': return n(op.sys) && sigIdOk(op.id) && fields(op.f, SIG_F) ? {op: 'sig', sys: op.sys, id: op.id, f: fields(op.f, SIG_F)} : null;
     case 'sig-': return n(op.sys) && sigIdOk(op.id) ? {op: 'sig-', sys: op.sys, id: op.id} : null;
+    case 'bm': {   // {op: 'bm', sys, rows, t?}
+      if(!n(op.sys) || Object.keys(op).some(k => !['op', 'sys', 'rows', 't'].includes(k)) || (op.t !== undefined && !(Number.isInteger(op.t) && op.t > 0))) return null;
+      const rows = bmRows(op.rows); return rows && {op: 'bm', sys: op.sys, rows, ...(op.t !== undefined ? {t: op.t} : {})};
+    }
+    case 'bm-': return n(op.sys) ? {op: 'bm-', sys: op.sys} : null;
     case 'clear': return {op: 'clear'};
   }
   return null;
 }
 // which role an op needs (Viewer: none; Member: the chain, labels, notes and layout; Admin: Remove all). Access-list changes: acl.mjs.
 export const needs = (op) => op.op === 'clear' ? 'admin' : 'member';
-export function sweep(S, now){ for(const [k, t] of Object.entries(S.gone)) if(now - t >= GONE_MS) delete S.gone[k]; }
+export function bmOld(S, now){ for(const [k, b] of Object.entries(S.bms || {})) if(now - b.t >= BM_MS) delete S.bms[k]; }   // 111 (N1): past 24 hours
+export function sweep(S, now){ bmOld(S, now); for(const [k, t] of Object.entries(S.gone)) if(now - t >= GONE_MS) delete S.gone[k]; }
