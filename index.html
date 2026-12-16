@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mb6alXS1zjSLkGpQxSkWlIErV1vGVT8wO+p2GdAlXsM='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HPmyJDjam3O92QYVm3jtcqQOwXRi3rHYW+zYsk4Dntg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3734,7 +3734,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.16.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.16.2</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -37097,20 +37097,26 @@ function whBmRead(sys){
 function whBmSave(){ if(sh && sh.front && !sh.swap) return shEdited(); const S = whS, sys = {}; for(const [k, e] of Object.entries(S.bm)) if(S.st.sys[k] && Date.now() - e.t < WH_BM_MS) sys[k] = e; whPut(WH_BM_KEY, {v: 1, sys}); }
 function whBmOf(n){ const e = whS.bm[n]; return e && Date.now() - e.t < WH_BM_MS ? e : null; }   // past its 24 hours it's as if it weren't there
 // a label: [.N | *N] SIG WHERE [TYPE] [anything], the first column of a line (folder and expiry ignored, the owner: "exclude the dates from the paste").
-// "*" is the way home, already on the map; a line with no signature, or neither where nor type, is left out
+// "*" is the way home, already on the map; a line with no signature, or neither where nor type, is left out. After a "." the signature may stand
+// anywhere (LESSON #201: people type ".2 C3 ABC" too); without one it comes first, so "C5 POS" is no hole. bad: "." lines not read;
+// list: it looks like bookmarks at all, so a paste with nothing to read is answered (whSgPaste)
+const WH_BM_SIG = /^[A-Z]{3}(?:-\d{0,3})?$/;
 function whBmParse(text){
-  const rows = []; let skip = 0;
+  const rows = []; let skip = 0, bad = 0, list = false;
   for(const line of String(text || '').split(/\r?\n/)){
     const lab = line.split('\t')[0].trim(); if(!lab) continue;
-    const m = /^(?:([.*])\s*\d{0,2}\s*)?([A-Z]{3})(?:-\d{0,3})?(?:\s+(.*))?$/.exec(lab), r = m && m[1] !== '*' ? {sig: m[2], to: '', type: ''} : null;
-    for(const w of r && m[3] ? m[3].split(/\s+/) : []){
+    const m = /^([.*])\s*\d{0,2}\s*(.*)$/.exec(lab), ws = (m ? m[2] : lab).split(/\s+/), say = (w) => Object.hasOwn(WH_BM_SAY, w.toLowerCase());
+    if(line.includes('\t') && (m || /\t\d{4}\.\d\d\.\d\d/.test(line))) list = true;
+    const at = !m ? (WH_BM_SIG.test(ws[0]) ? 0 : -1) : [(w) => WH_BM_SIG.test(w) && !say(w) && w !== 'EOL', (w) => WH_BM_SIG.test(w)].reduce((a, f) => a < 0 ? ws.findIndex(f) : a, -1);   // "LOW" and "EOL" are letters only when nothing else is
+    const r = at >= 0 && !(m && m[1] === '*') ? {sig: ws[at].slice(0, 3), to: '', type: ''} : null;
+    for(const w of r ? ws.filter((x, i) => i !== at) : []){
       const lo = w.toLowerCase().replace('–', '-'), up = w.toUpperCase(), to = Object.hasOwn(WH_BM_TO, lo) ? lo : Object.hasOwn(WH_BM_SAY, lo) ? WH_BM_SAY[lo] : '';
       if(to){ if(!r.to) r.to = to; } else if(!r.type && (up === 'K162' || Object.hasOwn(IT_WH_TYPE, up))) r.type = up;
     }
     if(r && !r.to && Object.hasOwn(WH_BM_TO, IT_WH_TYPE[r.type] || '')) r.to = IT_WH_TYPE[r.type];
-    if(r && (r.to || r.type)) rows.push(r); else skip++;
+    if(r && (r.to || r.type)) rows.push(r); else { skip++; if(m && m[1] === '.') bad++; }
   }
-  const out = whBmRows(rows); return {rows: out, skip: skip + rows.length - out.length};
+  const out = whBmRows(rows); return {rows: out, skip: skip + rows.length - out.length, bad, list};
 }
 // what's shown: the statics first. A static's bookmark is the first row of its type, else the first with no type leading where it leads; a second one
 // of the same type is another hole. left: the other holes not on the map yet, the tab's number
@@ -37165,7 +37171,7 @@ function whBmPaste(r){
   if(n === null){ whMsg('Select the system these bookmarks are in, then paste again.'); return true; }
   if(!whBmOf(n) && Object.keys(S.bm).filter(whBmOf).length >= WH_BM_SYS){ whMsg(`Bookmarks are kept for ${WH_BM_SYS} systems at most: remove some first.`); return true; }
   const P = whP3(n), old = whBmOf(n), k = r.rows.length; S.bm[n] = {t: Date.now(), rows: r.rows}; whBmSave();
-  const st = whBmView(n).st.length, txt = `Bookmarks for ${whName(n)}: ${k} hole${k === 1 ? '' : 's'}${st ? ` (${st} static${st === 1 ? '' : 's'})` : ''}`, away = S.last !== null && S.last !== n ? `Read into ${whName(n)}; you’re in ${whName(S.last)}.` : '';
+  const st = whBmView(n).st.length, txt = `Bookmarks for ${whName(n)}: ${k} hole${k === 1 ? '' : 's'}${st ? ` (${st} static${st === 1 ? '' : 's'})` : ''}${r.bad ? ` · ${r.bad} not read` : ''}`, away = S.last !== null && S.last !== n ? `Read into ${whName(n)}; you’re in ${whName(S.last)}.` : '';
   P.undo = {bm: old}; P.ask = null; P.fb = false; P.res = {bm: true, txt, tip: r.skip ? `${r.skip} line${r.skip === 1 ? '' : 's'} left out: the way home, or no signature, class or type` : '', away};
   S.drawKey = ''; whPaint(true); whPnRedraw(); whMsg(txt + (away ? ` · ${away}` : '') + (S.M && S.M.phone ? '' : ' · Ctrl+Z undoes'));
   return true;
@@ -38173,6 +38179,7 @@ function whScanApply(n, text, force){
 // scan says so; elsewhere it's left to the browser (false). A closed System panel opens and a folded Signatures section unfolds to show the result.
 function whSgPaste(text, loud){
   const sc = whScanRows(text).rows.length, bm = sc ? null : whBmParse(text); if(bm && bm.rows.length) return whBmPaste(bm);   // 111: a Locations list; a scan is never read as one
+  if(bm && bm.list){ whMsg('No holes in those bookmarks: each needs its 3 letters and where it leads, like “.2 ABC C3”.'); return true; }   // LESSON #201: never silent
   const n = whFocus(); if(n === null){ whMsg('Pick a system first: a paste goes to the system in focus.'); return true; }
   const S = whS, P = whP3(n), pn = S.el.querySelector('#whPnSum');
   if(!sc && !loud) return false;
@@ -39021,7 +39028,7 @@ function hmShipOf(r){
 function hmNew(H, ships){
   const n = whFocus(), l = H.link, o = l ? (l.a === n ? l.b : l.a) : null, h = hmHole(H.ty);
   const S = ships.map(s => ({...s, modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})).filter(s => s.modes.length);
-  return {H: h, M0: h.M0, goal: H.goal, fin: H.fin, here: whName(n), there: o !== null ? whName(o) : 'the other side', ships: S, P: hmPoss(h.M0, H.st), obs: H.st, hist: [], done: '', reset: false, free: [], part: null};
+  return {H: h, M0: h.M0, goal: H.goal, fin: H.fin, here: n !== null ? whName(n) : 'here', there: o !== null ? whName(o) : 'the other side', ships: S, P: hmPoss(h.M0, H.st), obs: H.st, hist: [], done: '', reset: false, free: [], part: null};
 }
 // 103 (D3, the owner: "Shown step when ≤ half as risky (Recommended)"): nothing is safe, and the least stuck step with a finisher has at most th times
 // the stuck and the risk odds of the least stuck one without (one of them lower)
