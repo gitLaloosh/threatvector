@@ -8,7 +8,7 @@
 // with its own role, its pilots here only from a shown character that is a Member or more. `own` and `shown` live only in the ticket and the
 // socket's attachment (DLA 9.5): never in storage, never in a message except `who`'s shown entries and the socket's own `you`.
 import {PROTO, MSG_MAX, OPS_MAX, OPS_PER_MIN, HERE_MAX, HERE_AT_PAST, HERE_AT_AHEAD, SHARE_MAX, sysOk, shipOk} from './rules.mjs';
-import {blank, apply, check, needs, sweep} from './map.mjs';
+import {blank, apply, check, needs, sweep, bmOld} from './map.mjs';
 import {roleOf, canJoin, setEntry} from './acl.mjs';
 import {ownOf} from './auth.mjs';
 import {ROLES} from './rules.mjs';
@@ -92,6 +92,7 @@ export class Room {
       if(!want.length) want = [s.own[0]];
       const ok = want.filter(o => canJoin(o.role));
       if(!ok.length) return {me: {t: 'err', e: refusal(want)}, gone: refusal(want)};
+      bmOld(this.S, now);   // 111: a quiet map is swept only every COMPACT changes, so whoever opens it never gets a list past its 24 hours
       const n = s.here.length;
       this.show(s, ok.map(o => o.char));
       const who = s.here.length !== n;   // pilots here to send again only when the new set dropped some
@@ -150,7 +151,7 @@ export class Room {
     if(m.t === 'restore'){
       if(s.role !== 'admin') return {me: {t: 'err', e: 'admin-only'}};
       if(!this.prev) return {me: {t: 'err', e: 'nothing-to-restore'}};
-      const seq = this.S.seq + 1; this.S = Object.assign(blank(), this.prev.snap); this.S.seq = seq; this.prev = null; this.put('prev', null);
+      const seq = this.S.seq + 1; this.S = Object.assign(blank(), this.prev.snap); this.S.seq = seq; bmOld(this.S, now); this.prev = null; this.put('prev', null);
       this.sql.run('DELETE FROM log'); this.compact(now);   // anyone behind gets the snapshot, never a replay across the restore
       return {all: {t: 'snap', seq, map: this.view(), name: this.meta.name, who: this.who(), here: this.here(), restored: true}};
     }
@@ -194,7 +195,7 @@ export class Room {
     for(const s of this.socks.values()) for(const o of s.own) if(s.shown.includes(o.char)) seen.set(o.char, o.name);
     return [...seen].map(([id, name]) => ({id, name})).sort(byId);
   }
-  view(){ const {sys, links, sigs, ends, pos} = this.S; return {sys, links, sigs, ends, pos}; }
+  view(){ const {sys, links, sigs, ends, pos, bms} = this.S; return {sys, links, sigs, ends, pos, ...(Object.keys(bms).length ? {bms} : {})}; }   // 111: bms only with a list in it
   compact(now){
     sweep(this.S, now); this.put('snap', this.S);
     this.sql.run('DELETE FROM log WHERE seq <= ?', this.S.seq - LOG_KEEP);

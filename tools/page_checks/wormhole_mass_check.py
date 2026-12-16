@@ -297,12 +297,13 @@ def calc080(pg, out):
     if s['b']['risk'] != 0 or len(s['b']['g']) != 1 or not s['b']['g'][0][1]: out.append(f'080 D2: two finishers, only they are safe: the step isn\'t one of them alone ({s["b"]})')
     if s['b']['fast'] and any(k for i, k in s['b']['fast']): out.append(f'080 D6: two finishers: the faster way sends a finisher ({s["b"]["fast"]})')
     if s['free'] != [] or not s['fin']: out.append(f'080 D3: the finisher sent this way isn\'t kept afterwards (free {s["free"]})')
-    # nothing safe at all (a Megathron and a Battleship finisher, a D382 at less than 50%, Crit): the finisher is still kept, the risky step goes
-    # without it (D1 is only for a safe step; 072's rule otherwise)
+    # nothing safe at all (a Megathron and a Battleship finisher, a D382 at less than 50%, Crit): 103 (D3, the owner: "Shown step when ≤ half as risky
+    # (Recommended)"): the finisher goes alone, its step being at most half as risky (until 103 it was kept home whatever the odds)
     ns = pg.evaluate("""([mega, bs]) => { const h = hmHole('D382'), pl = {H: h, M0: h.M0, goal: 'crit', fin: 'this', here: 'A', there: 'B',
         ships: [mega, {...bs, fin: true}].map(s => ({...s, modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})), P: hmPoss(h.M0, 'reduced'), obs: 'reduced', hist: [], done: '', reset: false, free: [], part: null};
-      const st = hmNext(pl, Date.now()); return {risk: st.risk, g: st.g.map(x => x.i)}; }""", [SHIPS['mega'], SHIPS['bs']])
-    if not ns['risk'] > 0 or ns['g'] != [0]: out.append(f'nothing safe: the finisher isn\'t kept home ({ns})')
+      const st = hmNext(pl, Date.now()); const alts = hmNext(pl, Date.now(), {alts: true}).alts, no = alts.filter(c => !c.g.some(x => x.i === 1)).sort((a, b) => a.stuck - b.stuck || a.risk - b.risk)[0];
+      return {risk: st.risk, g: st.g.map(x => x.i), without: no && no.risk}; }""", [SHIPS['mega'], SHIPS['bs']])
+    if not ns['risk'] > 0 or ns['g'] != [1] or not ns['risk'] * 2 <= ns['without']: out.append(f'103: nothing safe: the step isn\'t the far less risky finisher alone ({ns})')
     fa = pg.evaluate(FAST080, [SHIPS['mega'], SHIPS['onyx']])
     if fa['bad'] or fa['steps'] < 100: out.append(f'080 D6: U210, a faster way sends the finisher {fa["bad"]} times in {fa["steps"]} steps ({fa["first"]})')
 
@@ -373,7 +374,7 @@ def calc081(pg, out):
         if s['nbad']: out.append(f'{lab}: {s["bad"][0]} ({s["nbad"]} in all)')
         if p['fail'] > a['fail'] or p['worst'] > a['worst'] + 1e-9 or p['mean'] > a['mean'] + 0.05 or p['risky'] > a['risky']: out.append(f'{lab}: worse than today (today {a}, look-ahead {p})')
         if want == 'mean' and not p['mean'] < a['mean']: out.append(f'{lab}: no gain in mean time (today {a["mean"]:.2f}, look-ahead {p["mean"]:.2f})')
-        if want == 'risky' and not p['risky'] * 2 <= a['risky']: out.append(f'{lab}: runs meeting a risky step aren\'t halved (today {a["risky"]}, look-ahead {p["risky"]})')   # the risk on the way counts (plan 4.4)
+        if want == 'risky' and (not p['risky'] < a['risky'] or p['fail']): out.append(f'{lab}: the look-ahead doesn\'t meet a risky step in fewer runs, with no failures (today {a["risky"]}, look-ahead {p["risky"]}, failed {p["fail"]})')   # the risk on the way counts (plan 4.4); halved until 103, whose fix helps both
         if want == 'worst' and not p['worst'] <= 3: out.append(f'{lab}: the worst time isn\'t the look-ahead\'s 2 min ({p["worst"]:.1f}; today {a["worst"]:.1f})')
     print(f'TIME the look-ahead\'s decision: p90 {max(times[0::2]):.0f} ms, slowest {max(times[1::2]):.0f} ms (headless Chromium)')
     r = pg.evaluate(PIECES081, [mega, onyx])
@@ -386,8 +387,32 @@ def calc081(pg, out):
     if not (r['d8']['polNow'] and r['d8']['polAtT']): out.append(f'081 D8: a ship polarized now isn\'t at the time scored from ({r["d8"]})')
     if r['d9']['first'] != 1 or r['d9']['more'] or not r['d9']['both']: out.append(f'081 D9: two finishers: {r["d9"]}')
 
+# ---- 103 (Project doc roadmap/mass-fixes-plan.md): the end of a roll without ZPME round trips, the finisher when nothing is safe. Whole runs taking the
+# steps shown (hmPick) from a start at `obs`, over 31 totals and 3 amounts left: how many rolled / crit / closed, minutes, and the ships seen to go out
+# and come straight back in ZPME with the hole still there (a round trip that does nothing)
+SWEEP103 = """([code, goal, obs, ships, fin]) => { const h = hmHole(code), r = {n: 0, ends: {}, sum: 0, worst: 0, zpme: 0}, [lo, hi] = obs === 'critical' ? [0, 0.1] : [0.1, 0.5];
+  for(let i = 0; i < 31; i++) for(let j = 0; j < 3; j++){ const M = h.M0 * (0.9 + 0.2 * i / 30), R0 = M * (lo + (hi - lo) * (j + 0.5) / 3); let R = R0, now = Date.now(); const t0 = now, out = {};
+    const pl = {H: h, M0: h.M0, goal, fin: 'this', here: 'A', there: 'B', ships: ships.map((s, k) => ({...s, fin: fin.includes(k), modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})), P: hmPoss(h.M0, obs), obs, hist: [], done: '', reset: false, free: [], part: null};
+    for(let k = 0; k < 60; k++){ const s = hmPick(pl, now); if(!s || s.none || pl.done) break; R -= s.m;
+      for(const x of s.g){ if(s.dir === 'out') out[x.i] = x.mo.k; else { if(out[x.i] === 'zpme' && x.mo.k === 'zpme' && R > 0) r.zpme++; delete out[x.i]; } }
+      const at = Math.max(now, s.wait); now = at + 60e3; hmApply(pl, s, hmSt(M, R), at); if(pl.done) break; }
+    const m = (now - t0) / 60e3, home = pl.ships.every(s => s.at === 'this'), e = !home && R <= 0 ? 'stranded' : pl.done || 'none'; r.n++; r.ends[e] = (r.ends[e] || 0) + 1; r.sum += m; r.worst = Math.max(r.worst, m); }
+  r.mean = r.sum / r.n; return r; }"""
+def calc103(pg, out):
+    # the rule itself: [stuck, risk] of the best step without a finisher, then with one
+    q = pg.evaluate("""() => [[[.4, .4], [.2, .2]], [[.4, .4], [.3, .3]], [[.4, .4], [.1, .3]], [[0, .4], [0, .2]], [[0, 0], [0, 0]], [[.4, 0], [0, 0]]].map(([n, f]) => {
+      const a = {stuck: n[0], risk: n[1], fin: 0}, b = {stuck: f[0], risk: f[1], fin: 1}; return hmFinLess([a, b], [a], 0.5); })""")
+    if q != [True, False, False, True, False, False]: out.append(f'103 D3: at most half the stuck and half the risk odds, never with a safe step there: {q}')
+    mega, onyx = SHIPS['mega'], {**SHIPS['onyx'], 'modes': [m if m['k'] != 'zpme' else {**m, 'm': 1000} for m in SHIPS['onyx']['modes']]}
+    if not any(m['k'] == 'zpme' for m in onyx['modes']): out.append('103: the Onyx here has no ZPME mode'); return
+    r = pg.evaluate(SWEEP103, ['U210', 'roll', 'critical', [mega] * 3 + [onyx], [3]])
+    if r['ends'] != {'rolled': 93} or r['zpme'] or not r['mean'] < 8: out.append(f'103 D1: U210 at less than 10%, 3 Megathrons + an Onyx finisher, Roll: every run rolls, no ZPME round trip, under 8 min ({r})')
+    r = pg.evaluate(SWEEP103, ['N766', 'crit', 'reduced', [mega, SHIPS['bs']], [1]])
+    if r['ends'].get('rolled', 0) + r['ends'].get('closed', 0) + r['ends'].get('stranded', 0) > 1: out.append(f'103 D3: N766 at less than 50%, a Megathron + a Battleship finisher, Crit: more than one run closes ({r})')
+
 def calc_cases(pg, out, parts):
     if parts is None or 'calc' in parts:
+        calc103(pg, out)
         rng = [0.9 + 0.2 * i / 59 for i in range(60)]
         for goal, fin, ships in (('crit', 'this', ['mega', 'phobos', 'heron']), ('roll', 'this', ['mega', 'phobos', 'heron']), ('roll', 'other', ['mega', 'phobos', 'heron']), ('roll', 'this', ['mega', 'mega', 'phobos'])):
             bad = []
@@ -1239,13 +1264,16 @@ def cases(b, html, parts=None):
     return out, errs
 
 MUTANTS = [
+    ('a way home that closes the hole not counted (103, D1)', "-(keep + (close ? hmLe(P, m) : 0))", "-keep", ('calc',)),
+    ('the finisher kept however risky the rest (103, D3)', "finSafe || hmFinLess(C, nf, 0.5) ? C : nf;", "finSafe ? C : nf;", ('calc',)),
+    ('the finisher sent when only a little safer (103, D3)', "return !!(n && f && f.stuck <= n.stuck * th && f.risk <= n.risk * th", "return !!(n && f && f.stuck <= n.stuck && f.risk <= n.risk", ('calc',)),
     ('no ±10% (the exact total)', "for(let i = 0; i < n; i++){ const M = M0 * 0.9 + (2 * i + 1) * h; P.push([M, M, h, h]); } return P; }",
      "for(let i = 0; i < n; i++){ const M = M0; P.push([M, M, h, h]); } return P; }", ('calc',)),
     ('points instead of boxes (the mockup\'s)', "  const Ml = c[0] - c[2], Mh = c[0] + c[2], Rl = c[1] - c[3] - m, Rh = c[1] + c[3] - m;", "  const Ml = c[0], Mh = c[0], Rl = c[1] - m, Rh = c[1] - m;", ('calc',)),
     ('the out-jump rule loosened (no trip back counted)', "mb = Math.max(...back), need = crit ? all : all - mb;", "mb = Math.max(...back), need = m;", ('calc',)),
-    ('the finisher not kept until it\'s needed', "pool = pl.obs === 'critical' || !nf.length || finSafe ? C : nf;", "pool = C;", ('calc',)),
+    ('the finisher not kept until it\'s needed', "pool = pl.obs === 'critical' || !nf.length || finSafe || hmFinLess(C, nf, 0.5) ? C : nf;", "pool = C;", ('calc',)),
     # 080
-    ('the finisher not sent when it is the only safe step (080, D1)', "pool = pl.obs === 'critical' || !nf.length || finSafe ? C : nf;", "pool = pl.obs === 'critical' || !nf.length ? C : nf;", ('calc',)),
+    ('the finisher not sent when it is the only safe step (080, D1)', "pool = pl.obs === 'critical' || !nf.length || finSafe || hmFinLess(C, nf, 0.5) ? C : nf;", "pool = pl.obs === 'critical' || !nf.length || hmFinLess(C, nf, 0.5) ? C : nf;", ('calc',)),
     ('two finishers sent together, heaviest first (080, D2)', "const fk = finSafe ? 'fn' : 'fin';", "const fk = 'fin';", ('calc',)),
     ('the faster way sending the finisher (080, D6)', "const f = (finSafe ? nf : pool).filter(", "const f = pool.filter(", ('calc',)),
     ('no polarization', "return t && now - t < WH_MASS_POL_MS ? t + WH_MASS_POL_MS : 0;", "return 0;", ('calc',)),

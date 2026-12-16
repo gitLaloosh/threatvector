@@ -188,6 +188,48 @@ test('8a. pilots here are passed on, never stored, gone when the member leaves; 
   assert.equal(r.leave(a).here, true, 'the leaver had pilots: a send is due'); assert.equal(r.here().length, 0, 'gone when the member leaves');
 });
 
+const BMR = [{sig: 'BEX', to: 'ls', type: 'A239'}, {sig: 'FAY', to: 'c1-3', type: 'K162'}, {sig: 'HOP', to: 'ns', type: ''}, {sig: 'KIP', to: '', type: 'K162'}];
+test('111. bookmarks: a list a system, replaced whole, stamped by the server; gone with its system, Remove all and after 24 hours', () => {
+  const S = blank(), H = 3600e3; apply(S, check({op: 'sys+', id: J1}), NOW);
+  assert.deepEqual(apply(S, check({op: 'bm', sys: J1, rows: BMR}), NOW), {op: 'bm', sys: J1, rows: BMR, t: NOW}, 'sent on with the server\'s time');
+  apply(S, check({op: 'bm', sys: J1, rows: BMR.slice(0, 1)}), NOW + H);
+  assert.deepEqual(S.bms[J1], {t: NOW + H, rows: BMR.slice(0, 1)}, 'the next paste replaces it');
+  apply(S, check({op: 'bm', sys: J1, rows: BMR, t: NOW}), NOW + 2 * H);
+  assert.equal(S.bms[J1].t, NOW, 'an undo keeps the time of the list it brings back');
+  apply(S, check({op: 'bm', sys: J1, rows: BMR, t: NOW + 99 * H}), NOW + 2 * H);
+  assert.equal(S.bms[J1].t, NOW + 2 * H, 'never a time ahead of the server');
+  assert.equal(apply(S, check({op: 'bm', sys: J1, rows: BMR, t: NOW - 23 * H}), NOW + 2 * H), 'too-old');
+  assert.equal(apply(S, check({op: 'bm', sys: J2, rows: BMR}), NOW), 'no-such-system');
+  assert.deepEqual(apply(S, check({op: 'bm-', sys: J1}), NOW), {op: 'bm-', sys: J1}); assert.equal(S.bms[J1], undefined);
+  assert.equal(apply(S, check({op: 'bm-', sys: J1}), NOW), 'no-such-list');
+  apply(S, check({op: 'bm', sys: J1, rows: BMR}), NOW); apply(S, check({op: 'sys-', id: J1}), NOW); assert.deepEqual(S.bms, {}, 'removed with its system');
+  apply(S, check({op: 'sys+', id: J1}), NOW); apply(S, check({op: 'bm', sys: J1, rows: BMR}), NOW); apply(S, check({op: 'clear'}), NOW); assert.deepEqual(S.bms, {}, 'Remove all');
+  const F = blank(); for(let i = 0; i <= 200; i++){ apply(F, check({op: 'sys+', id: 31000001 + i}), NOW); const r = apply(F, check({op: 'bm', sys: 31000001 + i, rows: BMR}), NOW); assert.equal(r === 'map-full', i === 200, 'system ' + (i + 1)); }
+  assert.equal(apply(F, check({op: 'bm', sys: 31000001, rows: BMR}), NOW).t, NOW, 'a full map still takes a new paste for a system it has');
+  assert.notEqual(apply(F, check({op: 'bm', sys: 31000201, rows: BMR}), NOW + 24 * H), 'map-full', 'lists past 24 hours make room');
+});
+
+test('111. bookmarks: anything that isn\'t letters, a destination and a type is refused whole', () => {
+  const ok = {sig: 'ABC', to: 'c2', type: 'D382'}, no = (rows, extra = {}) => check({op: 'bm', sys: J1, rows, ...extra});
+  assert.ok(no([ok]));
+  for(const [what, rows] of [['4 letters', [{...ok, sig: 'ABCD'}]], ['lower case', [{...ok, sig: 'abc'}]], ['an unknown destination', [{...ok, to: 'c7'}]], ['a bad type', [{...ok, type: 'D38'}]], ['the label', [{...ok, label: '.2 ABC C2'}]],
+    ['neither destination nor type', [{sig: 'ABC', to: '', type: ''}]], ['one bad among good', [ok, {...ok, sig: 'X'}]], ['the same letters twice', [ok, ok]], ['nothing', []], ['51', Array.from({length: 51}, (_, i) => ({...ok, sig: 'A' + String.fromCharCode(65 + i % 26) + String.fromCharCode(65 + (i / 26 | 0))}))], ['no list', 'ABC']])
+    assert.equal(no(rows), null, what);
+  assert.equal(no([ok], {note: 'x'}), null, 'an unknown part'); assert.equal(no([ok], {t: 'now'}), null, 'a time that isn\'t one'); assert.equal(check({op: 'bm', sys: 1, rows: [ok]}), null, 'not a map system');
+});
+
+test('111. bookmarks on a map: kept through a sleep with their time, refused from a Viewer, never handed out after 24 hours', () => {
+  const [r, db] = mkRoom(), H = 3600e3, a = {}, v = {}; setEntry(r.acl, 'admin', {kind: 'char', id: 9003, role: 'viewer'}); r.put('acl', r.acl);
+  r.join(a, tk(9001, 0), NOW); send(r, a, {t: 'hello', v: 3}); r.join(v, tk(9003, 0), NOW); send(r, v, {t: 'hello', v: 3});
+  assert.equal('bms' in send(r, a, {t: 'hello', v: 3}).me.map, false, 'no list: the map\'s answer is what it was');
+  send(r, a, {t: 'ops', id: 1, ops: [{op: 'sys+', id: J1}]});
+  assert.equal(send(r, v, {t: 'ops', id: 1, ops: [{op: 'bm', sys: J1, rows: BMR}]}).me.e, 'viewer');
+  assert.equal(send(r, a, {t: 'ops', id: 2, ops: [{op: 'bm', sys: J1, rows: BMR}]}).all.ops[0].t, NOW);
+  const w = new Room(coreSql(db)), b = {}; assert.deepEqual(w.S.bms[J1], {t: NOW, rows: BMR}, 'after a sleep, with its own time');
+  w.join(b, tk(9001, 0), NOW + 23 * H); assert.deepEqual(send(w, b, {t: 'hello', v: 3}, NOW + 23 * H).me.map.bms[J1].t, NOW);
+  const c = {}; w.join(c, tk(9001, 0), NOW + 24 * H); assert.equal('bms' in send(w, c, {t: 'hello', v: 3}, NOW + 24 * H).me.map, false, 'a quiet map, a day later');
+});
+
 test('4a. the directory: a list change updates it, Blocked isn\'t listed, removing an entry or deleting the map drops it', () => {
   const s = coreSql(); dirInit(s);
   const A = 'a'.repeat(64), B = 'b'.repeat(64);

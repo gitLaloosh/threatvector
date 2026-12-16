@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-15 — Wormholes: a system's bookmarks on its card; mass planner fixes; check runs that carry on</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Wormholes: a system's bookmarks on its card; mass planner fixes; check runs that carry on</h1>
+<p><span class="tag">Page</span><span class="tag">Server</span><span class="tag">Tools</span> 2026-12-15 &middot; <code>v2026.12.16.1</code> &middot; branch <code>111-wh-bookmarks</code> &middot; build queue 111 with 103 &middot; plans <code>roadmap/wh-bookmarks-plan.md</code>, <code>roadmap/mass-fixes-plan.md</code> &middot; mockup <code>Claude outputs/bookmark_chips_mockup.html</code></p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner's group bookmarks every hole in a system by a convention (signature, where it leads, type). A first design drew those holes on the map and matched jumps to them; a panel review found it would write guesses as facts ("this juice might not be worth the squeeze"). This is the small version: the list on the system's card, hover card and panel, nothing matched.</li>
+<li>Found while mocking it: a locked card with three statics dropped the third without a sign (33 systems). The owner: "i dont want a +1, i want to see the statics"; "do we even need the little arrow to the left of the static badges?"</li>
+<li>103: near the end of a roll the planner sent an Onyx out and home again with its ZPME on, over and over; and with nothing safe it kept a far less risky finisher at home.</li>
+<li>Three builds in a row lost check results at the environment's two-hour limit or to a restart.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>Bookmarks:</b> Ctrl+V of the game's Locations list reads it into the selected system (else the one you're in, else it asks). Bookmarked statics are outlined; "+N" on the card counts the other holes not on a connection yet; the hover card and the System panel list them all. Shared on shared maps. Gone after 24 hours.</li>
+<li><b>Every static shown:</b> no arrow before the statics; all 2,604 systems with statics checked with the lock on.</li>
+<li><b>The server:</b> two changes, <code>bm</code> and <code>bm-</code>, and a map's <code>bms</code>. The wire version stays 3: pages leave out what they don't know since 095.</li>
+<li><b>Mass planner (103):</b> U210, roll from less than 10%, three Megathrons and an Onyx: 25.2 minutes on average before, 5.7 now, no ZPME round trips. N766, crit from less than 50%, a Megathron and a Battleship finisher: 51 of 93 runs closed the hole before, none now.</li>
+<li><b>The status tag's hover</b> said "the box's border"; it has been a wash and an icon since 099.</li>
+<li><b>Check runs</b> save each result as it finishes and carry on when run again (<code>run_checks.py</code>).</li>
+</ul>
+
+<h2>Stored data</h2>
+<ul>
+<li>New key <code>tvWhBms</code> (your own map's bookmarks); a shared map's copy (<code>tvWhSh:&lt;id&gt;</code>) gains a part <code>bms</code>. An older page reads neither and keeps working; going back to the new page asks the server for the whole map once.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<ul>
+<li>LESSON #200: a long job that reports only at its end loses everything when it is cut off. Also here: before raising a wire version, check whether the readers already skip what they don't know; a version bump cuts off every page that is still open.</li>
+</ul>
+</body>
+</html>

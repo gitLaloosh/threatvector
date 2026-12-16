@@ -78,6 +78,19 @@ export const POS_F = {
   at: (v) => v === '' || (Array.isArray(v) && v.length === 2 && v.every(x => Number.isInteger(x) && Math.abs(x) <= POS_MAX)) ? v : null,
   lock: (v) => v === '' || v === true ? v : null,
 };
+// 111 (Project doc roadmap/wh-bookmarks-plan.md section 8): a system's bookmarks, one list a system, replaced whole by the next paste ({op: 'bm'}).
+// Only the hole's 3 letters, where it leads and its type: never the label typed in the game. A page that doesn't know the op leaves it out, so
+// the wire version stays 3 (the build review). Kept BM_MS from the paste (the owner: "24 hours (Recommended)"), by the server's clock.
+export const BM_ROWS = 50, BM_SYS = 200, BM_MS = 24 * 3600e3;
+const BM_TO = new Set(['', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c13', 'c1-3', 'c4-5', 'hs', 'ls', 'ns', 'th', 'po', 'dr']);   // the page's WH_BM_TO
+const bmRow = (r) => r && typeof r === 'object' && !Array.isArray(r) && Object.keys(r).length === 3 && typeof r.sig === 'string' && /^[A-Z]{3}$/.test(r.sig)
+  && BM_TO.has(r.to) && (r.type === '' || (typeof r.type === 'string' && CODE_RX.test(r.type))) && (r.to || r.type) ? {sig: r.sig, to: r.to, type: r.type} : null;
+// the whole list or nothing: one row it doesn't know refuses the paste
+export function bmRows(v){
+  if(!Array.isArray(v) || !v.length || v.length > BM_ROWS) return null;
+  const out = v.map(bmRow);
+  return out.every(Boolean) && new Set(out.map(r => r.sig)).size === out.length ? out : null;
+}
 export const sigIdOk = (v) => typeof v === 'string' && SIG_RX.test(v);
 // unknown fields are refused, not dropped
 export function fields(f, spec){

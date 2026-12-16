@@ -846,6 +846,15 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   (`whCsLoad`, the one same-origin fetch: connect-src `'self'`; WH-07); the file is made only by `tools/gen_wh_sites.py` from the hand-kept
   `tools/wh_sites.txt` (players' wave reports adapted from the EVE University wiki, CC BY-SA 4.0, NOTICE.md) and CCP's Sleeper stats, never by hand.
   `combat_sites_check.py`.
+  Build queue 111 (v2026.12.16.1; roadmap/wh-bookmarks-plan.md, mockup `Claude outputs/bookmark_chips_mockup.html`; the owner: "how about showing the
+  bookmarks on hover?", "i dont want a +1, i want to see the statics", "The selected system", "24 hours (Recommended)"): a system's bookmarks, pasted with
+  Ctrl+V from the game's Locations window (`whBmParse`; a scan is never read as one) into the selected system, else the one you're in, never a guess
+  (`whBmPaste`). Kept as `{sig, to, type}` only, never the label, in `whS.bm` (`tvWhBms`; a shared map's `bms`, ops `bm` / `bm-`, wire version still 3)
+  for `WH_BM_MS`; the next paste replaces the list, Ctrl+Z puts the last one back with its own time. Drawn from `whBmView` alone: a bookmarked static
+  outlined in its colour, "+N" on a tab at the card's top right (`whBmTab`) for the other holes whose 3 letters aren't on a connection end yet, the hover
+  card's rows, the System panel's Bookmarks block (its trash button asks first). `whBmKey` is in the draw key. No "→" before the statics, so three fit
+  beside the lock. `wormhole_bookmarks_check.py`. Rode along, build queue 103 (roadmap/mass-fixes-plan.md): `hmNext` counts a way home that closes the hole
+  (no ZPME round trips at the end of a roll), and `hmFinLess` sends a finisher when nothing is safe and it is at most half as risky.
   Build queue 073 (v2026.11.26.2; roadmap/wh-tree-layout-plan.md, mockup `Claude outputs/wh_tree_mockup.html`; the owner: "ideally, i'd like to be
   able to move a system w/out it automatically moving any others"): a tree per chain from Home (else your first k-space entry; `whLayout`, Home first,
   a parent centred on its children); placed systems (moved, locked or pinned) never move, every other one grows from the nearest placed system above
@@ -1022,6 +1031,10 @@ its cause fixed (LESSON #115); while that's under way it may go in the ledger's 
 an expired one fails the run). Run with `--ledger` and fill in "Caught" in `tools/check_ledger.md` before delivering; every 10
 rows, review it with the owner (slow checks that never catch anything go to `all` only; repeat flakes get fixed). A new feature
 still gets its own targeted check and mutants.
+**A run that is cut off loses nothing** (v2026.12.16.1, LESSON #200; the owner: "make sure something is in place to avoid losing results"): every
+result is saved as it finishes, so run the same command again and it carries on (only results for exactly the same files count). It ends by itself
+within `--minutes` (110): "RUN CHECKS: NOT FINISHED" (exit 3) is never a pass; repeat the command until it ends with "N failed". Commit or edit
+nothing between the parts: any change starts it over. Don't split a run by hand or write ledger rows for parts.
 
 **How the numbers are worked out, for people:** `METHODOLOGY.md` (was the "How effective HP and DPS are
 calculated" note on the page, removed in v2026.10.14.51); each card's short version is its ⓘ panel (`CARD_INFO`).

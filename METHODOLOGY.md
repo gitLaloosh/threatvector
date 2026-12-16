@@ -775,7 +775,9 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
     the hole goes out, and only if it can also come back (cold, lightest first; for Roll it only the last one back may close it). Ships on the
     far side come back, the heaviest last. A jump that could close the hole is shown as safe only when everyone then ends on your side; for
     Crit it never. A finisher waits until the hole says less than 10%, unless it's the only safe step: then it goes, alone (the
-    fewest finishers, the heaviest), and stays a finisher (build queue 080). Polarization: no ship
+    fewest finishers, the heaviest), and stays a finisher (build queue 080); or unless nothing is safe and its step has at most half the odds
+    of going wrong of the best step without it (build queue 103). At the end of a roll, the last ones home come in the way that closes the
+    hole, not with a ZPME that would leave it open for another round (103). Polarization: no ship
     jumps the same way through the hole twice within 5 minutes (a nearly as heavy group that is free goes instead of a wait).
   - **A look a step ahead** (build queue 081): when that step is safe, the page also tries up to 7 other safe groups (identical ships, same
     side, mode and polarization, count once; none sending more finishers), plays each out to the end with the rule above against 15 of the
@@ -793,6 +795,13 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
     at least 5 minutes each), the step also offers the least risky group at least twice as heavy, with its odds and how long the plan takes
     if you keep taking the faster jumps (never one sending a finisher when the finisher is the only safe step). It is never chosen for you:
     pressed, that one step is the faster one, with "Back to the safe way"; the step after it is chosen as before.
+- **A system's bookmarks** (build queue 111; roadmap/wh-bookmarks-plan.md): a paste of the game's Locations list is read line by line from the
+  first column only: an optional `.N` or `*N`, three capitals (the signature), where it leads (C1 to C6, C13, C1-3, C4-5, High / Low / Null or HS /
+  LS / NS, Thera, Pochven) and the hole's type. `*` lines (the way home) and lines without a signature, or without either a destination or a type, are
+  left out. For each static the first bookmark of its type is that static, else the first one with no type leading where the static leads. The rest are
+  other holes; each counts in the card's "+N" until its three letters are on one of the system's connections. Only the letters, the destination and the
+  type are kept, for 24 hours: in this browser (tvWhBms) for your own map, on Threat Vector's map server for a shared one, where the last paste for a
+  system wins.
 - **Shared maps: which of your characters are on one** (build queue 107, delivery 4a; roadmap/characters-d4a-plan.md): each connection proves
   every character saved in this browser to Threat Vector's map server in one step (the server checks each one's EVE login, then forgets the
   logins; nothing about them is stored), and each map asks which of them go on it, kept in this browser (tvWhShare). Nothing of yours is
