@@ -39,7 +39,7 @@ PANEL = """() => { const q = (s) => document.querySelector('#whPnSum ' + s), nt 
           titles: [...document.querySelectorAll('#whPnSum [data-wh-stc] .wh-sc')].map(e => e.title),
           note: nt && !nt.hidden ? nt.textContent : null, field: q('[data-f="statics"]') ? q('[data-f="statics"]').value : null}; }"""
 STORED = "(n) => { const s = JSON.parse(localStorage.getItem('tvWhChain') || '{}'); return s.sys && s.sys[n] ? s.sys[n].statics : null; }"
-# what the map box writes for system n: the texts on its statics line, in order
+# what the map box writes for system n: the texts on its statics line, in order (111: no arrow before them any more)
 BOX = """(n) => { const M = whS.M, p = M.P.get(n), r = whCv().getBoundingClientRect();
   M.cam = {x: p.x + WH_NW / 2 - r.width / 2, y: p.y + WH_NH / 2 - r.height / 2, s: 1};
   const T = [], f = CanvasRenderingContext2D.prototype.fillText;
@@ -72,13 +72,13 @@ def cases(b, html, parts=('list', 'typed', 'order', 'hover', 'suggest', 'share',
         if s['field'] != '': out.append(f'the Statics field should stay empty for the list\'s statics: {s["field"]!r}')
         if ev(STORED, p[2]) != '': out.append(f'the list\'s statics should never be saved: {ev(STORED, p[2])!r}')
         bx = ev(BOX, p[2])
-        if bx[1:] != ev(SHORT, sort(p[2])): out.append(f'the map box should draw the list\'s statics: {bx}')
+        if bx != ev(SHORT, sort(p[2])): out.append(f'the map box should draw the list\'s statics: {bx}')
     if 'typed' in parts:
         ev(OPEN, p[1]); pg.wait_for_timeout(120); type_in(pg, 'D845')
         s = ev(PANEL)
         if s['chips'] != ['D845'] or s['note'] != NOTE_YOU: out.append(f'typed statics replace the list\'s, noted "typed by you": {s}')
         if ev(STORED, p[1]) != 'D845': out.append(f'typed statics are saved: {ev(STORED, p[1])!r}')
-        if ev(BOX, p[1])[1:] != ev(SHORT, ['D845']): out.append(f'the map box draws the typed statics: {ev(BOX, p[1])}')
+        if ev(BOX, p[1]) != ev(SHORT, ['D845']): out.append(f'the map box draws the typed statics: {ev(BOX, p[1])}')
         type_in(pg, ''); s = ev(PANEL)
         if s['chips'] != sort(p[1]) or s['note'] != NOTE_LIST: out.append(f'clearing the field brings the list\'s back with its note: {s}')
         if ev(STORED, p[1]) != '': out.append(f'cleared statics are saved empty: {ev(STORED, p[1])!r}')
@@ -96,7 +96,7 @@ def cases(b, html, parts=('list', 'typed', 'order', 'hover', 'suggest', 'share',
             ranks = ev("(c) => c.map(x => WH_STC_ORD[IT_WH_TYPE[x]] || 98)", s['chips'])
             if s['chips'] == L[R] or ranks != sorted(ranks): out.append(f'the chips should be in class order, not the list\'s: {s["chips"]} (list {L[R]})')
             bx = ev(BOX, R)
-            if bx[1:] != ev(SHORT, s['chips']): out.append(f'the map box should list them in the same class order: {bx} vs {s["chips"]}')
+            if bx != ev(SHORT, s['chips']): out.append(f'the map box should list them in the same class order: {bx} vs {s["chips"]}')
     if 'hover' in parts:
         ev(OPEN, p[2]); pg.wait_for_timeout(120); s = ev(PANEL)
         d = ev("(c) => IT_WH_LIFE[c]", s['chips'][0])

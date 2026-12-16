@@ -1033,8 +1033,9 @@ rows, review it with the owner (slow checks that never catch anything go to `all
 still gets its own targeted check and mutants.
 **A run that is cut off loses nothing** (v2026.12.16.1, LESSON #200; the owner: "make sure something is in place to avoid losing results"): every
 result is saved as it finishes, so run the same command again and it carries on (only results for exactly the same files count). It ends by itself
-within `--minutes` (110): "RUN CHECKS: NOT FINISHED" (exit 3) is never a pass; repeat the command until it ends with "N failed". Commit or edit
-nothing between the parts: any change starts it over. Don't split a run by hand or write ledger rows for parts.
+within `--minutes` (110): "RUN CHECKS: NOT FINISHED" (exit 3) is never a pass; repeat the command until it ends with "N failed". Between the
+parts, mending a page check reruns that one and the checks that use it; a change to the page, the server or a tool starts it all over. Don't split a
+run by hand or write ledger rows for parts.
 
 **How the numbers are worked out, for people:** `METHODOLOGY.md` (was the "How effective HP and DPS are
 calculated" note on the page, removed in v2026.10.14.51); each card's short version is its ⓘ panel (`CARD_INFO`).

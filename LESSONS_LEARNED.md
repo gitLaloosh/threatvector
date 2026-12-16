@@ -3256,4 +3256,5 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   command again takes those and does the rest (`run_checks.py`, `Saved`, `run_pages`). Stop on purpose before the limit, starting nothing that may not
   end in time, and say "NOT FINISHED" with its own exit code: a part of a run must never read as a pass. Nothing that failed is kept as done, and
   what failed before and passes now on the same files is called flaky. Test it by killing a real run: that showed the checks' own temporary copies of
-  the page, left in the repo, would have changed the hash and thrown everything away. See also #115, #116, #168.
+  the page, left in the repo, would have changed the hash and thrown everything away; and its first full run failed on one stale check, whose mending
+  would have thrown away 120 good results, so each result's hash now covers only what that check uses. See also #115, #116, #168.

@@ -25,8 +25,8 @@ not as a pass. A check in the ledger's Quarantine table still runs, but its fail
 A long run never loses its work (LESSON #200; the owner, 2026-12-15: "make sure something is in place to avoid losing results"):
 each page check's result, and the pyfa chain's, is printed and saved (SAVED, git-ignored) the moment it finishes. Run the same
 command again after a run was cut off and it carries on: what passed is kept, the rest and whatever failed is run. Only results of
-exactly the same files count (fingerprint: any change to the page, a check, a tool, the server or pyfa starts over) and only for
-SAVED_HOURS. A run also stops by itself: nothing starts that might not end within --minutes (default 110; a background command here
+exactly the same files count (fingerprints: a change to the page, a tool, the server or pyfa starts over; a change to one page check
+reruns it and the checks that use it) and only for SAVED_HOURS. A run also stops by itself: nothing starts that might not end within --minutes (default 110; a background command here
 is stopped at 120). It then ends with "RUN CHECKS: NOT FINISHED" (exit 3, never a pass, no ledger row): run the command again.
 --fresh ignores what was saved. A check that failed before and passes now on the same files is reported as flaky, never as a pass.
 """
@@ -97,7 +97,8 @@ QUARANTINE_MAX_DAYS = 14
 # LESSON #200: results kept as they finish, so a run cut off at the 2-hour limit (or by a restart) carries on where it was
 SAVED = os.path.join(ROOT, 'tools', 'check_results.local.jsonl')
 SAVED_HOURS, RUN_MINUTES, CHAIN_TIMEOUT = 24, 110, 3600
-NOT_INPUT = ('roadmap/', 'dscan-tool-history/', 'Claude outputs/', 'tools/check_ledger.md')   # words about the work: no page check reads them
+# words about the work, and this runner: no page check reads them
+NOT_INPUT = ('roadmap/', 'dscan-tool-history/', 'Claude outputs/', 'tools/check_ledger.md', 'tools/run_checks.py', 'tools/README.md', 'CLAUDE.md', 'LESSONS_LEARNED.md')
 TMP_PAGE = re.compile(r'^tmp\w{8}\.html$')   # a changed copy of the page a check is using now, or one a killed run left behind
 # build queue 027 (Project doc roadmap/page-publish-plan.md): the page checks run on the served copy before every pull request.
 # The source-form checks (the PYFA CORE lock, the HTML-sink baseline, LESSON markers) read comments, so they stay on the source.
@@ -188,41 +189,57 @@ def chain_notices(out):
         got.append(l)
     return got
 
-def fingerprint(html):
-    """One hash of everything a page check or the chain reads: the tracked and new files but NOT_INPUT, the page given, and pyfa's commit.
-    None without git: nothing is reused then."""
+def uses(name, texts):
+    """The other page checks this one names anywhere but in its opening words (an import, a file it reads), and theirs in turn."""
+    got, todo = set(), [name]
+    while todo:
+        t = re.sub(r'^\s*"""[\s\S]*?"""', '', texts.get(todo.pop(), ''), count=1)
+        new = {m for m in re.findall(r'\b\w+_check\b', t) if m in texts} - got - {name}
+        got |= new; todo += new
+    return got
+
+def fingerprints(html):
+    """fp(name): one hash of everything that check (or the chain) reads: the tracked and new files but NOT_INPUT, the page given and pyfa's
+    commit; of the page checks' own files only its own and those it uses, so mending one check keeps the others' results. None without git:
+    nothing is reused then."""
     p = subprocess.run(['git', 'ls-files', '-co', '--exclude-standard', '-z'], cwd=ROOT, capture_output=True)
-    if p.returncode: return None
-    h = hashlib.sha256()
+    if p.returncode: return lambda name: None
+    h, texts = hashlib.sha256(), {}
     for f in sorted(set(p.stdout.decode('utf-8', 'surrogateescape').split('\0')) - {''}) + [html]:
         if f.startswith(NOT_INPUT) or TMP_PAGE.match(f): continue
-        h.update(f.encode('utf-8', 'surrogateescape') + b'\0')
-        try: h.update(hashlib.sha256(open(os.path.join(ROOT, f), 'rb').read()).digest())
-        except OSError: h.update(b'gone')
+        try: b = open(os.path.join(ROOT, f), 'rb').read()
+        except OSError: b = b'gone'
+        m = re.fullmatch(r'tools/page_checks/(\w+_check)\.py', f)
+        if m: texts[m.group(1)] = b.decode('utf-8', 'replace'); continue
+        h.update(f.encode('utf-8', 'surrogateescape') + b'\0' + hashlib.sha256(b).digest())
     src = os.environ.get('PYFA_SRC') or ''
     if src: h.update(subprocess.run(['git', '-C', src, 'rev-parse', 'HEAD'], capture_output=True).stdout)
-    return h.hexdigest()
+    base = h.hexdigest()
+    def fp(name): return hashlib.sha256((base + ''.join(f'\n{n} {hashlib.sha256(texts.get(n, "").encode()).hexdigest()}' for n in sorted({name} | uses(name, texts)))).encode()).hexdigest()
+    return fp
 
 class Saved:
     """The results file: one line of JSON a finished check, written to disk at once. A line cut short by a restart is skipped."""
-    def __init__(self, path, fp, fresh=False, now=time.time, again=None):   # again(): the files' hash now; changed since the start, nothing more is kept
-        self.again = again
+    def __init__(self, path, fp, fresh=False, now=time.time, again=None):   # fp(name): that check's files; again(): the same worked out now
+        self.again, self.told = again, False
         self.path, self.fp, self.now, self.t0, self.run, self.lock = path, fp, now, now(), f'{now():.3f}-{os.getpid()}', threading.Lock()
         self.got, self.failed, self.mins = {}, set(), {}
-        try: rows = open(path, encoding='utf-8').read().splitlines() if fp and not fresh else []
+        try: rows = open(path, encoding='utf-8').read().splitlines() if not fresh else []
         except OSError: rows = []
         for l in rows:
-            try: r = json.loads(l); ok = r['fp'] == fp and 0 <= self.t0 - r['at'] < SAVED_HOURS * 3600; name, good, run, m = r['name'], r['good'], r['run'], r['mins']
+            try: r = json.loads(l); ok = r['fp'] is not None and r['fp'] == fp(r['name']) and 0 <= self.t0 - r['at'] < SAVED_HOURS * 3600; name, good, run, m = r['name'], r['good'], r['run'], r['mins']
             except (ValueError, KeyError, TypeError): continue
             if not ok: continue
             self.mins[run] = max(self.mins.get(run, 0), m)
             if good: self.got[name] = r
             else: self.got.pop(name, None); self.failed.add(name)
     def add(self, name, good, **more):
-        r = {'fp': self.fp, 'at': self.now(), 'run': self.run, 'mins': round((self.now() - self.t0) / 60, 2), 'name': name, 'good': good, **more}
-        if self.fp and self.again and self.again() != self.fp:
-            self.fp = None; print('     the files changed during this run: what finishes from here on is not kept for the next one', flush=True)
-        if not self.fp: return
+        fp = self.fp(name)
+        if fp and self.again and self.again()(name) != fp:   # changed while it ran: which files it saw isn't known
+            fp = None
+            if not self.told: self.told = True; print('     files changed during this run: the results they touch are not kept for the next one', flush=True)
+        if not fp: return
+        r = {'fp': fp, 'at': self.now(), 'run': self.run, 'mins': round((self.now() - self.t0) / 60, 2), 'name': name, 'good': good, **more}
         with self.lock, open(self.path, 'a+b') as f:
             f.seek(0, 2)
             if f.tell(): f.seek(-1, 2); cut = f.read(1) != b'\n'   # a line a restart cut short: never glued to this one
@@ -273,7 +290,7 @@ def self_test():
         ran, answer, clock = [], {}, [1000.0]
         def cmd(n): ran.append(n); a = answer.get(n, ['FAILURES: 0']); return (a.pop(0) if len(a) > 1 else a[0]), 1.0
         def go(want, fp='A', room=1e9, lim=lambda n: 60, fresh=False):
-            ran.clear(); s = Saved(path, fp, fresh, now=lambda: clock[0]); n = [room]
+            ran.clear(); s = Saved(path, lambda name: fp, fresh, now=lambda: clock[0]); n = [room]
             def left(): n[0] -= 1; return n[0]
             r, rest = run_pages(want, cmd, lim, 1, s, left, quiet); return r, rest, s
         r, rest, _ = go(['a', 'b', 'c', 'd'], room=63)   # time for some of them only
@@ -292,13 +309,15 @@ def self_test():
         go(['g']); go(['g', 'h']); eq('a cut line hurts nothing', ran, ['h'])
         _, rest, _ = go(['i'], lim=lambda n: 2e9); eq('a check that might not end in time is left, not started', (ran, rest), ([], ['i']))
         clock[0] += SAVED_HOURS * 3600 + 1; go(['g']); eq('too old: run again', ran, ['g'])
-        s = Saved(path, 'M', now=lambda: clock[0]); clock[0] += 600; s.add('x', True); s = Saved(path, 'M', now=lambda: clock[0]); clock[0] += 300; s.add('y', True)
-        s = Saved(path, 'N', now=lambda: clock[0], again=lambda: 'O')
+        s = Saved(path, lambda n: 'M', now=lambda: clock[0]); clock[0] += 600; s.add('x', True); s = Saved(path, lambda n: 'M', now=lambda: clock[0]); clock[0] += 300; s.add('y', True)
+        s = Saved(path, lambda n: 'N', now=lambda: clock[0], again=lambda: lambda n: 'O')
         import io, contextlib
         with contextlib.redirect_stdout(io.StringIO()): s.add('z', True)
-        eq('files changed during the run: not kept', 'z' in Saved(path, 'N', now=lambda: clock[0]).got, False)
+        eq('files changed during the run: not kept', 'z' in Saved(path, lambda n: 'N', now=lambda: clock[0]).got, False)
         eq('a check\'s own copy of the page is no change', [bool(TMP_PAGE.match(x)) for x in ('tmpab12_xyz.html', 'index.html', 'tools/tmpab12_xyz.html')], [True, False, False])
-        eq('the minutes of every part add up', Saved(path, 'M', now=lambda: clock[0]).before(), 15.0)
+        T = {'a_check': '"""see c_check"""\nimport b_check', 'b_check': 'open("d_check.py")', 'c_check': '', 'd_check': 'import a_check'}
+        eq('what a check uses: the checks it names in its code, and theirs', [sorted(uses(n, T)) for n in T], [['b_check', 'd_check'], ['a_check', 'd_check'], [], ['a_check', 'b_check']])
+        eq('the minutes of every part add up', Saved(path, lambda n: 'M', now=lambda: clock[0]).before(), 15.0)
     print(f'SAVED RESULTS: {len(bad)} problems'); return 1 if bad else 0
 
 def check_tags():
@@ -385,7 +404,7 @@ def main(argv):
     t0 = time.time(); failed, flaky, left_over = [], [], []
     minutes = float(opt('--minutes', str(RUN_MINUTES))); left = lambda: minutes * 60 - (time.time() - t0)
     say = lambda l: print(l, flush=True)   # as it happens, so a run that is cut off has said what it knew
-    saved = Saved(SAVED, fingerprint(html), '--fresh' in argv, again=lambda: fingerprint(html))
+    saved = Saved(SAVED, fingerprints(html), '--fresh' in argv, again=lambda: fingerprints(html))
     for label, cmd, ok in fast(html):
         out, dt = sh(cmd, 600); good = ok(last(out))
         say(f'{"OK  " if good else "FAIL"} {label} ({dt:.0f} s): {last(out)[:160]}')
