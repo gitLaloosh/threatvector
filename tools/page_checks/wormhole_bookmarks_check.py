@@ -8,6 +8,8 @@ Systems from CCP's data by class and statics; made-up signatures and folder. Can
 Checks (the plan's section 13):
   1  reading: the owner's convention (made-up letters): the way home ("*"), a "*bounce" and a line with no class or type left out; dates and folder
      ignored; C1-3 / NULL / Low / a whole ID / a type alone read; a label's other text never kept;
+     after a "." the letters may stand anywhere (".2 C3 QRB"), without one only first ("C5 POS" is no hole); a list with nothing to read is
+     answered, other text left alone (LESSON #201);
   2  statics: a C2 with A239 and D382: the Low and the first D382 are the statics, the second D382 is another hole; a hole with no type leading
      where a static leads is that static;
   3  the tab: "+4" on the card's top edge; a connection end "GIM" makes it "+3", a scan that names it "+3" too; at 0 no tab; the bookmarked statics
@@ -40,6 +42,8 @@ def check(ok, msg):
 
 PASTE = '\n'.join(['* ARK home\tCHAIN\t2026.12.15 10:00', '*bounce\tCHAIN\t', '.2 BEX Low A239\tCHAIN\t2026.12.15 10:00', '.2 COL-117 C2 D382\tCHAIN\t', '.2 DUV C2 D382\tCHAIN\t',
                    '.2 FAY C1-3 K162\tCHAIN\t', '.2 GIM C4-5 K162 eol\tCHAIN\t', '.2 HOP NULL K162\tCHAIN\t', 'JIB\tCHAIN\t', 'safe spot 1\tCHAIN\t'])
+MIXED = '\n'.join([' * HOME\tCHAIN\t2026.12.17 06:11', ' *bounce\tCHAIN\t2026.12.17 06:35', '*bounce\tCHAIN\t2026.12.17 06:28', '.2 C3 QRB\tCHAIN\t2026.12.17 06:25', '.2 C5 JUX\tCHAIN\t2026.12.17 06:26',
+                   'g WWE Vital - chameleon\tCHAIN\t2026.12.17 06:29'])   # the shape of a list the first version read nothing of (LESSON #201); made-up letters
 SCAN = 'GIM-123\tCosmic Signature\tWormhole\tUnstable Wormhole\t100.0%\t4.2 AU\nZED-456\tCosmic Signature\t\t\t12.0%\t9 AU'
 SEED = """(() => { localStorage.clear(); switchTab('wh'); const T = whTable(), stc = (id) => whStcOf(id).codes.split(' ').filter(Boolean).sort().join(' ');
   const pick = (c, s, k = 0) => T.ids.find(id => whClsData(id) === c && !whEff(id) && /^J\\d{6}$/.test(whName(id)) && (!s || stc(id) === s) && !(k-- > 0));
@@ -78,6 +82,14 @@ def cases(b, html, out=None):   # out: what failed so far, kept when a mutant al
     ok('6 holes (2 statics)' in m and 'Ctrl+Z' in m and pg.evaluate("whName(__S.c2)") in m, f'10: the line names the system, the holes and Ctrl+Z: {m!r}')
     r = pg.evaluate('(t) => whBmParse(t)', 'KOR high\nLUM K162\nNED c4–5 D999 home sweet home\n.1 PEW\nQQ C2\nABCD C2\n* RAX C2\nSUN b274\nKOR C3\n.15VAT Thera')
     ok([list(x.values()) for x in r['rows']] == [['KOR', 'hs', ''], ['LUM', '', 'K162'], ['NED', 'c4-5', ''], ['SUN', 'hs', 'B274'], ['VAT', 'th', '']] and r['skip'] == 5, f'1: both forms, a type alone, a type\'s own destination, one a signature: {r}')
+    # LESSON #201: the letters after the class; a list with nothing to read is answered, anything else left alone
+    paste(pg, MIXED); v2, m = pg.evaluate(VIEW, c2), pg.evaluate(MSG); ok(v2['ot'] == ['QRB c3', 'JUX c5'] and not v2['st'] and '2 holes' in m, f'1: the class before the letters: {v2} {m!r}')
+    r = pg.evaluate('(t) => whBmParse(t).rows.map(x => [x.sig, x.to, x.type].join(" ").trim())', '.2 LOW ABC\n.2 LOW C3\n.2 EOL C3 ABD\n.2 C3 ABE EOL\n.2 C1-3 K162 GHI-123\n.2C3 ABF\nC5 POS\nHS FOO\n* C4 HOM')
+    ok(r == ['ABC ls', 'LOW c3', 'ABD c3', 'ABE c3', 'GHI c1-3 K162', 'ABF c3'], f'1: which word is the letters: {r}')
+    paste(pg, '.2 C3 ABC\tCHAIN\t\n.2 OOP\tCHAIN\t'); m = pg.evaluate(MSG); ok('1 hole' in m and '1 not read' in m, f'1: a "." line not read is counted: {m!r}')
+    for t, says in (('* HOME\tCHAIN\t\n*bounce\tCHAIN\t', True), ('.2 hello\tCHAIN\t', True), ('safe spot\tCHAIN\t2026.12.17 06:11', True), ('just some text', False), ('a\tb', False)):
+        pg.evaluate("() => { whMsg('-'); }"); b0 = pg.evaluate('() => JSON.stringify(whS.bm)'); paste(pg, t); m = pg.evaluate(MSG)
+        ok(('No holes in those bookmarks' in m) == says and pg.evaluate('() => JSON.stringify(whS.bm)') == b0, f'1: nothing to read in {t!r}: {m!r}')
     ok(pg.evaluate("(n) => { whS.bm[n] = {t: Date.now(), rows: whBmParse('AAA C2\\nBBB C2 D382\\nCCC Low').rows}; const v = whBmView(n); return v.st.map(r => r.sig + r.code).sort().join() + '|' + v.ot.map(r => r.sig); }", c2) == 'BBBD382,CCCA239|AAA', '2: a typed row before an untyped one; an untyped one leading where the static leads')
     paste(pg, PASTE); k = pg.evaluate('(n) => __card(n)', c2)
     ok(k['tab'] == '+4' and k['tabIn'], f'3: the tab: {k}'); ok(k['out'] == 2, f'3: the two bookmarked statics outlined: {k}')
@@ -193,7 +205,10 @@ OLD = [("    case 'bm': { const rows = whBmRows(op.rows); return n(op.sys) && ro
        ("whPut(SH_MAP_PRE + m.id, {v: 1, seq: m.seq, name: m.name, role: m.role, base: m.base,", "whPut(SH_MAP_PRE + m.id, {v: 1, seq: m.seq, name: m.name, role: m.role, base: {...m.base, bms: undefined},")]
 
 MUTANTS = [   # (what, from, to, which: 'own' | 'shared')
-    ('the way home kept', "m && m[1] !== '*' ?", "m ?", 'own'),
+    ('the way home kept', "at >= 0 && !(m && m[1] === '*') ?", "at >= 0 ?", 'own'),
+    ('the letters only right after the "." (LESSON #201)', "a < 0 ? ws.findIndex(f) : a, -1);", "a < 0 ? (f(ws[0]) ? 0 : -1) : a, -1);", 'own'),
+    ('the letters anywhere without a "."', "!m ? (WH_BM_SIG.test(ws[0]) ? 0 : -1) :", "", 'own'),
+    ('a list with nothing to read not answered (LESSON #201)', "if(bm && bm.list){ whMsg(", "if(false){ whMsg(", 'own'),
     ('every D382 a static', "for(const c of codes){ const r = e.rows.find(x => !by.has(x) && x.type === c)", "for(const c of codes) for(const x of e.rows) if(x.type === c) by.set(x, c);\n  for(const c of codes){ const r = e.rows.find(x => !by.has(x) && x.type === c)", 'own'),
     ('the tab counting mapped holes', "left: ot.filter(r => r.on === null).length", "left: ot.length", 'own'),
     ('no outline', "if(bm && bm.codes.has(code)){", "if(false){", 'own'),
@@ -226,7 +241,8 @@ if __name__ == '__main__':
         for what, old, new, where in ([] if '--no-mutants' in sys.argv else MUTANTS):
             if PAGE.count(old) != 1: check(False, f'mutant "{what}": its text is not in the page once'); continue
             mut = PAGE.replace(old, new)
-            if what == 'the label kept': mut = mut.replace("{sig: m[2], to: '', type: ''}", "{sig: m[2], to: '', type: '', label: lab}")
+            if what == 'the label kept':
+                cut = "{sig: ws[at].slice(0, 3), to: '', type: ''}"; assert mut.count(cut) == 1; mut = mut.replace(cut, cut[:-1] + ', label: lab}')
             got = []
             try:
                 if where == 'shared': shared(b, mut, got)

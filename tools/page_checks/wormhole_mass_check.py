@@ -26,6 +26,7 @@ CCP's wormhole systems from the page's own tables; ESI answered from pyfa's SDE 
     answer is chosen as before; the estimate counts a minute a step plus the 5-minute polarization waits (a Heron alone: 2 steps per 5 minutes);
   * + Add's Linked to: with you on the map, a system selected, both, neither; after an Add the list is built again (from an empty map the
     second system is linked to the first);
+  * on an empty map the steps say "here → the other side", never "null";
   * a phone (390 px): the toolbar's controls 44 x 44 without overlapping each other or the rail, the panel without sideways scroll, the
     answers 44 px tall;
   * 072 (Project doc roadmap/hole-mass-runs-plan.md): the odds split in two (stuck + gone, not crit = 070's number for every step, Roll never
@@ -937,6 +938,15 @@ def timing_case(b, html, out, errs, parts):
     if t[2] != 5 or t[1] != 3: out.append(f'the timing run isn\'t 5 ships and 3 finishers: {t}')
     ctx.close()
 
+def empty_cases(b, html, out, errs, parts):   # with no system on the map the steps said "null → the other side"
+    if parts is not None and 'empty' not in parts: return
+    ctx, pg = start(b, html, 1440, errs); pg.evaluate("switchTab('wh')"); pg.click('[data-wh-pop="mass"]'); pg.wait_for_timeout(200)
+    f = pg.locator('.hm-pop [data-hm="ty"]'); f.fill('H900'); f.dispatch_event('change'); pg.wait_for_timeout(100)
+    pg.click('.hm-pop [data-hm="add"]'); pg.select_option('.hm-pop [data-hm-ship="0"]', 'fit:mf1'); wait_masses(pg, 1); pg.click('.hm-pop [data-hm="go"]'); pg.wait_for_timeout(400)
+    t = pop_text(pg) or ''
+    if 'here → the other side' not in t or 'null' in t: out.append(f'the steps on an empty map: {t[:200]!r}')
+    ctx.close()
+
 def lost_cases(b, html, out, errs, parts):
     if parts is not None and 'lost' not in parts: return
     ctx, pg = start(b, html, 1440, errs)
@@ -1266,6 +1276,7 @@ def cases(b, html, parts=None):
     runs_cases(b, html, out, errs, parts)
     delrun_cases(b, html, out, errs, parts)
     done_cases(b, html, out, errs, parts)
+    empty_cases(b, html, out, errs, parts)
     lost_cases(b, html, out, errs, parts)
     timing_case(b, html, out, errs, parts)
     redesign_cases(b, html, out, errs, parts)
@@ -1273,6 +1284,7 @@ def cases(b, html, parts=None):
     return out, errs
 
 MUTANTS = [
+    ('"null" for the system on an empty map', "here: n !== null ? whName(n) : 'here',", "here: whName(n),", ('empty',)),
     ('a way home that closes the hole not counted (103, D1)', "-(keep + (close ? hmLe(P, m) : 0))", "-keep", ('calc',)),
     ('the finisher kept however risky the rest (103, D3)', "finSafe || hmFinLess(C, nf, 0.5) ? C : nf;", "finSafe ? C : nf;", ('calc',)),
     ('the finisher sent when only a little safer (103, D3)', "return !!(n && f && f.stuck <= n.stuck * th && f.risk <= n.risk * th", "return !!(n && f && f.stuck <= n.stuck && f.risk <= n.risk", ('calc',)),

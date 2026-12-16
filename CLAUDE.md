@@ -848,7 +848,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   `combat_sites_check.py`.
   Build queue 111 (v2026.12.16.1; roadmap/wh-bookmarks-plan.md, mockup `Claude outputs/bookmark_chips_mockup.html`; the owner: "how about showing the
   bookmarks on hover?", "i dont want a +1, i want to see the statics", "The selected system", "24 hours (Recommended)"): a system's bookmarks, pasted with
-  Ctrl+V from the game's Locations window (`whBmParse`; a scan is never read as one) into the selected system, else the one you're in, never a guess
+  Ctrl+V from the game's Locations window (`whBmParse`: after a "." the letters may stand before or after the class, else they come first; a list with
+  nothing to read is answered, LESSON #201; a scan is never read as one) into the selected system, else the one you're in, never a guess
   (`whBmPaste`). Kept as `{sig, to, type}` only, never the label, in `whS.bm` (`tvWhBms`; a shared map's `bms`, ops `bm` / `bm-`, wire version still 3)
   for `WH_BM_MS`; the next paste replaces the list, Ctrl+Z puts the last one back with its own time. Drawn from `whBmView` alone: a bookmarked static
   outlined in its colour, "+N" on a tab at the card's top right (`whBmTab`) for the other holes whose 3 letters aren't on a connection end yet, the hover

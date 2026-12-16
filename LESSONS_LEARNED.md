@@ -176,6 +176,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #192 What belongs to a sticky bar goes inside it: a question drawn just after a pinned line scrolls away behind it. Check it with its box scrolled, on a phone, where the box scrolls.
 - #195 A timer that holds the element pressed loses it when the view redraws before it fires: keep its key and look it up again. And a check that flakes only under load can be the page's own race (find it by running copies at once)
 - #200 A long job that reports only at its end loses everything when it is cut off: save each piece as it finishes, carry on from what was saved, and never let an unfinished run read as a pass.
+- #201 Text people type by hand comes in more shapes than the agreed one, and a paste must never be answered with silence: read what is clear in any order, and say what is missing.
 - #199 Controls moved into another container take on its rules; a mutant that dies on the check's own error wasn't caught: the setup steps moved into Intel's settings met "don't redraw the settings in use", and Choose folder showed nothing. Go through one whole first use by hand, and count a mutant as caught only when a case says why, never on a timeout.
 
 **Checks and test machinery**
@@ -3258,3 +3259,16 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   what failed before and passes now on the same files is called flaky. Test it by killing a real run: that showed the checks' own temporary copies of
   the page, left in the repo, would have changed the hash and thrown everything away; and its first full run failed on one stale check, whose mending
   would have thrown away 120 good results, so each result's hash now covers only what that check uses. See also #115, #116, #168.
+
+## 201. Text people type by hand comes in more shapes than the agreed one, and a paste must never be answered with silence
+
+- **What happened (build queue 111, v2026.12.16.1, 2026-12-15):** the bookmark reader was written to the owner's group's convention (".2 ABC C3": the
+  letters, then where the hole leads) and tested on lists made up from it. The first real list on the live site had ".2 C3 ABC": somebody in the group
+  types it the other way round. Not one line was read, so the paste wasn't seen as bookmarks at all, and Ctrl+V did nothing and said nothing.
+- **How it was caught:** the owner, an hour after the merge: "site's not reading this into a system". His hand test was the plan's one UNVERIFIED row
+  (the copy's format), and the delivery was merged before it.
+- **Do this instead:** for text a person types, list what makes a line clear (here: one word of three capitals, one that names a class or a type) and
+  read it in any order where that can't be mistaken (after the "." prefix), keeping the strict form where it can ("C5 POS" is no hole). Recognise the
+  kind of paste by its outside (tabs, a date, the prefix) apart from whether a line could be read, so a list with nothing readable gets a sentence
+  saying what is missing, and count the lines that should have been read and weren't. Test with lines that break the convention, one per way people
+  do. An UNVERIFIED format goes to the owner before the merge, not after. See also #111, #141, #147.

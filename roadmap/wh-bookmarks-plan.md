@@ -165,6 +165,11 @@ Built differently in smaller ways:
 - Every static: all 2,604 systems with statics checked locked; 33 lost one before, none now.
 - Rode along: 103 (`mass-fixes-plan.md`), the status tag's hover ("the box's border", a wash since 099), and `run_checks.py` keeping each result as it finishes (LESSON #200).
 
+**After the merge (v2026.12.16.2, branch `111b-bookmark-order`, 2026-12-15):** the owner's first real list had the class before the letters
+(".2 C3 ABC") and nothing was read or said. After a "." the letters may now stand anywhere in the label; a list with no readable hole gets a
+sentence; "." lines not read are counted in the result (LESSON #201). That settles the Sources row on the copy's form for his window: label,
+folder, expiry, tab-separated, a label may start with a space.
+
 ## Sources
 
 | Fact | Source | Checked | Status |
