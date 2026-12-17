@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-17 — Intel on a bad connection</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+table{border-collapse:collapse;} td,th{border:1px solid #ddd; padding:4px 8px; text-align:left; vertical-align:top;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Intel on a bad connection</h1>
+<p><span class="tag">Intel</span><span class="tag">Every tab's ESI lookups</span> 2026-12-17 (UTC) &middot; <code>v2026.12.17.2</code> &middot; build queue 101 &middot; branch <code>101-intel-bad-connection</code> &middot; plan <code>roadmap/r2z2-rules-plan.md</code></p>
+
+<h2>Why</h2>
+<ul>
+<li>zKillboard tightened its rules for the live kill feed on 2026-12-12 and 2026-12-14: too many "not found" answers, or reading <code>sequence.json</code> too often, blocks an address. The page could get 17 to 35 "not found" answers in a minute.</li>
+<li>A read that never answered stopped the kill feed for good, without a word.</li>
+<li>When the connection dropped, the ages in the Feed and Near You froze, because a lookup waited without end.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li>At most 8 "not found" or failed reads in any minute, held at every request. <code>sequence.json</code> at the start and after five minutes without a kill, never twice in a minute.</li>
+<li>In a quiet spell the page asks every 15 seconds after a minute without a kill, every 30 after five (it was every 6).</li>
+<li>A gap in the feed is read past after about a minute (one look 5 numbers ahead).</li>
+<li>Every read of the kill feed ends after 20 seconds; failed reads wait longer and longer, up to 5 minutes.</li>
+<li>Every ESI lookup, on every tab: 30 seconds to start answering, 60 for the whole answer.</li>
+<li>When ESI doesn't answer in time, the page says "EVE's ESI isn't answering. It may be down, or your connection may be bad." It says "down" only when ESI fails outright.</li>
+<li>The ages keep moving while a lookup waits.</li>
+<li>INTEL-05, INTEL-06 and INTEL-07, the stop's note and the slow-feed hover say the new pace, and quote no zKillboard numbers.</li>
+</ul>
+
+<h2>Measured (the page's own reader, a made-up feed, a stand-in clock)</h2>
+<table>
+<tr><th>Case</th><th>Before</th><th>Now</th></tr>
+<tr><td>Most "not found" answers in a minute: a steady night, a start on a slow night, 25 numbers missing</td><td>26, 32, 48</td><td>8, 8, 8</td></tr>
+<tr><td>A quiet spell of 12 minutes: reads of <code>sequence.json</code></td><td>every 64 s</td><td>every 5 minutes</td></tr>
+<tr><td>A connection that hangs for a minute at the start</td><td>the kill feed stops for good</td><td>no kill lost</td></tr>
+<tr><td>Live delay from publish to shown, steady (half / 95% of kills)</td><td>4.2 s / 8 s</td><td>4.2 s / 8 s</td></tr>
+</table>
+
+<h2>What it costs</h2>
+<ul>
+<li>A long run of missing numbers is read past at 8 a minute: 25 in a row take about 3 minutes longer than before.</li>
+<li>If zKillboard's feed breaks while Intel is live, the "can't be read" notice comes after about 7 minutes (it was about 3), because <code>sequence.json</code> is now read after five quiet minutes.</li>
+</ul>
+
+<h2>Changed from the plan at the build review</h2>
+<ul>
+<li>Kills published before Intel was switched on stay history until the reader is at the newest one. The plan would have let them set off alerts, and shown "kill feed is behind" after a start on a slow night.</li>
+<li>The limit holds inside a batch. Only a "not found" reads past a number, never a failed read.</li>
+<li>The "isn't answering" wording and the 60 seconds for the whole answer.</li>
+</ul>
+
+<h2>Stored data</h2>
+<ul><li>Nothing new. No server change. No workflow change.</li></ul>
+
+<h2>Lesson for future models</h2>
+<ul><li>LESSON #202: a limit or a time limit added to a reader changes what the rest of the page concludes from it. Test alerts, notices and retries too, not only the requests.</li></ul>
+</body>
+</html>

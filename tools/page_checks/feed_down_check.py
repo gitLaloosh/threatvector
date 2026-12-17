@@ -84,9 +84,9 @@ with sync_playwright() as p:
         for _ in range(t * 4):
             if not pg.evaluate("() => it.kf && it.kf.busy"): return
             pg.wait_for_timeout(250)
-    def skip(pg, live_seq=False):   # its next read now (the wait skipped, not shortened); live_seq: a minute with no kill read
-        settle(pg)
-        pg.evaluate("(ls) => { if(ls){ it.kf.lastGot = Date.now() - 61000; it.kf.seqAt = 0; } it.kf.waitUntil = 0; itKillPump(); }", live_seq)
+    def skip(pg, live_seq=False):   # its next read now (the wait skipped, not shortened); live_seq: five minutes with no kill read
+        settle(pg, 40)
+        pg.evaluate("(ls) => { if(ls){ it.kf.lastGot = Date.now() - 301000; it.kf.seqAt = 0; } itR2Miss = []; if(itR2Seq) itR2Seq.at -= 61000; it.kf.waitUntil = 0; itKillPump(); }", live_seq)   # 101: the page-wide minute too
         pg.wait_for_timeout(700); settle(pg)
     def seqs(h0): return [q for _, q in HITS[h0:] if q.endswith('/sequence.json')]
 

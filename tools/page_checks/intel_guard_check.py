@@ -14,8 +14,9 @@ live end, then:
   * a 429 in the middle of a read-back: nothing more sent (the requests already queued dropped), the note INTEL-07 says until
     when (an hour), the stop kept in this browser (a second page of the site sees it and sends nothing either);
   * the hour over (the stop's time moved back): reading resumes;
-  * a read that fails with nothing the page may read (a ban can look like this) in the middle of a read-back: nothing more
-    sent in that pass, the same number asked again 30 s later at the earliest;
+  * a read that fails with nothing the page may read (a ban can look like this) in the middle of a read-back: that number asked
+    once more 6 s later, then (101: sequence.json was read under a minute ago) the next one, to see whether the feed reads at
+    all; nothing else sent, nothing read past, the next try 30 s later at the earliest;
   * the tripwire: with the gate broken on purpose (itKillTurn a no-op), 8 requests at once: 5 sent, then the page stops
     itself for an hour (INTEL-08);
   * no page errors.
@@ -38,7 +39,7 @@ _tail = r'''
     # ---- a fresh read-back, at most 5 a second ----
     # the gate's starts, as the page gives them out (itKillTurn resolves to the start it gave this request)
     pg.evaluate("() => { window.__r2g = []; if(!window.__r2wrap){ const o = itKillTurn; window.__r2wrap = true; itKillTurn = function(){ const p = o.apply(this, arguments); p.then(t => window.__r2g.push(t), () => {}); return p; }; } }")
-    pg.evaluate("() => { window.__r2t = []; window.__r2g = []; it.kf.seq = null; it.kf.head = false; it.kf.waitUntil = 0; }")
+    pg.evaluate("() => { window.__r2t = []; window.__r2g = []; itR2Seq = null; itR2Miss = []; it.kf.seq = null; it.kf.head = false; it.kf.waitUntil = 0; }")
     t0 = time.time()
     for _ in range(40):
         if len(sent_since(t0)) >= 40: break
@@ -80,7 +81,7 @@ _tail = r'''
         pg.wait_for_timeout(250)
     check(len(sent_since(t3)) >= 5, f'the hour over: reading resumes ({len(sent_since(t3))} sent)')
     # ---- a read that fails unreadably in the middle of a read-back ----
-    pg.evaluate("() => { it.kf.seq = null; it.kf.head = false; it.kf.waitUntil = 0; }")
+    pg.evaluate("() => { itR2Seq = null; itR2Miss = []; it.gen++; it.kf = itKfNew(); }")   # a fresh reader: the one still reading stops (101)
     t4 = time.time()
     for _ in range(40):
         if len(sent_since(t4)) >= 12: break
@@ -90,13 +91,16 @@ _tail = r'''
         if any(s_ == 0 for u, _, s_ in REQS if u >= t5): break
         pg.wait_for_timeout(100)
     tf = min((u for u, _, s_ in REQS if u >= t5 and s_ == 0), default=None)
-    pg.wait_for_timeout(12000)
+    pg.wait_for_timeout(30000)
+    sq0 = pg.evaluate('() => it.kf.seq')
     after = [q for u, q, _ in REQS if tf is not None and u > tf]
     wu = pg.evaluate("() => (it.kf.waitUntil - Date.now()) / 1000")
-    # v2026.11.06.6 (build queue 019): the failed one asked once more 6 s later, then sequence.json once (is the feed itself readable?);
-    # the whole feed unreadable here, so nothing is read past and the pass ends as before, the next try 30 s on
+    # v2026.11.06.6 (build queue 019): the failed one asked once more 6 s later, then: is the feed itself readable? 101: sequence.json was
+    # read under a minute ago, so the next number says; the whole feed unreadable here, so nothing is read past, the next try 30 s on
     failed = [q for u, q, s_ in REQS if u == tf][:1]
-    check(tf is not None and after == failed + ['/ephemeral/sequence.json'] and wu > 10, f'a read that fails unreadably in a read-back: the rest held back; that one asked once more, then sequence.json, nothing else in that pass ({after[:5]}), the next try in {wu:.0f} s')
+    n0 = int(re.search(r'(\d+)\.json', failed[0]).group(1)) if failed else -1
+    check(tf is not None and after[:2] == failed + [f'/ephemeral/{n0 + 1}.json'] and set(after) == {f'/ephemeral/{n0}.json', f'/ephemeral/{n0 + 1}.json'} and len(after) <= 6 and sq0 == n0 and wu > 5,
+          f'a read that fails unreadably in a read-back: the rest held back; that one asked once more, then the next, nothing else ({after}), nothing read past (at {sq0}), the next try in {wu:.0f} s')
     SEQ['fail'] = None
     # ---- the tripwire ----
     pg.evaluate("() => { it.kf.waitUntil = Date.now() + 600000; }")   # the pump out of the way

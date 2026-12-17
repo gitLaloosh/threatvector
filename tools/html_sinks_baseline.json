@@ -426,7 +426,6 @@
   "itKillBtn␟kw[0]": 2,
   "itKillBtn␟kw[1]": 2,
   "itKillStatus␟itAgo(kf.lastGot)": 1,
-  "itKillStatus␟sysDowntime() && sysDowntime().k === 'now' ? \"EVE's daily downtime\" : \"EVE's ESI is down\"": 1,
   "itLogo␟id": 1,
   "itLogo␟kind === 'corporation' ? ' c' : ''": 1,
   "itLogo␟kind === 'corporation' ? 'corporations' : 'alliances'": 1,

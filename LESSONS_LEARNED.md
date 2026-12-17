@@ -243,6 +243,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #149 A check runner that compares with the wrong starting point passes by testing nothing: compare with where the branch left main, and say what was compared. See also #115.
 - #153 Read only the parts of an outside file you use, and expect any part to change form: a table you never needed stopped the whole report. See also #89, #147.
 - #187 Joining pairs chains: limit the group, not the link. A limit on each link (a shorter window, a jump limit) does not stop a gang moving one step at a time from walking the chain into one "fight": anchor the group to where it began and test the limit against the anchor.
+- #202 A limit or a time limit added to a reader changes what the rest of the page concludes from it: run the plan's prototype against alerts, notices and retries, and hold a limit at every request, not between batches. See also #106, #140.
 - #189 A redirect the browser can't read failed every stats lookup, and each one paused the whole page: a redirect must carry the permission header too, so ask the address it points at; and a failure that isn't a refusal belongs to the lookup that failed, not the whole page's pause. See also #106, #140.
 - #196 A rule about consecutive readings belongs to one source of readings; a tab taking a schedule over goes on from the last holder's answers only: whSeen takes a poll (EVE) and events (the Local log), and a gap rule for the poll would drop Local-log jumps. Check every caller of a shared function first
 - #197 A Durable Object has one alarm and forgets its memory in a sleep; a reconnect decision connects whenever there is no socket: a second job on the alarm keeps its own due time in storage
@@ -3272,3 +3273,18 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   kind of paste by its outside (tabs, a date, the prefix) apart from whether a line could be read, so a list with nothing readable gets a sentence
   saying what is missing, and count the lines that should have been read and weren't. Test with lines that break the convention, one per way people
   do. An UNVERIFIED format goes to the owner before the merge, not after. See also #111, #141, #147.
+
+## 202. A limit or a time limit added to a reader changes what the rest of the page concludes from it
+
+- **What happened (build queue 101, v2026.12.17.2, 2026-12-16; found at the build review, before any of it shipped):** the plan put zKillboard's
+  live feed reader within its rules and was measured on a made-up feed: fewer requests, no kill lost. But ending the read-back early also made the
+  reader "live" early, and "live" decides two other things: kills read live set off alerts (up to 40 kills from before Intel was switched on would
+  have), and the feed is judged "behind" (wrongly, for 5 minutes, on a slow night). The limit of 8 a minute was checked before a batch of 28, so a
+  run of missing numbers made 15. A read that failed was taken for a gap once the look ahead had moved the target (a kill lost). And a time limit on
+  ESI lookups made a user's own dropped connection read as "EVE's ESI is down (maintenance)" on every tab.
+- **How it was caught:** the plan's own prototype, run through more cases (a start with the index behind, a slow night, a gap and then a dropped
+  connection) and asked for more than requests and losses: what counted as new, which notices showed.
+- **Do this instead:** before changing when a state flips (`kf.head`) or adding a way to fail (a timeout), list everything that reads it and test each.
+  Hold a limit where the request is sent, after the wait at the gate. Only the service's own "not there" reads past an item; a failed read says
+  nothing. A failure caused by your own clock can't name whose fault it is: say what is known. Rules from a provider are read again at the build
+  (these had changed two days after the plan). See also #89, #102, #106, #140, #148.

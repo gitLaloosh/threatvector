@@ -40,7 +40,9 @@ is slow (ZKB-06), not down: asked once more 30 s later, `dscanZkbSlow`, LESSON #
 `o.alone`, build queue 079, LESSON #189: zKillboard's stats, asked at `…/kills/` since the redirect reaches the browser without the
 permission header; its unreadable answer, timeout or 5xx is its own ZKB-05, only a refusal pauses the page) or `itR2Fetch` (the live feed, v2026.10.30.3: its
 `itKillTurn` gate, at most 5 a second by the clock, waits timed in a worker; a stop for an hour at the first 429, kept in
-localStorage for every copy of the page; a tripwire; LESSON #106). zKillboard's developer has said the limit will be cut
+localStorage for every copy of the page; a tripwire; LESSON #106; since v2026.12.17.2, build queue 101, also at most 8 "not found" or failed
+reads in any minute, `itR2MissWait`, and `sequence.json` never twice in a minute, `itR2SeqWait`, both page-wide). zKillboard publishes no
+numbers for those two since 2026-12-14 and its blocks have no set length: never quote one to users. zKillboard's developer has said the limit will be cut
 further if abuse continues, so stay at a third of it. The API's pause after a failure is kept in localStorage (`dscanZkbPause`,
 v2026.10.31.2) so a reload waits it out too, and every Retry after a zKillboard failure is `zkbRetryHtml` (a countdown while paused). Test against a stand-in, never by provoking the real service. Never pace requests with a batch of timers:
 a hidden tab fires them together. Every `fetch()` is listed in `tools/check_request_gates.py` (a chain
@@ -988,7 +990,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   counted reads in a row with nothing the browser may read (`kf.blk`: sequence.json, or a read back's published kill; never a live
   kill file, LESSON #89), Intel on, the browser online; any readable answer clears it; never read since the page opened adds "or
   something in this browser blocking it". It also shows as Intel's Feed note (`.it-why`), "Kills down" in the gauge and on Intel's
-  status line. Nothing extra is asked; the reader's pace is unchanged. `feed_down_check.py` (a real HTTPS stand-in, so the browser
+  status line. Nothing extra is asked. `feed_down_check.py` (a real HTTPS stand-in, so the browser
   checks CORS itself). v2026.11.06.6 (build queue 015): the other lines, most important first: ESI down (`esiDown`: a lookup with no
   readable answer or 502/503/504, confirmed by one /status/, then /status/ once a minute only while down, `esiDownCheck`; only
   /status/ clears it; it takes over from the unreadable feed), EVE's daily downtime (`sysDowntime`: 4 minutes ahead of 11:00 UTC, one
@@ -997,8 +999,17 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   the reader is at the newest; off after 5 minutes back). Each also as the Feed note (`itFeedWhy`), the status line and the gauge
   ("ESI down", "Kills slow"). A countdown in a line is a span.zkb-cd on the sweep; the line is rewritten only when its words change.
   v2026.11.06.6 (build queue 019, LESSON #140): a read-back keeps every readable kill; the unreadable ones are asked once more 6 s
-  later, then, if published and sequence.json reads now, read past (`kf.skipped`); three all-skipped passes count as the feed down
+  later, then, if published and the feed reads now, read past (`kf.skipped`); three all-skipped passes count as the feed down
   (`kf.allSkip`). `outage_check.py`.
+  v2026.12.17.2 (build queue 101, roadmap/r2z2-rules-plan.md, LESSON #202; the owner: "8 a minute", "15 s, then 30 s", "After 5 quiet minutes",
+  "Look 5 ahead once", "Say nothing"): the reader on a bad connection. The read-back stops at sequence.json's number; past it one at a time, still
+  history, until the first number that isn't there yet (`kf.head`, live: only then do kills alert and is "behind" judged). A 404 alone reads past a
+  number, never a failed read. After a 404: 6 s, 15 s after a minute with no kill, 30 s after five (then sequence.json); a minute on one number:
+  one look 5 further on (`IT_KILL_PEEK`); failed reads wait 30 s, 60 s ... 5 minutes. Every read ends at 20 s (`IT_R2_TIMEOUT_MS`).
+  Every ESI lookup too (the owner: "Fold in, all ESI lookups"): 30 s to start answering, 60 s in all (`ESI_TIMEOUT_MS`, `ESI_BODY_MS` in
+  `esiFetch`). When /status/ runs out of time rather than failing (`esiSilent`), every place that says ESI is down says it isn't answering and
+  that it may be your connection. Intel's ages move on while a lookup hangs (`itBeat`). `intel_bad_connection_check.py` (the reader in Node on a
+  stand-in clock, half an hour in a second; then the page with its requests left hanging).
   A page check whose result the downtime could change opens the page through `tools/page_checks/off_downtime.py` (its downtime hour 12
   hours from the run; LESSON #168), so no check passes or fails by the time of day.
 - **Long lists stay in their box** (v2026.11.07.5, build queue 011; Project doc roadmap/list-caps-plan.md, mockup approved from
