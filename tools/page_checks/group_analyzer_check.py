@@ -614,9 +614,6 @@ def s_fleet_back(b, html):
     if errs: out.append(f'page errors: {errs[:3]}')
     return out
 
-def mutate(src, old, new):
-    assert src.count(old) == 1, old
-    return src.replace(old, new)
 MUTANTS = [
     ('the loss-victim join removed', "gp: new Set([l.victim.character_id]), c: 1,", "gp: new Set(), c: 1,", s_main),
     ('the capsule filter removed', "const count = (k) => gd.pods || !isPod(k);", "const count = (k) => true;", s_main),
@@ -653,14 +650,16 @@ if __name__ == '__main__':
         r = run(s_handoffs, b, HTML); check(not r, 'handoffs: Fit ›, a pilot, Open in the Fleet tab and back' + (f': {r}' if r else ''))
         r = run(s_corps, b, HTML); check(not r, 'corporations, the crumb, #corp=, search, Hulls view, Read older' + (f': {r}' if r else ''))
         r = run(s_stats, b, HTML); check(not r, 'the strip\'s stats: /kills/, a failure fails alone, a refusal still pauses (079)' + (f': {r}' if r else ''))
-        r = s_lint(b, HTML); check(not r, 'the state stays inside gdDossier (086 D1)' + (f': {r}' if r else ''))
+        if '// ==== GROUP ANALYZER' in open(HTML, encoding='utf-8').read():   # a lint of the source's text: the served copy has no comments to find it by (114)
+            r = s_lint(b, HTML); check(not r, 'the state stays inside gdDossier (086 D1)' + (f': {r}' if r else ''))
         r = run(s_two, b, HTML); check(not r, 'two copies: own group, read, filters, gen and ⓘ wait; one address; ways in mean the Group tab (086)' + (f': {r}' if r else ''))
         r = run(s_fleet_back, b, HTML); check(not r, 'Open in the Fleet tab comes back to the dossier\'s tab, after a re-pick too (086 D2)' + (f': {r}' if r else ''))
         if not NO_MUT:
             src = open(HTML, encoding='utf-8').read()
             for name, old, new, case in MUTANTS:
+                if src.count(old) != 1: check(False, f'mutant "{name}": its text is in the page once ({src.count(old)})'); continue
                 d = tempfile.mkdtemp(); f = os.path.join(d, 'index.html')
-                open(f, 'w', encoding='utf-8').write(mutate(src, old, new))
+                open(f, 'w', encoding='utf-8').write(src.replace(old, new))
                 globals()['HTML'] = f
                 r = run(case, b, f, 1440) if case in (s_main, s_rule) else (case(b, f) if case is s_lint else run(case, b, f))
                 check(bool(r), f'mutant caught: {name}' + (f' ({r[0][:90]})' if r else ''))

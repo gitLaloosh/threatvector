@@ -244,7 +244,7 @@ with sync_playwright() as pw:
         try: r = fn(b, HTML)
         except Exception as e: r = [f'{name}: {type(e).__name__}: {e}']
         check(not r, f'case {name}' + (f': {r}' if r else ''))
-    r = case7(src); check(not r, 'case 7 (the source)' + (f': {r}' if r else ''))
+    if re.search(r'^// ', src, re.M): r = case7(src); check(not r, 'case 7 (the source)' + (f': {r}' if r else ''))   # 114: not the served copy's text
     if not NO_MUT:
         for name, old, new, fn in MUTANTS:
             if src.count(old) != 1: check(False, f'mutant "{name}": its text is in index.html once ({src.count(old)})'); continue

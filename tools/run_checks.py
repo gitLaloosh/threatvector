@@ -100,7 +100,7 @@ SAVED = os.path.join(ROOT, 'tools', 'check_results.local.jsonl')
 SAVED_HOURS, RUN_MINUTES, CHAIN_TIMEOUT = 24, 110, 3600
 # words about the work, and this runner: no page check reads them
 NOT_INPUT = ('roadmap/', 'dscan-tool-history/', 'Claude outputs/', 'tools/check_ledger.md', 'tools/run_checks.py', 'tools/README.md', 'CLAUDE.md', 'LESSONS_LEARNED.md')
-TMP_PAGE = re.compile(r'^tmp\w{8}\.html$')   # a changed copy of the page a check is using now, or one a killed run left behind
+TMP_PAGE = re.compile(r'^(?:tmp\w{8}|\.wh_old_\w+)\.html$')   # a changed copy of the page a check is using now (.wh_old_: an older one, from git), or one a killed run left behind
 # build queue 027 (Project doc roadmap/page-publish-plan.md): the page checks run on the served copy before every pull request.
 # The source-form checks (the PYFA CORE lock, the HTML-sink baseline, LESSON markers) read comments, so they stay on the source.
 SERVED_CHECKS = ['csp_check', 'html_escape_check', 'intel_example_check', 'profile_check', 'sso_check', 'header_check']
@@ -109,9 +109,10 @@ SERVED_CHECKS = ['csp_check', 'html_escape_check', 'intel_example_check', 'profi
 # and run on the source in every delivery: on the served copy they are skipped and counted. The checks' own wordings, listed, so nothing
 # else that says "mutant" is let through: a mutant that was made and not caught still fails.
 NO_LINE = re.compile(r"""^FAIL\ (?:
-    mutant\ ".*":\ its\ (?:text|line)\ (?:is|isn't|is\ not)\ in\ (?:the\ page|index\.html)(?:\ (?:exactly\ )?once|\ \d+\ times)?(?:\ \(.*)?$
+    (?:\d+\ )?mutant\ ".*":\ its\ (?:text|line)\ (?:is|isn't|is\ not)\ in\ (?:the\ page|index\.html)(?:\ (?:exactly\ )?once|\ \d+\ times)?(?:\ \(.*)?$
   | .*:\ mutant\ text\ found\ once\ in\ the\ page\ \(\d+\):
   | mutant:\ the\ reader's\ lines\ were\ not\ found\ \(update\ this\ check\)$
+  | mutant\ \d+:\ the\ line\ .*\ was\ not\ found\ \(update\ this\ check\)$
   | mutant\ ".*":\ INTEL_PROBES\ isn't\ in\ the\ page$)""", re.X)
 # Page checks that read the source's own text and can't run on the served copy, and why
 SOURCE_ONLY = {
@@ -347,12 +348,13 @@ def self_test():
         import io, contextlib
         with contextlib.redirect_stdout(io.StringIO()): s.add('z', True)
         eq('files changed during the run: not kept', 'z' in Saved(path, lambda n: 'N', now=lambda: clock[0]).got, False)
-        eq('a check\'s own copy of the page is no change', [bool(TMP_PAGE.match(x)) for x in ('tmpab12_xyz.html', 'index.html', 'tools/tmpab12_xyz.html')], [True, False, False])
+        eq('a check\'s own copy of the page is no change', [bool(TMP_PAGE.match(x)) for x in ('tmpab12_xyz.html', '.wh_old_062.html', 'index.html', 'tools/tmpab12_xyz.html')], [True, True, False, False])
         T = {'a_check': '"""see c_check"""\nimport b_check', 'b_check': 'open("d_check.py")', 'c_check': '', 'd_check': 'import a_check'}
         eq('what a check uses: the checks it names in its code, and theirs', [sorted(uses(n, T)) for n in T], [['b_check', 'd_check'], ['a_check', 'd_check'], [], ['a_check', 'b_check']])
         N = ['FAIL mutant "a": its line isn\'t in the page once', 'FAIL mutant "a": its text is in the page (if(x){ y)', 'FAIL mutant "a": its text is in the page (0)', 'FAIL mutant "a": its text is in the page',
              'FAIL mutant "a": its text is not in the page exactly once', 'FAIL mutant "a": its text is in the page 0 times', 'FAIL mutant "a": its text is in index.html once (0)',
-             "FAIL 13: mutant text found once in the page (0): 'x'", "FAIL mutant: the reader's lines were not found (update this check)", 'FAIL mutant "a": INTEL_PROBES isn\'t in the page']
+             "FAIL 13: mutant text found once in the page (0): 'x'", "FAIL mutant: the reader's lines were not found (update this check)", 'FAIL mutant "a": INTEL_PROBES isn\'t in the page',
+             'FAIL 054 mutant "a": its text is in the page (0)', "FAIL mutant 042: the line 'if(x) y' was not found (update this check)"]
         eq('served copy: a mutant with no line is skipped, in every wording', served_verdict('\n'.join(N + [f'FAILURES: {len(N)}'])), (True, len(N)))
         for what, l in {'a mutant not caught': 'FAIL mutant "a" was not caught', 'a case of the page': 'FAIL the map: its line isn\'t in the page once', 'a case about text': 'FAIL its text is in the page'}.items():
             eq(f'served copy: {what} fails', served_verdict('\n'.join([N[0], l, 'FAILURES: 2'])), (False, 1))

@@ -13,6 +13,7 @@
   - **A missing `SOURCE_ONLY` constant is refused** (the prototype skipped it).
 - **D1:** exactly the plan's 34 names, and 59 classes plus `.dmg-variable-note`, which only `damageBadgesHtml` used. Comments that explained the old capacitor model went with it.
 - **D4:** the reading half is `tools/publish/unused.js`. A class built in code is listed by the part written in the script, which must still be there.
+- **D5:** three page checks got small edits after all (the plan: "no edits to the checks"): a lint of the source's own text, and an older page made by cutting source lines, stopped or failed on the shortened copy and hid the page cases beside them. They run on both copies now. Three checks are source only, as planned. `--served --all`: 134 checks in 45 minutes, 0 failed, 664 mutants skipped.
 - **The prototype** (Project `claude/roadmap/page-shrink-proto/`: `short_names.js`, `publish.patch`, `unused.js`) became `tools/publish/short_names.js`, `tools/publish.py` and `tools/publish/unused.js`; it isn't kept beside them.
 
 ## 1. Why, and what the owner decided

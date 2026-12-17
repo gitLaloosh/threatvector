@@ -179,7 +179,7 @@ def shared(b, src, out=None):
         ok(v.evaluate(rows, j) == 'HER', f'12: a Viewer sees them: {v.evaluate(rows, j)!r}'); v.evaluate("(n) => { whSelect(n); whPnSet('sum', true); whPnRedraw(); }", j); N0 = len(M.BR.sent); paste(v, PASTE); v.wait_for_timeout(250)
         ok(v.evaluate(rows, j) == 'HER' and 'Viewer' in v.evaluate(MSG) and 'HER' in v.evaluate(PN) and 'holes' not in v.evaluate(PN) and not [1 for _, m in M.BR.sent[N0:] if isinstance(m, dict) and m.get('t') == 'ops'], f'12: a Viewer\'s paste refused: {v.evaluate(MSG)!r}')
         # main's page beside it: this one without 111's readers (an op and a part of the map it doesn't know)
-        old = src
+        old = src if re.search(r'^// ', src, re.M) else open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'index.html'), encoding='utf-8').read()   # 114: the served copy has other text: made from the source then
         for x, y in OLD:
             if old.count(x) != 1: ok(False, f'12: the older page can\'t be made: {x[:60]}')
             old = old.replace(x, y)
