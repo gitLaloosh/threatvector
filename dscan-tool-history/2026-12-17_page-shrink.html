@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-17 — A smaller page: unused code out, local names shortened at publish</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>A smaller page: unused code out, local names shortened at publish</h1>
+<p><span class="tag">Page</span><span class="tag">Publish step</span> 2026-12-17 (UTC) &middot; <code>v2026.12.17.1</code> &middot; build queue 114 &middot; branch <code>114-page-shrink</code> &middot; plan <code>roadmap/page-shrink-plan.md</code></p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner: "do we need to do any code cleanup? the page has gotten quite large." The served page was 783,950 bytes gzipped, 16 KB under the 800,000 ceiling, and the System dossier (112) needs room.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li>The served page is 706,836 bytes gzipped. Nothing a user sees changes.</li>
+<li>Out of the source: 34 top-level names the page never reached (the capacitor model before the pyfa port among them) and 60 CSS classes nothing named.</li>
+<li>The publish step shortens names local to a function, drops the spaces nobody needs inside functions, and leaves out <code>ERROR_CODES</code>, which only our tools read. Top-level names stay. Every publish proves the result is the same program, name for name, or stops (<code>tools/publish/short_names.js</code>).</li>
+<li>The off switch: <code>SHORTEN = False</code> in <code>tools/publish.py</code>. With it off, a page past the ceiling is published with a warning, so the switch always works (the owner's decision at the build review).</li>
+<li>A new fast lint, <code>tools/check_unused.py</code>, fails on anything left over.</li>
+<li><code>run_checks.py --served</code> saves its results, carries on after a cut-off and stops itself in time, like the run on the source. A check's mutant whose line isn't in the shortened script is skipped and counted.</li>
+</ul>
+
+<h2>How it was checked</h2>
+<ul>
+<li>A second analyser (eslint-scope, not kept in the repo) agreed on all 124,613 name uses.</li>
+<li>Old page, new page and shortened page compared picture by picture: every tab, the profile, two fits and a D-Scan, at 1440 and 390 px.</li>
+<li>Every page check on the source (137), and on the shortened copy every one that can run there (134): 0 failed. 664 mutants were skipped on the copy; they run on the source.</li>
+<li>Four checks read the source's own text. Mended so their page cases run on both copies: <code>group_analyzer_check</code>, <code>tab_links_check</code>, <code>wormhole_bookmarks_check</code> (its older page is made from the source); <code>eft_mutation_check</code> only words a missing line its own way.</li>
+</ul>
+
+<h2>Stored data</h2>
+<ul><li>Nothing new. No server change. No workflow change.</li></ul>
+
+<h2>For future models</h2>
+<ul>
+<li>A name a tool, a page check or a console line needs must be top-level: inside a function it has another name on the site.</li>
+<li>Don't write code that reads a function's own name or text. The publish step refuses what it can see, not a function handed on under another name first.</li>
+</ul>
+</body>
+</html>

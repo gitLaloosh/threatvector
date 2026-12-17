@@ -1,7 +1,8 @@
-"""The copy of the site GitHub Pages serves: the repo's files, with index.html's comments taken out (build queue 027).
+"""The copy of the site GitHub Pages serves: the repo's files, index.html without comments (build queue 027) and with its
+script's local names shortened (build queue 114).
 
     python3 -I tools/publish.py [--out _site]   -> writes the folder; 'PUBLISH: ok' and both gzipped sizes, or exits 1
-    python3 -I tools/publish.py --size          -> only the two gzipped sizes (index.html stripped and checked in memory; nothing written)
+    python3 -I tools/publish.py --size          -> only the two gzipped sizes (index.html made and checked in memory; nothing written)
     python3 -I tools/publish.py --self-test     -> made-up pages with comments in awkward places, and the checks catching harm
 
 Project doc roadmap/page-publish-plan.md; the owner, 2026-11-08: "GitHub Actions deploys it (Recommended)", and the 800 KB
@@ -14,10 +15,16 @@ those). index.html, stripped:
   around tokens, copies every token's text as is, and checks the tokens are the source's one for one;
 - CSS comments inside <style> and HTML comments elsewhere: a small scanner (strings and url(...) skipped); a comment alone on
   its line takes its line with it;
-- the CSP meta's script hash rewritten for the stripped script (csp_hash.write), then checked.
+- then (114, roadmap/page-shrink-plan.md) tools/publish/short_names.js: names local to a function become one or two letters, the spaces
+  nobody needs inside functions go, and the constants in SOURCE_ONLY are left out. Top-level names stay. It proves on every
+  publish that the result is the same program, name for name. SHORTEN = False switches all three off: if the live page ever
+  misbehaves, set it, merge, and the copy without comments alone is served again;
+- the CSP meta's script hash rewritten for the script served (csp_hash.write), then checked.
 Checks before anything is written (any failure: exit 1, nothing published): node --check on the script; csp_hash's problems;
 outside the script, the output is the source with exactly the comment spans removed, each span a whole comment; the same ids,
-data-* attribute names and tags; and the size line. Owner's ceiling: 800 KB gzipped for the served copy.
+data-* attribute names and tags; and the size line. Owner's ceiling: 800 KB gzipped for the served copy; with SHORTEN off,
+past it is only a warning (the owner, 2026-12-16, to "have the 800,000 limit only warn while the off switch is used": "yes"), so
+the switch always works.
 """
 import sys, os, re, json, shutil, subprocess, gzip, tempfile
 from html.parser import HTMLParser
@@ -27,6 +34,9 @@ import csp_hash
 
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 STRIP_JS = os.path.join(HERE, 'publish', 'strip_js.js')
+SHORT_JS = os.path.join(HERE, 'publish', 'short_names.js')
+SHORTEN = True   # False: the served script keeps its names, spaces and SOURCE_ONLY (114; for an emergency)
+SOURCE_ONLY = ['ERROR_CODES']   # constants only our tools read, from the source; refused if one is missing or the page reads it
 CEILING = 800_000   # the owner, 2026-11-03: "At 800 KB"; since 027 it applies to the served copy
 SCRIPT_RX = re.compile(r'<script>(.*?)</script>', re.S)
 
@@ -104,6 +114,12 @@ def strip_js(js):
     return r.stdout.decode('utf-8')
 
 
+def short_js(js, leave_out):
+    r = subprocess.run(['node', SHORT_JS] + leave_out, input=js.encode('utf-8'), capture_output=True)
+    if r.returncode: raise PublishError(r.stderr.decode('utf-8', 'replace').strip() or 'short_names failed')
+    return r.stdout.decode('utf-8')
+
+
 def names(html):
     return (sorted(re.findall(r'\bid="([^"$]*)"', html)), sorted(set(re.findall(r'\s(data-[a-z0-9-]+)=', html))),
             sorted(re.findall(r'<([a-zA-Z][a-zA-Z0-9-]*)[\s>]', html)))
@@ -128,8 +144,27 @@ def strip_page(src):
     return out
 
 
-def check(src, out):
-    """The served copy's own checks (also run by the self-test against harmed copies)."""
+HTML_IN_JS = re.compile(r'<!--|-->|</?script', re.I)   # what the browser's HTML reader looks for inside a script
+
+
+def shorten_page(page, leave_out=None):
+    """The page without comments -> with its script's local names shortened (short_names.js proves it's the same program)."""
+    m = SCRIPT_RX.search(page)
+    js = short_js(m.group(1), SOURCE_ONLY if leave_out is None else leave_out)
+    if len(HTML_IN_JS.findall(js)) > len(HTML_IN_JS.findall(m.group(1))): raise PublishError('shortening wrote an HTML comment or tag into the script')
+    out, _ = csp_hash.write(page[:m.start(1)] + js + page[m.end(1):])
+    check_runs(out)
+    return out
+
+
+def served_page(src):
+    """index.html's source -> what the site serves."""
+    page = strip_page(src)
+    return shorten_page(page) if SHORTEN else page
+
+
+def check_runs(out):
+    """One script, which parses, named by the CSP."""
     ms = list(SCRIPT_RX.finditer(out))
     if len(ms) != 1: raise PublishError('the served copy has no single <script>')
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f: f.write(ms[0].group(1)); p = f.name
@@ -139,7 +174,12 @@ def check(src, out):
     finally: os.unlink(p)
     ps = csp_hash.problems(out)
     if ps: raise PublishError('CSP: ' + '; '.join(ps))
-    a, b = SCRIPT_RX.search(src), ms[0]
+
+
+def check(src, out):
+    """The checks of the copy without comments (also run by the self-test against harmed copies)."""
+    check_runs(out)
+    a, b = SCRIPT_RX.search(src), SCRIPT_RX.search(out)
     # The source's names, with comments found by a second, naive reading (a cross-check on the scanner above):
     # HTML comments, and /* */ inside <style>.
     rest = re.sub(r'<!--.*?-->', '', src[:a.start()] + src[a.end():], flags=re.S)
@@ -230,7 +270,15 @@ def sizes():
     """(source, served) gzipped sizes of index.html: the served copy made and checked in memory, nothing copied (2026-11-08: a
     planning session wanted the number, and --out copies the whole site, 560+ files)."""
     src = open(os.path.join(ROOT, 'index.html'), 'rb').read().decode('utf-8')
-    return gz(src.encode('utf-8')), gz(strip_page(src).encode('utf-8'))
+    return gz(src.encode('utf-8')), gz(served_page(src).encode('utf-8'))
+
+
+def past_ceiling(g_out):
+    """Past the owner's ceiling: True stops the publish; with SHORTEN off it is said and goes through."""
+    if g_out <= CEILING: return False
+    if SHORTEN: return True
+    print(f'PUBLISH: WARNING: the served copy is past 800 KB ({g_out:,} bytes); published anyway, SHORTEN is off')
+    return False
 
 
 def size_line(g_src, g_out):
@@ -241,7 +289,7 @@ def publish(out_dir):
     out_dir = os.path.abspath(out_dir)
     if out_dir == ROOT or ROOT.startswith(out_dir + os.sep): raise PublishError('the output folder must not hold the repo')
     src = open(os.path.join(ROOT, 'index.html'), 'rb').read().decode('utf-8')
-    page = strip_page(src)
+    page = served_page(src)
     files = tracked()
     if 'index.html' not in files: raise PublishError('index.html is not tracked')
     bad = script_pages(files)
@@ -255,7 +303,7 @@ def publish(out_dir):
     g_src, g_out = gz(src.encode('utf-8')), gz(page.encode('utf-8'))
     print(f'PUBLISH: {len(files)} files into {os.path.relpath(out_dir, ROOT) if out_dir.startswith(ROOT) else out_dir}')
     print(size_line(g_src, g_out))
-    if g_out > CEILING: raise PublishError(f'the served copy is past 800 KB ({g_out:,} bytes): stop and ask the owner')
+    if past_ceiling(g_out): raise PublishError(f'the served copy is past 800 KB ({g_out:,} bytes): stop and ask the owner')
     print('PUBLISH: ok')
 
 
@@ -325,6 +373,32 @@ const div = 4 / 2 / 1;
             strip_page(bad); fails.append(f'strip_page accepted: {name}')
         except PublishError:
             pass
+    # 114: the names shortened after that; the switch; the ceiling; a constant left out
+    r = subprocess.run(['node', SHORT_JS, '--self-test'], capture_output=True)
+    said = r.stdout.decode('utf-8', 'replace').strip()
+    print(said)
+    if r.returncode or not said.endswith('; 0 problems'): fails.append('short_names.js: its self-test failed ' + r.stderr.decode('utf-8', 'replace').strip()[:200])
+    one = page.replace('const div =', 'const ONLY_TOOLS = {"X-1": "said in the source"};\nfunction topName(longName){ /* goes */ return  longName + 1 }\nconst div =')
+    short = shorten_page(strip_page(one), ['ONLY_TOOLS'])
+    if 'ONLY_TOOLS' in short or 'longName' in short or 'topName' not in short or 'const div = 4 / 2 / 1;' not in short: fails.append('the shortened page is not as it should be')
+    if csp_hash.problems(short): fails.append('CSP problems in the shortened page')
+    if short.split('<script>')[0].replace(csp_hash.script_hash(short), '') != strip_page(one).split('<script>')[0].replace(csp_hash.script_hash(strip_page(one)), ''): fails.append('shortening changed something outside the script')
+    for what, leave in {'a constant the page reads': ['s1b'], "a constant that isn't there": ['NOPE']}.items():
+        try:
+            shorten_page(strip_page(one.replace('const div =', 'const s1b = 1;\nfunction g(){ return s1b }\nconst div =')), leave); fails.append(f'left out: {what}')
+        except PublishError:
+            pass
+    global SHORTEN, CEILING
+    was = SHORTEN, CEILING
+    import io, contextlib
+    try:
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            SHORTEN, CEILING = True, 10
+            if not past_ceiling(11) or past_ceiling(10): fails.append('the ceiling does not stop a publish')
+            SHORTEN = False
+            if past_ceiling(11) or 'WARNING' not in said.getvalue(): fails.append('with SHORTEN off the ceiling stops the publish, or says nothing')
+            if served_page(page) != out: fails.append('SHORTEN off does not serve the copy without comments alone')
+    finally: SHORTEN, CEILING = was
     # what is served: tracked files, never a dotfile or .github/
     if any(part.startswith('.') for f in tracked() for part in f.split('/')): fails.append('a dotfile or .github/ would be served')
     if 'index.html' not in tracked(): fails.append('index.html is not among the files served')
@@ -340,7 +414,6 @@ const div = 4 / 2 / 1;
                     'an escaped script tag': '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>', 'a plain link': '<a href="https://example.test/">x</a>'}.items():
         if runs_script(t): fails.append(f'runs_script refused {name}')
     # a failure exits 1 (here: an output folder that would hold the repo is refused before anything is deleted)
-    import io, contextlib
     with contextlib.redirect_stdout(io.StringIO()):
         if main(['--out', ROOT]) != 1: fails.append('publish exited 0 on a failure')
     for f in fails: print('PUBLISH SELF-TEST', f)
@@ -356,7 +429,7 @@ def main(argv):
         except (PublishError, subprocess.CalledProcessError, OSError) as e:
             print(f'PUBLISH: FAILED: {e}'); return 1
         print(size_line(g_src, g_out))
-        if g_out > CEILING: print('PUBLISH: past 800 KB served: stop and ask the owner'); return 1
+        if past_ceiling(g_out): print('PUBLISH: past 800 KB served: stop and ask the owner'); return 1
         return 0
     out = argv[argv.index('--out') + 1] if '--out' in argv and argv.index('--out') + 1 < len(argv) else os.path.join(ROOT, '_site')
     try:

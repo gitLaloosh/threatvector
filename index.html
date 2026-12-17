@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HPmyJDjam3O92QYVm3jtcqQOwXRi3rHYW+zYsk4Dntg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v6FMDutDmUIHTT/mflXGZtpuQqyvwDTd6oI6n9XtTjA='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -396,7 +396,7 @@
   @keyframes busySpin{to{transform:rotate(360deg);}}
   @media (prefers-reduced-motion: reduce){ .busy-spin, .is-loading::after{animation:none; border-top-color:var(--line); border-color:var(--cyan);} }
   .is-busy#fitResults, .is-busy#fitAnalyzerResults{opacity:0.45; pointer-events:none; transition:opacity 0.15s 0.25s;}
-  #tabPilot.is-busy .candidate-btn:not(.is-loading), #tabPilot.is-busy #lkPivotBtn:not(.is-loading){opacity:0.5; pointer-events:none;}
+  #tabPilot.is-busy #lkPivotBtn:not(.is-loading){opacity:0.5; pointer-events:none;}
   /* Bug list #1: shown under the D-Scan status line when the paste is a fit. */
   .fit-hint{
     margin-top:10px;
@@ -411,13 +411,6 @@
   .fit-hint button{margin-left:6px; padding:5px 12px; font-size:12px;}
   .fit-hint code{font-family:var(--mono); font-size:12px; color:var(--text);}
 
-  .contacts-head{
-    display:flex; justify-content:space-between; align-items:baseline;
-    margin-bottom:14px;
-  }
-  .contacts-head h2{margin:0;}
-  .contacts-head .count{font-family:var(--mono); font-size:12px; color:var(--text-dim);}
-
   .grid{
     display:grid;
     grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
@@ -430,41 +423,14 @@
     border-radius:4px;
     padding:16px;
   }
-  .card .ctop{
-    display:flex; justify-content:space-between; align-items:flex-start;
-    margin-bottom:2px;
-  }
-  /* Tier 3 — card / item title */
-  .card .cname{font-size:14px; font-weight:600; color:var(--heading);}
-  .card .ccount{font-family:var(--mono); font-size:11px; color:var(--text-dim);}
   .card .cmeta{font-size:11.5px; color:var(--text-dim); margin-bottom:12px;}
-  .card .cmeta.notship{color:var(--text-dim); font-style:italic;}
 
   .bars{display:flex; flex-direction:column; gap:5px; margin-bottom:12px;}
-  .bar-row{display:flex; align-items:center; gap:8px;}
-  .bar-label{
-    font-family:var(--mono); font-size:10.5px; width:34px; flex-shrink:0;
-    color:var(--text-dim); text-align:right;
-  }
-  .bar-track{
-    flex:1; height:7px; background:var(--line-soft); border-radius:2px; overflow:hidden;
-    position:relative;
-  }
-  .bar-fill{height:100%; border-radius:2px;}
-  .bar-pct{font-family:var(--mono); font-size:10.5px; width:34px; color:var(--text-dim);}
-  .bar-row.weakest .bar-label{color:var(--heading); font-weight:600;}
-  .bar-row.weakest .bar-pct{color:var(--heading); font-weight:600;}
 
   .fill-em{background:var(--em);}
   .fill-therm{background:var(--therm);}
   .fill-kin{background:var(--kin);}
   .fill-exp{background:var(--exp);}
-
-  .weak-line{
-    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
-    margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--line-soft);
-  }
-  .weak-sub{font-size:11px; color:var(--text-dim);}
 
   .dmg-badge{
     display:inline-flex; align-items:center;
@@ -477,32 +443,8 @@
   .dmg-badge.kin{color:var(--kin); background:rgba(166,138,107,0.14);}
   .dmg-badge.exp{color:var(--exp); background:rgba(217,194,60,0.14);}
 
-  .drone-rec{
-    display:flex; justify-content:space-between; align-items:baseline;
-    background:var(--line-soft); border-radius:3px;
-    padding:8px 10px; margin-bottom:12px;
-  }
-  /* Tier 4 — micro-label, single shared treatment */
-  .drone-rec-label{font-family:var(--sans); font-size:var(--label-size); font-weight:600; color:var(--text-dim); text-transform:uppercase; letter-spacing:var(--label-tracking);}
-  .drone-rec-value{font-size:14px; font-weight:600; color:var(--heading);}
-
-  .drone-alt{
-    font-size:12px; color:var(--text-dim); line-height:1.5;
-    margin:-4px 0 12px; padding:0 2px;
-  }
-  .drone-alt b{color:var(--text); font-weight:600;}
-
   .rec{font-size:12px; line-height:1.7; color:var(--text-dim);}
   .rec b{color:var(--text); font-weight:600;}
-
-  .select-target{
-    margin-top:10px;
-    font-size:11.5px;
-  }
-  .select-target button{
-    padding:5px 10px; font-size:11px; border-color:var(--line); color:var(--cyan);
-  }
-  .select-target button:hover{border-color:var(--cyan); background:rgba(79,195,217,0.08);}
 
   .legend{
     display:flex; gap:16px; flex-wrap:wrap;
@@ -526,10 +468,6 @@
     margin:14px 0 18px;
   }
   .fit-subsection-label{font-family:var(--sans); font-size:13px; font-weight:600; color:var(--heading); letter-spacing:0; margin-bottom:10px;}
-  .fit-subsection-divider{
-    border-top:1px dashed var(--line);
-    margin:16px 0;
-  }
   /* v2026.10.14.37 (card-layout-plan.md step 2): a tile row is a grid whose column count follows the CARD's
      width (container queries; the column or band around each card is the container, .fit-layout > div), not
      the screen's: 1 column, 2 from 300 px, a row of 3 from 520 px and of 4 from 640 px, and never a lone tile
@@ -648,7 +586,7 @@
      sentence) with a small radial gauge. Same underlying signal, just a
      compact visual: ring fill is the capacitor's remaining stable headroom
      (stablePct when it settles somewhere -- always under
-     CAP_STABLE_WEAKNESS_PCT_THRESHOLD here, since this row only renders
+     25% when this was drawn, since this row only renders
      when weak -- or 0 when it's genuinely unstable and draining to empty,
      a "near-empty tank" reading). Track is tinted var(--danger) at low
      opacity (not the neutral var(--line) the Resistance card's bars use)
@@ -768,7 +706,6 @@
     font-size:13px; padding:5px 0; border-bottom:1px solid var(--line-soft);
   }
   .fititem:last-child{border-bottom:none;}
-  .fititem .freq{font-family:var(--mono); color:var(--text-dim); font-size:12px;}
 
   /* MODULE STATES (v2026.10.13.22, plan Phase 2): one row per fitted module
      copy with a state button. Active = filled cyan dot, Online = hollow dot,
@@ -852,23 +789,10 @@
   .candidates{
     display:flex; gap:8px; flex-wrap:wrap; margin:12px 0;
   }
-  .candidate-btn{
-    padding:8px 12px; font-size:12.5px; border-color:var(--line); color:var(--text);
-    display:flex; flex-direction:column; align-items:flex-start; gap:2px;
-  }
-  .candidate-btn .cfreq{font-family:var(--mono); font-size:11px; color:var(--text-dim);}
-  .candidate-btn.active{border-color:var(--amber); color:var(--amber);}
-  .candidate-btn.active .cfreq{color:var(--amber-dim);}
-  .candidates-note{font-size:11.5px; color:var(--text-dim); margin-bottom:4px;}
 
   /* Sub-tabs — one per recent loss, inside the Pilot Analyzer results.
      Same active/hover language as the top-level .tabs, scaled down so it
      reads as nested rather than a second top-level nav. */
-  .subtabs{
-    display:flex; align-items:flex-end; justify-content:space-between; gap:8px;
-    border-bottom:1px solid var(--line);
-    margin:2px 0 16px;
-  }
   .subtabs-list{
     display:flex; gap:4px; flex-wrap:wrap;
   }
@@ -933,12 +857,10 @@
 
   .dmg-badge.sm{padding:2px 7px; font-size:10.5px; margin-right:2px;}
   .dmg-badge.faded{opacity:0.4;}
-  .dmg-variable-note{font-size:11px; color:var(--text-dim); margin-left:4px;}
 
   .nav-badge{display:inline-block; padding:2px 8px; margin-right:4px; border-radius:4px;
     font-size:10.5px; font-weight:700; letter-spacing:0.02em;
     color:var(--cyan); background:rgba(91,180,217,0.14); border:1px solid rgba(91,180,217,0.3);}
-  .nav-badge-none{font-size:11px; color:var(--text-dim);}
 
   /* Resistance card — standalone section (its own .fit-summary, not nested
      in the Combat effectiveness card), replacing the old separate "Tank
@@ -1061,13 +983,6 @@
   .repairs-bp-unit{font-size:9px; color:var(--text-dim); font-weight:500; margin-left:3px;}
   .repairs-bp-burst{color:var(--text-dim); font-weight:400; font-size:9.5px; margin-top:1px;}
 
-  /* .repairs-badge -- NOT used by the Repairs strip itself anymore as of
-     the 2026-10-13 rebuild above (it used to be the ACTIVE REP/PASSIVE
-     pill here); kept because the Capacitor card's "BOOSTED"/"BOOSTED?"
-     tags (search capacitorCardHtml) still borrow this same cyan-pill
-     styling. Removing it would silently break those. */
-  .repairs-badge{font-family:var(--sans); font-size:9px; font-weight:700; letter-spacing:0.3px; color:var(--cyan); background:rgba(79,195,217,0.1); border:1px solid rgba(79,195,217,0.35); border-radius:3px; padding:2px 6px; flex:none;}
-
   /* Firepower card — standalone section (its own .fit-summary), same
      pattern as the Resistance card above: 4 stat tiles (reusing the
      existing .estimate-box/.estimate-stat components as-is), then a
@@ -1131,17 +1046,6 @@
     border-color:var(--line); color:var(--cyan);
   }
   .lk-toggle:hover{border-color:var(--cyan); background:rgba(79,195,217,0.08);}
-
-  .attacker-list{margin-top:10px; padding-top:10px; border-top:1px solid var(--line-soft);}
-  .attacker-row{
-    display:flex; justify-content:space-between; align-items:center; gap:10px;
-    font-size:12.5px; padding:6px 0; border-bottom:1px solid var(--line-soft);
-  }
-  .attacker-row:last-child{border-bottom:none;}
-  .attacker-row .a-who{color:var(--text-dim);}
-  .attacker-row .a-who b{color:var(--text); font-weight:600;}
-  .attacker-row.finalblow .a-who b{color:var(--amber);}
-  .attacker-row .a-dmg{display:flex; align-items:center; flex-shrink:0;}
 
   .note{
     font-size:11.5px; color:var(--text-dim); margin-top:14px; line-height:1.6;
@@ -1409,16 +1313,6 @@
      Colours: my ship cyan, the threat amber. Presentation only: no number changes. */
   .tabs{align-items:flex-end; flex-wrap:wrap;}
   .mys-bar{margin-left:auto; display:flex; align-items:center; gap:14px; padding-bottom:7px; position:relative;}
-  button.mys-chip{display:inline-flex; align-items:center; gap:8px; min-height:36px; max-width:340px; padding:0 12px 0 10px; border:1px solid var(--line); border-radius:4px;
-    background:var(--tag-fill); color:var(--text); font-weight:500; letter-spacing:0; text-align:left; border-color:transparent;}
-  button.mys-chip:hover{background:var(--tag-fill-hover); border-color:var(--accent-edge);}
-  button.mys-chip[aria-expanded="true"]{background:var(--tag-fill-hover); border-color:var(--accent-edge);}
-  button.mys-chip.is-empty{background:var(--tag-fill); border:1px solid transparent; color:var(--text-dim); padding:0 14px;}
-  button.mys-chip.is-empty:hover{border-color:var(--accent-edge); color:var(--text);}
-  .mys-chip svg{flex:none;}
-  .mys-chip-k{font-size:var(--label-size); letter-spacing:var(--label-tracking); text-transform:uppercase; color:var(--text-dim); flex:none;}
-  .mys-chip-ship{font-weight:600; color:var(--heading); flex:none;}
-  .mys-chip-fit{color:var(--text-dim); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   label.mys-use{display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--text); cursor:pointer; white-space:nowrap;}
   label.mys-use.is-off{color:var(--text-faint); cursor:default;}   /* faint: disabled control */
   .mys-use-short{display:none;}
@@ -1430,15 +1324,7 @@
   input.mys-sw:focus-visible{outline:2px solid var(--cyan); outline-offset:2px;}
   .mys-panel{position:absolute; right:0; top:calc(100% + 8px); z-index:60; width:min(520px, calc(100vw - 32px)); box-sizing:border-box; background:var(--panel);
     border:1px solid #2c3842; border-radius:10px; padding:20px 22px; box-shadow:0 18px 40px rgba(0,0,0,0.55); text-align:left;}
-  .mys-backdrop{display:none;}
   .mys-panel h2{font-size:16px; margin:0;}
-  .mys-panel-head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:6px;}
-  .mys-ident{display:flex; align-items:center; gap:12px; min-width:0;}
-  .mys-ident-icon{width:44px; height:44px; border-radius:8px; background:var(--panel-2); border:1px solid var(--line); flex:none; overflow:hidden; display:flex; align-items:center; justify-content:center;}
-  .mys-ident-icon img{width:100%; height:100%; display:block;}
-  .mys-ident h2{overflow-wrap:anywhere;}
-  .mys-ident h2 .mys-dim{font-weight:400; color:var(--text-dim);}
-  .mys-ident-sub{font-size:12px; color:var(--text-dim); margin-top:2px;}
   button.mys-x{width:32px; height:32px; padding:0; flex:none; display:flex; align-items:center; justify-content:center; border:0; background:transparent; color:var(--text-dim);}
   button.mys-x:hover{background:transparent; color:var(--heading);}
   .mys-panel p.mys-p{margin:0 0 14px; font-size:13px; color:var(--text-dim); line-height:1.5;}
@@ -1492,7 +1378,6 @@
   button.mys-use-btn{flex:none; min-height:32px; padding:0 14px;}
   .mys-rename{margin-top:12px;}
   .mys-rename input{width:100%; box-sizing:border-box;}
-  .mys-chip-more{flex:none; font-size:12px; color:var(--text-dim);}
   .mys-half-wrap{position:relative; display:flex; min-width:0;}
   .mys-half-wrap > button.mys-half{flex:1 1 auto; min-width:0; width:100%;}
   .mys-sw-v.mys-pick-ghost{color:transparent;}   /* kept in the button's name (screen readers) and size; the menu's summary is drawn on top */
@@ -1541,12 +1426,6 @@
   .km-shared-acts a{color:var(--cyan);}
   .km-when{color:var(--text-dim);}
   .hull-pick{position:relative;}
-  .hull-pick-btn{display:flex; align-items:center; gap:8px; min-height:34px; padding:0 12px; background:var(--panel-2); border:1px solid var(--line); border-radius:6px;
-    color:var(--heading); font-size:14px; font-weight:600; cursor:pointer; list-style:none; user-select:none;}
-  .hull-pick-btn::-webkit-details-marker{display:none;}
-  .hull-pick-btn:hover, .hull-pick[open] .hull-pick-btn{border-color:var(--amber-dim);}
-  .hull-pick-btn:focus-visible{outline:2px solid var(--cyan); outline-offset:2px;}
-  .hp-freq{font:400 12px var(--mono); color:var(--text-dim);}
   /* v2026.10.14.76 CHARGES (roadmap/charges-plan.md delivery 2): the Charges button and list, drag and drop, "not on board" */
   .fl-fit .fit-summary{position:relative;}
   button.chg-btn{height:30px; padding:0 10px; font:600 11.5px var(--sans); border:1px solid rgba(79,195,217,0.45); border-radius:4px; background:transparent; color:var(--cyan); cursor:pointer;}
@@ -1584,7 +1463,6 @@
   .chg-row.is-away .chg-v{color:var(--text);}
   .chg-tag{grid-column:2 / -1; font-size:10.5px; color:var(--cyan); margin-top:-1px;}
   .chg-tag.is-away{color:var(--amber);}
-  .chg-foot{font-size:11px; color:var(--text-dim); margin:8px 4px 2px; line-height:1.4;}
   .chg-dragging .chg-pop{opacity:0.12; pointer-events:none;}
   .chg-ghost{position:fixed; z-index:1000; width:40px; height:40px; margin:-20px 0 0 -20px; border-radius:6px; pointer-events:none; box-shadow:0 6px 18px rgba(0,0,0,0.6); border:1px solid var(--cyan);}
   .chg-dragging .fit-ring-ship{box-shadow:0 0 0 2px rgba(79,195,217,0.35) inset;}
@@ -1654,20 +1532,9 @@
   /* v2026.10.14.74: a hull's class beside its name (hullClassHtml), muted */
   .hull-cls{font:400 12px var(--sans); color:var(--text-dim); margin-left:0.3em; white-space:nowrap; letter-spacing:normal; text-transform:none;}
   .hull-cls:empty{display:none;}
-  .hull-pick-btn .hull-cls{margin:0; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto;}
-  .hull-pick-btn .hp-name, .hull-pick-btn .hp-freq, .hull-pick-btn .hp-caret{flex:none; white-space:nowrap;}
-  .hull-menu .cand-name{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .hull-menu .cfreq{flex:none; white-space:nowrap; margin-left:10px;}
   .mys-pick-ghost .hull-cls{color:transparent;}   /* the ghost is invisible; the menu's summary draws the class */
   .cmeta .hull-cls, .mys-banner-v .hull-cls{font-size:0.9em;}
   .mys-sw-v .hull-cls{font-size:12px; font-weight:400;}
-  .hp-caret{color:var(--text-dim);}
-  .hull-menu{position:absolute; left:0; top:calc(100% + 4px); z-index:30; min-width:240px; padding:6px; display:flex; flex-direction:column; gap:4px;
-    background:var(--panel-2); border:1px solid var(--line); border-radius:6px; box-shadow:0 6px 16px rgba(0,0,0,0.45);}
-  .hull-menu .candidates-note{padding:4px 6px; margin:0;}
-  .hull-menu .candidate-btn{flex-direction:row; justify-content:space-between; align-items:baseline; width:100%; border:1px solid transparent; background:transparent; text-align:left;}
-  .hull-menu .candidate-btn:hover{background:var(--line-soft);}
-  .hull-menu .candidate-btn.active{border-color:var(--amber-dim);}
   .lastkill.lk-compact{background:none; border:none; padding:0; margin:0; font-size:13px; line-height:1.5;}
   .lk-sum{display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; min-height:34px; align-content:center; cursor:pointer; list-style:none; color:var(--text);}
   .lk-sum::-webkit-details-marker{display:none;}
@@ -1852,7 +1719,6 @@
   .mys-edge[data-edge="threat"]{background:#2a2114; border-color:var(--amber-dim); color:#e6b770;}
   .mys-edge[data-edge="you"]{background:#0f2a31; border-color:#1f6f80; color:#8fdcea;}
   .mys-strip-note{margin-top:6px; font-size:11.5px; color:var(--text-dim);}
-  .mys-strip-msg{font-size:12px; color:var(--text-dim); padding:8px 0;}
   /* WEAKNESS PICKS (v2026.10.14.42, my-ship-plan.md phase 2b) -- see wpFill(). .mys-picks-on is set by the switch
      on the threat / My ship view while a ship is saved and "Use in assessments" is on. (The "your guns" / "their guns"
      tags were replaced in v.58 by the card's "Threat" / "Your" title, .wk-who.) */
@@ -1894,13 +1760,10 @@
   .mys-mine-view .status{margin-top:0;}
   @media (max-width: 599px){
     .mys-bar{order:-1; width:100%; margin:0 0 4px; padding:0; justify-content:space-between; gap:10px;}
-    button.mys-chip{min-height:44px; flex:1 1 auto; max-width:none; min-width:0; border-radius:4px; border-color:transparent; background:var(--tag-fill);}
     .mys-use-long{display:none;}
     .mys-use-short{display:inline;}
     label.mys-use{min-height:44px; font-size:13px;}
     .mys-panel{position:fixed; left:0; right:0; bottom:0; top:auto; width:auto; max-height:88vh; overflow-y:auto; border-radius:14px 14px 0 0; padding:18px 16px 24px; z-index:61;}
-    .mys-backdrop{display:block; position:fixed; inset:0; z-index:60; background:rgba(0,0,0,0.5);}
-    .mys-backdrop[hidden]{display:none;}
     .mys-tiles{grid-template-columns:repeat(2, minmax(0, 1fr));}
     .mys-switch-host{position:sticky; top:0; z-index:20; background:#0e1216; padding:6px 0; margin:-6px 0 10px;}
     button.mys-half{padding:10px 12px; gap:6px; min-height:96px;}
@@ -1926,7 +1789,7 @@
     button.mys-add, button.mys-use-btn{min-height:44px;}
     .mys-fpart-range .mys-fmenu{left:0; transform:none;}
     .assess-tabs .subtab-btn{padding:0 12px; min-height:44px;}
-    .hull-pick-btn, .lk-sum{min-height:44px;}
+    .lk-sum{min-height:44px;}
     .mys-banner .mys-actions{width:100%;}
     .mys-banner .mys-actions button{flex:1 1 0;}
   }
@@ -2035,14 +1898,7 @@
   details.sa-friendly{margin-top:14px; background:var(--panel-2); border:1px solid var(--line); border-radius:4px;}
   details.sa-friendly > summary{grid-template-columns:18px minmax(0,1fr) auto 14px; min-height:44px; padding:8px 14px;}
   .sa-friendly-body{padding:0 14px 6px;}
-  /* Standings (v.95, was Your Side): a chip beside My Ship, on every tab; the panel is a popover (a sheet from the bottom on a phone) */
-  button.side-chip{display:inline-flex; align-items:center; gap:8px; min-height:36px; max-width:320px; padding:0 12px 0 9px; border:1px solid var(--line); border-radius:4px;
-    background:var(--tag-fill); color:var(--text); font:600 12.5px var(--sans); letter-spacing:0; white-space:nowrap; border-color:transparent;}
-  button.side-chip:hover, button.side-chip[aria-expanded="true"]{background:var(--tag-fill-hover); border-color:var(--accent-edge);}
-  button.side-chip.is-empty{background:var(--tag-fill); border-style:solid; border-color:transparent; color:var(--text-dim);}
-  .side-chip-name{min-width:0; overflow:hidden; text-overflow:ellipsis;}
-  .side-chip-more{color:var(--text-dim); font-weight:400;}
-  .side-chip-short{display:none; font-family:var(--mono);}
+  /* Standings (v.95, was Your Side): the panel is a popover (a sheet from the bottom on a phone) */
   .side-panel{position:absolute; right:0; top:calc(100% + 8px); z-index:60; width:min(440px, calc(100vw - 32px)); max-height:calc(100vh - 140px); overflow-y:auto; box-sizing:border-box;
     background:var(--panel); border:1px solid #2c3842; border-radius:10px; padding:16px 18px 18px; box-shadow:0 18px 40px rgba(0,0,0,0.55); text-align:left;}
   .side-panel h2{font-size:16px; margin:0;}
@@ -2053,8 +1909,6 @@
   .side-row input[type=text]{flex:1 1 auto; min-width:0;}
   .side-row button{padding:6px 12px; flex:none;}
   .side-panel textarea{min-height:110px; margin-top:6px;}
-  .side-res{display:flex; gap:8px; align-items:center; margin-top:6px; font:400 12.5px var(--sans); color:var(--text); min-width:0;}
-  .side-res > span:last-child{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .side-chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;}
   .side-chips:empty{display:none;}
   .side-chips > span{display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 2px 0 10px; border:1px solid var(--line); border-radius:4px; font:400 12.5px var(--sans); color:var(--text); max-width:100%; box-sizing:border-box; border-color:transparent; background:var(--tag-fill);}
@@ -2067,9 +1921,6 @@
   .side-sug > .side-sug-t{flex:1 1 auto; min-width:0;}
   .side-sug .nm{display:block; font:600 12.5px var(--sans); color:var(--heading); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .side-sug button{padding:4px 12px; flex:none;}
-  .side-num{display:flex; align-items:center; gap:10px;}
-  .side-num input[type=text]{width:64px; min-width:0; flex:none; font-family:var(--mono); text-align:right;}
-  .side-num .ctx{display:inline-block;}
   .side-foot{margin-top:14px; padding-top:10px; border-top:1px solid var(--line-soft);}
   .side-backdrop{display:none;}
   .side-tag{display:inline-flex; align-items:center; gap:6px; height:26px; padding:0 10px 0 4px; border:1px solid var(--line); border-radius:3px; font:600 12px var(--sans); color:var(--text); max-width:100%; box-sizing:border-box; white-space:nowrap; border-color:transparent; background:var(--tag-fill);}
@@ -2093,10 +1944,6 @@
     .sa-in textarea{min-height:110px;}
   }
   @media (max-width: 599px){
-    button.side-chip{min-height:44px; min-width:44px; flex:none; max-width:30vw; justify-content:center; padding:0 10px; border-radius:4px; border-color:transparent; background:var(--tag-fill);}
-    .mys-chip-ship{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}   /* v.81: room for the Standings chip */
-    .side-chip-name, .side-chip-more{display:none;}
-    .side-chip-short{display:inline;}
     .side-panel{position:fixed; left:0; right:0; bottom:0; top:auto; width:auto; max-height:88vh; border-radius:14px 14px 0 0; padding:16px 16px 24px; z-index:61;}
     .side-backdrop{display:block; position:fixed; inset:0; z-index:60; background:rgba(0,0,0,0.5);}
     .side-backdrop[hidden]{display:none;}
@@ -2340,7 +2187,7 @@
   /* v2026.11.02.3: kills and losses in the system (roadmap/system-activity-plan.md) */
   .sa-act{display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin-top:12px; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel-2); font:400 12.5px var(--sans); color:var(--text);}
   .sa-act[hidden]{display:none;} .sa-act b{color:var(--heading); font-weight:600;} .sa-act .busy-spin{margin:0 6px 0 2px;}
-  .sa-act .err, .sa-set-err, .sa-act-note.err{color:var(--danger);} .sa-act-note{color:var(--text-dim); font-size:12px;}
+  .sa-act .err, .sa-act-note.err{color:var(--danger);} .sa-act-note{color:var(--text-dim); font-size:12px;}
   a.zk-t{color:var(--cyan); text-decoration:none; white-space:nowrap; font:500 11.5px var(--sans);} a.zk-t:hover, a.zk-t:focus-visible{text-decoration:underline;}
   .sa-act-g{display:flex; flex-wrap:wrap; gap:2px 12px; margin-top:2px;} .sa-act-g.quiet{color:var(--text-dim); font:400 11.5px var(--sans);}
   .sa-act-m{display:inline-flex; gap:6px; margin-left:auto; padding-left:8px; font:500 11px var(--mono); color:var(--text-dim); white-space:nowrap;}
@@ -2596,10 +2443,6 @@
   #intelSw:not(:checked):not(:disabled) + span{color:var(--amber); font-weight:600;}
   @keyframes itSwBreathe{0%,100%{opacity:0;} 50%{opacity:1;}}
   @media (prefers-reduced-motion: reduce){ #intelSw, #intelSw::before{animation:none !important;} }
-  button.it-near-btn{display:inline-flex; align-items:center; min-height:28px; margin-left:0; padding:0 2px; border:none; background:transparent; cursor:pointer; letter-spacing:0;}
-  button.it-near-btn[hidden]{display:none;}
-  button.it-near-btn .it-near{display:inline-block; white-space:nowrap; padding:0 7px; border-radius:3px; background:var(--danger); color:#fff; font:700 11px/18px var(--sans);}
-  button.it-near-btn:hover .it-near, button.it-near-btn:focus-visible .it-near{box-shadow:0 0 0 2px color-mix(in srgb, var(--danger) 45%, transparent);}
   .it-card{position:relative; padding:14px 16px;}
   .it-head{display:flex; gap:10px 12px; align-items:center; flex-wrap:wrap;} .it-head h2{margin:0; font:600 18px var(--sans); color:var(--heading);}
   .it-sw{display:inline-flex; align-items:center; gap:10px; margin-left:auto;}
@@ -2662,7 +2505,7 @@
   .it-nb{display:grid; grid-template-columns:92px 44px minmax(0,1fr) 54px; gap:10px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line-soft); font:400 12.5px var(--sans); color:var(--text);}
   .it-nb .sys{font:700 13px var(--sans); color:var(--heading); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .it-nb .j{font:500 12px var(--sans); color:var(--text-dim); white-space:nowrap;}   /* v.100: "x Jumps" in grey, no pill (the owner) */
-  .it-what{min-width:0;} .it-nb .st{display:block;} .it-nb .st b{color:var(--side-hostile);} .it-nb .st.clr b{color:var(--it-clear);} .it-nb .st.fr b{color:var(--side-friendly);} .it-nb .st.ne b{color:var(--text-dim);}   /* v2026.10.30.1: the word in its standing's colour (the owner): friendly blue, neutral grey (--text-dim, as the "Neutral killed" badge: --side-neutral is too faint for text), hostile as hostile names */
+  .it-nb .st{display:block;} .it-nb .st b{color:var(--side-hostile);} .it-nb .st.clr b{color:var(--it-clear);} .it-nb .st.fr b{color:var(--side-friendly);} .it-nb .st.ne b{color:var(--text-dim);}   /* v2026.10.30.1: the word in its standing's colour (the owner): friendly blue, neutral grey (--text-dim, as the "Neutral killed" badge: --side-neutral is too faint for text), hostile as hostile names */
   .it-nb .who{display:block; color:var(--text-dim); font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .it-nb .age{text-align:right; font:400 11.5px var(--mono); color:var(--text-dim);}
   .it-nb.alert{box-shadow:inset 3px 0 0 var(--danger); background:color-mix(in srgb, var(--danger) 8%, transparent); padding-left:8px;}
@@ -2776,10 +2619,9 @@
   @media (max-width: 900px){
     .it-setup, .it-pop .it-setup{grid-template-columns:1fr 1fr;}
     .it-pop{position:fixed; left:8px; right:8px; top:auto; bottom:8px; width:auto; max-height:80vh; overflow:auto;}
-    button.it-gear{width:44px; height:44px; border-radius:4px;} .it-box label{min-height:36px;} button.it-near-btn{min-height:44px;}
+    button.it-gear{width:44px; height:44px; border-radius:4px;} .it-box label{min-height:36px;}
   }
   @media (max-width: 599px){ .it-setup, .it-pop .it-setup{grid-template-columns:1fr;} }
-
 
   /* ---- v2026.11.02.4: the Intel map beside Near You, the Feed below (layout B; a List | Map switch on a phone), and the range steppers
      (roadmap/intel-map-plan.md; mockup Claude outputs/intel_map_mockup_v3.html) ---- */
@@ -3116,8 +2958,6 @@
   /* ---- v2026.10.30.1: Near You and the Feed (mockup Claude outputs/near_you_kills_mockup.html; the owner, 2026-10-30) ----
      The left edge only means "within your alert range", amber like the "N near" alert; no background highlighting; the jump count
      first; the system columns as wide as the widest system name (--it-sys-w / --it-fsys-w, set by itSysWidths). */
-  button.it-near-btn .it-near{background:var(--amber); color:#1a1206;}
-  button.it-near-btn:hover .it-near, button.it-near-btn:focus-visible .it-near{box-shadow:0 0 0 2px color-mix(in srgb, var(--amber) 45%, transparent);}
   .it-nb{padding:8px 10px; background:rgba(255,255,255,.025);}
   .it-nb.alert{box-shadow:inset 3px 0 0 var(--amber); background:rgba(255,255,255,.025); padding-left:10px;}
   button.it-kl, button.it-ty{border:0; min-height:0; cursor:pointer; letter-spacing:.5px;}   /* v2026.10.30.4: a kill badge opens the fleet; v2026.10.31.2: the Feed's kill label too */
@@ -3405,7 +3245,6 @@
   @media (max-width:599px){ .it-offl button{min-height:44px;} }
   .sso-tag{flex:none; padding:1px 6px; border-radius:3px; background:var(--tag-fill); color:var(--text-dim); font:600 11px var(--sans);}
   .side-msg a{color:var(--cyan);}
-  .pp-foot{margin-top:12px; font-size:12px; color:var(--text-dim);}
   /* the two sections that were panels of their own: no frame, no position of their own now */
   .pp .side-panel, .pp .mys-panel{position:static; width:auto; max-height:none; overflow:visible; border:none; border-radius:0; box-shadow:none; background:none; padding:0; z-index:auto;}
   .pp .side-panel{padding:0;}
@@ -3734,7 +3573,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.16.2</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.17.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4321,6 +4160,8 @@ function infoBtnHtml(key){
 // and history doc that added it. ERRORS.md is generated from it (tools/gen_errors_md.py, which also fails when a
 // code is used but not listed, listed but never used, or ERRORS.md is out of date). Rules: never reuse or renumber a
 // code; a retired error keeps its row with "status": "retired". An error without a code shows APP-01 (a bug).
+// Only the tools read this list, from the source: tools/publish.py leaves it out of the page the site serves (build queue 114), so nothing on
+// the page may read it.
 const ERROR_CODES = {
  "APP-01": {
   "title": "Unexpected error",
@@ -5638,8 +5479,6 @@ const ARMOR_ATTR  = {em:267, exp:268, kin:269, therm:270};
 const HULL_ATTR   = {em:113, exp:111, kin:109, therm:110};
 const DAMAGE_DEALT_ATTR = {em:114, exp:116, kin:117, therm:118};
 const RATE_OF_FIRE_ATTR = 51;
-const DC_HULL_ATTR = {em:974, exp:975, kin:976, therm:977};
-const RESISTANCE_BONUS_ATTR = {em:984, exp:985, kin:986, therm:987};
 const DAMAGE_MULTIPLIER_ATTR = 64;
 
 // Effective weapon range -- verified live via ESI 2026-10-10 (same standard
@@ -5750,8 +5589,6 @@ const MISSILE_LAUNCHER_OPERATION_SKILL_ID = 3319;
 const MAX_MISSILE_PROJECTION_VELOCITY_MULT = 1.50;
 const MAX_MISSILE_BOMBARDMENT_FLIGHT_TIME_MULT = 1.50;
 
-const MAX_COMPENSATION_SKILL = 0.20;
-
 // Verified against pyfa's eos/effects.py: flat HP-adding modules (raw HP
 // points, summed with no stacking penalty — pyfa calls increaseItemAttr,
 // a plain addition) and the two multiplicative HP sources that share their
@@ -5765,7 +5602,6 @@ const ARMOR_HP_FLAT_ADD_ATTR = 1159;  // armorHPBonusAdd: Armor Plate's flat arm
 const HULL_HP_MULT_ATTR = 150;        // structureHPMultiplier: Reinforced Bulkhead / Nanofiber (own value, e.g. 1.25)
 const SHIELD_HP_PCT_ATTR = 337;       // shieldCapacityBonus: Shield Management skill AND Core Defense Field Extender rig
 const ARMOR_HP_PCT_ATTR = 335;        // armorHpBonus: Hull Upgrades skill AND Trimark Armor Pump rig
-const HULL_HP_PCT_ATTR = 327;         // hullHpBonus: Mechanics skill (no common rig equivalent)
 // Universal skills every capsuleer can train — assumed at max level (V) per
 // the tool's "ceiling, not guarantee" convention: Shield Management/Hull
 // Upgrades/Mechanics each give +5%/level to their HP pool (confirmed via
@@ -7658,7 +7494,7 @@ function tacticalModeIconSvg(mode){
 //   - structureHPBonusAddPassive: the subsystem's structureHPBonusAdd
 //     attribute (2688) is added to the ship's hull HP (attribute 9).
 // A Defensive subsystem can also carry an ordinary hardener-style resistance
-// bonus via the same RESISTANCE_BONUS_ATTR/DC_HULL_ATTR attributes modules
+// bonus via the same attributes (984-987, 974-977) modules
 // use — that's already handled by the existing loop below once 'Subsystems'
 // is included in defensiveGroups, no extra code needed.
 const SUBSYSTEM_SHIELD_HP_SELFADD_ATTR = 263;
@@ -7851,7 +7687,7 @@ const INDUSTRIAL_CORE_COMPACT_EFFECT_ID = 8119;  // industrialCompactCoreEffect2
 const CAPITAL_SHIELD_OPERATION_SKILL_ID = 21802;
 const SHIELD_OPERATION_SKILL_ID = 3416;
 const SIEGE_MODULE_GROUP_ID = 515;
-const SIEGE_GROUP_SCAN_RES_MULT_ATTR = 565;      // same id as INTERDICTION_NULLIFIER_SCAN_RES_ATTR; only read here on group 515 items
+const SIEGE_GROUP_SCAN_RES_MULT_ATTR = 565;      // same id as the Interdiction Nullifier's; only read here on group 515 items
 const SIEGE_GROUP_SPEED_FACTOR_ATTR = 20;        // same id as PROP_MOD_SPEED_FACTOR_ATTR; only read here on group 515 items
 const SIEGE_GROUP_MASS_MULT_ATTR = 1471;
 // The Reactive Armor Hardener: pyfaRahAverage (PYFA CORE resist-calc) since v2026.10.14.5. The
@@ -7897,10 +7733,10 @@ const DRONE_BANDWIDTH_USED_ATTR = 1272;
 // Dragonfly I/Firbolg I/Einherji I/Templar I -- all Light Fighters, type
 // group 1652 -- and their default attack effect, effect_id 6465
 // "fighterAbilityAttackM"):
-//   - FIGHTER_DAMAGE_DEALT_ATTR: EM/Therm/Kin/Exp damage PER FIGHTER (not
+//   - 2227-2230: EM/Therm/Kin/Exp damage PER FIGHTER (not
 //     per squadron) -- attribute names are literally "EM/Thermal/Kinetic/
 //     Explosive Damage (Per Fighter)".
-//   - FIGHTER_DAMAGE_MULTIPLIER_ATTR (2226): the fighter's own "Damage
+//   - 2226: the fighter's own "Damage
 //     Multiplier", same role attribute 64 plays for a turret's charge, and
 //     also the SAME attribute every Carrier/Supercarrier hull-skill damage
 //     bonus (and the universal "Fighters" skill, see MAX_FIGHTER_DAMAGE_MULT
@@ -7910,7 +7746,7 @@ const DRONE_BANDWIDTH_USED_ATTR = 1272;
 //   - FIGHTER_SQUADRON_SIZE_ATTR (2215): how many individual fighters make
 //     up one squadron (6 for every Light Fighter checked) -- total squadron
 //     DPS is per-fighter damage × squadron size, not per-fighter alone.
-//   - FIGHTER_ROF_ATTR (2233): cycle time in ms for the fighter's own
+//   - 2233: cycle time in ms for the fighter's own
 //     default (is_default:true) attack-ability dogma_effect. Different
 //     fighter squadron roles (fighterSquadronRole attribute 2270: 2=General
 //     attack, the only role seen on any of the 10 real Carrier losses
@@ -7919,10 +7755,7 @@ const DRONE_BANDWIDTH_USED_ATTR = 1272;
 //     not yet observed on real data, so only the General/attack-turret-
 //     style formula below is implemented; a fighter whose damage attributes
 //     are all zero (an EWAR/non-attack squadron) correctly contributes 0.
-const FIGHTER_DAMAGE_DEALT_ATTR = {em:2227, therm:2228, kin:2229, exp:2230};
-const FIGHTER_DAMAGE_MULTIPLIER_ATTR = 2226;
 const FIGHTER_SQUADRON_SIZE_ATTR = 2215;
-const FIGHTER_ROF_ATTR = 2233;
 // fighterSquadronIsLight / IsSupport / IsHeavy -- confirmed live via ESI
 // dogma attribute metadata 2026-10-08. Used only to pick which of the
 // ship's own per-class launch limits below applies to a given fighter type.
@@ -7974,7 +7807,7 @@ const FIGHTER_IS_HEAVY_ATTR = 2214;
 //     paste" mechanic, nothing to do with chargedArmorDamageMultiplier
 //     above, which is a fixed attribute on the module itself with no skill
 //     input at all. No fix needed; confirmed rather than assumed.
-// MAX_REPAIR_SYSTEMS_DURATION_MULT: "Repair Systems" skill (required by both
+// "Repair Systems" skill (required by both
 // Armor Repair Unit AND Hull Repair Unit -- confirmed its own description
 // covers "armor/hull repair modules") gives "5% reduction in repair systems
 // duration per skill level" -> 25% shorter cycle at assumed max level (V),
@@ -8012,7 +7845,6 @@ const ANCILLARY_ARMOR_REPAIRER_GROUP_NAME = 'ancillary armor repairer';
 const HULL_REPAIR_AMOUNT_ATTR = 83;
 const REP_CYCLE_DURATION_ATTR = 73;
 const ANCILLARY_ARMOR_BOOST_MULT_ATTR = 1886;
-const MAX_REPAIR_SYSTEMS_DURATION_MULT = 0.75;
 
 // Smartbomb cycle-time skill (2026-10-13, found while reconciling the owner's
 // Rorqual pyfa screenshot): pyfa showed 50 DPS for one Imperial Navy Large
@@ -8183,7 +8015,7 @@ const SIG_RADIUS_FLAT_ADD_ATTR = 983;
 // assumed from the shield-rig case): Rig Shield (774, effect 2716) ->
 // ship attribute 552 (sig radius, this is the case this comment block
 // originally verified); Rig Armor (773, effect 2717) -> ship attribute 70
-// (agility -- see MAX_ARMOR_RIG_DRAWBACK_CUT/RIG_ARMOR_GROUP_NAME below,
+// (agility -- see MAX_ARMOR_RIG_DRAWBACK_CUT below,
 // confirmed on Medium Trimark Armor Pump I, own description: "at the
 // expense of agility", NOT signature radius); Rig Navigation/Hybrid
 // Weapon/Launcher/Drones (782/776/779/778, spot-checked on Small Auxiliary
@@ -8195,13 +8027,12 @@ const SIG_RADIUS_FLAT_ADD_ATTR = 983;
 // penalized alongside real shield-rig/MWD contributors, while that armor
 // rig's real agility penalty was dropped entirely. Fixed by gating the
 // sig-radius pool to Rig Shield specifically and adding a parallel
-// agility-drawback pool (RIG_ARMOR_GROUP_NAME) feeding into baseAgility.
+// agility-drawback pool (Rig Armor) feeding into baseAgility.
 // LESSON #2 (LESSONS_LEARNED.md): attr 1138 'drawback' is a generic container; the
 // carrying item's EFFECT decides what it changes. Gate on effects, not on group names.
 const RIG_SIG_RADIUS_DRAWBACK_ATTR = 1138;
 const RIG_AGILITY_DRAWBACK_ATTR = 1138;
 const RIG_SHIELD_GROUP_NAME = 'rig shield';
-const RIG_ARMOR_GROUP_NAME = 'rig armor';
 const MAX_RIGGING_DRAWBACK_CUT = 0.50;
 const MAX_ARMOR_RIG_DRAWBACK_CUT = 0.50;
 // SIG RADIUS BATCH (2026-10-13, v2026.10.13.16). Every pyfa eos/effects.py
@@ -8256,7 +8087,6 @@ const SHIP_SIG_HULL_BONUS_EFFECTS = { 3374: [1250, 5], 5853: [3190, 5], 6381: [2
 const MWD_SIG_BONUS_SHIP_EFFECTS = { 3766: [568, 5], 4902: [1803, 1], 5321: [740, 5], 5723: [1013, 5], 11400: [5237, 5], 12928: [5207, 5] };
 const MWD_SIG_BONUS_SUBSYSTEM_EFFECTS = { 3869: [1523, 5], 3872: [1512, 5] };
 // ==== PYFA CORE END sig-effect-tables ====
-const HIGH_SPEED_MANEUVERING_SKILL_ID = 3454;
 // WEAPON RANGE BATCH (2026-10-13, v2026.10.13.17). GENERATED: every pyfa
 // eos/effects.py handler carried by a ship, module, rig or subsystem that
 // changes a turret's maxRange / falloff or a missile CHARGE's maxVelocity /
@@ -8917,8 +8747,6 @@ const EWAR_NOS_TRANSFER_AMOUNT_ATTR = 90; // powerTransferAmount (GJ/cycle, cond
 const MJD_SIG_RADIUS_BONUS_ATTR = 973;        // signatureRadiusBonusPercent (MJD/MJFG, varies by variant -- read live, see comment above)
 const MJFG_JUMP_RANGE_ATTR = 2066;            // mjdJumpRange, meters (MJFG only -- not present on plain MJD's own dogma)
 const MJFG_FLEET_RADIUS_ATTR = 2067;          // mjfgRadius, meters (MJFG only -- the fleet-bubble radius it also jumps)
-const INTERDICTION_NULLIFIER_SCAN_RES_ATTR = 565;  // scanResolutionMultiplier (distinct from Sensor Dampener's attr566)
-const INTERDICTION_NULLIFIER_DRONE_BW_ATTR = 3124; // droneBandwidthPercentage
 const MISC_TRAIT_GROUP_INFO = {
   'cynosural field generator': {
     note: `can bridge in capital ships, Black Ops, or jump freighters within seconds -- treat as a reinforcement threat independent of this ship's own stats`,
@@ -9658,35 +9486,6 @@ const CAPACITOR_CAPACITY_MULT_ATTR = 147; // capacitorCapacityMultiplier -- Capa
 // note -- this fix doesn't change that, it only surfaces this ship's own
 // resistance to incoming drain as a separate defensive data point).
 const CAPACITOR_BATTERY_EWAR_RESIST_ATTR = 2267;
-// P1-E skill audit (2026-10-11), Controlled Bursts(3316): own ESI
-// description "5% reduction in capacitor need of weapon turrets per skill
-// level" -> -25%@V. Confirmed live same architecture (and same
-// Gunnery(3300)-gated LocationRequiredSkillModifier shape) as Sharpshooter/
-// Trajectory Analysis already implemented for P1-C -- reuses the same
-// GUNNERY_SKILL_ID/REQUIRED_SKILL_ATTRS generic check, applied here to the
-// capacitorNeed read in the cap-drain loop instead of a range attribute.
-// Confirmed live NOT present on missile launchers (no Gunnery requirement
-// at all) or the Vorton Projector (separate skill tree, same as P1-C).
-const MAX_CONTROLLED_BURSTS_CAP_NEED_MULT = 0.75;
-// Resistance Phasing(32797): own ESI description "[...] reduces [...]
-// capacitor need [of RAH/Flex Armor/Flex Shield Hardeners] by 15% per
-// level" -> -75%@V. Confirmed live via a LocationGroupModifier onto
-// attribute 6, scoped to the RAH's own item group (RAH_GROUP_NAME,
-// confirmed: RAH's required skill is Hull Upgrades/3394, NOT Resistance
-// Phasing itself, so this is a group match, not a skill match) -- applied
-// here only when isRAH, consistent with this file's existing RAH scope
-// (Flex Armor/Flex Shield Hardeners, a separate newer item family, aren't
-// modeled anywhere else in this file either, so deliberately left out of
-// scope here too rather than guessed at).
-// The SAME skill's cycle-time reduction (10%/lvl) is confirmed NOT
-// implemented and NOT a bug: simulateReactiveArmorHardener() above
-// iterates by CYCLE COUNT, not real seconds -- shiftAmt (the per-cycle
-// resist-shift percentage) doesn't depend on cycle time at all, so a
-// faster cycle only reaches the same converged average sooner in real
-// time, never changing the converged resist values this tool displays.
-// Moot for this tool's purposes, not a gap.
-const MAX_RESISTANCE_PHASING_CAP_NEED_MULT = 0.25;
-
 // CAPACITOR BATCH (2026-10-13, v2026.10.13.11, audit batch "cap drain" +
 // "cap capacity/recharge" + "MWD capacitor penalty"). Generic, data-driven
 // replacement for the hand-picked per-skill cap/duration constants above
@@ -10035,59 +9834,10 @@ const ARMOR_PLATE_GROUP_NAME = 'armor plate';
 //    the existing peak-recharge number was already exactly right -- this
 //    phase doesn't touch it, only adds what's missing around it.
 //
-// 2) Pyfa's OWN source carries two different stability answers: its full
-//    event-driven simulator (capSim.py, staggers multiple same-type
-//    modules, models cap-booster charges as "injectors" with reload/ammo)
-//    -- used for pyfa's own "Stable: X%" display -- and a much simpler
-//    closed-form shortcut pyfa's own code literally names cap_stable_eve
-//    ("the stability value as the EVE client computes it"): solve
-//    avgDrain = rechargeRate(x) for x using just the AVERAGE drain rate
-//    across every active module, no per-module timing modeled at all. Per
-//    The owner's explicit choice (asked directly, given the fidelity/complexity
-//    tradeoff), this file implements the SECOND one -- it's what the
-//    in-game capacitor readout itself shows (matches the "Stable" badge +
-//    live Δ GJ/s the owner's own in-game screenshot showed), and is dramatically
-//    simpler to keep correct than porting pyfa's full event simulator.
-//
-// Closed-form derivation (solving rechargeRate(x) = avgDrain for x,
-// algebra re-verified against pyfa's own cap_stable_eve formula
-// character-for-character -- not just independently derived, actually
-// matched line-for-line against their code): let s = sqrt(x), tau =
-// rechargeTimeSec/5, k = avgDrain*tau / (2*capacity). s*(1-s) = k has a
-// real solution only when k <= 0.25 -- exactly the same condition as
-// avgDrain <= peakCapRechargeRate, i.e. this file's EXISTING `stable`
-// boolean (netCapRate >= 0) was already testing the right condition, just
-// never reporting WHAT % it stabilizes at. The physically meaningful root
-// is the one on the descending (x > 0.25) side of the curve -- s = (1 +
-// sqrt(1-4k)) / 2 -- since that's the only side where a perturbation
-// self-corrects back to equilibrium (push cap up from there and recharge
-// drops below drain, pulling it back down; push it down and recharge rises
-// above drain, pulling it back up). stablePct = s^2 * 100.
-//
-// When unstable (avgDrain > peakCapRechargeRate), no equilibrium exists --
-// reports time-to-empty instead, by numerically integrating the same
-// rechargeRate(x) curve against the constant average drain (RK4, small
-// fixed step) from a full capacitor down to empty. VERIFIED against pyfa's
-// actual capSim.py (same clone), run side by side on matching synthetic
-// fits: for a realistic multi-module fit (8 staggered modules, each a
-// modest share of a 1500 GJ pool) the two methods agreed within 2%; for a
-// deliberately extreme stress case (ONE module alone taking a 20%-of-total
-// bite every cycle) they diverged by ~18%, this file's continuous-average
-// model running a bit LONG (optimistic) since it smooths out what's
-// actually a lumpy, large discrete withdrawal. Flagged here rather than
-// hidden: this number is a close approximation for any normal multi-module
-// fit, and a looser one for a fit leaning on a single slow, cap-hungry
-// module relative to a small capacitor pool.
-//
-// CAP_STABLE_WEAKNESS_PCT_THRESHOLD: a judgment-call cutoff, NOT a CCP game
-// mechanic -- a fit that stabilizes under this % is flagged as an
-// exploitable weakness (thin margin: any extra drain -- a hostile neut, an
-// extra cycling module, overheat -- can push it negative), same "tunable
-// constant, not derived from game data" status as TANK_TYPE_THRESHOLD
-// (0.55, backlog #12) elsewhere in this file.
-const CAP_STABLE_WEAKNESS_PCT_THRESHOLD = 25;
-const CAP_SIM_RK4_STEP_SEC = 0.25;
-const CAP_SIM_MAX_TIME_SEC = 4 * 60 * 60; // 4h safety bound, see comment above
+// 2) pyfa carries two stability answers: its full event-driven simulator (capSim.py), which it shows, and a closed form it calls
+//    cap_stable_eve ("the stability value as the EVE client computes it"). This page used the closed form until v2026.10.14.1;
+//    every capacitor state now comes from capSimPyfa() below (build queue 114 took the old functions out).
+
 
 // Matches pyfa's own gui/builtinStatsViews/capacitorViewFull.py formatting
 // convention (">60s shown as Xm Ys, else Xs") for the unstable-capacitor
@@ -10104,46 +9854,6 @@ function formatDurationShort(totalSec){
   return `${m}m${rem}s`;
 }
 
-function capRechargeRateAt(capAmount, capacity, rechargeTimeSec){
-  if(capAmount <= 0 || capacity <= 0 || rechargeTimeSec <= 0) return 0;
-  const tau = rechargeTimeSec / 5;
-  const x = Math.min(1, capAmount / capacity);
-  return (2 * capacity / tau) * Math.sqrt(x) * (1 - Math.sqrt(x));
-}
-
-// UNUSED since v2026.10.14.1 -- kept as documentation of the averaged model the tool
-// used before; every capacitor state now comes from capSimPyfa() below.
-function simulateCapacitorStability(capacity, rechargeTimeSec, avgDrainPerSec){
-  if(capacity <= 0 || rechargeTimeSec <= 0){
-    return { stable: true, stablePct: null, timeToEmptySec: null, timeToEmptyCapped: false };
-  }
-  const peak = (2.5 * capacity) / rechargeTimeSec;
-  if(avgDrainPerSec <= peak){
-    const tau = rechargeTimeSec / 5;
-    const k = (avgDrainPerSec * tau) / (2 * capacity);
-    const s = (1 + Math.sqrt(Math.max(0, 1 - 4 * k))) / 2;
-    const stablePct = Math.min(100, s * s * 100);
-    return { stable: true, stablePct: Math.round(stablePct * 10) / 10, timeToEmptySec: null, timeToEmptyCapped: false };
-  }
-  // Unstable: RK4-integrate dCap/dt = capRechargeRateAt(cap) - avgDrainPerSec
-  // from a full capacitor down to empty.
-  const dt = CAP_SIM_RK4_STEP_SEC;
-  let cap = capacity;
-  let t = 0;
-  const f = (c) => capRechargeRateAt(c, capacity, rechargeTimeSec) - avgDrainPerSec;
-  let capped = false;
-  while(cap > 0){
-    if(t >= CAP_SIM_MAX_TIME_SEC){ capped = true; break; }
-    const k1 = f(cap);
-    const k2 = f(cap + 0.5 * dt * k1);
-    const k3 = f(cap + 0.5 * dt * k2);
-    const k4 = f(cap + dt * k3);
-    cap += (dt / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
-    t += dt;
-  }
-  return { stable: false, stablePct: null, timeToEmptySec: capped ? null : Math.round(t * 10) / 10, timeToEmptyCapped: capped };
-}
-
 // CAPACITOR SIMULATION (v2026.10.14.1, the owner: "go ahead with both"): a line-by-line
 // port of pyfa's eos/capSim.py CapSimulator, run the way pyfa's Fit.__runCapSim()
 // runs it: stagger=True, scale=False, reload=False (pyfa's default factorReload;
@@ -10151,7 +9861,7 @@ function simulateCapacitorStability(capacity, rechargeTimeSec, avgDrainPerSec){
 // optimize_repeats=True, starting from a full capacitor. pyfa displays
 //   capState = (cap_stable_low + cap_stable_high) / (2 x capacity)
 // as "stable at X%" (min 100), or, when the capacitor goes negative, the time of
-// that activation. The old closed form (simulateCapacitorStability above) is what
+// that activation. The closed form used before is what
 // pyfa calls "EVE's stability value" (cap_stable_eve): computed, never displayed;
 // kept here as eveStablePct for the hover text.
 // drains: [[durationMs(int), capNeed, clipSize, disableStagger, reloadMs, isInjector], ...]
@@ -10816,7 +10526,6 @@ function droneRecommendation(weakest, droneSizes, targetSpeed){
 const typeCache = new Map();
 const groupCache = new Map();
 let lastScanShips = [];
-let lastScanCounts = new Map();   // v2026.10.14.83: typeId -> ships of that type on the last D-Scan (the fleet view)
 
 // --- Persistent ESI type/group cache (remediation plan Phase 3 / ARCH-3) ---
 // Ship/module dogma data (what getType()/getGroup() below fetch) is close to
@@ -11666,7 +11375,6 @@ async function runAnalysis(){
 
     lastScanShips = typeResults.filter(t => t && !t.error && t.group.category_id === 6)
       .map(t => ({name:t.name, typeId:t.typeId}));
-    lastScanCounts = new Map(lastScanShips.map(t => [t.typeId, typeCounts.get(t.name) || 1]));
     populateShipSelect();
 
     // Bug list #1: fitted/character items are never objects in space.
@@ -12314,7 +12022,6 @@ document.getElementById('refreshLossesBtn').addEventListener('click', async () =
 });
 
 let currentPilotName = '';
-let currentCharacter = null;
 // Captures exactly the fit lookup currently on screen (speculate-and-rank, or
 // one specific hull), so the "Refresh losses" button can re-run that same
 // lookup with forceRefresh=true instead of needing its own separate state.
@@ -12342,17 +12049,6 @@ async function getWeaponDamageInfo(weaponTypeId){
   }catch(e){
     return {mode:'unknown', types:[]};
   }
-}
-
-function damageBadgesHtml(info){
-  if(info.mode === 'fixed'){
-    return info.types.map(d => `<span class="dmg-badge sm ${d}">${DMG_FULL[d]}</span>`).join('');
-  }
-  if(info.mode === 'variable'){
-    const badges = info.types.map(d => `<span class="dmg-badge sm faded ${d}">${DMG_LABEL[d]}</span>`).join('');
-    return `${badges}<span class="dmg-variable-note">ammo-dependent</span>`;
-  }
-  return '';
 }
 
 // Afterburner/Microwarpdrive presence badge -- see the hasAfterburner/hasMWD
@@ -13132,8 +12828,7 @@ function navCardHtml(f, estimate){
 // estimate-box as before, just promoted to its own card. More capacitor
 // stats can land in this same card later without another redesign pass.
 // 2026-10-12 (the owner backlog #2): the "Capacitor state" tile is the
-// stable-%/time-to-empty half of simulateCapacitorStability() -- see that
-// function's comment block for the full grounding. Colored the same way
+// stable-%/time-to-empty from capSimPyfa(). Colored the same way
 // the existing Net cap rate tile already was (red when it's a problem),
 // now driven by the real stability result rather than just the net-rate
 // sign (both agree at the boundary by construction, see that function).
@@ -13593,7 +13288,6 @@ async function sharedKillmailRun(id, hash, statusEl){
   const shipName = nameOf.get(shipTypeId) || `type ${shipTypeId}`;
   const pilot = charId ? (nameOf.get(charId) || `character ${charId}`) : null;
   currentPilotName = pilot || 'Unknown pilot';
-  currentCharacter = charId ? {id: charId, name: pilot} : null;
   document.getElementById('pilotName').value = pilot || '';
   document.getElementById('manualShip').value = '';
   document.getElementById('shipSelect').value = '';
@@ -13652,7 +13346,6 @@ async function runFitCheck(opts){
       setStatus(statusEl, withCode(`No pilot found named "${pilotName}" (check spelling — pilot names must match exactly, including capitalization).`, 'PILOT-01'), true);
       return;
     }
-    currentCharacter = character;
     tabLinkSet('pilot', `#pilot=${character.id}`);   // 087: the pilot only, no ship (the owner: "The pilot only (Recommended)")
     document.getElementById('pilotHeadName').textContent = character.name || pilotName;
     sideTagForPilot(character.id);   // v2026.10.14.81: Friendly / Hostile (v.87: in the affiliation box)
@@ -14664,7 +14357,7 @@ async function runFitAnalyzer(){
 }
 
 // Renders a single pasted fit using the exact same cards as the Pilot
-// Analyzer (renderFitSummaryHtml/fitCardHtml/hpDpsMethodologyHtml) --
+// Analyzer (fitSummaryParts/fitCardHtml) --
 // [stated]'s request was "the same cards... just not specific to a zkill
 // entry", so unlike renderFitTabs() there's no killmail/zKillboard lossrow
 // and no multi-loss subtabs (a pasted fit is exactly one fit, not a sample
@@ -14745,7 +14438,7 @@ async function buildLossFits(valid, shipTypeId){
     // snapshot, compute all 3 up front (getType/getGroup are cached, so
     // this costs no extra network calls) and let the viewer toggle between
     // them — defaulting to Sharpshooter. tacticalModes/activeMode are left
-    // undefined on every other hull, which renderFitSummaryHtml treats as
+    // undefined on every other hull, which fitSummaryParts treats as
     // "no mode toggle to show".
     let tacticalModes, activeMode;
     const modeOrder = hullModeOrder(shipTypeId); // v2026.10.14.6: Tactical Destroyers and the Anhinga
@@ -15162,7 +14855,7 @@ const MAX_GROUP_ACTIVE_ATTR = 763, MAX_GROUP_ONLINE_ATTR = 978;
 const EW_LOCKOUT_EFFECTS = {6581: 1190, 6567: 1190};
 const EW_LOCKOUT_GROUPS = ['Burst Jammer', 'Weapon Disruptor', 'ECM', 'Stasis Grappler', 'Sensor Dampener', 'Target Painter'];
 const EW_LOCKOUT_SKILLS = [3435]; // Propulsion Jamming
-const ASSAULT_DAMAGE_CONTROL_EFFECT_ID = 7012, RESISTANCE_MULTIPLIER_ATTR = 2746, DAMAGE_CONTROL_PASSIVE_EFFECT_ID = 2302;
+const ASSAULT_DAMAGE_CONTROL_EFFECT_ID = 7012;
 // Default state when no state is given (killmails, d-scan, an EFT paste):
 // the best case the game allows -- ACTIVE if the module can be activated,
 // otherwise ONLINE -- except modules carrying one of these active effects,
@@ -15434,7 +15127,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
   // Modules on dreadnoughts, Triage Modules on carriers, Industrial Core on
   // Rorquals -- all group_id 515 "Siege Module") sit in a HIGH slot but
   // carry the exact same resistance attribute ids (267-274 shield/armor,
-  // 974-977 DC_HULL_ATTR) that Damage Control and hardener modules carry
+  // 974-977 hull) that Damage Control and hardener modules carry
   // elsewhere -- confirmed live via ESI on Bastion Module I (type 33400):
   // attrs 267-274 and 974-977 all = 0.7 (the documented +30% all-resist
   // bonus). Without this, that resist bonus was silently dropped for every
@@ -16838,7 +16531,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
       // Operational Solidifier rigs, hull bonuses) -- the same
       // moduleAttrMult(...,'duration') the cap-drain loop uses, so rep HP/s
       // and its cap cost can't drift apart. Replaces the old flat
-      // MAX_REPAIR_SYSTEMS_DURATION_MULT (identical x0.75 for a sub-cap armor
+      // repair-duration constant (identical x0.75 for a sub-cap armor
       // or hull rep with no rig/hull bonus; capital HULL repairers require
       // both Repair Systems and Capital Repair Systems, so pyfa applies both).
       const cycleSec = (attrVal(dogma, REP_CYCLE_DURATION_ATTR, 0) / 1000) * moduleAttrMult(dogma, dt.group.name, 'duration');
@@ -17004,7 +16697,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
     // Power Diagnostic System fix (2026-10-12, Power Diagnostic System
     // added as the 2026-10-12 follow-up / KNOWN OPEN ITEM #1): all 4 share
     // the SAME real dogma attribute (144, capacitorRechargeRateMultiplier)
-    // -- but unlike RESISTANCE_BONUS_ATTR above, attribute id 144/147 are
+    // -- but unlike the resistance bonuses' 984-987, attribute id 144/147 are
     // NOT exclusive to these module groups (found live: a Microwarpdrive
     // also carries a value on attribute 147, for something else entirely
     // -- EVE reuses generic "Modifier Percent" attribute slots across
@@ -18619,7 +18312,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
   // baseAlignTimeSec and boostedAlignTimeSec both derive from baseAgility.
   // Jackdaw Propulsion's maxVelocity row boosts cruising speed directly.
   // Armor rig agility drawback (independent review finding #1, 2026-10-11)
-  // -- see agilityRigDrawbackFractions/RIG_ARMOR_GROUP_NAME above -- folds
+  // -- see agilityRigDrawbackFractions above -- folds
   // in here via the same stacking-penalized applyStackingBonus() pool
   // already used for sig radius, so it affects both base and boosted align
   // time automatically, same as the propulsion-mode inertia bonus above.
@@ -19501,8 +19194,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
     // comment block above. capacity is the max-skill-boosted capacitor pool;
     // peakRechargeRate/activeDrainPerSec/netRate are the net-sustained-rate
     // inputs. stable/stablePct/timeToEmptySec (backlog #2, 2026-10-12) are
-    // the actual EVE-client-style simulation result -- see
-    // simulateCapacitorStability() above for the full grounding. weak/
+    // capSimPyfa()'s result. weak/
     // weakReason feed the Weaknesses card's capacitor flag below.
     capacitor: {
       capacity: pyRound(baseCapacitorCapacity),
@@ -19616,8 +19308,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
 // sub-object (estimate.capacitor) -- stable/stablePct/timeToEmptySec/
 // timeToEmptyCapped/netRate/weakReason, all already computed in
 // estimateHpAndDps() above, nothing new derived here. Only ever called
-// when cap.weak is true, so stablePct (when present) is always under
-// CAP_STABLE_WEAKNESS_PCT_THRESHOLD.
+// when cap.weak is true.
 function capWeakGaugeHtml(cap){
   const r = 20, circumference = Math.round(2 * Math.PI * r * 100) / 100;
   // 2026-10-13 (the owner: "let's drop the thin margin trigger for now") -- this
@@ -19827,10 +19518,6 @@ function fitSummaryParts(f){
   const stack = (name) => FIT_LAYOUT.stacks[name].filter(k => k in cards).map(k => '\n    ' + cards[k]).join('');
   return {cards, beat: stack('beat'), stats: stack('stats')};
 }
-function renderFitSummaryHtml(f){
-  const parts = fitSummaryParts(f);
-  return parts ? parts.beat + parts.stats : '';
-}
 // v2026.10.14.15: one fit's whole result -- how to beat it | the Fit card | stats -- as the .fit-layout
 // grid (columns per screen width: see the LAYOUT block in the stylesheet). Both the Fit Analyzer and each
 // Pilot Analyzer loss render through this, and every re-render (mode, ASB charges, module or drone state)
@@ -19904,9 +19591,8 @@ function fitLayoutGridCss(layout = FIT_LAYOUT){
 })();
 
 // Tactical Destroyer Mode selector (P2, the owner 2026-10-11) -- extracted out of
-// renderFitSummaryHtml()'s old inline weaknessesCardHtml block (unchanged
-// markup/behavior, only its position in the page moved, see the comment
-// above renderFitSummaryHtml()'s return statement).
+// the fit summary's old inline weaknessesCardHtml block (unchanged
+// markup/behavior, only its position in the page moved).
 // 2026-10-12 (the owner, backlog item): reworked into a single self-contained
 // .fit-summary card (.td-mode-card) -- previously this was bare page-level
 // markup (a .td-mode-row div followed by a sibling .info-disclosure
@@ -23386,9 +23072,6 @@ const MY_SHIP_KEY = 'dscanMyShip';   // v2026.10.14.33: the one ship; since v.65
 const MY_SHIPS_KEY = 'dscanMyShips';
 const MY_SHIPS_MAX = 20;
 const MY_SHIP_HULL_SVG = (size, sw = 1.8) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="${sw}" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l7-6h8l3 6-3 6h-8z"></path><path d="M10 6v12"></path></svg>`;
-const MY_SHIP_PLUS_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>';
-const MY_SHIP_CHEV_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
-const MY_SHIP_X_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
 const MY_SHIP_ARROW_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>';
 // rec: what is stored. f / parsed: this page load's computed fit (null until first needed).
 // version: bumped on every change to my ship, so a view drawn earlier knows it is stale (myShipRefreshStale).
@@ -25119,7 +24802,7 @@ function saShowGroup(d){
 // ---- L3: one row per pilot in a small gang (v2026.10.14.82; plan D8, the owner's answers to the mockup: "A: Pilots / Groups
 // switch", "Most recently seen", "Hull only, fit unknown", "Hostile first, then DPS") ----
 // Per pilot: zKillboard's list of their kills and of their losses (2 requests through the page's queue, each kept an
-// hour), then the newest SA_ROW_KILLS kills and SA_ROW_LOSSES losses from ESI (kept forever). The possible ship (v.84: was
+// hour), then the newest kills and losses from ESI (kept forever). The possible ship (v.84: was
 // "likely ship"; the owner: "some of the suggestions are from data that is months old") is the
 // newest one seen (the ship they flew on a kill, or lost) within SA_RECENT_DAYS, a ship of theirs on the D-Scan first;
 // nothing that recent: the hull they lost most among those losses (the Pilot Analyzer's rule, on fewer losses). Its
@@ -25127,7 +24810,7 @@ function saShowGroup(d){
 // among those: the bare hull, marked "fit unknown". SA_ROWS_PER_BATCH pilots per paste (2 requests each = D4's 30), then
 // "Load more". Rows keep the order they were asked in while loading (nothing jumps), then sort once: hostile first, then
 // by DPS.
-const SA_ROW_KILLS = 5, SA_ROW_LOSSES = 10, SA_RECENT_DAYS = 30, SA_ROWS_PER_BATCH = 15, SA_ROW_WORKERS = 3;
+const SA_RECENT_DAYS = 30, SA_ROWS_PER_BATCH = 15, SA_ROW_WORKERS = 3;
 const DAY_MS = 86400000;
 function saViewSwitchHtml(kind, show = true){   // kind: 'pilots' (a small gang) against 'groups' (build queue 038 took out the hidden 'fleet' kind)
   if(!show) return '';
@@ -27368,7 +27051,6 @@ function fkStWhy(m, sAt){
   if(c === 'ZKB-01') return w ? "zKillboard isn't responding. Wait {t} and try again. (ZKB-01)" : "zKillboard didn't respond. Try again. (ZKB-01)";
   return m.fail || '';
 }
-const FK_HELD_WHY = "After one lookup fails, the page holds the rest back until zKillboard answers again, so your address isn't blocked for asking too often. Load or Load all asks again when the wait ends.";
 function fkPair(m){ return m.alliance ? {kind: 'alliance', id: m.alliance} : !isNpcCorp(m.corp) ? {kind: 'corporation', id: m.corp} : null; }   // NPC corporations: no common fit
 function fkPairUrl(g, hull){ return saHullUrls(g, hull).week; }   // v2026.11.06.4: the first request for a pair (D1)
 // What Load all costs now, exactly (the killmail gives every pilot's alliance and hull): common, one request per pair not kept; own,
@@ -30789,7 +30471,6 @@ function itPlaySound(slot){
     return true;
   }catch(e){ return false; /* no audio: the row still turns red */ }
 }
-function itBeep(){ return itPlaySound('near'); }   // the old name
 // v2026.11.08.4 (028, section 6; the owner: "intel stopped reading can go in this build if it's small enough"): Intel was running and the
 // page can no longer read the folder: one built-in sound, once per stop, only with sound on. Triple beep, unless Near You or In system uses
 // it (then the first built-in neither uses). Never on a stop by hand, a reload, a move to another tab or a failed start.
@@ -31225,7 +30906,6 @@ function itNearSum(){
 // v2026.10.30.1 (the owner: "killmails within specified kill range show in feed but not in 'Near You' list"; his example: a neutral
 // killed by a pilot of his own corporation). v.100 showed such kills in the Feed ("Definitely show enemy kills as well") but Near
 // You hid every system with friendlies only. Now such a kill is a sighting of the victim's side (itAddKill: e.sighting, itNearAdd).
-function itNearCount(){ return itNearSum().sys; }   // systems (the older tabs' message); 032: no longer capped at Near You's 14
 // v.98: a pilot's name opens them in the Pilot Analyzer (in the ship the line pairs them with, the owner: "Paired ship")
 function itPilotTitle(x, pair){ return `${SIDE_WORD[x.side]} (${x.sw || cardName('side')}). Open ${x.name} in the Pilot Analyzer${pair ? `, in the ${pair.name} reported with them` : ''}`; }
 // v.99 (the owner: "As drawn"): who's who: a standing mark, the corporation and alliance logos, the name coloured by standing, then
@@ -33306,7 +32986,6 @@ function itMapEf(){
 function itMapStackSave(){ try{ localStorage.setItem(MAP_STACK_KEY, JSON.stringify(itMapSt())); }catch(e){ /* a full storage: kept for this visit */ } }
 function itMapPaths(){ return itMapEf().view === 'paths'; }
 function itMapOnlyOn(){ const s = itMapEf(); return s.view !== 'paths' && IT_MAP_ONLY.some(k => s.only[k]); }   // Paths to you: no Only filter applies there
-function itMapOnlyCount(){ const s = itMapEf(); return IT_MAP_ONLY.filter(k => s.only[k]).length; }
 function itMapStKey(){ const s = itMapEf(); return JSON.stringify([s.colour, s.view, s.only, s.secr, s.near, s.sovLv, s.sovBy, s.killNpc, s.regions, s.hub, s.act]); }   // 068: hub   // 069: act
 function itMapWhOn(){ return itMapOnlyOn() && itMapEf().only.wh; }
 // ---- build queue 069 (Project doc roadmap/activity-filter-plan.md, mockup Claude outputs/activity_mockup.html; the owner: "One filter, kind +

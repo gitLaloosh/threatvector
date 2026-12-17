@@ -11,7 +11,8 @@
     add --ledger to append the run to tools/check_ledger.md; --jobs N (default twice the cores, at most 6); an index.html path to check another copy
     python3 -I tools/run_checks.py --self-test       # the saved results below, on made-up checks (a fast lint)
     python3 -I tools/run_checks.py --served [--all]  # build queue 027: the copy GitHub Pages serves (tools/publish.py), made in a
-                                                     # scratch folder, through SERVED_CHECKS (--all: every page check)
+                                                     # scratch folder, through SERVED_CHECKS (--all: every page check); its results
+                                                     # are saved and carried on as below (114)
 
 Which tier (CLAUDE.md "Checks"): --auto (v2026.10.31.7, page unchanged) picks it from the changed lines and files
 (tools/check_picker.py): a calculation change or one of its inputs -> calc (+ the areas that show it); page or Intel work ->
@@ -99,10 +100,26 @@ SAVED = os.path.join(ROOT, 'tools', 'check_results.local.jsonl')
 SAVED_HOURS, RUN_MINUTES, CHAIN_TIMEOUT = 24, 110, 3600
 # words about the work, and this runner: no page check reads them
 NOT_INPUT = ('roadmap/', 'dscan-tool-history/', 'Claude outputs/', 'tools/check_ledger.md', 'tools/run_checks.py', 'tools/README.md', 'CLAUDE.md', 'LESSONS_LEARNED.md')
-TMP_PAGE = re.compile(r'^tmp\w{8}\.html$')   # a changed copy of the page a check is using now, or one a killed run left behind
+TMP_PAGE = re.compile(r'^(?:tmp\w{8}|\.wh_old_\w+)\.html$')   # a changed copy of the page a check is using now (.wh_old_: an older one, from git), or one a killed run left behind
 # build queue 027 (Project doc roadmap/page-publish-plan.md): the page checks run on the served copy before every pull request.
 # The source-form checks (the PYFA CORE lock, the HTML-sink baseline, LESSON markers) read comments, so they stay on the source.
 SERVED_CHECKS = ['csp_check', 'html_escape_check', 'intel_example_check', 'profile_check', 'sso_check', 'header_check']
+# build queue 114 (roadmap/page-shrink-plan.md, D5): the served script's local names and spacing are changed, so a mutant (a line of the
+# page broken on purpose, to test the check) whose line is inside a function isn't there to break. Those test the check, not the page,
+# and run on the source in every delivery: on the served copy they are skipped and counted. The checks' own wordings, listed, so nothing
+# else that says "mutant" is let through: a mutant that was made and not caught still fails.
+NO_LINE = re.compile(r"""^FAIL\ (?:
+    (?:\d+\ )?mutant\ ".*":\ its\ (?:text|line)\ (?:is|isn't|is\ not)\ in\ (?:the\ page|index\.html)(?:\ (?:exactly\ )?once|\ \d+\ times)?(?:\ \(.*)?$
+  | .*:\ mutant\ text\ found\ once\ in\ the\ page\ \(\d+\):
+  | mutant:\ the\ reader's\ lines\ were\ not\ found\ \(update\ this\ check\)$
+  | mutant\ \d+:\ the\ line\ .*\ was\ not\ found\ \(update\ this\ check\)$
+  | mutant\ ".*":\ INTEL_PROBES\ isn't\ in\ the\ page$)""", re.X)
+# Page checks that read the source's own text and can't run on the served copy, and why
+SOURCE_ONLY = {
+    'wormhole_types_check': 'reads a generated table by its comment',
+    'sso_standings_check': "reads fkRowHtml's text",
+    'outage_check': 'shortens a wait written inside a function',
+}
 
 def quarantine():
     """The ledger's Quarantine table: {check: (why, since, until)} and the problems with it."""
@@ -137,6 +154,9 @@ def fast(html):
         ('HTML-sink lint self-test', q('check_html_sinks.py') + ' --self-test', lambda l: l.endswith(': ok')),
         ('the Intel example\'s made-up names (offline)', q('check_example_names.py'), lambda l: l.endswith(' 0 problems')),
         ('publish step self-test (027)', 'python3 -I tools/publish.py --self-test', lambda l: l.endswith(': 0 problems')),
+        # build queue 114: nothing left over in the page: a top-level name nothing reaches, a CSS class nothing names
+        ('unused code and CSS (114)', q('check_unused.py'), lambda l: l.endswith(' 0 problems')),
+        ('unused-code lint self-test', 'python3 -I tools/check_unused.py --self-test', lambda l: l.endswith(': 0 problems')),
         ('plan sources lint self-test (LESSON #147)', 'python3 -I tools/check_plan_sources.py --self-test', lambda l: l.endswith(': ok')),
         ('subtext rule', q('check_subtext.py'), lambda l: l.endswith(' 0 problems')),
         ('card names', q('check_card_names.py'), lambda l: l.endswith(' 0 problems')),
@@ -198,7 +218,17 @@ def uses(name, texts):
         got |= new; todo += new
     return got
 
-def fingerprints(html):
+def verdict(out):
+    """(passed, mutants skipped) of a page check's output."""
+    return last(out) == 'FAILURES: 0', 0
+
+def served_verdict(out):
+    """The same on the served copy: a check whose every failure is a mutant with no line to break passes, those counted (NO_LINE)."""
+    m, fails = re.fullmatch(r'FAILURES: (\d+)', last(out)), [l for l in out.splitlines() if l.startswith('FAIL ')]
+    skipped = sum(bool(NO_LINE.match(l)) for l in fails)
+    return bool(m) and int(m.group(1)) == len(fails) == skipped, skipped
+
+def fingerprints(html, called=None):
     """fp(name): one hash of everything that check (or the chain) reads: the tracked and new files but NOT_INPUT, the page given and pyfa's
     commit; of the page checks' own files only its own and those it uses, so mending one check keeps the others' results. None without git:
     nothing is reused then."""
@@ -211,7 +241,7 @@ def fingerprints(html):
         except OSError: b = b'gone'
         m = re.fullmatch(r'tools/page_checks/(\w+_check)\.py', f)
         if m: texts[m.group(1)] = b.decode('utf-8', 'replace'); continue
-        h.update(f.encode('utf-8', 'surrogateescape') + b'\0' + hashlib.sha256(b).digest())
+        h.update((called if called and f == html else f).encode('utf-8', 'surrogateescape') + b'\0' + hashlib.sha256(b).digest())   # called: the served copy's folder has a new name each run
     src = os.environ.get('PYFA_SRC') or ''
     if src: h.update(subprocess.run(['git', '-C', src, 'rev-parse', 'HEAD'], capture_output=True).stdout)
     base = h.hexdigest()
@@ -247,18 +277,20 @@ class Saved:
             f.write((b'\n' if cut else b'') + json.dumps(r).encode() + b'\n'); f.flush(); os.fsync(f.fileno())
     def before(self): return sum(self.mins.values())   # minutes the earlier parts of this run took
 
-def run_pages(want, cmd, limit, jobs, saved, left, say=lambda l: print(l, flush=True)):
+def run_pages(want, cmd, limit, jobs, saved, left, say=lambda l: print(l, flush=True), judge=verdict):
     """Run the page checks not yet passed, several at once, then each failed one once more on its own. cmd(name) -> (out, seconds);
-    limit(name): its time limit; left(): seconds before this run must be over. -> ({name: result}, [names left])."""
+    limit(name): its time limit; left(): seconds before this run must be over; judge(out) -> (passed, mutants skipped).
+    -> ({name: result}, [names left])."""
     res = {n: saved.got[n] for n in want if n in saved.got}
     todo, again, lock = [n for n in want if n not in res], {}, threading.Lock()
     def keep(name, good, line, **more):
         saved.add(name, good, line=line, **more); res[name] = {'good': good, 'line': line, **more}; say(line)
         for l in more.get('detail', []): say(l)
-    def why(out): return ['     ' + l[:200] for l in out.splitlines() if l.startswith('FAIL ') or 'Error' in l]
-    def passed(name, dt):
-        if name in saved.failed: keep(name, True, f'FLKY {name}: failed in an earlier part of this run, passed now on the same files ({dt:.0f} s)', flaky=True)
-        else: keep(name, True, f'OK   {name} ({dt:.0f} s)')
+    def why(out): return ['     ' + l[:200] for l in out.splitlines() if (l.startswith('FAIL ') and not (judge is served_verdict and NO_LINE.match(l))) or 'Error' in l]
+    def passed(name, dt, skipped):
+        note = f'; {skipped} mutants skipped (source only)' if skipped else ''
+        if name in saved.failed: keep(name, True, f'FLKY {name}: failed in an earlier part of this run, passed now on the same files ({dt:.0f} s{note})', flaky=True, skipped=skipped)
+        else: keep(name, True, f'OK   {name} ({dt:.0f} s{note})', skipped=skipped)
     def worker():
         while True:
             with lock:
@@ -266,7 +298,8 @@ def run_pages(want, cmd, limit, jobs, saved, left, say=lambda l: print(l, flush=
                 if name is None: return
                 todo.remove(name)
             out, dt = cmd(name)
-            if last(out) == 'FAILURES: 0': passed(name, dt)
+            good, skipped = judge(out)
+            if good: passed(name, dt, skipped)
             else:
                 saved.add(name, False); say(f'     {name}: {last(out)[:160]} under load; once more on its own at the end')
                 with lock: again[name] = out
@@ -275,7 +308,8 @@ def run_pages(want, cmd, limit, jobs, saved, left, say=lambda l: print(l, flush=
     for name, out in sorted(again.items()):
         if limit(name) > left(): todo.append(name); continue
         out2, dt2 = cmd(name)
-        if last(out2) == 'FAILURES: 0': keep(name, True, f'FLKY {name}: {last(out)} under load, passed alone ({dt2:.0f} s)', flaky=True, detail=why(out)[:3])
+        good, skipped = judge(out2)
+        if good: keep(name, True, f'FLKY {name}: {last(out)} under load, passed alone ({dt2:.0f} s)', flaky=True, skipped=skipped, detail=why(out)[:3])
         else: keep(name, False, f'FAIL {name}: {last(out2)}', last=last(out2), detail=why(out2)[:6])
     return res, sorted(todo)
 
@@ -314,9 +348,18 @@ def self_test():
         import io, contextlib
         with contextlib.redirect_stdout(io.StringIO()): s.add('z', True)
         eq('files changed during the run: not kept', 'z' in Saved(path, lambda n: 'N', now=lambda: clock[0]).got, False)
-        eq('a check\'s own copy of the page is no change', [bool(TMP_PAGE.match(x)) for x in ('tmpab12_xyz.html', 'index.html', 'tools/tmpab12_xyz.html')], [True, False, False])
+        eq('a check\'s own copy of the page is no change', [bool(TMP_PAGE.match(x)) for x in ('tmpab12_xyz.html', '.wh_old_062.html', 'index.html', 'tools/tmpab12_xyz.html')], [True, True, False, False])
         T = {'a_check': '"""see c_check"""\nimport b_check', 'b_check': 'open("d_check.py")', 'c_check': '', 'd_check': 'import a_check'}
         eq('what a check uses: the checks it names in its code, and theirs', [sorted(uses(n, T)) for n in T], [['b_check', 'd_check'], ['a_check', 'd_check'], [], ['a_check', 'b_check']])
+        N = ['FAIL mutant "a": its line isn\'t in the page once', 'FAIL mutant "a": its text is in the page (if(x){ y)', 'FAIL mutant "a": its text is in the page (0)', 'FAIL mutant "a": its text is in the page',
+             'FAIL mutant "a": its text is not in the page exactly once', 'FAIL mutant "a": its text is in the page 0 times', 'FAIL mutant "a": its text is in index.html once (0)',
+             "FAIL 13: mutant text found once in the page (0): 'x'", "FAIL mutant: the reader's lines were not found (update this check)", 'FAIL mutant "a": INTEL_PROBES isn\'t in the page',
+             'FAIL 054 mutant "a": its text is in the page (0)', "FAIL mutant 042: the line 'if(x) y' was not found (update this check)"]
+        eq('served copy: a mutant with no line is skipped, in every wording', served_verdict('\n'.join(N + [f'FAILURES: {len(N)}'])), (True, len(N)))
+        for what, l in {'a mutant not caught': 'FAIL mutant "a" was not caught', 'a case of the page': 'FAIL the map: its line isn\'t in the page once', 'a case about text': 'FAIL its text is in the page'}.items():
+            eq(f'served copy: {what} fails', served_verdict('\n'.join([N[0], l, 'FAILURES: 2'])), (False, 1))
+        eq('served copy: a check that stopped fails', [served_verdict(t)[0] for t in (N[0], N[0] + '\nTIMEOUT after 5 s', N[0] + '\nFAILURES: 2', '')], [False] * 4)
+        eq('on the source a mutant with no line fails', verdict(N[0] + '\nFAILURES: 1'), (False, 0))
         eq('the minutes of every part add up', Saved(path, lambda n: 'M', now=lambda: clock[0]).before(), 15.0)
     print(f'SAVED RESULTS: {len(bad)} problems'); return 1 if bad else 0
 
@@ -345,33 +388,43 @@ def version(html):
     return m.group(1) if m else '?'
 
 def served(argv):
-    """Make the served copy (tools/publish.py) in a scratch folder and run the served-copy checks against it."""
+    """Make the served copy (tools/publish.py) in a scratch folder and run the served-copy checks against it. Saved, carried on and stopped
+    in time like the run on the source (LESSON #200): every page check takes about two hours (114)."""
     import tempfile
-    jobs = int(argv[argv.index('--jobs') + 1]) if '--jobs' in argv else min(6, 2 * (os.cpu_count() or 2))
-    t0 = time.time(); failed, lines = [], []
+    opt = lambda name, default: argv[argv.index(name) + 1] if name in argv and argv.index(name) + 1 < len(argv) else default
+    jobs, minutes = int(opt('--jobs', str(min(6, 2 * (os.cpu_count() or 2))))), float(opt('--minutes', str(RUN_MINUTES)))
+    t0 = time.time(); failed, say = [], lambda l: print(l, flush=True); left = lambda: minutes * 60 - (time.time() - t0)
     with tempfile.TemporaryDirectory(prefix='served-') as d:
         site = os.path.join(d, '_site'); html = os.path.join(site, 'index.html')
         out, dt = sh(f'python3 -I tools/publish.py --out {site}', 600)
-        for l in out.splitlines(): lines.append('     ' + l)
+        for l in out.splitlines(): say('     ' + l)
         if last(out) != 'PUBLISH: ok':
-            print('\n'.join(lines)); print('RUN CHECKS (served): 1 failed (publish)'); return 1
+            print('RUN CHECKS (served): 1 failed (publish)'); return 1
         steps = [('regression suite (served)', f'node regression_suite/run_regression.mjs --served {html}', lambda l: l.endswith('ALL PASS')),
                  ('D-Scan parse tests (served)', f'node regression_suite/dscan_parse_tests.mjs {html}', lambda l: bool(re.fullmatch(r'(\d+)/\1 PASS', l)))]
         for label, cmd, ok in steps:
             o, t = sh(cmd, 600); good = ok(last(o))
-            lines.append(f'{"OK  " if good else "FAIL"} {label} ({t:.0f} s): {last(o)[:160]}')
+            say(f'{"OK  " if good else "FAIL"} {label} ({t:.0f} s): {last(o)[:160]}')
             if not good: failed.append(label)
-        want = sorted(AREAS) if '--all' in argv else SERVED_CHECKS
-        def run(name): o, t = sh(f'python3 -I tools/page_checks/{name}.py {html}', SLOW.get(name, PAGE_TIMEOUT)); return name, o, t
-        with ThreadPoolExecutor(max_workers=max(1, jobs)) as ex: res = list(ex.map(run, want))
-        for name, o, t in res:
-            if last(o) != 'FAILURES: 0': o, t = sh(f'python3 -I tools/page_checks/{name}.py {html}', SLOW.get(name, PAGE_TIMEOUT))
-            good = last(o) == 'FAILURES: 0'
-            lines.append(f'{"OK  " if good else "FAIL"} {name} (served, {t:.0f} s)' + ('' if good else f': {last(o)}'))
-            if not good:
-                failed.append(name); lines += ['     ' + l[:200] for l in o.splitlines() if l.startswith('FAIL ')][:6]
-    for l in lines: print(l)
-    print(f'served copy: {len(steps)} steps + {len(want)} page checks in {(time.time() - t0) / 60:.0f} min')
+        want = [n for n in (sorted(AREAS) if '--all' in argv else SERVED_CHECKS) if n not in SOURCE_ONLY]
+        if '--all' in argv:
+            for n, why in SOURCE_ONLY.items(): say(f'SKIP {n}: source only ({why})')
+        saved = Saved(SAVED, fingerprints(html, 'the served copy'), '--fresh' in argv, again=lambda: fingerprints(html, 'the served copy'))
+        kept = [n for n in want if n in saved.got]
+        if kept: say(f'carried on from before: {len(kept)} of {len(want)} page checks already passed on exactly these files')
+        limit = lambda name: SLOW.get(name, PAGE_TIMEOUT)
+        res, rest = run_pages(want, lambda name: sh(f'python3 -I tools/page_checks/{name}.py {html}', limit(name)), limit, jobs, saved, left, say, served_verdict)
+    flaky = [n for n in want if n in res and res[n].get('flaky')]; failed += [n for n in want if n in res and not res[n]['good']]
+    say('--- what needs a look:' if failed or flaky else '--- no page check needs a look')
+    for n in want:
+        if n in res and (not res[n]['good'] or res[n].get('flaky')):
+            for l in [res[n]['line']] + res[n].get('detail', []): say(l)
+    skipped = sum(r.get('skipped', 0) for r in res.values())
+    if skipped: print(f'{skipped} mutants skipped in {sum(bool(r.get("skipped")) for r in res.values())} page checks: their line is only in the source, where they run')
+    if rest:
+        print(f'{len(want) - len(rest)} of {len(want)} page checks done and saved; left: {", ".join(rest)}')
+        print(f'RUN CHECKS (served): NOT FINISHED, {len(rest)} left, {len(failed)} failed so far: run the same command again to carry on'); return 3
+    print(f'served copy: {len(steps)} steps + {len(want)} page checks in {(time.time() - t0) / 60 + saved.before():.0f} min; {len(flaky)} flaky')
     print(f'RUN CHECKS (served): {len(failed)} failed' + (f' ({", ".join(failed)})' if failed else ''))
     return 1 if failed else 0
 
