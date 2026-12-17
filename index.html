@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DdGiK1QNOFUi86jiQTPM31APLIOxO32R80b7miek7Lg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6scK2NmgfAxrb6R+1Ha6vLigdjXmgto31XOJ9p7CnKQ='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -30198,7 +30198,7 @@ async function itKillSeq(){   // zKillboard's newest number (sequence.json); kep
     it.kf.seqAt = itR2Seq.at; if(itR2Seq.s > it.kf.target) it.kf.target = itR2Seq.s;
     return itR2Seq.s;
   }
-  const full = itR2FailAt > itR2ReadAt ? itR2MissWait() : 0;   // reads are failing and the count is full: this one waits too (with the feed answering it may go: it is there)
+  const full = itR2FailAt > itR2ReadAt && !it.kf.skipMode ? itR2MissWait() : 0;   // reads are failing and the count is full: this one waits too (not once the feed is known to answer: only some files don't)
   if(full){ const x = new Error('too many reads failed in the last minute'); x.floor = Date.now() + full; throw x; }
   const r = await itR2Fetch(IT_R2_SEQ);
   if(r === IT_R2_NET || r === IT_R2_HALT){ const x = new Error('no answer the browser may read'); x.blocked = true; throw x; }   // v2026.10.29.8: CORS or no connection: INTEL-06

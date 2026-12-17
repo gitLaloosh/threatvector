@@ -173,7 +173,7 @@ MUT1 = [
     ('the count not checked inside a batch', '25 numbers missing in a row', 'if(path !== IT_R2_SEQ && itR2MissWait()) return IT_R2_HALT;', ''),
     ('failed reads not counted', '20 unreadable files in a row', 'catch(e){ itR2Miss.push(Date.now());', 'catch(e){'),
     ('a whole batch sent again into a dead connection', 'it hangs during the read-back', 'one = itR2FailAt > itR2ReadAt && !kf.skipMode;', 'one = false;'),
-    ('a failing sequence.json on top of the eight', 'it drops during the read-back', 'const full = itR2FailAt > itR2ReadAt ? itR2MissWait() : 0;', 'const full = 0;'),
+    ('a failing sequence.json on top of the eight', 'it drops during the read-back', 'const full = itR2FailAt > itR2ReadAt && !it.kf.skipMode ? itR2MissWait() : 0;', 'const full = 0;'),
     ('a run of unreadable files asked again with no room', '20 unreadable files in a row', 'if(!kf.skipMode || itR2MissRoom() >= net.length){', 'if(true){'),
     ('quiet counted from sequence.json\'s read', 'a steady half hour', 'const quiet = Date.now() - kf.lastGot,', 'const quiet = Date.now() - kf.seqAt,'),
     ('sequence.json after one quiet minute', 'a quiet spell', 'const IT_KILL_RESEQ_MS = 5 * 60000;', 'const IT_KILL_RESEQ_MS = 60000;'),
