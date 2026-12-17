@@ -19,6 +19,16 @@ from a clone, never from the site), and index.html
 without comments (the script through `tools/publish/strip_js.js`: acorn, a copy kept in `tools/publish/`, checked against npm in
 the workflow; CSS and HTML comments by a small scanner; the CSP hash rewritten). The repo keeps the commented source; nothing in
 `_site` is edited by hand. Error reports quote codes, not line numbers, so the two copies needn't line up.
+Since v2026.12.17.1 (build queue 114, roadmap/page-shrink-plan.md) the script's local names are shortened there too (`tools/publish/short_names.js`,
+proved the same program name for name on every publish), the spaces nobody needs inside functions go, and the constants in `SOURCE_ONLY`
+(`ERROR_CODES`) are left out. So:
+- **Top-level names stay.** A name a page check, a console line or a tool needs must be top-level; one inside a function has another name on the site.
+- **No code may read a function's own name or text** (a local function's `.name`, `toString`, a function in a template): refused at publish.
+- **The switch:** if the live page ever misbehaves, set `SHORTEN = False` in `tools/publish.py` and merge; the ceiling (step 6) then only warns.
+- **Nothing is left over:** `tools/check_unused.py` (a fast lint) fails on a top-level name the page never reaches or a CSS class named nowhere. Take
+  it out; its lists are only for what a tool or a check reads, or a class name put together in code.
+- **Mutants on the served copy:** `run_checks.py --served` skips and counts a check's mutant whose line isn't in the shortened script; every
+  other failure counts. `SOURCE_ONLY` there names the page checks that can't run on it.
 No served page other than index.html may run script (build queue 097, bug 4; the owner: "Stop publishing it + check (Recommended)"):
 it would run on the same site as the saved EVE logins. `publish.py` refuses to publish one with a `<script>`, an `on…=` attribute or a
 `javascript:` address (read as HTML tags, not words; its `--self-test` holds it); a page that must run script decides its rule in its own build.
@@ -118,7 +128,8 @@ Before changing any calculation:
    served copy's (`tools/publish.py --size` prints both, without copying the site). The 800 KB ceiling (800,000 bytes) applies to the served copy since
    build queue 027 (the owner, 2026-11-08: "confirmed"; first "At 800 KB", 2026-11-03): past it, stop and ask the owner
    before delivering. The source's size has no ceiling.
-   Before the pull request: `python3 -I tools/run_checks.py --served` (the served copy through SERVED_CHECKS).
+   Before the pull request: `python3 -I tools/run_checks.py --served` (the served copy through SERVED_CHECKS; `--all`, every page check, is hours and
+   saved like any run).
 7. Info text (build queue 036; the build queue README's "Info text stays true", the owner 2026-11-11: "we should implement a step in the
    delivery process that addresses whether changes will affect the accuracy of info text"): search `CARD_INFO` and `IT_EX_NOTES` for the
    words, labels and numbers your diff changes, and fix any line it makes wrong in the same pull request, by the panels' rules
