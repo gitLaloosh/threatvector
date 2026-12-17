@@ -1,6 +1,6 @@
 # Intel on a bad connection: the kill feed reader within zKillboard's R2Z2 rules, and ages that don't freeze: build plan (2026-12-12)
 
-> **Status:** IN BUILD as build queue **101** (branch `101-intel-bad-connection`) since 2026-12-16. Written by the research session from `main` at 2b4241b (v2026.12.12.3), corrected by the build session at its review on `main` ca9bd42 (v2026.12.17.1): **section 5b decides wherever another section differs.** Decisions D1–D7 answered 2026-12-12 (section 5). Backlog: `areas/dscan-backlog-11.md`, "Intel: the kill feed reader against zKillboard's R2Z2 client rules (404s, sequence.json)" (pointer in `areas/dscan-backlog-13.md`), with the folded-in bug "Intel: Feed and Near You ages freeze when the connection drops" (`areas/dscan-backlog-3.md`, D6). Line numbers are approximate; find things by name.
+> **Status:** BUILT as build queue **101** (branch `101-intel-bad-connection`), v2026.12.17.2, 2026-12-17 (section 13). Written by the research session from `main` at 2b4241b (v2026.12.12.3), corrected by the build session at its review on `main` ca9bd42 (v2026.12.17.1): **section 5b decides wherever another section differs.** Decisions D1–D7 answered 2026-12-12 (section 5). Backlog: `areas/dscan-backlog-11.md`, "Intel: the kill feed reader against zKillboard's R2Z2 client rules (404s, sequence.json)" (pointer in `areas/dscan-backlog-13.md`), with the folded-in bug "Intel: Feed and Near You ages freeze when the connection drops" (`areas/dscan-backlog-3.md`, D6). Line numbers are approximate; find things by name.
 > **No mockup (owner's choice, D7).** Nothing new on screen: a hover's wording, one strip line's wording and error notes change.
 > **Prototype:** `roadmap/r2z2-rules-proto/` (`patch.py`; its simulator is now `tools/page_checks/intel_bad_connection_check.py`; section 10).
 
@@ -153,6 +153,14 @@ The owner answered [stated] "yes" to building it "with these four fixes, the zKi
 ## 12. Hand test
 
 In the pull request, with `tools\handtest\handtest.cmd 101-intel-bad-connection`.
+
+## 13. Built (v2026.12.17.2, 2026-12-17)
+
+- As planned with section 5b. Names: `itR2MissRoom`, `itR2MissWait`, `itR2SeqWait` (page-wide limits), `esiSilent` (ESI ran out of time rather than failing), `itBeat` (the ages while a lookup hangs). Nothing new is stored, no new host, no new CSS.
+- **What it costs:** 25 missing numbers in a row take about 3 minutes longer to read past; when the feed breaks while Intel runs, "can't be read" shows after about 7 minutes (about 3 before).
+- **Checks:** `tools/page_checks/intel_bad_connection_check.py` (new: 17 cases, 26 mutants), and the expectations of intel_kills, intel_guard, feed_down, outage and intel_one_tab. Run of 2026-12-17: 138 page checks, 0 failed after intel_one_tab_check's old two-minute expectation was mended; the served copy 0 failed.
+- **Size:** served 708,272 bytes gzipped (706,836 before); source 1,207,733 (1,204,723).
+- History: `dscan-tool-history/2026-12-17_intel-bad-connection.html`; LESSON #202.
 
 ## Sources
 
