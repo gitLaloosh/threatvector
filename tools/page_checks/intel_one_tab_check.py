@@ -150,7 +150,7 @@ with sync_playwright() as p:
     waits = C.evaluate("""async () => { const out = []; const real = itKillSeq;
       for(let i = 0; i < 6; i++){
         const kf = it.kf; await new Promise(r => { const w = () => kf.busy ? setTimeout(w, 50) : r(); w(); });
-        kf.head = true; kf.lastGot = Date.now() - 120000; kf.seqAt = 0; kf.waitUntil = 0; kf.target = kf.seq - 1;
+        kf.head = true; kf.lastGot = Date.now() - 301000; kf.seqAt = 0; kf.waitUntil = 0; kf.target = kf.seq - 1; itR2Miss = [];   // 101: five quiet minutes; the page-wide count emptied
         itKillSeq = async () => kf.seq + 50;
         const t = Date.now(); await itKillPump();
         out.push([kf.head, Math.round(kf.waitUntil - t), Date.now() - t]);   // the pump's own time: the wait is set after its awaits

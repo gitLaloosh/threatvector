@@ -27,7 +27,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.abspath(next((a for a in sys.argv[1:] if not a.startswith('--')), os.path.join(HERE, '..', '..', 'index.html')))
 page = open(SRC, encoding='utf-8').read()
 for a, b in (('const IT_KILL_BACK = 240;', 'const IT_KILL_BACK = 60;'), ('const IT_KILL_NET_WAIT_MS = 30000;', 'const IT_KILL_NET_WAIT_MS = 3000;'),
-             ('Math.min(300000, 30000 * 2 ** (kf.fails - 1))', 'Math.min(300000, 3000 * 2 ** (kf.fails - 1))'), ('const ESI_DOWN_CHECK_MS = 60000;', 'const ESI_DOWN_CHECK_MS = 6000;')):
+             ('Math.min(300000, 30000 * 2 ** (kf.fails - 1))', 'Math.min(300000, 3000 * 2 ** (kf.fails - 1))'), ('const ESI_DOWN_CHECK_MS = 60000;', 'const ESI_DOWN_CHECK_MS = 6000;'),
+             ('IT_R2_MISS_WIN_MS = 60000;', 'IT_R2_MISS_WIN_MS = 6000;'), ('IT_R2_SEQ_FLOOR_MS = 60000;', 'IT_R2_SEQ_FLOOR_MS = 6000;')):   # 101
     if page.count(a) != 1: print(f'FAIL the page has no {a!r} to shorten'); print('FAILURES: 1'); sys.exit(1)
     page = page.replace(a, b)
 sys.path.insert(0, HERE); from off_downtime import off_downtime   # LESSON #168: the downtime hour 12 hours from now, so the time of day can't decide
@@ -77,7 +78,7 @@ _tail = r'''
         R.update({'seq': 5000, 'last': 5000, 'bad': set(), 'once': set(), 'missing': set(), 'dead': False, 'r429': set(), 'age': {}}); R.update(kw)
         HITS.clear()
         # a new generation, as turning Intel off and on does: a reader still running from the case before stops (it reads it.kf)
-        pg.evaluate("() => { localStorage.removeItem('dscanR2Stop'); it.r2stop = null; it.gen++; it.kf = itKfNew(); it.kfNote = ''; itR2EverRead = true; }")
+        pg.evaluate("() => { localStorage.removeItem('dscanR2Stop'); it.r2stop = null; it.gen++; it.kf = itKfNew(); it.kfNote = ''; itR2EverRead = true; itR2Seq = null; itR2Miss = []; }")
     def wait(js, s=60):
         try: pg.wait_for_function(js, timeout=s * 1000); return True
         except Exception: return False
@@ -94,10 +95,10 @@ _tail = r'''
           f'one unreadable kill file: asked twice (the second {two[1] - two[0] if len(two) == 2 else 0:.1f} s later), read past, the other 59 read once each, the newest reached in {took:.0f} s, no notice {k} {sorted(set(others))}')
     check(k['ups'] == 59 and 'feed' not in strip(), f'... the 59 kills read (none thrown away), and no strip line ({k["ups"]}, {strip()!r})')
     # ---- a run of 40 ----
-    restart(bad=set(range(4945, 4985)))
-    t0 = _t.time(); ok = wait("() => it.kf && it.kf.head", 90); took = _t.time() - t0; k = pg.evaluate(KF)
+    restart(bad=set(range(4945, 4985)))   # 101: at most 8 failed reads a minute (6 s here), so a run of 40 takes a few
+    t0 = _t.time(); ok = wait("() => it.kf && it.kf.head", 150); took = _t.time() - t0; k = pg.evaluate(KF)
     mx = max(asked(n) for n in range(4945, 4985))
-    check(ok and k['skipped'] == 40 and mx <= 2 and took < 60 and not k['down'], f'40 unreadable in a row: read past within a few passes ({took:.0f} s), each asked at most twice ({mx}), no notice {k}')
+    check(ok and k['skipped'] == 40 and mx <= 2 and took < 110 and not k['down'], f'40 unreadable in a row: read past at the page\'s pace ({took:.0f} s), each asked at most twice ({mx}), no notice {k}')
     # ---- unreadable once, fine the second time ----
     restart(once={4960})
     ok = wait("() => it.kf && it.kf.head", 60); k = pg.evaluate(KF)
@@ -123,8 +124,8 @@ _tail = r'''
     check(ok and k['skipped'] == 0 and len(later) == 1, f'zKillboard\'s 429 in a read-back: the hour\'s stop (INTEL-07), nothing asked again or read past {k} {len(later)}')
     pg.evaluate("() => { localStorage.removeItem('dscanR2Stop'); it.r2stop = null; it.kf.waitUntil = 0; it.kfNote = ''; }")
     # ---- 015: the feed behind ----
-    restart(missing=set(n for n in RANGE if n % 9), age={})   # 7 kills in 60 numbers
-    ok = wait("() => it.kf && it.kf.head", 60); pg.wait_for_timeout(600)
+    restart(missing=set(n for n in RANGE if n % 9), age={})   # 7 kills in 60 numbers (101: the 53 missing read past 8 at a time)
+    ok = wait("() => it.kf && it.kf.head", 150); pg.wait_for_timeout(600)
     pg.evaluate("() => { bgPaintNow(); itRender(); }"); pg.wait_for_timeout(300)
     s3 = strip(); g3 = pg.evaluate("() => document.getElementById('bgSegs').innerText.replace(/\\s+/g, ' ')")
     fn = pg.evaluate("() => (document.querySelector('#intelPanel [data-it-why]') || {}).innerText || ''")

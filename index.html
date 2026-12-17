@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v6FMDutDmUIHTT/mflXGZtpuQqyvwDTd6oI6n9XtTjA='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6scK2NmgfAxrb6R+1Ha6vLigdjXmgto31XOJ9p7CnKQ='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3573,7 +3573,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.17.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.17.2</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4430,8 +4430,8 @@ const ERROR_CODES = {
  "INTEL-05": {
   "title": "zKillboard's live kill feed isn't answering",
   "where": "{card:intel} tab, kills in the {card:itfeed}",
-  "trigger": "R2Z2 (r2z2.zkillboard.com, zKillboard's live feed) gave an error or no answer. The page tries again after 30 seconds, then longer (up to 5 minutes); reports from your channels carry on.",
-  "check": "zKillboard's status; the connection. zKillboard blocks an address that asks more than 15 times a second for an hour; the page then can't read any file, so this note stays for up to an hour. Since v2026.10.30.3 the page asks at most 5 times a second, hidden tab or not, and stops for an hour at a 429 (INTEL-07).",
+  "trigger": "R2Z2 (r2z2.zkillboard.com, zKillboard's live feed) gave an error, or something that isn't a kill. The page tries again after 30 seconds, then longer (up to 5 minutes); reports from your channels carry on.",
+  "check": "zKillboard's status; the connection. zKillboard blocks an address for a while when it asks too often, gets too many 'not found' answers or reads sequence.json too often; the page then can't read any file, so this note stays until the block ends. The page keeps well under that (INTEL-07) and stops for an hour at a 429.",
   "why": "",
   "since": "2026-10-28 (v2026.10.14.99)",
   "doc": "2026-10-28_intel-feed-kills.html"
@@ -4439,8 +4439,8 @@ const ERROR_CODES = {
  "INTEL-07": {
   "title": "zKillboard asked the page to slow down",
   "where": "{card:intel} tab, kills in the {card:itfeed}",
-  "trigger": "R2Z2 (r2z2.zkillboard.com) answered 429, 420 or 403: too many requests from this address, or not allowed. zKillboard bans an address that asks more than 15 times a second for an hour. The page stops at the first such answer, drops every request still queued, and sends nothing to R2Z2 for an hour (kept in this browser, so a reload or another tab waits too); the note says until when. Reports from your channels carry on.",
-  "check": "Another copy of the page with Intel on (another tab, browser or a local copy) or another tool reading R2Z2 from the same address. The page itself asks at most 5 times a second.",
+  "trigger": "R2Z2 (r2z2.zkillboard.com) answered 429, 420 or 403: too many requests from this address, or not allowed. zKillboard blocks an address that asks too often, gets too many 'not found' answers or reads sequence.json too often; its block answers 429 and has no set length. The page stops at the first such answer, drops every request still queued, and sends nothing to R2Z2 for an hour (kept in this browser, so a reload or another tab waits too), then tries again; the note says until when. Reports from your channels carry on.",
+  "check": "Another copy of the page with Intel on (another tab, browser or a local copy) or another tool on your connection reading zKillboard's kill feed (RIFT, say): all of them count together. The page itself asks at most 5 times a second, gets at most 8 'not found' or failed answers a minute, and reads sequence.json at most once a minute.",
   "why": "zKillboard's developer, 2026-06-04: the limit cut from 20 to 15 a second, the ban raised from 10 minutes to an hour, and the limit cut further if abuse continues. Asking again during a ban helps nobody.",
   "since": "2026-10-30 (v2026.10.30.3)",
   "doc": "2026-10-30_live-feed-guard-and-plus-counts.html"
@@ -4547,7 +4547,7 @@ const ERROR_CODES = {
  "INTEL-06": {
   "title": "zKillboard's kill feed can't be read right now",
   "where": "the strip under the header (every tab), the {card:itfeed}'s note, Intel's status line, the header's Kills part (\"Kills down\")",
-  "trigger": "Three reads in a row from R2Z2 (r2z2.zkillboard.com) came back with nothing the page may read: sequence.json (read at the start and after a minute with no kill while live), or, while reading back, a kill already published. The browser blocked the answer (zKillboard's answer had a broken or missing header that lets other websites read it, CORS: on 2026-11-06 it sent 'Access-Control-Allow-Origin: *, *'), a blocker stopped it, or there is no connection (offline, nothing is shown). The page keeps trying at its usual pace (30 seconds, then longer, up to 5 minutes) and sends nothing extra; it clears at the next answer it can read. If the feed was never read since the page opened, the words add that something in this browser may be blocking it. Reports from your channels carry on.",
+  "trigger": "Three reads in a row from R2Z2 (r2z2.zkillboard.com) came back with nothing the page may read: sequence.json (read at the start and after five minutes with no kill while live), or, while reading back, a kill already published. No whole answer came within 20 seconds, or the browser blocked the answer (zKillboard's answer had a broken or missing header that lets other websites read it, CORS: on 2026-11-06 it sent 'Access-Control-Allow-Origin: *, *'), a blocker stopped it, or there is no connection (offline, nothing is shown). The page keeps trying (after 30 seconds, then longer, up to 5 minutes; sequence.json never twice in a minute) and sends nothing extra; it clears at the next answer it can read. If the feed was never read since the page opened, the words add that something in this browser may be blocking it. Reports from your channels carry on.",
   "check": "The browser's console (F12): 'blocked by CORS policy' (or 'contains multiple values') means zKillboard's setting is broken (briefly on 2026-10-29; '*, *' on 2026-11-06); nothing on this side can read around it, tell zKillboard. Otherwise an ad or privacy blocker for r2z2.zkillboard.com, or the connection.",
   "why": "On 2026-10-29 zKillboard removed the Origin from requests to fix stale copies at Cloudflare, and for a while answers came without the permission header: every browser threw them away while curl and desktop apps still read them.",
   "since": "2026-10-29 (v2026.10.29.8); shown on every tab after three reads since 2026-11-06 (v2026.11.06.1)",
@@ -5210,6 +5210,9 @@ function bgEsiUse(){   // what the gauge and panel show: stored plus this tab's 
 // The page's one way to ESI (v2026.11.04.4): the same request as before (no added headers, no cache-busting), its answer noted.
 // auth (v2026.11.08.4, 028): {scope}: a feature's own call with the EVE login, to ESI only. Only here are the token, the compatibility
 // date and X-User-Agent added (tools/check_request_gates.py); ssoAccess renews the token first when under a minute is left.
+// 101 (the owner, 2026-12-12: "Fold in, all ESI lookups"): 30 s to start answering, 60 s for the whole answer. A connection that drops
+// without a word left a lookup, and everything waiting for it (Intel's ages too), hanging. The reason is the error the caller gets.
+const ESI_TIMEOUT_MS = 30000, ESI_BODY_MS = 60000;
 async function esiFetch(url, init, kind, auth){
   if(auth){
     if(typeof url !== 'string' || !url.startsWith(ESI + '/') || !auth.scope) throw new Error('The EVE login goes to ESI only.');
@@ -5227,9 +5230,14 @@ async function esiFetch(url, init, kind, auth){
     init = Object.assign({}, init, {credentials: 'omit', referrerPolicy: 'no-referrer',
       headers: Object.assign({}, init && init.headers, {'Authorization': 'Bearer ' + tok, 'X-Compatibility-Date': ESI_COMPAT, 'X-User-Agent': ESI_UA})});
   }
-  let r;
+  const ac = typeof AbortController === 'function' ? new AbortController() : null, t0 = Date.now();
+  const stop = (ms, why) => { const t = setTimeout(() => { const x = new Error(why); x.late = true; ac.abort(x); }, ms); if(t && t.unref) t.unref(); return t; };   // unref: the suites' Node doesn't wait for it
+  let r, t = ac ? stop(ESI_TIMEOUT_MS, `no answer in ${ESI_TIMEOUT_MS / 1000} seconds`) : 0;
+  if(ac) init = Object.assign({}, init, {signal: ac.signal});
   try{ r = await fetch(url, init); }
   catch(e){ esiNote(kind, null); esiFailed(); throw e; }
+  finally{ if(t) clearTimeout(t); }
+  if(ac) stop(ESI_BODY_MS - (Date.now() - t0), 'the answer stopped halfway');   // the caller reads the body; aborting one already read does nothing
   esiNote(kind, r);
   if(r.status === 502 || r.status === 503 || r.status === 504) esiFailed();   // v2026.11.06.6 (015): maybe ESI is down; /status/ says
   return r;
@@ -5255,6 +5263,7 @@ function sysCd(at){ return `<span class="zkb-cd" data-zkb-at="${at}">${zkbClock(
 function sysSituations(){
   const out = [], now = Date.now(), dt = sysDowntime(now), ed = esiDownNow();
   if(ed) out.push(dt && dt.k === 'now' ? `<b>EVE's daily downtime (11:00 UTC).</b> <span>Lookups and new kills resume when it ends.</span>`
+    : esiSilent() ? `<b>EVE's ESI isn't answering.</b> <span>${ESI_SILENT} Checking every minute.</span>`
     : `<b>EVE's ESI is down (maintenance).</b> <span>Names, fits and new kills won't load until it's back. Checking every minute.</span>`);
   else if(dt && dt.k === 'soon') out.push(`<b>EVE's daily downtime starts in ${sysCd(dt.at)}</b> <span>(11:00 UTC). Lookups and new kills stop until it ends.</span>`);
   const fd = typeof itFeedDown === 'function' ? itFeedDown() : null;
@@ -5291,8 +5300,10 @@ function sysClockArm(){
 // the browser is online; one /status/ confirms it, then /status/ once a minute while down, and only then (DLA 2.5). Only /status/
 // answering clears it (an answer from the browser's own cache could come while ESI is down).
 const ESI_DOWN_CHECK_MS = 60000;
-const esiDown = {on: false, since: 0, checking: false, t: 0};
+const esiDown = {on: false, slow: false, since: 0, checking: false, t: 0};   // slow (101): /status/ ran out of time rather than failing: ESI, or your own connection
 function esiDownNow(){ return esiDown.on && !(typeof navigator !== 'undefined' && navigator.onLine === false); }
+function esiSilent(){ return esiDownNow() && esiDown.slow; }
+const ESI_SILENT = "It may be down, or your connection may be bad.";
 function esiFailed(){
   if(esiDown.on || esiDown.checking || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
   esiDownCheck();
@@ -5300,14 +5311,14 @@ function esiFailed(){
 async function esiDownCheck(){
   if(esiDown.checking) return;
   esiDown.checking = true;
-  let down = false;
+  let down = false, slow = false;
   try{ const r = await esiFetch(`${ESI}/status/?datasource=tranquility`, undefined, 'status'); down = r.status === 502 || r.status === 503 || r.status === 504; }
-  catch(e){ down = !(typeof navigator !== 'undefined' && navigator.onLine === false); }
+  catch(e){ down = !(typeof navigator !== 'undefined' && navigator.onLine === false); slow = down && !!(e && (e.late || e.name === 'AbortError')); }
   esiDown.checking = false;
-  const was = esiDown.on;
-  esiDown.on = down; if(down && !was) esiDown.since = Date.now(); if(!down) esiDown.since = 0;
+  const was = esiDown.on, wasSlow = esiDown.slow;
+  esiDown.on = down; esiDown.slow = slow; if(down && !was) esiDown.since = Date.now(); if(!down) esiDown.since = 0;
   clearTimeout(esiDown.t); esiDown.t = down ? setTimeout(() => { esiDown.t = 0; esiDownCheck(); }, ESI_DOWN_CHECK_MS) : 0;   // one timer, only while down
-  if(was !== down){ sysStripPaint(); if(typeof itRender === 'function' && typeof it !== 'undefined' && it.on) itRender(); }
+  if(was !== down || wasSlow !== slow){ sysStripPaint(); if(typeof itRender === 'function' && typeof it !== 'undefined' && it.on) itRender(); }
 }
 function bgR2Note(){ const now = Date.now(); bgR2Times = bgR2Times.filter(t => now - t < 10000); bgR2Times.push(now); }   // Intel's live-kill reads, for the panel's rate
 function bgKills(){   // null while Intel is off
@@ -5330,7 +5341,7 @@ function bgSegsHtml(S){
   let h = S.pause ? seg('stop', `${zk} ${w('paused')}<b>${zkbClock(S.pause)}</b>`)
     : S.full ? seg('warn', `${zk} ${w('full')}<b>${zkbClock(S.full)}</b>`)
     : seg(S.z.n >= ZKB_WARN_AT ? 'warn' : '', `${zk} <b>${S.z.n}</b>/${ZKB_BUDGET}`);
-  h += S.e.down ? seg('stop', 'ESI <b>down</b>')   // v2026.11.06.6 (015)
+  h += S.e.down ? seg('stop', esiSilent() ? 'ESI <b>no answer</b>' : 'ESI <b>down</b>')   // v2026.11.06.6 (015)
     : S.e.wait ? seg('stop', `ESI ${w('wait')}<b>${zkbClock(S.e.wait)}</b>`)
     : S.e.errs >= ESI_ERR_WARN ? seg('warn', `ESI <b>${S.e.errs}</b><span class="bg-xw"> errors</span>`)
     : S.e.low ? seg('warn', 'ESI <b>low</b>') : seg('', 'ESI <b>ok</b>');
@@ -5347,7 +5358,7 @@ function bgBodyHtml(S){
   const zState = S.pause
     ? `<div class="bg-note"><b>zKillboard isn't responding.</b> The page waits <b>${zkbClock(S.pause)}</b> before asking again (${zkbFailStreak} ${zkbFailStreak === 1 ? 'failure' : 'failures in a row'}). Pressing Analyze now sends nothing and <b>doesn't add time</b>, and reloading won't bring it back sooner. If the first lookup after the wait fails too, the next wait is <b>${next} min</b>.</div>`
     : `<div class="bg-sub">zKillboard is answering.</div>`;
-  const e = S.e, eNote = e.down ? `<div class="bg-note"><b>ESI is down.</b> Names, fits and new kills won't load until it's back. The page asks its /status/ once a minute until it answers.</div>` : e.wait ? `<div class="bg-note">ESI asked the page to wait <b>${zkbClock(e.wait)}</b>. Lookups sent before then are refused.</div>`
+  const e = S.e, eNote = e.down ? `<div class="bg-note"><b>${escapeHtml(esiSilent() ? "ESI isn't answering." : 'ESI is down.')}</b> ${escapeHtml(esiSilent() ? ESI_SILENT : "Names, fits and new kills won't load until it's back.")} The page asks its /status/ once a minute until it answers.</div>` : e.wait ? `<div class="bg-note">ESI asked the page to wait <b>${zkbClock(e.wait)}</b>. Lookups sent before then are refused.</div>`
     : e.errs >= ESI_ERR_WARN ? `<div class="bg-note">At ${ESI_ERR_LIMIT}, ESI refuses every request for the rest of the minute (it answers 420).</div>`
     : e.low ? `<div class="bg-note">${escapeHtml(e.low.g)} is down to ${e.low.rem.toLocaleString()} of ${e.low.lim.toLocaleString()} per ${escapeHtml(e.low.win)}.</div>` : '';
   const allow = e.grp && !e.low ? `Plenty left: ${escapeHtml(e.grp.g)} ${e.grp.rem.toLocaleString()} of ${e.grp.lim.toLocaleString()} per ${escapeHtml(e.grp.win)}.` : '';   // a low one has its note
@@ -5460,7 +5471,7 @@ function describeEsiFailure(context, status, detail){
   else if(status === 420 || status === 429) cause = `rate-limited (status ${status}) -- wait a moment and try again`;
   else if(status >= 500) cause = `server error (status ${status})`;
   else cause = `request rejected (status ${status})`;
-  if((status === undefined || status >= 502) && !/^zKillboard/.test(context) && typeof esiDownNow === 'function' && esiDownNow()) cause += ' (ESI is down)';   // v2026.11.06.6 (015): the row agrees with the strip
+  if((status === undefined || status >= 502) && !/^zKillboard/.test(context) && typeof esiDownNow === 'function' && esiDownNow()) cause += esiSilent() ? " (ESI isn't answering)" : ' (ESI is down)';   // v2026.11.06.6 (015): the row agrees with the strip
   return `${context}: ${cause}` + (detail ? ` -- ${detail.slice(0,200)}` : '');
 }
 
@@ -28524,7 +28535,7 @@ const IT_R2_STOP_MS = 60 * 60000;              // v2026.10.30.3: zKillboard said
 const IT_R2_STOP_KEY = 'dscanR2Stop';          //   kept in this browser, so a reload or another tab doesn't start again early
 const IT_R2_STOP_STATUS = [429, 420, 403];      //   answers that mean "slow down" or "not you": stop, never try again sooner
 const IT_KILL_BEHIND_MS = 2 * 60000;         // v2026.10.29.8: a kill read live that was uploaded over 2 minutes ago: the page is behind (a sleeping tab):
-                                             //   sequence.json read (at most once a minute) and the rest caught up at the read-back's pace, only the last 240
+                                             //   sequence.json read (at most every IT_KILL_RESEQ_MS) and the rest caught up at the read-back's pace, only the last 240
                                              //   (v.100 until v2026.10.29.7: over an hour behind, the newest found again)
 // v2026.10.29.4-29.6 read ahead past missing numbers (look-ahead after a minute, reading through gaps, windows further on,
 // finding the newest by steps and halving; LESSON #98, #99). None of it found the kills: the numbers weren't missing. Cloudflare,
@@ -28534,11 +28545,21 @@ const IT_KILL_BEHIND_MS = 2 * 60000;         // v2026.10.29.8: a kill read live 
 // to answers). Checked from the owner's browser on this site, 19:19-19:26 UTC: sequence.json updated every ~51 kills, and a
 // number asked for 150 too early read 200 once published. So the page now reads the feed as zKillboard documents it and as
 // RIFT does (its source, ZkillboardR2Z2Observer): start at sequence.json; on a 404 wait 6 s and ask for the same number; after
-// a minute with no kill re-read sequence.json: past the number being waited on, that number is a gap (read past it); not past
+// a while with no kill re-read sequence.json: past the number being waited on, that number is a gap (read past it); not past
 // it, the 404 was "too soon" (keep waiting). LESSON #102
 const IT_CATCHUP_JITTER_MS = 10000;          // v2026.11.08.3 (026): catch-up after a gap waits a random 0-10 s first
-const IT_KILL_RESEQ_MS = 60000;              // a minute with no kill read while live: sequence.json read again (RIFT: 60 s; zKillboard's developer: 5 min)
+const IT_KILL_RESEQ_MS = 5 * 60000;          // 101: five minutes with no kill read while live: sequence.json read again (a minute until v2026.12.17.1)
 const IT_KILL_SLOW_MS = 5 * 60000;           // no kill read for 5 minutes: the status line says so, in amber
+// Build queue 101 (roadmap/r2z2-rules-plan.md; zKillboard's rules, setup/r2z2/AGENTS.md at 7af57ea, 2026-12-14: too many "not found"
+// answers or sequence.json reads block the address, no numbers given; back off further on repeated 404s; time limits; failed reads back
+// off with jitter). The numbers are ours (the owner, 2026-12-12: "8 a minute", "15 s, then 30 s", "After 5 quiet minutes", "Look 5 ahead once")
+const IT_R2_MISS_MAX = 8, IT_R2_MISS_WIN_MS = 60000;                   // at most 8 "not found" or failed reads in any 60 s, whatever asks
+const IT_R2_SEQ = '/ephemeral/sequence.json', IT_R2_SEQ_FLOOR_MS = 60000;   // never two reads of it within a minute, by any path
+const IT_R2_TIMEOUT_MS = 20000;                                        // no whole answer in 20 s: a failed read
+const IT_KILL_QUIET1_MS = 60000, IT_KILL_WAIT1_MS = 15000;             // no kill for a minute: 15 s between asks, not 6
+const IT_KILL_QUIET2_MS = 5 * 60000, IT_KILL_WAIT2_MS = 30000;         // for five: 30 s
+const IT_KILL_NET_RUN = 3, IT_KILL_NET_MAX_MS = 5 * 60000;             // the third failed read in a row waits 30 s, then 60 s ... at most 5 minutes
+const IT_KILL_PEEK = 5, IT_KILL_PEEK_MS = 60000;                       // a minute on one number: is the one 5 further on there? then this one is a gap
 const IT_FEED_TYPES = [['all', 'All'], ['reports', 'Reports'], ['kills', 'Kills']];
 const IT_FEED_DIST = [0, 1, 2, 3, 5, 10, 15, 20, 30];   // 0: any distance (v2026.10.29.3: up to 30, as far as kills can reach)
 const IT_FEED_SORT = [['new', 'Newest'], ['near', 'Nearest']];
@@ -28561,7 +28582,7 @@ const it = {
   fl: [],   // v2026.11.07.1 (build queue 010): the Feed's filter chips, {kind: 'sys'|'corporation'|'alliance'|'ship', id, label}; not kept across reloads
   gateDest: new Map(), gateAsk: new Map()   // v2026.10.31.5: stargate id -> the system it leads to (itGateDest)
 };
-function itKfNew(){ return {seq: null, busy: false, waitUntil: 0, head: false, fails: 0, blk: 0, seen: new Set(), reqs: 0, lastGot: 0, target: 0, seqAt: 0, halt: false, skipped: 0, allSkip: 0, ups: [], behind: false, behindOk: 0, skipMode: false, retrying: false}; }   // blk (v2026.11.06.1): counted reads in a row with nothing the browser may read (itFeedDown)   // seq = the next number to read; head = at the live end; lastGot = when a kill was last read; target = sequence.json's newest number (every one up to it is published); seqAt = when sequence.json was last read (v2026.10.29.8)
+function itKfNew(){ return {seq: null, busy: false, waitUntil: 0, head: false, fails: 0, blk: 0, seen: new Set(), reqs: 0, lastGot: 0, target: 0, seqAt: 0, halt: false, skipped: 0, allSkip: 0, ups: [], behind: false, behindOk: 0, skipMode: false, retrying: false, netRun: 0, stuckAt: 0, peeked: false}; }   // blk (v2026.11.06.1): counted reads in a row with nothing the browser may read (itFeedDown)   // seq = the next number to read; head = at the live end (101: set by the first number that isn't there yet; until then every kill is history, no alert); netRun = failed reads in a row; stuckAt, peeked = since when the next number is waited on, and whether the look ahead was made; lastGot = when a kill was last read; target = sequence.json's newest number (every one up to it is published); seqAt = when sequence.json was last read (v2026.10.29.8)
 // v2026.11.08.4 (028; the owner: "have desktop notifications unchecked by default ... same with sounds"): sound and notify start off; a
 // saved setting keeps its value (itReadSet), so nobody's choice changes. gameLoc: Use my game location (box 3).
 function itDefaults(){ return {channels: [], me: null, range: 3, killRange: IT_KILL_RANGE_DEFAULT, nearRange: null, mapReach: null, nearView: 'list', nearShown: false, sound: false, notify: false, gameLoc: false, volume: IT_VOL_DEFAULT, soundNear: 'chime', soundHere: 'klaxon', sndPrev: {near: 'chime', here: 'klaxon'}, forget: 15, hideFriendly: true, feed: {types: 'all', dist: 0, sort: 'new'}, alias: '', bridges: '', bridgesOn: false}; }
@@ -30072,6 +30093,12 @@ function itKillTurn(){   // one request at a time through here: each starts at l
 // failed in it (a ban can look like a failed read when its answer can't be read; v30.2 sent the rest of a 28-request batch).
 const IT_R2_NET = {net: true}, IT_R2_HALT = {halt: true};   // a read that failed (no answer the page may read); one not sent
 let itR2Times = [];
+// 101: page-wide, so they hold over Intel off and on: when reads found nothing or failed, when anything readable last came, when a read
+// last failed, and sequence.json's last read {at, ok, s, busy}
+let itR2Miss = [], itR2ReadAt = 0, itR2FailAt = 0, itR2Seq = null;
+function itR2MissRoom(){ const now = Date.now(); itR2Miss = itR2Miss.filter(t => now - t < IT_R2_MISS_WIN_MS); return IT_R2_MISS_MAX - itR2Miss.length; }   // how many more may come back empty now
+function itR2MissWait(){ return itR2MissRoom() > 0 ? 0 : itR2Miss[itR2Miss.length - IT_R2_MISS_MAX] + IT_R2_MISS_WIN_MS - Date.now() + 50; }   // ms until one more may (0: now)
+function itR2SeqWait(){ return itR2Seq ? Math.max(0, itR2Seq.at + IT_R2_SEQ_FLOOR_MS - Date.now()) : 0; }   // ms until sequence.json may be asked for again
 function itR2Stopped(){   // until when nothing is sent (0 = not stopped); a stop set in another tab counts too
   let s = it.r2stop || null;
   try{ const v = JSON.parse(localStorage.getItem(IT_R2_STOP_KEY) || 'null'); if(v && (!s || v.until > s.until)) s = v; }catch(e){ /* no storage: this tab's own */ }
@@ -30094,6 +30121,7 @@ async function itR2Fetch(path){
   // tab) isn't sent: only the tab running Intel asks R2Z2. LESSON #148
   if(!it.on || kf !== kf0) return IT_R2_HALT;
   if(kf && kf.halt) return IT_R2_HALT;
+  if(path !== IT_R2_SEQ && itR2MissWait()) return IT_R2_HALT;   // 101: the count filled up while this one waited at the gate: not sent, asked later
   // the tripwire counts the starts the gate gave out (a busy page can run the code after two turns close together, though the
   // gate spaced them); a request that didn't come through the gate counts as now
   const now = typeof at === 'number' ? at : Date.now();
@@ -30101,16 +30129,24 @@ async function itR2Fetch(path){
   if(itR2Times.length >= IT_R2_PER_S){ itR2Stop('self'); throw itR2StopErr(); }   // the tripwire: the gate above should make this impossible
   itR2Times.push(now); bgR2Note();   // v2026.11.04.4: the budgets panel's rate
   if(kf) kf.reqs++;
+  const sq = path === IT_R2_SEQ ? itR2Seq = {at: Date.now(), ok: false, s: 0, busy: true} : null;   // counted when sent, whatever comes back
   let r;
-  try{ r = await fetch(`${IT_R2Z2}${path}`); }
-  catch(e){ if(kf && !kf.head && !kf.skipMode && !kf.retrying) kf.halt = true; return IT_R2_NET; }   // v2026.11.06.6 (019): not while retrying, nor once a gap was read past
-  itR2EverRead = true; if(kf) kf.blk = 0;   // v2026.11.06.1: an answer the browser may read (any status): the feed can be read
+  // 101: a time limit, the whole answer inside it (a connection that dropped without a word left the reader waiting for good)
+  const ac = typeof AbortController === 'function' ? new AbortController() : null, tmo = ac ? setTimeout(() => ac.abort(), IT_R2_TIMEOUT_MS) : 0;
+  try{
+    const a = await fetch(`${IT_R2Z2}${path}`, ac ? {signal: ac.signal} : undefined), body = a.ok ? await a.text() : '';
+    r = {status: a.status, ok: a.ok, json: async () => JSON.parse(body)};
+  }
+  catch(e){ itR2Miss.push(Date.now()); itR2FailAt = Date.now(); if(kf && !kf.head && !kf.skipMode && !kf.retrying) kf.halt = true; return IT_R2_NET; }   // v2026.11.06.6 (019): not while retrying, nor once a gap was read past
+  finally{ clearTimeout(tmo); if(sq) sq.busy = false; }
+  if(r.status === 404) itR2Miss.push(Date.now());
+  itR2ReadAt = Date.now(); itR2EverRead = true; if(kf) kf.blk = 0;   // v2026.11.06.1: an answer the browser may read (any status): the feed can be read
   if(IT_R2_STOP_STATUS.includes(r.status)){ itR2Stop(`status ${r.status}`); throw itR2StopErr(); }
   return r;
 }
 // v2026.11.06.1 (build queue 016; LESSON #89 kept): zKillboard's kill feed can't be read when IT_FEED_DOWN_AT counted reads in a row
 // came back with nothing the browser may read (a doubled or missing CORS header at zKillboard, a blocker, no connection): sequence.json
-// reads (at the start, and while live after a minute with no kill), and a read back's first kill when it is at or below sequence.json's
+// reads (at the start, and while live after five minutes with no kill), and a read back's first kill when it is at or below sequence.json's
 // number (published, so unreadable is a failure; live, an unreadable next kill is "not there yet" and isn't counted). Any readable answer
 // sets the count back to 0 (itR2Fetch). Nothing extra is asked: it counts the reader's own reads at its own pace. Offline, it isn't
 // zKillboard's side: nothing shown. Never read since the page opened: it may be a blocker in this browser, and the words say so.
@@ -30157,10 +30193,18 @@ async function itKillGet(n){   // kill number n; null when it isn't there (404);
   return await r.json();
 }
 async function itKillSeq(){   // zKillboard's newest number (sequence.json); kept as kf.target, with when it was read
-  const r = await itR2Fetch('/ephemeral/sequence.json');
+  if(itR2SeqWait()){   // 101: asked under a minute ago (any path, any start): its answer again; none yet or a failed one: wait, nothing counted
+    if(!itR2Seq.ok){ const x = new Error('sequence.json was asked for under a minute ago'); x.floor = itR2Seq.busy ? Date.now() + 1000 : itR2Seq.at + IT_R2_SEQ_FLOOR_MS; throw x; }
+    it.kf.seqAt = itR2Seq.at; if(itR2Seq.s > it.kf.target) it.kf.target = itR2Seq.s;
+    return itR2Seq.s;
+  }
+  const full = itR2FailAt > itR2ReadAt && !it.kf.skipMode ? itR2MissWait() : 0;   // reads are failing and the count is full: this one waits too (not once the feed is known to answer: only some files don't)
+  if(full){ const x = new Error('too many reads failed in the last minute'); x.floor = Date.now() + full; throw x; }
+  const r = await itR2Fetch(IT_R2_SEQ);
   if(r === IT_R2_NET || r === IT_R2_HALT){ const x = new Error('no answer the browser may read'); x.blocked = true; throw x; }   // v2026.10.29.8: CORS or no connection: INTEL-06
   if(!r.ok) throw new Error(`status ${r.status}`);
   const s = Number((await r.json()).sequence) || 0;
+  itR2Seq.ok = true; itR2Seq.s = s;
   it.kf.seqAt = Date.now();
   if(s > it.kf.target) it.kf.target = s;
   return s;
@@ -30169,7 +30213,7 @@ function itR2StopNote(){
   const s = it.r2stop || {}, at = itClock(s.until || Date.now());
   return s.why === 'self'
     ? withCode(`The page stopped asking zKillboard's live kill feed until ${at} (your time): it counted more requests in a second than it allows itself, a fault in the page (please report it). Reports from your channels carry on.`, 'INTEL-08')
-    : withCode(`zKillboard asked this page to slow down (${s.why || 'too many requests'}), so the page sends it nothing until ${at} (your time), when its pause ends. Kills nearby show again then; reports from your channels carry on.`, 'INTEL-07');
+    : withCode(`zKillboard asked this page to slow down (${s.why || 'too many requests'}), so the page sends it nothing until ${at} (your time), then tries again. Kills nearby show once it answers; reports from your channels carry on.`, 'INTEL-07');
 }
 async function itKillPump(){   // v2026.10.29.8: R2Z2 read as documented (and as RIFT reads it); LESSON #102
   const kf = it.kf;
@@ -30186,64 +30230,83 @@ async function itKillPump(){   // v2026.10.29.8: R2Z2 read as documented (and as
       kf.seq = Math.max(0, s + 1 - IT_KILL_BACK); kf.head = false; kf.lastGot = Date.now();
     }
     if(!kf.head){   // reading back (or catching up): up to 28 asked at a time (each in its turn at the gate), each batch drawn as it comes
-      for(let b = 0; b < IT_KILL_BATCHES && !kf.head && gen === it.gen; b++){
-        const from = kf.seq, part = [];
-        let recs = await Promise.all(Array.from({length: IT_KILL_PER_TICK_BACK}, (_, i) => gen === it.gen ? itKillGet(from + i) : null));
+      // 101: only up to sequence.json's number (every one is published, so "not found" is a real gap); past it, one at a time below
+      for(let b = 0; b < IT_KILL_BATCHES && kf.seq <= kf.target && gen === it.gen; b++){
+        const mw = itR2MissWait(); if(mw){ kf.waitUntil = Date.now() + mw; break; }
+        const from = kf.seq, part = [], one = itR2FailAt > itR2ReadAt && !kf.skipMode;   // nothing readable since a read failed: one at a time until something is
+        let recs = await Promise.all(Array.from({length: one ? 1 : Math.min(IT_KILL_PER_TICK_BACK, kf.target - from + 1)}, (_, i) => gen === it.gen ? itKillGet(from + i) : null));
         if(gen !== it.gen) return;
         // v2026.11.06.6 (build queue 019; Project doc roadmap/r2z2-unreadable-kill-plan.md; LESSON #140): one unreadable kill file no longer
         // stalls the read-back. The readable ones are kept; the unreadable ones are asked once more, together, IT_KILL_WAIT_MS later
-        // (each through the gate). Still unreadable and published (at or below sequence.json's number, or a later one read), while the
-        // index reads fine (read once more now, one request a batch): a gap, read past (kf.skipped), and from then on an unreadable file doesn't hold the rest of a batch back
-        // (kf.skipMode). The index unreadable too: itKillSeq throws, today's "the whole feed is down" (catch below). One not published
-        // yet stays "not there yet" (LESSON #89, the owner: "Published only"). One held back (not sent) is asked later, never skipped.
+        // (each through the gate). Still unreadable (every one here is published), while the feed reads fine: a gap, read past
+        // (kf.skipped), and from then on an unreadable file doesn't hold the rest of a batch back (kf.skipMode). Does it read fine? Anything
+        // readable since the retry says so, else sequence.json, else (101: asked under a minute ago, and its kept answer can't say) the
+        // next published number. sequence.json unreadable: itKillSeq throws, "the whole feed is down" (catch below). The next number
+        // unreadable too: nothing is read past. One held back (not sent) is asked later, never skipped.
         let skippedHere = 0;
         const net = recs.map((x, i) => x === IT_R2_NET ? i : -1).filter(i => i >= 0);
         if(net.length){
-          await itSleep(IT_KILL_WAIT_MS);
-          if(gen !== it.gen) return;
-          const retryAt = Date.now();
-          kf.halt = false; kf.retrying = true;
-          let again;
-          try{ again = await Promise.all(net.map(i => gen === it.gen ? itKillGet(from + i) : null)); }finally{ kf.retrying = false; }
-          if(gen !== it.gen) return;
-          net.forEach((i, j) => { recs[i] = again[j]; });
-          const still = net.filter(i => recs[i] === IT_R2_NET);
-          const lastOk = recs.reduce((m, x, i) => x && x !== IT_R2_NET && x !== IT_R2_HALT ? i : m, -1);
-          const pub = still.filter(i => from + i <= kf.target || i < lastOk);
-          if(pub.length){
-            if(kf.seqAt < retryAt) await itKillSeq();   // read now, so a dead feed isn't read past as gaps; the index unreadable too: throws (the whole feed is down)
+          let retryAt = Date.now() - IT_R2_SEQ_FLOOR_MS;
+          // 101: once one was read past, a run of them isn't asked again when the miss count has no room for it (it would never get further):
+          // then anything readable in the last minute is enough
+          if(!kf.skipMode || itR2MissRoom() >= net.length){
+            await itSleep(IT_KILL_WAIT_MS);
             if(gen !== it.gen) return;
-            for(const i of pub){ recs[i] = null; kf.skipped++; skippedHere++; }
-            kf.skipMode = true;
+            retryAt = Date.now();
+            kf.halt = false; kf.retrying = true;
+            let again;
+            try{ again = await Promise.all(net.map(i => gen === it.gen ? itKillGet(from + i) : null)); }finally{ kf.retrying = false; }
+            if(gen !== it.gen) return;
+            net.forEach((i, j) => { recs[i] = again[j]; });
           }
-          for(const i of still) if(recs[i] === IT_R2_NET) recs[i] = null;   // not published yet: "not there yet", as live
+          const still = net.filter(i => recs[i] === IT_R2_NET);
+          if(still.length){
+            if(itR2ReadAt < retryAt){   // a dead feed isn't read past as gaps
+              if(!itR2SeqWait()) await itKillSeq();
+              else if(from + still[still.length - 1] < kf.target){
+                const nx = still[still.length - 1] + 1;
+                kf.retrying = true;
+                let x;
+                try{ x = await itKillGet(from + nx); }finally{ kf.retrying = false; }
+                if(gen === it.gen && nx < recs.length && recs[nx] === IT_R2_HALT && x !== IT_R2_NET) recs[nx] = x;   // it was next anyway: not asked twice
+              }
+              if(gen !== it.gen) return;
+            }
+            const cut = recs.indexOf(IT_R2_HALT);   // what comes after one that wasn't sent is asked again anyway
+            if(itR2ReadAt >= retryAt){ for(const i of still) if(cut < 0 || i < cut){ recs[i] = null; kf.skipped++; skippedHere++; } kf.skipMode = true; }
+            else { for(const i of still) recs[i] = IT_R2_HALT; kf.skipMode = false; }   // can't tell: asked again
+          }
         }
         const readHere = recs.some(x => x && x !== IT_R2_NET && x !== IT_R2_HALT);
         if(readHere) kf.allSkip = 0; else if(skippedHere) kf.allSkip++;   // every kill file unreadable, the index fine: counted (itFeedDown)
         const bad = recs.indexOf(IT_R2_HALT);   // held back after a failed read (not sent): asked in the next batch
         if(bad >= 0){
           recs = recs.slice(0, bad);
-          if(!recs.length){ kf.waitUntil = Date.now() + IT_KILL_NET_WAIT_MS; if(from <= kf.target) kf.blk++; break; }   // v2026.11.06.1: a published kill unreadable: counted (itFeedDown)
+          if(!recs.length){   // v2026.11.06.1: a published kill unreadable: counted (itFeedDown); 101: not when it only waits for the miss count
+            const w = itR2MissWait(); kf.waitUntil = Date.now() + (w || IT_KILL_NET_WAIT_MS); if(!w) kf.blk++; break;
+          }
         }
-        let last = recs.length - 1;
-        while(last >= 0 && !recs[last]) last--;
-        if(last >= 0) kf.lastGot = Date.now();
-        last = Math.max(last, Math.min(recs.length - 1, kf.target - from));   // up to sequence.json's number every one is published: a miss there is a gap, read past
-        for(let i = 0; i <= last; i++) if(recs[i]){ part.push({rec: recs[i], history: true}); itFeedNote(recs[i]); }
-        kf.seq = from + last + 1;
-        if(bad >= 0 && last === recs.length - 1){ kf.halt = false; if(part.length){ await itKills(part, gen); if(gen !== it.gen) return; } itRender(); continue; }   // v2026.11.06.6: the held-back ones in the next batch (their failed read was asked again above)
-        if(last < recs.length - 1){ kf.head = true; kf.waitUntil = Date.now() + IT_KILL_WAIT_MS; }   // past the newest: live from here, the next one asked for in 6 s
+        for(const rec of recs) if(rec){ part.push({rec, history: true}); itFeedNote(rec); kf.lastGot = Date.now(); }   // one that isn't there is a gap, read past
+        kf.seq = from + recs.length;
+        if(bad >= 0){ kf.halt = false; if(part.length){ await itKills(part, gen); if(gen !== it.gen) return; } itRender(); continue; }   // v2026.11.06.6: the held-back ones in the next batch (their failed read was asked again above)
         kf.fails = 0; it.kfNote = '';   // answering again: the note goes with this batch, not after all of them
         if(part.length){ await itKills(part, gen); if(gen !== it.gen) return; }
         itRender();
       }
-    } else {
+    }
+    if((kf.head || kf.seq > kf.target) && Date.now() >= kf.waitUntil){   // one at a time: live, or (101) the last ones sequence.json's number was behind
       for(let n = 0; n < IT_KILL_PER_TICK && gen === it.gen; n++){
-        let rec = await itKillGet(kf.seq);
-        if(rec === IT_R2_NET) rec = null;   // live, one at a time: a read that failed is "not there yet" (LESSON #89), asked again in 6 s at the earliest
-        if(rec){ got.push({rec, history: false}); itFeedNote(rec); kf.seq++; kf.lastGot = Date.now(); kf.allSkip = 0; continue; }
-        if(kf.seq <= kf.target){ kf.seq++; continue; }   // sequence.json is past it, yet it isn't there: a gap (or gone), read past it
-        if(Date.now() - kf.lastGot >= IT_KILL_RESEQ_MS && Date.now() - kf.seqAt >= IT_KILL_RESEQ_MS){   // a minute without a kill: where is the feed?
+        const mw = itR2MissWait(); if(mw){ kf.waitUntil = Date.now() + mw; break; }   // 101: any read may find nothing
+        const rec = await itKillGet(kf.seq), net = rec === IT_R2_NET, now = Date.now();
+        if(gen !== it.gen) return;
+        if(rec === IT_R2_HALT){ kf.waitUntil = now + IT_KILL_WAIT_MS; break; }   // not sent
+        if(rec && !net){ got.push({rec, history: !kf.head}); itFeedNote(rec); kf.seq++; kf.lastGot = now; kf.allSkip = 0; kf.netRun = 0; kf.stuckAt = 0; kf.peeked = false; continue; }
+        kf.netRun = net ? kf.netRun + 1 : 0;
+        // zKillboard says it isn't there, yet it is past it: a gap (or gone), read past it. A read that failed says nothing (101): asked again
+        if(!net && kf.seq <= kf.target){ kf.seq++; kf.stuckAt = 0; kf.peeked = false; continue; }
+        if(!net || kf.netRun >= IT_KILL_NET_RUN) kf.head = true;   // 101: the first one that isn't there yet: live from here (failed reads may be just that, LESSON #89)
+        if(!kf.stuckAt) kf.stuckAt = now;
+        if(now - kf.lastGot >= IT_KILL_RESEQ_MS && now - kf.seqAt >= IT_KILL_RESEQ_MS){   // five minutes without a kill: where is the feed?
           const s = await itKillSeq();
           if(gen !== it.gen) return;
           if(s >= kf.seq){   // past the one waited on: it was a gap; far behind (a sleeping tab): only the last 240
@@ -30251,10 +30314,19 @@ async function itKillPump(){   // v2026.10.29.8: R2Z2 read as documented (and as
             // v2026.11.08.3 (026, the owner's "Staggered catch-up", "Only after a gap"): a random 0-10 s first, so browsers on one address
             // that wake together don't read back at the same moment (each still at most IT_R2_PER_S)
             kf.waitUntil = Date.now() + Math.random() * IT_CATCHUP_JITTER_MS;
-            kf.head = false; break;   // read on to it at the read-back's pace
+            kf.head = false; kf.stuckAt = 0; kf.peeked = false; break;   // read on to it at the read-back's pace
           }
+        } else if(!net && kf.seq > kf.target && !kf.peeked && now - kf.stuckAt >= IT_KILL_PEEK_MS && !itR2MissWait()){   // 101: a minute on this number: one look further on
+          kf.peeked = true;
+          const ahead = await itKillGet(kf.seq + IT_KILL_PEEK);
+          if(gen !== it.gen) return;
+          if(ahead && ahead !== IT_R2_NET && ahead !== IT_R2_HALT) kf.target = kf.seq + IT_KILL_PEEK;   // there: up to it every one is published
         }
-        kf.waitUntil = Date.now() + IT_KILL_WAIT_MS; break;   // not there yet ("too soon"): the same number again in 6 s
+        // not there yet ("too soon"): the same number again, less often the longer it's quiet; failed reads further and further apart
+        const quiet = Date.now() - kf.lastGot, run = kf.netRun - IT_KILL_NET_RUN, due = Math.max(kf.lastGot, kf.seqAt) + IT_KILL_RESEQ_MS - Date.now();
+        let w = quiet >= IT_KILL_QUIET2_MS ? IT_KILL_WAIT2_MS : quiet >= IT_KILL_QUIET1_MS ? IT_KILL_WAIT1_MS : IT_KILL_WAIT_MS;
+        if(run >= 0) w = Math.min(Math.min(IT_KILL_NET_MAX_MS, IT_KILL_NET_WAIT_MS * 2 ** run) * (0.8 + 0.4 * Math.random()), due > IT_KILL_WAIT_MS ? due : Infinity);   // not past the moment sequence.json is due: it says whether the feed reads at all
+        kf.waitUntil = Date.now() + w; break;
       }
     }
     kf.fails = 0; it.kfNote = '';
@@ -30266,12 +30338,13 @@ async function itKillPump(){   // v2026.10.29.8: R2Z2 read as documented (and as
   }catch(e){
     kf.skipMode = false;   // v2026.11.06.6: a failure: a later unreadable file holds the batch back again
     if(e.r2stop){ kf.waitUntil = itR2Stopped() || Date.now() + IT_R2_STOP_MS; it.kfNote = itR2StopNote(); }   // v2026.10.30.3: an hour, said once, nothing sent
+    else if(e.floor) kf.waitUntil = e.floor;   // 101: sequence.json was asked for under a minute ago: wait, no failure counted
     else {
     kf.fails++;
     kf.waitUntil = Date.now() + Math.min(300000, 30000 * 2 ** (kf.fails - 1));   // 30 s, then longer, at most 5 minutes
     if(e.blocked) kf.blk++;   // v2026.11.06.1: the strip, the Feed note, the gauge and the status line say it from the third (itFeedDown)
     it.kfNote = e.blocked ? ''
-      : withCode(`zKillboard's live kill feed isn't answering (${e.message || 'network error'}); kills nearby will show again when it does. If this lasts, zKillboard may have blocked this address for up to an hour after too many requests.`, 'INTEL-05');
+      : withCode(`zKillboard's live kill feed isn't answering (${e.message || 'network error'}); kills nearby will show again when it does. If this lasts, zKillboard may have blocked this address for a while after too many requests.`, 'INTEL-05');
     }
   }finally{ kf.busy = false; }
   if(gen !== it.gen) return;
@@ -30579,16 +30652,21 @@ function itAlert(st, e){
 }
 
 // ---- on / off ----
+function itBeat(){
+  const slow = it.busy;   // the pass before is still under way
+  itTick(); itKillPump();
+  if(slow && it.drawNow && Date.now() - it.drawNow >= itAgePeriod()) itRender();   // 101: the ages move on while a lookup hangs (they were drawn only at a pass's end)
+}
 function itTickerStart(){
   itTickerStop();
   try{
     const src = `let t=null;onmessage=(e)=>{clearInterval(t);if(e.data>0)t=setInterval(()=>postMessage(1),e.data);};`;
     const w = new Worker(URL.createObjectURL(new Blob([src], {type: 'text/javascript'})));
-    w.onmessage = () => { itTick(); itKillPump(); };
+    w.onmessage = itBeat;
     w.postMessage(IT_TICK_MS);
     it.ticker = {kind: 'worker', stop: () => { try{ w.postMessage(0); w.terminate(); }catch(e){} }};
   }catch(e){
-    const t = setInterval(() => { itTick(); itKillPump(); }, IT_TICK_MS);   // no worker: an ordinary timer (slowed in a hidden tab)
+    const t = setInterval(itBeat, IT_TICK_MS);   // no worker: an ordinary timer (slowed in a hidden tab)
     it.ticker = {kind: 'timer', stop: () => clearInterval(t)};
   }
 }
@@ -31473,7 +31551,7 @@ function itFeedBarHtml(){
 function itFlBarAfter(bar){ return bar + itFlBarHtml(); }   // v2026.11.07.1: the chips on their own line under the bar
 function itFeedWhy(){   // v2026.11.06.6 (015): why no new kills come, the most important first; '' when they do
   if(!it.on) return '';
-  if(esiDownNow()){ const dt = sysDowntime(); return dt && dt.k === 'now' ? "<b>No new kills:</b> EVE's daily downtime; zKillboard can't fetch them until it ends." : "<b>No new kills:</b> EVE's ESI is down, so zKillboard can't fetch them."; }
+  if(esiDownNow()){ const dt = sysDowntime(); return dt && dt.k === 'now' ? "<b>No new kills:</b> EVE's daily downtime; zKillboard can't fetch them until it ends." : esiSilent() ? `<b>No new kills:</b> EVE's ESI isn't answering. ${ESI_SILENT}` : "<b>No new kills:</b> EVE's ESI is down, so zKillboard can't fetch them."; }
   const fd = itFeedDown(); if(fd) return fd.feed;
   const fb = itFeedBehind(); return fb ? fb.feed : '';
 }
@@ -31688,13 +31766,13 @@ function itAliasBoxHtml(){
 function itKillStatus(){
   const kf = it.kf;
   if(kf && itFeedDown()) return ` · <span class="it-kslow">kills: zKillboard's feed can't be read (INTEL-06)</span>`;   // v2026.11.06.1
-  if(kf && esiDownNow()) return ` · <span class="it-kslow">kills: ${sysDowntime() && sysDowntime().k === 'now' ? "EVE's daily downtime" : "EVE's ESI is down"}</span>`;   // v2026.11.06.6 (015)
+  if(kf && esiDownNow()) return ` · <span class="it-kslow">kills: ${escapeHtml(sysDowntime() && sysDowntime().k === 'now' ? "EVE's daily downtime" : esiSilent() ? "EVE's ESI isn't answering" : "EVE's ESI is down")}</span>`;   // v2026.11.06.6 (015)
   if(kf && itFeedBehind()) return ` · <span class="it-kslow">kills: zKillboard's feed is behind</span>`;
   if(!kf || it.kfNote) return '';   // INTEL-05 says it already
   if(kf.seq === null || !kf.head) return ' · kills: catching up';
   const ago = Date.now() - kf.lastGot;
   if(ago < IT_KILL_SLOW_MS) return ` · last kill read ${itAgo(kf.lastGot)} ago`;
-  return ` · <span class="it-kslow" title="No kill has come from zKillboard's live feed for ${escapeHtml(itAgo(kf.lastGot))}. The page asks for the next kill every 6 seconds and checks zKillboard's newest number every minute; zKillboard may be slow or down.">no kill read for ${itAgo(kf.lastGot)}</span>`;
+  return ` · <span class="it-kslow" title="No kill has come from zKillboard's live feed for ${escapeHtml(itAgo(kf.lastGot))}. The page asks for the next kill every 6 to 30 seconds (less often the longer it's quiet) and checks zKillboard's newest number every 5 minutes; zKillboard may be slow or down.">no kill read for ${itAgo(kf.lastGot)}</span>`;
 }
 function itStatusLine(){
   if(!it.on) return '';

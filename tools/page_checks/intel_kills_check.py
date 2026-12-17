@@ -61,14 +61,17 @@ the newest, a missing file a readable 404. Checks:
   * the start: sequence.json, then from 240 before its number, nothing asked to find the newest; two gaps before
     sequence.json's number read past and asked for once only;
   * live: a missing number asked for again only after 6 s and nothing past it asked meanwhile ("too soon");
-  * a gap while live: after a minute with no kill, sequence.json once; past the gap, so read past it, the kill after it shown;
-    not past it: the same number waited on, sequence.json not read again within the minute; then the kill shows;
-  * 40 missing then 20 kills, sequence.json past them: read through at once; a 404 without the permission header (LESSON
+  * a gap while live: after five minutes with no kill, sequence.json once; past the gap, so read past it, the kill after it shown;
+    not past it: the same number waited on, sequence.json not read again; then the kill shows;
+  * 12 missing then 20 kills, sequence.json past them: read past, 8 a minute; a 404 without the permission header (LESSON
     #89) still "not there yet"; a sleeping tab far behind sequence.json: only the last 240 read;
   * R2Z2 answering 503: INTEL-05; answering nothing the page may read (CORS, sequence.json too): INTEL-06; both go when it answers
     (v2026.11.06.1: INTEL-06 from the third such read, in the strip under the header; feed_down_check.py has the rest);
-  * a hidden tab (timers bunched): at most 12 a second, 19 in a row missing before sequence.json's number read past.
+  * a hidden tab (timers bunched): at most 12 a second, 5 in a row missing before sequence.json's number read past.
 v2026.10.29.7 fails (it reads ahead past sequence.json and looks for the newest by steps).
+Build queue 101 (v2026.12.17.2): sequence.json after five minutes without a kill, not one, never twice in a minute; at most 8 "not found" or failed
+reads in any minute, so a run of missing numbers is read past over several. CLR stands for that minute having passed. The new rules
+themselves (quiet waits, the look ahead, time limits, what counts as new): intel_bad_connection_check.py.
 """
 import sys, os, time, re, json
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
@@ -101,6 +104,7 @@ HOLES = {START + 10, START + 11}                      # gaps before sequence.jso
 LATE = {}                                             # number -> the time it appears (not there before)
 NOCORS = {'on': False}
 OLD = {'from': 0, 'to': -1}                           # numbers uploaded 5 minutes ago (a sleeping tab's backlog)                                # LESSON #89: a 404 without the permission header (the browser sees a network error)
+CLR = 'itR2Miss = []; if(itR2Seq) itR2Seq.at -= 61000;'   # 101: a minute later, for the two page-wide limits
 REC = {}
 REQS = []   # (time, path, status)
 ACAO = {'access-control-allow-origin': '*'}
@@ -306,33 +310,36 @@ with sync_playwright() as p:
     r0 = len(REQS); pg.wait_for_timeout(13000)
     asked, sq = nums(r0)
     check(asked and set(asked) == {G0} and 2 <= len(asked) <= 3 and sq == 0,
-          f'a missing number while live: only it asked for, every 6 s, nothing past it and no sequence.json within the minute ({asked}, sequence.json {sq} times)')
-    pg.evaluate("() => { it.kf.lastGot = Date.now() - 61000; it.kf.seqAt = 0; }")   # a minute with no kill read (set, not waited)
+          f'a missing number while live: only it asked for, every 6 s, nothing past it and no sequence.json ({asked}, sequence.json {sq} times)')
+    pg.evaluate("() => { it.kf.lastGot = Date.now() - 301000; it.kf.seqAt = 0; " + CLR + " }")   # five minutes with no kill read (set, not waited)
     r0 = len(REQS); took = wait_s7(1, f"it.kf.seq > {SEQ['last']}")
     asked, sq = nums(r0); st = pg.evaluate("() => [it.kf.seq, it.kf.target]"); per_s = per_s_page(pg)
     check(s7() == [f'{SYSNAME[S7]} 7 Jumps'] and st[0] == SEQ['last'] + 1 and sq == 1 and len(asked) <= 10 + 28 + 2 and per_s <= 12,
-          f'a minute without a kill: sequence.json read once ({sq}), past the gap, so the gap read past and the kill 7 jumps away shown {took:.0f} s later; now at {st[0]} (newest {SEQ["last"]}), {len(asked)} files asked, at most {per_s} in any second')
-    # too soon: sequence.json not past the number waited on: keep waiting, sequence.json not read again within the minute
+          f'five minutes without a kill: sequence.json read once ({sq}), past the gap, so the gap read past and the kill 7 jumps away shown {took:.0f} s later; now at {st[0]} (newest {SEQ["last"]}), {len(asked)} files asked, at most {per_s} in any second')
+    # too soon: sequence.json not past the number waited on: keep waiting, sequence.json not read again
     idle(); N0 = SEQ['last'] + 1
-    pg.evaluate("() => { it.kf.lastGot = Date.now() - 61000; it.kf.seqAt = 0; }")
+    pg.evaluate("() => { it.kf.lastGot = Date.now() - 301000; it.kf.seqAt = 0; " + CLR + " }")
     r0 = len(REQS); pg.wait_for_timeout(13000)
     asked, sq = nums(r0); st = pg.evaluate("() => it.kf.seq")
     check(sq == 1 and set(asked) == {N0} and st == N0, f'"too soon" (sequence.json not past it): sequence.json read once ({sq}), the same number waited on ({sorted(set(asked))}, at {st})')
     REC[N0] = km(9200031, None, 20, who('Corvin Morrow'), 'Rifter', [(who('Marrek Ketter'), 'Vedmak')], 5e6, sysid=S7)
     SEQ['last'] = N0
+    pg.evaluate("() => { it.kf.lastGot = Date.now(); it.kf.waitUntil = Math.min(it.kf.waitUntil, Date.now() + 6000); }")   # (not the 30 s a quiet feed is asked at)
     took = wait_s7(2, n=30)
     check(len(s7()) == 2 and took < 9, f'published: shown at the next ask, {took:.0f} s later')
-    # 40 missing in a row, then 20 kills published together; sequence.json past them (the shape of the owner's feed at 14:53)
+    # 12 missing in a row, then 20 kills published together; sequence.json past them (the shape of the owner's feed at 14:53, 40 then):
+    # 101: read past at most 8 a minute
     idle(); Q0 = SEQ['last'] + 1
-    HOLES.update(range(Q0, Q0 + 40))
-    REC[Q0 + 50] = km(9200033, None, 10, who('Corvin Morrow'), 'Rifter', [(who('Marrek Ketter'), 'Vedmak')], 6e6, sysid=S7)
-    SEQ['last'] = Q0 + 59; SEQ['seq'] = Q0 + 59
+    HOLES.update(range(Q0, Q0 + 12))
+    REC[Q0 + 22] = km(9200033, None, 10, who('Corvin Morrow'), 'Rifter', [(who('Marrek Ketter'), 'Vedmak')], 6e6, sysid=S7)
+    SEQ['last'] = Q0 + 31; SEQ['seq'] = Q0 + 31
     pg.wait_for_timeout(7000)
-    pg.evaluate("() => { it.kf.lastGot = Date.now() - 61000; it.kf.seqAt = 0; }")
-    r0 = len(REQS); took = wait_s7(3, f"it.kf.seq > {SEQ['last']}")
+    pg.evaluate("() => { it.kf.lastGot = Date.now() - 301000; it.kf.seqAt = 0; " + CLR + " }")
+    r0 = len(REQS); took = wait_s7(3, f"it.kf.seq > {SEQ['last']}", n=300)
     asked, sq = nums(r0); st = pg.evaluate("() => it.kf.seq"); per_s = per_s_page(pg)
-    check(len(s7()) == 3 and st == SEQ['last'] + 1 and len(asked) <= 60 + 28 + 2 and per_s <= 12,
-          f'40 missing, then 20 kills, sequence.json past them: read through at once, the kill shown {took:.0f} s later, now at {st} (newest {SEQ["last"]}), {len(asked)} files asked, at most {per_s} in any second')
+    mt = [t for t, q, s_ in REQS[r0:] if s_ == 404]; worst = max((sum(1 for u in mt if t <= u < t + 59.5) for t in mt), default=0)
+    check(len(s7()) == 3 and st == SEQ['last'] + 1 and len(asked) <= 32 + 28 + 2 and per_s <= 12 and worst <= 8,
+          f'12 missing, then 20 kills, sequence.json past them: read past at most {worst} "not found" a minute, the kill shown {took:.0f} s later, now at {st} (newest {SEQ["last"]}), {len(asked)} files asked, at most {per_s} in any second')
     # LESSON #89: a 404 without the permission header (a network error to the page) is still "not there yet": no note
     idle(); NOCORS['on'] = True; N1 = SEQ['last'] + 1
     REC[N1] = km(9200034, None, 10, who('Corvin Morrow'), 'Rifter', [(who('Marrek Ketter'), 'Vedmak')], 7e6, sysid=S7)
@@ -344,7 +351,7 @@ with sync_playwright() as p:
     idle(); F0 = SEQ['last'] + 1
     SEQ['last'] = F0 + 999; SEQ['seq'] = F0 + 999; OLD.update({'from': F0, 'to': SEQ['last'] - 240})
     REC[SEQ['last'] - 20] = km(9200035, None, 10, who('Corvin Morrow'), 'Rifter', [(who('Marrek Ketter'), 'Vedmak')], 8e6, sysid=S7)
-    pg.evaluate("() => { it.kf.seqAt = 0; }")   # (sequence.json last read over a minute ago)
+    pg.evaluate("() => { it.kf.seqAt = 0; " + CLR + " }")   # (sequence.json last read over five minutes ago)
     r0 = len(REQS); took = wait_s7(5, f"it.kf.seq > {SEQ['last']}", n=240)   # 240 at the gate's 5 a second (v2026.10.30.3): ~50 s
     asked, sq = nums(r0); st = pg.evaluate("() => it.kf.seq")
     skipped = [n for n in asked if F0 + 12 <= n < SEQ['seq'] + 1 - 240]
@@ -409,7 +416,7 @@ with sync_playwright() as p:
     for _ in range(60):
         note = pg.evaluate(STRIP)
         if note: break
-        pg.evaluate("() => { if(!it.kf.busy){ it.kf.lastGot = Date.now() - 61000; it.kf.seqAt = 0; it.kf.waitUntil = 0; } }")
+        pg.evaluate("() => { if(!it.kf.busy){ it.kf.lastGot = Date.now() - 301000; it.kf.seqAt = 0; it.kf.waitUntil = 0; " + CLR + " } }")
         pg.wait_for_timeout(500)
     check(note.endswith('(INTEL-06)') and "kill feed can't be read" in note and not pg.evaluate("() => !!document.querySelector('[data-it-kfnote]')"),
           f'nothing readable from R2Z2, sequence.json too (CORS): INTEL-06 in the strip, no long note ({note!r})')
@@ -425,7 +432,7 @@ with sync_playwright() as p:
     # ---- v.103: a hidden tab: its timers fire only every 2 s, together ----
     COALESCE = """(() => { const st = window.setTimeout; window.setTimeout = (fn, ms, ...a) => { const at = Math.ceil((Date.now() + (+ms || 0)) / 2000) * 2000; return st(fn, Math.max(0, at - Date.now()), ...a); }; })();"""
     S2 = SEQ['seq'] + 1 - 240
-    HOLES.clear(); HOLES.update({S2 + 10, S2 + 11}); HOLES.update(range(SEQ['seq'] - 40, SEQ['seq'] - 21))   # two gaps, and 19 in a row before sequence.json's number
+    HOLES.clear(); HOLES.update({S2 + 10, S2 + 11}); HOLES.update(range(SEQ['seq'] - 40, SEQ['seq'] - 35))   # two gaps, and 5 in a row before sequence.json's number (101: under the 8 a minute)
     REQS.clear(); ctx, pg = start(1440, COALESCE); t0 = time.time()
     for _ in range(180):
         if pg.evaluate("() => !!(it.kf && it.kf.head)"): break
@@ -433,7 +440,7 @@ with sync_playwright() as p:
     took = time.time() - t0; per_s = per_s_page(pg)
     st = pg.evaluate("() => it.kf && [it.kf.seq, it.kf.head]")
     once = max(sum(1 for _, q, _ in REQS if q == f'/ephemeral/{h}.json') for h in HOLES)
-    check(st == [SEQ['last'] + 1, True] and once == 1, f'starting with 19 missing in a row before sequence.json\'s number: read past them, each asked for once, now at {st} (newest {SEQ["last"]})')
+    check(st == [SEQ['last'] + 1, True] and once == 1, f'starting with 5 missing in a row before sequence.json\'s number: read past them, each asked for once, now at {st} (newest {SEQ["last"]})')
     check(per_s <= 6 and took < 90, f'a hidden tab (timers every 2 s, together): at most {per_s} requests in any second (v.100: 28 at once), and the read-back still done in {took:.0f} s')
     ctx.close()
     # ---- phone ----

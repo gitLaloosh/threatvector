@@ -35,7 +35,7 @@ limits errors rather than speed. A new ESI call still has to be listed.
     only from esiFetch. A function that calls esiFetch with the login handles 401 by stopping (`status === 401` and a stop flag),
     so a refused login is never asked again in a loop. The renewal (chRenewCore since 097, for ssoRenew and chCheck) is in SSO_SITES.
   * v2026.11.04.4 (build queue 012, the lookup budgets): esiFetch is the page's one fetch() to ESI. It sends the request
-    it is given as it is (fetch(url, init): no added headers, no cache-busting) and only reads the answer. Every
+    it is given as it is (fetch(url, init): no added headers, no cache-busting; 101: plus its time limit's signal) and only reads the answer. Every
     esiFetch(...) call names ${ESI}, sits in a function listed in ESI_SITES, and says which kind of lookup it is (a key of
     ESI_KINDS, the budgets panel's "Last 15 min"). A direct fetch() to ESI anywhere else fails the first rule.
 """
@@ -206,9 +206,21 @@ if not re.search(r'IT_R2_STOP_STATUS\.includes\(r\.status\)\)\{\s*itR2Stop\(', b
 mm = re.search(r'const IT_R2_STOP_STATUS = \[([^\]]*)\]', src)
 if not mm or '429' not in mm.group(1): problems.append('IT_R2_STOP_STATUS must include 429')
 mm = re.search(r'const IT_R2_STOP_MS = (\d+) \* 60000;', src)
-if not mm or int(mm.group(1)) < 60: problems.append('IT_R2_STOP_MS must be at least an hour (zKillboard bans for an hour)')
+if not mm or int(mm.group(1)) < 60: problems.append('IT_R2_STOP_MS must be at least an hour (no set length for a zKillboard block since 2026-12-14; an hour until then)')
 mm = re.search(r'const IT_R2_PER_S = (\d+);', src)
 if not mm or int(mm.group(1)) > 5: problems.append(f'IT_R2_PER_S is {mm and mm.group(1)} (at most 5 a second: a third of the limit)')
+# build queue 101: R2Z2's "not found" and failed reads counted page-wide (at most 8 a minute), checked after the gate and before the
+# fetch(); sequence.json at most once a minute, whatever asks; a time limit on every read, and on every ESI lookup
+c_ = b.find('itR2MissWait()')
+if not (t_ < c_ < f_): problems.append('itR2Fetch no longer checks the miss count (itR2MissWait) between the gate and its fetch()')
+if not re.search(r"catch\(e\)\{ itR2Miss\.push\(Date\.now\(\)\);", b) or not re.search(r'r\.status === 404\) itR2Miss\.push\(Date\.now\(\)\);', b): problems.append('itR2Fetch no longer counts both a 404 and a failed read as a miss')
+mm = re.search(r'const IT_R2_MISS_MAX = (\d+), IT_R2_MISS_WIN_MS = (\d+);', src)
+if not mm or int(mm.group(1)) > 8 or int(mm.group(2)) < 60000: problems.append(f'IT_R2_MISS_MAX / IT_R2_MISS_WIN_MS is {mm and mm.groups()} (at most 8 in 60000 ms: the owner, 2026-12-12)')
+mm = re.search(r'IT_R2_SEQ_FLOOR_MS = (\d+);', src)
+if not mm or int(mm.group(1)) < 60000 or not re.search(r'if\(itR2SeqWait\(\)\)\{', body(src, 'itKillSeq') or ''): problems.append('itKillSeq no longer keeps a minute between two sequence.json reads (IT_R2_SEQ_FLOOR_MS, itR2SeqWait)')
+_sq = [enclosing(starts, m.start()) for m in re.finditer(r'itR2Fetch\((?:IT_R2_SEQ|[^)]*sequence\.json)', src)]
+if _sq != ['itKillSeq']: problems.append(f'sequence.json is asked for from {_sq}, not only from itKillSeq (its floor)')
+if 'IT_R2_TIMEOUT_MS' not in b or 'ESI_TIMEOUT_MS' not in (body(src, 'esiFetch') or '') or 'ESI_BODY_MS' not in (body(src, 'esiFetch') or ''): problems.append('itR2Fetch or esiFetch no longer has its time limit')
 g = body(src, 'itKillTurn') or ''
 if not (re.search(r'itKillLast\s*\+\s*IT_KILL_PROBE_MS\s*-\s*Date\.now\(\)', g) and 'await itSleep(' in g and re.search(r'itKillLast\s*=\s*Date\.now\(\)', g) and re.search(r'itKillGate\s*=', g)):
     problems.append('itKillTurn no longer starts requests one at a time, IT_KILL_PROBE_MS apart by Date.now(), waiting through itSleep')
