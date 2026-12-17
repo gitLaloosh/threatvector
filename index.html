@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WF2VhSE2xA7xTMpVSKGNwDHdZ/6KVCgWZfMofv6jAFE='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DdGiK1QNOFUi86jiQTPM31APLIOxO32R80b7miek7Lg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -30093,9 +30093,9 @@ function itKillTurn(){   // one request at a time through here: each starts at l
 // failed in it (a ban can look like a failed read when its answer can't be read; v30.2 sent the rest of a 28-request batch).
 const IT_R2_NET = {net: true}, IT_R2_HALT = {halt: true};   // a read that failed (no answer the page may read); one not sent
 let itR2Times = [];
-// 101: page-wide, so they hold over Intel off and on: when reads found nothing or failed, when anything readable last came, and
-// sequence.json's last read {at, ok, s, busy}
-let itR2Miss = [], itR2ReadAt = 0, itR2Seq = null;
+// 101: page-wide, so they hold over Intel off and on: when reads found nothing or failed, when anything readable last came, when a read
+// last failed, and sequence.json's last read {at, ok, s, busy}
+let itR2Miss = [], itR2ReadAt = 0, itR2FailAt = 0, itR2Seq = null;
 function itR2MissRoom(){ const now = Date.now(); itR2Miss = itR2Miss.filter(t => now - t < IT_R2_MISS_WIN_MS); return IT_R2_MISS_MAX - itR2Miss.length; }   // how many more may come back empty now
 function itR2MissWait(){ return itR2MissRoom() > 0 ? 0 : itR2Miss[itR2Miss.length - IT_R2_MISS_MAX] + IT_R2_MISS_WIN_MS - Date.now() + 50; }   // ms until one more may (0: now)
 function itR2SeqWait(){ return itR2Seq ? Math.max(0, itR2Seq.at + IT_R2_SEQ_FLOOR_MS - Date.now()) : 0; }   // ms until sequence.json may be asked for again
@@ -30137,7 +30137,7 @@ async function itR2Fetch(path){
     const a = await fetch(`${IT_R2Z2}${path}`, ac ? {signal: ac.signal} : undefined), body = a.ok ? await a.text() : '';
     r = {status: a.status, ok: a.ok, json: async () => JSON.parse(body)};
   }
-  catch(e){ itR2Miss.push(Date.now()); if(kf && !kf.head && !kf.skipMode && !kf.retrying) kf.halt = true; return IT_R2_NET; }   // v2026.11.06.6 (019): not while retrying, nor once a gap was read past
+  catch(e){ itR2Miss.push(Date.now()); itR2FailAt = Date.now(); if(kf && !kf.head && !kf.skipMode && !kf.retrying) kf.halt = true; return IT_R2_NET; }   // v2026.11.06.6 (019): not while retrying, nor once a gap was read past
   finally{ clearTimeout(tmo); if(sq) sq.busy = false; }
   if(r.status === 404) itR2Miss.push(Date.now());
   itR2ReadAt = Date.now(); itR2EverRead = true; if(kf) kf.blk = 0;   // v2026.11.06.1: an answer the browser may read (any status): the feed can be read
@@ -30198,6 +30198,8 @@ async function itKillSeq(){   // zKillboard's newest number (sequence.json); kep
     it.kf.seqAt = itR2Seq.at; if(itR2Seq.s > it.kf.target) it.kf.target = itR2Seq.s;
     return itR2Seq.s;
   }
+  const full = itR2FailAt > itR2ReadAt ? itR2MissWait() : 0;   // reads are failing and the count is full: this one waits too (with the feed answering it may go: it is there)
+  if(full){ const x = new Error('too many reads failed in the last minute'); x.floor = Date.now() + full; throw x; }
   const r = await itR2Fetch(IT_R2_SEQ);
   if(r === IT_R2_NET || r === IT_R2_HALT){ const x = new Error('no answer the browser may read'); x.blocked = true; throw x; }   // v2026.10.29.8: CORS or no connection: INTEL-06
   if(!r.ok) throw new Error(`status ${r.status}`);
@@ -30231,8 +30233,8 @@ async function itKillPump(){   // v2026.10.29.8: R2Z2 read as documented (and as
       // 101: only up to sequence.json's number (every one is published, so "not found" is a real gap); past it, one at a time below
       for(let b = 0; b < IT_KILL_BATCHES && kf.seq <= kf.target && gen === it.gen; b++){
         const mw = itR2MissWait(); if(mw){ kf.waitUntil = Date.now() + mw; break; }
-        const from = kf.seq, part = [];
-        let recs = await Promise.all(Array.from({length: Math.min(IT_KILL_PER_TICK_BACK, kf.target - from + 1)}, (_, i) => gen === it.gen ? itKillGet(from + i) : null));
+        const from = kf.seq, part = [], one = itR2FailAt > itR2ReadAt && !kf.skipMode;   // nothing readable since a read failed: one at a time until something is
+        let recs = await Promise.all(Array.from({length: one ? 1 : Math.min(IT_KILL_PER_TICK_BACK, kf.target - from + 1)}, (_, i) => gen === it.gen ? itKillGet(from + i) : null));
         if(gen !== it.gen) return;
         // v2026.11.06.6 (build queue 019; Project doc roadmap/r2z2-unreadable-kill-plan.md; LESSON #140): one unreadable kill file no longer
         // stalls the read-back. The readable ones are kept; the unreadable ones are asked once more, together, IT_KILL_WAIT_MS later
@@ -30270,7 +30272,8 @@ async function itKillPump(){   // v2026.10.29.8: R2Z2 read as documented (and as
               }
               if(gen !== it.gen) return;
             }
-            if(itR2ReadAt >= retryAt){ for(const i of still){ recs[i] = null; kf.skipped++; skippedHere++; } kf.skipMode = true; }
+            const cut = recs.indexOf(IT_R2_HALT);   // what comes after one that wasn't sent is asked again anyway
+            if(itR2ReadAt >= retryAt){ for(const i of still) if(cut < 0 || i < cut){ recs[i] = null; kf.skipped++; skippedHere++; } kf.skipMode = true; }
             else { for(const i of still) recs[i] = IT_R2_HALT; kf.skipMode = false; }   // can't tell: asked again
           }
         }

@@ -83,7 +83,7 @@ _tail = r'''
     # ---- a read that fails unreadably in the middle of a read-back ----
     pg.evaluate("() => { itR2Seq = null; itR2Miss = []; it.gen++; it.kf = itKfNew(); }")   # a fresh reader: the one still reading stops (101)
     t4 = time.time()
-    for _ in range(40):
+    for _ in range(150):   # the old reader's queued requests pass the gate first, unsent
         if len(sent_since(t4)) >= 12: break
         pg.wait_for_timeout(100)
     SEQ['fail'] = 'abort'; t5 = time.time()

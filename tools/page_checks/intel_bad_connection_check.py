@@ -16,7 +16,7 @@ look 5 numbers ahead. Made-up feeds only: nothing here reaches zKillboard or ESI
    * 25 numbers missing in a row, 20 unreadable files in a row: read past, 8 a minute; one unreadable file: only that one;
    * a quiet spell: 6 s between asks, 15 s after a minute, 30 s after five, sequence.json after five; nothing read past;
    * a gap at the live end: read past after a minute by the look ahead, not before; the connection dropping right after it loses nothing;
-   * a connection that hangs, an answer that stalls halfway: the reader carries on; one that drops during the read-back or for ten
+   * a connection that hangs, an answer that stalls halfway: the reader carries on, asking for one at a time until something answers; one that drops during the read-back or for ten
      minutes live: nothing lost, few requests, and "can't be read" (INTEL-06) within 9 minutes;
    * Intel off and on three times in half a minute: one sequence.json; no note about the page's own waiting.
 2. The page, its ESI limits shortened (30 s to 6 s, 60 s to 9 s): every request left hanging while a report waits for a pilot's name: the ages
@@ -158,10 +158,11 @@ C = {
     'a gap, then the connection drops': R({'minutes': 20, 'rate': 12, 'lag': 10, 'gaps': [{'at': 2, 'len': 3}], 'bad': [{'from': 3.4, 'to': 5, 'kind': 'net'}]}, none),
     'the connection hangs for 3 minutes': R({'minutes': 20, 'rate': 12, 'lag': 10, 'bad': [{'from': 5, 'to': 8, 'kind': 'hang'}]}, t_bad(8), miss=True),
     'answers that stall halfway for 3 minutes': R({'minutes': 20, 'rate': 12, 'lag': 10, 'bad': [{'from': 5, 'to': 8, 'kind': 'stall'}]}, t_bad(12), miss=True),
+    'it hangs during the read-back': R({'minutes': 14, 'rate': 12, 'lag': 20, 'bad': [{'from': 0.1, 'to': 4, 'kind': 'hang'}]}, t_bad(45)),
     'it drops during the read-back': R({'minutes': 14, 'rate': 12, 'lag': 20, 'bad': [{'from': 0.1, 'to': 3, 'kind': 'net'}]}, t_bad(20), miss=True),
     'it drops for 10 minutes, live': R({'minutes': 30, 'rate': 12, 'lag': 10, 'bad': [{'from': 5, 'to': 15, 'kind': 'net'}]}, t_bad(20, 300 + 540), miss=True),
     'one unreadable file': R({'minutes': 6, 'rate': 12, 'lag': 10, 'badfiles': [-100]}, t_files(1, 90), miss=True, lost=1),
-    '20 unreadable files in a row': R({'minutes': 14, 'rate': 12, 'lag': 10, 'badfiles': list(range(-100, -80))}, t_files(20, 420), miss=True, lost=20),
+    '20 unreadable files in a row': R({'minutes': 14, 'rate': 12, 'lag': 10, 'badfiles': list(range(-100, -80))}, t_files(20, 480), miss=True, lost=20),
     'Intel off and on 3 times in 30 s': R({'minutes': 10, 'rate': 12, 'lag': 10, 'restarts': [2, 2.25, 2.5]}, lambda r, out: len([x for x in r['seqAt'] if 115 <= x < 178]) == 1 or out.append(f"sequence.json at {r['seqAt']} s (want one for the three)")),
     'nothing readable from the start, off and on': R({'minutes': 12, 'rate': 12, 'lag': 10, 'bad': [{'from': 0, 'to': 1.5, 'kind': 'net'}], 'restarts': [0.3], 'from': 0, 'after': 300}, lambda r, out: r['notes'] and out.append(f"notes {r['notes']} (want none: INTEL-06 is the strip's)"), miss=True),
 }
@@ -171,6 +172,8 @@ MUT1 = [
     ('live at sequence.json\'s number', 'a start, 4 kills a minute, sequence.json 30 behind', 'const mw = itR2MissWait(); if(mw){ kf.waitUntil = Date.now() + mw; break; }   // 101: any read may find nothing', 'kf.head = true; const mw = itR2MissWait(); if(mw){ kf.waitUntil = Date.now() + mw; break; }'),
     ('the count not checked inside a batch', '25 numbers missing in a row', 'if(path !== IT_R2_SEQ && itR2MissWait()) return IT_R2_HALT;', ''),
     ('failed reads not counted', '20 unreadable files in a row', 'catch(e){ itR2Miss.push(Date.now());', 'catch(e){'),
+    ('a whole batch sent again into a dead connection', 'it hangs during the read-back', 'one = itR2FailAt > itR2ReadAt && !kf.skipMode;', 'one = false;'),
+    ('a failing sequence.json on top of the eight', 'it drops during the read-back', 'const full = itR2FailAt > itR2ReadAt ? itR2MissWait() : 0;', 'const full = 0;'),
     ('a run of unreadable files asked again with no room', '20 unreadable files in a row', 'if(!kf.skipMode || itR2MissRoom() >= net.length){', 'if(true){'),
     ('quiet counted from sequence.json\'s read', 'a steady half hour', 'const quiet = Date.now() - kf.lastGot,', 'const quiet = Date.now() - kf.seqAt,'),
     ('sequence.json after one quiet minute', 'a quiet spell', 'const IT_KILL_RESEQ_MS = 5 * 60000;', 'const IT_KILL_RESEQ_MS = 60000;'),
