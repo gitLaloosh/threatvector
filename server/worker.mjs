@@ -6,7 +6,8 @@ import {eveCheck, ticketMake, ticketRead, jti, ownOf, TICKET_MS, TOKEN_MAX} from
 import {Room} from './core/room.mjs';
 import {roleOf} from './core/acl.mjs';
 import {mapName, forVer, PROTO, SHARE_MAX} from './core/rules.mjs';
-import {dirInit, dirPut, dirDrop, dirMine, MAP_ID_RX} from './core/directory.mjs';
+import {dirInit, dirPut, dirDrop, dirMine, dirLive, dirStats, dirCount, capsOf, MAP_ID_RX} from './core/directory.mjs';
+import {usageRead, DAYS_DEFAULT, DAYS_MAX} from './core/usage.mjs';
 
 export const SSO_HOST = 'https://login.eveonline.com';
 export const SSO_META = SSO_HOST + '/.well-known/oauth-authorization-server';
@@ -28,7 +29,9 @@ async function bodyOf(req, max = BODY_MAX){
   const t = await req.text(); if(t.length > max) return null;
   try{ const o = JSON.parse(t); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; }catch(e){ return null; }
 }
-export function creators(env){ return new Set(String(env.CREATORS || '').split(/[\s,]+/).map(Number).filter(n => Number.isInteger(n) && n > 0)); }
+const idSet = (v) => new Set(String(v || '').split(/[\s,]+/).map(Number).filter(n => Number.isInteger(n) && n > 0));
+export function creators(env){ return idSet(env.CREATORS); }
+export function admins(env){ return idSet(env.ADMINS); }   // 096: whose characters may read the server's counts (a secret, like CREATORS)
 // CCP's published keys, from the address its metadata names (never hard-coded), kept an hour in this isolate's memory; fetched again once
 // when a token names a key the copy lacks (a key change at CCP)
 const keys = {jwks: null, at: 0};
@@ -102,8 +105,8 @@ export default {
       vs.forEach((v, i) => { if(v.err) bad.push(i); else if(!seen.has(v.char)){ seen.add(v.char); good.push(v); } });
       const aff = await affiliation(good.map(v => v.char));   // one call; ESI down: character entries only (fail closed)
       const own = good.map(v => { const af = (aff && aff.get(v.char)) || {corp: 0, alliance: 0}; return {char: v.char, name: v.name, corp: af.corp, alliance: af.alliance}; });
-      const f = own[0], body = {char: f.char, name: f.name, corp: f.corp, alliance: f.alliance, own, exp: now + TICKET_MS, jti: jti()}, cr = creators(env);
-      return json(env, 200, {ticket: await ticketMake(env.TICKET_SECRET, body), char: f.char, name: f.name, corp: f.corp, alliance: f.alliance, exp: body.exp, own: own.map(o => o.char), bad, creator: own.some(o => cr.has(o.char))});
+      const f = own[0], body = {char: f.char, name: f.name, corp: f.corp, alliance: f.alliance, own, exp: now + TICKET_MS, jti: jti()}, cr = creators(env), ad = admins(env);
+      return json(env, 200, {ticket: await ticketMake(env.TICKET_SECRET, body), char: f.char, name: f.name, corp: f.corp, alliance: f.alliance, exp: body.exp, own: own.map(o => o.char), bad, creator: own.some(o => cr.has(o.char)), admin: own.some(o => ad.has(o.char))});
     }
     const tk = await ticketRead(env.TICKET_SECRET, b.ticket, now);
     if(!tk) return json(env, 401, {err: 'bad-ticket'});
@@ -111,8 +114,19 @@ export default {
       const by = ownOf(tk).find(o => creators(env).has(o.char));   // 107 (P5): any proven character in CREATORS; it becomes the map's Admin
       if(!by) return json(env, 403, {err: 'not-a-creator'});
       const name = mapName(b.name); if(!name) return json(env, 400, {err: 'bad-name'});
+      // 096 (D16-D19): the caps, the same for everyone; `char` says which character is full. A guard, not a lock: two at the same instant may both pass
+      const caps = capsOf(env), c = await innerJson(dirStub(env), '/count', {char: by.char});
+      if(c.status !== 200 || !c.body) return json(env, 500, {err: 'directory'});
+      if(c.body.mine >= caps.perChar) return json(env, 403, {err: 'map-cap', max: caps.perChar, char: by.char});
+      if(c.body.all >= caps.all) return json(env, 403, {err: 'server-full', max: caps.all});
       const id = env.MAPS.newUniqueId(), r = await innerJson(env.MAPS.get(id), '/create', {name, char: by.char});
       return r.status === 200 ? json(env, 200, {id: id.toString()}) : json(env, 500, {err: 'create-failed'});
+    }
+    if(path === '/admin'){   // 096: counts only, nothing about who; the ticket is read, not used up. 7 or 30 days, nothing else
+      const ad = admins(env);
+      if(!ownOf(tk).some(o => ad.has(o.char))) return json(env, 403, {err: 'not-an-admin'});
+      const [r, u] = await Promise.all([innerJson(dirStub(env), '/stats', {}), usageRead(env, now, b.days === DAYS_MAX ? DAYS_MAX : DAYS_DEFAULT, (x, i) => fetch(x, i))]);
+      return json(env, 200, {now: r.status === 200 && r.body ? {...r.body, mapsMax: capsOf(env).all} : null, usage: u});
     }
     if(path === '/maps/mine'){
       const r = await innerJson(dirStub(env), '/mine', {own: ownOf(tk)});   // 107: the maps any proven character is let into
@@ -139,6 +153,7 @@ export class MapRoom {
   constructor(ctx, env){
     this.ctx = ctx; this.env = env; this.room = new Room(sqlOf(ctx.storage.sql));
     for(const ws of ctx.getWebSockets()){ let a = null; try{ a = ws.deserializeAttachment(); }catch(e){ a = null; } this.room.adopt(ws, a); }
+    this.liveSent = null;   // 096: the counts last told to the Directory (memory only: after a sleep the next change tells it again)
     this.hereAt = null; this.herePend = false;   // 107: when pilots here last went out, and whether a send waits (memory only: lost in a sleep)
   }
   // 107 (H4): pilots here go to everyone at once when the last send was HERE_FLUSH_MS ago or more, else on the alarm at last send + 5 s
@@ -161,6 +176,14 @@ export class MapRoom {
   toMgr(o){ for(const [ws, s] of this.room.socks) if(s.role === 'admin' || s.role === 'manager') send(ws, o); }
   toMe(ws, o){ const s = this.room.socks.get(ws); send(ws, forVer(s && s.ver || PROTO, o)); }
   async dirPut(){ await dirStub(this.env).fetch(inner('/put', {map: this.ctx.id.toString(), name: this.room.meta.name, acl: this.room.acl})); }
+  // 096 (D7): tells the Directory this map's counts when they changed, and once an hour while anyone's on (`hourly`), so the row doesn't go
+  // stale. Never from the alarm's pilots-here turns, which come as often as every 5 s. The Directory failing never stops the map
+  async live(hourly){
+    const socks = this.room.socks.size, pilots = this.room.chars().length, n = socks + '/' + pilots;
+    if(!hourly && n === this.liveSent) return;
+    this.liveSent = n;
+    try{ await dirStub(this.env).fetch(inner('/live', {map: this.ctx.id.toString(), socks, pilots})); }catch(e){ this.liveSent = null; }
+  }
   // what a recheck found: closed sockets told why, changed roles told, the rest's attachments kept; who's on and pilots here again if anyone left
   async applyRecheck(out){
     let left = false;
@@ -213,19 +236,20 @@ export class MapRoom {
     if(typeof message !== 'string'){ send(ws, {t: 'err', e: 'bad-json'}); return; }
     const r = this.room.msg(ws, message, Date.now());
     if(r.me) this.toMe(ws, r.me);
-    if(r.gone){ this.room.leave(ws); shut(ws, CLOSE_GONE, r.gone); return; }   // 107: a hello that shows nobody: refused with why (H5)
+    if(r.gone){ this.room.leave(ws); shut(ws, CLOSE_GONE, r.gone); await this.live(); return; }   // 107: a hello that shows nobody: refused with why (H5)
     if(r.save) this.save(ws);
     if(r.recheck) await this.applyRecheck(this.room.recheck(null));
     if(r.all) this.toAll(r.all);
     if(r.mgr) this.toMgr(r.mgr);
     if(r.here) await this.hereSoon();
     if(r.dir) await this.dirPut();
-    if(r.close){ const l = this.room.leave(ws); shut(ws, CLOSE_BAD, r.me && r.me.e || 'closed'); this.toAll({t: 'who', who: this.room.who()}); if(l && l.here) await this.hereSoon(); }
+    if(r.recheck || (r.me && (r.me.t === 'snap' || r.me.t === 'catchup'))) await this.live();   // 096: a hello says which characters it shows; a list change may have closed some
+    if(r.close){ const l = this.room.leave(ws); shut(ws, CLOSE_BAD, r.me && r.me.e || 'closed'); this.toAll({t: 'who', who: this.room.who()}); if(l && l.here) await this.hereSoon(); await this.live(); }
   }
   async webSocketClose(ws){
     const l = this.room.leave(ws);
     shut(ws, 1000, 'closed');
-    if(l){ this.toAll(l.all); if(l.here) await this.hereSoon(); }   // 107: who at once, the leaver's pilots in the next send (H4)
+    if(l){ this.toAll(l.all); if(l.here) await this.hereSoon(); await this.live(); }   // 107: who at once, the leaver's pilots in the next send (H4)
   }
   async webSocketError(ws){ return this.webSocketClose(ws); }
   // the alarm (107: two jobs): a waiting pilots-here send (after a sleep the object can't know, so it sends once), and the hourly re-check
@@ -238,6 +262,7 @@ export class MapRoom {
       const aff = await affiliation(this.room.chars());
       if(aff) await this.applyRecheck(this.room.recheck(aff));
       this.room.rkSet(Date.now() + RECHECK_MS);
+      await this.live(true);
     }
     await this.alarmSet();
   }
@@ -253,6 +278,9 @@ export class Directory {
     if(path === '/put') return out(dirPut(this.sql, b.map, b.name, b.acl) ? 200 : 400, {ok: true});
     if(path === '/drop') return out(200, {ok: dirDrop(this.sql, b.map)});
     if(path === '/mine') return out(200, dirMine(this.sql, b));
+    if(path === '/live') return out(dirLive(this.sql, b.map, b.socks, b.pilots, Date.now()) ? 200 : 400, {ok: true});
+    if(path === '/stats') return out(200, dirStats(this.sql, Date.now()));
+    if(path === '/count') return out(200, dirCount(this.sql, b.char));
     return out(404, {err: 'not-found'});
   }
 }

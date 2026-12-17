@@ -220,8 +220,12 @@ NOT_SERVED = ('Claude outputs/', 'server/', 'tools/handtest/', 'browser-extensio
 
 # 097, bug 4: a served page other than index.html that runs script would run on the same site as the saved logins (IndexedDB tv-logins)
 # and every setting the page keeps. So nothing else served may: no <script>, no on...= attribute, no javascript: address. Read as HTML
-# (tags and attributes), never as text, so a history note quoting `onmouseover="..."` in its words passes. No exceptions: a later page
-# that must run script (build queue 096's admin.html) decides its own rule in its own build (the owner, 2026-12-12).
+# (tags and attributes), never as text, so a history note quoting `onmouseover="..."` in its words passes. One page is excepted, by its own
+# rule (build queue 096; the owner, 2026-12-17, asked to let admin.html alone run script on these terms: "yes"): admin.html, the map server's
+# usage page, only while admin_problems finds nothing: one inline script, named by hash in exactly csp_hash.EXPECTED_ADMIN, no handler or
+# javascript: address, and a script that never names this browser's saved data or turns text into code or HTML. Another page needs its own OK.
+ADMIN_PAGE = 'admin.html'
+ADMIN_NEVER = re.compile(r'localStorage|sessionStorage|indexedDB|\bcookie|\bcaches\b|serviceWorker|\beval\b|\bFunction\b|\bimport\b|innerHTML|outerHTML|insertAdjacentHTML|srcdoc|document\.write|\bopener\b')
 SCRIPT_EXT = ('.html', '.htm', '.xhtml', '.svg')
 
 
@@ -246,12 +250,21 @@ def runs_script(text):
     return f.why
 
 
+def admin_problems(text):
+    """Why admin.html may not be served (empty: it may)."""
+    out = csp_hash.problems(text, csp_hash.EXPECTED_ADMIN)
+    out += [w for w in runs_script(text) if w != '<script>']
+    for m in SCRIPT_RX.finditer(text): out += [f'its script names {w}' for w in sorted(set(ADMIN_NEVER.findall(m.group(1))))]
+    return out
+
+
 def script_pages(files):
-    """Served pages other than index.html that would run script: [(path, [why])]."""
+    """Served pages other than index.html that would run script (admin.html: outside its rule): [(path, [why])]."""
     out = []
     for f in files:
         if f == 'index.html' or not f.lower().endswith(SCRIPT_EXT): continue
-        why = runs_script(open(os.path.join(ROOT, f), 'rb').read().decode('utf-8', 'replace'))
+        text = open(os.path.join(ROOT, f), 'rb').read().decode('utf-8', 'replace')
+        why = admin_problems(text) if f == ADMIN_PAGE else runs_script(text)
         if why: out.append((f, why))
     return out
 
@@ -413,6 +426,18 @@ const div = 4 / 2 / 1;
     for name, t in {'words quoting a handler': '<p>A fit named <code>Brawl" onmouseover="..." x="</code> broke the page.</p>',
                     'an escaped script tag': '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>', 'a plain link': '<a href="https://example.test/">x</a>'}.items():
         if runs_script(t): fails.append(f'runs_script refused {name}')
+    # 096: admin.html passes as it is, and each way out of its rule is refused
+    adm = open(os.path.join(ROOT, ADMIN_PAGE), encoding='utf-8').read()
+    if admin_problems(adm): fails.append('admin.html is refused: ' + '; '.join(admin_problems(adm)[:3]))
+    again = lambda t: csp_hash.write(t, csp_hash.EXPECTED_ADMIN)[0]   # an edit with its hash made right, so only the rule can refuse it
+    for name, t in {'an edit without a new hash': adm.replace("'use strict';", "'use strict'; let x1 = 1;", 1),
+                    'a script reading the saved logins': again(adm.replace("'use strict';", "'use strict'; indexedDB.open('tv-logins');", 1)),
+                    'a script writing HTML': again(adm.replace("'use strict';", "'use strict'; document.body.innerHTML = 'x';", 1)),
+                    'a wider policy': adm.replace('connect-src https:', 'connect-src * https:', 1),
+                    'an inline handler': adm.replace('<main class="ad">', '<main class="ad" onclick="go()">', 1),
+                    'a second script': adm.replace('</body>', '<script src="a.js"></script></body>', 1)}.items():
+        if t == adm or not admin_problems(t): fails.append(f'admin.html accepted with {name}')
+    if [f for f, _ in script_pages([ADMIN_PAGE])]: fails.append('admin.html would not be served')
     # a failure exits 1 (here: an output folder that would hold the repo is refused before anything is deleted)
     with contextlib.redirect_stdout(io.StringIO()):
         if main(['--out', ROOT]) != 1: fails.append('publish exited 0 on a failure')

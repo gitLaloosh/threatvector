@@ -7,12 +7,15 @@
 //                                                                 routes don't show the subprotocols; the check reads them in the page)
 //   {c: 'msg', sid, data} / {c: 'close', sid}
 //   {c: 'state', id}                        -> {map, acl, seq}   the room's copy, for the check to compare with the page's
+//   {c: 'env', set}                      -> {}                the Worker's settings (096: ADMINS, the caps, the Cloudflare token); null takes one out
+//   {c: 'cf', by}                         -> {}                096: Cloudflare's analytics, made up: {dataset: rows | HTTP status}
 //   {c: 'tick'}                             -> {}                nothing but the alarms below (the check sends it while it waits)
 // Before every command, each room whose alarm is due gets it, cleared first, as Cloudflare runs a Durable Object's alarm (107: pilots
 // here wait for the alarm when they came within 5 s of the last send).
 // Every answer carries out: [{sid, msg} | {sid, close: [code, reason]}], what the server sent to the page's sockets since the last answer.
 import {createInterface} from 'node:readline';
 import worker, {MapRoom, Directory, R, keysReset} from '../../server/worker.mjs';
+import {GQL_URL} from '../../server/core/usage.mjs';
 import {keyset, claims, token, FakeWS, FakeNS, fakeNet} from '../../server/test/helpers.mjs';
 
 const ORIGIN = 'http://localhost:8000', CLIENT = 'test-client';
@@ -20,7 +23,12 @@ keysReset();
 const K = await keyset(), net = {aff: new Map([[9001, [98000099, 0]], [9002, [98000001, 99000001]], [9003, [98000002, 0]], [9004, [98000001, 99000001]]])};
 const env = {ORIGIN, CLIENT_ID: CLIENT, TICKET_SECRET: 'check-secret-' + Math.random(), CREATORS: '9001'};
 env.MAPS = new FakeNS(MapRoom, env); env.DIRECTORY = new FakeNS(Directory, env);
-globalThis.fetch = fakeNet(K, net);
+const eveNet = fakeNet(K, net); let cf = {};
+globalThis.fetch = async (u, i) => {
+  if(String(u) !== GQL_URL) return eveNet(u, i);
+  const set = /rows: (\w+)\(/.exec(JSON.parse(i.body).query)[1], a = cf[set];
+  return typeof a === 'number' ? new Response('', {status: a}) : Response.json({data: {viewer: {accounts: [{rows: a || []}]}}, errors: null});
+};
 let out = [];
 const socks = new Map(), byWs = new Map();
 R.pair = () => {
@@ -39,6 +47,8 @@ async function alarms(){
 async function run(q){
   await alarms();
   if(q.c === 'tick') return {};
+  if(q.c === 'env'){ for(const [k, v] of Object.entries(q.set)) if(v === null) delete env[k]; else env[k] = v; return {}; }
+  if(q.c === 'cf'){ cf = q.by; return {}; }
   if(q.c === 'token') return {token: await token(K, claims(q.char, {exp: Math.floor(Date.now() / 1000) + 900}))};
   if(q.c === 'http'){
     const h = {}; if(q.origin !== null) h.Origin = q.origin || ORIGIN; if(q.body) h['Content-Type'] = 'application/json';

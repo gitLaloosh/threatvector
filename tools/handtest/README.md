@@ -22,7 +22,7 @@ You need Git, Python, Node.js and Chrome (all already installed if you've tested
    cd ..
    ```
    `npm` may warn that esbuild and workerd have install scripts not yet allowed; deploys work without them.
-2. **The test Worker's secrets** (once; Wrangler asks you to type each value):
+2. **The test Worker's secrets** (once; Wrangler asks you to type each value; the usage page's three more are in `server/README.md`):
    ```
    cd server
    npx wrangler secret put TICKET_SECRET --env test
@@ -91,6 +91,7 @@ For releases that change the server:
 | 6 · Set role | an `acl` line with the list (paste the other character's id in the box first) |
 | 7 · Reuse a ticket | one of the two sockets answers `ticket-used` |
 | 8 · My maps | the maps your character, corporation or alliance is listed on |
+| 9 · Server counts | `server counts 200` with the counts, and today's usage or why it's missing; `403 not-an-admin` unless one of your characters is in `ADMINS` |
 | 10 · Delete the map | asks first; `200`, sockets close with 4004 `deleted` (Admins only; others get 403) |
 
 **A second character** (an alt): use another Chrome profile (profile icon, top right, then Add). Log in as the alt at

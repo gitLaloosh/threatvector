@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-17 — The shared maps server's usage page, and caps on how many maps can be made</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>The shared maps server's usage page, and caps on how many maps can be made</h1>
+<p><span class="tag">Map server</span><span class="tag">Admin page</span><span class="tag">Wormholes</span> 2026-12-17 (UTC) &middot; <code>v2026.12.17.3</code> &middot; build queue 096 &middot; branch <code>096-admin-dash</code> &middot; plan <code>roadmap/admin-dash-plan.md</code></p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner: "need an admin dashboard that tells me how many users are connected to the server and using the shared maps", then "to assess usage and understanding how much of the budget might get used."</li>
+<li>On the caps: "should we put a hard cap on the number of maps someone can create?"</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li>A new page, <code>admin.html</code>, for the server's admins only. It shows today's use of Cloudflare's free plan against its limits, the last 7 or 30 days, and how many maps, characters and connections there are right now. Counts only, never who. It asks when opened and on Refresh, never on a timer, and keeps nothing.</li>
+<li>It knows you by an open Threat Vector tab in the same browser: that tab passes its shared-maps ticket only when the server says one of its characters is an admin.</li>
+<li>A bar-chart icon in the Wormholes tab's Maps opens it. Only admins see the icon.</li>
+<li>Making a shared map is refused when the character is already an Admin of 20, or when the server holds 500. The message names the character and the number.</li>
+<li>The server has three new secrets (<code>ADMINS</code>, <code>CF_API_TOKEN</code>, <code>CF_ACCOUNT_ID</code>) and two optional settings for the caps.</li>
+</ul>
+
+<h2>What the build review changed in the plan</h2>
+<ul>
+<li>Storage is read from Cloudflare's figures for SQLite-backed objects. The plan's dataset is empty for them, so the bar would always have read 0.</li>
+<li>Live-map messages count 20 to 1 in Object requests, as they are billed.</li>
+<li>Each of Cloudflare's datasets is asked on its own, so one refused question leaves out one number, not the page.</li>
+<li>A map reports its counts when they change and once an hour. As planned it would have reported on every turn of the map's timer, up to every 5 seconds since build queue 107.</li>
+<li>"Characters on them", not "Pilots": one person can bring up to 20.</li>
+<li><code>admin.html</code> is the one page besides <code>index.html</code> that may run script, and only as <code>tools/publish.py</code> checks it: its exact policy, its script by hash, and a script that never names the browser's saved data (the EVE logins are there).</li>
+</ul>
+
+<h2>How it was checked</h2>
+<ul>
+<li>Server: 10 new tests and 21 new mutants, with stand-ins for Cloudflare, CCP and ESI.</li>
+<li>Pages: <code>admin_page_check.py</code> runs both pages in one browser against the real map server code, at 1440 and 390 px, and once with the page's own security policy on; 17 mutants.</li>
+<li>Three facts about Cloudflare's figures rest on other projects' code, not on its documentation. The owner's hand test compares them with Cloudflare's dashboard.</li>
+</ul>
+
+<h2>Stored data</h2>
+<ul>
+<li>In browsers: nothing new.</li>
+<li>On the server: the Directory gains a table of numbers per open map, and each access-list row its role. Both ways safe: the older server ignores them.</li>
+</ul>
+
+<h2>For future models</h2>
+<ul>
+<li>A stand-in made from the plan agrees with the plan. For a provider's numbers, check which kind of thing a dataset counts and in what unit (LESSON #147, "Again").</li>
+<li>Before building on a prototype, look at what calls its hooks now: the map's alarm was hourly when the prototype was written.</li>
+</ul>
+</body>
+</html>

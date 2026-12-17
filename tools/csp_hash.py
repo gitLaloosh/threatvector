@@ -4,6 +4,8 @@ roadmap/sso-hardening-plan.md; LESSON #145). Every edit to that script changes t
     python3 -I tools/csp_hash.py --check [index.html]   -> 'CSP: ... 0 problems' (exit 1 on any problem)
     python3 -I tools/csp_hash.py --write [index.html]   -> puts the current script's hash in the meta tag
     python3 -I tools/csp_hash.py --self-test            -> the line-ending and policy cases below
+    ... admin.html                                      -> the same for the server's usage page (build queue 096), which has its own,
+                                                           narrower policy, EXPECTED_ADMIN (--admin: a copy of it under another name)
 
 Run --write after the last edit to index.html (CLAUDE.md's delivery steps); run_checks.py and the pre-commit hook run --check.
 
@@ -26,6 +28,10 @@ EXPECTED = ("default-src 'none'; script-src 'sha256-{hash}'; style-src 'unsafe-i
             "https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev "
             "https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; "
             "worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'")
+# build queue 096: admin.html, the shared maps server's usage page: itself, its icon and the two map servers over https, nothing else
+EXPECTED_ADMIN = ("default-src 'none'; script-src 'sha256-{hash}'; style-src 'unsafe-inline'; img-src 'self'; "
+                  "connect-src https://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev; "
+                  "base-uri 'none'; form-action 'none'; object-src 'none'")
 META_RX = re.compile(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)">')
 SCRIPT_RX = re.compile(r'<script\b[^>]*>(.*?)</script', re.S | re.I)
 
@@ -37,7 +43,7 @@ def script_hash(html):
     return base64.b64encode(hashlib.sha256(body.encode('utf-8')).digest()).decode()
 
 
-def problems(html):
+def problems(html, expected=EXPECTED):
     out = []
     scripts = list(re.finditer(r'<script\b', html, re.I))
     if len(scripts) != 1: out.append(f'{len(scripts)} <script> tags (the CSP allows exactly one, by hash)')
@@ -50,14 +56,14 @@ def problems(html):
     src = re.search(r'script-src ([^;]*)', pol)
     if src and re.search(r"'unsafe-(inline|eval)'", src.group(1)): out.append("script-src allows 'unsafe-inline' or 'unsafe-eval'")
     if not hm: return out + ["script-src has no 'sha256-...' source"]
-    if pol != EXPECTED.format(hash=hm.group(1)): out.append('the policy differs from EXPECTED in tools/csp_hash.py (change both, deliberately)')
+    if pol != expected.format(hash=hm.group(1)): out.append('the policy differs from EXPECTED in tools/csp_hash.py (change both, deliberately)')
     if scripts and hm.group(1) != script_hash(html): out.append('the script hash is stale: run python3 -I tools/csp_hash.py --write')
     return out
 
 
-def write(html):
+def write(html, expected=EXPECTED):
     h = script_hash(html)
-    return META_RX.sub(lambda m: f'<meta http-equiv="Content-Security-Policy" content="{EXPECTED.format(hash=h)}">', html, count=1), h
+    return META_RX.sub(lambda m: f'<meta http-equiv="Content-Security-Policy" content="{expected.format(hash=h)}">', html, count=1), h
 
 
 def self_test():
@@ -73,6 +79,9 @@ def self_test():
     if not problems(lf.replace('</body>', '<script>x()</script></body>')): bad.append('a second <script> passes')
     if not problems(lf.replace('zkillboard.com https', 'example.com https')): bad.append('a changed policy passes')
     if not problems(lf.replace('<meta name="referrer" content="no-referrer">', '')): bad.append('no referrer meta passes')
+    adm = write(page, EXPECTED_ADMIN)[0]   # 096: each page has its own policy, and neither passes as the other
+    if problems(adm, EXPECTED_ADMIN): bad.append(f'a fresh admin page has problems: {problems(adm, EXPECTED_ADMIN)}')
+    if not problems(adm) or not problems(lf, EXPECTED_ADMIN): bad.append("one page's policy passes for the other")
     print('CSP HASH SELF-TEST:', 'ok' if not bad else bad)
     return 1 if bad else 0
 
@@ -81,13 +90,14 @@ def main(argv):
     if '--self-test' in argv: return self_test()
     args = [a for a in argv if not a.startswith('--')]
     path = args[0] if args else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'index.html')
+    want = EXPECTED_ADMIN if '--admin' in argv or os.path.basename(path) == 'admin.html' else EXPECTED
     raw = open(path, 'rb').read().decode('utf-8')
     if '--write' in argv:
-        new, h = write(raw)
+        new, h = write(raw, want)
         if new != raw: open(path, 'wb').write(new.encode('utf-8'))
         print(f'CSP: script sha256-{h[:12]}... written' if new != raw else f'CSP: script sha256-{h[:12]}... already current')
         argv = ['--check']
-    ps = problems(open(path, 'rb').read().decode('utf-8'))
+    ps = problems(open(path, 'rb').read().decode('utf-8'), want)
     for x in ps: print('CSP ', x)
     print(f'CSP: {len(ps)} problems')
     return 1 if ps else 0

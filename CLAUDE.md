@@ -32,6 +32,9 @@ proved the same program name for name on every publish), the spaces nobody needs
 No served page other than index.html may run script (build queue 097, bug 4; the owner: "Stop publishing it + check (Recommended)"):
 it would run on the same site as the saved EVE logins. `publish.py` refuses to publish one with a `<script>`, an `on…=` attribute or a
 `javascript:` address (read as HTML tags, not words; its `--self-test` holds it); a page that must run script decides its rule in its own build.
+One does (build queue 096; the owner, 2026-12-17: "yes"): `admin.html`, the map server's usage page, for the server's admins, never loaded by users. It is
+served only while `publish.py`'s `admin_problems` finds nothing: one inline script named by hash in exactly `csp_hash.EXPECTED_ADMIN`, and a script that
+never names the browser's saved data or turns text into HTML or code. After any edit: `python3 -I tools/csp_hash.py --write admin.html`.
 
 **Never get the user's address blocked (LESSON #93).** zKillboard blocks an address that asks too fast
 (its live feed: over 15 requests a second, for an hour). Every request to zKillboard goes through one
@@ -933,6 +936,15 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
     system (EVE's route, each); a 401 stops that character only (`itRp.cstop`). `characters_share_check.py`; Send to in `route_planner_check.py`.
   - **Wire version 3** (107, P3): `hello`'s `share`, `you` in its answer, `ship` in pilots here; a protocol-2 page gets byte for byte what it got before
     (`forVer`; `server/test/proto2_e50c2b2.json`, case S15), protocol 1 is refused (`old-version`: the page says to reload).
+  - **The server's usage page and the caps on maps** (v2026.12.17.3, build queue 096; roadmap/admin-dash-plan.md, its section 0 the newest; mockup `Claude
+    outputs/admin_dash_mockup.html`; the owner: "Counts only (Recommended)", "From an open Threat Vector tab (Recommended)", "20 (Recommended)",
+    "Yes, 500 (Recommended)"): each map's object tells the Directory its connections and characters as numbers, never who (`MapRoom.live`: after a
+    hello, a leave or a list change when they changed, and in the alarm's hourly branch only, never its pilots-here turns). `/admin` answers characters
+    in the secret `ADMINS` (any proven one) with those counts and Cloudflare's own count of the free plan's use (`server/core/usage.mjs`, each dataset
+    asked on its own, the secrets `CF_API_TOKEN` / `CF_ACCOUNT_ID`); nothing is kept. `admin.html` gets its ticket from an open tab (`shAdminArm`,
+    BroadcastChannel `tv-admin`: `wait` at once, then `tk` only for an admin, `noadmin`, `fail` or `login`); the Maps header's bar-chart icon
+    (`data-sh="admin"`, admins only) opens it. Making a map is refused past 20 a character is an Admin of (`map-cap`) or 500 on the server
+    (`server-full`; vars `MAPS_PER_CHAR` / `MAPS_MAX`), said by `shCapText`. `admin_page_check.py`, `server/test/admin.test.mjs`.
   - Checked by `tools/page_checks/shared_map_check.py`: the real server (`server/worker.mjs`) under node through `shared_map_bridge.mjs`, with
     the server tests' stand-ins; several pages as several members; mutants. Playwright's socket routes: no `on_close` handler (its sync close
     there stalls the other sockets); a server that's down is `/auth` answering 503.
