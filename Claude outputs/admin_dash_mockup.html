@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>MOCKUP · Threat Vector · Server usage</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlRocmVhdCBWZWN0b3IiPjx0aXRsZT5UaHJlYXQgVmVjdG9yPC90aXRsZT48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjE4IiBmaWxsPSIjMGQxMTE1Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTAgNTApIHNjYWxlKDEuMTIpIHRyYW5zbGF0ZSgtNTAgLTU3KSI+PHBhdGggZD0iTTI0IDQxIEgzOCBMNTAgNzAgTDYyIDQxIEg3NiBMNTAgODYgWiIgZmlsbD0iI2Q5OWEzYyIvPjxwYXRoIGQ9Ik01MCA3MCBMNjIgNDEgSDc2IEw1MCA4NiBaIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMiIvPjxwYXRoIGQ9Ik0xMiAyOCBIODggTDc2IDQ2IEw2OSAzOCBINTUgVjU0IEw1MCA2MCBMNDUgNTQgVjM4IEgzMSBMMjQgNDYgWiIgZmlsbD0iI2Q3ZGVlMyIvPjwvZz48L3N2Zz4K">
+<!-- The shared maps server's usage page (build queue 096, roadmap/admin-dash-plan.md), for the server's admins only: the free plan's daily
+     budget as Cloudflare measures it, the last 7 or 30 days, and how many are on right now. Counts only; a Refresh button, nothing on a
+     timer. Users never load it. It asks an open Threat Vector tab for a ticket (BroadcastChannel tv-admin) and the server answers only
+     characters in its ADMINS secret. The one page besides index.html that may run script: tools/publish.py serves it only with exactly
+     this policy and this script's hash (python3 -I tools/csp_hash.py --write admin.html after any edit), and only while the script keeps
+     away from this browser's saved data, where the EVE logins are. -->
+<style>
+  :root{
+    --bg:#0a0d10; --panel:#12171c; --panel-2:#161c22; --line:#232d35; --line-soft:#1a2126;
+    --text:#d7dee3; --text-dim:#7c8a94; --heading:#eef2f4; --amber:#d99a3c; --amber-dim:#8a6529; --cyan:#4fc3d9;
+    --tag-fill:#1a2128; --tag-on:color-mix(in srgb, var(--cyan) 16%, #151b20); --it-clear:#3fb950;
+    --mono:'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace; --sans:'Segoe UI', Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); padding:32px 20px 80px; overflow-wrap:break-word;}
+  button{background:transparent; border:1px solid var(--amber-dim); color:var(--amber); font-family:var(--sans); font-size:13px; font-weight:600;
+    padding:9px 18px; border-radius:3px; cursor:pointer; letter-spacing:0.2px;}
+  button:hover{background:rgba(217,154,60,0.08); border-color:var(--amber);}
+  button:disabled{opacity:0.4; cursor:default;}
+  button:focus-visible, a:focus-visible{outline:2px solid var(--cyan); outline-offset:2px;}
+  button.mys-primary{background:var(--amber); border-color:var(--amber); color:var(--bg);}
+  button.mys-primary:hover, button.mys-primary:disabled:hover{background:#e6a94d; border-color:#e6a94d;}
+  .ad{max-width:640px; margin:0 auto;}
+  .ad-top{display:flex; align-items:center; gap:8px; margin:0 0 14px; font:600 13px var(--sans);}
+  .ad-top img{width:20px; height:20px;}
+  .ad-top a{color:var(--text-dim); text-decoration:none;} .ad-top a:hover{color:var(--text); text-decoration:underline;}
+  .ad-panel{background:var(--panel); border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.5); padding:12px;}
+  .ad-head{display:flex; align-items:center; gap:8px; margin:0 0 4px;}
+  .ad-head h1{margin:0; font:700 14px var(--sans); color:var(--heading);}
+  .ad-env{display:inline-block; font:700 10px/16px var(--sans); text-transform:uppercase; letter-spacing:.5px; padding:0 6px; border-radius:3px; background:var(--tag-fill); color:var(--text-dim);}
+  .ad-env.live{color:var(--it-clear);}
+  .ad-bar{display:flex; align-items:center; gap:10px; margin:0 0 8px;}
+  .ad-at{flex:1; font:12px var(--sans); color:var(--text-dim);}
+  .ad-sec{padding:10px 0; border-top:1px solid var(--line-soft);}
+  .ad-sec h2{display:flex; align-items:baseline; gap:8px; margin:0 0 8px; font:700 12px var(--sans); color:var(--heading);}
+  .ad-sec h2 span{font-weight:400; color:var(--text-dim);}
+  .ad-msg{background:var(--panel-2); border-radius:4px; margin:0 0 8px; padding:10px 12px; font:13px/1.45 var(--sans); color:var(--text-dim);}
+  .ad-msg.err{color:#f08b7e;}
+  .ad-m{display:grid; grid-template-columns:minmax(0, 11em) minmax(0, 1fr) 4.5em; gap:4px 10px; align-items:center; padding:5px 0;}
+  .ad-m .k{font:600 12px var(--sans); color:var(--text);}
+  .ad-m .v{font:500 12px var(--mono); color:var(--text); text-align:right;}
+  .ad-m .b{height:6px; border-radius:3px; background:var(--line); overflow:hidden;}
+  .ad-m .b i{display:block; height:100%; background:var(--cyan);}
+  .ad-m.warn .b i{background:var(--amber);} .ad-m.warn .v{color:var(--amber);}
+  .ad-m.none .b{background:none;}   /* a number Cloudflare didn't give: no bar, the n/a still in its column */
+  .ad-m.over .b i{background:#f08b7e;} .ad-m.over .v{color:#f08b7e;}
+  .ad-m .s{grid-column:1 / -1; font:12px var(--sans); color:var(--text-dim); margin-top:-2px;}
+  .ad-tiles{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin:0; padding:0; list-style:none;}
+  .ad-tile{background:var(--panel-2); border-radius:4px; padding:10px 10px 8px; min-width:0;}
+  .ad-tile b{display:block; font:600 24px/1.1 var(--mono); color:var(--heading);}
+  .ad-tile span{display:block; margin-top:4px; font:12px var(--sans); color:var(--text-dim);}
+  .ad-seg{display:inline-flex; margin-left:auto;}
+  .ad-seg button{padding:3px 10px; font:600 12px var(--sans); border:1px solid var(--line); color:var(--text-dim); border-radius:0;}
+  .ad-seg button:first-child{border-radius:3px 0 0 3px;} .ad-seg button:last-child{border-radius:0 3px 3px 0; margin-left:-1px;}
+  .ad-seg button[aria-pressed="true"]{background:var(--tag-on); border-color:var(--cyan); color:var(--text);}
+  .ad-days{width:100%; border-collapse:collapse; font:12px var(--sans);}
+  .ad-days th{text-align:right; font-weight:600; color:var(--text-dim); padding:4px 6px; border-bottom:1px solid var(--line-soft);}
+  .ad-days td{text-align:right; font:12px var(--mono); color:var(--text); padding:4px 6px; border-bottom:1px solid var(--line-soft);}
+  .ad-days th:first-child, .ad-days td:first-child{text-align:left;}
+  .ad-days td.pk{color:var(--text-dim);} .ad-days td.pk.warn{color:var(--amber);} .ad-days td.pk.over{color:#f08b7e;}
+  .ad-note{margin:0; padding-top:8px; border-top:1px solid var(--line-soft); font:12px/1.45 var(--sans); color:var(--text-dim);}
+  @media (max-width: 640px){
+    body{padding:16px 12px 48px;}
+    .ad-tiles{grid-template-columns:repeat(2, minmax(0, 1fr));}
+    .ad-m{grid-template-columns:minmax(0, 1fr) 4.5em;} .ad-m .b{grid-column:1 / -1; grid-row:2;}
+    .ad-days .wide{display:none;}
+    button{min-height:44px;} .ad-seg button{min-height:44px; padding:3px 14px;}
+  }
+
+  /* MOCKUP only: the bar that switches between made-up answers */
+  .mk-bar{max-width:640px; margin:0 auto 18px; padding:8px 10px; border:1px solid #3a4650; border-radius:6px; font:12px var(--sans); color:var(--text-dim);}
+  .mk-bar b{color:var(--heading); margin-right:6px;} .mk-bar div{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
+  .mk-bar button{padding:4px 10px; font-size:12px; border-color:#3a4650; color:var(--text);} .mk-bar button[aria-pressed="true"]{border-color:var(--cyan); color:var(--cyan);}
+</style>
+</head>
+<body>
+<div class="mk-bar" aria-label="Mockup controls"><b>MOCKUP</b>made-up answers; press one, the page asks again.
+  <div><button type="button" data-mk="calm" aria-pressed="true">A calm day</button><button type="button" data-mk="busy" aria-pressed="false">A busy evening</button><button type="button" data-mk="quiet" aria-pressed="false">Nobody on</button><button type="button" data-mk="part" aria-pressed="false">One number missing</button><button type="button" data-mk="notoken" aria-pressed="false">Usage not set up</button><button type="button" data-mk="cferr" aria-pressed="false">Cloudflare refused</button><button type="button" data-mk="notab" aria-pressed="false">No Threat Vector tab</button><button type="button" data-mk="login" aria-pressed="false">Tab not logged in</button><button type="button" data-mk="noadmin" aria-pressed="false">Not an admin</button><button type="button" data-mk="down" aria-pressed="false">Server down</button></div></div>
+<main class="ad">
+  <div class="ad-top"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlRocmVhdCBWZWN0b3IiPjx0aXRsZT5UaHJlYXQgVmVjdG9yPC90aXRsZT48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjE4IiBmaWxsPSIjMGQxMTE1Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTAgNTApIHNjYWxlKDEuMTIpIHRyYW5zbGF0ZSgtNTAgLTU3KSI+PHBhdGggZD0iTTI0IDQxIEgzOCBMNTAgNzAgTDYyIDQxIEg3NiBMNTAgODYgWiIgZmlsbD0iI2Q5OWEzYyIvPjxwYXRoIGQ9Ik01MCA3MCBMNjIgNDEgSDc2IEw1MCA4NiBaIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMiIvPjxwYXRoIGQ9Ik0xMiAyOCBIODggTDc2IDQ2IEw2OSAzOCBINTUgVjU0IEw1MCA2MCBMNDUgNTQgVjM4IEgzMSBMMjQgNDYgWiIgZmlsbD0iI2Q3ZGVlMyIvPjwvZz48L3N2Zz4K" alt=""><a href="./">Threat Vector</a></div>
+  <section class="ad-panel" aria-labelledby="adH">
+    <div class="ad-head"><h1 id="adH">Shared maps server</h1><span class="ad-env" id="adEnv"></span></div>
+    <div class="ad-bar"><span class="ad-at" id="adAt" aria-live="polite"></span><button type="button" class="mys-primary" id="adGo">Refresh</button></div>
+    <div class="ad-msg" id="adMsg" role="status" aria-live="polite" hidden></div>
+    <div class="ad-sec" id="adToday" hidden>
+      <h2>Today’s free plan <span id="adLeft"></span></h2>
+      <div id="adMeters"></div>
+    </div>
+    <div class="ad-sec" id="adNowS" hidden>
+      <h2>Right now</h2>
+      <ul class="ad-tiles" aria-label="Right now">
+        <li class="ad-tile"><b data-k="live">0</b><span>Maps open</span></li>
+        <li class="ad-tile"><b data-k="pilots">0</b><span>Characters on them</span></li>
+        <li class="ad-tile"><b data-k="socks">0</b><span>Connections</span></li>
+        <li class="ad-tile"><b data-k="maps">0</b><span id="adMapsL">Maps in all</span></li>
+      </ul>
+    </div>
+    <div class="ad-sec" id="adPast" hidden>
+      <h2>Day by day <span>UTC</span><span class="ad-seg" role="group" aria-label="How many days"><button type="button" data-days="7" aria-pressed="true">7 days</button><button type="button" data-days="30" aria-pressed="false">30 days</button></span></h2>
+      <table class="ad-days"><thead><tr><th scope="col">Day</th><th scope="col" class="wide">Worker</th><th scope="col" class="wide">Objects</th><th scope="col" class="wide">Rows written</th><th scope="col">Busiest limit</th></tr></thead><tbody id="adDays"></tbody></table>
+    </div>
+    <p class="ad-note">Counts only: who is connected isn’t shown or kept. One person can bring several characters; a connection is one open page. Usage is Cloudflare’s own count for the whole account (both servers), which can trail by a few minutes; the daily limits start over at 00:00 UTC.</p>
+  </section>
+</main>
+<script>
+// MOCKUP only: stand-ins for an open Threat Vector tab (BroadcastChannel 'tv-admin') and the server's POST /admin (made-up numbers)
+window.MK = {state: 'calm'};
+const MK_LIM = {wreq: 100000, dreq: 100000, written: 100000, read: 5000000, gbs: 13000, stored: 5e9};
+function mkDays(n, scale){
+  const out = [], t0 = Date.parse('2026-12-17T00:00:00Z');
+  for(let i = 0; i < n; i++){
+    const w = i === 0 ? 0.6 : (0.55 + 0.45 * Math.abs(Math.sin(i * 1.7))) * (i % 7 === 5 || i % 7 === 6 ? 1.6 : 1), cap = (v, k) => Math.min(v, MK_LIM[k] * 0.97);
+    out.push({date: new Date(t0 - i * 86400e3).toISOString().slice(0, 10), wreq: Math.round(1800 * w * scale), dreq: Math.round(cap(5200 * w * scale, 'dreq')),
+      written: Math.round(2400 * w * scale), read: Math.round(41000 * w * scale), gbs: Math.round(310 * w * scale * 10) / 10, stored: 3.1e6});
+  }
+  return out;
+}
+function mkAnswer(days){
+  const st = MK.state, now = st === 'quiet' ? {live: 0, pilots: 0, socks: 0, maps: 12, mapsMax: 500} : st === 'busy' ? {live: 11, pilots: 96, socks: 58, maps: 19, mapsMax: 500} : {live: 3, pilots: 14, socks: 9, maps: 12, mapsMax: 500};
+  return {now, usage: st === 'notoken' ? {err: 'no-token'} : st === 'cferr' ? {err: 'usage-refused'}
+    : {days: mkDays(days, st === 'busy' ? 18 : st === 'quiet' ? 0.4 : 1), limits: MK_LIM, day: '2026-12-17', msLeft: 9.5 * 3600e3, miss: st === 'part' ? {stored: 'usage-500'} : {}}};
+}
+window.BroadcastChannel = class{ constructor(n){ this.n = n; this.onmessage = null; }
+  postMessage(m){ if(!m || m.t !== 'need') return; const st = MK.state, tell = (o, ms) => setTimeout(() => { if(this.onmessage) this.onmessage({data: {k: 'mk', ...o}}); }, ms);
+    if(st === 'notab') return; if(st === 'login'){ tell({t: 'login'}, 50); return; }
+    tell({t: 'wait'}, 30); tell(st === 'noadmin' ? {t: 'noadmin'} : {t: 'tk', ticket: 'mock-ticket'}, 350); }
+  close(){} };
+window.fetch = async (url, init) => { await new Promise(r => setTimeout(r, 300)); if(MK.state === 'down') throw new TypeError('Failed to fetch');
+  return new Response(JSON.stringify(mkAnswer(JSON.parse(init.body).days === 30 ? 30 : 7)), {status: 200, headers: {'Content-Type': 'application/json'}}); };
+</script>
+<script>
+'use strict';
+// Which server this page talks to: its own origin's (the same pairs as index.html's SH_HOSTS; admin_page_check compares them)
+const AD_HOSTS = {'http://localhost:8000': ['https://threatvector-maps-test.threatvector.workers.dev', 'Test server'], 'https://threatvector.space': ['https://threatvector-maps.threatvector.workers.dev', 'Live server']};
+// how long to wait: for any open Threat Vector tab to speak up; for one that said it's asking (it may renew every saved character's login
+// first); and, once every tab that spoke has answered, for a slower one
+const AD_WAIT_MS = 1500, AD_ASK_MS = 3000, AD_LATE_MS = 400;   // MOCKUP: shorter
+const AD_WHY = {
+  notab: 'No Threat Vector tab answered. Open Threat Vector in another tab of this browser and log in with EVE, then press Refresh.',
+  login: 'No EVE character is selected in your Threat Vector tab. Log in, or pick a character, on its profile’s Characters tab, then press Refresh.',
+  noadmin: 'None of the characters logged in on your Threat Vector tab is an admin on this server.',
+  slow: 'Your Threat Vector tab didn’t finish asking the map server. Try Refresh in a minute.'};
+// the meters: key in the server's day, label, whether the limit is per day (storage is a total)
+const AD_M = [['wreq', 'Worker requests', 1], ['dreq', 'Object requests', 1], ['written', 'Rows written', 1], ['read', 'Rows read', 1], ['gbs', 'Object time (GB-s)', 1], ['stored', 'Storage (total)', 0]];
+const AD_WARN = 0.5, AD_OVER = 0.9;   // amber from half a limit (or on pace to pass it), red from 90%
+const ad = {busy: false, bc: null, days: 7};
+const $ = (id) => document.getElementById(id);
+function adHost(){ return AD_HOSTS['https://threatvector.space']; }   // MOCKUP: as on the live site
+function adSay(text, err){ const m = $('adMsg'); m.textContent = text; m.className = err ? 'ad-msg err' : 'ad-msg'; m.hidden = !text; }
+const adN = (v) => Math.round(v).toLocaleString('en-US');
+const adBytes = (v) => v >= 1e9 ? (v / 1e9).toFixed(2) + ' GB' : v >= 1e6 ? (v / 1e6).toFixed(1) + ' MB' : Math.round(v / 1e3) + ' KB';
+const adPct = (f) => (f < 0.01 && f > 0 ? '<1' : String(Math.round(f * 100))) + '%';
+const adShort = (x) => String(x || 'no answer').slice(0, 30);
+// a ticket from an open Threat Vector tab (index.html's shAdminArm). Each tab answers 'need' at once, with 'wait' (it's asking the server) or
+// 'login' (no EVE character selected); then 'tk' (one of its characters is an admin: its shared-maps ticket), 'noadmin', or 'fail' with its own
+// words. `k` tells the tabs apart. The first ticket wins; with none, the most useful reason once every tab that spoke has answered
+function adTicket(){
+  return new Promise((done) => {
+    const t0 = Date.now(), asking = new Set(), said = new Map(); let t = 0;
+    const end = (o) => { clearTimeout(t); ad.bc.onmessage = null; done(o); };
+    const why = () => end(said.has('noadmin') ? {why: AD_WHY.noadmin} : said.has('fail') ? {why: 'Your Threat Vector tab couldn’t get in: ' + said.get('fail')}
+      : asking.size ? {why: AD_WHY.slow} : said.has('login') ? {why: AD_WHY.login} : {why: AD_WHY.notab});
+    const arm = () => { clearTimeout(t); t = setTimeout(why, t0 + (asking.size ? AD_ASK_MS : said.size ? AD_LATE_MS : AD_WAIT_MS) - Date.now()); };
+    ad.bc.onmessage = (e) => {
+      const d = e.data || {};
+      if(d.t === 'tk' && typeof d.ticket === 'string' && d.ticket.length < 5000){ end({ticket: d.ticket}); return; }
+      if(d.t === 'wait') asking.add(d.k);
+      else if(d.t === 'noadmin' || d.t === 'login' || d.t === 'fail'){ asking.delete(d.k); said.set(d.t, String(d.why || '').slice(0, 200)); }
+      else return;
+      arm();
+    };
+    arm(); ad.bc.postMessage({t: 'need'});
+  });
+}
+const adOk = (x) => typeof x === 'number' && Number.isFinite(x) && x >= 0 ? x : 0;
+function adLevel(f){ return f >= AD_OVER ? ' over' : f >= AD_WARN ? ' warn' : ''; }
+function adSpan(cls, text){ const s = document.createElement('span'); s.className = cls; s.textContent = text; return s; }
+function adMeterEl(k, label, perDay, v, lim, dayFrac, miss){
+  const row = document.createElement('div');
+  if(miss){ row.className = 'ad-m none'; row.append(adSpan('k', label), adSpan('b', ''), adSpan('v', 'n/a'), adSpan('s', `Cloudflare didn’t give this one (${adShort(miss)})`)); return row; }
+  const f = lim ? v / lim : 0, paced = perDay && dayFrac > 0.04, pace = paced ? v / dayFrac / lim : f;   // the pace needs an hour or so of the day
+  row.className = 'ad-m' + adLevel(Math.max(f, pace >= 1 ? AD_WARN : 0));
+  const b = adSpan('b', ''); b.setAttribute('role', 'meter'); b.setAttribute('aria-label', label);
+  b.setAttribute('aria-valuemin', '0'); b.setAttribute('aria-valuemax', String(lim)); b.setAttribute('aria-valuenow', String(Math.round(v)));
+  const i = document.createElement('i'); i.style.width = Math.min(100, f * 100).toFixed(1) + '%'; b.append(i);
+  row.append(adSpan('k', label), b, adSpan('v', adPct(f)), adSpan('s', k === 'stored' ? `${adBytes(v)} of ${adBytes(lim)}` : `${adN(v)} of ${adN(lim)}` + (paced ? ` · on pace for about ${adPct(pace)} by 00:00 UTC` : '')));
+  return row;
+}
+// Cloudflare's numbers; returns what to say when there are none
+function adUsage(u){
+  if(!u || u.err || !Array.isArray(u.days) || !u.days.length){
+    const e = adShort(u && u.err);
+    $('adToday').hidden = true; $('adPast').hidden = true;
+    return e === 'no-token' ? 'Usage isn’t set up on this server yet: it needs the CF_API_TOKEN and CF_ACCOUNT_ID secrets (server README).'
+      : /^usage-(refused|400|401|403)$/.test(e) ? `Cloudflare refused to give the usage (${e}): check the CF_API_TOKEN and CF_ACCOUNT_ID secrets (server README).`
+      : `Cloudflare didn’t give the usage this time (${e}). Try Refresh in a minute.`;
+  }
+  const L = u.limits || {}, miss = u.miss || {}, t = u.days[0], left = adOk(u.msLeft), dayFrac = Math.min(1, Math.max(0, 1 - left / 86400e3));
+  $('adMeters').replaceChildren(...AD_M.filter(([k]) => adOk(L[k])).map(([k, label, perDay]) => adMeterEl(k, label, perDay, adOk(t[k]), L[k], dayFrac, miss[k])));
+  $('adLeft').textContent = `${String(t.date)} UTC, so far · starts over in ${Math.floor(left / 3600e3)} h ${Math.floor(left % 3600e3 / 60e3)} min`;
+  const n = (d, k) => miss[k] ? 'n/a' : adN(adOk(d[k]));
+  $('adDays').replaceChildren(...u.days.map(d => {
+    let pk = 0, pn = '';
+    for(const [k, label, perDay] of AD_M) if(perDay && !miss[k] && adOk(L[k]) && adOk(d[k]) / L[k] > pk){ pk = adOk(d[k]) / L[k]; pn = label; }
+    const tr = document.createElement('tr');
+    for(const [c, txt] of [['', d === t ? d.date + ' (today)' : String(d.date)], ['wide', n(d, 'wreq')], ['wide', n(d, 'dreq')], ['wide', n(d, 'written')], ['pk' + adLevel(pk), pk ? `${adPct(pk)} ${pn.toLowerCase()}` : '0%']]){
+      const td = document.createElement('td'); td.className = c; td.textContent = txt; tr.append(td);
+    }
+    return tr;
+  }));
+  $('adToday').hidden = false; $('adPast').hidden = false;
+  return '';
+}
+function adNow(c){
+  $('adNowS').hidden = !c; if(!c) return;
+  for(const b of document.querySelectorAll('#adNowS b')) b.textContent = adN(adOk(c[b.dataset.k]));
+  $('adMapsL').textContent = adOk(c.mapsMax) ? `Maps in all, of ${adN(c.mapsMax)}` : 'Maps in all';   // the server-wide cap (D17)
+}
+function adSeg(days){ for(const x of document.querySelectorAll('[data-days]')){ x.setAttribute('aria-pressed', String(Number(x.dataset.days) === days)); x.disabled = ad.busy; } }
+async function adRefresh(days = ad.days){
+  if(ad.busy) return;
+  const h = adHost();
+  if(!h){ adSay('This page works only on threatvector.space (or the test page at localhost:8000).', true); return; }
+  ad.busy = true; $('adGo').disabled = true; adSeg(days);
+  adSay($('adNowS').hidden && $('adToday').hidden ? 'Asking your Threat Vector tab for your EVE login…' : '');
+  try{
+    const k = await adTicket(); if(k.why){ adSay(k.why, true); return; }
+    let r; try{ r = await fetch(h[0] + '/admin', {method: 'POST', body: JSON.stringify({ticket: k.ticket, days}), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'}); }
+    catch(e){ adSay('The map server can’t be reached. Try Refresh in a minute.', true); return; }
+    let b = null; try{ b = await r.json(); }catch(e){ b = null; }
+    if(r.status === 200 && b && typeof b === 'object'){
+      ad.days = days; adNow(b.now); const note = adUsage(b.usage);
+      adSay([note, b.now ? '' : 'The server couldn’t count who’s on this time.'].filter(Boolean).join(' '), true);
+      $('adAt').textContent = 'As of ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+      return;
+    }
+    adSay(r.status === 403 && b && b.err === 'not-an-admin' ? AD_WHY.noadmin : `The map server didn’t answer (${r.status}${b && b.err ? ' ' + adShort(b.err) : ''}). Try Refresh in a minute.`, true);
+  }finally{ ad.busy = false; $('adGo').disabled = false; adSeg(ad.days); }
+}
+function adInit(){
+  const h = adHost(), e = $('adEnv');
+  e.textContent = h ? h[1] : 'No server'; e.className = h && h[1] === 'Live server' ? 'ad-env live' : 'ad-env';
+  try{ ad.bc = new BroadcastChannel('tv-admin'); }catch(err){ $('adGo').disabled = true; adSay('This browser can’t talk to your Threat Vector tab (no BroadcastChannel).', true); return; }
+  $('adGo').addEventListener('click', () => adRefresh());
+  for(const b of document.querySelectorAll('[data-days]')) b.addEventListener('click', () => adRefresh(Number(b.dataset.days)));
+  adRefresh();
+}
+adInit();
+// MOCKUP only: the bar
+for(const b of document.querySelectorAll('[data-mk]')) b.addEventListener('click', () => {
+  if(ad.busy) return;
+  MK.state = b.dataset.mk; for(const x of document.querySelectorAll('[data-mk]')) x.setAttribute('aria-pressed', String(x === b));
+  for(const id of ['adNowS', 'adToday', 'adPast']) $(id).hidden = true; $('adAt').textContent = ''; adRefresh();
+});
+</script>
+</body>
+</html>

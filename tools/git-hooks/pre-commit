@@ -13,6 +13,12 @@ for py in py python3 python; do
       if ! "$py" -I "$root/tools/csp_hash.py" --check "$tmp"; then rm -f "$tmp"; echo "pre-commit: run python3 -I tools/csp_hash.py --write, then stage index.html again." >&2; exit 1; fi
       rm -f "$tmp"
     fi
+    # build queue 096: the same for the server's usage page, which has its own policy
+    if git diff --cached --name-only --diff-filter=d | grep -qx 'admin.html'; then
+      tmp="$(mktemp)"; git show :admin.html > "$tmp"
+      if ! "$py" -I "$root/tools/csp_hash.py" --check --admin "$tmp"; then rm -f "$tmp"; echo "pre-commit: run python3 -I tools/csp_hash.py --write admin.html, then stage admin.html again." >&2; exit 1; fi
+      rm -f "$tmp"
+    fi
     exec "$py" -I "$root/tools/check_pii.py" "$root" --staged
   fi
 done

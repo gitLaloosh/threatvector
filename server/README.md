@@ -9,8 +9,9 @@ its address in the page. It is deployed by hand (the owner's choice), never by a
 
 | Route | Who | What |
 |---|---|---|
-| `POST /auth` `{tokens}` (or `{token}`) | anyone logged in with EVE | Checks each of the page's EVE access tokens, up to 20, the selected character's first (CCP's keys, RS256 or ES256, issuer, audience, expiry), looks up the characters' corporations and alliances (one call to ESI's public affiliation lookup), answers `{ticket, char, name, corp, alliance, exp, own, bad, creator}`: `own` the ids it proved, `bad` the places of tokens that failed (the selected one failing refuses the whole call). The tokens are never stored or logged. |
-| `POST /maps` `{ticket, name}` | characters in `CREATORS` | Makes a map; the ticket's first character in `CREATORS` is its first Admin. Answers `{id}`. |
+| `POST /auth` `{tokens}` (or `{token}`) | anyone logged in with EVE | Checks each of the page's EVE access tokens, up to 20, the selected character's first (CCP's keys, RS256 or ES256, issuer, audience, expiry), looks up the characters' corporations and alliances (one call to ESI's public affiliation lookup), answers `{ticket, char, name, corp, alliance, exp, own, bad, creator, admin}`: `own` the ids it proved, `bad` the places of tokens that failed (the selected one failing refuses the whole call). The tokens are never stored or logged. |
+| `POST /maps` `{ticket, name}` | characters in `CREATORS` | Makes a map; the ticket's first character in `CREATORS` is its first Admin. Answers `{id}`, or 403 `map-cap` (that character is an Admin of `MAPS_PER_CHAR` maps already) or `server-full` (`MAPS_MAX` maps on the server), with the number as `max`. |
+| `POST /admin` `{ticket, days}` | characters in `ADMINS` | What the usage page shows (below): the counts right now, and the account's use of the free plan for 7 or 30 days. |
 | `POST /maps/mine` `{ticket}` | anyone with a ticket | The maps any of the ticket's characters, or their corporations or alliances, is listed on: `[{id, name}]`. |
 | `GET /maps/<id>/ws` | anyone the map's list lets in | The live map (WebSocket, subprotocols `tv1` and `tk.<ticket>`). |
 | `POST /maps/<id>/delete` `{ticket}` | the map's Admins | Deletes the map, its list and its log (any of the ticket's characters an Admin). |
@@ -26,6 +27,9 @@ its address in the page. It is deployed by hand (the owner's choice), never by a
   Blocked only; a map always keeps an Admin character.
 - **What a map keeps:** systems, connections, each end's ID, signatures, each system's status, tag, notes and "who's there", the layout and
   locks, and the access list, until an Admin deletes it. Where pilots are right now passes through and is never stored.
+- **Counts** (build queue 096; `roadmap/admin-dash-plan.md`): each open map tells the Directory how many connections and characters it has, as
+  numbers, never who: when they change, and once an hour. A map not heard from for 75 minutes is left out (a restart can close its
+  connections without telling it).
 - **Origin:** only this environment's own page (`ORIGIN`) is answered; any other origin, or none, gets 403.
 - **Logs:** Workers Logs are off (`[observability] enabled = false`), and the code writes no log lines.
 
@@ -37,8 +41,35 @@ its address in the page. It is deployed by hand (the owner's choice), never by a
 | `CLIENT_ID` | in `wrangler.toml` | the localhost EVE app's ID | the live EVE app's ID |
 | `TICKET_SECRET` | secret | a long random string | a different long random string |
 | `CREATORS` | secret | your character id(s), comma-separated | the same |
+| `ADMINS` | secret | the character id(s) that may open the usage page | the same |
+| `CF_API_TOKEN` | secret | a token that can only read this account's analytics | the same |
+| `CF_ACCOUNT_ID` | secret | the Cloudflare account's id, 32 letters and digits | the same |
+| `MAPS_PER_CHAR` | optional, in `wrangler.toml` | 20 when left out: the most maps one character may be an Admin of when it makes one | the same |
+| `MAPS_MAX` | optional, in `wrangler.toml` | 500 when left out: the most maps on the server | the same |
 
-`CREATORS` is a secret so no character id is written into this public repo.
+`CREATORS` and `ADMINS` are secrets so no character id is written into this public repo.
+
+## The usage page
+
+`admin.html` beside the site's page (https://threatvector.space/admin.html; http://localhost:8000/admin.html for the test server), for the
+characters in `ADMINS`; the bar-chart icon in the Wormholes tab's Maps opens it. It needs Threat Vector open and logged in with EVE in another tab
+of the same browser. Without the two `CF_` secrets it still shows the counts.
+
+**The analytics token** (once; the same one for both servers):
+1. Cloudflare dashboard › your profile (top right) › API Tokens › Create Token › Create Custom Token › Get started.
+2. Name: anything, for example `Threat Vector usage`. Permissions: **Account** · **Account Analytics** · **Read**, nothing else. Account
+   Resources: Include · your account.
+3. Continue to summary › Create Token, then copy it: Cloudflare shows it only once. If it ever leaks, delete it on the same page; it can show
+   usage numbers and nothing more.
+
+**The account id:** dashboard › Workers & Pages; "Account ID" on the right (or the 32 letters and digits after `dash.cloudflare.com/` in the address).
+
+**Set them**, from this folder (`npx.cmd` in Windows; each asks for the value; the same three with `--env live` for the live server):
+```
+npx.cmd wrangler secret put ADMINS --env test
+npx.cmd wrangler secret put CF_API_TOKEN --env test
+npx.cmd wrangler secret put CF_ACCOUNT_ID --env test
+```
 
 ## Deploying
 
@@ -95,5 +126,6 @@ login and ESI; nothing calls a live service.
 
 - `worker.mjs`: the routes, CORS, the ticket, the `MapRoom` and `Directory` classes (thin shells around `core/`).
 - `core/rules.mjs` (each field's check and the caps), `core/map.mjs` (a map's state and its changes), `core/acl.mjs` (roles),
-  `core/auth.mjs` (the EVE token check and the ticket), `core/room.mjs` (one map's sockets and messages), `core/directory.mjs` (your maps).
+  `core/auth.mjs` (the EVE token check and the ticket), `core/room.mjs` (one map's sockets and messages), `core/directory.mjs` (your maps, the counts, the caps), `core/usage.mjs` (the free
+  plan's use, from Cloudflare's GraphQL Analytics).
 - `test/`: the tests, their helpers and the mutants.

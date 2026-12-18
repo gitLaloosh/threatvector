@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6scK2NmgfAxrb6R+1Ha6vLigdjXmgto31XOJ9p7CnKQ='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dppwyTI7tpxup4MUijR3FxQvXy9PtXC1QJ0zF+qBtnQ='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3477,6 +3477,7 @@
   .sh-sec{display:flex; flex-direction:column; gap:6px; padding-top:10px; border-top:1px solid var(--line);} .sh-h{font:600 12px var(--sans); color:var(--text-dim);}
   .sh-sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
   .wh-ctl button[aria-disabled="true"]{opacity:.45;}
+  button.sh-ico[hidden]{display:none;}   /* 096: hidden must beat the display below (LESSON #176) */
   button.sh-ico{display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; min-height:0; padding:0; box-sizing:border-box; border:1px solid var(--line); border-radius:4px; background:transparent; color:var(--text); letter-spacing:0;}
   button.sh-ico:hover, button.sh-ico:focus-visible, button.sh-ico.ok, button.sh-ico[aria-expanded="true"]{border-color:var(--cyan); color:var(--cyan);} button.sh-more{font:700 16px var(--sans); line-height:1; letter-spacing:1px;}
   .sh-live{display:flex; align-items:center; gap:7px; font:600 12px var(--sans); color:var(--cyan);} .sh-live i{flex:none; width:8px; height:8px; border-radius:50%; background:currentColor; box-shadow:0 0 0 3px color-mix(in srgb, currentColor 25%, transparent);} .sh-live.off{color:var(--amber);}
@@ -3573,7 +3574,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.17.2</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.17.3</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4493,7 +4494,7 @@ const ERROR_CODES = {
  "WH-04": {
   "title": "The map server refused the request",
   "where": "{card:whmap} tab, a shared map (the map button at its top left, Maps, the map's panel)",
-  "trigger": "The server answered /auth, making a map or deleting one with an error (a login it couldn't check, a character that may not make maps, not an Admin).",
+  "trigger": "The server answered /auth, making a map or deleting one with an error (a login it couldn't check, a character that may not make maps, not an Admin, a cap on maps reached: build queue 096).",
   "check": "The status and the server's short reason are in the message; log in again if the login expired.",
   "why": "Shared wormhole maps (build queue 090; the owner: \"it's time to start researching support for multiple users to integrate their maps with one another in real time\").",
   "since": "2026-12-11 (v2026.12.11.3)",
@@ -40150,7 +40151,7 @@ async function shAuth(){
   if(r.status !== 200 || typeof r.body.ticket !== 'string') throw codedError('WH-04', `The map server didn’t accept your EVE login (${r.status}${r.body.err ? ' ' + String(r.body.err).slice(0, 30) : ''}).`);
   const own = Array.isArray(r.body.own) ? r.body.own.filter(n => Number.isInteger(n) && n > 0) : [Number(r.body.char)];
   const bad = (Array.isArray(r.body.bad) ? r.body.bad : []).map(i => T.ids[i]).filter(n => Number.isInteger(n));
-  sh.auth = {ticket: r.body.ticket, char: Number(r.body.char), name: whTxt(r.body.name, 40), corp: Number(r.body.corp) || 0, alliance: Number(r.body.alliance) || 0, exp: Number(r.body.exp) || Date.now() + 100e3, creator: r.body.creator === true,
+  sh.auth = {ticket: r.body.ticket, char: Number(r.body.char), name: whTxt(r.body.name, 40), corp: Number(r.body.corp) || 0, alliance: Number(r.body.alliance) || 0, exp: Number(r.body.exp) || Date.now() + 100e3, creator: r.body.creator === true, admin: r.body.admin === true,
     own, bad: bad.concat(T.miss), key};
   return sh.auth;
 }
@@ -40239,6 +40240,7 @@ function shForget(id, left){
 // panel; your own map shows a Private tag there. Icons of our own drawing; the share icon is the page's own (WH_SHARE_SVG)
 const SH_CHEV = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"/></svg>';
 const SH_PLUS_SVG = '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>';
+const SH_ADMIN_SVG = '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 13V9M8 13V4M13 13V7"/></svg>';   // 096: the server's usage page (admins only)
 const SH_LINK_SVG = '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 9.4a2.8 2.8 0 0 0 4 0l2.2-2.2a2.8 2.8 0 0 0-4-4l-.9.9"/><path d="M9.4 6.6a2.8 2.8 0 0 0-4 0L3.2 8.8a2.8 2.8 0 0 0 4 4l.9-.9"/></svg>';
 const SH_OK_SVG = '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
 const SH_ADDM_SVG = '<svg width="17" height="16" viewBox="0 0 17 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6.5" cy="5.2" r="2.6"/><path d="M1.5 14c.5-3 2.6-4.6 5-4.6s4.5 1.6 5 4.6"/><path d="M14 4.5v5M11.5 7h5"/></svg>';   // the Member icon with a + (the owner)
@@ -40296,6 +40298,7 @@ function shPaintTop(){
 function shPaint(){ shPaintTop(); shPaintPops(); if(typeof renderEveTab === 'function') renderEveTab(); }
 function shPopsHtml(){
   return `<div class="wh-pop sh-left" data-pop="maps" role="dialog" aria-label="Maps" hidden><div class="wh-poph">Maps<span class="hm-hr">`
+    + `<button type="button" class="sh-ico" data-sh="admin" aria-label="Server usage" title="Shared maps server: usage and how many are on (opens a page; admins only)" hidden>${SH_ADMIN_SVG}</button>`
     + `<button type="button" class="sh-ico" data-sh="newform" aria-expanded="false" aria-label="New shared map" title="New shared map">${SH_PLUS_SVG}</button>`
     + `<button type="button" class="sh-ico" data-sh="joinform" aria-expanded="false" aria-label="Join with a link" title="Join a shared map with its invite link">${SH_LINK_SVG}</button><button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></span></div><div data-sh-maps></div></div>`
     + `<div class="wh-pop sh-left" data-pop="live" role="dialog" aria-label="Shared map" hidden><div class="wh-poph"><span class="sh-ph"><span class="sh-title" data-sh-title></span><span class="it-gtag" data-sh-role></span></span><span class="hm-hr">`
@@ -40305,6 +40308,7 @@ function shPopsHtml(){
 function shPaintPops(){
   const el = whS && whS.el; if(!el || sh.swap) return;
   const M = el.querySelector('.wh-pop[data-pop="maps"]');
+  if(M) M.querySelector('[data-sh="admin"]').hidden = !(sh.auth && sh.auth.admin);   // 096
   if(M && !M.hidden){ M.querySelector('[data-sh-maps]').innerHTML = shMapsHtml(); for(const [a, f] of [['newform', 'new'], ['joinform', 'join']]){ const b = M.querySelector('[data-sh="' + a + '"]'); b.setAttribute('aria-expanded', String(sh.form === f)); } }
   const L = el.querySelector('.wh-pop[data-pop="live"]'), m = shFront(); if(!L) return;
   if(!m){ if(!L.hidden){ L.hidden = true; } return; }
@@ -40431,12 +40435,19 @@ async function shMine(){   // D14a: the maps your lists let you into, asked when
   finally{ sh.mineBusy = false; }
   shPaintPops();
 }
+// 096 (D16-D18): the server's caps on maps; it says which character is full, and the number (its settings may change it)
+function shCapText(b){
+  const n = Number.isInteger(b.max) && b.max > 0 ? b.max : 0, c = chList().find(x => x.id === b.char);
+  if(b.err === 'server-full') return `The map server is full (${n || 'its limit'} maps). Ask the owner, or delete a map you don’t use.`;
+  return `${c ? c.name + ' is' : 'You’re'} an Admin of ${n || 'too many'} shared maps, the most one character can have. Delete one to make another.`;
+}
 async function shCreate(){
   const i = whS.el.querySelector('[data-sh-name]'), name = (i && i.value || '').replace(/\s+/g, ' ').trim().slice(0, 32); if(!name){ if(i) i.focus(); return; }
   sh.note = '';
   try{
     const a = await shAuth(); if(!a.creator){ sh.note = ''; shPaintPops(); return; }
     const r = await shFetch('/maps', {ticket: a.ticket, name});
+    if(r.status === 403 && (r.body.err === 'map-cap' || r.body.err === 'server-full')){ sh.note = withCode(shCapText(r.body), 'WH-04'); shPaintPops(); return; }
     if(r.status !== 200 || !SH_ID_RX.test(r.body.id || '')){ sh.note = withCode(`The map server couldn’t make it (${r.status}${r.body.err ? ' ' + String(r.body.err).slice(0, 30) : ''}).`, 'WH-04'); shPaintPops(); return; }
     const L = shList(); L.maps.push({id: r.body.id, name}); shListSave();
     shOpen(r.body.id, name); shLivePop(); whMsg(`Made ${name}. Add who may open it to its access list, then send them its invite link (the share icon).`, true);
@@ -40475,6 +40486,7 @@ function shClick(ev){
   if(t.dataset.shSec){ if(sh.q) return true; const r = t.dataset.shSec; if(sh.col.has(r)) sh.col.delete(r); else sh.col.add(r); shPaintPops(); const n = whS.el.querySelector('[data-sh-sec="' + CSS.escape(r) + '"]'); if(n) n.focus(); return true; }
   if(t.dataset.shRm){ shAclSend(m, shAclAt(m, t.dataset.shRm), null); return true; }
   const a = t.dataset.sh;
+  if(a === 'admin'){ try{ window.open('admin.html', '_blank', 'noopener'); }catch(e){ } return true; }   // 096: our own page, so no leaveAsk
   if(a === 'newform' || a === 'joinform'){ const f = a === 'newform' ? 'new' : 'join'; sh.form = sh.form === f ? '' : f; sh.note = ''; if(f === 'new' && sso.who) shAuth().then(shPaintPops, () => {}); shPaintPops(); const i = whS.el.querySelector(f === 'new' ? '[data-sh-name]' : '[data-sh-link]'); if(i) i.focus(); return true; }
   if(a === 'new'){ shCreate(); return true; }
   if(a === 'join'){ shJoin(); return true; }
@@ -40742,6 +40754,21 @@ function shTrk(id){ if(!sh.trk) sh.trk = new Map(); let t = sh.trk.get(id); if(!
 function shTrackSet(id, on){
   const T = shTrack(); if(on) T.add(id); else { T.delete(id); if(sh.trk) sh.trk.delete(id); }
   shTrackSave(); shTrackArm(); shTrackHere(); chTrkPump(); shPilSetPaint(); itMapRefresh(); if(whS && whS.el){ whS.drawKey = ''; whPaint(true); }   // 092 (D3)   // 110: Intel's map marks them
+}
+// 096 (D14): admin.html can't log in by itself (EVE sends a login back to the site's root only), so it asks the open tabs of this browser for a
+// ticket. A tab says at once that it's asking (the login renewals may take a while), then sends its shared-maps ticket only when the server
+// calls one of its characters an admin; the server checks that again. Same origin only (BroadcastChannel), nothing in an address
+function shAdminArm(){
+  if(!shHost() || typeof BroadcastChannel !== 'function') return;
+  let bc; try{ bc = new BroadcastChannel('tv-admin'); }catch(e){ return; }
+  const k = Math.random().toString(36).slice(2);
+  bc.onmessage = async (e) => {
+    if(!e.data || e.data.t !== 'need') return;
+    if(!sso.who && !sso.retP){ bc.postMessage({t: 'login', k}); return; }
+    bc.postMessage({t: 'wait', k});
+    try{ const a = await shAuth(); bc.postMessage(a.admin ? {t: 'tk', k, ticket: a.ticket} : {t: 'noadmin', k}); shPaintPops(); }
+    catch(err){ bc.postMessage(sso.who ? {t: 'fail', k, why: withCode(err.message, errorCodeOf(err))} : {t: 'login', k}); }
+  };
 }
 function shTrackArm(){
   const want = shTrack().size > 0 && !!(it && it.dir);
@@ -41256,7 +41283,7 @@ function whOnSwitch(tab){
   document.addEventListener('visibilitychange', () => { whLocArm(); if(document.visibilityState !== 'hidden') whPaint(); });
   tmInit(); whMark();
   whLinkOpen(); addEventListener('hashchange', whLinkOpen);   // 059 (P18)
-  shLinkOpen(); addEventListener('hashchange', shLinkOpen); shTrackArm();   // 090: an invite link (D13); Your characters' tracking
+  shLinkOpen(); addEventListener('hashchange', shLinkOpen); shTrackArm(); shAdminArm();   // 090: an invite link (D13); Your characters' tracking
 })();
 </script>
 

@@ -107,6 +107,7 @@ SKIP_LINE = re.compile(r'class="build-tag"')   # the version tag changes every d
 # Files other than index.html: (glob, areas), first match wins
 FILES = [
     ('index.html', None),
+    ('admin.html', ['wh']),   # build queue 096: the map server's usage page; admin_page_check is one of the Wormholes area's
     ('tools/page_checks/*', 'pagecheck'),
     ('regression_suite/*', [CHAIN, 'calc']),
     # build queue 035 (found in 034): the patch-day report and its check are tools only (the page never reads them); the check is a
@@ -347,6 +348,7 @@ def self_test(root):
         ('tools/sde_change_report.py', []), ('tools/independent_checks/check_sde_change_report.py', []),
         ('tools/independent_checks/check_resist.py', [CHAIN, 'calc']), ('tools/gen_resist_table.py', [CHAIN, 'calc']),
         ('tools/jump_table_update.py', ['intel']), ('tools/something_new.py', [ALL]),
+        ('admin.html', ['wh']),   # 096
         ('server/worker.mjs', []), ('server/core/room.mjs', []), ('server/test/worker.test.mjs', []),   # 089
         ('tools/handtest/handtest.cmd', []), ('tools/handtest/handtest.html', []), ('tools/handtest/README.md', []),   # the hand test helpers
     ]

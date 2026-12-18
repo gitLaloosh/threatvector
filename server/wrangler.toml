@@ -2,7 +2,7 @@
 # Two environments, each its own Worker with its own maps: test (the page at http://localhost:8000, the localhost EVE app) and live
 # (threatvector.space, the live EVE app). The client IDs are the page's own public ones (index.html SSO_APPS).
 # Secrets are set with Wrangler, never written here: TICKET_SECRET (a long random string) and CREATORS (the character ids allowed to make
-# maps, comma-separated: an id in this public repo would name a character).
+# maps, comma-separated: an id in this public repo would name a character); for the usage page (096) ADMINS, CF_API_TOKEN and CF_ACCOUNT_ID.
 name = "threatvector-maps"
 main = "worker.mjs"
 compatibility_date = "2026-11-01"

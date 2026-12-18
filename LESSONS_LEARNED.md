@@ -1574,6 +1574,12 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   Where the plan is wrong, say so in the pull request so the plan gets corrected. See also #118.
 - **Made a rule for planners too (2026-11-08, the owner: "let's force planners to learn from it as well"):** it lives in one place,
   the build queue README's "Facts from outside the project carry their source", enforced by `tools/check_plan_sources.py`.
+- **Again in build queue 096 (v2026.12.17.3, found at the build review):** the usage page's plan read storage from Cloudflare's dataset for
+  key-value objects, which is empty for SQLite-backed ones like ours, and counted every WebSocket message as a request where the bill counts 20
+  as one. One bar would always have read 0 and one too high, and the stand-in, answering as the plan said, would have passed both. A number a
+  provider counts needs the kind of thing it counts and its unit checked too; ask each dataset on its own, so a wrong name costs one number;
+  and compare with the provider's own dashboard at the hand test. Also there: the plan's prototype told the Directory its counts from `alarm()`,
+  hourly when it was written; by the build the alarm ran as often as every 5 s (LESSON #197). Re-check what a prototype's hook is called by.
 
 ## 146. Measure rows in a scroll box against the box itself: make it positioned, and never take a sticky row's offsetTop
 
