@@ -161,7 +161,7 @@ NPCF = {}   # killmail id: zKillboard's npc flag, or 'absent' (not sent)
 N2T = NOW - 3 * H
 NPC_CORP, NPC_CHAR = 1000127, 3019500
 def npc_att(n=1, dmg=5000): return [{'corporation_id': NPC_CORP, 'ship_type_id': B['Gila'], 'damage_done': dmg, 'final_blow': j == 0, 'security_status': 0} for j in range(n)]
-def ply_att(cids, dmg=900): return [{'character_id': c, 'corporation_id': 98200001, 'alliance_id': ENEMY, 'ship_type_id': B['Muninn'], 'damage_done': dmg, 'final_blow': j == 0, 'security_status': 0} for j, c in enumerate(cids)]
+def ply_att(cids, dmg=900, fb=True): return [{'character_id': c, 'corporation_id': 98200001, 'alliance_id': ENEMY, 'ship_type_id': B['Muninn'], 'damage_done': dmg, 'final_blow': fb and j == 0, 'security_status': 0} for j, c in enumerate(cids)]
 W_EV = []   # (t, 'k'|'l', attackers, victim id, victim hull, sys, flag)
 for i in range(3): W_EV.append((N2T + i * 120, 'k', [{'character_id': W[j], 'corporation_id': CORP2, 'alliance_id': ALLY2, 'ship_type_id': B['Ferox'], 'weapon_type_id': B['Ferox'], 'damage_done': 900, 'final_blow': j == 0, 'security_status': 0} for j in range(3)], EN[30 + i], 'Caracal', SY[1], False))
 W_EV.append((N2T + 60, 'l', ply_att(EN[30:33]), W[1], 'Ferox', SY[1], False))                                    # B
@@ -169,7 +169,7 @@ W_EV.append((N2T + 180, 'l', npc_att(3), W[2], 'Ishtar', SY[1], True))          
 W_EV.append((N2T - 2 * H, 'l', npc_att(2), W[3], 'Gila', SY[2], True))                                           # D
 W_EV.append((N2T - 4 * H, 'l', [{'corporation_id': 98200001, 'alliance_id': ENEMY, 'ship_type_id': B['Raven'], 'damage_done': 9000, 'final_blow': True, 'security_status': 0}], W[4], 'Ferox', SY[3], 'absent'))   # E
 W_EV.append((N2T - 6 * H, 'l', [{'character_id': NPC_CHAR, 'corporation_id': 1000125, 'ship_type_id': B['Gila'], 'damage_done': 9000, 'final_blow': True, 'security_status': 0}], W[5], 'Ferox', SY[4], 'absent'))   # F
-W_EV.append((N2T - 8 * H, 'l', npc_att(24, 1000) + ply_att([EN[33]], 1), W[6], 'Ferox', SY[0], False))          # G
+W_EV.append((N2T - 8 * H, 'l', npc_att(24, 1000) + ply_att([EN[33]], 1, False), W[6], 'Ferox', SY[0], False))          # G
 W_EV.sort(key=lambda e: e[0])
 W_K, W_L = [], []
 wid = 133000000
@@ -679,6 +679,8 @@ def s_npc(b, html):
     if d['npc'] != 3 or ', 3 to NPCs left out.' not in d['tip']: out.append(f'the heading\'s hover: ", 3 to NPCs left out" (D1): {d["npc"]} {d["tip"]!r}')
     tr = pg.evaluate(f"() => {{ const e = zkbPilotMem.get(`${{ZKB}}/losses/allianceID/{ALLY2}/`); return e ? e.data.map(x => [x.victim.character_id, x.zkb.npc, x.attackers.length]) : null; }}")
     want = {W[1]: False, W[2]: True, W[3]: True, W[4]: False, W[5]: True, W[6]: False}
+    g20 = pg.evaluate(f"() => {{ const e = zkbPilotMem.get(`${{ZKB}}/losses/allianceID/{ALLY2}/`); const g = e && e.data.find(x => x.victim.character_id === {W[6]}); return g ? [g.attackers.length, g.attackers.some(a => a.character_id), kmNpc(g)] : null; }}")
+    if g20 != [20, False, True]: out.append(f'G as kept: 20 attackers, its player not among them, so the rule on what was kept says NPC (zKillboard\'s flag decides): {g20}')
     if not tr or any(want.get(v) is not n for v, n, _ in tr) or not any(v == W[6] and a == 20 for v, _, a in tr):
         out.append(f'the kept losses carry npc (zKillboard\'s, else from every attacker: G\'s player is past the kept 20): {tr}')
     u = pg.evaluate(f"""() => [kmNpcOf({{tl: 1, victim: {{character_id: {W[0]}, corporation_id: {CORP2}}}, attackers: [{{corporation_id: 1000127}}], zkb: {{hash: 'x', totalValue: 1}}}}),
