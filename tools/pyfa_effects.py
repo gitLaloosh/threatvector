@@ -27,10 +27,21 @@ Example:
     for coll, meth, args, kw in calls: print(coll, meth, args, kw)
 """
 import re, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # run on its own with -I (--self-test)
 from pyfa_sde import *
 
-def load_effects():
+EOS_IMPORT_RX = re.compile(r'^from (eos\.\S+) import (.*)$', re.M)
+
+def load_effects(helpers=True):
+    """pyfa's eos/effects.py executed with its eos imports replaced.
+    Build queue 102 (pyfa v2.71.0, LESSON #203): pyfa moved the Reactive Armor Hardener's body into
+    eos/utils/reactiveHardener.py (`from eos.utils.reactiveHardener import applyReactiveHardener`). This loader stubbed
+    every eos import by name, so that name was missing, Effect4928 and the new Effect13096 raised NameError in every
+    generator and the oracle, and gen_resist_table still printed "up to date". Now an eos/utils helper that imports
+    nothing from eos itself is executed as pyfa wrote it, and a name effects.py imports that is neither run nor stubbed
+    stops the loader here instead of failing quietly in each handler. helpers=False is the self-test's mutant."""
     src = open(os.path.join(PYFA_SRC, 'eos', 'effects.py')).read()
+    imports = EOS_IMPORT_RX.findall(src)
     src = re.sub(r'^(import eos\.config|from eos\.\S+ import .*)$', r'# \1', src, flags=re.M)
     class _Any:
         def __getattr__(self, k): return _Any()
@@ -38,10 +49,43 @@ def load_effects():
     ns = {'eos': _Any(), 'calculateRangeFactor': lambda *a, **k: 1, 'FittingModuleState': _Any(),
           'FitSystemSecurity': _Any(), 'SpoolType': _Any(), 'SpoolOptions': _Any(),
           'calculateSpoolup': lambda *a, **k: (0, 0, 0), 'resolveSpoolOptions': lambda *a, **k: None}
+    wanted = []
+    for mod, names in imports:
+        names = [n.strip() for n in names.split(',')]
+        if any(' ' in n or '(' in n or not n for n in names):
+            raise SystemExit(f'pyfa_effects: effects.py imports "{", ".join(names)}" from {mod} in a form this loader does not read')
+        wanted += [(mod, n) for n in names]
+        path = os.path.join(PYFA_SRC, *mod.split('.')) + '.py'
+        if not helpers or not mod.startswith('eos.utils.') or not os.path.exists(path): continue
+        hsrc = open(path).read()
+        if re.search(r'^\s*(from|import)\s+eos\b', hsrc, re.M): continue   # depends on eos itself: stubbed above (spoolSupport)
+        hns = {'__name__': mod}
+        exec(compile(hsrc, path, 'exec'), hns)
+        for n in names:
+            if n not in ns: ns[n] = hns[n]
+    missing = [f'{n} (from {m})' for m, n in wanted if n not in ns]
+    if missing:
+        raise SystemExit(f'pyfa_effects: effects.py imports {", ".join(missing)}, which this loader neither runs nor stubs: '
+                         'every handler using it would fail with NameError (LESSON #203). Run the helper or stub it in load_effects().')
     exec(compile(src, 'effects.py', 'exec'), ns)
     return {int(k[6:]): v for k, v in ns.items() if k.startswith('Effect') and k[6:].isdigit()}
 
 EFFECTS = load_effects()
+
+def reactive_hardeners():
+    """{effectId: layer} for every pyfa handler that calls eos/utils/reactiveHardener.applyReactiveHardener (build queue 102):
+    read from the handler's own code (the name it calls and the one layer string it passes), never typed by hand. pyfa
+    v2.71.0: 4928 'armor' (Reactive Armor Hardener), 13096 'shield' (True Sansha Reactive Shield Hardener)."""
+    out = {}
+    for eid, cls in EFFECTS.items():
+        h = getattr(cls, 'handler', None)
+        code = getattr(h, '__code__', None) or getattr(getattr(h, '__func__', None), '__code__', None)
+        if not code or 'applyReactiveHardener' not in code.co_names: continue
+        layers = [c for c in code.co_consts if c in ('shield', 'armor', 'hull')]
+        if len(layers) != 1:
+            raise AssertionError(f'effect {eid}: calls applyReactiveHardener with layer(s) {layers}: read its handler')
+        out[eid] = layers[0]
+    return dict(sorted(out.items()))
 skillId = {}
 for _k, _v in types.items():
     if groups[str(_v['groupID'])]['categoryID'] == 16: skillId.setdefault(name(_k), int(_k))
@@ -276,3 +320,32 @@ def carriers():
         if not v.get('published'): continue
         for e in td.get(t, {}).get('dogmaEffects', []): out.setdefault(e['effectID'], []).append(int(t))
     return out
+
+def self_test():
+    """--self-test (build queue 102, LESSON #203; a fast lint): the loader runs pyfa's helpers, so every reactive hardener
+    handler runs and multiplies its own layer's resonances into the ship ('preMul', as pyfa); and its mutant, the loader
+    without helpers, must stop at load time instead of letting the handlers fail one by one."""
+    problems = []
+    rh = reactive_hardeners()
+    if not rh: problems.append('no handler calls applyReactiveHardener (pyfa before v2.71.0? then this test has nothing to hold)')
+    for eid, layer in rh.items():
+        # The recorder's module has no damage pattern, so the handler returns before touching the ship; pyfa's 'disable'
+        # branch multiplies the hardener's own resonances into its layer, which shows which layer the handler works on.
+        Src.reactiveHardenerPatternOverride = 'disable'
+        try: calls, err = run(eid, 'module')
+        finally: del Src.reactiveHardenerPatternOverride
+        if err: problems.append(f'effect {eid} ({layer}) failed to run: {err}'); continue
+        hit = sorted({str(a[0]) for coll, meth, a, kw in calls if coll == 'ship' and meth == 'multiplyItemAttr'
+                      and kw.get('penaltyGroup') == 'preMul' and str(a[0]).startswith(layer)})
+        want = sorted(f'{layer}{d}DamageResonance' for d in ('Em', 'Thermal', 'Kinetic', 'Explosive'))
+        if hit != want: problems.append(f'effect {eid}: multiplies {hit} into the ship, expected {want}')
+    try:
+        load_effects(helpers=False)
+        problems.append('mutant survived: the loader without helpers loaded effects.py')
+    except SystemExit as ex:
+        if 'applyReactiveHardener' not in str(ex): problems.append(f'mutant stopped for another reason: {ex}')
+    print(f'pyfa_effects self-test: reactive hardeners {rh}; ' + ('; '.join(problems) if problems else 'ok'))
+    return 1 if problems else 0
+
+if __name__ == '__main__' and '--self-test' in sys.argv:
+    sys.exit(self_test())

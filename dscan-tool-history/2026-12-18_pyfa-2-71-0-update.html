@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-18 — pyfa v2.71.0: the True Sansha Reactive Shield Hardener, the update tools' silent pass, Wightstorm boosters, CCP data 3798390</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>pyfa v2.71.0: the True Sansha Reactive Shield Hardener, the update tools' silent pass, Wightstorm boosters, CCP data 3798390</h1>
+<p><span class="tag">Calculation</span><span class="tag">pyfa update</span> 2026-12-18 &middot; <code>v2026.12.18.1</code> &middot; branch <code>102-pyfa-2-71</code> &middot; build queue 102 (plan <code>roadmap/pyfa-2-71-update-plan.md</code>)</p>
+
+<h2>Why</h2>
+<ul>
+<li>pyfa v2.71.0 (<code>3cc02d7</code>, 2026-12-08) was out; the page was verified against v2.70.1 (<code>7e6b50c</code>). The owner's decisions at planning (2026-12-12): "v2.71.0 (Recommended)" (D1), "Port it now (Recommended)" (D2, the shield hardener), "Ignore description changes (Recommended)" (D3, the speed check), screenshots from his own pyfa for the hand test (D4), and overheating "out of scope but prioritize support for overheating" (D5).</li>
+<li>At the build review (2026-12-18) pyfa had nothing newer (master one commit past the tag, effect descriptions only) and EVE's newest build was still 3798390.</li>
+</ul>
+
+<h2>What changed in pyfa (v2.70.1 &rarr; v2.71.0)</h2>
+<ul>
+<li><b>Reactive hardeners</b> (<code>b79aaae</code>): the Reactive Armor Hardener's body moved into <code>eos/utils/reactiveHardener.py</code> (<code>applyReactiveHardener(fit, module, layer)</code>), unchanged but for the layer and the <code>'disable'</code> branch's keywords; Effect4928 calls it with <code>'armor'</code>, the new Effect13096 with <code>'shield'</code> on one module, the True Sansha Reactive Shield Hardener (type 98817). <code>rahPatternOverride</code> became <code>reactiveHardenerPatternOverride</code>.</li>
+<li><b>CCP data 3724492 &rarr; 3798390</b> (<code>1dd8e0c</code>), the build the page's changed-items list waited on.</li>
+<li><b>Wightstorm boosters</b> (<code>951e560</code>): Effect8291 (afterburner <code>speedFactor</code> + <code>speedFBonus</code>) on the Cetana boosters; Effect5189 (laser tracking) and others now also on boosters.</li>
+<li><b>The Cryonic set</b> (<code>b6b783c</code>, Effect13082&ndash;13095) and the Volatile Ice Storm (<code>a16df1c</code>): overheating only, out of scope (D5).</li>
+</ul>
+
+<h2>The first step: <code>pyfa_update_check.py --run</code> against v2.71.0, before any change</h2>
+<p>Against the page and tools as they were on <code>main</code> (<code>4c4210a</code>), 16 steps failed. Expected from the plan: the speed table (Effect6730/6731's docstrings), the implant table (crash on booster effect 3196), the module-state table (13082, 13096), the Synchronizer table (5 problems), the Intel tables (two ship names) and the regression suite only through those. Not in the plan's dry run, all from the oracle silently skipping the armor hardener: resists (8 of 295 fits), modes (9), every golden fit (8), projected webs / painters / scram (8), neutralizers / nosferatu (8), the damage chart (2), the matchup strip (1). And "resist tables: up to date", the silent pass below.</p>
+<p>After the build: every generator up to date, resists 0 of 302 fits, speed 0 (302), implants 0 (23), EWAR 0, modes 0, projected 0, neutralizers 0, damage chart 0, matchup 0, every golden fit 0 (302), the effect-table audit clean, the regression suite ALL PASS.</p>
+
+<h2>A gap in our own tools, fixed first (LESSON #203)</h2>
+<p><code>tools/pyfa_effects.load_effects()</code> replaced every eos import in effects.py with a stub of known names. pyfa's new helper name wasn't one, so 4928 and 13096 failed with <code>NameError</code> in every generator and in the oracle, <code>gen_resist_table</code> counted them among its "unrelated handler errors" (29 &rarr; 31) and still printed "up to date", and the oracle skipped the armor hardener. Now:</p>
+<ul>
+<li>the loader runs each <code>eos/utils</code> helper effects.py imports when the helper needs nothing else from eos (<code>reactiveHardener.py</code>), and stops when an imported name is neither run nor stubbed;</li>
+<li><code>pyfa_effects.reactive_hardeners()</code> reads <code>{effect: layer}</code> from each handler's own code; <code>gen_resist_table</code> writes it as <code>REACTIVE_HARDENERS</code> and stops if one of them fails to run;</li>
+<li><code>pyfa_effects.py --self-test</code> (a fast lint in <code>run_checks.py</code>) runs both hardeners and the loader's mutant without helpers;</li>
+<li>the oracle's module carries <code>reactiveHardenerPatternOverride</code> beside the old name.</li>
+</ul>
+
+<h2>What was done</h2>
+<ul>
+<li><b>Pinned pyfa v2.71.0</b>, data 3798390 (the manifest's <code>pyfa</code> block, PYFA_CORE.md). <code>GAME_DATA_PENDING</code> verified 3798390, nothing pending: the "Changed in EVE's update" notes stop.</li>
+<li><b>resist-calc</b> (PYFA CORE): each reactive hardener runs <code>pyfaRahAverage</code> on its own layer, late, its average joining that layer's <code>'preMul'</code> group, from <code>REACTIVE_HARDENERS</code> (4928 armor, 13096 shield). <code>RAH_EFFECT_ID</code>, the unused <code>RAH_GROUP_NAME</code> and <code>isRAH</code> went.</li>
+<li><b>Module states</b>: <code>EFFECT_STATE_TYPE</code> gains 13096 'a' (the shield hardener works only when active) and 13082 'o'.</li>
+<li><b>Implants</b>: <code>gen_implant_table</code> skips rows on <code>heatDamage</code> (overheating only; the Wightstorm Sunyata's Effect3196 had crashed it) and adds <code>booster:8291</code> and <code>booster:5189</code>.</li>
+<li><b>Synchronizers</b>: <code>gen_sync_table</code> follows each set's bonus through every handler that reads it and skips a set that ends only in overheat attributes read only by overheat effects (the Cryonic set); anything else that reads it stays a problem. A mutant (overload attributes not counted as overheat) brings back its 5 problems. The tables are unchanged.</li>
+<li><b>Speed</b>: <code>gen_speed_table</code> hashes Effect6730/6731's code without the docstring (D3): v2.71.0 changed only their "Used by" counts. The new hash is the same at v2.70.1 and v2.71.0.</li>
+<li><b>Intel tables</b>: two ships' Chinese names (Hematos, Pacifier).</li>
+<li><b>Seven constructed goldens</b> (pyfa v2.71.0's handlers through the oracle; the unrounded values through <code>compare_resists</code>, <code>compare_speed</code>, <code>compare_implants</code>, <code>compare_fit_stats</code>): a Drake with the True Sansha Reactive Shield Hardener active, online, with a Multispectrum Shield Hardener II and Damage Control II, and with a Reactive Armor Hardener; a Rifter with an afterburner and a Wightstorm Cetana Booster IV; a Punisher's laser with a Wightstorm Manasikara Booster IV; an Omen with a Medium True Sansha Synchronizer counting the shield hardener. All but the online one and the Omen's Synchronizer bonus pins failed on the build before (the Omen's capacitor drain too).</li>
+<li><b>A bug from build queue 035, found by the Omen golden</b> (LESSON #182, again): the True Sansha Synchronizer's afterburner cap-need penalty (Effect13005, +400%) sat in <code>SIEGE_FAMILY_REMOTE_REP_EFFECTS</code>, which the page reads only for siege modules, so an afterburner beside one needed 22.5 GJ a cycle instead of pyfa's 112.5. Moved to <code>MODULE_ATTR_MOD_EFFECTS</code> (PYFA CORE <code>cap-rep-effect-tables</code>); <code>audit_effect_tables.py</code> now refuses a siege-table row for an effect any other item carries. The Omen pins its capacitor drain, 19.2 GJ/s (7.2 before).</li>
+<li><b>Re-locked</b> (<code>check_pyfa_core.mjs --update</code>, after each section's verify commands): <code>resist-calc</code>, <code>implant-calc</code>, <code>cap-rep-effect-tables</code>, <code>module-state-tables</code>.</li>
+<li><b>Mutants run by hand</b> (none kept as code beyond the loader's self-test): the loader without helpers (stops at load), the Cryonic check without overload attributes (5 problems back), a code change to Effect6731 (the speed generator fails), the Synchronizer row back in the siege table (the audit says MISSING, <code>compare_fit_stats</code> 1 mismatch).</li>
+<li>Info text: the Resistances panel (<code>rs</code>) says "a reactive hardener (armor or shield)". METHODOLOGY.md, DEVIATIONS.md (its damage-profile row covers both hardeners; no new row), tools/README.md.</li>
+</ul>
+
+<h2>For the owner</h2>
+<ul>
+<li>Update your own pyfa to v2.71.0; Help &rarr; About must show EVE data 3798390 before comparing screenshots (LESSON #10).</li>
+<li>The hand test is in the pull request: the True Sansha Reactive Shield Hardener's resists, and a Wightstorm Cetana Booster with an afterburner, beside pyfa. That the hardener's resists in the game match pyfa is not checked here (in-game Show Info).</li>
+<li>Overheating stays out (D5); its backlog item is High.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<p>LESSON #203: a reference tool that counts a handler's error as "unrelated" passes the very pyfa update that breaks it. Read the error count after every pyfa update, not only the verdict; a loader that stubs imports must fail on a name it neither runs nor stubs; a handler the page ports itself must never be counted as unrelated.</p>
+</body>
+</html>

@@ -32,6 +32,8 @@ Asserted, so a pyfa change that breaks the model fails here instead of producing
   * every rig effect runs 'early', is carried only by 'Rig Synchronizer' types, reads one rigSet...Bonus, and makes only
     self.increaseItemAttr(attr, +/-bonus) calls with no keyword; every rig bonus has a writer and every writer a rig;
   * nothing else in pyfa writes a rigSet...Bonus or rigSet...Module attribute (so the page may read them unmodified).
+Skipped and reported (build queue 102): a set whose rigSet...Bonus, followed through every handler that reads it, ends only
+in overheat attributes read only by 'overheat' effects (pyfa v2.71.0's Cryonic set): overheating isn't modelled.
 """
 import sys, os, re, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -54,6 +56,56 @@ old = counting_effects(pool)
 for eid in old: problems.append(f'effect {eid} {ename(eid)}: sums an attribute over fit.modules -- pyfa v2.70.0\'s Synchronizer shape is back: rebuild this table')
 
 found = sync_effects(pool)
+
+# Build queue 102 (pyfa v2.71.0, its b6b783c): the Cryonic set. Its modules write rigSetCryostormBonus into the Cryonic
+# Synchronizers like the other sets, but the rig MULTIPLIES a per-module value by it (Effect13092) and the result only
+# raises the Cryonic modules' overheat bonuses (cryostormOverloadBonus -> overload..., heatDamage). The page doesn't model
+# overheating (module-state plan D5; the owner, 2026-12-12: "out of scope but prioritize support for overheating"), so a
+# set is skipped here when following its bonus attribute through pyfa's handlers ends only in overheat attributes, which
+# only 'overheat' effects read. Anything else that reads it is a problem, so a set that starts to matter outside overheating
+# fails this generator instead of being skipped.
+def overheat_attr(n): return n.startswith('overload') or n == 'heatDamage'
+FILTERED = ('modules', 'drones', 'fighters', 'charges')
+reads, writes = {}, {}
+for eid in pool:
+    calls, err = run(eid, 'module')
+    if err or not calls: continue
+    for coll, meth, a, kw in calls:
+        if not a or meth == 'getModifiedItemAttr' or coll in ('cond',): continue
+        filt = coll in FILTERED and len(a) > 1
+        writes.setdefault(eid, set()).add(str(a[1]) if filt else str(a[0]))
+        for x in (a[2:] if filt else a[1:]):
+            for n in re.findall(r'a:(\w+)', repr(x)): reads.setdefault(n, set()).add(eid)
+def chain(bonus):
+    """(effects reached, the attributes it ends in, problems) following `bonus` through every handler that reads it."""
+    effs, ends, bad, seen, todo = set(), set(), [], {bonus}, [bonus]
+    while todo:
+        n = todo.pop()
+        if n != bonus and overheat_attr(n):
+            ends.add(n)
+            other = sorted(e for e in reads.get(n, ()) if 'overheat' not in etype(e))
+            if other: bad.append(f'{n} is read by {other} (not overheat effects)')
+            continue
+        if not reads.get(n):
+            ends.add(n)
+            if not overheat_attr(n): bad.append(f'ends in {n}, not an overheat attribute')
+            continue
+        for e in reads[n]:
+            effs.add(e)
+            for w in writes.get(e, ()):
+                if w not in seen: seen.add(w); todo.append(w)
+    return effs, ends, bad
+overheatSets = {}
+for bonus in sorted({b for r in found['rigs'].values() for b in r['bonus']}):
+    effs, ends, bad = chain(bonus)
+    if not bad and ends: overheatSets[bonus] = (sorted(effs), sorted(ends))
+overheatEffects = set()
+for bonus, (effs, ends) in overheatSets.items():
+    ws = sorted(e for e in writes if bonus in writes[e])
+    overheatEffects |= set(effs) | set(ws)
+    print(f'  skipped (overheat only, not modelled): {bonus}: written by {ws}, read through {effs}, ends in {ends}')
+found['rigs'] = {e: r for e, r in found['rigs'].items() if e not in overheatEffects}
+found['writers'] = {e: w for e, w in found['writers'].items() if e not in overheatEffects}
 syncTypes = sorted(int(t) for t, v in types.items() if v.get('published') and gname(t) == GROUP)
 modulePool = sorted(int(t) for t, v in types.items() if v.get('published') and cat(t) == 7)
 
@@ -94,7 +146,7 @@ for b in sorted(wb - rb): problems.append(f'{aname(b)}: written by faction modul
 
 # Nothing else may write a rigSet...Bonus or rigSet...Module attribute.
 for eid in sorted(e for e in EFFECTS if e in carr):
-    if str(eid) in writers: continue
+    if str(eid) in writers or eid in overheatEffects: continue
     for ctx in ('module', 'ship', 'skill', 'charge'):
         calls, err = run(eid, ctx)
         if err: continue

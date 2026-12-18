@@ -21,10 +21,12 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
   - Shield and Armor Compensation skills at V.
 - **Stacking penalties** follow pyfa's groups:
   - hardeners, amplifiers and rigs penalize each other;
-  - Damage Control, a Bastion Module and a Reactive Armor Hardener penalize each other in a separate group;
+  - Damage Control, a Bastion Module and a reactive hardener (the Reactive Armor Hardener, or the True Sansha Reactive
+    Shield Hardener on the shield) penalize each other in a separate group;
   - hull bonuses aren't penalized.
-- **Reactive Armor Hardener:** simulated exactly as pyfa does by default, against an even 25% per type incoming
-  profile, after every other resist source. Its real split depends on the incoming damage, which a killmail can't
+- **Reactive hardeners** (the Reactive Armor Hardener, and since pyfa v2.71.0 the True Sansha Reactive Shield Hardener on
+  the shield): simulated exactly as pyfa does by default, each on its own layer, against an even 25% per type incoming
+  profile, after every other resist source. Their real split depends on the incoming damage, which a killmail can't
   reveal.
 - **Polarized weapons:** a fitted Polarized weapon sets every resist to 0%, as in the game.
 - **Hit points:**

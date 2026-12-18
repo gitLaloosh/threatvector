@@ -20,8 +20,12 @@ Tables written (JSON blobs between `const NAME = ` and `;`):
   MODE_ITEMS {hullId: {modeKey: [modeTypeId, [effectIds], {attrId: value}]}} for every hull with
     modes (pyfa Ship.__getModeItems: Tactical Destroyers + Anhinga); the engine reads the selected
     mode's effects through RESIST_EFFECTS.
-Skipped and reported: the Reactive Armor Hardener (4928; ported separately, runs late), overheat
-effects (not modelled), effect beacons, implants/boosters, fighters, drones.
+  REACTIVE_HARDENERS {effectId: layer} (build queue 102): every handler that calls pyfa's
+    eos/utils/reactiveHardener.applyReactiveHardener, with the layer it passes (pyfa_effects.reactive_hardeners);
+    the page runs each through pyfaRahAverage on that layer.
+Skipped and reported: the reactive hardeners (ported separately: pyfaRahAverage, run late), overheat
+effects (not modelled), effect beacons, implants/boosters, fighters, drones. A reactive hardener whose handler fails
+to run stops the generator (LESSON #203: pyfa v2.71.0's helper was missing and this still said "up to date").
 """
 import sys, os, re, json, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -38,7 +42,7 @@ RES_NAMES = {(n + 'DamageResonance') for n in RESONANCE}
 BONUS_NAMES = {f'{x}DamageResistanceBonus' for x in ('em', 'thermal', 'kinetic', 'explosive')}
 MODULE_RES_NAMES = RES_NAMES | {f'hull{n}DamageResonance' for _, n in DMG}   # DC / Bastion / ADC carry hull* copies
 WATCH_SELF = MODULE_RES_NAMES | BONUS_NAMES
-RAH_EFFECT = 4928
+REACTIVE_HARDENERS = {str(e): l for e, l in reactive_hardeners().items()}   # build queue 102
 
 def resattr(lay, n): return (lay + n if lay != 'hull' else n.lower()) + 'DamageResonance'
 RESIST_ATTRS = {}
@@ -92,7 +96,12 @@ for eid in sorted(carriersByEff):
     for c in sorted(cats):
         ctx = 'module' if isMode else CTX.get(c)
         calls, err = run(eid, ctx or 'module')
-        if err: errors.append((eid, err)); continue
+        if err:
+            if str(eid) in REACTIVE_HARDENERS:   # LESSON #203: never counted as an unrelated handler error
+                raise AssertionError(f'reactive hardener effect {eid} failed to run: {err} -- the page ports this handler itself')
+            errors.append((eid, err)); continue
+        if str(eid) in REACTIVE_HARDENERS:
+            skipped[f'reactive hardener {eid}, {REACTIVE_HARDENERS[str(eid)]} (ported separately: pyfaRahAverage)'] += 1; continue
         for coll, meth, a, kw in calls:
             if coll in ('ship', 'self'):
                 if not a or str(a[0]) not in (RES_NAMES if coll == 'ship' else WATCH_SELF): continue
@@ -100,7 +109,6 @@ for eid in sorted(carriersByEff):
             elif coll == 'modules' and meth.startswith('filteredItem') and len(a) > 2 and str(a[1]) in WATCH_SELF:
                 tgt, expr = str(a[1]), a[2]
             else: continue
-            if eid == RAH_EFFECT: skipped['Reactive Armor Hardener 4928 (ported separately: pyfaRahAverage)'] += 1; continue
             if 'overheat' in (getattr(EFFECTS[eid], 'type', ()) if isinstance(getattr(EFFECTS[eid], 'type', ()), tuple) else (getattr(EFFECTS[eid], 'type', None),)):
                 skipped[f'overheat effect, not modelled: {ename(eid)}'] += 1; continue
             if not (isMode or c in (6, 7, 8, 16, 32)):
@@ -157,7 +165,8 @@ print('  rows by target:op:penaltyGroup', dict(byTarget))
 html = next((x for x in sys.argv[1:] if not x.startswith('--')), os.path.join(os.path.dirname(__file__), '..', 'index.html'))
 src = open(html).read()
 uptodate = True
-for tname, data in (('RESIST_EFFECTS', table), ('RESIST_SKILL_MODULE_ROWS', skillRows), ('RESIST_ATTRS', RESIST_ATTRS), ('MODE_ITEMS', modeItems)):
+for tname, data in (('RESIST_EFFECTS', table), ('RESIST_SKILL_MODULE_ROWS', skillRows), ('RESIST_ATTRS', RESIST_ATTRS), ('MODE_ITEMS', modeItems),
+                    ('REACTIVE_HARDENERS', REACTIVE_HARDENERS)):
     pat = re.compile(r'(const ' + tname + r' = )([\[{].*?[\]}]);\n', re.S)
     m = pat.search(src)
     blob = json.dumps(data, separators=(',', ':'))

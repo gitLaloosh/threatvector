@@ -239,7 +239,7 @@ class Item(Handled):
     def __init__(self, t, fit, state='online', charge=None):
         self.item = GameItem(t); self.attrs = Attrs(self.item, fit); self.state = STATES[state]
         self.charge = Item(charge, fit) if charge else None
-        self.owner = fit; self.projected = False; self.rahPatternOverride = None; self.level = SKILL_LEVEL
+        self.owner = fit; self.projected = False; self.rahPatternOverride = None; self.reactiveHardenerPatternOverride = None; self.level = SKILL_LEVEL   # 102: pyfa v2.71.0's name (eos/utils/reactiveHardener.py), the old one kept for v2.70.1
         self.typeID = self.item.ID; self.isEmpty = False
     @property
     def itemModifiedAttributes(self): return self.attrs   # the ModifiedAttributeDict ([] get/set, force)
