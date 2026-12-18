@@ -39,6 +39,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #16 Python closures in pyfa handlers (a trap for the recorder itself).
 - #19 Skill handlers that filter on the skill itself (another recorder trap).
 - #28 A recorder error is a handler you didn't record.
+- #203 A reference tool that counts a handler's error as "unrelated" passes the pyfa update that breaks it: pyfa v2.71.0's helper file was stubbed away, so both reactive hardeners failed in every generator and the oracle while gen_resist_table said "up to date". See also #28.
 - #2 Gating on group names instead of effects.
 - #4 Hand-maintained per-hull tables are incomplete.
 - #11 Assuming a hull bonus from memory or trait text.
@@ -86,7 +87,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #63 When a number is 0, show the cause the tool knows, not a guess about the fit.
 - #53 An independent check's exclusions are where bugs hide.
 - #181 When pyfa adds a run time or changes the order, the oracle must too: one that skips pyfa's new `earliest` pass reports false mismatches against pyfa itself.
-- #182 A pin taken from the tool where the comparison skips that stat checks nothing: the 'Vigilant' amplifier's active bonus never reached the page, and its pin said so.
+- #182 A pin taken from the tool where the comparison skips that stat checks nothing: the 'Vigilant' amplifier's active bonus never reached the page, and its pin said so. Again in 102: the True Sansha Synchronizer's afterburner penalty, in the same siege-only table (the audit refuses that now).
 
 **Calculations: implementing (pyfa's math, stacking, rounding, states)**
 
@@ -1371,6 +1372,10 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **Do this instead:** before pinning a value, name the check that compared it with pyfa; if a check skips that case, widen the check
   (here: amplifiers are compared now, 10 goldens) or say in the pin's note that it is the tool's own number. A row added to a hand
   table must land in a table the engine reads for that module (grep the table's readers).
+- **Again (build queue 102, 2026-12-18):** the same build of 035 put the True Sansha Synchronizer's afterburner cap-need penalty (Effect13005)
+  in that table too, so an afterburner beside one needed 22.5 GJ a cycle instead of pyfa's 112.5. No golden had the pair until 102's Omen;
+  `compare_fit_stats.py` then showed it. Now `audit_effect_tables.py` refuses a row in a `SIEGE_FAMILY_*` table for an effect any non-siege
+  item carries, so this class fails the audit instead of waiting for a golden.
 
 ## 160. A timing measured at the default setting isn't the feature's timing: time every loop at the setting's largest value, with the step that grows fastest in it
 
@@ -3294,3 +3299,17 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   Hold a limit where the request is sent, after the wait at the gate. Only the service's own "not there" reads past an item; a failed read says
   nothing. A failure caused by your own clock can't name whose fault it is: say what is known. Rules from a provider are read again at the build
   (these had changed two days after the plan). See also #89, #102, #106, #140, #148.
+
+## 203. A reference tool that counts a handler's error as "unrelated" passes the pyfa update that breaks it
+
+- **What happened (build queue 102, pyfa v2.71.0, 2026-12-12 to 12-18; found by the research session's dry run, before a delivery):** pyfa moved
+  the Reactive Armor Hardener's body into a helper file (`eos/utils/reactiveHardener.py`, imported by name into effects.py) and gave the new True
+  Sansha Reactive Shield Hardener (Effect13096) the same helper on the shield. `tools/pyfa_effects.load_effects()` replaced every eos import with a
+  stub of known names, and the helper's name wasn't one of them. Every generator and the oracle then hit `NameError` in 4928 and 13096;
+  `gen_resist_table` counted them among the "unrelated handler errors" (29 became 31) and printed "up to date", and `compare_resists` reported 8 RAH
+  fits as differing because the oracle had silently skipped the hardener (the page was right). The new shield hardener was simply absent from the page.
+- **How it was caught:** the research session read the handler-error count next to the "up to date" line, and diffed pyfa's two tags.
+- **Do this instead:** a loader that stubs imports must fail when an imported name is neither run nor stubbed; a helper that needs nothing else from
+  pyfa is run as pyfa wrote it (`load_effects`, `--self-test` with its mutant). A handler the page ports itself is never counted as unrelated: its
+  error stops the generator (`gen_resist_table`, `REACTIVE_HARDENERS` read from the handlers' own code). After every pyfa update, read the error
+  count, not only the verdict. See also #27, #28, #116, #181.

@@ -42,8 +42,9 @@ attrId = {v['name']: int(k) for k, v in attrs.items()}
 DEFAULT = {v['name']: v.get('defaultValue', 0.0) for v in attrs.values()}
 MODE_GROUP = 'Ship Modifiers'
 PROP = {6730: 'mwd', 6731: 'afterburner'}
-# sha256 of the two handlers' source when pyfaPropBoost was ported (pyfa v2.69.2): a change in pyfa
-# makes this generator fail, so the port is re-checked instead of silently drifting.
+# sha256 of the two handlers' code (not their docstrings, build queue 102) when pyfaPropBoost was ported (pyfa v2.69.2;
+# re-recorded from v2.70.1 and v2.71.0, which give the same hash): a change in pyfa makes this generator fail, so the port
+# is re-checked instead of silently drifting.
 PROP_SRC_SHA = {6730: None, 6731: None}
 SRC_SHA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'speed_prop_effects.sha256')
 
@@ -189,7 +190,13 @@ for e, err in errors: print('  handler error (not a speed effect?):', e, ename(e
 # the prop-module handlers the core ports (pyfaPropBoost)
 import ast
 _esrc = open(os.path.join(PYFA_SRC, 'eos', 'effects.py')).read()
-_cls = {n.name: ast.get_source_segment(_esrc, n) for n in ast.parse(_esrc).body if isinstance(n, ast.ClassDef)}
+# Build queue 102 (D3, the owner: "Ignore description changes (Recommended)"): the hash covers the class's code, never its
+# docstring. pyfa v2.71.0 changed only the docstrings' "Used by" counts (74 -> 77 of 150 modules), which made this fail.
+def _code_only(n):
+    body = n.body[1:] if (n.body and isinstance(n.body[0], ast.Expr) and isinstance(getattr(n.body[0], 'value', None), ast.Constant)
+                          and isinstance(n.body[0].value.value, str)) else n.body
+    return f'class {n.name}:\n' + '\n'.join(ast.get_source_segment(_esrc, x) for x in body)
+_cls = {n.name: _code_only(n) for n in ast.parse(_esrc).body if isinstance(n, ast.ClassDef)}
 srcSha = {e: hashlib.sha256(_cls[f'Effect{e}'].encode()).hexdigest() for e in PROP}
 known = json.load(open(SRC_SHA_FILE)) if os.path.exists(SRC_SHA_FILE) else None
 if '--record-prop-source' in sys.argv:

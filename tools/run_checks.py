@@ -146,6 +146,8 @@ def fast(html):
         ('every page check has an area', 'python3 -I tools/run_checks.py --check-tags', lambda l: l.endswith(' 0 problems')),
         # v2026.10.31.7: the page checks and the chain read pyfa's data from PYFA_SRC; an older checkout passes most of them quietly
         ('PYFA_SRC is the verified pyfa', 'python3 -I tools/run_checks.py --check-pyfa-src', lambda l: l.endswith(' 0 problems')),
+        # build queue 102 (LESSON #203): pyfa's effects load with the helpers they import, every reactive hardener runs
+        ('pyfa effect loader self-test (102)', 'python3 -I tools/pyfa_effects.py --self-test', lambda l: l.endswith('; ok')),
         ('personal data (LESSON #90)', 'python3 -I tools/check_pii.py .', lambda l: bool(re.search(r' 0 problems($|[;( ])', l))),
         ('UI rules', q('check_ui_rules.py'), lambda l: l.endswith(' 0 problems')),
         ('CSP script hash (LESSON #145)', q('csp_hash.py') + ' --check', lambda l: l.endswith(': 0 problems')),

@@ -75,8 +75,17 @@ for eid, ts in sorted(carriers().items()):
 have = collections.defaultdict(dict)   # target -> {eid: [table rows]}
 for eid, rows in T['MODULE_ATTR_MOD_EFFECTS'].items():
     for r in rows: have['module.' + r[0]].setdefault(int(eid), []).append(('MODULE_ATTR_MOD_EFFECTS', r))
+# Build queue 102 (LESSON #182 again): the page reads the SIEGE_FAMILY_* tables only for modules of the siege group (group 515,
+# SIEGE_MODULE_GROUP_ID). A row there for an effect any other item carries never reaches the page: the True Sansha Synchronizer's
+# afterburner cap-need penalty (Effect13005) sat here from build queue 035 to 102. Such a row doesn't count as covered.
+_carr = carriers()
 for tbl in ('SIEGE_FAMILY_LOCAL_REP_EFFECTS', 'SIEGE_FAMILY_REMOTE_REP_EFFECTS'):
     for eid, rows in T.get(tbl, {}).items():
+        other = sorted({gname(t) for t in _carr.get(int(eid), []) if types[str(t)]['groupID'] != 515})
+        if other:
+            print(f'  SIEGE TABLE ROW NOT READ (MISSING on the page): effect {eid} {ename(int(eid))} in {tbl} is carried by {other[:3]}, '
+                  'which the page never reads that table for; move it to MODULE_ATTR_MOD_EFFECTS')
+            continue
         for r in rows: have['module.' + r[0]].setdefault(int(eid), []).append((tbl, r))
 for eid, rows in T['SHIP_CAP_ATTR_EFFECTS'].items():
     for r in rows: have['ship.' + r[0]].setdefault(int(eid), []).append(('SHIP_CAP_ATTR_EFFECTS', r))

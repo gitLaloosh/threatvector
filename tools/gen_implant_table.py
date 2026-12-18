@@ -122,6 +122,12 @@ def value(expr):
     if m: return m.group(1), 5
     raise AssertionError(f'unexpected value expression {r}')
 
+# Build queue 102 (pyfa v2.71.0): the Wightstorm Sunyata boosters carry Effect3196, which boosts every module's heatDamage
+# (the damage a module takes while overheated; filter `'heatDamage' in mod.item.attributes`, not skills AND groups). The page
+# doesn't model overheating (module-state plan D5; the owner, 2026-12-12: "out of scope but prioritize support for
+# overheating"), so a row on an attribute only overheating reads is skipped and reported, never a crash.
+OVERHEAT_ATTRS = {'heatDamage'}
+
 def build():
     table, skipped, errors, used = {}, collections.Counter(), [], set()
     for ctx, items in (('implant', IMPLANTS), ('booster', BOOSTERS)):
@@ -154,6 +160,8 @@ def build():
                     if not a: continue
                     target, attr, expr, f = 'ship', str(a[0]), a[1], (None, 'item', None, 'item')
                 elif coll in COLL_TARGET:
+                    if len(a) > 1 and str(a[1]) in OVERHEAT_ATTRS:   # build queue 102: overheating isn't modelled (D5)
+                        skipped[f'{ctx}: overheat attribute {a[1]}, not modelled: {ename(eid)}'] += 1; continue
                     ev = kw.get('_eval')
                     if ev is None: raise AssertionError(f'{ctx} effect {eid}: {coll}.{meth} without a filter')
                     if ev[0] == 'ERR': raise AssertionError(f'{ctx} effect {eid}: {ev[1]}')
