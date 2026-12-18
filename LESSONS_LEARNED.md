@@ -179,6 +179,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #200 A long job that reports only at its end loses everything when it is cut off: save each piece as it finishes, carry on from what was saved, and never let an unfinished run read as a pass.
 - #201 Text people type by hand comes in more shapes than the agreed one, and a paste must never be answered with silence: read what is clear in any order, and say what is missing.
 - #199 Controls moved into another container take on its rules; a mutant that dies on the check's own error wasn't caught: the setup steps moved into Intel's settings met "don't redraw the settings in use", and Choose folder showed nothing. Go through one whole first use by hand, and count a mutant as caught only when a case says why, never on a timeout.
+- #204 Dropping an overtaken async build's result isn't enough: its caller still draws the state it was overtaken in.
 
 **Checks and test machinery**
 
@@ -3313,3 +3314,15 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   pyfa is run as pyfa wrote it (`load_effects`, `--self-test` with its mutant). A handler the page ports itself is never counted as unrelated: its
   error stops the generator (`gen_resist_table`, `REACTIVE_HARDENERS` read from the handlers' own code). After every pyfa update, read the error
   count, not only the verdict. See also #27, #28, #116, #181.
+
+## 204. Dropping an overtaken async build's result isn't enough: its caller still draws the state it was overtaken in
+
+- **What happened (build queue 104, 2026-12-18; found at the build review, before any of it was built):** the Group Analyzer built its dossier
+  twice when Count capsules was pressed while Read older read; the plan's fix gave each build a number and dropped the older one's result, so the
+  newest build won. But the code that started the dropped build went on: Read older cleared its "reading" flag and redrew, drawing the dossier as it
+  was before (3 pages, Read older offered again) until the newer build, still waiting on a name lookup, landed and drew over it.
+- **How it was caught:** reading each caller of `gdMake` for what it does after the await, not only `gdMake` itself.
+- **Do this instead:** a guard that drops a result also tells its caller whether what's on hand is the newest (`gdMake` returns it: `gd.mkDone ===
+  gd.mk` for an overtaken build), and the caller draws only then, still doing its own bookkeeping (Read older clears `gd.older`). Test it with the
+  answers held and let go in both orders, and look at the page between them (`group_analyzer_check.py` `s_race`). A rule copied from a provider is
+  copied with its own numbers (zKillboard's NPC rule counts characters over 3,999,999 as players, not any character): #147. See also #119, #142.

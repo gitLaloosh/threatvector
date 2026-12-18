@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-19 — Group Analyzer: losses to NPCs left out, the Count capsules double build, EVE standings as one expander</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Group Analyzer: losses to NPCs left out, the Count capsules double build, EVE standings as one expander</h1>
+<p><span class="tag">Group Analyzer</span><span class="tag">Bug fix</span> 2026-12-19 &middot; <code>v2026.12.19.1</code> &middot; branch <code>104-group-analyzer-fixes</code> &middot; build queue 104 (plan <code>roadmap/group-analyzer-fixes-plan.md</code>)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner, 2026-12-02: the Group Analyzer should leave out losses to NPCs ("Group Analyzer only", "Always (Recommended)"); at planning (2026-12-12) "Hover only (Recommended)" for saying how many, "Count it, as zKillboard does (Recommended)" for a player structure's kill, "Newest build wins (Recommended)" for the race.</li>
+<li>The race: pressing Count capsules while Read older read, with a slow name lookup, could leave the dossier on the older read (600 kills and 127 fights of the test's 673 and 141), the heading saying "stopped at 3 pages" beside "(4 pages read)", and Read older back (one extra zKillboard request).</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>Losses to NPCs</b> (<code>kmNpc</code>, <code>kmNpcOf</code>): zKillboard's own rule (its <code>cron/3.queueProcess.php</code> <code>isNPC</code>): a loss is to NPCs unless an attacker has a character id over 3,999,999 or a corporation id over 1,999,999 (a player structure with no pilot counts as a player), and a victim with no character in an NPC corporation is one. <code>pdTrimLoss</code> keeps zKillboard's <code>zkb.npc</code>, or works it out from every attacker before the cut to the top 20; <code>zkbStub</code> keeps it. A copy trimmed before this build (kept an hour) is judged by the rule on its kept attackers. One filter where <code>gdBuild</code> takes the losses in the span: fights, losses, ISK lost, the Hulls view, capsules and the heading all count without them. The heading's hover says ", N to NPCs left out".</li>
+<li><b>The newest build wins</b> (<code>gd.mk</code>, <code>gd.mkDone</code>): each build has its number; one overtaken by a later build is dropped, and <code>gdMake</code> says whether the dossier is the newest build's, so a caller whose build was overtaken doesn't draw while the newer one still runs (the build review's addition: otherwise the older numbers and Read older flash back).</li>
+<li><b>EVE standings</b> (the owner, 2026-11-12: "just title it "EVE standings" and allow it to be expanded or collapsed"): one label with Intel's chevron in the page's expander look (44 px on a phone); the profile panel's redraw keeps the focus on the control pressed (LESSON #119).</li>
+<li><b>The font list</b>: Space Grotesk, never loaded, out of <code>--sans</code> (the owner: "Drop it from the font list (Recommended)"); nothing users see changes. <code>check_ui_rules.py</code> rule 11 holds it.</li>
+<li>Info text: <code>gdossier</code> "Losses to players only"; METHODOLOGY.md's Group Analyzer section says how.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>group_analyzer_check.py</code>: a second made-up alliance's losses to players, to NPCs inside a fight and alone, to a player structure, to an NPC character and with its only player ranked 25th; the race with the name lookups held and answered in both orders; six mutants. <code>sso_standings_check.py</code>: the expander's label, chevron, state, focus and 44 px.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<ul>
+<li>A rule copied from a provider is copied exactly, with its numbers: "no attacker with a character id" sounds like zKillboard's NPC rule but counts NPC characters (ids 3,000,000-3,999,999) as players. Open the code and copy its comparisons (LESSON #147).</li>
+<li>A guard that drops an overtaken async result must also stop its caller drawing: dropping the data alone still redraws the stale state (LESSON #204).</li>
+</ul>
+</body>
+</html>

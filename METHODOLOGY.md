@@ -378,10 +378,12 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
 - **How far back:** zKillboard's kill pages for the group, 200 kills each, newest first, until the oldest kill on a page is
   over a year old, 3 pages are read, a page holds fewer than 200 or a page is over 20 MB of data (no count of fights, unlike
   the Pilot Dossier: build queue 077). Read older reads the next page. Losses: one page, and only those inside the span the
-  kills cover (from 30 minutes before the oldest kill read).
+  kills cover (from 30 minutes before the oldest kill read). Losses to NPCs are left out of every count (build queue 104): those
+  where zKillboard finds no player among the attackers, by its own rule (a character id over 3,999,999, or a player corporation, so a
+  player structure's kill counts). The heading's hover says how many were left out.
 - **Kept small:** each list is cut down as it arrives and kept for an hour in this browser: a kill keeps the victim, each
   of the group's pilots on it (character, corporation, ship), the number of players on it, the 20 busiest other groups on
-  it and its value; a loss keeps the victim and its fit and the 20 top attackers. No whole killmail of a group is stored.
+  it and its value; a loss keeps the victim and its fit, the 20 top attackers and whether it was a loss to NPCs. No whole killmail of a group is stored.
 - **Fights** (one place, one burst; build queue 077): the group's kills and losses are taken in time order. Each fight is
   anchored to the system of its first killmail. A killmail joins a fight that is still open (its last killmail at most 30
   minutes before) when it happened in the fight's anchor or a system one stargate jump from it, and it links to one of the
