@@ -25,7 +25,7 @@ whole killmail plus its zkb object, 200 a page, newest first, /page/N/). Every p
   * a fight opens: hull groups closed (one hull: open), Open all; a pilot → the Pilot Analyzer with the name and hull; Fit › → the Fit
     Analyzer with that loss's fit (its modules) analyzed; Open in the Fleet tab → its killmails read from ESI (B2), its kills as picks,
     the heading names the group, Close comes back;
-  * corporations: the busiest 6, Show 2 more; a corporation's dossier with the crumb "In Mockup Raiders" back; #corp= / #alliance=;
+  * corporations: the busiest 6, Show 2 more; a corporation's dossier names its alliance in its strip, which opens it with "‹ Back to" (112, D21); #corp= / #alliance=;
   * search: a full name, a zKillboard link, a name nobody has (GRP-01);
   * Hulls view: Who flew it, Show all;
   * phone (390): Filters · N folds the column; 44 px; no sideways scroll; no page errors at either width.
@@ -431,11 +431,13 @@ def s_corps(b, html):
     pg.click('#groupDossier [data-gd-corp] >> nth=0')
     pg.wait_for_function(f"() => gd.g && gd.g.id === {cid} && gd.d", timeout=60000); pg.wait_for_timeout(200)
     if pg.evaluate('gd.fleet') is not None: out.append('filters reset when another group opens')
-    if 'Mockup Raiders' not in pg.inner_text('#gdCrumb') or pg.is_hidden('#gdCrumb'): out.append('the crumb back to the alliance')
+    if not pg.is_hidden('#gdCrumb'): out.append('112 (D21): a corporation opened from its alliance has no crumb (its alliance is in its strip)')
+    if 'Mockup Raiders' not in pg.inner_text('#gdStrip .gd-orgs'): out.append("112 (D21): the corporation's strip names its alliance")
     if pg.evaluate('location.hash') != f'#corp={cid}': out.append(f'the address shows the corporation: {pg.evaluate("location.hash")}')
     if pg.locator('#groupDossier [data-gd-corp]').count(): out.append('a corporation has no Corporations section')
-    pg.click('#gdCrumb button')
+    pg.click('#gdStrip .gd-orgs [data-gd-go]')   # 112: the way back is the alliance in the strip
     pg.wait_for_function(f"() => gd.g && gd.g.id === {ALLY} && gd.d", timeout=60000)
+    if 'Back to' not in pg.inner_text('#gdCrumb'): out.append("112: the alliance opened from its corporation's strip has ‹ Back to the corporation")
     # search: a full name, a zKillboard link, a name nobody has
     pg.fill('#groupName', 'Mockup Wing C'); pg.click('#groupBtn')
     pg.wait_for_function(f"() => gd.g && gd.g.id === {CORPS[2]} && gd.d", timeout=60000)
@@ -736,7 +738,7 @@ def s_race(b, html):
 
 MUTANTS = [
     ('the loss-victim join removed', "gp: new Set([l.victim.character_id]), c: 1,", "gp: new Set(), c: 1,", s_main),
-    ('the capsule filter removed', "const count = (k) => gd.pods || !isPod(k);", "const count = (k) => true;", s_main),
+    ('the capsule filter removed', "const count = (k) => (gd.pods || !isPod(k)) && (gd.emptyOn || !isEmpty(k));", "const count = (k) => (true) && (gd.emptyOn || !isEmpty(k));", s_main),
     ('filters not reset on another group', "    gdFiltersReset();\n    tabLinkSet(cfg.tab,", "    tabLinkSet(cfg.tab,", s_corps),   # 086: inside gdDossier; 087: tabLinkSet
     ('whole killmails kept', "trim: kind === 'kills' ? (x) => gdTrimKill(x, g) : pdTrimLoss", "trim: kind === 'kills' ? (x) => Object.assign(gdTrimKill(x, g), {attackers: x.attackers}) : pdTrimLoss", s_main),
     ('the anchor test removed (077 D1)', "const c = open.filter(f => near(f.anchor, it.s) && links(f, it));", "const c = open.filter(f => links(f, it));", s_rule),

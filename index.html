@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vG0y3K/FfXpxSHtshCAi6Vgts20D+QGsYaI4NzVV5Ps='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+sQNR5sZMSwWoekd2BL3p38FuLkN90cbXy3rznT0y3M='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -28048,7 +28048,8 @@ function gdDossier(cfg){
     const mk = ++gd.mk, s = gd.st, g = s.g, sys = g.kind === 'system', in90 = (k) => Date.now() - Date.parse(k.killmail_time) <= SD_SPAN_MS;
     const cut = sys ? (gd.all ? {kills: s.kills, losses: []} : {kills: s.kills.filter(in90), losses: []}) : pdYearCut(s.kills, s.losses);
     const vt = [...new Set([...cut.kills, ...cut.losses].map(k => k.victim && k.victim.ship_type_id).filter(id => id && !gd.typed.has(id)))];
-    await analyzeChunks(vt, async (id) => { try{ const t = await getType(id); gd.typed.add(id); if(t.group_id === GD_POD_GROUP) gd.podIds.add(id); if(t.group_id === 237 || t.group_id === 31) gd.rook.add(id); const gr = await getGroup(t.group_id).catch(() => null); if(gr && gr.category_id !== 6) gd.nship.add(id); }catch(e){} }, 6);
+    // 112: rookie ships and shuttles (always empty-able); not a ship (a structure, a deployable: never empty), by INTEL_SHIPS, every published ship, no lookup
+    await analyzeChunks(vt, async (id) => { try{ const t = await getType(id); gd.typed.add(id); if(t.group_id === GD_POD_GROUP) gd.podIds.add(id); if(t.group_id === 237 || t.group_id === 31) gd.rook.add(id); if(!INTEL_SHIPS[id]) gd.nship.add(id); }catch(e){} }, 6);
     if(gen !== gd.gen) return false;
     if(mk !== gd.mk) return gd.mkDone === gd.mk;
     const d = await gdBuild(g, cut.kills, cut.losses, s.stop);
