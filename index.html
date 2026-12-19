@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+sQNR5sZMSwWoekd2BL3p38FuLkN90cbXy3rznT0y3M='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AYmr8m0pkaucAZ9yubEvyfzUu90flrMIL+TF5oewY5E='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -28673,7 +28673,7 @@ GD_TABS.group = gdDossier({tab: 'group', ids: {panel: 'groupPanel', name: 'group
   strip: 'gdStrip', card: 'groupDossier', tabBtn: 'tabBtnGroup', btn: 'groupBtn'}, keys: {pods: GD_PODS_KEY, fold: GD_FOLD_KEY, empty: 'tvGroupEmpty'}, card: 'gdossier', linkOf: gdLinkOf});
 // the Systems tab's copy: a system's dossier (D6's delivery 4)
 GD_TABS.dscan = gdDossier({tab: 'dscan', ids: {panel: 'sdBody', status: 'sdStatus', strip: 'sdStrip', card: 'sdCard'},
-  keys: {pods: GD_PODS_KEY, fold: 'tvSysFold', empty: 'tvGroupEmpty'}, card: 'gdossier', linkOf: g => g && g.id ? `#system=${g.id}` : null, onOpen: g => sdOpened(g)});
+  keys: {pods: GD_PODS_KEY, fold: 'tvSysFold', empty: 'tvGroupEmpty'}, card: 'sysdossier', linkOf: g => g && g.id ? `#system=${g.id}` : null, onOpen: g => sdOpened(g)});
 GD_TABS.dscan.init();
 const gd = GD_TABS.group.gd;   // the Group tab's state by its old name (checks, the console)
 function gdOpen(g, parent, force){ return GD_TABS.group.open(g, parent, force); }

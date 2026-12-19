@@ -89,6 +89,7 @@ def main_walk(b, html, w):
     E("() => { const T = GD_TABS.dscan; sd.hist = true; sdPaint(); T.gd.shownF = 99; T.gd.open = T.gd.d.F.findIndex(f => f.kills.some(k => k.victim.character_id)); T.render(); document.querySelector('#sdCard [data-gd-fit]').click(); }"); g.wait_for_timeout(1200)
     ok('Fit opens the Fit Analyzer', E("() => TL.front === 'fit' && !/Couldn/.test(document.getElementById('fitAnalyzerStatus').textContent)"))
     E("() => { switchTab('dscan'); document.querySelector('#sdCard [data-gd-fleet]').click(); }"); g.wait_for_timeout(1500); ok('Open in the Fleet tab', E("() => TL.front === 'fleet'"))
+    ok("the Fleet tab names where it came from: the System Dossier, not the Group Analyzer", E("() => fk.fromCard === 'sysdossier' && /From .*System Dossier/.test(document.getElementById('fleetPanel') ? document.getElementById('fleetPanel').textContent : document.body.textContent)"))
     E("() => document.querySelector('[data-fk-close]').click()"); ok('closing it comes back here', E("() => TL.front === 'dscan'"))
     # the maps' menus
     E("() => switchTab('wh')"); g.wait_for_timeout(400)
@@ -218,6 +219,7 @@ def rule_walk(b, html, w):
     c, g, errs, D = page(b, html, w); r = g.evaluate(RULE); r['no page errors'] = not errs; c.close(); return r
 
 MUTANTS = [   # (what, from, to, walk, the case that must fail)
+    ('the System copy named as the Group Analyzer', "empty: 'tvGroupEmpty'}, card: 'sysdossier', linkOf:", "empty: 'tvGroupEmpty'}, card: 'gdossier', linkOf:", main_walk, 'the Fleet tab names where it came from'),
     ('3 attackers allowed', 'KE_STR_ATT = 2;', 'KE_STR_ATT = 3;', rule_walk, '3 attackers: not empty'),
     ('61 minutes', 'KE_STR_MS = 60 * 60 * 1000', 'KE_STR_MS = 62 * 60 * 1000', rule_walk, '61 minutes after: not empty'),
     ('another group', ' && [...grp(x.k)].some(g => p.g.has(g))', '', rule_walk, 'another group: not empty'),
