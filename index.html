@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GoVDbhqwzBqcSJtKRPTjszolko2ezw3VhXDbNYKNSAg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y+nXnU6BkfXnrMze1lUltcaf9hxHXoCxIKohh1BvKOo='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -119,7 +119,7 @@
     --label-size:10.5px;
     --label-tracking:0.6px;
     --mono:'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
-    --sans:'Space Grotesk', 'Segoe UI', Arial, sans-serif;
+    --sans:'Segoe UI', Arial, sans-serif;
     /* "Their damage on you" chart (v2026.10.14.36): you still (solid) / you moving (dashed). Validated with the
        dataviz skill's validate_palette.js --mode dark on #12171c and #161c22: lightness band, chroma floor, CVD
        dE 17.3 protan / 23.3 tritan, normal-vision dE 21.5, 3:1 contrast. The dash is the second cue. */
@@ -1931,7 +1931,7 @@
   .side-tag.ev .nm{color:var(--amber);}
   .side-eve-sub{display:flex; align-items:center; gap:6px; margin-top:2px;}
   .side-eve .sso-on-st{margin-top:4px; font-size:12px; color:var(--text-dim);}
-  .side-eve .side-eve-open{margin-top:4px;}
+  .side-eve .side-eve-open{padding:4px 0 0;}
   .side-eve-l{margin-top:8px;} .side-eve-l .side-lab{font:600 12px/18px var(--sans); color:var(--text-dim);}
   .side-eve-r{display:grid; grid-template-columns:14px minmax(0,1fr) auto 36px; gap:6px; align-items:center; min-height:24px; font:500 13px/18px var(--sans);}
   .side-eve-r .sa-mark{width:14px; height:14px;}
@@ -3574,7 +3574,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.18.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.19.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4012,7 +4012,7 @@ const CARD_INFO = {
   "[Filters] They bring sorts the fights by their main hull (logistics, interdictors, command ships and scouts left out) and size; They kill sorts their victims by class and hull. Press any to show only those fights.",
   "[Pilots and fits] A name opens that pilot in the Pilot Analyzer on that hull; Fit › analyzes that loss’s fit; Open in the {card:fleet} tab reads the fight’s killmails (50 at most) and looks at every pilot on them.",
   "[Capsules] Left out of every count unless Count capsules is on.",
-  "[How far back] A year back or 3 pages of 200 kills; Read older reads the next page. Losses: one page, inside the same span."
+  "[How far back] A year back or 3 pages of 200 kills; Read older reads the next page. Losses to players only: one page, same span."
  ],
  "dossier": [
   "What they fly, from their zKillboard kills back to 15 fights and their losses, a year at most: one row per hull, last used first (in a gang size, by its newest kill there). A row shows their losses in it, or their alliance's (or corporation's) common fit, said as not theirs.",
@@ -11790,7 +11790,18 @@ function slotGroupFor(flag){
 const PD_IDS_MAX = 100, PD_LOSS_ATT = 20, PD_PAGE_BIG = 20e6;
 function kmWhole(x){ return !!(x && !x.tk && !x.tl && !x.tg && x.killmail_id && x.killmail_time && x.victim && x.victim.ship_type_id && Array.isArray(x.attackers)); }
 function zkbWholeKm(x){ return kmWhole(x) && !!(x.zkb && x.zkb.hash); }
-function zkbStub(x){ return {killmail_id: x.killmail_id, zkb: {hash: x.zkb && x.zkb.hash, totalValue: (x.zkb && x.zkb.totalValue) || 0}}; }
+function zkbStub(x){ const z = {hash: x.zkb && x.zkb.hash, totalValue: (x.zkb && x.zkb.totalValue) || 0}; if(x.zkb && typeof x.zkb.npc === 'boolean') z.npc = x.zkb.npc; return {killmail_id: x.killmail_id, zkb: z}; }
+// A loss to NPCs, by zKillboard's own rule (its cron/3.queueProcess.php isNPC; build queue 104, roadmap/group-analyzer-fixes-plan.md): a victim
+// with no character in an NPC corporation is one; otherwise it is one unless an attacker is a player, a character id over 3,999,999 (NPC
+// characters are 3,000,000-3,999,999) or a corporation id over 1,999,999 (so a player structure with no pilot counts as a player)
+function kmNpc(x){
+  const v = (x && x.victim) || {};
+  if(!v.character_id && v.corporation_id > 1 && v.corporation_id < 1999999) return true;
+  for(const a of (x && x.attackers) || []) if(a.character_id > 3999999 || a.corporation_id > 1999999) return false;
+  return true;
+}
+// zKillboard's flag where it came with the loss, else the rule on what was kept (a copy trimmed before 104: its top PD_LOSS_ATT attackers)
+function kmNpcOf(k){ return k && k.zkb && typeof k.zkb.npc === 'boolean' ? k.zkb.npc : kmNpc(k); }
 function kmNoZkb(x){ const {zkb, ...km} = x; return km; }
 // A kill from charId's side: the victim, their own entry, the player count n (NPCs out) and every attacker na, the other
 // players' hulls counted, and up to PD_IDS_MAX of the other players' ids, lowest first (for fights, pdFights). A list item that
@@ -11819,7 +11830,7 @@ function pdTrimLoss(x){
   if(x.tl) return x;
   if(!kmWhole(x)) return x.killmail_id ? zkbStub(x) : null;
   const top = [...x.attackers].sort((a, b) => ((b.final_blow ? 1 : 0) - (a.final_blow ? 1 : 0)) || ((b.damage_done || 0) - (a.damage_done || 0))).slice(0, PD_LOSS_ATT);
-  return {...kmNoZkb(x), tl: 1, attackers: top, na: x.attackers.length, zkb: {hash: x.zkb && x.zkb.hash, totalValue: (x.zkb && x.zkb.totalValue) || 0}};
+  return {...kmNoZkb(x), tl: 1, attackers: top, na: x.attackers.length, zkb: {hash: x.zkb && x.zkb.hash, totalValue: (x.zkb && x.zkb.totalValue) || 0, npc: kmNpcOf(x)}};   // 104: npc from every attacker
 }
 const zkbPilotMem = new Map(), zkbPilotInflight = new Map();   // list address -> {data, n, big, oldest, ts}
 // One page of a pilot's own list, trimmed: {data, n (items zKillboard sent), big (over PD_PAGE_BIG of JSON: plan 4.7, Q5),
@@ -25304,7 +25315,11 @@ function renderSidePanel(){
   renderProfile(); renderEveTab();   // 032: the header's lamps and the EVE tab follow the login and the features (written only when they change)
   const p = sidePanelEl();
   if(!p || !profileIsOpen()) return;
-  if(!pfSame('side', sidePaneHtml())){ p.innerHTML = sidePaneHtml(); fillOrgTickers(p); }
+  if(!pfSame('side', sidePaneHtml())){
+    const a = document.activeElement, fs = a && p.contains(a) && a.dataset && a.dataset.sso ? '[data-sso="' + CSS.escape(a.dataset.sso) + '"]' + (a.dataset.stWho ? '[data-st-who="' + CSS.escape(a.dataset.stWho) + '"]' : '') : null;   // a selector, not markup
+    p.innerHTML = sidePaneHtml(); fillOrgTickers(p);
+    fkFocusBack(p, fs);   // 104: the control pressed keeps the focus through the redraw (LESSON #119)
+  }
 }
 // 032: which of the two lists EVE refused (SIDE-03) while the other is in use: 'alliance', 'corporation' or ''
 function sideEveRefused(){
@@ -26356,7 +26371,7 @@ const SIDE_EVE_WHO = {corporation: 'Your corporation', alliance: 'Your alliance'
 // L: {corporation, alliance}, each null or {gid, rows: [{type, id, v}] | null, map: Map('p'|'c'|'a' + id -> standing, 0 left out) | null,
 // err}; for: the groups the lists belong to ('corp:alliance'); tried: a read of them ended (the first-read wait is over); next: the next
 // read (Expires, 5 minutes at least; 60 s after a failure; Retry-After); busy: the read under way; at: when read; key: what was last
-// drawn from them (sideEveApplied redraws only when it changes, LESSON #120); open / all: See EVE's standings; names: id -> name.
+// drawn from them (sideEveApplied redraws only when it changes, LESSON #120); open / all: the EVE standings lists; names: id -> name.
 const sideEve = {on: false, msg: null, stop: '', L: {corporation: null, alliance: null}, for: '', tried: false, next: 0, busy: null, at: 0,
   key: 'off', open: false, all: {corporation: false, alliance: false}, names: new Map(), namesBusy: false, quiet: false};
 function sideEveRead(){ try{ return JSON.parse(localStorage.getItem(SIDE_EVE_KEY) || 'false') === true; }catch(e){ return false; } }
@@ -26557,7 +26572,7 @@ function sideEveAction(k, b, now){
   if(k === 'st-list'){ sideEve.open = !sideEve.open; renderSidePanel(); if(sideEve.open) sideEveNames(); return; }
   if(k === 'st-more'){ const w = b.dataset.stWho === 'alliance' ? 'alliance' : 'corporation'; sideEve.all[w] = !sideEve.all[w]; renderSidePanel(); }
 }
-// The names in See EVE's standings, asked once when it opens (ESI /universe/names/, 1000 at a time)
+// The names in the EVE standings lists, asked once when they open (ESI /universe/names/, 1000 at a time)
 async function sideEveNames(){
   if(sideEve.namesBusy) return;
   const ids = [...new Set(['corporation', 'alliance'].flatMap(w => sideEve.L[w] && sideEve.L[w].rows ? sideEve.L[w].rows.map(x => x.id) : []))].filter(id => !sideEve.names.has(id));
@@ -26580,7 +26595,7 @@ function sideEveStHtml(){   // 032: without the permission the EVE tab says so (
   const dis = off ? ` disabled title="${escapeHtml(wait ? `EVE keeps them until ${ssoOnClock(wait)} UTC` : 'Reading…')}"` : '';
   return `<div class="sso-on-st">From EVE: ${c.b | 0} blue · ${c.r | 0} red · read ${escapeHtml(ssoOnClock(sideEve.at))} UTC <button type="button" class="sa-link" data-sso="st-refresh"` + dis + `>Refresh</button></div>
       <div class="side-eve-sub">${ctxHtml('Your typed lists are hidden')}</div>
-      <button type="button" class="sa-link side-eve-open" data-sso="st-list" aria-expanded="${escapeHtml(String(sideEve.open))}">${escapeHtml(sideEve.open ? "Hide EVE's standings" : "See EVE's standings")}</button>` + (sideEve.open ? sideEveListHtml() : '');
+      <div class="pdk-more pd-more side-eve-open"><button type="button" data-sso="st-list" aria-expanded="${escapeHtml(String(sideEve.open))}">${IT_CHEV}EVE standings</button></div>` + (sideEve.open ? sideEveListHtml() : '');   // 104 (the owner: "just title it \"EVE standings\" and allow it to be expanded or collapsed")
 }
 const SIDE_EVE_KIND = {character: 'pilot', corporation: 'corporation', alliance: 'alliance', faction: 'faction'};
 function sideEveName(x){ return sideEve.names.get(x.id) || `${SIDE_EVE_KIND[x.type]} ${x.id}`; }
@@ -27835,7 +27850,7 @@ const GD_TABS = {};   // one per tab (D3): 'group' now; 'dscan' at delivery 4
 function gdDossier(cfg){
   // the group open (g: {kind, id, name, ticker}), what was read (st), the dossier built from it (d), the strip's facts; the filters (D10: reset
   // when another group opens); Count capsules and the folded sections are remembered (D8, D10: tvGroupPods, tvGroupFold, new keys)
-  const gd = {g: null, parent: null, gen: 0, st: null, d: null, facts: null, pods: gdLsGet(cfg.keys.pods) === '1', shut: gdFoldRead(cfg.keys.fold),
+  const gd = {g: null, parent: null, gen: 0, mk: 0, mkDone: 0, st: null, d: null, facts: null, pods: gdLsGet(cfg.keys.pods) === '1', shut: gdFoldRead(cfg.keys.fold),
     podIds: new Set(), typed: new Set(), railOpen: false, view: 'fights', mode: 'all', fleet: null, vclass: null, vhull: null, allTypes: false,
     allVk: false, allCorps: false, vkOpen: new Set(), open: null, hg: new Set(), shownF: PD_FIGHTS, allHulls: false, shownP: {}, shownL: {},
     older: false, fkBusy: null, fkMsg: null};
@@ -27912,10 +27927,10 @@ function gdDossier(cfg){
       s.stop = 'err'; s.err = e;
     }
     gd.st = s;
-    await gdMake(gen);
+    const cur = await gdMake(gen);
     if(gen !== gd.gen) return;
     setStatus(st, s.stop === 'err' ? withCode(`Older kills couldn't be read: ${s.err.message}`, errorCodeOf(s.err)) : '', s.stop === 'err');
-    gdRender();
+    if(cur) gdRender();   // 104: else the newer build's caller draws
     gdStats(g, gen);
     dscanCacheSweep();
   }
@@ -27924,6 +27939,7 @@ function gdDossier(cfg){
     const s = gd.st, gen = gd.gen;
     if(!s || gd.older) return;
     gd.older = true; gdRender();
+    let cur = true;
     try{
       const p = await gdPage(s.g, 'kills', s.pages.length + 1, s.force);
       if(gen !== gd.gen) return;
@@ -27933,7 +27949,7 @@ function gdDossier(cfg){
       const last = p;
       s.stop = last.n < PD_PAGE_N ? 'all' : last.oldest !== null && Date.now() - last.oldest > PD_YEAR_MS ? 'year' : last.big ? 'big' : 'pages';
       if(gen !== gd.gen) return;
-      await gdMake(gen);
+      cur = await gdMake(gen);
       if(gen !== gd.gen) return;
       gd.shownF = Infinity;
     }catch(e){
@@ -27941,25 +27957,33 @@ function gdDossier(cfg){
       setStatus(gdEl('status'), withCode(`Older kills couldn't be read: ${e.message}`, errorCodeOf(e)), true);
     }
     gd.older = false;
-    gdRender();
+    if(cur) gdRender();   // 104: overtaken by a newer build still running, whose caller draws
     dscanCacheSweep();
   }
   // ---- the dossier from what was read (4.3): fights, their pilots and hulls, what they bring and kill; capsules (D8) ----
+  // 104 (D3, the owner: "Newest build wins (Recommended)"): each build has its number (gd.mk); one overtaken by a later build (Count capsules
+  // pressed while Read older reads, then a slow name lookup) is dropped. Returns whether gd.d is now the newest build's: a caller draws only
+  // then, so the older numbers and Read older don't flash back while the newer build is still running (the newer build's caller draws). LESSON #204
   async function gdMake(gen){
-    const s = gd.st, g = s.g, cut = pdYearCut(s.kills, s.losses);
+    const mk = ++gd.mk, s = gd.st, g = s.g, cut = pdYearCut(s.kills, s.losses);
     const vt = [...new Set([...cut.kills, ...cut.losses].map(k => k.victim && k.victim.ship_type_id).filter(id => id && !gd.typed.has(id)))];
     await analyzeChunks(vt, async (id) => { try{ const t = await getType(id); gd.typed.add(id); if(t.group_id === GD_POD_GROUP) gd.podIds.add(id); }catch(e){} }, 6);
-    if(gen !== gd.gen) return;
+    if(gen !== gd.gen) return false;
+    if(mk !== gd.mk) return gd.mkDone === gd.mk;
     const d = await gdBuild(g, cut.kills, cut.losses, s.stop);
-    if(gen !== gd.gen) return;
+    if(gen !== gd.gen) return false;
+    if(mk !== gd.mk) return gd.mkDone === gd.mk;
     d.old = cut.old;
-    gd.d = d;
+    gd.d = d; gd.mkDone = mk;
+    return true;
   }
   async function gdBuild(g, allKills, allLosses, stop){
     const isPod = (k) => !!k.victim && gd.podIds.has(k.victim.ship_type_id);
     const kOld = allKills.length ? Math.min(...allKills.map(k => Date.parse(k.killmail_time))) : 0;
     const inSpan = (k) => stop === 'all' || Date.parse(k.killmail_time) >= kOld - GD_FIGHT_GAP_MS;   // losses inside the span the kills cover (077 D7)
-    const lossesRead = allLosses.filter(inSpan);
+    const inSpanL = allLosses.filter(inSpan);
+    const lossesRead = inSpanL.filter(k => !kmNpcOf(k));   // 104 (the owner: "Always (Recommended)"): losses to NPCs left out of everything below
+    const nNpc = inSpanL.length - lossesRead.length;
     const count = (k) => gd.pods || !isPod(k);   // D8: capsules out of every count unless Count capsules is on; fights form from every kill either way
     const raw = gdFights(allKills, lossesRead);
     const ids = new Set(), hulls = new Map(), pilots = new Map(), corps = new Map(), systems = new Map(), times = [];
@@ -28044,7 +28068,7 @@ function gdDossier(cfg){
     for(let i = 0; i < W.length; i += 1000){ try{ for(const x of await resolveIdsToNames(W.slice(i, i + 1000))) names.set(x.id, x.name); }catch(e){ /* names stay ids */ } }
     const allT = F.flatMap(f => [f.t0, f.t1]);
     const nPods = allKills.filter(isPod).length + lossesRead.filter(isPod).length;
-    return {nPods, F, info, sizes, times, systems, pilots, corps, names, stop,
+    return {nPods, nNpc, F, info, sizes, times, systems, pilots, corps, names, stop,
       vcls: [...vcls.values()].sort((a, b) => b.n - a.n), vgrp: [...vgrp].sort((a, b) => b[1] - a[1]), types: [...types.values()].sort((a, b) => b.n - a.n),
       hulls: [...hulls.values()].map(h => Object.assign(h, info.get(h.id))),
       nKills: F.reduce((n, f) => n + f.kills.length, 0), nLosses: F.reduce((n, f) => n + f.losses.length, 0),
@@ -28288,7 +28312,7 @@ function gdDossier(cfg){
   function gdHeadCtxHtml(d){
     const span = d.from ? `, ${gdDay(d.from)} – ${gdDay(d.to)}` : '', s = gd.st, why = gd.older ? 'reading older kills now' : `stopped at ${PD_STOP_WHY[d.stop] || PD_STOP_WHY.all}`;
     const text = `${pdPl(d.F.length, 'fight')} · ${pdPl(d.nKills, 'kill')}, ${pdPl(d.nLosses, 'loss')}${span}${d.old ? ' (none in the past year)' : ''}${gd.older ? ' · reading older kills…' : ''}`;
-    const full = `Read from zKillboard until a year back or ${PD_PAGES} pages of ${PD_PAGE_N} kills, whichever came first: ${why} (${pdPl(s.pages.length, 'page')} read). Losses: one page, those inside the same span.`;
+    const full = `Read from zKillboard until a year back or ${PD_PAGES} pages of ${PD_PAGE_N} kills, whichever came first: ${why} (${pdPl(s.pages.length, 'page')} read). Losses: one page, those inside the same span${d.nNpc ? `, ${d.nNpc} to NPCs left out` : ''}.`;   // 104 (D1, the owner: "Hover only (Recommended)")
     return ctxHtml(text, '', full);
   }
   function gdBodyHtml(d){
@@ -28429,8 +28453,8 @@ function gdDossier(cfg){
     if(!gd.st) return;
     const gen = gd.gen;
     gd.open = null;
-    await gdMake(gen);
-    if(gen !== gd.gen) return;
+    const cur = await gdMake(gen);
+    if(gen !== gd.gen || !cur) return;   // 104: the newer build's caller draws
     if(gd.vclass && !gd.d.vcls.some(r => r.cls === gd.vclass)) gd.vclass = null;
     if(gd.vhull && !gd.d.vcls.some(r => r.hulls.has(gd.vhull))) gd.vhull = null;
     if(gd.fleet && !gd.d.types.some(t => t.key === gd.fleet)) gd.fleet = null;
@@ -31358,7 +31382,7 @@ function itNearItemsHtml(st){
 }
 // v2026.10.30.1 (the owner: "determine the length of the system in the ESI data with the longest name ... leave space for that name"):
 // the system columns are as wide as the widest system name in the table, measured in the font the browser really draws (the page asks
-// for Space Grotesk, which isn't loaded: Segoe UI on Windows, Arial elsewhere; Tash-Murkon Prime, 120 px in Segoe UI at 13 px bold).
+// for Segoe UI, else Arial: Segoe UI on Windows, Arial elsewhere; Tash-Murkon Prime, 120 px in Segoe UI at 13 px bold).
 let itSysW = null, itFontEpoch = 0;
 if(typeof document !== 'undefined' && document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { itFontEpoch++; if(typeof it !== 'undefined' && it.lastHtml){ it.lastHtml = null; itRender(); } });
 function itSysWidths(el){
