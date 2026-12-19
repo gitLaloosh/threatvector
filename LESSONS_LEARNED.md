@@ -181,6 +181,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #199 Controls moved into another container take on its rules; a mutant that dies on the check's own error wasn't caught: the setup steps moved into Intel's settings met "don't redraw the settings in use", and Choose folder showed nothing. Go through one whole first use by hand, and count a mutant as caught only when a case says why, never on a timeout.
 - #204 Dropping an overtaken async build's result isn't enough: its caller still draws the state it was overtaken in.
 - #205 A plan that takes a piece of the page out names only what it was for: list everything it also carried (an error and its Retry, a note about a cap, an extra request it made) and decide each.
+- #206 A prototype's rule ported into a case the prototype never met: the plan's new case needs its own data in the check, or the old rule's arithmetic decides it.
 
 **Checks and test machinery**
 
@@ -3340,4 +3341,15 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   move each one on purpose (here the error and Retry stay as the line's only content, `saActErrHtml`; the caps' notes and the extra read went), and
   say in the pull request what went. Take the code out rather than hiding the element: `check_unused.py` then shows what only it used. See also
   #121, #183, #186.
+
+## 206. A prototype's rule ported into a case the prototype never met
+
+- **What happened (build queue 112 part 2, 2026-12-19; found while writing the check, before any run):** the plan's big-battle summary came from a
+  prototype whose battles always ended in 30 quiet minutes. The plan added a second stop, where a busy system's traffic never pauses but the fight's
+  people change, and the build added that test to the loop. The prototype's arithmetic after the loop still dated the battle's start by time alone:
+  with steady traffic it would have called the start several hundred ordinary kills further back and counted them in the battle.
+- **How it was caught:** building the plan's new case into the stand-in (a 200-kill fight in steady traffic) and working out by hand what each probe
+  would see before running it.
+- **Do this instead:** when a plan extends a prototype's rule, follow every value the rule feeds (here the start time and the count, not only the
+  stop) through the new case, and give the new case its own made-up data and a mutant in the check. See also #114, #177.
 

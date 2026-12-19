@@ -381,6 +381,10 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
   kills cover (from 30 minutes before the oldest kill read). Losses to NPCs are left out of every count (build queue 104): those
   where zKillboard finds no player among the attackers, by its own rule (a character id over 3,999,999, or a player corporation, so a
   player structure's kill counts). The heading's hover says how many were left out.
+- **Big battles** (build queue 112 part 2): when the 3 pages end inside a fight of 100 kills or more, as for a system (below, "One
+  system's history"): zKillboard's battle report for the battle's system, its kills kept when one of the group's pilots is on them
+  and its losses when the victim is one of theirs, stepping back from the battle's newest kill so its losses are covered too; else
+  a summary over the group's own kill list. A fight that reaches back past the one page of losses read says "N+ lost".
 - **Kept small:** each list is cut down as it arrives and kept for an hour in this browser: a kill keeps the victim, each
   of the group's pilots on it (character, corporation, ship), the number of players on it, the 20 busiest other groups on
   it and its value; a loss keeps the victim and its fit, the 20 top attackers and whether it was a loss to NPCs. No whole killmail of a group is stored.
@@ -430,6 +434,18 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
   days, a page holds fewer than 200, a page is over 20 MB of data, or 5 pages (1,000 kills) are read; then "since <day>" says how
   far back it reached. Read older first shows what was already read past 90 days, then reads a page at a time, to zKillboard's
   own end (page 100). A system has no losses of its own: every kill there is both. No stats lookup: 1 request a page.
+- **Big battles** (part 2, the plan's 3.1): the read never stops inside one. When the fight holding the oldest kill read has 100 kills
+  or more, the newest pages are shown at once and the battle's start is looked for:
+  - **zKillboard's battle report first:** one request covers 3 hours (an hour before the hour asked to two after), every kill in the
+    system with its whole list of attackers, no items. Reports step back 3 hours at a time from where the read stopped, at most 8 (a
+    day), until one shows the battle's first kill with 30 quiet minutes before it. The battle is then read whole, ISK and all.
+  - **When a report isn't there** (zKillboard answers that it isn't ready, as it did for the two biggest fights tried, and keeps that
+    answer an hour, so it isn't asked again sooner): a summary. Pages 10, 20, 40, 80 are read, then halving back to the page where
+    the battle began. A page is still the battle when it's full, has no 30 quiet minutes in it, and shares 2 pilots or more with the
+    battle so far (a busy system's ordinary traffic never pauses, but its people change). The summary counts the kills by pages,
+    says "At least" before its pilots and "+" after its hull counts, names its groups without numbers, and shows no ISK (on a real
+    307-kill fight a 112-kill sample gave 21.5 b for a true 15.5 b). Opened, Read all of it reads the pages it skipped, 25 a press.
+  - Then the ordinary read goes on past the battle for 5 more pages; one battle a read, Read older after that.
 - **Fights:** the Group Analyzer's rule, with everyone on a kill counted, the victim too (measured on 21 real wormhole systems:
   attackers only made 779 fights with 61 overlapping pairs; with the victim 709 and 21). A death to NPCs joins a fight through its
   victim, and another one when the same group lost both within 30 minutes.

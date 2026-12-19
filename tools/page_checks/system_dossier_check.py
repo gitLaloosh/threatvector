@@ -1,4 +1,4 @@
-"""The System Dossier (build queue 112 part 1; Project doc roadmap/system-dossier-plan.md, mockup Claude outputs/system_dossier_mockup_3.html).
+"""The System Dossier (build queue 112 parts 1 and 2; Project doc roadmap/system-dossier-plan.md, mockup Claude outputs/system_dossier_mockup_3.html).
 
     PYFA_SRC=/path/to/pyfa python3 -I tools/page_checks/system_dossier_check.py [index.html]   -> 'FAILURES: N' (must be 0)
 
@@ -15,9 +15,13 @@ At 1440 and 390 px:
   * the counts: 90 days; the 64 ships left after the structure out of every count (+N empty), counted with the switch; deaths to NPCs counted, 4
     of them without zKillboard's flag (104's rule decides), a fight of them tagged NPC, filtered by To NPCs, listed as Lost to NPCs, outside "Usual
     party"; Read older first shows the older kills already read; a quiet system's words; ⚙ has no System part and its hours move the strip's line;
-  * big lists: a 3,000-kill battle stops at 5 pages, 1,000 deaths "since"; its columns stay 420 px and load 40 rows as they are scrolled, a redraw
-    keeps the rows and the place; Read older reads page 6; a busy k-space system stops at 1,000, EVE's NPC kills in the past hour (none for J-space);
-    Who's here in a 340 px box; an opened hull's pilots in a box;
+  * big battles (part 2, plan 3.1, D17, D18, D25): a 3,000-kill battle with no report ready is one summarized fight from at most 11 pages (one
+    report asked, not again within the hour), no ISK on it or under What dies, "At least" its pilots; opened: what the summary is and Read all of it,
+    which reads the pages skipped; a report that answers reads the battle whole, stepping back 3 hours (two reports here), each kill trimmed as a
+    page's; a 200-kill fight in steady traffic is read whole and the read stops where its people stop (page 12 at most); the Group Analyzer the same, its one page of losses "N+ lost";
+  * big lists: the battle's columns stay 420 px and load 40 rows as they are scrolled, a redraw keeps the rows and the place; a busy k-space system
+    stops at 1,000 "since", Read older reads page 6, EVE's NPC kills in the past hour (none for J-space); Who's here in a 340 px box; an opened
+    hull's pilots in a box;
   * the Group Analyzer: a corporation's alliance in its strip, a press opens it, Back returns; one without an alliance has one line; its empty ships;
     a group opens in its own tab while the system stays; Fit and the Fleet tab and back;
   * the empty-ship rule (kmEmpties) case by case, each sign and each "never", wormholes and Pochven yes, k-space no;
@@ -164,18 +168,41 @@ def ways_walk(b, html, w):
 # ---- big lists ----
 def big_walk(b, html, w):
     R = {}; ok = lambda n, v: R.__setitem__(n, bool(v)); c, g, errs, D = page(b, html, w); E = g.evaluate
+    calls = lambda k: [u for u in E("() => __MK.calls.slice()") if k in u]
+    # a 3,000-kill battle, no report ready (zKillboard's answer for giants): the newest 1,000 at once, then a summary (112 part 2, plan 3.1, D17)
     sd_open(g, D['side'])
-    ok('a 3,000-kill battle: 5 pages, 1,000 deaths, since', E("() => { const D = GD_TABS.dscan.gd; return D.st.pages.length === 5 && D.d.nKills === 1000 && D.st.stop === 'pages' && /since/.test(document.getElementById('sdStrip').textContent); }"))
-    E("() => { document.querySelector('#sdCard .gd-frow').click(); const h = document.querySelector('#sdCard [data-gd-hall]'); if(h) h.click(); const x = document.querySelector('#sdCard [data-gd-hg^=\"d\"]'); if(x) x.click(); }"); g.wait_for_timeout(200)
+    rel, pg = calls('/related/'), calls('/kills/systemID/')
+    ok(f'a battle at the cut: one report asked, not ready ({len(rel)})', len(rel) == 1)
+    ok(f'the summary reads at most 11 pages ({len(pg)})', 0 < len(pg) <= 11)
+    F = E("() => GD_TABS.dscan.gd.d.F.filter(f => f.sum).map(f => ({n: f.sum.n, k: f.kills.length, miss: f.sum.miss.length}))")
+    ok(f'one summarized fight of 3,000 {F}', len(F) == 1 and F[0]['n'] == 3000 and F[0]['k'] < 3000)
+    ok('the strip counts 3,000 deaths', E("() => GD_TABS.dscan.gd.d.nKills") == 3000)
+    row = E("() => { const r = [...document.querySelectorAll('#sdCard .gd-frow')].find(x => /summary/.test(x.textContent)); return r ? [r.textContent, r.querySelector('.gd-res small').textContent] : ['', '']; }")
+    ok(f'its row: 3,000 died, At least N pilots, "summary" in place of ISK {row}', '3,000' in row[0] and 'At least' in row[0] and row[1] == 'summary')
+    ok("What dies: no ISK while a summary is counted", not any('·' in t for t in E("() => [...document.querySelectorAll('#sdCard [data-gd-vc] .c')].map(x => x.textContent)")))
+    E("() => { const r = [...document.querySelectorAll('#sdCard .gd-frow')].find(x => /summary/.test(x.textContent)) || document.querySelector('#sdCard .gd-frow'); if(r) r.click(); }"); g.wait_for_timeout(200)
+    btn = E("() => { const x = document.querySelector('#sdCard [data-sd-whole]'); return x ? x.textContent : ''; }")
+    ok(f'opened: what the summary is, Read all of it ({btn})', E("() => /A summary, from/.test((document.querySelector('#sdCard .sd-sum') || {}).textContent || '')") and re.search(r'Read all of it \(\d+ requests?\)', btn))
+    ok('Who died says of how many', E("() => /Who died · [\\d,]+ of 3,000/.test(document.querySelector('#sdCard .gd-x3').textContent)"))
+    ok("an opened summary's hulls show no ISK", E("() => [...document.querySelectorAll('#sdCard [data-gd-box=l] .gd-hgb .cls')].every(x => x.textContent === '')"))
+    E("() => { const h = document.querySelector('#sdCard [data-gd-hall]'); if(h) h.click(); const x = document.querySelector('#sdCard [data-gd-hg^=\"d\"]'); if(x) x.click(); }"); g.wait_for_timeout(200)
     box = lambda k: E(f"() => {{ const x = document.querySelector('#sdCard [data-gd-box={k}]'); return x ? [x.clientHeight, x.scrollHeight, x.querySelectorAll('.gd-l, .gd-pl').length] : [0, 0, 0]; }}")
     l0, p0 = box('l'), box('p'); ok(f'both columns stay 420 px {l0} {p0}', 0 < l0[0] <= 420 and 0 < p0[0] <= 420 and l0[1] > l0[0])
-    E("() => { const x = document.querySelector('#sdCard [data-gd-box=l]'); x.scrollTop = x.querySelector('[data-gd-lz]').offsetTop - 300; }"); g.wait_for_timeout(250); l1 = box('l')
+    E("() => { const x = document.querySelector('#sdCard [data-gd-box=l]'); const z = x.querySelector('[data-gd-lz]'); if(z) x.scrollTop = z.offsetTop - 300; }"); g.wait_for_timeout(250); l1 = box('l')
     ok(f'rows load as it is scrolled {l0[2]} -> {l1[2]}', l1[2] > l0[2])
     y = E("() => document.querySelector('#sdCard [data-gd-box=l]').scrollTop"); E("() => GD_TABS.dscan.render()")
     ok('a redraw keeps the rows and the place', box('l')[2] == l1[2] and abs(E("() => document.querySelector('#sdCard [data-gd-box=l]').scrollTop") - y) < 2)
-    k0 = E("() => GD_TABS.dscan.gd.d.nKills"); E("() => document.querySelector('#sdCard [data-gd-older]').click()"); g.wait_for_timeout(1500)
-    ok('Read older reads page 6', E("() => GD_TABS.dscan.gd.st.pages.length") == 6 and E("() => GD_TABS.dscan.gd.d.nKills") > k0)
+    n0 = len(calls('/kills/systemID/')); miss = F[0]['miss'] if F else 0
+    E("() => { const x = document.querySelector('#sdCard [data-sd-whole]'); if(x) x.click(); }")
+    try: g.wait_for_function("() => { const d = GD_TABS.dscan.gd.d; return d && !d.F.some(f => f.sum); }", timeout=90000)
+    except Exception: pass   # a mutant's page may never get there: its cases below fail instead
+    g.wait_for_timeout(300)
+    ok(f'Read all of it: the {miss} pages skipped, then no summary', len(calls('/kills/systemID/')) - n0 == miss and E("() => GD_TABS.dscan.gd.d.nKills") == 3000)
+    ok('after: its row has ISK again', E("() => [...document.querySelectorAll('#sdCard .gd-frow .gd-res small')].some(x => /\\d[kmbt]$/i.test(x.textContent.trim()))"))
+    E("() => { __MK.calls.length = 0; }"); sd_open(g, D['target']); sd_open(g, D['side'])
+    ok('opened again within the hour: the report not asked again', not calls('/related/'))
     ok('J-space: no NPC kills line', not E("() => /NPCs killed in the past hour/.test(document.getElementById('sdStrip').textContent)"))
+    # a busy k-space system with no battle: stops at 1,000, since when; Read older reads page 6
     sd_open(g, D['exit'])
     ok('a busy k-space system stops at 1,000, since when', E("() => { const D = GD_TABS.dscan.gd; return D.st.pages.length === 5 && D.st.stop === 'pages' && /since/.test(document.getElementById('sdStrip').textContent); }"))
     g.wait_for_timeout(400); ok("k-space: EVE's NPC kills in the past hour", E("() => /NPCs killed in the past hour 412/.test(document.getElementById('sdStrip').textContent)"))
@@ -184,7 +211,38 @@ def big_walk(b, html, w):
     E("() => { const T = GD_TABS.dscan; T.gd.view = 'hulls'; T.render(); }"); g.wait_for_timeout(100)
     hv = E("() => { const b = document.querySelector('#sdCard [data-gd-exp]'); if(!b) return [0, 0]; b.click(); const x = document.querySelector('#sdCard [data-gd-box^=h]'); return x ? [x.clientHeight, x.querySelectorAll('.gd-p').length] : [0, 0]; }")
     ok(f"an opened hull's pilots in a box, 40 at a time {hv}", 0 < hv[0] <= 420 and 0 < hv[1] <= 40)
+    E("() => { const T = GD_TABS.dscan; T.gd.view = 'fights'; T.render(); }"); k0 = E("() => GD_TABS.dscan.gd.d.nKills"); E("() => document.querySelector('#sdCard [data-gd-older]').click()"); g.wait_for_timeout(1500)
+    ok('Read older reads page 6', E("() => GD_TABS.dscan.gd.st.pages.length") == 6 and E("() => GD_TABS.dscan.gd.d.nKills") > k0)
+    # a 200-kill fight at the cut in steady traffic: the summary stops where the fight's people stop, never on through the traffic (plan 3.1)
+    E("() => { __MK.calls.length = 0; }"); sd_open(g, E("() => __MK.hubB"))
+    top = max([int((re.search(r'/page/(\d+)/', u) or [0, 1])[1]) for u in calls('/kills/systemID/')] or [0])
+    S = E("() => { const F = GD_TABS.dscan.gd.d.F; return [F.some(f => f.sum), Math.max(...F.map(f => f.kills.length))]; }")
+    ok(f'a busy system: the summary stops where its people stop (page {top}, {S})', top <= 12 and not S[0] and 190 <= S[1] <= 260)
     ok('no sideways scroll', E("() => document.documentElement.scrollWidth <= innerWidth")); ok('no page errors ' + '; '.join(errs)[:200], not errs); c.close()
+    return R
+
+def report_walk(b, html, w):
+    """zKillboard's battle report answers (its own form of each killmail): the battle read whole, stepping back 3 hours at a time (D25)"""
+    R = {}; ok = lambda n, v: R.__setitem__(n, bool(v)); c, g, errs, D = page(b, html, w); E = g.evaluate
+    calls = lambda k: [u for u in E("() => __MK.calls.slice()") if k in u]
+    E("() => { __MK.rep = 'whole'; __MK.calls.length = 0; }"); sd_open(g, D['side'])
+    rel, pg = calls('/related/'), calls('/kills/systemID/')
+    ok(f'two reports, stepping back to the quiet start ({len(rel)})', len(rel) == 2 and len(set(rel)) == 2)
+    ok(f'the battle whole from the reports: 3,000, no summary, {len(pg)} pages', E("() => GD_TABS.dscan.gd.d.nKills") == 3000 and not E("() => GD_TABS.dscan.gd.d.F.some(f => f.sum)") and len(pg) <= 7)
+    ok("a report's kill is trimmed as a page's: its pilots, its ship, its ISK", E("() => { const k = GD_TABS.dscan.gd.st.kills.find(x => x.killmail_id === 131000000 - 2999); return !!k && k.tg === 1 && k.mem.length === 40 && k.victim.ship_type_id > 0 && k.zkb.totalValue === 2e8 && k.zkb.hash === 'x2999'; }"))
+    ok('its row has ISK', E("() => [...document.querySelectorAll('#sdCard .gd-frow .gd-res small')].some(x => /\\d[kmbt]$/i.test(x.textContent.trim()))"))
+    # the Group Analyzer the same (D18): its 3 pages end inside the battle
+    E("() => { __MK.grpBattle = true; __MK.rep = 'false'; __MK.calls.length = 0; gdOpen({kind: 'alliance', id: 99330001, name: ''}); }")
+    g.wait_for_function("() => { const D = GD_TABS.group.gd; return !!D.d && !D.older && D.g && D.g.id === 99330001; }", timeout=120000); g.wait_for_timeout(300)
+    G = E("() => GD_TABS.group.gd.d.F.filter(f => f.sum).map(f => ({n: f.sum.n, l: f.losses.length, more: f.lossMore}))")
+    ok(f'the Group Analyzer: a summarized battle when its pages end inside one {G}', len(G) == 1 and G[0]['n'] >= 1000 and calls('/related/'))
+    lost = E("() => { const r = [...document.querySelectorAll('#groupDossier .gd-frow')].find(x => /summary/.test(x.textContent)); return r ? r.querySelector('.gd-res').textContent : ''; }")
+    ok(f'its losses: one page read, so "N+ lost" ({lost})', re.search(r'\d\+ lost', lost))
+    E("() => { __MK.rep = 'whole'; __MK.calls.length = 0; gdOpen({kind: 'alliance', id: 99330001, name: ''}, null, true); }")
+    g.wait_for_function("() => { const D = GD_TABS.group.gd; return !!D.d && !D.older && !D.d.F.some(f => f.sum) && D.st && D.st.rep; }", timeout=120000); g.wait_for_timeout(300)
+    W = E("() => { const D = GD_TABS.group.gd, f = D.d.F.reduce((a, x) => !a || x.kills.length > a.kills.length ? x : a, null); return {k: f.kills.length, l: f.losses.length, more: f.lossMore}; }")
+    ok(f"the report read: the group's own kills and losses whole, no '+' {W}", W['k'] >= 1400 and W['l'] >= 1400 and not W['more'])
+    ok('no page errors ' + '; '.join(errs)[:200], not errs); c.close()
     return R
 
 # ---- the empty-ship rule, case by case (made-up trimmed kills) ----
@@ -231,6 +289,12 @@ MUTANTS = [   # (what, from, to, walk, the case that must fail)
     ("NPC by zKillboard's flag only", 'if(kmNpcOf(x)){ o.npc = 1;', 'if(x.zkb && x.zkb.npc){ o.npc = 1;', rule_walk, "an NPC kill without zKillboard's flag: 104's rule"),
     ('fights from attackers only', 'gp: new Set(all && k.victim.character_id ? [...k.ids, k.victim.character_id] : k.ids)', 'gp: new Set(k.ids)', main_walk, '_F'),
     ('90 days ignored', '{kills: s.kills.filter(in90), losses: []}', '{kills: s.kills, losses: []}', main_walk, 'Read older first shows the older kills already read, then goes'),
+    ('SD_BATTLE ignored', '    if(!o || o.f.length < SD_BATTLE) return null;', '    return null;', big_walk, 'one summarized fight of 3,000 '),
+    ('the people test dropped', '(!ppl || sdShares(got, ppl, sys))', 'true', big_walk, 'a busy system: the summary stops where its people stop '),
+    ('an ISK total on a summary', 'if(f.sum) return `<span class="gd-res"><b>', 'if(false) return `<span class="gd-res"><b>', big_walk, 'its row: 3,000 died, At least N pilots, "summary" in place of ISK '),
+    ('no step back', 'r < SD_REPORTS; r++, H -= SD_REP_MS)', 'r < SD_REPORTS; r++)', report_walk, 'two reports, stepping back to the quiet start '),
+    ("the report's stored date unread", "  if(v && typeof v === 'object') return sdRepTime(", "  if(false) return sdRepTime(", report_walk, 'the battle whole from the reports: 3,000, no summary, '),
+    ("the group's losses taken as whole", "f.lossMore = !!(st && st.lossCut", "f.lossMore = !!(false && st.lossCut", report_walk, 'its losses: one page read, so "N+ lost" '),
     ('the hold forgets a system', "  if(fs) return [...root.querySelectorAll('button[data-it-fsys]')].find(x => x.dataset.itFsys === fs) || null;", '', ways_walk, 'a press and hold on a system name opens its menu, also after a redraw'),
 ]
 
@@ -238,7 +302,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     base = {}
     for w in (1440, 390):
-        for walk in (main_walk, ways_walk, big_walk, rule_walk):
+        for walk in (main_walk, ways_walk, big_walk, report_walk, rule_walk):
             r = walk(b, HTML, w)
             for n, v in r.items():
                 if n.startswith('_'): base[(walk.__name__, w, n)] = v; continue
@@ -250,7 +314,10 @@ with sync_playwright() as p:
             with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', dir=os.path.dirname(HTML)) as f: f.write(PAGE.replace(a, bb)); mp = f.name
             try:
                 w = 390 if walk is ways_walk else 1440
-                try: r = walk(b, mp, w); caught = (r.get(case) != base.get((walk.__name__, w, case))) if case.startswith('_') else not r.get(case, False)
+                try:
+                    r = walk(b, mp, w)
+                    if case.startswith('_'): caught = r.get(case) != base.get((walk.__name__, w, case))
+                    else: hit = [v for n, v in r.items() if n == case or (case.endswith(' ') and n.startswith(case))]; caught = not hit or not all(hit)
                 except Exception as e: caught = True; print('     (the mutant broke the walk:', str(e).splitlines()[0][:100], ')')
                 check(caught, f'mutant caught: {name}')
             finally: os.unlink(mp)
