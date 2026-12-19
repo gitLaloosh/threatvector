@@ -180,6 +180,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #201 Text people type by hand comes in more shapes than the agreed one, and a paste must never be answered with silence: read what is clear in any order, and say what is missing.
 - #199 Controls moved into another container take on its rules; a mutant that dies on the check's own error wasn't caught: the setup steps moved into Intel's settings met "don't redraw the settings in use", and Choose folder showed nothing. Go through one whole first use by hand, and count a mutant as caught only when a case says why, never on a timeout.
 - #204 Dropping an overtaken async build's result isn't enough: its caller still draws the state it was overtaken in.
+- #205 A plan that takes a piece of the page out names only what it was for: list everything it also carried (an error and its Retry, a note about a cap, an extra request it made) and decide each.
 
 **Checks and test machinery**
 
@@ -3326,3 +3327,17 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   gd.mk` for an overtaken build), and the caller draws only then, still doing its own bookkeeping (Read older clears `gd.older`). Test it with the
   answers held and let go in both orders, and look at the page between them (`group_analyzer_check.py` `s_race`). A rule copied from a provider is
   copied with its own numbers (zKillboard's NPC rule counts characters over 3,999,999 as players, not any character): #147. See also #119, #142.
+
+## 205. A plan that takes a piece of the page out names only what it was for
+
+- **What happened (build queue 112, 2026-12-18; found while building, before a check ran):** the System Dossier plan moved the System Analyzer's
+  1-72 h line into History's strip ("Past N h"), and the approved mockup hid the line. But the line also carried the rows' failed zKillboard read
+  with its Retry (`zkbRetryHtml`), notes on its caps ("counted from the newest 300 of 412", "only reach back 31 h") and, for that note, one more ESI
+  read of the oldest killmail listed. Hidden as the mockup did it, a failed read would have left Local's rows without numbers and no word why, and
+  the page would still have made a read nobody saw.
+- **How it was caught:** reading the line's builder (`saActSummaryHtml`) to take it out, branch by branch, instead of hiding its element.
+- **Do this instead:** before taking an element out, read its builder and list every branch it draws and every request made only for it; keep or
+  move each one on purpose (here the error and Retry stay as the line's only content, `saActErrHtml`; the caps' notes and the extra read went), and
+  say in the pull request what went. Take the code out rather than hiding the element: `check_unused.py` then shows what only it used. See also
+  #121, #183, #186.
+
