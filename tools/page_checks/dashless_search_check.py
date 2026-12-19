@@ -13,8 +13,8 @@ shared-form guard; CCP's own J-space table. Checks:
     with a "-" suggests exactly what the map search did before 064 (the old code run beside it); starts-with ahead of contains; a dashless form
     two systems share lists both and picks neither (and the box says so); the 'k' scope never gives a J-space system, 'all' does;
   * each box: the Intel map's search (its list, Enter picks), Routes -> Avoid, Intel's Wormholes list -> Add, the "word = system" list, the
-    System Analyzer's typed box (the map search's list, not the browser's datalist: arrows and Enter pick, not cut off by the panel at 1440 and
-    390 px, 44 px rows on a phone), the Wormholes tab's + Add / "Add a system here" / Routes pin; the Feed search finds a dashless name, and a
+    System Analyzer's system box (since build queue 112 History's, in the tab's head; before, ⚙'s typed system): the map search's list, not the
+    browser's datalist, arrows and Enter pick, inside the window at 1440 and 390 px, 44 px rows on a phone, Enter opens that system, the Wormholes tab's + Add / "Add a system here" / Routes pin; the Feed search finds a dashless name, and a
     query with its "-" sees the text as before; pasted Sov / bridge lists and the chat reader unchanged (they keep byLower);
   * J-space with no known way in: the map box shows only its message (no filter column, canvas, search, zoom or rail) and Near You is hidden,
     all back once there is a map (the filter column in one column at 1440); the status line names the J-space system, not its
@@ -139,26 +139,27 @@ def cases(b, html, parts=('help', 'boxes', 'sa', 'wh', 'feed', 'jspace', 'phone'
         ctx.close()
     return out, errs
 
-def sa_box(pg, w):
+def sa_box(pg, w):   # 112: History's system box (the System Analyzer's head) took over from ⚙'s typed system
     out = []
-    pg.evaluate("() => { switchTab('dscan'); saSetToggle(true); }"); pg.wait_for_timeout(300)
-    if pg.evaluate("!!document.querySelector('#saPop datalist, #saPop [list]')"): out.append(f'{w}: the typed box still uses the browser\'s datalist')
-    inp = '#saPop .sa-sys-search input'
-    if not pg.locator(inp).count(): out.append(f'{w}: no typed box with the shared list'); return out
+    pg.evaluate("() => { switchTab('dscan'); sd.hist = true; sdPaint(); }"); pg.wait_for_timeout(300)
+    inp = '#sdIn'
+    if pg.evaluate("!!document.querySelector('#sdForm datalist, #sdForm [list]')"): out.append(f'{w}: the system box uses the browser\'s datalist')
+    if not pg.locator(inp).count(): out.append(f'{w}: no system box'); return out
     pg.click(inp); pg.fill(inp, ''); pg.keyboard.type('1dq1'); pg.wait_for_timeout(250)
-    L = pg.evaluate("""() => { const ul = document.getElementById('saSysSug'), pop = document.getElementById('saPop'), r = ul.getBoundingClientRect(), p = pop.getBoundingClientRect();
+    L = pg.evaluate("""() => { const i = document.getElementById('sdIn'), ul = i.parentNode.querySelector('ul'), r = ul.getBoundingClientRect();
       const lis = [...ul.querySelectorAll('[data-sys-pick]')];
-      return {shown: !ul.hidden, first: lis[0] && lis[0].querySelector('.it-sn').textContent, n: lis.length, inPop: r.left >= p.left - 1 && r.right <= p.right + 1 && r.top >= p.top - 1,
-        inView: r.left >= 0 && r.right <= innerWidth + 1, h: lis.length ? Math.round(lis[0].getBoundingClientRect().height) : 0,
-        exp: document.querySelector('#saPop .sa-sys-search input').getAttribute('aria-expanded'), cls: ul.className}; }""")
-    if not L['shown'] or L['first'] != '1DQ1-A' or L['exp'] != 'true' or L['cls'] != 'it-rp-sug': out.append(f'{w}: the System Analyzer\'s list for "1dq1": {L}')
-    if not L['inPop'] or not L['inView']: out.append(f'{w}: the list is cut off: inside the panel {L["inPop"]}, inside the window {L["inView"]}')
+      return {shown: !ul.hidden, first: lis[0] && lis[0].querySelector('.it-sn').textContent, n: lis.length, inView: r.left >= 0 && r.right <= innerWidth + 1,
+        h: lis.length ? Math.round(lis[0].getBoundingClientRect().height) : 0, exp: i.getAttribute('aria-expanded'), cls: ul.className}; }""")
+    if not L['shown'] or L['first'] != '1DQ1-A' or L['exp'] != 'true' or L['cls'] != 'it-rp-sug': out.append(f'{w}: History\'s list for "1dq1": {L}')
+    if not L['inView']: out.append(f'{w}: the list is cut off by the window')
     if w < 600 and L['h'] < 44: out.append(f'{w}: a suggestion row is {L["h"]} px (want 44 on a phone)')
-    pg.keyboard.press('ArrowDown'); pg.keyboard.press('Enter'); pg.wait_for_timeout(400)
-    if pg.evaluate("[saSet.typed, saSet.src]") != ['1DQ1-A', 'typed']: out.append(f'{w}: arrows and Enter pick 1DQ1-A: {pg.evaluate("[saSet.typed, saSet.src]")}')
-    pg.fill(inp, 'qxlij'); pg.keyboard.press('Escape'); pg.wait_for_timeout(100); pg.keyboard.press('Enter'); pg.wait_for_timeout(400)
-    if pg.evaluate("saSet.typed") != 'QX-LIJ': out.append(f'{w}: Enter with the list shut takes "qxlij" as QX-LIJ: {pg.evaluate("saSet.typed")}')
-    pg.evaluate("() => { saSetToggle(false); switchTab('intel'); }"); pg.wait_for_timeout(300)
+    pg.keyboard.press('ArrowDown'); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
+    if pg.input_value(inp) != '1DQ1-A': out.append(f'{w}: arrows and Enter fill the box with 1DQ1-A: {pg.input_value(inp)!r}')
+    pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
+    if pg.evaluate("sd.id") != pg.evaluate("sysFind('1DQ1-A', 'all')"): out.append(f'{w}: Enter opens 1DQ1-A: {pg.evaluate("sd.id")}')
+    pg.fill(inp, 'qxlij'); pg.keyboard.press('Escape'); pg.wait_for_timeout(100); pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
+    if pg.evaluate("sd.id") != pg.evaluate("sysFind('QX-LIJ', 'all')"): out.append(f'{w}: Enter with the list shut opens "qxlij" as QX-LIJ: {pg.evaluate("sd.id")}')
+    pg.evaluate("() => { switchTab('intel'); }"); pg.wait_for_timeout(300)
     return out
 
 def jspace(pg, w):
@@ -189,7 +190,7 @@ MUTANTS = [
     ('J-space in a stargate-only list', "  for(const M of scope === 'all' ? [K, sysFlatJ()] : [K]) for(const [l, f, id] of M.rows){", "  for(const M of [K, sysFlatJ()]) for(const [l, f, id] of M.rows){"),
     ('contains ahead of starts-with', "  return [...a.sort(by), ...b.sort(by)].slice(0, n).map(x => x[1]);", "  return [...b.sort(by), ...a.sort(by)].slice(0, n).map(x => x[1]);"),
     ('the Feed without the dashless names', "if(flat && nm.includes('-')) parts.push(nm.replace(/-/g, ''));", "if(false) parts.push(nm.replace(/-/g, ''));"),
-    ("the System Analyzer's list not bound", "  if(inp && ul) sysComboBind(inp, ul, {", "  if(false) sysComboBind(inp, ul, {"),
+    ("the System Analyzer's list not bound", '<form class="sd-form" id="sdForm" autocomplete="off"><span class="sys-cb" data-scope="all">', '<form class="sd-form" id="sdForm" autocomplete="off"><span class="sys-cbx" data-scope="all">'),
     ('Avoid still exact', "r = v && it.names ? sysFind(v, 'k') : null, id = typeof r === 'number' ? r : undefined", "r = v && it.names ? it.names.byLower.get(v.toLowerCase()) : null, id = typeof r === 'number' ? r : undefined"),
     ("the Wormholes tab's boxes still exact", "function whNameIn(raw){ const r = sysFind(raw, 'all'),", "function whNameIn(raw){ const r = whIdOf(raw),"),
     ('the box not marked when there is no map', "  if(itm.box.classList.contains('nomap') !== !!why) itm.box.classList.toggle('nomap', !!why);", "  0;"),

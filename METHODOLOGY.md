@@ -406,6 +406,11 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
 - **Capsules** form fights like any kill but are left out of every count unless Count capsules is on (kept in this
   browser, `tvGroupPods`). Which filter sections are folded is kept too (`tvGroupFold`). The filters reset when another
   group opens.
+- **Empty ships** (build queue 112) are left out of every count the same way unless Count empty ships is on (`tvGroupEmpty`, shared
+  with the System Dossier); the rule is the System Dossier's below. Here the "on a kill" sign only sees the group's own lists (its kills
+  and the losses read), so it knows a little less than in a system's dossier, which reads every kill there.
+- **A corporation's alliance** (build queue 112): shown under the corporation in the strip, a button that opens the alliance's own
+  dossier with "‹ Back to" the corporation above it (one ESI read for its name, kept; its kills only when pressed).
 - **The strip:** ESI's record of the group (the year founded, a corporation's members and alliance, an alliance's number of
   corporations), kept an hour, and zKillboard's all-time stats for it (kills, losses, danger, the share of solo kills and
   the average gang), one request, kept an hour. Under it, from the kills read: the hours they kill in your own time zone,
@@ -415,6 +420,39 @@ at level V, so a less-trained pilot with fewer damage modules hits softer and ta
   fit from the loss already read (item names from ESI) and runs it in the Fit Analyzer; Open in the Fleet tab reads the
   fight's killmails from ESI (the newest 50 at most, 5 at a time) and opens them as Intel's kills open, nothing asked of
   zKillboard until a fit is loaded.
+
+## One system's history (System Analyzer, History; System Dossier)
+
+Build queue 112 (Project doc roadmap/system-dossier-plan.md, part 1). The System Analyzer has two sections that fold: Here now
+(what you paste, about where you are) and History (any system's past, picked in the box at the top, from a map's right-click menu,
+a system name in a dossier, a right-click on a system's name in Intel, or a `#system=<id>` link). The one you used last stays open.
+- **Reading:** zKillboard's kill list for the system, 200 kills a page, newest first, until the oldest kill on a page is past 90
+  days, a page holds fewer than 200, a page is over 20 MB of data, or 5 pages (1,000 kills) are read; then "since <day>" says how
+  far back it reached. Read older first shows what was already read past 90 days, then reads a page at a time, to zKillboard's
+  own end (page 100). A system has no losses of its own: every kill there is both. No stats lookup: 1 request a page.
+- **Fights:** the Group Analyzer's rule, with everyone on a kill counted, the victim too (measured on 21 real wormhole systems:
+  attackers only made 779 fights with 61 overlapping pairs; with the victim 709 and 21). A death to NPCs joins a fight through its
+  victim, and another one when the same group lost both within 30 minutes.
+- **Deaths to NPCs** count everywhere here (unlike the Group Analyzer), by zKillboard's flag or, without it, its own rule (build queue
+  104). A fight of NPC deaths only has no gang size and no fleet type and is left out of "Usual party"; its row says what killed it
+  (the final blow's type). "Lost to NPCs (ratting)" lists the groups that lost ships to NPCs and when; nobody listed doesn't mean
+  nobody rats, since only deaths show. In k-space the strip also shows EVE's own count of NPCs killed there in about the past hour
+  (ESI's system kills, read at most once per its expiry; none for wormholes, which ESI doesn't count).
+- **Who's here:** each group (alliance, else corporation) with the fights it was in, the kills it was on and the ships it lost
+  (capsules left out). In a wormhole the group losing the most ships often lives there. The hours count fights, not deaths, in your
+  own time zone.
+- **Empty ships** (padding): ships probably shot with nobody in them, as when a structure dies and the ships left in it float out,
+  are left out of every count unless Count empty ships is on, and shown as "+N empty". A ship is counted as empty when any of: no
+  character on the killmail; zKillboard's `padding` label; the same owner lost another ship within 60 seconds; a rookie ship or a
+  shuttle; or, in a wormhole system or Pochven (the only places a destroyed structure's contents are left in space, by CCP's Asset
+  Safety page; an Abandoned structure elsewhere does too, but a killmail can't show one), it died to 1 or 2 attackers within 60
+  minutes after a structure kill there by the same group. Never when its pilot was seen: a capsule of theirs lost within 3 minutes
+  after, or on a kill within 15 minutes either way. NPC deaths and structures are never empty. A killmail never says the ship was
+  empty, so this is a guess; the thresholds were set on about 3,400 real wormhole kills (research note 5b of the plan).
+- **Long lists** stay in their box: an opened fight's Who died and On the kills are grouped by hull (closed) past 12, each column
+  at most 420 px tall and scrolling inside, 40 rows at a time as it is scrolled; the filter column's long lists scroll in 340 px.
+- **Local's rows:** their ▲ / ▼ counts stay about where you are (or an Intel Assess's system), read as before (1 zKillboard request
+  per system an hour). An Assess's system is named in History, read only when History is opened.
 
 ## Sides and logging in with EVE (Standings, the profile's EVE tab)
 

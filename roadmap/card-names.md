@@ -42,6 +42,7 @@ types a name by hand.
 | `dossier` | Pilot Dossier | v2026.10.14.90: what a pilot flies, by gang size, in the Pilot Analyzer (roadmap/pilot-dossier-plan.md) |
 | `group` | Group Analyzer | build queue 075: the tab for a corporation's or alliance's dossier (roadmap/group-analyzer-plan.md), its button and heading |
 | `gdossier` | Group Dossier | build queue 075: the Group Analyzer's card, fights first (the Pilot Dossier's sibling) |
+| `sysdossier` | System Dossier | build queue 112: the System Analyzer's History, one system's fights in 90 days (the Group Dossier's sibling; its info panel) |
 | `fksum` | Their fleet on this kill | v2026.10.14.94: the Fleet tab's summary of a fleet from one of their kills (roadmap/fleet-from-kill-plan.md) |
 | `fkvictim` | The victim | v2026.10.31.2: the Fleet tab's victim, from the killmail's own fit |
 | `fkpilots` | Pilots on the kill | v2026.10.14.94: the Fleet tab's member rows |
