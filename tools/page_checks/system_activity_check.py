@@ -15,15 +15,15 @@ Everything expected is worked out here from those killmails. Checks:
   * requests: 1 zKillboard request for the first Analyze, none for changing N or a second Analyze, 1 for another system and 1 for
     Refresh; ESI reads stop at the window (in steps of 10) or at 300;
   * caps: 412 kills in 20 h: "counted from the newest 300 of 412"; a full 1,000 list reaching back 31 h: "only reach back 31 h";
-  * the system: an Intel Assess wins over the setting; My location from Intel (off with Intel off); a typed unknown name: SYS-03,
-    not saved; no system: the note and no request; the links' exact addresses (alliance, corporation, hull, system);
+  * the system: an Intel Assess wins over where you are; where you are otherwise; no system: no request and no numbers; the links'
+    exact addresses (alliance, corporation, hull); since build queue 112 the line over the results shows only a failed read (its
+    counts moved into History's strip, the system box replaced ⚙'s System part: system_dossier_check.py);
   * settings kept across a reload, old saves get the defaults, Off: no request and no lines; the small-gang Pilots rows;
   * 390 px: nothing off the page, the links 44 px tall; the settings' close button top right, Esc, the focus back on ⚙;
   * J-space (build queue 084, roadmap/systems-jspace-plan.md D3; the owner: "The hole, Systems tab only (Recommended)"): in a hole with a known
-    way in, the hole's own kills (its ID asked of zKillboard, its name on the line and in ⚙ "My location") while Intel keeps the k-space way in
-    (itMySys); a hole with no known way in still is the location (Intel keeps its line); out of J-space saMySys is itMySys; a J-space name typed
-    in lower case is found, kept as its name and counted; the suggestions list J-space systems with their class; an unknown name gets the new
-    SYS-03 wording; the hint "Wormhole systems too."; CARD_INFO sysan's Local line; mutants (DS_FAST=1 skips them).
+    way in, the hole's own kills (its ID asked of zKillboard) while Intel keeps the k-space way in (itMySys); a hole with no known way in
+    still is the location (Intel keeps its line); out of J-space saMySys is itMySys; CARD_INFO sysan's Local line; mutants (DS_FAST=1
+    skips them). A J-space name typed, its suggestions and SYS-03 are the System Dossier's box's now (system_dossier_check.py).
 v2026.11.02.2 fails (no line).
 """
 import sys, os, re, json, time, hashlib, calendar, tempfile
@@ -109,7 +109,8 @@ G = """() => Object.fromEntries([...document.querySelectorAll('#saResults detail
    corps: [...d.querySelectorAll('.sa-corp')].map(c => [...c.querySelectorAll('.sa-act-m a')].map(a => [a.textContent, a.getAttribute('href')])),
    pilots: Object.fromEntries([...d.querySelectorAll('.sa-pilot')].map(b => [b.dataset.pilot, (b.querySelector('.sa-act-m') || {}).textContent || '']))}]))"""
 H = """() => Object.fromEntries([...document.querySelectorAll('#scanRail .sr-r')].map(r => [r.querySelector('button.sr-row').dataset.sr, [...r.querySelectorAll('.sr-act a')].map(a => [a.textContent, a.getAttribute('href')])]))"""
-SUM = "() => { const e = document.querySelector('#saAct'); return e && !e.hidden ? e.innerText.replace(/\\s+/g, ' ').trim() : null; }"
+SUM = "() => { const A = sa.act, C = saActCount(); return A ? {id: A.sysId || 0, name: A.name || '', from: A.from || '', none: A.none || '', kills: C ? C.kills : null, isk: C ? C.isk : null} : null; }"
+LINE = "() => { const e = document.querySelector('#saAct'); return e && !e.hidden ? e.innerText.replace(/\\s+/g, ' ').trim() : null; }"
 def wait_act(pg, timeout=60000):
     pg.wait_for_function("() => sa.act && !sa.act.busy && (sa.act.list || sa.act.none || sa.act.err)", timeout=timeout); pg.wait_for_timeout(300)
 def analyze(pg, local=LOCAL, scan=SCAN):
@@ -142,14 +143,12 @@ def jspace(b, html, jerrs):
     pg.evaluate("""([j, k]) => { it.on = true; it.me = {sys: '1DQ1-A'}; const S = whState(); S.last = j; const t = Date.now();
       S.st.links.push({a: j, b: k, t, u: t, seen: t, sig: '', type: '', life: '', mass: '', size: ''}); }""", [JID, SYS])
     SYSCALLS.clear(); analyze(pg); S = pg.evaluate(SUM)
-    want = f"Last 24 h in {JNM} (your location) · {word(E['kills'], 'kill', 'kills')} · {isk(E['isk'])} ISK destroyed"
-    if not (S and S.startswith(want)): out.append(f'in a hole: the line {S!r} (want {want!r})')
+    if not (S and S['id'] == JID and S['from'] == 'me' and S['kills'] == E['kills']): out.append(f"in a hole: the rows count the hole {S!r} (want {JID}, {E['kills']} kills)")
     if not (len(SYSCALLS) == 1 and f'/kills/systemID/{JID}/' in SYSCALLS[0]): out.append(f"in a hole: one request for the hole's ID {SYSCALLS}")
     r = pg.evaluate("() => [itMySys(), saMySys()]")
     if r != [SYS, JID]: out.append(f"in a hole: Intel keeps its way in (itMySys), the Systems tab the hole {r} (want {[SYS, JID]})")
-    gear(pg); L = pg.evaluate("() => [document.querySelector('#saPop input[value=me]').closest('label').textContent, document.querySelector('#saPop').textContent]")
-    if f'My location: {JNM}' not in L[0]: out.append(f'in a hole: ⚙ {L[0]!r} (want "My location: {JNM}")')
-    if 'Wormhole systems too.' not in L[1] or 'stargates only' in L[1]: out.append('the hint says "Wormhole systems too."')
+    gear(pg); L = pg.evaluate("() => [!!document.querySelector('#saPop input[name=saSrc], #saPop [data-sa-set=typed]'), document.querySelector('#saPop').textContent]")
+    if L[0] or 'where you are' not in L[1]: out.append(f'112: ⚙ has no System part, and says the rows count where you are {L}')
     # the way in not known: still the hole here; Intel keeps its line
     pg.evaluate("(j) => { const S = whState(); S.st.links = S.st.links.filter(l => l.a !== j && l.b !== j); }", JID)
     r = pg.evaluate("async () => [await saActSystem(), itMySys(), itNoSysJ()]")
@@ -158,39 +157,20 @@ def jspace(b, html, jerrs):
     # out of J-space: the Systems tab follows Intel
     r = pg.evaluate("(k) => { whState().last = k; return [saMySys(), itMySys()]; }", SYS)
     if r != [SYS, SYS]: out.append(f'out of J-space: saMySys is itMySys {r}')
-    # a J-space name typed in lower case; its suggestions
-    inp = '#saPop input[data-sa-set="typed"]'
-    pg.click(inp); pg.fill(inp, ''); pg.keyboard.type(JNM[:3].lower()); pg.wait_for_timeout(300)
-    rows = pg.evaluate("() => [...document.querySelectorAll('#saSysSug [data-sys-pick]')].map(li => [whIsJ(Number(li.dataset.sysPick)), li.querySelector('.d') ? li.querySelector('.d').textContent : ''])")
-    if not rows or not all(j and c for j, c in rows): out.append(f'typing "{JNM[:3].lower()}": J-space systems with their class {rows[:3]}')
-    SYSCALLS.clear(); pg.fill(inp, JNM.lower()); pg.keyboard.press('Escape'); pg.wait_for_timeout(100); pg.press(inp, 'Enter'); pg.wait_for_timeout(300); wait_act(pg)
-    r = pg.evaluate("() => [saSet.typed, saSet.src, JSON.parse(localStorage.getItem('dscanSaSet')).typed]"); S = pg.evaluate(SUM)
-    if r != [JNM, 'typed', JNM]: out.append(f'a typed J-space name: kept as its name {r}')
-    if not (S and S.startswith(f"Last 24 h in {JNM} · {word(E['kills'], 'kill', 'kills')}")) or any(f'/systemID/{JID}/' not in u for u in SYSCALLS):
-        out.append(f'a typed J-space name: its kills {S!r} {SYSCALLS}')
-    # an unknown name: the new SYS-03, in ⚙ and on the line
-    pg.fill(inp, 'Nowhere At All'); pg.press(inp, 'Enter'); pg.wait_for_timeout(300)
-    msg = pg.inner_text('#saPop'); kept = pg.evaluate("() => saSet.typed")
-    if '(SYS-03)' not in msg or 'isn’t a wormhole system or a system with stargates' not in msg or kept != JNM: out.append(f'an unknown name: SYS-03 with the new wording, not saved ({kept})')
-    r = pg.evaluate("async () => { const t0 = saSet.typed; saSet.typed = 'Nowhere At All'; const r = await saActSystem(); saSet.typed = t0; return r.err ? r.err.message + ' ' + errorCodeOf(r.err) : JSON.stringify(r); }")
-    if 'isn’t a wormhole system or a system with stargates' not in r or not r.endswith(' SYS-03'): out.append(f'an unknown name on the line: {r!r}')
     # the info text (the owner: "Correct it in place (Recommended)")
     if 'in space or docked (in wormholes, only pilots who spoke);' not in pg.evaluate("() => JSON.stringify(CARD_INFO.sysan)"): out.append("CARD_INFO sysan's Local line")
     ctx.close()
     return out
 J_MUTANTS = [
     ('the Systems tab by Intel\'s rule', "whS && whInJ() ? whS.last : itMySys(); }", "false ? whS.last : itMySys(); }"),
-    ('a typed name gate systems only', "const id = sysFindId(t, 'all');", "const id = sysFindId(t, 'k');"),
-    ('the setting gate systems only', "const r = sysFind(v, 'all'), id =", "const r = sysFind(v, 'k'), id ="),
-    ('suggestions gate systems only', "sysSuggest(inp.value, 8, 'all')", "sysSuggest(inp.value, 8, 'k')"),
     ('the location named by itSysName', "return id ? {id, name: whName(id), from: 'me'}", "return id ? {id, name: itSysName(id), from: 'me'}"),
-    ('the old SYS-03 wording', "`“${t}” isn’t a wormhole system or a system with stargates that the page knows`", "`“${t}” isn't a system with stargates that the page knows`"),
 ]
 
 errs = []
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx, pg = fresh(b)
+    pg.evaluate("() => { it.on = true; it.me = {sys: '1DQ1-A'}; }")   # 112: the rows count where you are (⚙'s System part went)
     SYSCALLS.clear(); KMREADS.clear()
     analyze(pg)
     n_first = len(SYSCALLS)
@@ -203,11 +183,9 @@ with sync_playwright() as p:
         if N != 24: setwin(pg, N)
         E = expected(N)
         S = pg.evaluate(SUM)
-        if E['kills']:
-            ok = S and S.startswith(f"Last {N} h in 1DQ1-A · {word(E['kills'], 'kill', 'kills')} · {isk(E['isk'])} ISK destroyed")
-        else:
-            ok = S and S.startswith(f'Last {N} h in 1DQ1-A: no kills or losses')
-        check(ok, f'N={N}: the summary ({S!r}; want {E["kills"]} kills, {isk(E["isk"])})')
+        ok = S and S['id'] == SYS and S['kills'] == E['kills'] and round(S['isk']) == round(E['isk'])
+        check(ok, f'N={N}: the rows count the system: {S!r}; want {E["kills"]} kills, {isk(E["isk"])}')
+        check(pg.evaluate(LINE) is None, f'N={N}: 112: no line over the results while the read worked ({pg.evaluate(LINE)!r})')
         g = pg.evaluate(G)
         def grp(key, kind, gid):
             e = E['a' if kind == 'alliance' else 'c'].get(gid)
@@ -249,30 +227,25 @@ with sync_playwright() as p:
             hwant[str(B[t])] = out
         check(hz == hwant, f'N={N}: the scan rail\'s hull lines (lost, on kills) with links\n      page {hz}\n      want {hwant}')
     check(len(SYSCALLS) == 1, f'changing N asked zKillboard nothing ({len(SYSCALLS)} requests)')
-    sl = pg.evaluate("() => document.querySelector('#saAct a.zk-ic').getAttribute('href')")
-    check(sl == f'https://zkillboard.com/system/{SYS}/', f'the summary\'s zK icon: the system on zKillboard ({sl})')
     analyze(pg)
     check(len(SYSCALLS) == 1, f'a second Analyze within the hour asks nothing ({len(SYSCALLS)})')
     pg.click('#saResults [data-sa-act="refresh"]') if pg.query_selector('#saResults [data-sa-act="refresh"]') else pg.evaluate("() => runSystemAnalyzer(true)")
     pg.wait_for_timeout(300); pg.wait_for_function("() => !document.querySelector('#analyzeBtn').disabled", timeout=60000); wait_act(pg)
     check(len(SYSCALLS) == 2, f'Refresh asks again ({len(SYSCALLS)})')
-    # another system, typed; a typed unknown name; Off
-    gear(pg); pg.fill('#saPop input[data-sa-set="typed"]', 'amarr'); pg.press('#saPop input[data-sa-set="typed"]', 'Enter'); pg.wait_for_timeout(300); wait_act(pg)
-    S = pg.evaluate(SUM)
-    check(len(SYSCALLS) == 3 and S.startswith('Last 72 h in Amarr · 300 kills') and 'counted from the newest 300 of 412' in S and len([k for k in KMREADS if k in BIG]) == 301,
-          f'another system: 1 request; 412 kills there: counted from the newest 300 of 412, 300 read (+1: the oldest listed, how far back the list reaches) ({len(SYSCALLS)}, {len([k for k in KMREADS if k in BIG])} reads, {S!r})')
-    setwin(pg, 24); S = pg.evaluate(SUM)
-    check('counted from the newest 300 of 412' in S, f'... at 24 h too (all 412 are within 20 h) ({S!r})')
-    gear(pg); pg.fill('#saPop input[data-sa-set="typed"]', 'Made-Up Four'); pg.press('#saPop input[data-sa-set="typed"]', 'Enter'); pg.wait_for_timeout(300); setwin(pg, 72); wait_act(pg)
-    S = pg.evaluate(SUM)
-    check('the newest 1,000 kills only reach back 31 h' in S and 'counted from the newest 300 of 1,000' in S, f'a full 1,000 list: how far back it reaches ({S!r})')
-    gear(pg); pg.fill('#saPop input[data-sa-set="typed"]', 'Not A System'); pg.press('#saPop input[data-sa-set="typed"]', 'Enter'); pg.wait_for_timeout(300)
-    msg = pg.inner_text('#saPop'); kept = pg.evaluate("() => JSON.parse(localStorage.getItem('dscanSaSet')).typed")
-    check('(SYS-03)' in msg and kept == 'Made-Up Four', f'a typed name the page doesn\'t know: SYS-03, not saved ({kept})')
+    # another system (an Intel Assess's): 412 kills there, the newest 300 read; a full 1,000 list
+    KMREADS.clear(); pg.evaluate(f"() => {{ sa.intel = {{sys: {SYS2}, pairs: new Map()}}; runSystemAnalyzer(false); }}"); pg.wait_for_timeout(300); wait_act(pg); S = pg.evaluate(SUM)   # as an Assess runs it (typing in the boxes ends one)
+    check(len(SYSCALLS) == 3 and S['id'] == SYS2 and S['from'] == 'intel' and len([k for k in KMREADS if k in BIG]) == 300,
+          f'another system: 1 request; 412 kills there: the newest 300 read, nothing more (112: the line that said how far back the list reaches went) ({len(SYSCALLS)}, {len([k for k in KMREADS if k in BIG])} reads, {S!r})')
+    KMREADS.clear(); pg.evaluate(f"() => {{ sa.intel = {{sys: {SYS4}, pairs: new Map()}}; runSystemAnalyzer(false); }}"); pg.wait_for_timeout(300); wait_act(pg); setwin(pg, 72); S = pg.evaluate(SUM)
+    check(S['id'] == SYS4 and len([k for k in KMREADS if k in FULL]) == 300, f'a full 1,000 list: the newest 300 read ({len([k for k in KMREADS if k in FULL])}, {S!r})')
+    pg.evaluate("() => { sa.intel = null; }")
+    # a failed read: the line says so, with Retry
+    pg.evaluate("() => { sa.act = {sysId: 1, name: 'Somewhere', from: 'me', list: null, err: new Error('a made-up failure'), busy: false, kms: []}; saActDraw(false); }")
+    L = pg.evaluate(LINE); check(bool(L) and 'zKillboard didn\'t answer' in L and pg.query_selector('#saAct [data-sa-act="actretry"]') is not None, f'112: a failed read says so over the results, with Retry ({L!r})')
     n0 = len(SYSCALLS)
     pg.uncheck('#saPop input[data-sa-set="act"]'); pg.wait_for_timeout(200); analyze_off = None
     pg.click('#analyzeBtn'); pg.wait_for_timeout(300); pg.wait_for_function("() => !document.querySelector('#analyzeBtn').disabled", timeout=60000); pg.wait_for_timeout(500)
-    check(len(SYSCALLS) == n0 and pg.evaluate(SUM) is None and not pg.query_selector('#saResults .sa-act-g, #scanRail .sr-act'), 'Off: no request and no lines')
+    check(len(SYSCALLS) == n0 and pg.evaluate(SUM) is None and pg.evaluate(LINE) is None and not pg.query_selector('#saResults .sa-act-g, #scanRail .sr-act'), 'Off: no request and no lines')
     ctx.close()
     # settings across a reload; old saves get the defaults; no system; My location; an Assess wins
     ctx, pg = fresh(b, sett={'src': 'typed', 'typed': 'Jita', 'win': 6})
@@ -281,20 +254,16 @@ with sync_playwright() as p:
     d = pg.evaluate("() => [saSet.act, saSet.win, saSet.src, saSet.typed]")
     check(st == [True, 6, 'typed', 'Jita'] and d == [True, 24, 'me', ''], f'settings kept across a reload {st}; an old save gets the defaults {d}')
     pg.evaluate(SEED, {str(k): v for k, v in NAMES.items()}); SYSCALLS.clear()
-    analyze(pg)
+    pg.evaluate("() => { it.on = false; it.me = null; }"); analyze(pg)
     S = pg.evaluate(SUM)
-    check(not SYSCALLS and S and 'Turn Intel on' in S, f'My location with Intel off: the note, no request ({S!r})')
-    gear(pg); dis = pg.evaluate("() => document.querySelector('#saPop input[value=me]').disabled")
-    check(dis, 'My location is disabled with Intel off')
+    check(not SYSCALLS and S and S['none'] and not pg.query_selector('#saResults .sa-act-g'), f'where you are not known: no request, no numbers ({S!r})')
     pg.evaluate("() => { it.on = true; it.me = {sys: '1DQ1-A'}; }")
     analyze(pg); S = pg.evaluate(SUM)
-    check(len(SYSCALLS) == 1 and S.startswith('Last 24 h in 1DQ1-A (your location)'), f'My location from Intel: that system ({S!r})')
+    check(len(SYSCALLS) == 1 and S['id'] == SYS and S['from'] == 'me', f'where you are, from Intel: that system ({S!r})')
     pg.evaluate(f"() => {{ sa.intel = {{sys: {SYS3}, pairs: new Map()}}; runSystemAnalyzer(false); }}"); pg.wait_for_timeout(300); wait_act(pg); S = pg.evaluate(SUM)
-    check(S.startswith('Last 24 h in Jita (from Intel): no kills or losses') and len(SYSCALLS) == 2, f'an Intel Assess wins over the setting; a quiet system says so ({S!r})')
-    pg.evaluate("() => { sa.intel = null; it.on = false; it.me = null; saSet.src = 'typed'; saSet.typed = ''; }"); SYSCALLS.clear(); analyze(pg); S = pg.evaluate(SUM)
-    check(not SYSCALLS and S == 'Pick a system in ⚙ to see kills and losses here', f'no system: the note and no request ({S!r})')
+    check(S['id'] == SYS3 and S['from'] == 'intel' and S['kills'] == 0 and len(SYSCALLS) == 2, f'an Intel Assess wins over where you are; a quiet system ({S!r})')
+    pg.evaluate("() => { sa.intel = null; }")
     # a small gang: the Pilots rows get the compact numbers
-    pg.evaluate("() => { saSet.typed = '1DQ1-A'; }")
     analyze(pg, '\n'.join(M.PILOTS[i][0] for i in crts[:3]), SCAN)
     rows = pg.evaluate("() => Object.fromEntries([...document.querySelectorAll('#saPilots button.pr-row')].map(b => [b.querySelector('.pr-pilot .nm').firstChild.textContent, (b.querySelector('.sa-act-m') || {}).textContent || '']))")
     E = expected(24)
@@ -302,8 +271,8 @@ with sync_playwright() as p:
     check(rows == rw, f'a small gang: each pilot row\'s compact numbers {rows} = {rw}')
     ctx.close()
     # phone
-    ctx, pg = fresh(b, 390); analyze(pg)
-    L = pg.evaluate("""() => [document.documentElement.scrollWidth, Math.min(...[...document.querySelectorAll('#saAct a.zk-t, #scanRail .sr-act a, #saResults .sa-act-g a')].filter(a => a.checkVisibility()).map(a => a.getBoundingClientRect().height)),
+    ctx, pg = fresh(b, 390); pg.evaluate("() => { it.on = true; it.me = {sys: '1DQ1-A'}; }"); analyze(pg)
+    L = pg.evaluate("""() => [document.documentElement.scrollWidth, Math.min(...[...document.querySelectorAll('#scanRail .sr-act a, #saResults .sa-act-g a')].filter(a => a.checkVisibility()).map(a => a.getBoundingClientRect().height)),
       [...document.querySelectorAll('#saAct *, #scanRail *')].filter(e => { const b = e.getBoundingClientRect(); return e.checkVisibility() && b.width && (b.right > innerWidth + 1 || b.left < -1); }).map(e => e.className).slice(0, 3)]""")
     gear(pg); gb = pg.evaluate("() => { const b = document.querySelector('#saPop').getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right), document.querySelector('#saGear').getBoundingClientRect().height]; }")
     check(L[0] <= 390 and L[1] >= 44 and not L[2] and gb[0] >= 0 and gb[1] <= 390 and gb[2] >= 44, f'390 px: nothing off the page, links 44 px, the settings inside the window, gear 44 px {L} {gb}')

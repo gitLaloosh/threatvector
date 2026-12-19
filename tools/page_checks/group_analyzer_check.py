@@ -25,7 +25,7 @@ whole killmail plus its zkb object, 200 a page, newest first, /page/N/). Every p
   * a fight opens: hull groups closed (one hull: open), Open all; a pilot → the Pilot Analyzer with the name and hull; Fit › → the Fit
     Analyzer with that loss's fit (its modules) analyzed; Open in the Fleet tab → its killmails read from ESI (B2), its kills as picks,
     the heading names the group, Close comes back;
-  * corporations: the busiest 6, Show 2 more; a corporation's dossier with the crumb "In Mockup Raiders" back; #corp= / #alliance=;
+  * corporations: the busiest 6, Show 2 more; a corporation's dossier names its alliance in its strip, which opens it with "‹ Back to" (112, D21); #corp= / #alliance=;
   * search: a full name, a zKillboard link, a name nobody has (GRP-01);
   * Hulls view: Who flew it, Show all;
   * phone (390): Filters · N folds the column; 44 px; no sideways scroll; no page errors at either width.
@@ -338,17 +338,17 @@ def s_main(b, html, w):
     # filters
     pg.click('#groupDossier .gd-rail [data-gd-type] >> nth=0')
     key = pg.evaluate('gd.fleet')
-    bad = pg.evaluate("() => [...document.querySelectorAll('#groupDossier button.gd-frow')].filter(b => gd.d.F[Number(b.dataset.gdF)].type !== gd.fleet).length")
+    bad = pg.evaluate("() => [...document.querySelectorAll('#groupDossier div.gd-frow')].filter(b => gd.d.F[Number(b.dataset.gdF)].type !== gd.fleet).length")
     if not key or bad: out.append(f'a fleet filter shows only its fights ({key}, {bad} others)')
     cls = pg.get_attribute('#groupDossier .gd-rail [data-gd-vc] >> nth=0', 'data-gd-vc')
     pg.click('#groupDossier .gd-rail [data-gd-vc] >> nth=0')
-    bad = pg.evaluate("() => [...document.querySelectorAll('#groupDossier button.gd-frow')].filter(b => { const f = gd.d.F[Number(b.dataset.gdF)]; return f.type !== gd.fleet || !f.kills.some(k => k.vcls === gd.vclass); }).length")
+    bad = pg.evaluate("() => [...document.querySelectorAll('#groupDossier div.gd-frow')].filter(b => { const f = gd.d.F[Number(b.dataset.gdF)]; return f.type !== gd.fleet || !f.kills.some(k => k.vcls === gd.vclass); }).length")
     if bad: out.append(f'fleet AND class: {bad} rows break one of them')
     if pg.locator('#groupDossier .it-fchips .it-fc').count() != 2 or not pg.is_visible('#groupDossier .it-fc-all'): out.append('the filters in force as two Feed chips with Clear all')
     pg.click('#groupDossier .it-fc-x >> nth=0')
     if pg.locator('#groupDossier .it-fc').count() != 1: out.append('× removes one chip')
     pg.click('#groupDossier .gd-rail [data-gd-mode="solo"]')
-    bad = pg.evaluate("() => [...document.querySelectorAll('#groupDossier button.gd-frow')].filter(b => gd.d.F[Number(b.dataset.gdF)].size !== 'solo').length")
+    bad = pg.evaluate("() => [...document.querySelectorAll('#groupDossier div.gd-frow')].filter(b => gd.d.F[Number(b.dataset.gdF)].size !== 'solo').length")
     if bad: out.append(f'Solo shows only solo fights ({bad} others)')
     pg.click('#groupDossier .it-fc-all')
     if pg.evaluate("[gd.mode, gd.fleet, gd.vclass, gd.vhull].join()") != 'all,,,': out.append('Clear all clears every filter')
@@ -360,12 +360,12 @@ def s_main(b, html, w):
     # a hull filter: open a class, press a hull
     pg.click('#groupDossier [data-gd-vkx] >> nth=0'); pg.click('#groupDossier .gd-hl [data-gd-vh] >> nth=0')
     hid = pg.evaluate('gd.vhull')
-    bad = pg.evaluate("() => [...document.querySelectorAll('#groupDossier button.gd-frow')].filter(b => !gd.d.F[Number(b.dataset.gdF)].kills.some(k => k.victim.ship_type_id === gd.vhull)).length")
+    bad = pg.evaluate("() => [...document.querySelectorAll('#groupDossier div.gd-frow')].filter(b => !gd.d.F[Number(b.dataset.gdF)].kills.some(k => k.victim.ship_type_id === gd.vhull)).length")
     if not hid or bad: out.append(f'a victim hull shows only fights with that hull killed ({hid}, {bad})')
     pg.click('#groupDossier .it-fc-x >> nth=0')
     # a fight opens: hull groups closed, Open all; F2 (Svipul + Scimitar) has two hulls; F3 one hull, open
     i1 = pg.evaluate(f"() => gd.d.F.findIndex(f => f.t0 <= {ms(F1T + 300)} && f.t1 >= {ms(F1T + 300)})")
-    pg.click(f'#groupDossier button.gd-frow[data-gd-f="{i1}"]')
+    pg.click(f'#groupDossier div.gd-frow[data-gd-f="{i1}"]')
     hg = pg.locator('#groupDossier .gd-hgb')
     if hg.count() != 4 or pg.locator('#groupDossier .gd-hgl').count(): out.append(f'F1 open: 4 hull groups, all closed ({hg.count()})')
     pg.click(f'#groupDossier [data-gd-hall="{i1}"]')
@@ -375,7 +375,7 @@ def s_main(b, html, w):
     if sw > 0: out.append(f'no sideways scroll with a fight open ({sw})')
     i3 = pg.evaluate(f"() => gd.d.F.findIndex(f => f.t0 <= {ms(F3T)} && f.t1 >= {ms(F3T)})")
     if 0 <= i3 < 15:
-        pg.click(f'#groupDossier button.gd-frow[data-gd-f="{i3}"]')
+        pg.click(f'#groupDossier div.gd-frow[data-gd-f="{i3}"]')
         if pg.locator('#groupDossier .gd-hgl').count() != 1: out.append('a one-hull fight opens with its hull group open')
     ctx.close()
     if errs: out.append(f'page errors: {errs[:3]}')
@@ -387,7 +387,7 @@ def s_handoffs(b, html):
     ctx = new_ctx(b, errs); pg = ctx.new_page()
     open_link(pg, f'#alliance={ALLY}')
     i1 = pg.evaluate(f"() => gd.d.F.findIndex(f => f.t0 <= {ms(F1T + 300)} && f.t1 >= {ms(F1T + 300)})")
-    pg.click(f'#groupDossier button.gd-frow[data-gd-f="{i1}"]')
+    pg.click(f'#groupDossier div.gd-frow[data-gd-f="{i1}"]')
     # Fit ›: the newest loss of F1 (P[13] in a Scimitar)
     pg.click('#groupDossier .gd-x .gd-l button.gd-fit >> nth=0')
     pg.wait_for_function("() => document.querySelector('#fitAnalyzerInput').value.startsWith('[') && /Group Dossier/.test(document.querySelector('#fitAnalyzerStatus').textContent)", timeout=60000)
@@ -431,11 +431,13 @@ def s_corps(b, html):
     pg.click('#groupDossier [data-gd-corp] >> nth=0')
     pg.wait_for_function(f"() => gd.g && gd.g.id === {cid} && gd.d", timeout=60000); pg.wait_for_timeout(200)
     if pg.evaluate('gd.fleet') is not None: out.append('filters reset when another group opens')
-    if 'Mockup Raiders' not in pg.inner_text('#gdCrumb') or pg.is_hidden('#gdCrumb'): out.append('the crumb back to the alliance')
+    if not pg.is_hidden('#gdCrumb'): out.append('112 (D21): a corporation opened from its alliance has no crumb (its alliance is in its strip)')
+    if 'Mockup Raiders' not in pg.inner_text('#gdStrip .gd-orgs'): out.append("112 (D21): the corporation's strip names its alliance")
     if pg.evaluate('location.hash') != f'#corp={cid}': out.append(f'the address shows the corporation: {pg.evaluate("location.hash")}')
     if pg.locator('#groupDossier [data-gd-corp]').count(): out.append('a corporation has no Corporations section')
-    pg.click('#gdCrumb button')
+    pg.click('#gdStrip .gd-orgs [data-gd-go]')   # 112: the way back is the alliance in the strip
     pg.wait_for_function(f"() => gd.g && gd.g.id === {ALLY} && gd.d", timeout=60000)
+    if 'Back to' not in pg.inner_text('#gdCrumb'): out.append("112: the alliance opened from its corporation's strip has ‹ Back to the corporation")
     # search: a full name, a zKillboard link, a name nobody has
     pg.fill('#groupName', 'Mockup Wing C'); pg.click('#groupBtn')
     pg.wait_for_function(f"() => gd.g && gd.g.id === {CORPS[2]} && gd.d", timeout=60000)
@@ -647,7 +649,7 @@ def s_fleet_back(b, html):
         if where == 'the Group tab': pg.click('#tabBtnGroup'); pg.evaluate(f"() => gdOpen({{kind: 'alliance', id: {ALLY}}}, null)"); g_ready(pg, ALLY)
         st = 'gd' if where == 'the Group tab' else T
         i1 = pg.evaluate(f"() => {st}.d.F.findIndex(f => f.t0 <= {ms(F1T + 300)} && f.t1 >= {ms(F1T + 300)})")
-        pg.evaluate(f"() => document.querySelector('{card} button.gd-frow[data-gd-f=\"{i1}\"]').click()")
+        pg.evaluate(f"() => document.querySelector('{card} div.gd-frow[data-gd-f=\"{i1}\"]').click()")
         pg.evaluate(f"() => document.querySelector('{card} [data-gd-fleet=\"{i1}\"]').click()")
         pg.wait_for_function("() => typeof fk !== 'undefined' && fk.km && fk.picks && document.querySelector('#tabFleet').style.display === 'block'", timeout=60000)
         sub = pg.text_content('#fleetPanel .fk-sub') or ''
@@ -736,7 +738,7 @@ def s_race(b, html):
 
 MUTANTS = [
     ('the loss-victim join removed', "gp: new Set([l.victim.character_id]), c: 1,", "gp: new Set(), c: 1,", s_main),
-    ('the capsule filter removed', "const count = (k) => gd.pods || !isPod(k);", "const count = (k) => true;", s_main),
+    ('the capsule filter removed', "const count = (k) => (gd.pods || !isPod(k)) && (gd.emptyOn || !isEmpty(k));", "const count = (k) => (true) && (gd.emptyOn || !isEmpty(k));", s_main),
     ('filters not reset on another group', "    gdFiltersReset();\n    tabLinkSet(cfg.tab,", "    tabLinkSet(cfg.tab,", s_corps),   # 086: inside gdDossier; 087: tabLinkSet
     ('whole killmails kept', "trim: kind === 'kills' ? (x) => gdTrimKill(x, g) : pdTrimLoss", "trim: kind === 'kills' ? (x) => Object.assign(gdTrimKill(x, g), {attackers: x.attackers}) : pdTrimLoss", s_main),
     ('the anchor test removed (077 D1)', "const c = open.filter(f => near(f.anchor, it.s) && links(f, it));", "const c = open.filter(f => links(f, it));", s_rule),
@@ -751,7 +753,7 @@ MUTANTS = [
     ('gdRender back to the Group tab\'s ids (086)', "const strip = gdEl('strip'), card = gdEl('card'), crumb = gdEl('crumb');",
      "const strip = document.getElementById('gdStrip'), card = document.getElementById('groupDossier'), crumb = document.getElementById('gdCrumb');", s_two),
     ('the ⓘ wait bound to the Group tab (086)', "return setTimeout(gdRender, 400);", "return setTimeout(GD_TABS.group.render, 400);", s_two),
-    ('one gen for every copy (086)', "const gen = ++gd.gen, st = gdEl('status');", "const gen = ++gd.gen, st = gdEl('status'); for(const k in GD_TABS) GD_TABS[k].gd.gen = gen;", s_two),
+    ('one gen for every copy (086)', "const gen = ++gd.gen, st = gdEl('status');\n    g = {kind:", "const gen = ++gd.gen, st = gdEl('status'); for(const k in GD_TABS) GD_TABS[k].gd.gen = gen;\n    g = {kind:", s_two),   # 112: gdOpenSys has the same first line
     ('the Fleet tab back to the Group tab whatever the dossier (086 D2)', "{from: 'group', back: cfg.tab, card: cfg.card,", "{from: 'group', back: 'group', card: cfg.card,", s_fleet_back),
     ('the re-pick without its way back (086 D2)', "{from: fk.from, back: fk.back, card: fk.fromCard,", "{from: fk.from, card: fk.fromCard,", s_fleet_back),
     # 104

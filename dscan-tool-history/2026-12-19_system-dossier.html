@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-19 — The System Dossier (build queue 112, part 1)</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>The System Dossier: one system's history in the System Analyzer, empty ships, deaths to NPCs, a corporation's alliance</h1>
+<p><span class="tag">System Analyzer</span><span class="tag">Group Analyzer</span><span class="tag">Intel</span><span class="tag">Wormholes</span> 2026-12-19 &middot; <code>v2026.12.19.2</code> &middot; branch <code>112-system-dossier</code> &middot; build queue 112, part 1 of 2 (plan <code>roadmap/system-dossier-plan.md</code>, moved to the repo with part 2; mockup <code>Claude outputs/system_dossier_mockup_3.html</code>)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner, 2026-12-03/04: a system dossier, without "adding tab after tab"; "right clicking a system in the wormholes tab should allow you to build a dossier on that system as well". Deliveries 1-3 (084, 086, 087) laid the ground; this is deliveries 4 and 5 (D1-D22 in the plan).</li>
+<li>2026-12-15: "any way to avoid padding kills from inflating numbers?"; 2026-12-16: "we do want to include deaths to NPCs in this", "change the group dossier for corporations to also show their alliance", "need a lazy load in groups for who died".</li>
+<li>At the build review, 2026-12-18: "Split in two (Recommended)" (big battles in part 2), "Wormholes + Pochven (Recommended)", "Step back, up to 8 (Recommended)" (part 2), "Yes, build as described (Recommended)".</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>History</b> in the System Analyzer: a system box in the head (a name with or without its "-", a J-name, a zKillboard system link; SYS-03 otherwise), "You're in …", and two folding sections, Here now (the pastes) and History (any system). The one used last stays open; a plain line says when they are about different systems. <code>GD_TABS.dscan</code>, a third copy of the Group Analyzer's dossier (<code>gdDossier</code>, kind <code>system</code>, <code>gdOpenSys</code>): zKillboard's system kill list, 90 days or 5 pages ("since …"), Read older to zKillboard's own end; the strip (class, effect, statics, distance on your map; deaths with "to NPCs" and "+N empty ships"; last; usual party; Past N h; in k-space EVE's NPC kills in the past hour), fights by hour, In the most fights, Lost the most ships, Lost to NPCs; Who's here; <code>#system=&lt;id&gt;</code> (<code>sdLinkOpen</code>).</li>
+<li><b>Ways in:</b> "Open in the System Analyzer" in the Wormholes map's and the Intel map's menus; a system's name in the Group and Pilot dossiers (<code>sdGoHtml</code>; a fight row is a <code>div</code> that presses, its arrow the keyboard's control); a right-click or a press and hold on a system's name in Intel (the ticker menu's code, <code>itGrpHoldFind</code> finding a system's button after a redraw). An Intel Assess's system is named in History and read only when History is opened (<code>sdPend</code>).</li>
+<li><b>Empty ships</b> (<code>kmEmpties</code>, <code>kmMarks</code>, <code>kmEjects</code>): no pilot, zKillboard's padding label, one owner losing two within 60 s, a rookie ship or shuttle, or in a wormhole or Pochven 1-2 attackers within 60 min after a structure kill by the same group; never when the pilot was seen. Out of every count in both dossiers unless Count empty ships is on (<code>tvGroupEmpty</code>).</li>
+<li><b>Deaths to NPCs</b> count in a system's dossier (104's <code>kmNpcOf</code> read before the trim), tagged NPC with what killed them, a To NPCs size; the Group Analyzer still leaves NPC losses out.</li>
+<li><b>Long lists</b> in boxes (D22): an opened fight's columns and an opened hull's pilots 420 px, 40 rows at a time as they scroll (<code>gdLazyHtml</code>, <code>gdLazyOn</code>); the filter column's long lists 340 px.</li>
+<li><b>The Group Analyzer:</b> a corporation's alliance in its strip, a button; "‹ Back to" the corporation.</li>
+<li><b>The System Analyzer's ⚙</b> lost its System part (the box replaces it); the hours and the switch stay. The 1-72 h line over the results went into History's strip; it now shows only a failed read of the rows' counts, with Retry (<code>saActErrHtml</code>; LESSON #205). <code>dscanSaSet</code> keeps its form.</li>
+<li>Info text: <code>sysdossier</code> (new), <code>sysan</code>, <code>gdossier</code>. METHODOLOGY.md: "One system's history" and the Group Analyzer's empty ships and alliance. ERRORS.md: SYS-03's places.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>system_dossier_check.py</code> (new; stand-ins <code>sd_standin.js</code>, <code>sd_data.py</code> from the mockup's made-up kills): every way in, the folds, the counts, the big lists, the Group Analyzer's second round, the empty-ship rule case by case, twelve mutants. Changed on purpose: <code>system_activity_check.py</code> (the line, ⚙), <code>group_analyzer_check.py</code> (the fight row).</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<ul>
+<li>A plan that takes a piece of the page out names only what it was for: read its builder and list everything it also carried (an error and its Retry, a note, a request made only for it) before taking it out (LESSON #205).</li>
+<li>A source the plan marked UNVERIFIED can be partly wrong: CCP's Asset Safety page puts Pochven beside wormholes. Open it at the review, before building on it (LESSON #147).</li>
+</ul>
+</body>
+</html>
