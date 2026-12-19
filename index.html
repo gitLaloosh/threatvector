@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AYmr8m0pkaucAZ9yubEvyfzUu90flrMIL+TF5oewY5E='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pF2BR0O0tEUItgnat0YNs9gZwjJXxoLGU7We4M07lIQ='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -2344,9 +2344,12 @@
   .gd-crumb button{background:none; border:none; padding:0 2px; min-height:28px; color:var(--cyan); font:600 12.5px var(--sans); letter-spacing:0; cursor:pointer;}
   .gd-crumb button:hover{text-decoration:underline;}
   .gd-strip-w{margin:12px 0 0;}
+  .sd-sum{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin:6px 0 10px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; background:var(--panel-2);} .sd-sum p{margin:0; flex:1 1 320px; color:var(--text-dim); font:400 12.5px var(--sans);}
   .gd-strip{display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel-2); font:400 12.5px var(--sans); color:var(--text-dim);}
   .gd-strip .pa-org{flex:none;} .gd-strip .f b{color:var(--heading); font:600 12.5px var(--mono);} .gd-strip > a{margin-left:auto;}
   .gd-strip .f .busy-spin{vertical-align:-2px; margin-right:4px;}
+  .gd-strip.gd-2{align-items:flex-start;} .gd-strip.gd-2 > .f{line-height:28px;} .gd-strip.gd-2 > a.zk-ic{margin-top:4px;}   /* 112 part 2 (the owner: "Level with the corp"): with the alliance under it, the facts and zK sit on the corporation's 28 px line */
+  @media (max-width:599px){ .gd-strip.gd-2 > a.zk-ic{margin-top:-2px;} }
   .gd-mini{display:inline-block; width:46px; height:6px; margin:0 6px 0 4px; border-radius:2px; background:var(--line); overflow:hidden; vertical-align:1px;} .gd-mini i{display:block; height:100%;}
   .gd-act{flex-basis:100%; margin:4px -12px -10px; padding:10px 12px; border-top:1px solid var(--line-soft);}
   .gd-act .pd-foot{margin:0; display:grid; grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr); gap:8px 32px; align-items:start;}
@@ -3582,7 +3585,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.19.2</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.19.3</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4026,15 +4029,15 @@ const CARD_INFO = {
   "[Filters] They bring sorts the fights by their main hull (logistics, interdictors, command ships and scouts left out) and size; They kill sorts their victims by class and hull. Press any to show only those fights.",
   "[Pilots and fits] A name opens that pilot on that hull; Fit › analyzes that loss’s fit; the {card:fleet} tab reads the fight’s killmails (50 at most).",
   "[Capsules and empty ships] Left out of every count unless their switch is on. An empty ship is a guess.",
-  "[How far back] A year back or 3 pages of 200 kills; Read older reads the next page. Losses to players only: one page, same span."
+  "[How far back] A year or 3 pages of 200 kills, never stopping inside a big battle; Read older reads on. Losses to players only: one page."
  ],
  "sysdossier": [
   "What has died in one system in the past 90 days, from zKillboard, fight by fight. Open a system by name or zKillboard link, from a dossier, or with a right-click on a map or in {card:intel}.",
   "[Who's here] Fights each group was in, then the ships it lost. In a wormhole, the group losing the most ships often lives there. A name opens it in the {card:group}.",
   "[Ratting] Lost to NPCs: who lost ships to them, and when. Nobody listed doesn't mean nobody rats: only deaths show. In k-space, EVE's count of NPCs killed in the past hour too.",
   "[Fights] Kills within 30 minutes that share 2 people (1 when a kill had only 1 or 2), on either side, are one fight. The hours count fights, not deaths.",
-  "[Empty ships] Ships probably shot with nobody in them are left out unless Count empty ships is on: no pilot named, zKillboard's padding label, one owner losing two at once, rookie ships and shuttles, or in a wormhole or Pochven, 1 or 2 attackers within an hour of a structure kill. Never when its pilot was seen near the time. It's a guess.",
-  "[How far back] 90 days, or a busy system's newest 1,000 deaths; Read older goes further."
+  "[Empty ships] Ships probably shot with nobody in them are left out unless Count empty ships is on: no pilot named, zKillboard's padding label, one owner losing two at once, rookie ships and shuttles, or a structure's leftovers in a wormhole or Pochven. Never when its pilot was seen. It's a guess.",
+  "[How far back] 90 days or a busy system's newest 1,000 deaths, never inside a big battle (a battle report, else a summary). Read older goes on."
  ],
  "dossier": [
   "What they fly, from their zKillboard kills back to 15 fights and their losses, a year at most: one row per hull, last used first (in a gang size, by its newest kill there). A row shows their losses in it, or their alliance's (or corporation's) common fit, said as not theirs.",
@@ -27697,6 +27700,9 @@ const GD_NOT_MAIN = new Set([832, 541, 540, 830, 893]);   // logistics, interdic
 const GD_DEAD_FLAT = 12, GD_BATCH = 40, GD_SHOWN = 6, GD_WG_MAX = 20, GD_PODS_KEY = 'tvGroupPods', GD_FOLD_KEY = 'tvGroupFold';
 const GD_SECTIONS = ['view', 'size', 'fleet', 'kill', 'corps', 'who'];
 const SD_PAGES = 5, SD_SPAN_MS = 90 * 864e5;   // a system's dossier: 90 days (D10)
+// 112 part 2, big battles (plan 3.1, D17, D25): a read never stops inside a fight of SD_BATTLE kills or more. zKillboard's battle reports first, one
+// for three hours, stepping back from the cut at most SD_REPORTS times; else a summary from pages spread over it (Read all of it: SD_PAGES_MAX a press)
+const SD_BATTLE = 100, SD_REPORTS = 8, SD_REP_MS = 3 * 3600 * 1000, SD_PAGES_MAX = 25;
 const GD_SIZE_WORD = {npc: 'NPC', solo: 'solo', small: 'gang', fleet: 'fleet'};
 function gdLsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function gdLsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){ /* storage full or off: the setting holds for this visit */ } }
@@ -27725,6 +27731,35 @@ function gdTrimKill(x, g){
     ids: [...seen].sort((a, b) => a - b).slice(0, PD_IDS_MAX), wg: Object.fromEntries([...wg].sort((a, b) => b[1] - a[1]).slice(0, GD_WG_MAX)), ...kmMarks(x),
     zkb: {hash: x.zkb && x.zkb.hash, totalValue: (x.zkb && x.zkb.totalValue) || 0}};
 }
+// zKillboard's battle report (/api/related/<system>/<YYYYMMDDHH00>/: an hour before the hour asked to two after; zKillboard's own view/api/related.php,
+// classes/RelatedReport.php, classes/Related.php, cron/3.queueProcess.php) keeps its own form of each killmail under summary.team*.kills: `involved`
+// (the victim first, isVictim, then the attackers: characterID, corporationID, allianceID, shipTypeID, finalBlow), the time as a stored date (dttm),
+// the system as system.solarSystemID, `npc` and `labels` beside `zkb` (hash, totalValue). Each is read defensively into the form every list here has;
+// one that can't be read is left out. complete: false (not ready, kept an hour by zKillboard) or an unreadable answer is no report (null).
+function sdRepTime(v){
+  if(typeof v === 'number') return v > 1e12 ? v : v * 1000;
+  if(typeof v === 'string') return /^\d+$/.test(v) ? sdRepTime(Number(v)) : Date.parse(/Z|[+-]\d\d:?\d\d$/.test(v) ? v : v.replace(' ', 'T') + 'Z');
+  if(v && typeof v === 'object') return sdRepTime(v.$date !== undefined ? v.$date : v.$numberLong !== undefined ? v.$numberLong : v.milliseconds);
+  return NaN;
+}
+function sdRepKm(x){
+  if(!x || typeof x !== 'object' || !Array.isArray(x.involved) || !x.involved.length) return null;
+  const id = Number(x.killID || x.killmail_id), sys = Number((x.system && x.system.solarSystemID) || x.solar_system_id);
+  let t = sdRepTime(x.dttm); if(!(t > 0)) t = sdRepTime(x.ISO8601 || x.killmail_time || x.unixtime);
+  const inv = x.involved.filter(a => a && typeof a === 'object'), v = inv.find(a => a.isVictim === true) || inv[0], n = (q) => Number(q) > 0 ? Number(q) : undefined;
+  if(!(id > 0) || !(t > 0) || !(sys > 0) || !v || !n(v.shipTypeID)) return null;
+  const one = (a) => ({character_id: n(a.characterID), corporation_id: n(a.corporationID), alliance_id: n(a.allianceID), ship_type_id: n(a.shipTypeID)});
+  const z = x.zkb && typeof x.zkb === 'object' ? x.zkb : {}, lab = Array.isArray(x.labels) ? x.labels : Array.isArray(z.labels) ? z.labels : [];
+  return {killmail_id: id, killmail_time: new Date(t).toISOString(), solar_system_id: sys, victim: one(v), attackers: inv.filter(a => a !== v).map(a => ({...one(a), final_blow: a.finalBlow === true})),
+    zkb: {hash: typeof z.hash === 'string' ? z.hash : undefined, totalValue: Number(z.totalValue) || 0, npc: x.npc === true || z.npc === true, labels: lab.filter(l => typeof l === 'string')}};
+}
+function sdRepKills(data){
+  if(!data || typeof data !== 'object' || data.complete !== true || !data.summary || typeof data.summary !== 'object') return null;
+  const out = new Map();
+  for(const t of Object.values(data.summary)){ const ks = t && typeof t === 'object' ? t.kills : null; if(!ks || typeof ks !== 'object') continue; for(const x of Object.values(ks)){ const k = sdRepKm(x); if(k) out.set(k.killmail_id, k); } }
+  return [...out.values()];
+}
+function sdHourStamp(ms){ return `${new Date(ms).toISOString().slice(0, 13).replace(/[-T]/g, '')}00`; }
 // One page of the group's kills or losses, trimmed as it arrives (zkbPilotList: kept an hour under 't:' + the address, PD_PAGE_BIG)
 function gdPage(g, kind, page, force){
   const what = `${kind} lookup (${g.kind} ${g.id})`;
@@ -27962,21 +27997,23 @@ function gdDossier(cfg){
     const nameEl = gdEl('name'); if(nameEl) nameEl.value = g.name || '';
     setStatus(st, `Reading ${g.name || `this ${g.kind}`}'s kills from zKillboard…`);
     gdRender();
-    const s = {g, kills: [], losses: [], pages: [], stop: null, force: !!force};
+    const s = {g, kills: [], losses: [], pages: [], stop: null, force: !!force, at: 0, got: new Set(), bats: []};
     try{
       const [lp] = await Promise.all([gdPage(g, 'losses', 1, force).catch(e => { if(e.zkbUnavailable || e.zkbSlow) throw e; return null; })]);
       if(gen !== gd.gen) return;
       s.losses = lp ? await gdResolve(lp.data, pdTrimLoss) : [];
+      if(lp && lp.n >= PD_PAGE_N && s.losses.length) s.lossCut = Math.min(...s.losses.map(l => Date.parse(l.killmail_time)));   // 112 part 2: one page of losses; older ones not read
       while(!s.stop){
-        const p = await gdPage(g, 'kills', s.pages.length + 1, force);
+        const p = await gdPage(g, 'kills', ++s.at, force);
         if(gen !== gd.gen) return;
-        s.pages.push(p);
+        s.pages.push(p); s.got.add(s.at);
         const have = new Set(s.kills.map(k => k.killmail_id));
         s.kills.push(...(await gdResolve(p.data, (x) => gdTrimKill(x, g))).filter(k => !have.has(k.killmail_id)));
         if(gen !== gd.gen) return;
         s.stop = gdStopWhy(s.pages);
-        if(!s.stop) setStatus(st, `Reading ${g.name}'s kills from zKillboard: page ${s.pages.length + 1}…`);
+        if(!s.stop) setStatus(st, `Reading ${g.name}'s kills from zKillboard: page ${s.at + 1}…`);
       }
+      if(s.stop === 'pages' || s.stop === 'big'){ await sdBattle(s, gen, st); if(gen !== gd.gen) return; }   // 112 part 2 (D18): never stop inside a big battle
     }catch(e){
       if(gen !== gd.gen) return;
       if(!s.pages.length){ setStatus(st, withCode(e.message, errorCodeOf(e)), true); gdRender(); return; }
@@ -27990,6 +28027,115 @@ function gdDossier(cfg){
     gdStats(g, gen);
     dscanCacheSweep();
   }
+  // 112 part 2. The fight holding the oldest kill read, and whether it's a battle (SD_BATTLE kills or more): its time, its people (the summary's
+  // stop) and its system (a group's report asks for that one). sys: a system's kills (the victim one of the people); else a group's own kills
+  function sdBattleAt(kills, sys){
+    let o = null;
+    for(const f of gdFights(kills, [], sys)){ let lo = Infinity, hi = 0; for(const i of f){ lo = Math.min(lo, i.t); hi = Math.max(hi, i.t); } if(!o || lo < o.t0) o = {t0: lo, t1: hi, f}; }
+    if(!o || o.f.length < SD_BATTLE) return null;
+    const ppl = new Set(), at = new Map(); for(const i of o.f){ for(const q of i.gp) ppl.add(q); at.set(i.s, (at.get(i.s) || 0) + 1); }
+    return {t0: o.t0, t1: o.t1, ppl, sys: [...at].sort((a, b) => b[1] - a[1])[0][0]};
+  }
+  // the fight holding the kill at time t: its first time (where the battle began, as far as what's read shows)
+  function sdStartOf(kills, sys, t){ for(const f of gdFights(kills, [], sys)) if(f.some(i => i.t === t)) return Math.min(...f.map(i => i.t)); return t; }
+  // zKillboard's battle reports, SD_REP_MS each, stepping back from the cut (D25, the owner: "Step back, up to 8 (Recommended)") until the
+  // battle's quiet start shows inside one: its first kill with GD_FIGHT_GAP_MS of the report before it. Asked as an extra (o.alone): a failure is
+  // that report's alone. Returns {kills, losses, t0} (a group's own), or null when one isn't there: the summary takes over from what's read
+  async function sdReports(s, bat, gen, say){
+    const sys = s.g.kind === 'system', sid = sys ? s.g.id : bat.sys, got = new Map();
+    // the report for H covers H - 1 h to H + 2 h. A system: from the cut's own hour (what's newer is read). A group: from the battle's newest kill, since
+    // its one page of losses may not reach the cut, and the reports are where the rest of its losses come from
+    let H = Math.floor((sys ? bat.t0 : bat.t1) / 3600000) * 3600000 - 3600000;
+    for(let r = 0; r < SD_REPORTS; r++, H -= SD_REP_MS){
+      say(r);
+      let rep = null;
+      try{ rep = await zkbCachedJson(`${ZKB}/related/${sid}/${sdHourStamp(H)}/`, s.force, 'battle report', 'object', {who: cardName(sys ? 'sysan' : 'group'), alone: true}); }catch(e){ rep = null; }
+      if(gen !== gd.gen) return null;
+      const ks = sdRepKills(rep && rep.data); if(!ks) return null;
+      for(const k of ks) if(k.solar_system_id === sid) got.set(k.killmail_id, k);
+      const mine = sys ? [...got.values()] : [...got.values()].filter(k => k.attackers.some(a => gdMember(s.g, a)));
+      const t0 = sdStartOf([...s.kills, ...mine.map(k => gdTrimKill(k, s.g))], sys, bat.t0);
+      if(t0 - (H - 3600000) >= GD_FIGHT_GAP_MS || r === SD_REPORTS - 1){
+        const kills = mine.map(k => gdTrimKill(k, s.g)), losses = sys ? [] : [...got.values()].filter(k => k.victim.character_id && gdMember(s.g, k.victim)).map(pdTrimLoss);
+        return {kills, losses, t0, t1: bat.t1};
+      }
+    }
+    return null;
+  }
+  // The summary (no report): from the cut, pages SD_PAGES, 10, 20, 40, 80 ... then halving back to the page with the battle's first kill. "Still the
+  // battle": a full page with no GD_FIGHT_GAP_MS of quiet in it that shares 2 pilots or more with the battle so far (a busy hub's ordinary traffic
+  // never pauses, but its people change: plan 3.1). Every page read is kept: a sample spread over the fight
+  function sdRunsOn(list){ const t = list.map(k => Date.parse(k.killmail_time)).sort((a, b) => b - a); return t.findIndex((x, i) => i && t[i - 1] - x > GD_FIGHT_GAP_MS); }   // -1: no quiet half hour
+  function sdShares(got, ppl, sys){ let c = 0; const seen = new Set(); for(const k of got) for(const q of [...(k.ids || []), ...(sys && k.victim && k.victim.character_id ? [k.victim.character_id] : [])]) if(ppl.has(q) && !seen.has(q)){ seen.add(q); if(++c >= 2) return true; } return false; }
+  async function sdProbe(s, n, ppl){
+    const sys = s.g.kind === 'system', p = await gdPage(s.g, 'kills', n, s.force), have = new Set(s.kills.map(k => k.killmail_id)), got = await gdResolve(p.data, (x) => gdTrimKill(x, s.g));
+    s.kills.push(...got.filter(k => !have.has(k.killmail_id))); s.got.add(n); s.pages.push(p);
+    const cut = sdRunsOn(got), inb = p.n >= PD_PAGE_N && cut < 0 && (!ppl || sdShares(got, ppl, sys));
+    if(inb && ppl) for(const k of got){ for(const q of k.ids || []) ppl.add(q); if(sys && k.victim && k.victim.character_id) ppl.add(k.victim.character_id); }
+    return {p, got, cut, in: inb};
+  }
+  async function sdSkim(s, bat, gen, say){
+    let lo = s.at, hi = null, last = null, n = lo, k = 0;
+    while(hi === null && n < 100){ n = Math.min(100, n * 2); say(++k); const r = await sdProbe(s, n, bat.ppl); if(gen !== gd.gen) return null; if(r.in) lo = n; else { hi = n; last = r; } }
+    while(hi !== null && hi - lo > 1){ const m = (lo + hi) >> 1; say(++k); const r = await sdProbe(s, m, bat.ppl); if(gen !== gd.gen) return null; if(r.in) lo = m; else { hi = m; last = r; } }
+    // the page that wasn't the battle: stopped by a quiet half hour (its kills before the quiet are the battle's start) or by its people changing (a busy
+    // system's ordinary traffic never pauses): then the battle began at the oldest kill read that had one of its pilots in it. LESSON #206
+    const byPpl = !!last && last.p.n >= PD_PAGE_N && last.cut < 0, sys = s.g.kind === 'system', hasP = (x) => [...(x.ids || []), ...(sys && x.victim && x.victim.character_id ? [x.victim.character_id] : [])].some(q => bat.ppl.has(q));
+    const tail = last ? last.got.map(x => Date.parse(x.killmail_time)).sort((a, b) => b - a) : [], own = !last || byPpl ? [] : last.cut < 0 ? tail : tail.slice(0, last.cut);
+    const loT0 = Math.min(...s.kills.filter(x => !byPpl || hasP(x)).map(x => Date.parse(x.killmail_time)).filter(t => !tail.includes(t))), loT = isFinite(loT0) ? loT0 : bat.t0;
+    const after = s.kills.filter(x => Date.parse(x.killmail_time) > bat.t1).length, t0 = own.length && loT - own[0] <= GD_FIGHT_GAP_MS ? own[own.length - 1] : loT, nOwn = t0 === loT ? 0 : own.length;
+    s.at = hi === null ? lo : hi;
+    const miss = []; for(let i = 1; i <= s.at; i++) if(!s.got.has(i)) miss.push(i);
+    if(miss.length) s.bats.push({t0, t1: bat.t1, n: lo * PD_PAGE_N - after + nOwn, miss});
+    return {t0, last: last ? last.p : null};
+  }
+  // A read that would stop inside a big battle (plan 3.1): the newest pages drawn at once, then the battle (reports, else the summary), swapped in
+  // whole (LESSON #151), then the ordinary read goes on past it for SD_PAGES (a group: PD_PAGES) more. One battle a read; Read older after that
+  async function sdBattle(s, gen, st){
+    const sys = s.g.kind === 'system', bat = sdBattleAt(s.kills, sys); if(!bat) return;
+    const n0 = s.kills.length;
+    gd.st = s; const c0 = await gdMake(gen); if(gen !== gd.gen) return; gd.older = true; if(c0) gdRender();
+    const say = () => setStatus(st, `A big battle goes back further than the newest ${n0.toLocaleString('en-US')} kills: finding where it began…`);
+    const rep = await sdReports(s, bat, gen, say); if(gen !== gd.gen) return;
+    if(rep){
+      const have = new Set(s.kills.map(k => k.killmail_id)), haveL = new Set(s.losses.map(l => l.killmail_id));
+      s.kills.push(...rep.kills.filter(k => k && !have.has(k.killmail_id))); s.losses.push(...rep.losses.filter(l => l && !haveL.has(l.killmail_id)));
+      s.rep = {t0: rep.t0, t1: rep.t1};
+      const newer = s.kills.filter(k => Date.parse(k.killmail_time) >= rep.t0).length;   // zKillboard's list is newest first, PD_PAGE_N a page: go on from the page the battle began on
+      s.at = Math.max(s.at, Math.floor(newer / PD_PAGE_N)); for(let i = 1; i <= s.at; i++) s.got.add(i);
+    } else {
+      const r = await sdSkim(s, bat, gen, say); if(gen !== gd.gen || !r) return;
+      if(r.last && r.last.n < PD_PAGE_N){ s.stop = 'all'; gd.older = false; return; }
+    }
+    let left = sys ? SD_PAGES : PD_PAGES; s.stop = null;
+    while(!s.stop && left > 0){   // never `left-- > 0`: the served copy's spacing would make it `-->`, an HTML comment's end
+      left--;
+      say();
+      const p = await gdPage(s.g, 'kills', ++s.at, s.force); if(gen !== gd.gen) return;
+      s.pages.push(p); s.got.add(s.at); const have = new Set(s.kills.map(k => k.killmail_id));
+      s.kills.push(...(await gdResolve(p.data, (x) => gdTrimKill(x, s.g))).filter(k => !have.has(k.killmail_id))); if(gen !== gd.gen) return;
+      s.stop = p.n < PD_PAGE_N ? 'all' : p.oldest !== null && Date.now() - p.oldest > (sys ? SD_SPAN_MS : PD_YEAR_MS) ? (sys ? 'd90' : 'year') : null;
+    }
+    if(!s.stop) s.stop = 'pages';
+    gd.older = false;
+  }
+  // the fights inside a summarized battle's time are one (its sum: what the summary knows)
+  function sdJoin(raw){
+    const bats = (gd.st && gd.st.bats) || []; if(!bats.length) return raw;
+    const out = [], into = new Map();
+    for(const f of raw){ const t = f[0].t, b = bats.find(x => t >= x.t0 - GD_FIGHT_GAP_MS && t <= x.t1); if(!b) out.push(f); else if(into.has(b)) into.get(b).push(...f); else { const j = [...f]; into.set(b, j); out.push(j); } }
+    for(const [b, j] of into){ j.sort((x, y) => x.t - y.t); j.sum = b; }
+    return out;
+  }
+  // Read all of it: the pages the summary skipped, at most SD_PAGES_MAX a press (the owner: "Auto summary + button (Recommended)")
+  async function sdWhole(i){
+    const s = gd.st, gen = gd.gen, f = gd.d && gd.d.F[i], b = f && f.sum; if(!b || b.busy) return;
+    const want = b.miss.slice(0, SD_PAGES_MAX); b.busy = {i: 0, n: want.length}; b.err = ''; gdRender();
+    try{ for(const n of want){ await sdProbe(s, n, null); if(gen !== gd.gen) return; b.miss = b.miss.filter(x => x !== n); b.busy.i++; gdRender(); } }
+    catch(e){ if(gen !== gd.gen) return; b.err = withCode(e.message, errorCodeOf(e)); }
+    b.busy = null; if(!b.miss.length) s.bats = s.bats.filter(x => x !== b);
+    const c = await gdMake(gen); if(gen !== gd.gen) return; if(c) gdRender();
+  }
   // how far the counts reach: 90 days, or the oldest kill read when the cap came first
   function sdSpan(d){ return gd.all ? 'among all read' : d.stop === 'pages' || d.stop === 'big' ? `since ${gdDay(d.from)}` : 'in 90 days'; }
   // A system's dossier (D9-D11): its kill list only (a system has no losses of its own), pages until 90 days are covered
@@ -28000,15 +28146,16 @@ function gdDossier(cfg){
     tabLinkSet(cfg.tab, cfg.linkOf ? cfg.linkOf(g) : null);
     if(cfg.onOpen) cfg.onOpen(g);
     setStatus(st, `Reading ${g.name}'s kills from zKillboard…`); gdRender();
-    const s = {g, kills: [], losses: [], pages: [], stop: null, force: !!force};
+    const s = {g, kills: [], losses: [], pages: [], stop: null, force: !!force, at: 0, got: new Set(), bats: []};
     try{
       while(!s.stop){
-        const p = await gdPage(g, 'kills', s.pages.length + 1, force); if(gen !== gd.gen) return;
-        s.pages.push(p); const have = new Set(s.kills.map(k => k.killmail_id));
+        const p = await gdPage(g, 'kills', ++s.at, force); if(gen !== gd.gen) return;
+        s.pages.push(p); s.got.add(s.at); const have = new Set(s.kills.map(k => k.killmail_id));
         s.kills.push(...(await gdResolve(p.data, (x) => gdTrimKill(x, g))).filter(k => !have.has(k.killmail_id))); if(gen !== gd.gen) return;
         s.stop = p.n < PD_PAGE_N ? 'all' : p.oldest !== null && Date.now() - p.oldest > SD_SPAN_MS ? 'd90' : p.big ? 'big' : s.pages.length >= SD_PAGES ? 'pages' : null;
-        if(!s.stop) setStatus(st, `Reading ${g.name}'s kills from zKillboard: page ${s.pages.length + 1}…`);
+        if(!s.stop) setStatus(st, `Reading ${g.name}'s kills from zKillboard: page ${s.at + 1}…`);
       }
+      if(s.stop === 'pages' || s.stop === 'big'){ await sdBattle(s, gen, st); if(gen !== gd.gen) return; }   // 112 part 2: never stop inside a big battle
     }catch(e){ if(gen !== gd.gen) return; if(!s.pages.length){ setStatus(st, withCode(e.message, errorCodeOf(e)), true); gdRender(); return; } s.stop = 'err'; s.err = e; }
     gd.st = s; await gdMake(gen); if(gen !== gd.gen) return;
     setStatus(st, ''); gdRender(); if(cfg.onOpen) cfg.onOpen(g);
@@ -28021,7 +28168,7 @@ function gdDossier(cfg){
     gd.older = true; gdRender();
     let cur = true;
     try{
-      const p = await gdPage(s.g, 'kills', s.pages.length + 1, s.force);
+      const p = await gdPage(s.g, 'kills', ++s.at, s.force); s.got.add(s.at);
       if(gen !== gd.gen) return;
       s.pages.push(p);
       const have = new Set(s.kills.map(k => k.killmail_id));
@@ -28068,13 +28215,13 @@ function gdDossier(cfg){
     const nNpc = inSpanL.length - lossesRead.length;
     const empties = kmEmpties([...allKills, ...lossesRead], gd.rook, gd.podIds, kmEjects, gd.nship), isEmpty = (k) => empties.has(k.killmail_id);
     const count = (k) => (gd.pods || !isPod(k)) && (gd.emptyOn || !isEmpty(k));   // D8: capsules out of every count unless Count capsules is on; fights form from every kill either way
-    const raw = gdFights(allKills, lossesRead, g.kind === 'system');
+    const raw = sdJoin(gdFights(allKills, lossesRead, g.kind === 'system'));
     const ids = new Set(), hulls = new Map(), pilots = new Map(), corps = new Map(), systems = new Map(), times = [];
     const hullOf = (id) => { if(!hulls.has(id)) hulls.set(id, {id, kills: [], losses: [], pilots: new Map()}); return hulls.get(id); };
     const sizes = {solo: 0, small: 0, fleet: 0};
     const F = [];
     for(const items of raw){
-      const f = {kills: [], losses: [], pilots: new Map(), sys: new Map(), with: new Map(), vs: new Map(), iskK: 0, iskL: 0, maxN: 0, nEmpty: 0, ts: [], npc: 0, npcT: new Map()};
+      const f = {kills: [], losses: [], pilots: new Map(), sys: new Map(), with: new Map(), vs: new Map(), iskK: 0, iskL: 0, maxN: 0, nEmpty: 0, ts: [], npc: 0, npcT: new Map(), sum: items.sum || null};
       const ts = items.map(i => i.t); f.t0 = Math.min(...ts); f.t1 = Math.max(...ts);
       for(const it of items){
         const k = it.k, t = it.t;
@@ -28112,7 +28259,10 @@ function gdDossier(cfg){
         }
         for(const c of new Set(mem.map(m => m[1]))) if(c) corps.set(c, (corps.get(c) || 0) + 1);
       }
-      if(f.ts.length){ f.t0 = Math.min(...f.ts); f.t1 = Math.max(...f.ts); }
+      if(f.ts.length){ f.t0 = f.ts.reduce((a, b) => Math.min(a, b)); f.t1 = f.ts.reduce((a, b) => Math.max(a, b)); }
+      if(f.sum) f.t0 = Math.min(f.t0, f.sum.t0);
+      const st = gd.st;   // 112 part 2: one page of the group's losses; a fight that reaches back to its oldest may have lost more ("200+ lost"), unless a report read the battle whole
+      f.lossMore = !!(st && st.lossCut && f.losses.length && f.t0 <= st.lossCut && !(st.rep && f.t0 >= st.rep.t0 - GD_FIGHT_GAP_MS && f.t1 <= st.rep.t1 + GD_FIGHT_GAP_MS));
       if(!f.kills.length && !f.losses.length) continue;   // only capsules in it, Count capsules off
       f.size = f.npc && f.npc === f.kills.length ? 'npc' : f.kills.length ? pdSize(f.maxN) : pdSize(f.pilots.size);
       F.push(f);
@@ -28165,7 +28315,7 @@ function gdDossier(cfg){
     return {nPods, nEmpty, who: [...who.values()].sort((a, b) => b.f - a.f || b.l - a.l), nNpc, F, info, sizes, times, systems, pilots, corps, names, stop,
       vcls: [...vcls.values()].sort((a, b) => b.n - a.n), vgrp: [...vgrp].sort((a, b) => b[1] - a[1]), types: [...types.values()].sort((a, b) => b.n - a.n),
       hulls: [...hulls.values()].map(h => Object.assign(h, info.get(h.id))),
-      nKills: F.reduce((n, f) => n + f.kills.length, 0), nLosses: F.reduce((n, f) => n + f.losses.length, 0),
+      nKills: F.reduce((n, f) => n + (f.sum ? Math.max(f.sum.n, f.kills.length) : f.kills.length), 0), part: F.some(f => f.sum), nLosses: F.reduce((n, f) => n + f.losses.length, 0),
       from: allT.length ? Math.min(...allT) : null, to: allT.length ? Math.max(...allT) : null};
   }
   // ---- drawing ---- (every ${...} in markup is escapeHtml, a number or a ...Html builder; built markup is appended with +=, never put in
@@ -28187,6 +28337,7 @@ function gdDossier(cfg){
     let h = `<div class="pd-rw${escapeHtml(open ? ' open' : '')}"><div class="pd-rh">${gdExpHtml('data-gd-f', i, open, `${open ? 'Hide' : 'Show'} this fight's pilots and fits`)}`;
     h += `<div class="gd-frow" data-gd-f="${Number(i)}">${gdWhenHtml(f)}${gdFwHtml(f)}${gdSideHtml(f)}${gdFendHtml(f)}</div></div>`;
     if(open && !gdSys() && f.sys.size){ const s0 = [...f.sys].sort((a, b) => b[1] - a[1])[0][0]; h += `<div class="sd-onph"><button type="button" data-sd-open="${Number(s0)}">${escapeHtml(`Open ${gd.d.names.get(s0) || 'the system'} in the ${cardName('sysan')} ›`)}</button></div>`; }
+    if(open && f.sum) h += gdSumXHtml(f, i);
     if(open) h += gdFightXHtml(f, i);
     h += '</div>'; return h;
   }
@@ -28195,7 +28346,8 @@ function gdDossier(cfg){
   function gdEmptyHtml(n){ return gdEmpHtml(gd.emptyOn ? 0 : n); }
   // a fight row's middle and end: a system's rows have no Where (one system) and say who killed and who lost
   function gdFwHtml(f){ return gdSys() ? '' : gdWhereHtml(f); }
-  function gdFendHtml(f){ return gdSys() ? gdByHtml(f) + gdDiedHtml(f) : gdVsHtml(f) + gdResHtml(f, gd.emptyOn ? 0 : f.nEmpty); }
+  function gdFendHtml(f){ return gdSys() ? gdByHtml(f) + gdDiedHtml(f) : gdVsHtml(f) + (f.sum ? gdSumResHtml(f) : gdResHtml(f, gd.emptyOn ? 0 : f.nEmpty)); }
+  function gdSumResHtml(f){ return `<span class="gd-res"><b>${escapeHtml(Math.max(f.sum.n, f.kills.length).toLocaleString('en-US'))}</b>${escapeHtml(' kills · ')}<b class="bad">${escapeHtml(`${f.losses.length}${f.lossMore ? '+' : ''}`)}</b> lost<small title="${escapeHtml(sdSumTip(f))}">summary</small></span>`; }
   function gdWhereHtml(f){
     const sys = [...f.sys].sort((a, b) => b[1] - a[1]), s0 = sys.length ? sys[0][0] : 0;
     let h = '<span class="gd-where">';
@@ -28207,20 +28359,33 @@ function gdDossier(cfg){
     if(f.size === 'npc') return `<span class="gd-side"><span class="txt"><span class="gd-npc">NPC</span>${gdNpcHtml(f)}</span></span>`;
     let h = '<span class="gd-side"><span class="gd-mix" aria-hidden="true">';
     f.mix.forEach(([, c], j) => { h += `<i style="flex:${Number(c)};background:${escapeHtml(PD_COLOR[f.size])};opacity:${Number([1, .6, .38, .22][Math.min(j, 3)])}"></i>`; });
-    h += `</span><span class="txt"><b>${Number(f.pilots.size)}</b>${escapeHtml(` pilot${f.pilots.size === 1 ? '' : 's'}`)}<span class="gd-szt" style="background:${escapeHtml(PD_COLOR[f.size])}">${escapeHtml(GD_SIZE_WORD[f.size])}</span>`;
-    for(const [hl, c] of f.mix.slice(0, 3)) h += `<span class="h" title="${escapeHtml(gdNm(hl))}">${gdIcoHtml(hl, 'sm')}${escapeHtml(`${gdNm(hl)} ${c}`)}</span>`;
+    h += `</span><span class="txt"><b>${escapeHtml(f.sum ? `At least ${f.pilots.size.toLocaleString('en-US')}` : String(f.pilots.size))}</b>${escapeHtml(` pilot${f.pilots.size === 1 ? '' : 's'}`)}<span class="gd-szt" style="background:${escapeHtml(PD_COLOR[f.size])}">${escapeHtml(GD_SIZE_WORD[f.size])}</span>`;
+    for(const [hl, c] of f.mix.slice(0, 3)) h += `<span class="h" title="${escapeHtml(gdNm(hl))}">${gdIcoHtml(hl, 'sm')}${escapeHtml(`${gdNm(hl)} ${c}${f.sum ? '+' : ''}`)}</span>`;
     if(f.mix.length > 3) h += `<span class="h pd-dim">${escapeHtml(`+${f.mix.slice(3).reduce((s, x) => s + x[1], 0)} in ${f.mix.length - 3} more`)}</span>`;
     h += '</span></span>'; return h;
   }
   function gdByHtml(f){
     const by = new Map(), lo = new Map(); for(const k of f.kills){ for(const x of new Set(k.gks)) by.set(x, (by.get(x) || 0) + 1); const v = gdGrpKey(k.victim); if(v) lo.set(v, (lo.get(v) || 0) + 1); }
     let h = '<span class="gd-vs">';
-    if(f.size !== 'npc') h += `<span>kills ${gdTkListHtml(by, 2)}</span>`;
-    h += `<span>lost ${gdTkListHtml(lo, 2)}</span></span>`;
+    if(f.size !== 'npc') h += `<span>kills ${gdGpHtml(f, by)}</span>`;
+    h += `<span>lost ${gdGpHtml(f, lo)}</span></span>`;
     return h;
   }
-  function gdDiedHtml(f){ return `<span class="gd-res"><b>${Number(f.kills.length)}</b> died<small>${escapeHtml(paIsk(f.iskK))}</small>${gdEmptyHtml(f.nEmpty)}</span>`; }
+  function gdDiedHtml(f){
+    if(f.sum) return `<span class="gd-res"><b>${escapeHtml(Math.max(f.sum.n, f.kills.length).toLocaleString('en-US'))}</b> died<small title="${escapeHtml(sdSumTip(f))}">summary</small></span>`;   // no ISK on a summary (plan 3.1)
+    return `<span class="gd-res"><b>${Number(f.kills.length)}</b> died<small>${escapeHtml(paIsk(f.iskK))}</small>${gdEmptyHtml(f.nEmpty)}</span>`;
+  }
+  function sdSumTip(f){ return `From ${f.kills.length.toLocaleString('en-US')} of its ${Math.max(f.sum.n, f.kills.length).toLocaleString('en-US')} kills, spread over the whole fight. Open it to read the rest.`; }
+  // a summary's groups without numbers (they'd be the sample's); else as every row
+  function gdGpHtml(f, m){ if(!f.sum) return gdTkListHtml(m, 2); let h = ''; for(const [k] of [...m].sort((a, b) => b[1] - a[1]).slice(0, 2)) h += gdTkHtml(k); return h; }
   function gdNpcHtml(f){ let h = ''; for(const [t, c] of [...f.npcT].sort((a, b) => b[1] - a[1]).slice(0, 3)) h += `<span class="h">${escapeHtml(`${gdNm(t)}${c > 1 ? ` ×${c}` : ''}`)}</span>`; return h; }
+  function gdSumXHtml(f, i){
+    const b = f.sum, n = Math.min(b.miss.length, SD_PAGES_MAX), left = b.miss.length - n, tot = Math.max(b.n, f.kills.length);
+    let h = `<div class="sd-sum"><p>${escapeHtml(`A summary, from ${f.kills.length.toLocaleString('en-US')} of ${tot.toLocaleString('en-US')} kills spread over the fight. More pilots, groups and ships may have been there; the ISK lost isn't known.`)}</p>`;
+    h += `<button type="button" data-sd-whole="${Number(i)}"${escapeHtml(b.busy ? ' disabled' : '')}>${gdSpinHtml(b.busy)}${escapeHtml(b.busy ? `Reading ${Math.min(b.busy.i + 1, b.busy.n)} of ${b.busy.n}…` : `${left ? 'Read more of it' : 'Read all of it'} (${pdPl(n, 'request')})`)}</button>`;
+    if(b.err) h += `<p class="gd-msg err">${escapeHtml(b.err)}</p>`;
+    h += '</div>'; return h;
+  }
   function gdFightXHtml(f, i){
     const by = new Map(); for(const [p, r] of f.pilots){ if(!by.has(r.hull)) by.set(r.hull, []); by.get(r.hull).push(p); }
     const lostBy = new Map(); for(const l of f.losses) lostBy.set(l.hull, (lostBy.get(l.hull) || 0) + 1);
@@ -28236,18 +28401,18 @@ function gdDossier(cfg){
       h += '</div>';
     }
     const ls = gdSys() ? f.kills.map(k => ({id: k.id, t: k.t, pilot: k.victim.character_id, hull: k.victim.ship_type_id, sys: k.sys, value: k.isk, gk: gdGrpKey(k.victim)})) : f.losses;
-    h += `</div></div><div><div class="k">${escapeHtml(gdSys() ? `Who died · ${ls.length.toLocaleString('en-US')}` : `Their losses here · ${pdPl(f.losses.length, 'fit')}`)}</div>`;
-    h += '<div class="gd-box" data-gd-box="l">' + gdDeadHtml(ls, i);
+    h += `</div></div><div><div class="k">${escapeHtml(gdSys() ? (f.sum ? `Who died · ${ls.length.toLocaleString('en-US')} of ${Math.max(f.sum.n, ls.length).toLocaleString('en-US')}` : `Who died · ${ls.length.toLocaleString('en-US')}`) : `Their losses here · ${pdPl(f.losses.length, 'fit')}`)}</div>`;
+    h += '<div class="gd-box" data-gd-box="l">' + gdDeadHtml(ls, i, !!f.sum);
     if(!ls.length) h += `<div class="pd-msg pd-dim">${escapeHtml(`No losses in this fight: no fit of theirs to show. The ${cardName('fleet')} tab can look fits up.`)}</div>`;
     return h + `</div></div><div class="gd-go"><div class="k">The whole fight</div>${gdGoHtml(f, i)}</div></div></div>`;
   }
-  function gdDeadHtml(ls, i){
+  function gdDeadHtml(ls, i, noIsk){
     ls = [...ls].sort((a, b) => b.t - a.t); let h = '';
     if(ls.length <= GD_DEAD_FLAT){ for(const l of ls) h += gdLossHtml(l, gdHm(l.t), false); return h; }
     const by = new Map(); for(const l of ls){ if(!by.has(l.hull)) by.set(l.hull, []); by.get(l.hull).push(l); }
     for(const [hl, xs] of [...by].sort((a, b) => b[1].length - a[1].length)){
       const key = `d${i}:${hl}`, open = gd.hg.has(key), id = `l${i}_${hl}`;
-      h += `<div class="gd-hg"><button type="button" class="gd-hgb" data-gd-hg="${escapeHtml(key)}" aria-expanded="${gdTfHtml(open)}" title="${escapeHtml(`${open ? 'Hide' : 'Show'} who lost a ${gdNm(hl)}`)}">${IT_CHEV}${gdIcoHtml(hl, 'lg')}<b>${escapeHtml(gdNm(hl))}</b><span class="cls">${escapeHtml(paIsk(xs.reduce((a, l) => a + (l.value || 0), 0)))}</span><span class="c">${Number(xs.length)}</span></button>`;
+      h += `<div class="gd-hg"><button type="button" class="gd-hgb" data-gd-hg="${escapeHtml(key)}" aria-expanded="${gdTfHtml(open)}" title="${escapeHtml(`${open ? 'Hide' : 'Show'} who lost a ${gdNm(hl)}`)}">${IT_CHEV}${gdIcoHtml(hl, 'lg')}<b>${escapeHtml(gdNm(hl))}</b><span class="cls">${escapeHtml(noIsk ? '' : paIsk(xs.reduce((a, l) => a + (l.value || 0), 0)))}</span><span class="c">${Number(xs.length)}</span></button>`;
       if(open){ h += '<div class="gd-dl">'; h += gdLazyHtml(id, xs, gdDeadRowHtml) + '</div>'; }
       h += '</div>';
     }
@@ -28329,11 +28494,11 @@ function gdDossier(cfg){
   function gdFleetRowHtml(t, max){
     return `<button type="button" class="gd-row" data-gd-type="${escapeHtml(t.key)}" aria-pressed="${gdTfHtml(gd.fleet === t.key)}" title="${escapeHtml(`${gdFleetTip(t)} Press to show only these fights.`)}">${gdIcoHtml(t.hull, 'sm')}<span class="nm">${escapeHtml(gdNm(t.hull))} <span class="sz" style="color:${escapeHtml(PD_COLOR[t.size])}">${escapeHtml(GD_SIZE_WORD[t.size])}</span></span>${gdShareHtml(t.n, max)}<span class="c"><b>${Number(t.n)}</b>${escapeHtml(` · ≈${pdMedian(t.pilots)}`)}</span></button>`;
   }
-  function gdClassRowHtml(r, max){
+  function gdClassRowHtml(r, max, noIsk){
     const open = gd.vkOpen.has(r.cls);
-    const tip = `${r.cls}: ${pdPl(r.n, 'kill')}, ${paIsk(r.isk)} ISK. Most often ${r.top.slice(0, 3).map(([h, c]) => `${gdNm(h)} ${c}`).join(', ')}. Press to show only fights with these kills.`;
+    const tip = `${r.cls}: ${pdPl(r.n, 'kill')}${noIsk ? '' : `, ${paIsk(r.isk)} ISK`}. Most often ${r.top.slice(0, 3).map(([h, c]) => `${gdNm(h)} ${c}`).join(', ')}. Press to show only fights with these kills.`;
     let h = `<div class="gd-cr"><button type="button" class="gd-cx" data-gd-vkx="${escapeHtml(r.cls)}" aria-expanded="${gdTfHtml(open)}" aria-label="${escapeHtml(`${open ? 'Hide' : 'Show'} the ${r.cls} hulls`)}">${IT_CHEV}</button>`;
-    h += `<button type="button" class="gd-row" data-gd-vc="${escapeHtml(r.cls)}" aria-pressed="${gdTfHtml(gd.vclass === r.cls)}" title="${escapeHtml(tip)}"><span class="nm">${escapeHtml(r.cls)}</span>${gdShareHtml(r.n, max)}<span class="c"><b>${Number(r.n)}</b>${escapeHtml(` · ${paIsk(r.isk)}`)}</span></button></div>`;
+    h += `<button type="button" class="gd-row" data-gd-vc="${escapeHtml(r.cls)}" aria-pressed="${gdTfHtml(gd.vclass === r.cls)}" title="${escapeHtml(tip)}"><span class="nm">${escapeHtml(r.cls)}</span>${gdShareHtml(r.n, max)}<span class="c"><b>${Number(r.n)}</b>${escapeHtml(noIsk ? '' : ` · ${paIsk(r.isk)}`)}</span></button></div>`;
     if(open){
       h += '<div class="gd-hl">';
       for(const [hl, c] of r.top) h += `<button type="button" data-gd-vh="${Number(hl)}" aria-pressed="${gdTfHtml(gd.vhull === hl)}" title="${escapeHtml(`${gdNm(hl)}: ${pdPl(c, 'kill')}. Press to show only fights with these kills.`)}">${gdIcoHtml(hl, 'sm')}${escapeHtml(gdNm(hl))}<span class="c">${escapeHtml(`×${c}`)}</span></button>`;
@@ -28387,7 +28552,7 @@ function gdDossier(cfg){
     if(!d.vcls.length) return '<div class="pd-msg pd-dim">No kills read.</div>';
     const max = Math.max(1, ...d.vcls.map(r => r.n));
     let h = d.vgrp.length ? `<div class="gd-mostly pd-dim">mostly ${gdMostlyHtml(d)}</div>` : '';
-    for(const r of gd.allVk ? d.vcls : d.vcls.slice(0, GD_SHOWN)) h += gdClassRowHtml(r, max);
+    for(const r of gd.allVk ? d.vcls : d.vcls.slice(0, GD_SHOWN)) h += gdClassRowHtml(r, max, d.part);   // 112 part 2: no ISK while a summary is counted
     return h + gdShowMoreHtml(d.vcls.length, gd.allVk, 'data-gd-allvk', 'classes');
   }
   function gdRailHtml(d){
@@ -28434,7 +28599,7 @@ function gdDossier(cfg){
     if(!g || !f) return '';
     if(g.kind === 'system') return gdSysStripHtml(g);
     const info = f.info || {}, zk = f.zk || {}, founded = info.date_founded && !isNaN(new Date(info.date_founded));
-    let h = `<div class="gd-strip"><div class="gd-orgs">${paAffOrgHtml(g.kind, g.id, {name: g.name, ticker: g.ticker})}${gdAlliHtml(f)}</div>`;
+    let h = `<div class="gd-strip${escapeHtml(f.alli ? ' gd-2' : '')}"><div class="gd-orgs">${paAffOrgHtml(g.kind, g.id, {name: g.name, ticker: g.ticker})}${gdAlliHtml(f)}</div>`;   // 112 part 2: gd-2, the facts level with the corporation's line
     let size = false;
     h += '<span class="f">';
     if(g.kind === 'alliance' && f.corps){ h += `<b>${Number(f.corps.length)}</b>${escapeHtml(` corporation${f.corps.length === 1 ? '' : 's'}`)}`; size = true; }
@@ -28617,6 +28782,7 @@ function gdDossier(cfg){
     if(ds.gdGo && cfg.tab === 'group'){ const [kind, id] = ds.gdGo.split(':'); gdOpen({kind, id: Number(id), name: ds.gdNm || ''}, {kind: gd.g.kind, id: gd.g.id, name: gd.g.name}); return; }   // the strip's alliance
     if(ds.gdPilot){ gdToPilot(Number(ds.gdPilot), ds.gdHull ? Number(ds.gdHull) : null); return; }
     if(!gd.d) return;
+    if(ds.sdWhole){ sdWhole(Number(ds.sdWhole)); return; }   // 112 part 2: Read all of it
     if(ds.gdView){ gd.view = ds.gdView; gd.open = null; }
     else if(ds.gdMode){ gd.mode = ds.gdMode; gd.open = null; }
     else if(ds.gdType){ gd.fleet = gd.fleet === ds.gdType ? null : ds.gdType; gd.view = 'fights'; gd.open = null; }

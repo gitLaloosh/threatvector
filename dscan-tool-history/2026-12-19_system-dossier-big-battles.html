@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-19 — Big battles in both dossiers (build queue 112, part 2)</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Big battles in the System Dossier and the Group Analyzer; a corporation's facts on its own line</h1>
+<p><span class="tag">System Analyzer</span><span class="tag">Group Analyzer</span> 2026-12-19 &middot; <code>v2026.12.19.3</code> &middot; build queue 112, part 2 (Project doc roadmap/system-dossier-plan.md, section 3.1 and section 0)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner, 2026-12-16, on the 1,000-kill cap: "some large scale battles will have more than 1,000 kills alone", and his idea, "maybe we can give the user a setting that has the tool summarize large battles w/out eating up the budget?"; then "Auto summary + button (Recommended)" and, for the Group Analyzer, "Yes, same delivery (Recommended)".</li>
+<li>At the build review, 2026-12-18: "Split in two (Recommended)" (this is part 2) and "Step back, up to 8 (Recommended)" for battles longer than one report.</li>
+<li>2026-12-19, on part 1's corporation strip: "small alignment issue with member count and whatnot in the org summary at the top", then "Level with the corp (Recommended)".</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>Never stopping inside a big battle</b> (<code>sdBattle</code>, <code>sdBattleAt</code>): when the read's last page ends inside a fight of 100 kills or more (<code>SD_BATTLE</code>), the newest pages are drawn at once, the battle is read, and the read goes on past it for 5 more pages (a group: 3).</li>
+<li><b>zKillboard's battle report first</b> (<code>sdReports</code>, <code>sdRepKills</code>, <code>sdRepKm</code>, <code>sdRepTime</code>): one request for 3 hours, stepping back from the cut (a group: from the battle's newest kill) at most 8 times until the battle's quiet start shows. The report keeps zKillboard's own form of each killmail (read from its code: RelatedReport.php, Related.php, cron/3.queueProcess.php); each is turned into the lists' form defensively, and an unreadable report counts as none. Asked as an extra (<code>o.alone</code>), cached an hour like zKillboard's answer.</li>
+<li><b>Else a summary</b> (<code>sdSkim</code>, <code>sdProbe</code>, <code>sdShares</code>, <code>sdJoin</code>): pages 10, 20, 40, 80, then halving back. A page is still the battle when full, with no quiet half hour, and sharing 2 pilots with it. One summarized fight: "At least" its pilots, "+" on its hull counts, groups without numbers, "summary" where the ISK goes; What dies and the opened hulls show no ISK while it's counted. Opened: what the summary is made of and <b>Read all of it</b> (<code>sdWhole</code>, 25 pages a press).</li>
+<li><b>The Group Analyzer</b> the same over its own lists; its one page of losses says "N+ lost" on a fight reaching back past it, unless a report read the battle.</li>
+<li><b>A corporation's strip</b> (<code>gd-2</code>): with its alliance under it, the facts and the zK link sit on the corporation's line.</li>
+<li>Info text: <code>sysdossier</code> and <code>gdossier</code>'s "How far back"; the empty-ship line shortened to fit. METHODOLOGY.md: "Big battles" under both sections.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>system_dossier_check.py</code>: <code>big_walk</code> (a 3,000-kill battle summarized from at most 11 pages, its row, What dies, the opened summary, Read all of it, the report not asked again within the hour; a 200-kill fight in steady traffic read whole and stopped by page 12) and <code>report_walk</code> (two reports read the battle whole in zKillboard's own form; the Group Analyzer's summary with "N+ lost", then its reports with its losses whole). Six new mutants: SD_BATTLE ignored, the people test dropped, an ISK total on a summary, no step back, the report's stored date unread, the group's losses taken as whole.</li>
+<li>The stand-in (<code>sd_standin.js</code>) answers a report whole or "not ready" (<code>MK.rep</code>), in zKillboard's own form.</li>
+</ul>
+
+<h2>Not verified</h2>
+<ul>
+<li>A live battle report: auto mode refused reading one from the owner's browser, and zKillboard refuses the cloud browser. The report's form is read from zKillboard's code; the hand test confirms it on a real fight. How large a fight a report can still hold stays unknown (307 kills worked; two giants answered "not ready").</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<p>LESSON #206: the summary's stop gained the plan's "people change" test, but the prototype's arithmetic after the loop still dated the battle's start by time alone, which in steady traffic counts ordinary kills as the battle. When a plan extends a prototype's rule, follow every value the rule feeds through the new case, and give the case its own data and a mutant.</p>
+</body></html>
