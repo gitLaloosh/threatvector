@@ -133,7 +133,7 @@ for sel, body, ln in rules:
 # 6. one chevron for a list's expand / collapse (v2026.11.01.6, the kill picker's fleets; the open bug "expand/collapse looks and works
 #    differently" keeps the cards' own CC_CHEV for now): the list expanders built since v2026.10.31.6 (Intel's rows, the dossier's
 #    hull rows and "Show N more hulls", the kill picker's fleet headings) carry Intel's chevron, IT_CHEV, and no arrow glyph
-CHEV_BTN = re.compile(r'<button[^>]*?(?:class="(?:it-rawt|pd-exp|fk-kg-h|it-whp-xb)"|data-pd-allhulls=)')   # 046: the wormhole list's Export / Import
+CHEV_BTN = re.compile(r'<button[^>]*?(?:class="(?:it-rawt|pd-exp|fk-kg-h|it-whp-xb)"|data-pd-allhulls=|data-sso="st-list")')   # 046: the wormhole list's Export / Import; 104: EVE standings
 n_chev = 0
 for m_ in CHEV_BTN.finditer(src):
     if css_start <= m_.start() <= css_start + len(css): continue
@@ -141,7 +141,7 @@ for m_ in CHEV_BTN.finditer(src):
     ln = src.count('\n', 0, m_.start()) + 1; n_chev += 1
     if '${IT_CHEV}' not in body: problems.append(f'line {ln}: a list expander without Intel\'s chevron (IT_CHEV)')
     if re.search('[\u25b6\u25bc\u25be\u25b8\u25ba]', body): problems.append(f'line {ln}: a list expander with an arrow glyph (use IT_CHEV)')
-if n_chev < 6: problems.append(f'only {n_chev} list expanders found (Intel rows x2, dossier rows, Show N more hulls x2, fleet headings): update rule 6')
+if n_chev < 7: problems.append(f'only {n_chev} list expanders found (Intel rows x2, dossier rows, Show N more hulls x2, fleet headings, EVE standings): update rule 6')
 
 # 7. rule A (052): map controls are neutral (never amber, except the alert-range count badge)
 MAPCTL = re.compile(r'\.it-map-zoom|\.it-map-rail|\.wh-rail|\.it-map-pb|\.it-map-fbtns|\.it-map-fcur|\.it-map-clr|\.pt-z\b')   # 056: .wh-rail
@@ -183,6 +183,16 @@ for m_ in re.finditer(r'<button\b[^>]*\bclass="[^"]*\bx-close\b[^"]*"[^>]*>', sr
 if n_x < 20: problems.append(f'only {n_x} close buttons found: update rule 10')
 for sel, body, ln in rules:
     if '.wh-lib' in sel and re.search(r'var\(--danger\)', body): problems.append(f'line {ln}: {sel.strip()}: --danger on the trash button (red only on a confirm\'s .mys-danger)')
+
+# 11. the font list names only fonts the page has (build queue 104; the owner: "Drop it from the font list (Recommended)"): a font the page
+#     never loads (no @font-face) stands first only if it is a system font everyone may have, Segoe UI or Arial, as the browser then draws
+m_ = re.search(r'--sans:\s*([^;]+);', css)
+if not m_: problems.append('the --sans font list is missing: update rule 11')
+else:
+    faces = set(re.findall(r'@font-face\s*\{[^}]*font-family:\s*[\'"]?([^;\'"]+)', css))
+    for f in [x.strip().strip('\'"') for x in m_.group(1).split(',')]:
+        if f not in faces and f not in ('Segoe UI', 'Arial', 'sans-serif', 'system-ui', 'Helvetica', 'Helvetica Neue'):
+            problems.append(f'--sans names {f!r}, which the page never loads (no @font-face): drop it (build queue 104)')
 
 for p in problems: print('PROBLEM', p)
 print(f'UI RULES: {len(problems)} problems')

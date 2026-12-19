@@ -44,7 +44,14 @@ whole killmail plus its zkb object, 200 a page, newest first, /page/N/). Every p
   * mutants, each must fail: the loss-victim join removed; the capsule filter removed; filters not reset; whole killmails kept (the trim
     skipped); the anchor test removed; the window back to 3 h; the last pass removed; the last pass without its minimum of 3; (079) the
     bare stats address back; o.alone ignored; a refusal on stats failing alone.
-v2026.11.26.3 fails (no Group Analyzer). v2026.12.03.4 fails the stats cases (the bare address; an unreadable answer pausing the page).
+  * losses to NPCs (build queue 104, roadmap/group-analyzer-fixes-plan.md; zKillboard's own isNPC rule): a second made-up alliance's losses to
+    players, to NPCs inside a fight and alone, to a player structure with no pilot, to an NPC character and with its only player ranked 25th:
+    the NPC ones are left out of every count, the hover says how many, the kept losses carry the flag;
+  * Count capsules pressed while Read older reads (104 D3), the name lookups held and answered out of order both ways: the newest build wins
+    (as many kills and fights as the plain run), and an overtaken build draws nothing while the newer one runs;
+  * (104) mutants: no NPC filter; the trim dropping the flag; any character a player; a pilotless player structure taken for NPCs; the
+    overtaken build kept; an overtaken Read older drawing.
+v2026.11.26.3 fails (no Group Analyzer). v2026.12.18.1 fails the 104 cases (NPC losses counted; the overtaken build kept). v2026.12.03.4 fails the stats cases (the bare address; an unreadable answer pausing the page).
 """
 import sys, os, re, json, time, hashlib, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -141,13 +148,54 @@ for t, kind, att, v, sys_, isk in EVENTS:
     KM[kid] = km; H_OF[kid] = hashlib.sha1(str(kid).encode()).hexdigest()
     (LLIST if kind == 'l' else KLIST).append((kid, isk))
 KLIST.reverse(); LLIST.reverse()   # newest first, as zKillboard lists them
-def item(kid, isk): return dict(KM[kid], zkb={'hash': H_OF[kid], 'totalValue': isk, 'npc': False, 'solo': False, 'awox': False, 'labels': []})
+# 104: Mockup Wardens, whose losses test leaving out losses to NPCs (zKillboard's own rule, cron/3.queueProcess.php isNPC): a fight of 3 kills
+# with one loss to players (B) and one to NPCs (C, which would join it); an NPC loss alone (D, which would make its own fight); a loss to a player
+# structure with no pilot, flag not sent (E: counts); one to an NPC character (id 3,000,000-3,999,999), flag not sent (F: NPC); one where the only
+# player ranks 25th, under 24 NPCs, zKillboard's flag false (G: counts, though the kept top 20 are all NPCs). Its own ids: the first list is unchanged.
+ALLY2, CORP2 = 99500001, 98500001
+ORGS[ALLY2] = ('alliance', 'Mockup Wardens', 'MKWD', None); ORGS[CORP2] = ('corporation', 'Mockup Sentinels', 'MKSN', ALLY2)
+W = [95500001 + i for i in range(8)]
+for i, c in enumerate(W): PILOTS[c] = (f'Mk Ward {WORDS[i]}', CORP2)
+NAME_ID.update({PILOTS[c][0].lower(): c for c in W})
+NPCF = {}   # killmail id: zKillboard's npc flag, or 'absent' (not sent)
+N2T = NOW - 3 * H
+NPC_CORP, NPC_CHAR = 1000127, 3019500
+def npc_att(n=1, dmg=5000): return [{'corporation_id': NPC_CORP, 'ship_type_id': B['Gila'], 'damage_done': dmg, 'final_blow': j == 0, 'security_status': 0} for j in range(n)]
+def ply_att(cids, dmg=900, fb=True): return [{'character_id': c, 'corporation_id': 98200001, 'alliance_id': ENEMY, 'ship_type_id': B['Muninn'], 'damage_done': dmg, 'final_blow': fb and j == 0, 'security_status': 0} for j, c in enumerate(cids)]
+W_EV = []   # (t, 'k'|'l', attackers, victim id, victim hull, sys, flag)
+for i in range(3): W_EV.append((N2T + i * 120, 'k', [{'character_id': W[j], 'corporation_id': CORP2, 'alliance_id': ALLY2, 'ship_type_id': B['Ferox'], 'weapon_type_id': B['Ferox'], 'damage_done': 900, 'final_blow': j == 0, 'security_status': 0} for j in range(3)], EN[30 + i], 'Caracal', SY[1], False))
+W_EV.append((N2T + 60, 'l', ply_att(EN[30:33]), W[1], 'Ferox', SY[1], False))                                    # B
+W_EV.append((N2T + 180, 'l', npc_att(3), W[2], 'Ishtar', SY[1], True))                                           # C
+W_EV.append((N2T - 2 * H, 'l', npc_att(2), W[3], 'Gila', SY[2], True))                                           # D
+W_EV.append((N2T - 4 * H, 'l', [{'corporation_id': 98200001, 'alliance_id': ENEMY, 'ship_type_id': B['Raven'], 'damage_done': 9000, 'final_blow': True, 'security_status': 0}], W[4], 'Ferox', SY[3], 'absent'))   # E
+W_EV.append((N2T - 6 * H, 'l', [{'character_id': NPC_CHAR, 'corporation_id': 1000125, 'ship_type_id': B['Gila'], 'damage_done': 9000, 'final_blow': True, 'security_status': 0}], W[5], 'Ferox', SY[4], 'absent'))   # F
+W_EV.append((N2T - 8 * H, 'l', npc_att(24, 1000) + ply_att([EN[33]], 1, False), W[6], 'Ferox', SY[0], False))          # G
+W_EV.sort(key=lambda e: e[0])
+W_K, W_L = [], []
+wid = 133000000
+for t, kind, att, vc, vh, sys_, flag in W_EV:
+    wid += 1
+    corp, al = (CORP2, ALLY2) if vc in W else org_of(vc)
+    victim = {'character_id': vc, 'corporation_id': corp, 'ship_type_id': B[vh], 'damage_taken': 9000, 'position': {'x': 0, 'y': 0, 'z': 0},
+              'items': [{'item_type_id': it, 'flag': fl, 'quantity_destroyed': 1, 'singleton': 0} for it, fl in FIT_ITEMS] if kind == 'l' else []}
+    if al: victim['alliance_id'] = al
+    KM[wid] = {'killmail_id': wid, 'killmail_time': iso(t), 'solar_system_id': sys_, 'victim': victim, 'attackers': att}
+    H_OF[wid] = hashlib.sha1(str(wid).encode()).hexdigest(); NPCF[wid] = flag
+    (W_L if kind == 'l' else W_K).append((wid, 40e6 if kind == 'k' else 120e6))
+KLIST += W_K[::-1]; LLIST += W_L[::-1]   # each group's list filtered from these, newest first
+def item(kid, isk):
+    z = {'hash': H_OF[kid], 'totalValue': isk, 'npc': NPCF.get(kid, False), 'solo': False, 'awox': False, 'labels': []}
+    if z['npc'] == 'absent': del z['npc']
+    return dict(KM[kid], zkb=z)
 def member(km, kind, gid):
     return any(a.get('character_id') in PILOTS and (a.get('alliance_id') if kind == 'allianceID' else a.get('corporation_id')) == gid for a in km['attackers'])
 def lost_by(km, kind, gid): v = km['victim']; return (v.get('alliance_id') if kind == 'allianceID' else v.get('corporation_id')) == gid
 CALLS, ESI_KM, STATS_URLS = [], [], []
+HOLD = {'p4': False, 'names': False}; HELD_P4, HELD_N, LET = [], [], set()   # 104's race: answers held back, then let go in a chosen order
+def let_go(r, fn): LET.add(id(r)); fn(r)
 def zkb(route):
     url = route.request.url
+    if HOLD['p4'] and id(route) not in LET and re.search(rf'/kills/allianceID/{ALLY}/page/4/$', url): HELD_P4.append(route); return
     cors = {'access-control-allow-origin': '*'}
     out = lambda body: route.fulfill(status=200, content_type='application/json', headers=cors, body=json.dumps(body, separators=(',', ':')))
     m = re.search(r'/(kills|losses)/(allianceID|corporationID)/(\d+)/(?:page/(\d+)/)?$', url)
@@ -182,6 +230,7 @@ def esi(route):
         return esi_sde(route)
     if '/universe/names/' in url:
         ids = json.loads(body); res = []
+        if HOLD['names'] and id(route) not in LET and len(ids) > 20 and P[0] in ids: HELD_N.append(route); return   # a gdBuild's names
         for i in ids:
             if i in ORGS: res.append({'id': i, 'name': ORGS[i][1], 'category': ORGS[i][0]})
             elif i in PILOTS: res.append({'id': i, 'name': PILOTS[i][0], 'category': 'character'})
@@ -614,6 +663,77 @@ def s_fleet_back(b, html):
     if errs: out.append(f'page errors: {errs[:3]}')
     return out
 
+def s_npc(b, html):
+    """104: losses to NPCs left out of every count, by zKillboard's rule; the hover says how many; the trim keeps the flag from every attacker."""
+    out, errs = [], []
+    ctx = new_ctx(b, errs); pg = ctx.new_page()
+    open_link(pg, f'#alliance={ALLY2}')
+    d = pg.evaluate("""() => ({nL: gd.d.nLosses, nK: gd.d.nKills, npc: gd.d.nNpc, iskL: gd.d.F.reduce((n, f) => n + f.iskL, 0),
+        F: gd.d.F.map(f => [f.kills.length, f.losses.length, f.t0]), hulls: gd.d.hulls.map(h => h.name),
+        lost: gd.d.F.flatMap(f => f.losses.map(l => l.pilot)), tip: document.querySelector('#groupDossier .pd-head .ctx').title})""")
+    if (d['nK'], d['nL']) != (3, 3): out.append(f'3 kills and 3 losses counted (B, E, G; not C, D, F): {d["nK"]}, {d["nL"]}')
+    if sorted(d['lost']) != sorted([W[1], W[4], W[6]]): out.append(f'the losses counted are B (to players), E (a player structure) and G (a player 25th): {d["lost"]}')
+    if sorted(f[:2] for f in d['F']) != [[0, 1], [0, 1], [3, 1]]: out.append(f'3 fights: the kills with B only (not C), E alone, G alone; D and F make none: {d["F"]}')
+    if d['iskL'] != 360e6: out.append(f'ISK lost from the 3 counted only: {d["iskL"]}')
+    if 'Ishtar' in d['hulls'] or 'Gila' in d['hulls']: out.append(f'the Hulls view without the NPC losses\' hulls: {d["hulls"]}')
+    if d['npc'] != 3 or ', 3 to NPCs left out.' not in d['tip']: out.append(f'the heading\'s hover: ", 3 to NPCs left out" (D1): {d["npc"]} {d["tip"]!r}')
+    tr = pg.evaluate(f"() => {{ const e = zkbPilotMem.get(`${{ZKB}}/losses/allianceID/{ALLY2}/`); return e ? e.data.map(x => [x.victim.character_id, x.zkb.npc, x.attackers.length]) : null; }}")
+    want = {W[1]: False, W[2]: True, W[3]: True, W[4]: False, W[5]: True, W[6]: False}
+    g20 = pg.evaluate(f"() => {{ const e = zkbPilotMem.get(`${{ZKB}}/losses/allianceID/{ALLY2}/`); const g = e && e.data.find(x => x.victim.character_id === {W[6]}); return g ? [g.attackers.length, g.attackers.some(a => a.character_id), kmNpc(g)] : null; }}")
+    if g20 != [20, False, True]: out.append(f'G as kept: 20 attackers, its player not among them, so the rule on what was kept says NPC (zKillboard\'s flag decides): {g20}')
+    if not tr or any(want.get(v) is not n for v, n, _ in tr) or not any(v == W[6] and a == 20 for v, _, a in tr):
+        out.append(f'the kept losses carry npc (zKillboard\'s, else from every attacker: G\'s player is past the kept 20): {tr}')
+    u = pg.evaluate(f"""() => [kmNpcOf({{tl: 1, victim: {{character_id: {W[0]}, corporation_id: {CORP2}}}, attackers: [{{corporation_id: 1000127}}], zkb: {{hash: 'x', totalValue: 1}}}}),
+        kmNpcOf({{tl: 1, victim: {{character_id: {W[0]}, corporation_id: {CORP2}}}, attackers: [{{corporation_id: 1000127}}], zkb: {{hash: 'x', totalValue: 1, npc: false}}}}),
+        kmNpc({{victim: {{corporation_id: 1000125}}, attackers: [{{character_id: {EN[0]}, corporation_id: 98200001}}]}}),
+        kmNpc({{victim: {{character_id: {W[0]}, corporation_id: {CORP2}}}, attackers: [{{character_id: 4000000}}]}}), kmNpc({{victim: {{character_id: {W[0]}}}, attackers: [{{character_id: 3999999, corporation_id: 1999999}}]}})]""")
+    if u != [True, False, True, False, True]: out.append(f'the rule: a copy without the flag by the rule, the flag wins, an NPC victim, 4,000,000 a player, 3,999,999 / 1,999,999 not: {u}')
+    ctx.close()
+    if errs: out.append(f'page errors: {errs[:3]}')
+    return out
+
+def s_race(b, html):
+    """104 (D3): Count capsules pressed while Read older reads, the name lookups answering out of order: the newest build wins, and an overtaken
+    build doesn't draw (no Read older button back while the newer one runs). The numbers are the plain run's: capsules on, every page read."""
+    out, errs = [], []
+    def wait_n(pg, lst, n, what):
+        for _ in range(300):
+            if len(lst) >= n: return True
+            pg.wait_for_timeout(100)
+        out.append(f'{what}: {len(lst)} held, wanted {n}'); return False
+    def state(pg): return pg.evaluate("() => ({k: gd.d.nKills, f: gd.d.F.length, stop: gd.d.stop, st: gd.st.stop, pods: gd.pods, older: gd.older, btn: !!document.querySelector('#groupDossier [data-gd-older]:not([disabled])'), tip: document.querySelector('#groupDossier .pd-head .ctx').title})")
+    # the plain run: capsules on, Read older
+    ctx = new_ctx(b, errs); pg = ctx.new_page(); open_link(pg, f'#alliance={ALLY}')
+    pg.click('[data-gd-pods]'); pg.wait_for_function("() => gd.d && gd.pods", timeout=30000); pg.wait_for_timeout(500)
+    pg.click('#groupDossier [data-gd-older]'); pg.wait_for_function("() => !gd.older && gd.d.stop === 'all'", timeout=60000); pg.wait_for_timeout(300)
+    ref = state(pg); ctx.close()
+    if ref['stop'] != 'all' or ref['btn']: out.append(f'the plain run reads every page: {ref}')
+    for order in ('capsules answer last', 'Read older overtaken'):
+        HELD_P4.clear(); HELD_N.clear(); HOLD['p4'] = True; HOLD['names'] = False
+        ctx = new_ctx(b, errs); pg = ctx.new_page(); open_link(pg, f'#alliance={ALLY}')
+        pg.click('#groupDossier [data-gd-older]')
+        if not wait_n(pg, HELD_P4, 1, f'{order}: page 4'): ctx.close(); continue
+        HOLD['names'] = True
+        if order == 'capsules answer last':   # the plan's reproduction: capsules during "Reading…", then page 4; the capsule build answers last
+            pg.click('[data-gd-pods]'); wait_n(pg, HELD_N, 1, f'{order}: the capsule build\'s names')
+            let_go(HELD_P4[0], zkb); wait_n(pg, HELD_N, 2, f'{order}: Read older\'s names')
+            let_go(HELD_N[1], esi); pg.wait_for_timeout(800); let_go(HELD_N[0], esi)
+        else:   # Read older's build first, then capsules: Read older's answers first, while the capsule build still runs
+            let_go(HELD_P4[0], zkb); wait_n(pg, HELD_N, 1, f'{order}: Read older\'s names')
+            pg.click('[data-gd-pods]'); wait_n(pg, HELD_N, 2, f'{order}: the capsule build\'s names')
+            let_go(HELD_N[0], esi); pg.wait_for_timeout(800)
+            mid = state(pg)
+            if mid['btn'] or 'stopped at 3 pages' in mid['tip']: out.append(f'{order}: no Read older button or old heading while the newer build runs: {mid}')
+            let_go(HELD_N[1], esi)
+        HOLD['p4'] = HOLD['names'] = False
+        pg.wait_for_function("() => !gd.older && gd.pods", timeout=60000); pg.wait_for_timeout(1500)
+        e = state(pg)
+        if (e['k'], e['f'], e['stop'], e['st'], e['btn']) != (ref['k'], ref['f'], 'all', 'all', False):
+            out.append(f'{order}: the newest build kept, {ref["k"]} kills, {ref["f"]} fights, every page, no Read older: {e}')
+        ctx.close()
+    if errs: out.append(f'page errors: {errs[:3]}')
+    return out
+
 MUTANTS = [
     ('the loss-victim join removed', "gp: new Set([l.victim.character_id]), c: 1,", "gp: new Set(), c: 1,", s_main),
     ('the capsule filter removed', "const count = (k) => gd.pods || !isPod(k);", "const count = (k) => true;", s_main),
@@ -634,6 +754,13 @@ MUTANTS = [
     ('one gen for every copy (086)', "const gen = ++gd.gen, st = gdEl('status');", "const gen = ++gd.gen, st = gdEl('status'); for(const k in GD_TABS) GD_TABS[k].gd.gen = gen;", s_two),
     ('the Fleet tab back to the Group tab whatever the dossier (086 D2)', "{from: 'group', back: cfg.tab, card: cfg.card,", "{from: 'group', back: 'group', card: cfg.card,", s_fleet_back),
     ('the re-pick without its way back (086 D2)', "{from: fk.from, back: fk.back, card: fk.fromCard,", "{from: fk.from, card: fk.fromCard,", s_fleet_back),
+    # 104
+    ('NPC losses not left out (104)', "const lossesRead = inSpanL.filter(k => !kmNpcOf(k));", "const lossesRead = inSpanL;", s_npc),
+    ("the trim drops zKillboard's npc (104)", ", npc: kmNpcOf(x)}};", "}};", s_npc),
+    ('any character counts as a player (104 review)', "if(a.character_id > 3999999 || a.corporation_id > 1999999) return false;", "if(a.character_id || a.corporation_id > 1999999) return false;", s_npc),
+    ('a pilotless player structure taken for NPCs (104)', "if(a.character_id > 3999999 || a.corporation_id > 1999999) return false;", "if(a.character_id > 3999999) return false;", s_npc),
+    ('the overtaken build kept (104 D3)', "    if(gen !== gd.gen) return false;\n    if(mk !== gd.mk) return gd.mkDone === gd.mk;\n    d.old = cut.old;", "    if(gen !== gd.gen) return false;\n    d.old = cut.old;", s_race),
+    ('an overtaken Read older still draws (104 review)', "    if(cur) gdRender();   // 104: overtaken by a newer build still running, whose caller draws", "    gdRender();", s_race),
     ('a stray gd. outside the builder (086)', "if(Number(id) > 0) gdOpenLink(", "if(Number(id) > 0 && !gd.fkBusy) gdOpenLink(", s_lint),
 ]
 
@@ -654,6 +781,8 @@ if __name__ == '__main__':
             r = s_lint(b, HTML); check(not r, 'the state stays inside gdDossier (086 D1)' + (f': {r}' if r else ''))
         r = run(s_two, b, HTML); check(not r, 'two copies: own group, read, filters, gen and ⓘ wait; one address; ways in mean the Group tab (086)' + (f': {r}' if r else ''))
         r = run(s_fleet_back, b, HTML); check(not r, 'Open in the Fleet tab comes back to the dossier\'s tab, after a re-pick too (086 D2)' + (f': {r}' if r else ''))
+        r = run(s_npc, b, HTML); check(not r, 'losses to NPCs left out by zKillboard\'s rule, the hover\'s count, the flag kept (104)' + (f': {r}' if r else ''))
+        r = run(s_race, b, HTML); check(not r, 'Count capsules during Read older: the newest build wins, an overtaken one doesn\'t draw (104)' + (f': {r}' if r else ''))
         if not NO_MUT:
             src = open(HTML, encoding='utf-8').read()
             for name, old, new, case in MUTANTS:

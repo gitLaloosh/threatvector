@@ -226,11 +226,15 @@ with sync_playwright() as p:
     check(vis == 0, f'the typed lists take no room ({vis})')
     tg = pg.evaluate("() => [...document.querySelectorAll('#eveTab .sso-perms .sso-tag')].map(x => x.textContent)")
     check(set(tg) == {'Corporation contacts', 'Alliance contacts'}, f'the profile: Corporation contacts and Alliance contacts tags {tg}')
-    pg.click('#sidePanel [data-sso="st-list"]'); pg.wait_for_timeout(600)
+    ex0 = pg.evaluate("() => { const b = document.querySelector('#sidePanel [data-sso=\"st-list\"]'); return b && [b.textContent.trim(), b.getAttribute('aria-expanded'), !!b.querySelector('svg'), !!b.closest('.pd-more')]; }")
+    pg.focus('#sidePanel [data-sso="st-list"]'); pg.keyboard.press('Enter'); pg.wait_for_timeout(600)
+    ex1 = pg.evaluate("() => { const b = document.querySelector('#sidePanel [data-sso=\"st-list\"]'); return b && [b.textContent.trim(), b.getAttribute('aria-expanded'), !!b.querySelector('svg'), document.activeElement === b]; }")
+    check(ex0 == ['EVE standings', 'false', True, True] and ex1 == ['EVE standings', 'true', True, True],
+          f"104 (the owner: \"just title it \\\"EVE standings\\\"\"): one label, Intel's chevron, the expander look, aria-expanded, the focus kept through the redraw ({ex0} {ex1})")
     lst = pg.evaluate("() => [...document.querySelectorAll('#sidePanel .side-eve-l')].map(l => [l.querySelector('.side-lab').textContent, [...l.querySelectorAll('.side-eve-r')].map(r => r.textContent)])")
     al = dict(lst).get('Your alliance · 8', [])
     check(len(lst) == 2 and len(al) == 8 and any('Caldari State' in r and 'faction' in r for r in al) and al[0].startswith('+') is False and any('Blue Coalition Member' in r and '+10' in r for r in al),
-          f"See EVE's standings: both lists, names, kinds, standings ({[x[0] for x in lst]}; {al[:2]})")
+          f"EVE standings open: both lists, names, kinds, standings ({[x[0] for x in lst]}; {al[:2]})")
     rf = pg.evaluate("() => { const b = document.querySelector('#sidePanel [data-sso=\"st-refresh\"]'); return b ? [b.disabled, b.title] : null; }")
     check(rf and rf[0] and 'EVE keeps them until' in rf[1], f'Refresh disabled until EVE\'s copy can change ({rf})')
     pg.close(); c.close()
@@ -367,7 +371,8 @@ with sync_playwright() as p:
     hh = pg.evaluate("() => document.querySelector('#eveTab [data-sso=\"eve-go\"]').getBoundingClientRect().height"); s = sec(pg)
     check(hh >= 44 and s['sw'] <= s['vw'], f'390 px: Continue to EVE {hh:.0f} px tall, no sideways scroll')
     tick(pg); login(pg); on(pg); prof(pg); pg.click('#sidePanel [data-sso="st-list"]'); pg.wait_for_timeout(500); s = sec(pg)
-    check(s['sw'] <= s['vw'], f"390 px: See EVE's standings open, no sideways scroll ({s['sw']} / {s['vw']})")
+    eh = pg.evaluate("() => document.querySelector('#sidePanel [data-sso=\"st-list\"]').getBoundingClientRect().height")
+    check(s['sw'] <= s['vw'] and eh >= 44, f"390 px: the EVE standings lists open, no sideways scroll ({s['sw']} / {s['vw']}), the expander {eh:.0f} px tall (104)")
     pg.close(); c.close()
 
     # ---- mutants: each must fail the rule or read cases ----
