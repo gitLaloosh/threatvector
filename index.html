@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4mxY4Xk/zjMcvjR92lU2t8Yn0BdjshhVz6gECW9ekeI='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pF2BR0O0tEUItgnat0YNs9gZwjJXxoLGU7We4M07lIQ='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -28108,7 +28108,8 @@ function gdDossier(cfg){
       if(r.last && r.last.n < PD_PAGE_N){ s.stop = 'all'; gd.older = false; return; }
     }
     let left = sys ? SD_PAGES : PD_PAGES; s.stop = null;
-    while(!s.stop && left-- > 0){
+    while(!s.stop && left > 0){   // never `left-- > 0`: the served copy's spacing would make it `-->`, an HTML comment's end
+      left--;
       say();
       const p = await gdPage(s.g, 'kills', ++s.at, s.force); if(gen !== gd.gen) return;
       s.pages.push(p); s.got.add(s.at); const have = new Set(s.kills.map(k => k.killmail_id));
