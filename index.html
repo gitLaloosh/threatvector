@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AYmr8m0pkaucAZ9yubEvyfzUu90flrMIL+TF5oewY5E='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mZaV06lnbA8kGIMbaYhOYjRQrt8RNRB1X1u06Hx6We0='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -2347,6 +2347,8 @@
   .gd-strip{display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel-2); font:400 12.5px var(--sans); color:var(--text-dim);}
   .gd-strip .pa-org{flex:none;} .gd-strip .f b{color:var(--heading); font:600 12.5px var(--mono);} .gd-strip > a{margin-left:auto;}
   .gd-strip .f .busy-spin{vertical-align:-2px; margin-right:4px;}
+  .gd-strip.gd-2{align-items:flex-start;} .gd-strip.gd-2 > .f{line-height:28px;} .gd-strip.gd-2 > a.zk-ic{margin-top:4px;}   /* 112 part 2 (the owner: "Level with the corp"): with the alliance under it, the facts and zK sit on the corporation's 28 px line */
+  @media (max-width:599px){ .gd-strip.gd-2 > a.zk-ic{margin-top:-2px;} }
   .gd-mini{display:inline-block; width:46px; height:6px; margin:0 6px 0 4px; border-radius:2px; background:var(--line); overflow:hidden; vertical-align:1px;} .gd-mini i{display:block; height:100%;}
   .gd-act{flex-basis:100%; margin:4px -12px -10px; padding:10px 12px; border-top:1px solid var(--line-soft);}
   .gd-act .pd-foot{margin:0; display:grid; grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr); gap:8px 32px; align-items:start;}
@@ -28434,7 +28436,7 @@ function gdDossier(cfg){
     if(!g || !f) return '';
     if(g.kind === 'system') return gdSysStripHtml(g);
     const info = f.info || {}, zk = f.zk || {}, founded = info.date_founded && !isNaN(new Date(info.date_founded));
-    let h = `<div class="gd-strip"><div class="gd-orgs">${paAffOrgHtml(g.kind, g.id, {name: g.name, ticker: g.ticker})}${gdAlliHtml(f)}</div>`;
+    let h = `<div class="gd-strip${escapeHtml(f.alli ? ' gd-2' : '')}"><div class="gd-orgs">${paAffOrgHtml(g.kind, g.id, {name: g.name, ticker: g.ticker})}${gdAlliHtml(f)}</div>`;   // 112 part 2: gd-2, the facts level with the corporation's line
     let size = false;
     h += '<span class="f">';
     if(g.kind === 'alliance' && f.corps){ h += `<b>${Number(f.corps.length)}</b>${escapeHtml(` corporation${f.corps.length === 1 ? '' : 's'}`)}`; size = true; }
