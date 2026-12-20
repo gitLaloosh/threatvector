@@ -180,6 +180,9 @@ def fast(html):
         ('the patch-day report (made-up CCP data)', f'python3 -I tools/independent_checks/check_sde_change_report.py {html}', lambda l: l.endswith(': 0 problems')),
         ('error codes and ERRORS.md', q('gen_errors_md.py'), lambda l: l.endswith('ERRORS.md is up to date')),
         ('LESSONS index', 'python3 -I tools/check_lessons_index.py', lambda l: l.endswith(' 0 problems')),
+        # build queue 098: a lesson's advice must not name code that is gone (code only, comments out; pyfa's names in PYFA_SRC)
+        ('LESSONS names', 'python3 -I tools/check_lessons_names.py', lambda l: l.endswith(' 0 problems')),
+        ('LESSONS names self-test', 'python3 -I tools/check_lessons_names.py --self-test', lambda l: l.endswith(': ok')),
         # v2026.10.31.7: seconds, not part of the 40-minute chain's cost; they load the page script in a stub DOM (LESSON #36)
         ('regression suite', f'node regression_suite/run_regression.mjs {html}', lambda l: l.endswith('ALL PASS')),
         ('check picker (made-up edits)', 'python3 -I tools/check_picker.py --self-test', lambda l: l.endswith(' 0 problems')),

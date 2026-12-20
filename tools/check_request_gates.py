@@ -31,8 +31,9 @@ limits errors rather than speed. A new ESI call still has to be listed.
     `const SSO_HOST` line.
   * v2026.11.08.4 (build queue 028, SSO Phase 2): esiFetch's auth branch (`if(auth){ ... }`, its 4th argument {scope}) is the only
     place a token goes out: it refuses an address that isn't ${ESI}/ before ssoAccess(), and only there are Authorization,
-    X-Compatibility-Date and X-User-Agent written; outside that branch esiFetch still sends what it was given. ssoAccess is called
-    only from esiFetch. A function that calls esiFetch with the login handles 401 by stopping (`status === 401` and a stop flag),
+    X-Compatibility-Date and X-User-Agent written; outside that branch esiFetch still sends what it was given. ssoAccess (the
+    selected character) and chAccess (another saved character, build queue 105) are called only from esiFetch and shTokens, which
+    only shAuth calls (build queue 107; LESSON #157). A function that calls esiFetch with the login handles 401 by stopping (`status === 401` and a stop flag),
     so a refused login is never asked again in a loop. The renewal (chRenewCore since 097, for ssoRenew and chCheck) is in SSO_SITES.
   * v2026.11.04.4 (build queue 012, the lookup budgets): esiFetch is the page's one fetch() to ESI. It sends the request
     it is given as it is (fetch(url, init): no added headers, no cache-busting; 101: plus its time limit's signal) and only reads the answer. Every

@@ -38,8 +38,8 @@ for case in json.load(open(sys.argv[1])):
         out.append({'id': case['id'], 'error': 'pyfa raised ' + repr(ex)}); continue
     capState = (sim.cap_stable_low + sim.cap_stable_high) / (2 * sim.capacitorCapacity)
     stable = capState > 0
-    # Unrounded: Python's round() is round-half-even, JavaScript's Math.round is
-    # half-up, so the comparison rounds both sides the JS way.
+    # Unrounded: compare_cap_sim.mjs rounds these the way pyfa does (Python's round(), ties to even),
+    # as the page's pyRound does (LESSON #3, #34).
     out.append({'id': case['id'], 'stable': stable,
                 'stablePct': min(100, capState * 100) if stable else None,
                 'timeToEmptySec': None if stable else sim.t / 1000,

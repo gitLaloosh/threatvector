@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-20 — LESSONS_LEARNED.md brought up to date, a dead-names check, and one title escaped once</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>LESSONS_LEARNED.md brought up to date, a dead-names check, and one title escaped once</h1>
+<p><span class="tag">Process</span><span class="tag">Tools</span> 2026-12-20 &middot; <code>v2026.12.20.1</code> &middot; branch <code>098-lessons-review</code> &middot; build queue 098 (plans <code>roadmap/lessons-review-2026-12-12.md</code>, <code>roadmap/lessons-review-2026-12-14.md</code>)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner, 2026-12-12: "when is the last time we looked at the lessons learned and tried to identify any that are out of date or simply wrong?" A panel review found 17 entries whose advice a later fix had overturned, or that named tools and functions that had moved or never existed; the weekly review of 2026-12-14 added two (#157, #115). "A check for dead names (Recommended)", then "add it".</li>
+<li>At the build review (2026-12-20) the owner chose: escape the capacitor boosts' titles at each use ("Escape at each use (Recommended)"), drop the #110 row (its quoted header is still on the page), count only the code as proof a name exists ("Code only (Recommended)"), and look pyfa's names up in pyfa itself ("Look them up in PYFA_SRC (Recommended)").</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>LESSONS_LEARNED.md</b> (no entry renumbered or deleted; "What happened" left as history): notes at the top of #93 (partly superseded by #102 and #202: a feed number is read past only on a 404 with a later one published), #89 (the two edges changed at zKillboard on 2026-10-29) and #84 (placement superseded by #95; its title and Index line now "One state, one control: a second place may show the state, not switch it"). #3 rounds pyfa's values the way pyfa does (<code>pyRound</code>, #34); #82 gains build queue 037's "Again"; #157 names <code>ssoAccess</code> and <code>chAccess</code>, called only from esiFetch and <code>shTokens</code>; #115's default "twice the cores, at most 6"; #178 names <code>hmSlow</code> and <code>hmWaysOf</code> and sees #190; #1's "not yet covered" became the list of generators; #6 points at <code>eft_engine.py</code> and <code>scaffold_golden_fit.mjs</code>; #13 and Checklist 13 are for the no-write-access fallback only; Checklist 11 diffs <code>dump_results.mjs</code> on both builds; #109 and #117 say their examples are from before layout D and build queue 032; #135 counts by <code>ESI_USE_MIN</code> and <code>ESI_KINDS</code>; #17's effect 8123 is a drone bandwidth penalty (pyfa's <code>droneBandWidthPenaltyOnline</code>); #170's advice no longer leans on the band 063 removed; see-alsos #106 → #189, #45 ↔ #169, #26 → #181; the headless copy of #101's body inside #102 deleted.</li>
+<li><b>index.html</b>: the capacitor card's boost titles (<code>boostTitle</code>) are plain text, escaped once where each is placed. Before, the charge name was escaped inside the title and again by the icon and its fallback picture (a name with <code>&amp;</code> or a quote showed the escape as text there), and the module name relied on a <code>.replace(/"/g, '&amp;quot;')</code> (the last two LESSON #104 said were gone). <code>tools/html_sinks_baseline.json</code>: 2 entries fewer, 1 re-keyed (the same sink, its text changed; the owner's OK is asked in the pull request).</li>
+<li><b>tools/check_lessons_names.py</b> (new, a fast lint in <code>run_checks.py</code>): every code name in backticks in a lesson's "Do this instead", the Index and the Checklist must exist: a path git tracks (or an address the code uses), a name in the code with comments taken out (JS, Python comments and docstrings, CSS, HTML), pyfa's in <code>PYFA_SRC</code>. CLAUDE.md doesn't count as proof: it named <code>hmSlowHtml</code> too, fixed here. Run on main's old file it flags exactly <code>diffall</code>, <code>run_eft.mjs</code> and <code>hmSlowHtml</code>.</li>
+<li>Comments brought in line: <code>tools/cap_sim_oracle.py</code> (rounding), <code>tools/check_request_gates.py</code>'s header (the two token paths), the mass planner's <code>hmSlowHtml</code> comment.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<ul>
+<li>A review's finding is a claim about the code on its day: check each against the code again before applying it. Here one (#110: "the quote was removed") was wrong, because the page builds that sentence from parts, so a search for the whole sentence found nothing; and a planned fix (escape the module name inside <code>boostTitle</code>) would have escaped it twice, because the title went to four places and two already escaped it. Follow a value to every place it is used before choosing where to escape it.</li>
+</ul>
+</body>
+</html>
