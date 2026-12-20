@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rZ+PuD0mHHm44dkW5Pp4VdCJIi5tlnEuSb/lbf/N5PE='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F5cMwhfLQhTcX2NtPhuZOrtVSo/onpmL8LwlA7E2C3Y='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -16343,7 +16343,8 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
         capDrainPerSec += qty * (capNeed / thisItemCycleSec);
         capDrainEntries.set(dt.id, {cycleMs: thisItemCycleSec * 1000, capNeed, count: qty,
           turret: (dt.type.dogma_effects || []).some(e => e.effect_id === 42), // pyfa: turret hardpoint -> no stagger
-          asb: groupName === ANCILLARY_SHIELD_BOOSTER_GROUP_NAME && !chgUnloadedTypes.has(dt.id)});   // v.78: an unloaded ASB always drains
+          asb: groupName === ANCILLARY_SHIELD_BOOSTER_GROUP_NAME && !chgUnloadedTypes.has(dt.id),   // v.78: an unloaded ASB always drains
+          tid: dt.id, grp: dt.group.name});   // build queue 116: whose drain it is (simInputs.bestWho), nothing else reads them
         // v2026.10.14.26 (found by compare_fit_stats on the new Heavy Interdictor fits): a mid-slot script with
         // pyfa Effect804 ammoInfluenceCapNeed (capacitorNeed x (1 + capNeedBonus%)) or Effect3602 scriptDurationBonus
         // (duration x (1 + durationBonus%)) -- the Warp Disruption Scripts: Focused cuts a WDFG to 6 s and 40% cap --
@@ -16361,7 +16362,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
           const sCycleSec = (thisItemCycleSec - moduleReactivationSec(dt, dogma)) * (effs.has(3602) ? 1 + attrVal(cd, SCRIPT_DURATION_BONUS_ATTR, 0) / 100 : 1) + moduleReactivationSec(dt, dogma);
           capDrainPerSec += n * (sCap / sCycleSec - capNeed / thisItemCycleSec);
           capDrainEntries.get(dt.id).count -= n;
-          capDrainEntries.set(`${dt.id}:${c.id}`, {cycleMs: sCycleSec * 1000, capNeed: sCap, count: n, turret: false, asb: false});
+          capDrainEntries.set(`${dt.id}:${c.id}`, {cycleMs: sCycleSec * 1000, capNeed: sCap, count: n, turret: false, asb: false, tid: dt.id, grp: dt.group.name});
         }
       }
     }
@@ -16660,14 +16661,14 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
           armorRepHpPerSec += qty * (amount / effectiveCycleSec);
           // v.61: the burst only with paste aboard (or assumed on a killmail)
           armorRepBurstHpPerSec += qty * ((amount * (isAarModule && (!isAar || !aarPaste.boost) ? 1 : boostMult)) / effectiveCycleSec);
-          localReps.push({layer: 'armor', rate: qty * (amount / effectiveCycleSec), qty, name: dt.type.name, aar: isAar, cycleSec: effectiveCycleSec,
+          localReps.push({layer: 'armor', rate: qty * (amount / effectiveCycleSec), qty, name: dt.type.name, moduleId: dt.id, aar: isAar, cycleSec: effectiveCycleSec,
             boostMult, capacity: attrVal(dogma, CAP_BOOSTER_MODULE_CAPACITY_ATTR, 0) || dt.type.capacity || 0, chargeRate: attrVal(dogma, ASB_CHARGE_RATE_ATTR, 1) || 1,
             reloadSec: attrVal(dogma, CAP_BOOSTER_RELOAD_TIME_ATTR, 0) / 1000});
         }
       }else if(groupName.includes('hull repair')){
         hasHullRep = true;
         if(cycleSec > 0) hullRepHpPerSec += qty * (attrVal(dogma, HULL_REPAIR_AMOUNT_ATTR, 0) * moduleAttrMult(dogma, dt.group.name, 'structureDamageAmount') / cycleSec);
-        if(cycleSec > 0) localReps.push({layer: 'hull', rate: qty * (attrVal(dogma, HULL_REPAIR_AMOUNT_ATTR, 0) * moduleAttrMult(dogma, dt.group.name, 'structureDamageAmount') / cycleSec), qty, name: dt.type.name});
+        if(cycleSec > 0) localReps.push({layer: 'hull', rate: qty * (attrVal(dogma, HULL_REPAIR_AMOUNT_ATTR, 0) * moduleAttrMult(dogma, dt.group.name, 'structureDamageAmount') / cycleSec), qty, name: dt.type.name, moduleId: dt.id});
       }
     }
     const dcEffIds = new Set((dt.type.dogma_effects || []).map(e => e.effect_id));
@@ -17230,6 +17231,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
   const chargeCapNeedMultSumByWeaponId = new Map(), chargeCapNeedCountByWeaponId = new Map();
   const capCopies = new Map();   // weaponTypeId -> [{mult, qty}] in flag order
   const capActiveMults = new Map();   // weaponTypeId -> Map(charge multiplier -> Active copies), for the simulation's entries
+  const capActiveNone = new Map();   // build queue 116: weaponTypeId -> Active copies with no charge loaded (their drains have multiplier 1)
   for(const flag of [...(highSlotByFlag ? highSlotByFlag.keys() : [])].sort((a, b) => Number(a) - Number(b))){
     let weaponDt = null, chargeDt = null, wqty = 1;
     for(const it of highSlotByFlag.get(flag)){
@@ -17241,7 +17243,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
     if(!weaponDt) continue;
     const bonus = chargeDt ? attrVal(chargeDt.type.dogma_attributes || [], CHARGE_CAP_NEED_BONUS_ATTR, 0) : 0;
     if(!capCopies.has(weaponDt.id)) capCopies.set(weaponDt.id, []);
-    capCopies.get(weaponDt.id).push({mult: 1 + bonus / 100, qty: wqty});
+    capCopies.get(weaponDt.id).push({mult: 1 + bonus / 100, qty: wqty, none: !chargeDt});
   }
   for(const [id, copies] of capCopies){
     const st = moduleStateResult.byId.get(id);
@@ -17259,6 +17261,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
       chargeCapNeedMultSumByWeaponId.set(id, (chargeCapNeedMultSumByWeaponId.get(id) || 0) + c.mult * act[k]);
       chargeCapNeedCountByWeaponId.set(id, (chargeCapNeedCountByWeaponId.get(id) || 0) + act[k]);
       const g = capActiveMults.get(id) || new Map(); g.set(c.mult, (g.get(c.mult) || 0) + act[k]); capActiveMults.set(id, g);
+      if(c.none) capActiveNone.set(id, (capActiveNone.get(id) || 0) + act[k]);
     });
   }
   for(const dt of defensiveTypesFiltered){
@@ -17291,13 +17294,14 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
       simEntry.cycleMs = effectiveCycleSec * 1000; simEntry.capNeed = capNeedAfterSkills * chargeCapNeedMult;
       // v2026.10.14.77: copies holding charges with different capNeedBonus are simulated each with its own need, as pyfa
       // simulates each module (the averaged need above gives the same total drain, not the same timeline)
-      const groups = capActiveMults.get(dt.id);
+      const groups = capActiveMults.get(dt.id), none = capActiveNone.get(dt.id) || 0;
       if(groups && groups.size > 1){
         [...groups].forEach(([mult, n], i) => {
-          if(i === 0){ simEntry.capNeed = capNeedAfterSkills * mult; simEntry.count = n; }
-          else capDrainEntries.set(`${dt.id}:x${mult}`, {cycleMs: effectiveCycleSec * 1000, capNeed: capNeedAfterSkills * mult, count: n, turret: simEntry.turret, asb: false});
+          if(i === 0){ simEntry.capNeed = capNeedAfterSkills * mult; simEntry.count = n; if(mult === 1) simEntry.none = none; }
+          else capDrainEntries.set(`${dt.id}:x${mult}`, {cycleMs: effectiveCycleSec * 1000, capNeed: capNeedAfterSkills * mult, count: n, turret: simEntry.turret, asb: false,
+            tid: dt.id, grp: dt.group.name, none: mult === 1 ? none : 0});
         });
-      }
+      }else if(none) simEntry.none = none;   // 116: those copies' drains are the first `none` of this entry (bestWho's noCharge)
     }
   }
 
@@ -18108,7 +18112,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
         const dmgSkillMult = (isMissile ? missileChargeDamageMult(ammoDogma, catMod.dmgMult) : (isVorton ? MAX_VORTON_DAMAGE_MULT : MAX_TURRET_DAMAGE_MULT) * turretSpecMult * catMod.dmgMult) * hullDmgMult;
         const perShot = DMG.reduce((sum, d) => sum + attrVal(ammoDogma, DAMAGE_DEALT_ATTR[d], 0) * hwAmmo.dmg[d] * mwAmmo.dmg[d], 0) * multiplier * dmgSkillMult * spoolupMult;
         const dps = (perShot / effectiveCycleSec) * qty;
-        const existing = ammoContribution.get(a.id) || {name: a.type.name, dps: 0};
+        const existing = ammoContribution.get(a.id) || {name: a.type.name, dps: 0, capNeedBonus: attrVal(a.type.dogma_attributes || [], 317, 0)};
         existing.dps += dps;
         ammoContribution.set(a.id, existing);
       });
@@ -18266,8 +18270,10 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
   // against a real pyfa report on a real killmail (138935092, a Loki):
   // pyfa's Volley 1349 vs. this formula's 1349, exact match.
   const volleyFixed = droneVolley + fighterVolley + fixedHighSlotVolley + confirmedVolley;
-  const ammoEstimates = [...ammoContribution.values()]
-    .map(a => ({name: a.name, dps: pyRound(baselineDps + a.dps)}))
+  // build queue 116: each guess also names its charge (typeId) and its capNeedBonus (attr 317, pyfa ammoInfluenceCapNeed), for the
+  // combat sites guide's capacitor; no card's numbers use them (the Capacitor card's gap: a bug of its own in the backlog)
+  const ammoEstimates = [...ammoContribution.entries()]
+    .map(([id, a]) => ({name: a.name, dps: pyRound(baselineDps + a.dps), typeId: Number(id), capNeedBonus: a.capNeedBonus || 0}))
     .sort((a, b) => a.dps - b.dps);
   const confirmedAmmoBreakdown = [...confirmedAmmoDps.values()]
     .map(a => ({name: a.name, dps: pyRound(a.dps), typeId: a.typeId, weaponTypeId: a.weaponTypeId}))
@@ -18932,17 +18938,22 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
   // v2026.10.14.1: every capacitor state below comes from capSimPyfa (pyfa's own
   // simulation), fed per-module drains -- see capDrainEntries / CAP_SIM_PYFA_T_MAX_MS.
   const capRechargeMs = capacitorRechargeTimeSec * 1000;
-  const capModuleDrains = (includeAsb, noNos = false) => {
+  // who (build queue 116, the combat sites guide's fit check): filled in step with out, one {tid, grp, turret, noCharge} per drain
+  // (nosferatu {grp: 'nos'}), so a reader can leave a module's drains out (smartbombs, the propulsion module) or find a repairer's
+  const capModuleDrains = (includeAsb, noNos = false, who = null) => {
     const out = [];
     for(const e of capDrainEntries.values()){
       if(e.asb && !includeAsb) continue;
       const dur = Math.trunc(e.cycleMs + 1e-6); // pyfa int(fullCycleTime)
       if(!(dur > 0) || !(e.capNeed > 0)) continue;
-      for(let n = 0; n < Math.round(e.count); n++) out.push([dur, e.capNeed, 0, e.turret, 0, false]);
+      for(let n = 0; n < Math.round(e.count); n++){
+        out.push([dur, e.capNeed, 0, e.turret, 0, false]);
+        if(who) who.push({tid: e.tid, grp: e.grp, turret: !!e.turret, noCharge: n < (e.none || 0)});
+      }
     }
     // build queue 060 (B1, the owner: "B: pyfa + without-nos"): each running nosferatu adds its gain, as pyfa's Fit.__generateDrain
     // takes the capacitorNeed Effect6197 forces to -powerTransferAmount (noNos: the same list without it, for the without-nos figures)
-    if(!noNos) for(const g of capNosGain) if(g) out.push(g.slice());
+    if(!noNos) for(const g of capNosGain) if(g){ out.push(g.slice()); if(who) who.push({grp: 'nos'}); }
     return out;
   };
   // v2026.10.14.24: a pasted fit's ASB with no charge anywhere runs on capacitor (see fitHasNoChargeAlibi).
@@ -18954,12 +18965,16 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
   if(hasAncillaryArmorRepairer && aarPaste.boost && !aarPaste.dt){
     try{ const type = await fitType(NANITE_REPAIR_PASTE_TYPE_ID); aarPaste.dt = {id: NANITE_REPAIR_PASTE_TYPE_ID, type}; }catch(e){ aarPaste.dt = null; }
   }
+  const capBestWho = [];
   const capSimInputs = {
     capacity: baseCapacitorCapacity, rechargeMs: capRechargeMs,
     withoutBoosts: capModuleDrains(true),
-    best: [...capModuleDrains(asbChargesMissing), ...capInjectorsIdentified, ...capInjectorsBestUnresolved],
+    best: [...capModuleDrains(asbChargesMissing, false, capBestWho), ...capInjectorsIdentified, ...capInjectorsBestUnresolved],
     asbDry: [...capModuleDrains(true), ...capInjectorsIdentified, ...capInjectorsBestUnresolved]
   };
+  // build queue 116: whose each of best's drains is, in step with it (the combat sites guide leaves pulsed modules out and turns one
+  // repairer off from it). best itself and every reader of it are unchanged.
+  capSimInputs.bestWho = [...capBestWho, ...[...capInjectorsIdentified, ...capInjectorsBestUnresolved].map(() => ({grp: 'injector'}))];
   const capSimMemo = new Map(); // identical drain lists (e.g. best case == confident tier) simulate once
   const runCapSim = drains => {
     const key = JSON.stringify(drains);
