@@ -48,7 +48,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #18 Reading part of a list, or a stand-in for the real rule.
 - #20 The stat isn't only its modifiers: caps, alternate attributes, and the code that consumes it.
 - #24 "The default ability" vs everything pyfa switches on.
-- #26 Every carrier pyfa runs, not only hulls and modules.
+- #26 Every carrier pyfa runs, not only hulls and modules. See also #181.
 - #76 Before modelling an effect, find pyfa's handler for it: it may already say how.
 - #62 A generated table covers only the attributes you listed: grep pyfa for every attribute your formula reads.
 - #59 A handler's source value is the source's MODIFIED attribute: a script changes it.
@@ -108,7 +108,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #38 A new grid row under a sticky column gets covered when you scroll.
 - #39 An override inside `:has()` lost to the general rule it was overriding.
 - #44 A control that appears when a value changes moves the page.
-- #45 Measuring a hidden element gives 0.
+- #45 Measuring a hidden element gives 0. See also #169.
 - #46 A pop-up checked in one place can open off the screen in another. See also #103.
 - #55 Flex items are centred, not set on a baseline.
 - #73 What's inside a closed <details> still has a box.
@@ -124,7 +124,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #56 A rename changes what people see, not where their data lives.
 - #60 A marker the checks wait on is a contract: new text in that element must not contain it.
 - #79 Removing an element removes everything it did, not only what it showed.
-- #84 One state, one control: a switch shown on every tab needs no twin on the page it controls.
+- #84 One state, one control: a second place may show the state, not switch it (the switch lives where the thing is, #95).
 - #86 A partial redraw must cover everything that can change while it is the only redraw.
 - #95 Put a control where people look for it, and don't let a number say something it doesn't.
 - #97 A limit the user can't see reads as a bug: name it where they set things.
@@ -217,11 +217,11 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #164 A text transform that will meet its own output must leave that output unchanged: test it on what it made (export, import, export again).
 - #166 Cutting stored data down for one reader breaks the others: list every reader of that store, and the fields each reads, before trimming it. See also #134.
 - #168 A check that reads the real clock (or "main") passes or fails by when it runs: move what the page does at a set time (EVE's downtime) away from the run, and pin an older page to a commit. See also #115.
-- #169 Don't measure what's hidden, and don't key a cache on an inline element's width: skip what has no size, key on a real width, measure again when it shows.
+- #169 Don't measure what's hidden, and don't key a cache on an inline element's width: skip what has no size, key on a real width, measure again when it shows. See also #45.
 - #175 A stored field read at start-up runs before the rest of the script: a helper further down (a const not yet set) throws only once that field is saved, so check a reload with every new stored field present. See also #12.
 - #171 A reference built for one job carries that job's stubs: pyfa_effects runs every handler with calculateRangeFactor = 1, so projected handlers ran at full strength until the check put pyfa's own back.
 - #177 Points standing in for a continuous range can't back a "safe" claim: the real value falls between them. Track boxes that cover the range (kept while any part fits) and test the claim against the exact range; check that a made-up fit's modules all arrived.
-- #178 A plan ranked only by risk can be safe and useless: count what each choice costs, and show the trade-off. Cost it in the user's units (time) and offer the cheaper one beside it with its odds, never picked for the user.
+- #178 A plan ranked only by risk can be safe and useless: count what each choice costs, and show the trade-off. Cost it in the user's units (time) and offer the cheaper one beside it with its odds, never picked for the user. See also #190.
 - #180 A planned mutant can be equivalent to the code: work out whether it changes any result before relying on it (rounding up then comparing with a whole step is the same as comparing the raw value), and mutate what can differ instead.
 - #190 "Offered, never picked" is for the riskier choice: a held-back safe step offered beside a risky one closes the hole. The finisher's safe trip was a card beside a risky step, so following the steps closed it; follow a planner's own recommended step to the end, over the whole range, in a check. See also #178.
 - #191 A time fixed so a result repeats must not cross a boundary the result depends on: cap it below the next change of state (a polarization ending), so what is shown matches what the game does.
@@ -235,13 +235,13 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #88 In free text, a word that is also a character's name is not a pilot until the domain says so.
 - #92 Before fixing what a screenshot shows, read the line that produced it.
 - #89 Check a live service's edges from where the page runs before writing its test double. (Its 404-without-header case is gone since 2026-10-29; the advice stands.)
-- #93 A hidden tab's timers fire late and together: pace a rate-limited service by the clock, in a worker. (The "holes" part was removed in v2026.10.29.8; the pacing advice stands.)
+- #93 A hidden tab's timers fire late and together: pace a rate-limited service by the clock, in a worker. **Partly superseded by #102 and #202** (a number is read past only on a 404 with a later one published); the pacing advice stands.
 - #98 A reader that waits for data must notice when it has waited too long; and a hard bug may need a recording, not a probe. **Superseded by #102** (the gaps were a cache, not missing numbers; read ahead no more).
 - #99 A look-ahead at fixed spots can miss every time: to cross a gap of unknown shape, read through it. **Superseded by #102** (same).
 - #102 When a client that works reads the same source, find what differs before tuning your workaround again.
 - #100 A warning that fires on a routine event teaches people to ignore it: check the thing itself, out of their sight.
 - #105 A reader that decides a word's kind before its lookups can't use what they say: decide after. See also #88.
-- #106 A rate guard must stop at the first refusal, stay stopped, and count what it granted. See also #93, #94.
+- #106 A rate guard must stop at the first refusal, stay stopped, and count what it granted. See also #93, #94, #189.
 - #140 Wait as long as the service itself waits, and let one slow item fail alone: a short timeout read as an outage stops everything. See also #106.
 - #148 Stopping a reader must also stop what it already queued at the gate: check whether the reader still runs after the wait, not only before. See also #106.
 - #149 A check runner that compares with the wrong starting point passes by testing nothing: compare with where the branch left main, and say what was compared. See also #115.
@@ -331,7 +331,8 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
     New code that runs at page load: the suites load the script with a stub DOM.
     → #12, #33, #36
 11. Diff the full output of the old and new builds over every golden fit
-    (`diffall`). Explain and pin every change with a note. Re-run any table
+    (`regression_suite/dump_results.mjs` on each build, then compare the two
+    files). Explain and pin every change with a note. Re-run any table
     generator or audit script; it must be clean. Renamed or removed a result
     field? Move its pins (the checker fails a missing pinned field).
     → #1, #6, #21
@@ -339,8 +340,8 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
     (`tools/pyfa_core_manifest.json`), then `check_pyfa_core.mjs --update`. A new
     difference from pyfa: add it to `DEVIATIONS.md`.
     → #23, #25
-13. Bump the version tag. After writing to the user's machine, byte-verify
-    every file.
+13. Bump the version tag. Only when delivering without write access (files
+    written to the owner's folder, CLAUDE.md step 5): byte-verify every file.
     → #13
 14. Record the lesson:
     - Add an entry here if the mistake is a new kind.
@@ -384,9 +385,12 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   
   Re-run the audit after every pyfa/SDE update. Its `KNOWN` list records each
   deliberate exclusion with its reason.
-- **Not yet covered by the audit:** speed/agility/mass (still group-gated
-  code, not a table), damage/rate of fire (`SHIP_ROLE_BONUS`, hand-made), and
-  drones/EWAR.
+- **Covered since (all generated from pyfa's handlers and diffed in `tools/pyfa_update_check.py`):**
+  speed/agility/mass (`tools/gen_speed_table.py`), hull and subsystem damage and
+  rate of fire, drones and fighters included (`tools/gen_hull_damage_table.py`;
+  `tools/audit_firepower.py` checks the 7 special-edition hulls left in the
+  hand-kept fallback `SHIP_ROLE_BONUS`), EWAR (`tools/gen_ewar_table.py`) and
+  the target side of projected effects (`tools/gen_projected_table.py`).
 
 ## 16. Python closures in pyfa handlers (a trap for the recorder itself)
 
@@ -612,6 +616,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   Disruptor's or Sensor Dampener's script modifies its own module (`'self'` rows
   in `gen_ewar_table.py`): it doubles one strength and zeroes the others. The
   hand EWAR tables ignored them.
+- **See also #181:** the oracle must follow pyfa's runs too, its order and any new pass.
 
 ## 28. A recorder error is a handler you didn't record
 
@@ -785,8 +790,9 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
     re-deriving it. `eos/capSim.py` is pure Python: `tools/cap_sim_oracle.py`
     imports it unmodified, and `regression_suite/compare_cap_sim.mjs` checks
     the JS port against it on every golden fit (v2026.10.14.1). Compare after
-    rounding pyfa's raw values the JS way; Python's `round()` rounds halves
-    to even.
+    rounding pyfa's raw values the way pyfa does: Python's `round()`, ties to
+    even, which the page's `pyRound` matches (#34; `compare_cap_sim.mjs`
+    rounds the reference with it).
 
 ## 6. Trimmed golden-fit records hid effects
 
@@ -818,7 +824,8 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   in report mode it must print `0 of N fits change` (all 161 refreshed
   2026-10-14).
 - **Do this instead:** build fixtures from full SDE records, through the real
-  `parseEftFit()` (`run_eft.mjs`) or a real killmail. Add slot pairing
+  `parseEftFit()` (`tools/independent_checks/eft_engine.py`'s `run_efts`, via
+  `buildFitFromEft`) or a real killmail (`regression_suite/scaffold_golden_fit.mjs`). Add slot pairing
   (`midSlotByFlag`, `highSlotByFlag`) whenever charges or scripts are fitted.
   If a fit didn't change when it should have, inspect the fixture's records
   first.
@@ -945,6 +952,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **Do this instead:** before using a measured size, ask whether the element can be hidden at that moment
   (`display: none` ancestors, tabs, collapsed cards). If it can, fall back to something that is laid out (here the
   window width), or decide in CSS. The page check opens the second loss tab and checks Adjust is open there.
+- **See also #169:** skip what has no size, key a cache on a real width, and measure again when it shows.
 
 ## 46. A pop-up checked in one place can open off the screen in another
 
@@ -1169,10 +1177,11 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   map shows", would have matched those 19 under "High".
 - **How it was caught:** reading the plan's one UNVERIFIED row (how the game rounds negative security) against the stored data: counting the
   systems that sit on an exact x.x5 and comparing the shown tenth with the band.
-- **Do this instead:** one function works out the shown value (`itMapSecT`, tenths, the band settling the 0.45 line), every reader goes through
-  it, and a check (`tools/check_sec_shown.py`) refuses any other reader of the stored field and runs the page's own function on every system
-  against the band. When a table stores a rounded value, say so beside it, and prefer storing the value people see (the generator has the
-  unrounded one). The 582 systems on an x.x5 edge stay a backlog item: only the data can settle them.
+- **Do this instead:** one function works out the shown value (`itMapSecT`, tenths; since build queue 063 it returns the table's own tenth,
+  below), every reader goes through it, and a check (`tools/check_sec_shown.py`) refuses any other reader of the stored field and runs the
+  page's own function on every system. When a table stores a rounded value, say so beside it, and prefer storing the value people see (the
+  generator has the unrounded one). (Written at 058, when the band settled the 0.45 line and 582 systems on an x.x5 edge were left open; 063
+  below settled both at the source.)
 - **Fixed at the source (build queue 063, 2026-11-21):** measured against ESI's unrounded values, 333 systems showed a tenth the game
   doesn't (Jita 1.0 for 0.9). The generator now stores the tenth the game shows (`INTEL_MAP.secT`, by the rule checked in game on 10
   systems), `sec` and `band` are gone, and the page never rounds security: `itMapSecT` returns the table's tenth, and k-space system names
@@ -1190,6 +1199,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **Do this instead:** skip what has no client rects (nothing to measure) and cache nothing for it; key a measured result on a width that is
   real (the block's, not an inline span's); measure the box the rule is about (the whole line, not part of it); and measure again when the
   thing is shown (`itNearToggle` runs the row fitters on open).
+- **See also #45** (the first time a hidden element measured 0).
 
 ## 168. A check that reads the real clock (or "main") passes or fails by when it runs
 
@@ -1329,8 +1339,9 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   trip." Over three hours of shuttling, which nobody would do, shown as the answer.
 - **Do this instead:** when a rule ranks by one thing (risk), work out what the winner costs in the unit the user pays (here time: a minute a
   step plus the polarization waits, counted from each jump) and show it. When it is costly, offer the cheaper choice beside it with its odds and
-  its own cost, and leave the pick to the user (`hmSlowHtml`, `WH_MASS_SLOW_MS`; the owner agreed to "offer both choices" with the time). A
-  preview that strands someone isn't a step count: leave such runs out and show the odds instead.
+  its own cost, and leave the pick to the user (`hmSlow`, `hmWaysOf`, `WH_MASS_SLOW_MS`; the owner agreed to "offer both choices" with the time). A
+  preview that strands someone isn't a step count: leave such runs out and show the odds instead. See also #190: a held-back safe step is
+  picked, not offered, when every other step is risky.
 ## 179. A control placed against a row of others is covered when the row grows: list what is placed against it, and measure the phone with everything showing
 
 - **What happened (build queue 071, at the review, 2026-11-23):** the Home plan added a house button to the Intel map's top row of zoom
@@ -1432,8 +1443,9 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   `ssoKeep`, `ssoLost` and `ssoEnd` named the caller (`ssoOnTick` → `ssoOnCheck` → `esiFetch`) on the run that failed.
 - **Do this instead:** keep one promise for each thing that replaces the login while it runs (`sso.retP` for the return, beside
   `sso.renewP`), and make whatever asks for the token wait for it first (`esiFetch`'s login branch, and since build queue 097 `shAuth`, the
-  shared map's login, which waits for `sso.retP` and the old login's move into the store, `ch.migP`; `ssoAccess` itself may only be called
-  from those two, `check_request_gates.py`). When an answer comes back for a login that was replaced
+  shared map's login, which waits for `sso.retP` and the old login's move into the store, `ch.migP`). `ssoAccess` (the selected character) and
+  `chAccess` (another saved character, build queue 105) are called only from esiFetch and `shTokens`, which only `shAuth` calls
+  (`check_request_gates.py`). When an answer comes back for a login that was replaced
   meanwhile, drop it: return the newer token, or say "logged out meanwhile"; never end or revoke from a stale answer. A caller that
   waited checked its permission before the new token existed, so check it again once the token is in hand (`esiFetch`: SSO-07, nothing
   sent). Test a race by holding the stand-in's answer until the case lets it go (never by timing), and keep a mutant of each half.
@@ -1740,8 +1752,8 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   whole list on the main thread, so the cost of a burst grows with the square of its size.
 - **How it was caught:** the build session's review of the plan against the code, counting the call sites and what a busy minute
   sends, before writing any of it.
-- **Do this instead:** keep what is shown, not every event: counts per minute per kind (at most 15 x 7 small numbers in
-  `dscanEsiUse`), merged into what another tab saved (read just before writing), saved at most once a second and on `pagehide`.
+- **Do this instead:** keep what is shown, not every event: counts per minute per kind (at most `ESI_USE_MIN` minutes times one count per
+  kind in `ESI_KINDS`: small numbers in `dscanEsiUse`), merged into what another tab saved (read just before writing), saved at most once a second and on `pagehide`.
   A list that is already small and capped (zKillboard's 100 spends) can still be written per event.
 
 ## 134. A plan's promises about the code are guesses until checked against it: who knows the answer, when a timer runs, when text is built
@@ -1950,7 +1962,8 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   was refused ("intercepts pointer events") or, by hand, did the wrong thing.
 - **Do this instead:** press such a button where it is uncovered (`position={'x': 12, 'y': 14}`, the portrait's top left: Intel's mark sits on its bottom right), and test the
   controls on top on their own (the switch by its label, "+ Add a fit" by its id). When a page lays a hit area under other
-  controls, say so in a comment where the checks will look.
+  controls, say so in a comment where the checks will look. (The example is the profile before build queue 032, v2026.11.10.1, which
+  replaced it with the lamp strip: that hit area and the old chips are gone. The rule stands.)
 
 ## 116. Check the checks' data is the verified version: an older pyfa checkout passed nearly every check
 
@@ -1972,7 +1985,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **Do this instead:** measure at the point that makes the promise (here the gate's own start times, by wrapping `itKillTurn`),
   and keep a looser check on what the outside sees (fetch() calls at most 6 in any one second). When a check flakes only under
   load, look for a clock read one step later than the thing it checks before raising a tolerance. Don't run more browsers than
-  twice the cores (`run_checks.py --jobs` now defaults to that).
+  twice the cores (`run_checks.py --jobs` defaults to twice the cores, at most 6).
 
 ## 114. Size a mockup the way the page sizes it, and test with names as long as the real ones: short made-up names hide gaps
 
@@ -2044,7 +2057,8 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   far shorter than the real one's.
 - **Do this instead:** a column that takes what's left needs a floor, or the layout needs a second shape for when there's no room.
   Decide by measuring the real content in the real container, not by a window width (here `itNearFit`: the word kept on one line;
-  wider than its column, the row stacks). Check every width the layout spans, with content as wide as the real data can be (here
+  wider than its column, the row stacks; an example from before layout D, v2026.10.31.6, which gave the word its own line and made
+  `itNearFit` a no-op: the rule stands). Check every width the layout spans, with content as wide as the real data can be (here
   905-1700 px with a 160 px system column), not two widths and a short test table.
 
 - **The same for a column's content (v2026.10.31.3):** a mockup of the Pilot Dossier's kills widened the gang column until "21
@@ -2098,6 +2112,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   (`dscanZkbPause`), the text says reloading won't help, and every Retry for a zKillboard failure is `zkbRetryHtml`: disabled with
   a countdown until the pause and the budget allow a request (the owner: "we need a refresh / retry icon ... even if we need to
   add a timer").
+- **See also #189:** a lookup marked `o.alone` (an extra the page can do without) fails alone and doesn't start the page-wide pause.
 
 ## 105. A reader that decides a word's kind before its lookups can't use what they say: decide after
 
@@ -2150,22 +2165,6 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   adding more logic. A "missing" answer can be a cache's memory, and asking too early can create it. Read a feed the way its
   docs and a working client do. Test a header change at the source from a browser on your own site: curl skips CORS. Give
   "the browser may read nothing" its own error code (INTEL-06), so it can't pass for a quiet night.
-
-'s border shorthand quietly cancels the site's focus rule: measure each state, then write the rule down and check it
-
-- **What happened (v2026.10.29.7, the owner: "would you mind taking a look at how text input boxes are being treated
-  differently as well (differing border colors)"):** reading the CSS suggested one text-field style. Measuring the computed
-  style of every field at rest and focused, in the page, found three: the main fields turned amber-dim on focus, the Intel
-  search showed the browser's own ring, and Intel's selects showed no focus at all. Their rules (`.it-fbar select`,
-  `.it-box select`) set `border:` as a shorthand, and being as specific as the global `select:focus` and later in the
-  file, they reset its border colour. The tags, switches and sliders had drifted the same way (two copies of one switch,
-  four corner radii, the browser's own slider).
-- **Do this instead:** inventory a control by its computed style in every state (rest, hover, focus, disabled), not by
-  reading the CSS. Write the state rules once, after the component rules, and name the components' own selectors in
-  them. Once the owner settles a look, write it down (CLAUDE.md "UI rules") and check it both ways: statically
-  (`tools/check_ui_rules.py`, in the chain) and in the real page (`tools/page_checks/ui_rules_check.py`). A value only
-  code sets (a slider's fill, `--p`) needs a hook wherever the value changes: input events, new elements (a
-  MutationObserver), and code that sets `.value` itself.
 
 ## 101. A component's border shorthand quietly cancels the site's focus rule: measure each state, then write the rule down and check it
 
@@ -2286,6 +2285,10 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 
 ## 93. A hidden tab's timers fire late and together: pace a rate-limited service by the clock, in a worker
 
+> **Partly superseded by #102 and #202.** The feed's "missing numbers" were a cache, not holes. Don't skip a number on a guess: it is
+> read past only when zKillboard says it isn't there (a 404, never a failed read) and a later one is known to be published (`sequence.json`
+> past it, or the one look `IT_KILL_PEEK` ahead after a minute on it). The pacing advice stands.
+
 - **What happened (v2026.10.14.103, the owner: "the intel feed is still not showing any kills"):** v.100 read back
   zKillboard's live feed in batches, starting 28 requests with timers 80 ms apart. In a hidden tab (the owner plays with
   the page behind the game) the browser runs timers late and together, so the 28 went out at once. zKillboard blocks an
@@ -2349,6 +2352,10 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 
 ## 89. Check a live service's edges from where the page runs before writing its test double
 
+> **Out of date in part (2026-10-29):** the two edges below changed at zKillboard that day: a 404 now carries the CORS header and reads
+> as a 404, and `sequence.json` is no longer hours behind (the cache #102 found). A failed read is still a failed read, and the advice (probe the edges from the page's own
+> origin before writing the double) stands.
+
 - **What happened (v2026.10.14.99, the owner: "are we actually capturing kills right now?"):** v.99 followed zKillboard's live
   feed (R2Z2) as its docs describe: read `sequence.json`, then each numbered file until a 404. Read from the GitHub Pages
   address on 2026-10-28, the real feed did two things the docs don't say: `sequence.json` was three hours stale (kills
@@ -2404,7 +2411,10 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **Do this instead:** to drop by time, filter by time; don't assume a list's order unless the code sorts it. In a
   check, age an entry that isn't at either end.
 
-## 84. One state, one control: a switch shown on every tab needs no twin on the page it controls
+## 84. One state, one control: a second place may show the state, not switch it
+
+> **Placement superseded by #95** (v2026.10.29.1): the switch went back to the Intel card, where people look for it; the header keeps only
+> the "N near" pill, which shows the state. "One state, one control" stands; "v.97 kept the Intel slider" below is history.
 
 - **What happened (v2026.10.14.96):** Intel got an "Intel" slider beside Standings (on every tab) and a "Watching" slider
   on the Intel card, wired as one switch. On the Intel tab both showed at once under two names, and the owner asked why there
@@ -2433,6 +2443,9 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **Do this instead:** generated data in the page is not text a person reads; lints that scan the page's strings skip
   long strings with no whitespace (`len > 400`, no `\s`). When a lint suddenly takes minutes, look for a new long
   string before suspecting the machine.
+- **Again (build queue 037, 2026-11-11):** a 256-character base64 string (`GAME_DATA_PENDING`) hung the same lint under that
+  cutoff. A length cutoff isn't enough: run a backtracking pattern only where a cheap test says it can match (`check_card_names.py`
+  now runs it only on text holding " card"), or remove the nested repeat.
 
 ## 81. Mock data must keep the real data's rules, or a check tests a case that can't happen
 
@@ -2902,7 +2915,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
     burst (7012)
   - Signature Suppressor: passive −10% signature (8108) + active burst (8109)
   - Interdiction Nullifier / Warp Core Stabilizer: passive targeting
-    penalties (2645, 2646, 8123) + active effect
+    penalties (2645, 2646) and a drone bandwidth penalty (8123) + active effect
   - MWD: passive capacitor-capacity penalty (58) + active speed/bloom (6730)
   - Entosis Link: passive speed penalties + active effect
   
@@ -3020,7 +3033,9 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   It happened again on 2026-10-14: CLAUDE.md was edited and committed from the
   same `stagedPath` used for an earlier commit; the bridge wrote the EARLIER
   content (new mtime, old size), and a listing glance didn't catch it.
-- **Do this instead:** after every write to the user's machine, stage the file
+- **Do this instead:** deliveries are a branch and a pull request (CLAUDE.md step 5); this is for
+  the fallback, a session without write access writing files into the owner's folder. After every
+  write to the user's machine, stage the file
   back and byte-compare it (`cmp`) with the source; at minimum compare the
   size, not just the mtime. Commit each revision from a fresh path (or a new
   SendUserFile `file_uuid`), never re-use a `stagedPath` already committed.

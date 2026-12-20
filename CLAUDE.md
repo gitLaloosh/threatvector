@@ -794,7 +794,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   that will allow you to quickly identify how best to reach the hole state that is desired"): Mass on the toolbar (`data-wh-pop="mass"`, its
   `.wh-pop` drawn by `hmPaint` from `hmState()` = `whS.hm`; ⓘ `whmap#mass`). Ships are saved fits (their masses from the fit's `estimate.mass`,
   the ZPME mode by `estimateHpAndDps` with it set active) or typed hulls (`getType`; Intel's `itShips` names), up to `WH_MASS_MAX`, kept in
-  `tvWhMass` (new key). The holes still possible are boxes `[total, left, half-widths]` (`hmPoss`, kept by `hmBoxSays`, LESSON #177); a safe plan over 30 min offers the faster jump with its odds, never picked for you (`st.fast`, `hmSlowHtml`, LESSON #178); `hmNext`
+  `tvWhMass` (new key). The holes still possible are boxes `[total, left, half-widths]` (`hmPoss`, kept by `hmBoxSays`, LESSON #177); a safe plan over 30 min offers the faster jump with its odds, never picked for you (`st.fast`, `hmSlow`, `hmWaysOf`, LESSON #178); `hmNext`
   picks a group (the way back counted, the finisher held, polarization), `hmApply` takes an answer; answers set the connection's Mass, Undo puts
   it back; It's gone asks before `whLinksDel` (the System panel's delete too). The phone toolbar wraps (44 x 44). + Add's Linked to is built by
   `whAddLinkList`, on opening and after every Add (070's bug). `wormhole_mass_check.py` (the steps replayed against holes, the exact range).
@@ -1048,6 +1048,9 @@ unused number, and one line in its Index under the matching group:
 for future models" section. A lesson a later one overturns stays, marked
 "Superseded by #n" at its top and in the Index. In code, mark the site
 with a `// LESSON #n` comment that points at the entry.
+A rename that leaves a lesson's advice (its "Do this instead", the Index or the Checklist) naming something gone fails
+`tools/check_lessons_names.py` (build queue 098; the code only, comments out; pyfa's names in PYFA_SRC): fix the lesson in the same pull
+request (a name in "What happened" is history and fine).
 
 **Checks: run what the change needs** (v2026.10.30.2, the owner: "yep, do it"; picked automatically since page-unchanged
 v2026.10.31.7, the owner: "yes please" to the review's "choose the level from the changed files, not by hand").

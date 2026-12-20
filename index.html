@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pF2BR0O0tEUItgnat0YNs9gZwjJXxoLGU7We4M07lIQ='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vfQzPzpD+YlRnu8FbTVlk94pd5Wcs5BLHb2Ysr5SwU4='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3585,7 +3585,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.19.3</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.20.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -13003,22 +13003,24 @@ function capacitorCardHtml(f, estimate){
   const displayActiveDrain = displayResult.activeDrainPerSec;
   const idleCapBooster = ((estimate.moduleStates && estimate.moduleStates.items) || []).find(i => i.groupName === 'Capacitor Booster' && i.qty > 0 && !(i.active > 0));
   const SOURCE_TEXT = {loaded: 'loaded', cargo: 'from cargo/fleet hangar, not confirmed loaded', assumed: 'none found, assumed'};
+  // Plain text (build queue 098, LESSON #104, #144): each use escapes it once (escapeHtml in the titles below, eveTypeIconHtml and
+  // capBoostToggleBoltSvg escape their own), so module and charge names are never escaped twice.
   const boostTitle = b => b.source === 'none'
     ? (b.kind === 'capBooster'
         ? `${b.name}: no charges in the fit (none loaded, none in cargo), so it injects nothing`
         : `${b.name}: no charges in the fit (none loaded, none in cargo), so it runs on capacitor (${b.capSavedPerSec.toLocaleString()} GJ/s)`)
     : b.kind === 'capBooster'
-    ? `${b.name}: +${b.gainPerSec.toLocaleString()} GJ/s injected (averaged over reloads) — charge ${b.chargeName ? escapeHtml(b.chargeName) + ' (' + SOURCE_TEXT[b.source] + ')' : 'not found anywhere, so the largest compatible charge is assumed'}`
+    ? `${b.name}: +${b.gainPerSec.toLocaleString()} GJ/s injected (averaged over reloads) — charge ${b.chargeName ? b.chargeName + ' (' + SOURCE_TEXT[b.source] + ')' : 'not found anywhere, so the largest compatible charge is assumed'}`
     : (asbDry
         ? `${b.name}: out of charges, running on capacitor (${b.capSavedPerSec.toLocaleString()} GJ/s) — click to give it charges again`
-        : `${b.name}: running on charges, so it uses no capacitor (saves ${b.capSavedPerSec.toLocaleString()} GJ/s) — charge ${b.chargeName ? escapeHtml(b.chargeName) + ' (' + SOURCE_TEXT[b.source] + ')' : 'none found, assumed'}. Click for out of charges`);
+        : `${b.name}: running on charges, so it uses no capacitor (saves ${b.capSavedPerSec.toLocaleString()} GJ/s) — charge ${b.chargeName ? b.chargeName + ' (' + SOURCE_TEXT[b.source] + ')' : 'none found, assumed'}. Click for out of charges`);
   const boostIconsHtml = boosts.length ? `
             <div class="cap-boost-icons">${boosts.map(b => {
               const cls = `cap-boost-icon-btn src-${b.source}${b.kind === 'asb' && asbDry ? ' is-dry' : ''}`;
               const icon = eveTypeIconHtml(b.typeId, boostTitle(b), '', capBoostToggleBoltSvg(boostTitle(b)));
               return b.kind === 'asb' && b.source !== 'none'
-                ? `<button type="button" class="${cls} cap-asb-toggle" aria-pressed="${asbDry}" title="${boostTitle(b).replace(/"/g, '&quot;')}">${icon}</button>`
-                : `<span class="${cls}" title="${boostTitle(b).replace(/"/g, '&quot;')}">${icon}</span>`;
+                ? `<button type="button" class="${cls} cap-asb-toggle" aria-pressed="${asbDry}" title="${escapeHtml(boostTitle(b))}">${icon}</button>`
+                : `<span class="${cls}" title="${escapeHtml(boostTitle(b))}">${icon}</span>`;
             }).join('')}</div>` : '';
 
   // Caption under the ring: names what's driving the number shown. v2026.10.14.50 (subtext rule 1): one short line
@@ -39219,7 +39221,7 @@ function hmNext(pl, now, o){
   const best = pool[0], fr = best.wait ? pool.find(c => c.risk === best.risk && c[fk] <= best[fk] && !c.wait && c.m >= best.m * 0.75) : null;   // a free group nearly as heavy beats a wait
   const safeOut = crit ? Rmin / 2 : Rmin;   // 072: a lone ship; Crit, out and back cold must both fit; Roll, its way back may close it
   const st = out(fr || best, away, safeOut, true);
-  if(st.risk === 0){   // safe: the least risky group at least twice as heavy, offered when the safe way is slow (hmSlowHtml), never chosen here;
+  if(st.risk === 0){   // safe: the least risky group at least twice as heavy, offered when the safe way is slow (hmSlow, hmWaysOf), never chosen here;
     // 080 D6 (the owner: "No finisher in it (Recommended)"): when the finisher is sent because it's the only safe step, the faster way never sends it
     const f = (finSafe ? nf : pool).filter(c => c.risk > 0 && c.risk < 0.99 && c.m >= 2 * st.m).sort((a, b) => a.stuck - b.stuck || a.risk - b.risk || (a.wait > 0) - (b.wait > 0) || b.m - a.m)[0];
     if(f){ st.fast = out(f, away, safeOut, true); st.fast.isFast = true; st.fast.slow = {...st}; }
