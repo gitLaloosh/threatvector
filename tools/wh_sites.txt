@@ -1,7 +1,9 @@
 # Combat sites guide: wave data adapted from the EVE University wiki's per-site pages (https://wiki.eveuniversity.org, CC BY-SA 4.0,
 # https://creativecommons.org/licenses/by-sa/4.0/): counts reorganised, triggers marked with *, notes rewritten. Read 2026-12-12.
-# Format: SITE|class|kind (a combat, d data, r relic)|name|blue loot ISK|page edited; W: a wave (count name, * = trigger, 0-1 = may spawn);
+# Gas sites (build queue 116): the same wiki's per-site pages and its Wormhole_sites page, read 2026-12-20.
+# Format: SITE|class|kind (a combat, d data, r relic, g gas)|name|blue loot ISK|page edited; W: a wave (count name, * = trigger, 0-1 = may spawn);
 # E: 1st | 2nd capital escalation; T: N text = an action trigger after wave N; R: random = triggers are random; N: a note (our words)
+# A gas site's class is its group's range (1-4 Perimeter, 3-6 Frontier, 5-6 Core); G: its gas, type and units, in the page's order.
 SITE|1|a|Perimeter Ambush Point|8600000|2023-01-15
 W: 2 Vigilant Sentry Tower; 1 Emergent Escort; 1 Awakened Escort*
 W: 3 Emergent Patroller; 2 Awakened Escort*
@@ -258,3 +260,36 @@ W: 5 Emergent Sentinel; 3 Sleepless Sentinel; 3 Sleepless Keeper; 3 Sleepless Wa
 W: 4 Emergent Sentinel; 4 Emergent Keeper; 4 Awakened Sentinel; 4 Awakened Keeper; 4 Awakened Warden; 2 Sleepless Sentinel; 2 Sleepless Keeper; 2 Sleepless Warden; 3 Sleepless Guardian
 E: 6 Sleepless Warden | 8 Sleepless Warden
 N: waves nearly match Unsecured Core Emergence's (possible copy on the wiki)
+SITE|1-4|g|Barren Perimeter Reservoir|2000000|2026-03-18
+W: 3 Emergent Patroller; 2 Emergent Watchman
+G: Fullerite-C60 6000; Fullerite-C50 12000
+SITE|1-4|g|Token Perimeter Reservoir|1800000|2026-03-18
+W: 2 Emergent Escort; 1 Awakened Watchman
+G: Fullerite-C70 6000; Fullerite-C60 12000
+SITE|1-4|g|Minor Perimeter Reservoir|2000000|2026-05-21
+W: 2 Awakened Patroller
+G: Fullerite-C72 6000; Fullerite-C70 12000
+SITE|1-4|g|Ordinary Perimeter Reservoir|2400000|2026-06-10
+W: 3 Emergent Patroller; 3 Emergent Watchman
+G: Fullerite-C84 6000; Fullerite-C72 12000
+SITE|1-4|g|Sizable Perimeter Reservoir|2400000|2026-03-18
+W: 3 Emergent Patroller; 3 Emergent Watchman
+G: Fullerite-C50 6000; Fullerite-C84 12000
+N: the same guards as Ordinary Perimeter Reservoir (possible copy on the wiki)
+SITE|3-6|g|Bountiful Frontier Reservoir|20000000|2026-03-18
+W: 3 Emergent Defender; 2 Awakened Defender
+W: 3 Emergent Defender; 2 Awakened Defender
+G: Fullerite-C32 4000; Fullerite-C28 20000
+N: lots of webs: watch your speed
+SITE|3-6|g|Vast Frontier Reservoir|23200000|2026-03-18
+W: 4 Awakened Defender; 4 Awakened Upholder
+G: Fullerite-C28 4000; Fullerite-C32 20000
+N: a second wave is reported about 10 minutes after the first; its ships aren't reported
+SITE|5-6|g|Vital Core Reservoir|74800000|2026-03-18
+W: 4 Emergent Keeper; 4 Sleepless Keeper
+G: Fullerite-C320 2000; Fullerite-C540 24000
+N: also found in Shattered systems (not listed here)
+SITE|5-6|g|Instrumental Core Reservoir|63600000|2026-03-18
+W: 4 Sleepless Sentinel
+G: Fullerite-C320 24000; Fullerite-C540 2000
+N: also found in Shattered systems (not listed here)
