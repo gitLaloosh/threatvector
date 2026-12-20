@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vfQzPzpD+YlRnu8FbTVlk94pd5Wcs5BLHb2Ysr5SwU4='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rZ+PuD0mHHm44dkW5Pp4VdCJIi5tlnEuSb/lbf/N5PE='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -9949,12 +9949,25 @@ function capSimHeapPop(h){
   }
   return top;
 }
-function capSimPyfa(capacity, rechargeMs, drains, tMaxMs = CAP_SIM_PYFA_T_MAX_MS){
+// o (build queue 116, the combat sites guide's fit check; every older call passes none and gets exactly what it got):
+//   o.start  pyfa's CapSimulator.startingCapacity (eos/capSim.py: cap, cap_wrap, cap_lowest and cap_lowest_pre start from it);
+//            Fit.__runCapSim sets it to the full capacitor, the default here.
+//   o.reload pyfa's CapSimulator.reload (Fit.__runCapSim: fit.factorReload, False by default): with it a module's clip and reload
+//            time count; without it reset() clears both for every module but an injector.
+//   o.ends   also return where the run stopped: capEnd (the level the loop left, unclamped), capAtMs (the time that level is
+//            at) and ended ('empty' the capacitor went below 0, 'stable' optimize_repeats saw a repeat, 'tmax' the next activation
+//            was at t_max or later, 'done' nothing left to activate). pyfa keeps the level only in saved_changes (each change,
+//            clamped at 0) and self.t (t_last); tools/cap_sim_oracle.py rebuilds the same three from them.
+function capSimPyfa(capacity, rechargeMs, drains, tMaxMs = CAP_SIM_PYFA_T_MAX_MS, o = {}){
   if(!(capacity > 0) || !(rechargeMs > 0)){ // trimmed record without capacitor attributes: no number to show
     return {stable: true, stablePct: null, timeToEmptySec: null, timeToEmptyCapped: false, eveStablePct: null};
   }
-  if(!drains.length) return {stable: true, stablePct: 100, timeToEmptySec: null, timeToEmptyCapped: false, eveStablePct: 100}; // pyfa: no sim, 100%
-  const reload = false;
+  const start = o.start === undefined ? capacity : o.start;
+  if(!drains.length){   // pyfa: no sim, 100%
+    const r = {stable: true, stablePct: 100, timeToEmptySec: null, timeToEmptyCapped: false, eveStablePct: 100};
+    return o.ends ? Object.assign(r, {capEnd: start, capAtMs: 0, ended: 'done'}) : r;
+  }
+  const reload = !!o.reload;
   // reset()
   const state = [];
   const mods = new Map(); const order = [];
@@ -9989,8 +10002,8 @@ function capSimPyfa(capacity, rechargeMs, drains, tMaxMs = CAP_SIM_PYFA_T_MAX_MS
   const counterKey = list => list.map(x => JSON.stringify(x)).sort().join('|');
   let awaitingWrapKey = counterKey([]);
   const tau = rechargeMs / 5.0;
-  let capWrap = capacity, capLowest = capacity, capLowestPre = capacity, cap = capacity;
-  let tWrap = period, tLast = 0, activation = null;
+  let capWrap = start, capLowest = start, capLowestPre = start, cap = start;
+  let tWrap = period, tLast = 0, activation = null, ended = 'done', capAtMs = 0;
   const useInjector = (inj, tNow) => {
     let [iDuration, iCapNeed, iShot, iClip, iReload, iIsInj] = inj;
     cap -= iCapNeed;
@@ -10005,13 +10018,13 @@ function capSimPyfa(capacity, rechargeMs, drains, tMaxMs = CAP_SIM_PYFA_T_MAX_MS
     if(!state.length) break;
     activation = capSimHeapPop(state);
     let [tNow, duration, capNeed, shot, clipSize, reloadTime, isInjector] = activation;
-    if(tNow >= tMaxMs) break;
+    if(tNow >= tMaxMs){ ended = 'tmax'; break; }
     if(tNow > tLast) cap = Math.pow(1.0 + (Math.sqrt(cap / capacity) - 1.0) * Math.exp((tLast - tNow) / tau), 2) * capacity;
     if(tNow !== tLast){
       if(cap < capLowestPre) capLowestPre = cap;
       if(tNow === tWrap){
         const nowKey = counterKey(awaiting);
-        if(cap >= capWrap && nowKey === awaitingWrapKey) break; // optimize_repeats: stable
+        if(cap >= capWrap && nowKey === awaitingWrapKey){ ended = 'stable'; capAtMs = tNow; break; } // optimize_repeats: stable
         capWrap = pyRound(cap, 1); // pyfa: cap_wrap = round(cap, stability_precision 1) -- Python round, ties to even (v2026.10.14.22)
         awaitingWrapKey = nowKey;
         tWrap += period;
@@ -10036,7 +10049,7 @@ function capSimPyfa(capacity, rechargeMs, drains, tMaxMs = CAP_SIM_PYFA_T_MAX_MS
       cap -= capNeed;
       if(cap > capacity) cap = capacity;
       if(cap < capLowest){
-        if(cap < 0.0) break;
+        if(cap < 0.0){ ended = 'empty'; break; }
         capLowest = cap;
       }
       while(awaiting.length && cap < capacity){
@@ -10062,7 +10075,7 @@ function capSimPyfa(capacity, rechargeMs, drains, tMaxMs = CAP_SIM_PYFA_T_MAX_MS
   const low = cap > 0.0 ? capLowest : 0, high = cap > 0.0 ? capLowestPre : 0;
   const capState = (low + high) / (2 * capacity);
   const stable = capState > 0;
-  return {
+  const res = {
     stable,
     stablePct: stable ? pyRound(Math.min(100, capState * 100), 1) : null, // pyfa shows "%.1f%%" (ties to even, v2026.10.14.22)
     timeToEmptySec: stable ? null : pyRound(tLast / 1000, 1),
@@ -10070,6 +10083,7 @@ function capSimPyfa(capacity, rechargeMs, drains, tMaxMs = CAP_SIM_PYFA_T_MAX_MS
     timeToEmptyCapped: false,
     eveStablePct: pyRound(Math.min(100, eve * 100), 1)
   };
+  return o.ends ? Object.assign(res, {capEnd: cap, capAtMs: ended === 'stable' ? capAtMs : tLast, ended}) : res;
 }
 // ==== PYFA CORE END cap-sim ====
 
