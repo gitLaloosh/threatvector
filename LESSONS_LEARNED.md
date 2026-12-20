@@ -235,7 +235,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #88 In free text, a word that is also a character's name is not a pilot until the domain says so.
 - #92 Before fixing what a screenshot shows, read the line that produced it.
 - #89 Check a live service's edges from where the page runs before writing its test double. (Its 404-without-header case is gone since 2026-10-29; the advice stands.)
-- #93 A hidden tab's timers fire late and together: pace a rate-limited service by the clock, in a worker. **Partly superseded by #102 and #202** (a number is read past only on a 404 with a later one published); the pacing advice stands.
+- #93 A hidden tab's timers fire late and together: pace a rate-limited service by the clock, in a worker. **Partly superseded by #102, #140 and #202** (no skipping on a guess: a number is read past only when the feed shows it's a gap); the pacing advice stands.
 - #98 A reader that waits for data must notice when it has waited too long; and a hard bug may need a recording, not a probe. **Superseded by #102** (the gaps were a cache, not missing numbers; read ahead no more).
 - #99 A look-ahead at fixed spots can miss every time: to cross a gap of unknown shape, read through it. **Superseded by #102** (same).
 - #102 When a client that works reads the same source, find what differs before tuning your workaround again.
@@ -1752,8 +1752,8 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   whole list on the main thread, so the cost of a burst grows with the square of its size.
 - **How it was caught:** the build session's review of the plan against the code, counting the call sites and what a busy minute
   sends, before writing any of it.
-- **Do this instead:** keep what is shown, not every event: counts per minute per kind (at most `ESI_USE_MIN` minutes times one count per
-  kind in `ESI_KINDS`: small numbers in `dscanEsiUse`), merged into what another tab saved (read just before writing), saved at most once a second and on `pagehide`.
+- **Do this instead:** keep what is shown, not every event: counts per minute per kind (at most `ESI_USE_MIN` minutes times two counts, requests
+  and errors, per kind in `ESI_KINDS`: small numbers in `dscanEsiUse`), merged into what another tab saved (read just before writing), saved at most once a second and on `pagehide`.
   A list that is already small and capped (zKillboard's 100 spends) can still be written per event.
 
 ## 134. A plan's promises about the code are guesses until checked against it: who knows the answer, when a timer runs, when text is built
@@ -2112,7 +2112,8 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   (`dscanZkbPause`), the text says reloading won't help, and every Retry for a zKillboard failure is `zkbRetryHtml`: disabled with
   a countdown until the pause and the budget allow a request (the owner: "we need a refresh / retry icon ... even if we need to
   add a timer").
-- **See also #189:** a lookup marked `o.alone` (an extra the page can do without) fails alone and doesn't start the page-wide pause.
+- **See also #189:** a lookup marked `o.alone` (an extra the page can do without) fails alone: an unreadable answer, a timeout or a 5xx
+  doesn't start the page-wide pause (a refusal still does).
 
 ## 105. A reader that decides a word's kind before its lookups can't use what they say: decide after
 
@@ -2285,9 +2286,10 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 
 ## 93. A hidden tab's timers fire late and together: pace a rate-limited service by the clock, in a worker
 
-> **Partly superseded by #102 and #202.** The feed's "missing numbers" were a cache, not holes. Don't skip a number on a guess: it is
-> read past only when zKillboard says it isn't there (a 404, never a failed read) and a later one is known to be published (`sequence.json`
-> past it, or the one look `IT_KILL_PEEK` ahead after a minute on it). The pacing advice stands.
+> **Partly superseded by #102, #140 and #202.** The feed's "missing numbers" were a cache, not holes: don't skip a number on a guess. Past
+> `sequence.json`'s number only a 404 reads past one, and only once a later one is known to be published (`sequence.json` past it, or the one
+> look `IT_KILL_PEEK` ahead after a minute on it); a failed read never does. Below it every number is published: a 404 there is a gap, and a
+> read that still fails after one retry while the feed reads is read past too (`kf.skipped`, #140). The pacing advice stands.
 
 - **What happened (v2026.10.14.103, the owner: "the intel feed is still not showing any kills"):** v.100 read back
   zKillboard's live feed in batches, starting 28 requests with timers 80 ms apart. In a hidden tab (the owner plays with
@@ -2413,8 +2415,9 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 
 ## 84. One state, one control: a second place may show the state, not switch it
 
-> **Placement superseded by #95** (v2026.10.29.1): the switch went back to the Intel card, where people look for it; the header keeps only
-> the "N near" pill, which shows the state. "One state, one control" stands; "v.97 kept the Intel slider" below is history.
+> **Placement superseded by #95** (v2026.10.29.1): the switch went back to the Intel card, where people look for it; the header kept only
+> the "N near" pill, which showed the state (since build queue 032 the profile's Intel lamp, whose tab also has a Turn Intel on button: a
+> second way in from another place, not a twin beside the switch). "One state, one control" stands; "v.97 kept the Intel slider" below is history.
 
 - **What happened (v2026.10.14.96):** Intel got an "Intel" slider beside Standings (on every tab) and a "Watching" slider
   on the Intel card, wired as one switch. On the Intel tab both showed at once under two names, and the owner asked why there
@@ -2907,6 +2910,9 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 
 ## 17. One module, two kinds of effect (module states)
 
+> **Correction (build queue 098):** effect 8123 below is a drone bandwidth penalty (pyfa's `droneBandWidthPenaltyOnline`), not a
+> targeting one; the lesson stands.
+
 - **What happened (found while designing v.20, before any code was
   written):** the obvious module-state gate counts each module once: "ACTIVE
   copies if the module can be activated, otherwise ONLINE copies". Several
@@ -2915,7 +2921,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
     burst (7012)
   - Signature Suppressor: passive −10% signature (8108) + active burst (8109)
   - Interdiction Nullifier / Warp Core Stabilizer: passive targeting
-    penalties (2645, 2646) and a drone bandwidth penalty (8123) + active effect
+    penalties (2645, 2646, 8123) + active effect
   - MWD: passive capacitor-capacity penalty (58) + active speed/bloom (6730)
   - Entosis Link: passive speed penalties + active effect
   

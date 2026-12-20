@@ -100,3 +100,6 @@ names only `dump_results.mjs` (`compare_fit_stats.py` is in `tools/independent_c
 #170's advice rewritten around 063; #17's nit checked in the pinned pyfa (Effect8123 `droneBandWidthPenaltyOnline`). The orphan block was
 checked line for line against #101's body before it went. The check flags exactly `diffall`, `run_eft.mjs` and `hmSlowHtml` on main's old
 file and passes on the new one (391 names). The pyfa RAH row above is now settled: the pinned v2.71.0 has `eos/utils/reactiveHardener.py`.
+Before the pull request a fresh helper, given only the diff, checked each changed sentence against the code: 42 of about 47 held, and its
+five corrections are in (#93's read-back below `sequence.json`, #140's `kf.skipped`; #84's pill became the profile's Intel lamp in 032; #106's
+`o.alone` still pauses on a refusal; #135 keeps two counts a kind; #17's correction as a note, since its sentence was history).

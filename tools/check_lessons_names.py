@@ -297,7 +297,7 @@ def self_test():
         finally:
             STRIP = True
         for b in bad: print('SELF-TEST', b)
-        print(f'LESSONS NAMES self-test: {len(cases)} cases; ' + ('ok' if not bad else f'{len(bad)} failed'))
+        print(f'LESSONS NAMES self-test ({len(cases)} cases): ' + ('ok' if not bad else f'{len(bad)} failed'))
         return not bad
     finally:
         shutil.rmtree(pyfa, ignore_errors=True)
