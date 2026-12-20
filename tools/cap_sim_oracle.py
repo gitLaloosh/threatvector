@@ -15,7 +15,7 @@ clipSize, disableStagger, reloadMs, isInjector], ...]}, ...]
 
 Optional per case (build queue 116, capSimPyfa's o): "start" (sim.startingCapacity, else the full capacitor),
 "reload" (sim.reload, else False), "tMaxMs" (sim.t_max, else 6 h) and "ends": then the result also says where the
-run stopped, from pyfa's own state: "ended" ('stable' when result_optimized_repeats, else 'empty' when the last
+run stopped, from pyfa's own state: "capLow" (sim.cap_stable_low), "ended" ('stable' when result_optimized_repeats, else 'empty' when the last
 recorded change is below 0 at sim.t, else 'tmax' / 'done', which this side can't tell apart: 'tmax|done'), "capAtMs"
 and "capEnd". pyfa keeps the level only in saved_changes (each change, clamped at 0) and sim.t (t_last), so: after a
 repeat, the level at that wrap (period x (t_last // period + 1)) is the last change regenerated to it with pyfa's own
@@ -34,7 +34,7 @@ for case in json.load(open(sys.argv[1])):
     start = case.get('start', case['capacity'])
     if not drains:
         r = {'id': case['id'], 'stable': True, 'stablePct': 100, 'timeToEmptySec': None, 'eveStablePct': 100}
-        if case.get('ends'): r.update({'ended': 'done', 'capAtMs': 0, 'capEnd': start})
+        if case.get('ends'): r.update({'ended': 'done', 'capAtMs': 0, 'capEnd': start, 'capLow': start})
         out.append(r); continue
     sim = capSim.CapSimulator()
     sim.init(drains)
@@ -67,5 +67,6 @@ for case in json.load(open(sys.argv[1])):
             r.update({'ended': 'empty', 'capAtMs': sim.t, 'capEnd': 0.0})
         else:
             r.update({'ended': 'tmax|done', 'capAtMs': sim.t, 'capEnd': regen(c0, sim.t - t0)})
+        r['capLow'] = sim.cap_stable_low   # pyfa: cap_lowest while cap > 0, else 0
     out.append(r)
 json.dump(out, sys.stdout)

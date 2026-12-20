@@ -4,6 +4,7 @@
 # Format: SITE|class|kind (a combat, d data, r relic, g gas)|name|blue loot ISK|page edited; W: a wave (count name, * = trigger, 0-1 = may spawn);
 # E: 1st | 2nd capital escalation; T: N text = an action trigger after wave N; R: random = triggers are random; N: a note (our words)
 # A gas site's class is its group's range (1-4 Perimeter, 3-6 Frontier, 5-6 Core); G: its gas, type and units, in the page's order.
+# U: N = N more waves players report after the listed ones, their ships not reported.
 SITE|1|a|Perimeter Ambush Point|8600000|2023-01-15
 W: 2 Vigilant Sentry Tower; 1 Emergent Escort; 1 Awakened Escort*
 W: 3 Emergent Patroller; 2 Awakened Escort*
@@ -284,6 +285,7 @@ N: lots of webs: watch your speed
 SITE|3-6|g|Vast Frontier Reservoir|23200000|2026-03-18
 W: 4 Awakened Defender; 4 Awakened Upholder
 G: Fullerite-C28 4000; Fullerite-C32 20000
+U: 1
 N: a second wave is reported about 10 minutes after the first; its ships aren't reported
 SITE|5-6|g|Vital Core Reservoir|74800000|2026-03-18
 W: 4 Emergent Keeper; 4 Sleepless Keeper

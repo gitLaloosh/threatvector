@@ -76,7 +76,8 @@ for (const o of oracle) {
   if (o.ended !== undefined) {   // build queue 116: where the run stopped (cap_sim_oracle.py rebuilds it from pyfa's saved_changes and t)
     const endOk = o.ended === 'tmax|done' ? (j.ended === 'tmax' || j.ended === 'done') : j.ended === o.ended;
     const capEnd = j.ended === 'empty' ? Math.max(0, j.capEnd) : j.capEnd;
-    same = same && endOk && j.capAtMs === o.capAtMs && Math.abs(capEnd - o.capEnd) <= 1e-9 * Math.max(1, o.capEnd);
+    same = same && endOk && j.capAtMs === o.capAtMs && Math.abs(capEnd - o.capEnd) <= 1e-9 * Math.max(1, o.capEnd)
+      && Math.abs(j.capLow - o.capLow) <= 1e-9 * Math.max(1, o.capLow);
     ends++;
   }
   if (!same) { mismatches++; console.log('  MISMATCH', o.id, 'JS', JSON.stringify(j), 'pyfa', JSON.stringify(o)); }

@@ -96,9 +96,13 @@ def parse(text, known):
                 if not known(m.group(1)): probs.append(f'{where(n)}: no CCP type named {m.group(1)!r}')
                 g.append([m.group(1), int(m.group(2))])
             s['gas'] = g
+        elif l.startswith('U:'):   # 116 (D8): waves players report after the listed ones whose ships aren't reported
+            m = re.fullmatch(r'U:\s*([1-9])\s*', l)
+            if not m: probs.append(f'{where(n)}: an unreported-waves line is "U: <count>"'); continue
+            s['unk'] = int(m.group(1))
         elif l.startswith('R:'): s['rand'] = 1
         elif l.startswith('N:'): s['note'] = l[2:].strip()
-        else: probs.append(f'{where(n)}: {l[:20]!r} is not SITE, W, W2, E, G, T, R or N')
+        else: probs.append(f'{where(n)}: {l[:20]!r} is not SITE, W, W2, E, G, T, U, R or N')
     for s in sites:
         if not s['w']: probs.append(f'line {s["_n"]}: {s["n"]!r} has no wave')
         if s['k'] == 'g' and not s.get('gas'): probs.append(f'line {s["_n"]}: gas site {s["n"]!r} has no G: line')
@@ -161,6 +165,7 @@ def build(text):
                  'esc': [conv(w) for w in s['esc']], 'act': s['act'], 'note': s['note']}
             if s.get('rand'): o['rand'] = 1
             if s.get('gas'): o['gas'] = s['gas']
+            if s.get('unk'): o['unk'] = s['unk']
             out.append(o)
     js = json.dumps({'v': 1, 'src': SRC_NOTE, 'ships': ships, 'sites': out}, separators=(',', ':'), ensure_ascii=False) + '\n'
     return js, []
@@ -214,6 +219,7 @@ def self_test():
         'a gas site with no G: line': good + 'SITE|1-4|g|G|1|2026-03-18\nW: 1 Emergent Escort\n',
         'an unknown gas': good + 'SITE|1-4|g|G|1|2026-03-18\nW: 1 Emergent Escort\nG: Made Up Gas 10\n',
         'a gas line without units': good + 'SITE|1-4|g|G|1|2026-03-18\nW: 1 Emergent Escort\nG: Gas\n',
+        'a bad unreported-waves line': good + 'U: none\n',
     }
     for why, t in bad.items():
         assert parse(t, known)[2], f'not refused: {why}'

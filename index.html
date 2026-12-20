@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F5cMwhfLQhTcX2NtPhuZOrtVSo/onpmL8LwlA7E2C3Y='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-g8Eu1DAPzAbjk+cDtIvjUoGaS1KgExCBLylFEJPzKpY='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3335,11 +3335,14 @@
   .wh-cs-k{display:grid; grid-template-columns:max-content minmax(0, 1fr); gap:3px 12px; font:12px var(--sans); color:var(--text);} .wh-cs-k dt{color:var(--text-dim);} .wh-cs-k dd{margin:0;} .wh-cs-k b{color:var(--heading);}
   .wh-cs-you{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--panel);}
   .wh-cs-you label{display:inline-flex; align-items:center; gap:6px; font:12px var(--sans); color:var(--text-dim);} .wh-cs-you input{width:84px; font-family:var(--mono); text-align:right;} .wh-cs-back{display:none;}
-  .wh-cs-p{margin:0; font:12px/1.5 var(--sans); color:var(--text);} .wh-cs-ul{margin:0; padding-left:18px; font:12px/1.5 var(--sans); color:var(--text);}
+  .wh-cs-p{margin:0; font:12px/1.5 var(--sans); color:var(--text);} .wh-cs-you .wh-cs-p{flex-basis:100%;}
+  /* 116 (the fit check): the paste box's column in the Your DPS box (the page's textarea and button); a wave's "You:" line under its heading */
+  .wh-cs-paste{flex-basis:100%; display:flex; flex-direction:column; gap:6px;} .wh-cs-paste textarea{width:100%; box-sizing:border-box; font:12px var(--mono);} .wh-cs-paste button{align-self:flex-start;}
+  .wh-cs-yw{font:12px var(--sans); color:var(--text); padding:2px 0 0;} .wh-cs-yw.bad{color:var(--danger);} .wh-cs-ul{margin:0; padding-left:18px; font:12px/1.5 var(--sans); color:var(--text);}
   .wh-cs-w{border-top:1px solid var(--line-soft); padding-top:6px;} .wh-cs-wh{display:flex; flex-wrap:wrap; gap:4px 10px; font:700 12px var(--sans); color:var(--heading);} .wh-cs-wh span{font-weight:400; color:var(--text-dim);}
   .wh-cs-ol{margin:4px 0 0; padding-left:22px; display:flex; flex-direction:column; gap:3px; font:12px var(--sans); color:var(--text);} .wh-cs-ol li span{color:var(--text-dim);}
   .wh-cs-ol .wh-sc{margin-left:4px; font-size:11px;}
-  @media (max-width:699px){ .wh-cs{grid-template-columns:minmax(0, 1fr);} .wh-cs.has .wh-cs-list{display:none;} .wh-cs:not(.has) .wh-cs-det{display:none;} .wh-cs-li{min-height:44px; justify-content:center;} .wh-cs-h .hm-seg{margin:0; width:100%;} .wh-cs-back{display:block; align-self:flex-start; min-height:44px;} }
+  @media (max-width:699px){ .wh-cs{grid-template-columns:minmax(0, 1fr);} .wh-cs.has .wh-cs-list{display:none;} .wh-cs:not(.has) .wh-cs-det{display:none;} .wh-cs-li{min-height:44px; justify-content:center;} .wh-cs-h .hm-seg{margin:0; width:100%;} .wh-cs-back{display:block; align-self:flex-start; min-height:44px;} .wh-cs-paste button{min-height:44px;} }
   /* 083: the Types lookup. Chips are .wh-sc tags you can press (rule A: tags, not the amber button); wandering is the same tag with no fill (D12) */
   .wh-pop[data-pop="types"]{width:min(780px, calc(100% - 16px));}
   .wh-ty-top{position:sticky; top:-10px; z-index:2; margin:-2px -12px 0; padding:4px 12px 6px; display:flex; flex-direction:column; gap:3px; background:var(--panel-2); border-bottom:1px solid var(--line);} .wh-ty-top b{color:var(--heading);}
@@ -3477,10 +3480,11 @@
   .wh-leb{display:flex; gap:6px; flex:1 1 100%;} .wh-leo{flex:1 1 100%; color:var(--text-dim);}
   .wh-here{display:flex; gap:4px; padding:2px 2px 4px;} .wh-here input{flex:1 1 auto; min-width:0;} .wh-here button{font-size:12px; padding:2px 10px;} .wh-hn{padding:2px 4px; line-height:1.4;}
   /* ==== shared maps (build queue 090): the map button, who's on, Maps, the map's panel, its access list, Your characters, pilots in a system ==== */
-  .wh-topl .wh-mapb, .wh-topl .wh-whob{pointer-events:auto; display:inline-flex; align-items:center; gap:7px; width:auto; min-height:32px; height:32px; padding:0 10px; border:1px solid var(--line); border-radius:6px;
+  .wh-topl .wh-mapb, .wh-topl .wh-whob, .wh-cs-you .wh-mapb{pointer-events:auto; display:inline-flex; align-items:center; gap:7px; width:auto; min-height:32px; height:32px; padding:0 10px; border:1px solid var(--line); border-radius:6px;
     background:rgba(18,23,28,.9); color:var(--heading); font:600 13px var(--sans); letter-spacing:0; white-space:nowrap; cursor:pointer;}
-  .wh-topl .wh-mapb{max-width:280px;} .wh-mapb span{min-width:0; overflow:hidden; text-overflow:ellipsis;} .wh-mapb svg{flex:none; color:var(--text-dim);}
-  .wh-topl .wh-mapb:hover, .wh-topl .wh-whob:hover, .wh-topl [aria-expanded="true"]{border-color:var(--cyan);}
+  .wh-topl .wh-mapb{max-width:280px;} .wh-cs-you .wh-mapb{max-width:100%;} .wh-mapb span{min-width:0; overflow:hidden; text-overflow:ellipsis;} .wh-mapb svg{flex:none; color:var(--text-dim);}
+  .wh-topl .wh-mapb:hover, .wh-topl .wh-whob:hover, .wh-topl [aria-expanded="true"], .wh-cs-you .wh-mapb:hover{border-color:var(--cyan);}
+  @media (max-width:699px){ .wh-cs-you .wh-mapb{min-height:44px; height:44px;} }   /* 116: the guide's phone width (its other targets are 44 px from 699) */
   .sh-dot{flex:none; width:8px; height:8px; border-radius:50%; background:var(--cyan); box-shadow:0 0 0 3px color-mix(in srgb, var(--cyan) 25%, transparent);} .sh-dot.off{background:var(--amber); box-shadow:0 0 0 3px color-mix(in srgb, var(--amber) 25%, transparent);}
   .wh-topl .wh-whob{padding:0 10px 0 4px; font-weight:500; color:var(--text);} .wh-whob .sh-faces .sh-av{width:24px; height:24px;} .wh-whob.off{color:var(--amber);} .wh-topl .sh-priv{pointer-events:auto;}
   .wh-pop.sh-left{left:8px; right:auto; width:min(440px, calc(100% - 16px));} .wh-pop[data-pop="maps"]{width:min(360px, calc(100% - 16px));}
@@ -4049,7 +4053,7 @@ const CARD_INFO = {
  "whmap": [
   "Your chain, drawn as you jump: each wormhole system you enter is added with the connection you came through, from your Local log, or EVE with Use my game location on. Landing docked (jump clone, pod death), a gap in EVE's readings or a pilot switch adds none.",
   "[Moving around] Drag to pan, wheel or pinch to zoom, drag a system to move it alone. Select (or Shift) drags a box around a group to move or remove together (Delete); right-click empty space for Select all. ⚙ → Rearrange as a tree starts over from Home; locked ones stay. ⚙ → Snap to the grid lines boxes up; hold Alt to place one freely.",
-  "[Focus and adding] Click a system for the System panel (its button, top left): class, effect and its numbers, statics (a community list's until you type your own; hover one for its lifetime and mass), notes, connections, signatures. Right-click it (hold on a phone) for its menu: status, tag, Lock, Remove. + Add adds a system or connection by hand; Mass works out how to crit or roll a hole; Types lists which holes appear where and where they lead; Sites guides each class’s combat, data and relic sites; right-click empty space adds one there.",
+  "[Focus and adding] Click a system for the System panel (its button, top left): class, effect and its numbers, statics (a community list's until you type your own; hover one for its lifetime and mass), notes, connections, signatures. Right-click it (hold on a phone) for its menu: status, tag, Lock, Remove. + Add adds a system or connection by hand; Mass works out how to crit or roll a hole; Types lists which holes appear where and where they lead; Sites guides each class’s combat, data, relic and gas sites; right-click empty space adds one there.",
   "[Connections] The gauge on each line: its ring is the life left (full: a day or more, glowing past it; faint: a default from the hole's type), its letter the biggest ship, its face amber, then red, as mass drops. Hover it (tap on a phone) for life, mass and each side's ID. Right-click a line (hold on a phone) to set life, mass, size or Drifter, open Mass or remove it; life counts down from when set.",
   "[Signatures] Copy the game's Probe Scanner list (Ctrl+A, Ctrl+C), then Ctrl+V on this tab (phone: the paste icon) for the system in focus. Colours follow the game's signal. In the list: Ctrl-click adds, Shift-click a range, Ctrl+A all, Ctrl+C copies, Ctrl+Z undoes a paste. Lazy update on: a paste is the whole list; missing signatures go after you confirm.",
   "[Bookmarks] Copy a system's bookmarks in the game, select it here, Ctrl+V: bookmarked statics are outlined, +N counts the holes not mapped.",
@@ -4072,10 +4076,11 @@ const CARD_INFO = {
   "[Where it comes from] Where a hole leads, its lifetime and masses are CCP’s. Where it can appear comes from a community list (Wanderer), updated with the statics; CCP doesn’t publish it, so it can be wrong."
  ],
  "whmap#sites": [
-  "Each wormhole class’s combat, data and relic sites: what spawns, what it takes and how to run it. Opens on the class of the system in focus.",
+  "Each wormhole class’s combat, data, relic and gas sites: what spawns, what it takes and how to run it. Opens on the class of the system in focus.",
   "[The numbers] Damage, HP, repairs and EWAR are worked out from EVE’s game data. A wave counts its largest spawn. To break reps: the damage one Sleeper needs to die while its own and its wave’s remote repairs work on it.",
   "[Triggers] Which ships come in each wave and which kill starts the next come from players (EVE University wiki); CCP doesn’t publish them, so they can be out of date. Kill order: scram, web and neut first, then remote repairers, then the most damage; the trigger last.",
-  "[Your DPS] Kept in this browser per class. Clear time counts shooting only, not their reps or travel."
+  "[Your DPS or your fit] Your DPS is kept in this browser per class; its clear time counts shooting only. A My Fit or a pasted fit (not saved) fights each wave in kill order: their damage drops as each Sleeper dies, shield and armor start full each wave and the capacitor carries over. Smartbombs and your propulsion module aren’t counted on it. Guns with no charge use the best cargo ammo. Raw damage both ways.",
+  "[Gas sites] Empty on landing; players report guards about 15–20 minutes after the site is first warped to."
  ],
  "whmap#mass": [
   "Works out, step by step, how to crit a hole (under 10%) or roll it (close it) with your ships, leaving everyone on the side you choose.",
@@ -4592,7 +4597,7 @@ const ERROR_CODES = {
 
  "FIT-01": {
   "title": "The fit paste is empty",
-  "where": "Fit Analyzer",
+  "where": "Fit Analyzer; the Wormholes tab's Sites guide (Paste a fit…, build queue 116)",
   "trigger": "Only blank lines were pasted.",
   "check": "Paste a fit copied from the EVE client or exported from pyfa.",
   "why": "",
@@ -4601,7 +4606,7 @@ const ERROR_CODES = {
  },
  "FIT-02": {
   "title": "The first line isn't an EFT header",
-  "where": "Fit Analyzer",
+  "where": "Fit Analyzer; the Wormholes tab's Sites guide (Paste a fit…, build queue 116)",
   "trigger": "The paste doesn't start with [Ship Name, Fit Name].",
   "check": "Paste the whole fit, header included.",
   "why": "",
@@ -4610,7 +4615,7 @@ const ERROR_CODES = {
  },
  "FIT-03": {
   "title": "The fit's ship isn't recognized",
-  "where": "Fit Analyzer",
+  "where": "Fit Analyzer; the Wormholes tab's Sites guide (Paste a fit…, build queue 116)",
   "trigger": "The ship name in the header doesn't resolve in ESI (title-case and apostrophe variants are tried too).",
   "check": "Spelling of the ship name.",
   "why": "",
@@ -4637,7 +4642,7 @@ const ERROR_CODES = {
  },
  "MYSHIP-02": {
   "title": "The saved ship couldn't be loaded",
-  "where": "Your profile's My Fits, the Fit Analyzer's \"{card:myshippage}\" page, the {card:board}",
+  "where": "Your profile's My Fits, the Fit Analyzer's \"{card:myshippage}\" page, the {card:board}; the Wormholes tab's Sites guide, a My Fit picked to check against a site (build queue 116: \"Pick it again to retry.\", one try a pick)",
   "trigger": "The saved fit is recomputed from its EFT text when first needed, and that failed (the message includes the underlying code, e.g. ESI-01), or the stored copy is damaged.",
   "check": "The underlying code in the message. If an item was renamed or removed from the game, Replace the fit.",
   "why": "Recomputing on load lets tool fixes and game patches apply to a saved ship; when it fails, the saved text is kept rather than dropped.",
@@ -9957,7 +9962,8 @@ function capSimHeapPop(h){
 //   o.ends   also return where the run stopped: capEnd (the level the loop left, unclamped), capAtMs (the time that level is
 //            at) and ended ('empty' the capacitor went below 0, 'stable' optimize_repeats saw a repeat, 'tmax' the next activation
 //            was at t_max or later, 'done' nothing left to activate). pyfa keeps the level only in saved_changes (each change,
-//            clamped at 0) and self.t (t_last); tools/cap_sim_oracle.py rebuilds the same three from them.
+//            clamped at 0) and self.t (t_last); tools/cap_sim_oracle.py rebuilds the same three from them. capLow: pyfa's
+//            cap_stable_low (the lowest level the run reached, 0 once it went empty).
 function capSimPyfa(capacity, rechargeMs, drains, tMaxMs = CAP_SIM_PYFA_T_MAX_MS, o = {}){
   if(!(capacity > 0) || !(rechargeMs > 0)){ // trimmed record without capacitor attributes: no number to show
     return {stable: true, stablePct: null, timeToEmptySec: null, timeToEmptyCapped: false, eveStablePct: null};
@@ -9965,7 +9971,7 @@ function capSimPyfa(capacity, rechargeMs, drains, tMaxMs = CAP_SIM_PYFA_T_MAX_MS
   const start = o.start === undefined ? capacity : o.start;
   if(!drains.length){   // pyfa: no sim, 100%
     const r = {stable: true, stablePct: 100, timeToEmptySec: null, timeToEmptyCapped: false, eveStablePct: 100};
-    return o.ends ? Object.assign(r, {capEnd: start, capAtMs: 0, ended: 'done'}) : r;
+    return o.ends ? Object.assign(r, {capEnd: start, capAtMs: 0, ended: 'done', capLow: start}) : r;
   }
   const reload = !!o.reload;
   // reset()
@@ -10083,7 +10089,7 @@ function capSimPyfa(capacity, rechargeMs, drains, tMaxMs = CAP_SIM_PYFA_T_MAX_MS
     timeToEmptyCapped: false,
     eveStablePct: pyRound(Math.min(100, eve * 100), 1)
   };
-  return o.ends ? Object.assign(res, {capEnd: cap, capAtMs: ended === 'stable' ? capAtMs : tLast, ended}) : res;
+  return o.ends ? Object.assign(res, {capEnd: cap, capAtMs: ended === 'stable' ? capAtMs : tLast, ended, capLow: low}) : res;
 }
 // ==== PYFA CORE END cap-sim ====
 
@@ -18112,8 +18118,9 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
         const dmgSkillMult = (isMissile ? missileChargeDamageMult(ammoDogma, catMod.dmgMult) : (isVorton ? MAX_VORTON_DAMAGE_MULT : MAX_TURRET_DAMAGE_MULT) * turretSpecMult * catMod.dmgMult) * hullDmgMult;
         const perShot = DMG.reduce((sum, d) => sum + attrVal(ammoDogma, DAMAGE_DEALT_ATTR[d], 0) * hwAmmo.dmg[d] * mwAmmo.dmg[d], 0) * multiplier * dmgSkillMult * spoolupMult;
         const dps = (perShot / effectiveCycleSec) * qty;
-        const existing = ammoContribution.get(a.id) || {name: a.type.name, dps: 0, capNeedBonus: attrVal(a.type.dogma_attributes || [], 317, 0)};
+        const existing = ammoContribution.get(a.id) || {name: a.type.name, dps: 0, capNeedBonus: attrVal(a.type.dogma_attributes || [], 317, 0), wids: []};
         existing.dps += dps;
+        if(!existing.wids.includes(w.id)) existing.wids.push(w.id);   // 116: the weapons this guess is for
         ammoContribution.set(a.id, existing);
       });
       cargoResolvedWeaponCount += qty;
@@ -18273,7 +18280,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
   // build queue 116: each guess also names its charge (typeId) and its capNeedBonus (attr 317, pyfa ammoInfluenceCapNeed), for the
   // combat sites guide's capacitor; no card's numbers use them (the Capacitor card's gap: a bug of its own in the backlog)
   const ammoEstimates = [...ammoContribution.entries()]
-    .map(([id, a]) => ({name: a.name, dps: pyRound(baselineDps + a.dps), typeId: Number(id), capNeedBonus: a.capNeedBonus || 0}))
+    .map(([id, a]) => ({name: a.name, dps: pyRound(baselineDps + a.dps), typeId: Number(id), capNeedBonus: a.capNeedBonus || 0, weaponIds: (a.wids || []).slice()}))
     .sort((a, b) => a.dps - b.dps);
   const confirmedAmmoBreakdown = [...confirmedAmmoDps.values()]
     .map(a => ({name: a.name, dps: pyRound(a.dps), typeId: a.typeId, weaponTypeId: a.weaponTypeId}))
@@ -21726,9 +21733,11 @@ function ttkTrace(def, typed){
   }
   return {layers, total: t, capSec: def.capSec};
 }
-function ttkLayerEnd(l, incoming, t, capSec){
-  let hp = l.hp;
-  const t0 = t;   // v.61: an Ancillary Armor Repairer's clip starts when its layer starts taking damage
+function ttkLayerEnd(l, incoming, t, capSec){ const r = ttkLayerRun(l, l.hp, incoming, t, Infinity, capSec, t); return r.hp > 0 ? Infinity : r.t; }
+// The same steps from a layer's hp at t to t1 (build queue 116, the combat sites guide's fit check: segment by segment, a layer carried
+// across them): {t, hp}, hp 0 when the layer broke at t, else what is left at t1 (Infinity: until it breaks or never). t0: when the
+// layer started taking damage (an Ancillary Armor Repairer's clip starts then).
+function ttkLayerRun(l, hp, incoming, t, t1, capSec, t0){
   for(let guard = 0; guard < 20000; guard++){
     let rep = 0, next = Infinity;
     for(const r of l.reps || []){
@@ -21745,14 +21754,15 @@ function ttkLayerEnd(l, incoming, t, capSec){
       if(on) rep += r.rate;
       next = Math.min(next, nx);
     }
-    const net = incoming - rep - l.passive;
-    if(next === Infinity) return net > 0 ? t + hp / net : Infinity;
-    const dt = Math.max(next - t, 1e-9);
-    if(net > 0 && hp / net <= dt) return t + hp / net;
+    const net = incoming - rep - l.passive, stop = Math.min(next, t1);
+    if(stop === Infinity) return net > 0 ? {t: t + hp / net, hp: 0} : {t: Infinity, hp};
+    const dt = Math.max(stop - t, 1e-9);
+    if(net > 0 && hp / net <= dt) return {t: t + hp / net, hp: 0};
     hp = Math.min(l.hp, hp - net * dt);
     t += dt;
+    if(t >= t1 - 1e-9) return {t: t1, hp};
   }
-  return Infinity;
+  return {t: Infinity, hp};
 }
 function ttkText(s){
   if(s === Infinity) return 'holds';
@@ -40091,10 +40101,13 @@ function whTyTap(b){   // D4: the details in the sticky top, so they show wherev
 // Your DPS per class (tvWhCsDps, a new key). The figures are worked out here from the file's ship stats (whCsWave, whCsSite, whCsOrder).
 const WH_CS_SVG = WH_SG_ICON['Combat Site'];   // the header button: the Signatures list's combat site icon
 const WH_CS_URL = 'data/wh-sites.json', WH_CS_CLS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'], WH_CS_KEY = 'tvWhCsDps';
-const WH_CS_KIND = {a: ['Combat sites', 'Combat site'], d: ['Data sites', 'Data site'], r: ['Relic sites', 'Relic site']};
+const WH_CS_KIND = {a: ['Combat sites', 'Combat site'], d: ['Data sites', 'Data site'], r: ['Relic sites', 'Relic site'], g: ['Gas sites', 'Gas site']};   // g: 116
 const WH_CS_SZ = {f: 'frigate', c: 'cruiser', b: 'battleship', s: 'sentry tower'};
 const WH_CS_DPS0 = {c1: 150, c2: 300, c3: 500, c4: 800, c5: 1500, c6: 2500};   // Your DPS before you type one (per class)
-var whCs = {data: null, busy: false, err: '', cls: '', pick: '', view: 'site', dps: null};
+var whCs = {data: null, busy: false, err: '', cls: '', pick: '', view: 'site', dps: null,
+  // 116, the fit check (memory only, D1): fit '' Your DPS, a My Fit's id, or 'paste'; undefined until the guide first opens (E4: the ship in use).
+  // fitF the worked-out fit; fitTried the pick last tried (one try per pick, never on a paint: the second mockup's loop); fitRes per site and class
+  fit: undefined, fitF: null, fitBusy: false, fitErr: '', fitTried: null, paste: false, pasteText: '', fitYou: null, fitRes: null};
 function whCsPop(){ return whS && whS.el ? whS.el.querySelector('.wh-pop[data-pop="sites"]') : null; }
 function whCsHeadHtml(){ return `<div class="wh-poph">Combat sites: what’s in them, how to run them<span class="hm-hr">${infoBtnHtml('whmap#sites')}<button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></span></div>`; }
 function whCsOpen(){
@@ -40155,35 +40168,59 @@ function whCsClsBtnHtml(c){ return `<button type="button" data-wh-cs-cls="${esca
 function whCsClsBtnsHtml(){ return WH_CS_CLS.map(whCsClsBtnHtml).join(''); }
 function whCsFocusHtml(){ const f = whCsFocus(); return f ? `<span class="wh-note">In focus: ${escapeHtml(whName(whFocus()))} (${escapeHtml(f.toUpperCase())}).</span>` : ''; }
 function whCsTopHtml(){ return `<div class="wh-ty-top"><div class="dmg-seg hm-seg" role="group" aria-label="Wormhole class">${whCsClsBtnsHtml()}</div>${whCsFocusHtml()}</div>`; }
-function whCsLiHtml(s){ return `<button type="button" class="wh-cs-li" data-wh-cs-site="${escapeHtml(s.n)}" aria-pressed="${escapeHtml(String(s.n === whCs.pick))}">${escapeHtml(s.n)}<span>${escapeHtml(`${s.w.length} waves · up to ${whCsNum(whCsSite(s).peak)} DPS`)}</span></button>`; }
+function whCsLiHtml(s){ return `<button type="button" class="wh-cs-li" data-wh-cs-site="${escapeHtml(s.n)}" aria-pressed="${escapeHtml(String(s.n === whCs.pick))}">${escapeHtml(s.n)}<span>${escapeHtml(`${s.w.length} wave${s.w.length === 1 ? '' : 's'} · up to ${whCsNum(whCsSite(s).peak)} DPS`)}</span></button>`; }
+// 116: a gas site has one entry per class of its range, so a site is its name and the class shown
+function whCsPicked(){ return whCs.data ? whCs.data.sites.find(x => x.n === whCs.pick && x.c === Number(whCs.cls.slice(1))) || null : null; }
 function whCsKindHtml(k){
   const L = whCs.data.sites.filter(s => s.c === Number(whCs.cls.slice(1)) && s.k === k);
   return L.length ? `<div class="wh-sub">${escapeHtml(WH_CS_KIND[k][0])}</div>` + L.map(whCsLiHtml).join('') : '';
 }
-function whCsKindsHtml(){ return ['a', 'd', 'r'].map(whCsKindHtml).join(''); }
+function whCsKindsHtml(){ return ['a', 'd', 'r', 'g'].map(whCsKindHtml).join(''); }
 function whCsListHtml(){ return `<div class="wh-cs-list">${whCsKindsHtml()}</div>`; }
-function whCsYouHtml(s, F){
+function whCsDpsResTxt(F){
   const d = whCsDps(), min = F.ehp / d / 60, held = F.W.map((x, k) => x.brk > d ? k + 1 : 0).filter(Boolean);
   const t = `Clears in about ${min < 1 ? 'a minute' : Math.round(min) + ' min'} of shooting`;
-  const r = held.length ? ` · their repairs hold ${whCsWv(held)} until about ${whCsNum(Math.max(...held.map(k => F.W[k - 1].brk)))} DPS` : ' · beats every wave’s repairs';
-  return `<div class="wh-cs-you"><label>Your DPS <input type="text" inputmode="numeric" maxlength="6" spellcheck="false" data-wh-cs-dps value="${escapeHtml(String(d))}" aria-label="Your DPS"></label><span class="wh-note" data-wh-cs-res>${escapeHtml(t + r)}</span></div>`;
+  return t + (held.length ? ` · their repairs hold ${whCsWv(held)} until about ${whCsNum(Math.max(...held.map(k => F.W[k - 1].brk)))} DPS` : ' · beats every wave’s repairs');
+}
+// 116 (D1-D4): the picker first; Your DPS as before (D2); a fit: its raw DPS, the verdict, the note
+function whCsYouHtml(s, F){
+  const pick = whFcPick();
+  if(!pick || (pick === 'paste' && !whCs.fitF && !whCs.fitBusy)){
+    return `<div class="wh-cs-you">${whFcBtnHtml()}${pick && whCs.fitErr ? `<span class="wh-note">${escapeHtml(whCs.fitErr)}</span>` : ''}${pick ? '' : `<label>DPS <input type="text" inputmode="numeric" maxlength="6" spellcheck="false" data-wh-cs-dps value="${escapeHtml(String(whCsDps()))}" aria-label="Your DPS"></label><span class="wh-note" data-wh-cs-res>${escapeHtml(whCsDpsResTxt(F))}</span>`}${whFcPasteHtml()}</div>`;
+  }
+  if(!whCs.fitF || whCs.fitBusy){
+    if(!whCs.fitBusy && pick !== 'paste' && whCs.fitTried !== pick) whFcLoad();   // one try per pick: a failure waits for the next pick
+    return `<div class="wh-cs-you">${whFcBtnHtml()}<span class="wh-note">${escapeHtml(whCs.fitErr || 'Working out your fit…')}</span></div>`;
+  }
+  const you = whFcYou(), R = whFcRun(s);
+  return `<div class="wh-cs-you">${whFcBtnHtml()}<span class="wh-note">${escapeHtml(`${whCsNum(you.dps)} DPS raw${you.ammo ? ` (${you.ammo.name} from cargo)` : ''}`)}</span><p class="wh-cs-p" data-wh-cs-res>${escapeHtml(whFcVerdict(s, you, R))}</p><span class="wh-note">${escapeHtml(whFcNoteTxt(you))}</span></div>`;
 }
 function whCsSumHtml(s, F){
   const esc = s.esc.length ? `, plus ${s.esc.length} capital escalations` : '';
-  const kind = s.k === 'a' ? '' : s.k === 'd' ? ' guarding the data cans' : ' guarding the relic cans';
+  const kind = s.k === 'a' ? '' : s.k === 'd' ? ' guarding the data cans' : s.k === 'g' ? ' guarding the gas' : ' guarding the relic cans';
   const ew = [F.neutAt.length ? `Neuts in ${whCsWv(F.neutAt)} (up to ${whCsNum(F.neut)} GJ/s together).` : '',
     F.scrAt.length ? `Scrams in ${whCsWv(F.scrAt)}: no MWD and no warping out.` : F.disAt.length ? `Warp disruption in ${whCsWv(F.disAt)}.` : '',
     F.webAt.length ? `Webs in ${whCsWv(F.webAt)}.` : '', F.rrAt.length ? `Remote repairs in ${whCsWv(F.rrAt)}.` : ''].filter(Boolean).join(' ');
-  return `<p class="wh-cs-p">${escapeHtml(`${s.w.length} waves of Sleepers${kind}${esc}. Hardest wave: ${F.pk + 1}, ${whCsNum(F.peak)} DPS. About ${whCsK(F.ehp)} HP to shoot through in all. ${ew}`)}</p>`;
+  const n = s.w.length === 1 ? 'One wave' : `${s.w.length} waves`, hard = s.w.length === 1 ? `${whCsNum(F.peak)} DPS` : `Hardest wave: ${F.pk + 1}, ${whCsNum(F.peak)} DPS`;
+  return `<p class="wh-cs-p">${escapeHtml(`${n} of Sleepers${kind}${esc}. ${hard}. About ${whCsK(F.ehp)} HP to shoot through in all. ${ew}`)}</p>`;
 }
 function whCsLisHtml(li){ return li.map(x => `<li>${escapeHtml(x)}</li>`).join(''); }
 function whCsHowHtml(s, F){
+  if(s.k === 'g') return whCsGasHowHtml(s, F);
   const li = [`Ship: ${whCsShipLine(F)}.`, 'Tank all four damage types: Sleepers mix EM and thermal (guns) with kinetic and explosive (missiles), about half each.'];
   if(F.neutAt.length) li.push(F.neut >= 20 ? 'Neuts: a passive or cap-stable tank.' : 'Some neut pressure: keep an eye on your capacitor.');
   if(F.scrAt.length) li.push(`Kill the scramblers first in ${whCsWv(F.scrAt)}; until they die you can’t warp off.`);
   li.push(s.rand ? 'Triggers are random: the next wave can come at any kill.' : 'In each wave, shoot the trigger last: the next wave comes when it dies.');
   for(const [w, t] of s.act) li.push(`Wave ${w + 1}: ${t}.`);
   if(s.esc.length) li.push(`Leave capitals home unless you want more: one on grid brings ${s.esc.map(e => e.map(([, n, i]) => `${n}× ${whCsShip(i).n}`).join(', ')).join(', then ')}.`);
+  if(s.note) li.push(s.note.charAt(0).toUpperCase() + s.note.slice(1) + '.');
+  return `<ul class="wh-cs-ul">${whCsLisHtml(li)}</ul>`;
+}
+function whCsGasHowHtml(s, F){   // 116 (D6): the guards come later; the timing is players' (wiki), what starts it isn't certain
+  const li = ['Empty when you land: players report the guards arriving about 15–20 minutes after the site is first warped to (what starts the timer isn’t certain). Harvest and leave before then, or bring a ship for them.',
+    `To fight them: ${whCsShipLine(F)}.`];
+  if(F.neutAt.length) li.push(F.neut >= 20 ? 'Neuts: a passive or cap-stable tank.' : 'Some neut pressure: keep an eye on your capacitor.');
+  if(F.webAt.length) li.push('Webs: a harvester can’t run from them once they’re on grid.');
   if(s.note) li.push(s.note.charAt(0).toUpperCase() + s.note.slice(1) + '.');
   return `<ul class="wh-cs-ul">${whCsLisHtml(li)}</ul>`;
 }
@@ -40203,15 +40240,16 @@ function whCsRowHtml([lo, hi, i, tr], rand){
   return `<li>${escapeHtml(`${whCsN(lo, hi)}× ${s.n}`)} <span>${escapeHtml(`${WH_CS_SZ[s.c]} · ${whCsNum(s.dps)} DPS · ${whCsK(s.ehp)} HP each`)}</span>${whCsTagsHtml(s)}${whCsTrgHtml(tr, rand)}</li>`;
 }
 function whCsRowsHtml(w, rand){ return whCsOrder(w).map(l => whCsRowHtml(l, rand)).join(''); }
-function whCsWaveHtml(w, k, F, head, rand){
+function whCsWaveHtml(w, k, F, head, rand, yw){   // yw (116): the wave's "You:" line, as HTML, or ''
   const x = whCsWave(w), rep = x.brk ? ` · reps need ${whCsNum(x.brk)} DPS` : '';
-  return `<div class="wh-cs-w"><div class="wh-cs-wh">${escapeHtml(head)}<span>${escapeHtml(`${whCsNum(x.dps)} DPS · ${whCsK(x.ehp)} HP${rep}`)}</span></div><ol class="wh-cs-ol">${whCsRowsHtml(w, rand)}</ol></div>`;
+  return `<div class="wh-cs-w"><div class="wh-cs-wh">${escapeHtml(head)}<span>${escapeHtml(`${whCsNum(x.dps)} DPS · ${whCsK(x.ehp)} HP${rep}`)}</span></div>${yw || ''}<ol class="wh-cs-ol">${whCsRowsHtml(w, rand)}</ol></div>`;
 }
 function whCsTrigHtml(s, F){
   const out = [];
   if(s.rand) out.push('<span class="wh-note">Triggers are random here: kill in this order anyway.</span>');
   else out.push('<span class="wh-note">Kill order: scram, web and neut first, then remote repairers, then the most damage; the trigger last.</span>');
-  s.w.forEach((w, k) => { out.push(whCsWaveHtml(w, k, F, `Wave ${k + 1}`, s.rand)); const a = s.act.find(([n]) => n === k); if(a) out.push(`<span class="wh-note">${escapeHtml(`Then: ${a[1]}.`)}</span>`); });
+  const R = whCs.fitF && !whCs.fitBusy ? whFcRun(s) : null;   // 116 (D5): a fit picked: each wave's "You:" line; capital escalations get none
+  s.w.forEach((w, k) => { out.push(whCsWaveHtml(w, k, F, `Wave ${k + 1}`, s.rand, R ? whFcYwHtml(R, k) : '')); const a = s.act.find(([n]) => n === k); if(a) out.push(`<span class="wh-note">${escapeHtml(`Then: ${a[1]}.`)}</span>`); });
   s.esc.forEach((w, k) => out.push(whCsWaveHtml(w, k, F, `${k ? '2nd' : '1st'} capital escalation`, true)));
   return out.join('');
 }
@@ -40220,14 +40258,15 @@ function whCsViewsHtml(){ return [['site', 'Site'], ['trig', 'Triggers']].map(wh
 function whCsBackHtml(){ return `<button type="button" class="wh-cs-back" data-wh-cs-back>‹ All ${escapeHtml(whCs.cls.toUpperCase())} sites</button>`; }
 function whCsDetHeadHtml(s){ return `<div class="wh-cs-h">${escapeHtml(s.n)}<span class="wh-sc d-x">${escapeHtml(WH_CS_KIND[s.k][1])}</span><div class="dmg-seg hm-seg" role="group" aria-label="View">${whCsViewsHtml()}</div></div>`; }
 function whCsBrkHtml(F){ return F.brk ? `<b>${escapeHtml(whCsNum(F.brk))} DPS</b> on one ship (${escapeHtml(`wave ${F.brkAt + 1}`)})` : 'no repairs worth breaking'; }
+function whCsGasTxt(s){ return (s.gas || []).map(([n, u]) => `${n.replace(/^Fullerite-/, '')} × ${whCsNum(u)}`).join(' · '); }
 function whCsKeyHtml(s, F){
-  return `<dl class="wh-cs-k"><dt>Hardest wave</dt><dd><b>${escapeHtml(whCsNum(F.peak))} DPS</b> (${escapeHtml(`wave ${F.pk + 1}`)}), all four damage types</dd>`
+  return `<dl class="wh-cs-k">${s.gas ? `<dt>Gas</dt><dd>${escapeHtml(whCsGasTxt(s))}</dd>` : ''}<dt>Hardest wave</dt><dd><b>${escapeHtml(whCsNum(F.peak))} DPS</b> (${escapeHtml(`wave ${F.pk + 1}`)}), all four damage types</dd>`
     + `<dt>To break reps</dt><dd>${whCsBrkHtml(F)}</dd><dt>HP in all</dt><dd>${escapeHtml(whCsK(F.ehp))}</dd><dt>Blue loot</dt><dd>${escapeHtml(whCsK(s.isk))} ISK</dd></dl>`;
 }
 function whCsSiteHtml(s, F){ return whCsKeyHtml(s, F) + whCsYouHtml(s, F) + whCsSumHtml(s, F) + '<div class="wh-sub">How to run it</div>' + whCsHowHtml(s, F); }
 function whCsBodyHtml(s, F){ return whCs.view === 'trig' ? whCsTrigHtml(s, F) : whCsSiteHtml(s, F); }
 function whCsDetHtml(){
-  const s = whCs.data.sites.find(x => x.n === whCs.pick);
+  const s = whCsPicked();
   if(!s) return '<div class="wh-cs-det"><span class="wh-note">Pick a site for its waves, what it takes and how to run it.</span></div>';
   const F = whCsSite(s);
   return `<div class="wh-cs-det">${whCsBackHtml()}${whCsDetHeadHtml(s)}${whCsBodyHtml(s, F)}${whCsSrcHtml(s)}</div>`;
@@ -40244,13 +40283,228 @@ function whCsClick(b){
   if(d.whCsSite){ whCs.pick = d.whCsSite; whCsPaint(); return true; }
   if(d.whCsView){ whCs.view = d.whCsView; whCsPaint(); return true; }
   if(d.whCsBack !== undefined){ whCs.pick = ''; whCsPaint(); return true; }
+  if(d.whCsFit !== undefined){ whFcMenu(b); return true; }   // 116: the picker (the shared menu)
+  if(d.whCsUse !== undefined){ whFcPaste(b); return true; }
   return false;
 }
 function whCsInput(f){
   const v = Math.round(Number(f.value)); if(!(v > 0)) return;
   whCsDps(); whCs.dps[whCs.cls] = Math.min(v, 999999); whPut(WH_CS_KEY, Object.assign({v: 1}, whCs.dps));
-  const s = whCs.data.sites.find(x => x.n === whCs.pick), o = f.closest('.wh-cs-you'); if(!s || !o) return;
-  const n = document.createElement('div'); n.innerHTML = whCsYouHtml(s, whCsSite(s)); o.querySelector('[data-wh-cs-res]').replaceWith(n.querySelector('[data-wh-cs-res]'));
+  const s = whCsPicked(), o = f.closest('.wh-cs-you'), res = o && o.querySelector('[data-wh-cs-res]'); if(!s || !res) return;
+  res.textContent = whCsDpsResTxt(whCsSite(s));
+}
+// ---- delivery 2 (build queue 116; roadmap/combat-sites-d2-plan.md, mockup Claude outputs/combat_sites_fit_mockup.html; the owner: "any chance we
+// could let users pick or provide a fit to find out if it will be sufficient for the site", answers E1-E8, D1-D12, the build review R1-R6).
+// The core (npc*, E6 "Yes, any NPC's stats"): an NPC is the data file's ship {n, dt [em, th, ki, ex] DPS, L [[HP, 4 resonances] shield, armour,
+// hull], rep (its own armour HP/s), rr (the remote armour HP/s it gives), na / nc (neut GJ a cycle, cycle ms), scr}. Raw damage both ways (the
+// owner, 2026-12-12: "Raw damage + a note"): no signature, speed, tracking or explosion. This is the page's own model, not a pyfa number
+// (DEVIATIONS.md section 3); only the capacitor is pyfa's own simulation (capSimPyfa with pyfa's startingCapacity and reload).
+const NPC_STUCK_LOOK = 600;   // a wave you can't finish: is your tank still there after another 10 minutes?
+const NPC_PULSED = ['Smart Bomb', 'Propulsion Module'];   // D9 (Q3 "Leave them out (Recommended)"): pulsed, so left off the capacitor
+const NPC_NEUT_RELOAD_MS = 1e12;   // R1: a Sleeper's neut is a clip of its cycles until it dies, then a "reload" longer than any wave
+function npcRegen(C, rechargeMs, c, sec){ return Math.pow(1 + (Math.sqrt(Math.max(0, c) / C) - 1) * Math.exp(-sec * 5000 / rechargeMs), 2) * C; }   // pyfa's own step (eos/capSim.py)
+// You, from the fit's estimate with its saved module states (as the matchup board): damage by type, the capacitor's inputs, the tank.
+function npcYou(f, drones){
+  const est = f.estimate, app = est.application || {weapons: []}, out = {em: 0, therm: 0, kin: 0, exp: 0};
+  const add = (t) => { for(const d of DMG) out[d] += (t || {})[d] || 0; };
+  let droneDps = 0;
+  for(const w of app.weapons || []) add(w.typeDps);
+  for(const x of app.fighters || []) add(x.typeDps);
+  for(const d of app.drones || []){ droneDps += d.dps; if(drones) add(d.typeDps); }   // E5: they count; the note says Sleepers shoot them
+  // D10 (Q6 "Highest, named (Recommended)"): guns with no charge loaded (crystals or ammo only in cargo, as EVE's Fitting-window copy often
+  // gives) take the Fit Analyzer's own cargo guess (est.ammoEstimates, low to high), the highest, spread evenly over the four types (Sleeper
+  // armour is near omni). Found by the owner 2026-12-20: without it a Paladin read 150 DPS (application.weapons holds loaded guns only).
+  const ae = est.ammoEstimates || [], ammo = ae.length ? ae[ae.length - 1] : null;
+  if(ammo){ const extra = Math.max(0, ammo.dps - (est.dpsFixed || 0)); for(const d of DMG) out[d] += extra / 4; }
+  const pt = est.projectedTarget, ewr = pt && pt.resist ? pt.resist[PROJ_TARGET_ATTRS.energyWarfareResistance] : undefined;
+  // the capacitor: the fit's best case less what you pulse (D9), the cargo guess's own capNeedBonus on the guns it is for (R5, as pyfa's
+  // ammoInfluenceCapNeed does for a loaded charge)
+  const si0 = est.capacitor && est.capacitor.simInputs, who0 = si0 && si0.bestWho && si0.bestWho.length === si0.best.length ? si0.bestWho : null;
+  let si = null; const pulsed = {sb: 0, prop: 0};
+  if(si0 && si0.capacity > 0 && si0.rechargeMs > 0){
+    const best = [], who = [];
+    si0.best.forEach((d, k) => {
+      const w = who0 ? who0[k] : {};
+      if(NPC_PULSED.includes(w.grp)){ if(w.grp === 'Smart Bomb') pulsed.sb++; else pulsed.prop++; return; }
+      const x = d.slice();
+      if(ammo && w.turret && w.noCharge && (ammo.weaponIds || []).includes(w.tid) && x[1] > 0) x[1] *= 1 + (ammo.capNeedBonus || 0) / 100;
+      best.push(x); who.push(w);
+    });
+    si = {capacity: si0.capacity, rechargeMs: si0.rechargeMs, best, who};
+  }
+  return {est, out, ammo, dps: DMG.reduce((s, d) => s + out[d], 0), droneDps, mwd: !!(pt && pt.variants && pt.variants.propKind === 'mwd'),
+    prop: pt && pt.variants ? pt.variants.propKind : null, ewr: ewr === undefined ? 1 : ewr, si, pulsed, def: ttkDefense(est, Infinity)};
+}
+function npcInc(L){ const o = {em: 0, therm: 0, kin: 0, exp: 0}; for(const s of L) DMG.forEach((d, i) => { o[d] += s.dt[i]; }); return o; }
+// how long you take to kill one NPC while its own repairer and the other living ships' remote repairs work on its armour (an upper bound, as 106's)
+function npcKillSec(you, s, rr){
+  let t = 0;
+  for(let k = 0; k < 3; k++){
+    const [hp, res] = s.L[k]; if(!(hp > 0)) continue;
+    const eff = DMG.reduce((a, d, i) => a + you.out[d] * res[i], 0), net = eff - (k === 1 ? s.rep + rr : 0);
+    if(!(net > 0)) return Infinity;
+    t += hp / net;
+  }
+  return t;
+}
+// the capacitor over one wave: ONE pyfa simulation (the plan's 4.3) from the level the wave before left, your drains all wave, each Sleeper's
+// neut a clip that runs out when it dies (R1: pyfa's reload on, so its clip counts; the fit's own drains have none). {empty: seconds into the
+// wave or null, end: the level at the wave's end, low: the lowest it reached}. R2 (the owner: "i'd keep the prototype's refill for now"):
+// a run that stops before the wave's end refills with nothing running to the end.
+function npcCapRun(si, drains, start, sec){
+  if(!si) return {empty: null, end: 0, low: 0, none: true};
+  const all = [...si.best, ...drains], C = si.capacity;
+  if(!all.length) return {empty: null, end: npcRegen(C, si.rechargeMs, start, sec), low: start, none: !si.best.length};
+  const r = capSimPyfa(C, si.rechargeMs, all, Math.max(1, Math.round(sec * 1000)), {start, reload: true, ends: true});
+  if(r.ended === 'empty') return {empty: r.timeToEmptyExactSec, end: 0, low: 0};
+  return {empty: null, end: npcRegen(C, si.rechargeMs, r.capEnd, Math.max(0, sec - r.capAtMs / 1000)), low: r.capLow};
+}
+function npcTankRun(def, st, typed, t, t1, capSec){   // st {k, hp[], t0[], low: [layer, fraction]}; the time the hull went, or null
+  while(st.k < def.layers.length){
+    const l = def.layers[st.k];
+    if(!(l.hp > 0) || st.hp[st.k] <= 0){ st.k++; if(st.k < def.layers.length) st.t0[st.k] = t; continue; }
+    const inc = DMG.reduce((s, d) => s + (typed[d] || 0) * (l.res[d] === undefined ? 1 : l.res[d]), 0);
+    const r = ttkLayerRun(l, st.hp[st.k], inc, t, t1, capSec, st.t0[st.k]);
+    st.hp[st.k] = r.hp; t = r.t;
+    const fr = r.hp / l.hp; if(st.k > st.low[0] || (st.k === st.low[0] && fr < st.low[1])) st.low = [st.k, fr];
+    if(r.hp > 0) return null;
+    if(st.k === def.layers.length - 1) return t;
+  }
+  return t;
+}
+// one wave in kill order (whCsOrder; a range counts its top, the worst case); HP full at its start, the capacitor from the wave before (E3)
+function npcWave(you, ships, cap){
+  const def = you.def, st = {k: 0, hp: def.layers.map(l => l.hp), t0: def.layers.map(() => 0), low: [0, 1]};
+  const seg = []; let t = 0, stuck = null, scram = false;   // 1. the kill times (your damage doesn't use the capacitor here)
+  for(let j = 0; j < ships.length; j++){
+    const alive = ships.slice(j), tgt = alive[0], rr = alive.slice(1).reduce((s, x) => s + x.rr, 0);
+    scram = scram || alive.some(x => x.scr === 2);
+    const dur = npcKillSec(you, tgt, rr), t1 = t + (dur === Infinity ? NPC_STUCK_LOOK : dur);
+    seg.push({t, t1, alive}); if(dur === Infinity){ stuck = tgt; break; } t = t1;
+  }
+  const end = seg.length ? seg[seg.length - 1].t1 : 0;
+  const drains = [];   // 2. every cycle lands (E7), through your neut resistance; identical ones fire together (disableStagger, R1)
+  ships.forEach((x, j) => { if(!x.na || !x.nc) return; const die = j < seg.length ? seg[j].t1 : end;
+    drains.push([x.nc, x.na * you.ewr, Math.max(1, Math.ceil(die * 1000 / x.nc - 1e-9)), true, NPC_NEUT_RELOAD_MS, false]); });
+  const c = npcCapRun(you.si, drains, cap, end), capSec = c.empty === null ? Infinity : c.empty;
+  for(let i = 0; i < seg.length; i++){   // 3. the tank, segment by segment, with the capacitor's own empty time
+    const dead = npcTankRun(def, st, npcInc(seg[i].alive), seg[i].t, seg[i].t1, capSec);
+    if(dead !== null) return {dead, at: i, low: st.low, cap: c.empty === null ? c.end : 0, capLow: c.low, capEmpty: c.empty, scram, capNone: !!c.none};
+  }
+  const r = {low: st.low, cap: c.empty === null ? c.end : 0, capLow: c.low, capEmpty: c.empty, scram, capNone: !!c.none};
+  return stuck ? Object.assign(r, {stuck, at: seg.length - 1}) : Object.assign(r, {clear: end});
+}
+// D11 (Q8 "Yes (Recommended)"; the owner turns one repairer off for a neuting Sleeper): you without one copy of the capacitor repairer that
+// costs the most capacitor per HP (not an ASB or an Ancillary Armor Repairer on its charges); null when there's none
+function npcOneOff(you){
+  if(!you.si) return null;
+  let best = null;
+  you.def.layers.forEach((l, li) => (l.reps || []).forEach((r, ri) => {
+    if(r.asb || r.aar || !(r.qty >= 1) || !(r.rate > 0) || r.moduleId === undefined) return;
+    const k = you.si.who.findIndex(w => w.tid === r.moduleId); if(k < 0) return;
+    const d = you.si.best[k], cost = (d[1] / (d[0] / 1000)) / (r.rate / r.qty);
+    if(!best || cost > best.cost) best = {li, ri, k, cost, name: r.name};
+  }));
+  if(!best) return null;
+  const layers = you.def.layers.map((l, li) => li !== best.li ? l : Object.assign({}, l, {reps: l.reps.map((r, ri) => ri !== best.ri ? r
+    : Object.assign({}, r, {rate: r.rate * (r.qty - 1) / r.qty, qty: r.qty - 1}))}));
+  const keep = (x, k) => k !== best.k;
+  return Object.assign({}, you, {def: Object.assign({}, you.def, {layers}), si: Object.assign({}, you.si, {best: you.si.best.filter(keep), who: you.si.who.filter(keep)}), off: best.name});
+}
+function npcShips(w, ship){ const L = []; for(const [, hi, i] of whCsOrder(w)) for(let n = 0; n < hi; n++) L.push(ship(i)); return L; }
+// every wave (not the escalations), the capacitor carried (E3); a wave whose capacitor runs dry is tried once more with one repairer off (D11)
+function npcSite(you, waves, ship){
+  let cap = you.si ? you.si.capacity : 0;
+  const one = npcOneOff(you);
+  return waves.map(w => {
+    const ships = npcShips(w, ship);
+    let r = npcWave(you, ships, cap);
+    if(r.capEmpty !== null && one){ const r2 = npcWave(one, ships, cap); if(r2.dead === undefined && !r2.stuck && r2.capEmpty === null) r = Object.assign(r2, {oneOff: one.off}); }
+    cap = r.capEmpty !== null ? 0 : r.cap;
+    return r;
+  });
+}
+// ---- the guide's side (whFc*)
+function whFcPick(){ if(whCs.fit === undefined) whCs.fit = myShip.rec ? myShip.rec.id : ''; return whCs.fit; }   // E4: the ship in use, else Your DPS
+function whFcRec(){ const id = whFcPick(); return id && id !== 'paste' ? myShip.list.find(r => r.id === id) || null : null; }
+function whFcRecLabel(r){ return r.fitName ? `${r.shipName} · ${r.fitName}` : r.shipName; }
+function whFcLabel(){ const r = whFcRec(); return whCs.fit === 'paste' ? (whCs.fitF && whCs.fitF.csTitle ? whCs.fitF.csTitle : 'Paste a fit') : r ? whFcRecLabel(r) : 'Your DPS'; }
+function whFcSet(f){ whCs.fitF = f; whCs.fitYou = null; whCs.fitRes = new Map(); }
+async function whFcLoad(){   // one try per pick (the second mockup retried on every paint: 323 ESI requests in 4 s with ESI refusing)
+  const r = whFcRec(); if(!r || whCs.fitBusy || whCs.fitTried === r.id) return;
+  whCs.fitBusy = true; whCs.fitErr = ''; whCs.fitTried = r.id;
+  try{ const {f} = await myShipBuild(r); if(whCs.fit === r.id) whFcSet(f); }
+  catch(e){ if(whCs.fit === r.id){ whCs.fitErr = withCode(`Your fit couldn’t be worked out (${errorCodeOf(e)}: ${e.message}). Pick it again to retry.`, 'MYSHIP-02'); whFcSet(null); } }
+  whCs.fitBusy = false; whCsPaint();
+}
+function whFcYou(){ if(!whCs.fitYou && whCs.fitF) whCs.fitYou = npcYou(whCs.fitF, true); return whCs.fitYou; }
+function whFcRun(s){   // one result per fit, site and class (the Site view and every wave's line share it)
+  const k = `${s.n}|${s.c}`; if(!whCs.fitRes) whCs.fitRes = new Map();
+  if(!whCs.fitRes.has(k)) whCs.fitRes.set(k, npcSite(whFcYou(), s.w, whCsShip));
+  return whCs.fitRes.get(k);
+}
+const whFcLayer = ['shield', 'armor', 'hull'];
+function whFcLowTxt(low){ return low[0] === 0 && low[1] > 0.995 ? 'shield untouched' : `${whFcLayer[low[0]]} down to ${Math.round(low[1] * 100)}%`; }
+function whFcCapPct(r, you){ return you.si ? Math.round(r.capLow / you.si.capacity * 100) : 0; }
+function whFcOffTxt(r, you){ return `turn one repairer off for the neuts: holds, capacitor lowest ${whFcCapPct(r, you)}%`; }
+function whFcWaveTxt(r, you){
+  if(r.dead !== undefined) return `breaks at ${ttkClock(r.dead)}`;
+  if(r.stuck) return `can’t break the ${r.stuck.n}’s repairs`;
+  if(r.oneOff) return whFcOffTxt(r, you);
+  return `holds (${whFcLowTxt(r.low)}) · clears in ${ttkClock(r.clear)}`;
+}
+function whFcBad(r){ return r.dead !== undefined || !!r.stuck; }
+function whFcYwHtml(R, k){
+  const r = R[k]; if(!r) return '';
+  const prev = R.slice(0, k).some(whFcBad), bad = !prev && whFcBad(r);
+  const t = prev ? 'You: not reached (an earlier wave stops you)' : `You: ${whFcWaveTxt(r, whFcYou())}`;
+  return `<div class="${escapeHtml(bad ? 'wh-cs-yw bad' : 'wh-cs-yw')}">${escapeHtml(t)}</div>`;
+}
+// D4: one verdict by the first wave that stops you (nothing after it), then the capacitor, the one-repairer-off waves, the MWD and scrams, Vast's wave 2
+function whFcVerdict(s, you, R){
+  const bad = R.findIndex(whFcBad), upto = bad < 0 ? R : R.slice(0, bad + 1), out = [];
+  if(bad < 0) out.push(`Holds every wave; about ${Math.max(1, Math.round(R.reduce((a, r) => a + (r.clear || 0), 0) / 60))} min of shooting.`);
+  else if(R[bad].stuck) out.push(`Can’t finish wave ${bad + 1}: the ${R[bad].stuck.n}’s repairs outheal you.`);
+  else out.push(`Breaks in wave ${bad + 1} at ${ttkClock(R[bad].dead)}.`);
+  upto.forEach((r, k) => { if(r.oneOff && !whFcBad(r)) out.push(`Wave ${k + 1}: ${whFcOffTxt(r, you)}.`); });
+  const dry = upto.findIndex(r => r.capEmpty !== null);
+  if(you.si && !upto.every(r => r.capNone)){
+    if(dry >= 0) out.push(`Capacitor runs dry in wave ${dry + 1} at ${ttkClock(R[dry].capEmpty)}.`);
+    else { const lo = Math.min(...upto.filter(r => !r.oneOff).map(r => r.capLow).concat([you.si.capacity])) / you.si.capacity; if(lo < 0.995) out.push(`Capacitor lowest about ${Math.round(lo * 100)}%.`); }
+  }
+  const sw = upto.map((r, k) => r.scram ? k + 1 : 0).filter(Boolean);
+  if(you.mwd && sw.length) out.push(`Scrams in ${whCsWv(sw)} switch your MWD off.`);
+  if(s.unk && bad < 0) out.push(`Wave ${s.w.length + 1}: ships not reported.`);   // D8: Vast Frontier Reservoir
+  return out.join(' ');
+}
+function whFcNoteTxt(you){
+  const n = ['Raw damage both ways: big guns do less to Sleeper frigates than this says.'];
+  if(you.droneDps > 0) n.push(`Sleepers shoot drones: ${whCsNum(you.droneDps)} of your DPS is drones.`);
+  const p = you.pulsed, w = [];   // D9
+  if(p.sb) w.push(p.sb === 1 ? 'a smartbomb' : `${p.sb} smartbombs`);
+  if(p.prop) w.push(p.prop > 1 ? `your ${p.prop} propulsion modules` : you.prop === 'mwd' ? 'your microwarpdrive' : you.prop === 'afterburner' ? 'your afterburner' : 'your propulsion module');
+  if(w.length) n.push(`Not counted on the capacitor: ${w.join(', ')} (you pulse ${p.sb + p.prop === 1 ? 'it' : 'them'}).`);
+  return n.join(' ');
+}
+function whFcBtnHtml(){ return `<button type="button" class="wh-mapb" data-wh-cs-fit aria-haspopup="menu" title="Check a saved fit or a pasted one against these Sleepers"><span>${escapeHtml(whFcLabel())}</span>${SH_CHEV}</button>`; }   // the map switcher's look (rule A: a pick, not an action)
+function whFcPasteHtml(){
+  return whCs.paste ? `<div class="wh-cs-paste"><textarea rows="4" spellcheck="false" data-wh-cs-paste aria-label="Paste a fit" placeholder="Paste a fit from EVE’s Fitting window or pyfa (EFT). Used here, not saved.">${escapeHtml(whCs.pasteText)}</textarea><button type="button" data-wh-cs-use>Use this fit</button></div>` : '';
+}
+function whFcMenu(b){   // D1: Your DPS, every My Fit (most recently used first, "in use", a tick on the pick), Paste a fit…
+  const r = b.getBoundingClientRect(), cur = whFcPick();
+  const pick = (v) => () => { whCs.fit = v; whCs.fitTried = null; whCs.fitErr = ''; whCs.paste = v === 'paste'; whFcSet(null); whCsPaint(); };
+  const items = [{label: 'Your DPS (type it)', on: !cur, act: pick('')}]
+    .concat(myShipSorted().map(x => ({label: whFcRecLabel(x), sub: myShip.rec && myShip.rec.id === x.id ? 'in use' : '', on: cur === x.id, act: pick(x.id)})))
+    .concat([{label: 'Paste a fit…', on: cur === 'paste', act: pick('paste')}]);
+  ctxMenuOpen({name: 'Check a fit', sub: 'against these Sleepers', items, x: r.left, y: r.bottom + 4, opener: b});
+}
+function whFcPaste(b){   // D3: worked out, used, never saved (My Fits unchanged); a failed paste shows the parser's own code
+  const ta = b.parentNode.querySelector('[data-wh-cs-paste]'); whCs.pasteText = ta ? ta.value : '';
+  whCs.fitBusy = true; whCs.fitErr = ''; whCsPaint();
+  buildFitFromEft(whCs.pasteText).then(({f, parsed}) => {
+    if(whCs.fit !== 'paste') return;
+    f.csTitle = `${parsed.shipName}${parsed.fitName ? ' · ' + parsed.fitName : ''} (pasted)`; whFcSet(f); whCs.paste = false;
+  }, (e) => { if(whCs.fit === 'paste') whCs.fitErr = withCode(e.message, errorCodeOf(e)); }).finally(() => { whCs.fitBusy = false; whCsPaint(); });
 }
 // ==== combat sites guide end ====
 // ==== SHARED MAPS (build queue 090, delivery 1b: the page side; plan roadmap/shared-maps-1b-plan.md, mockup Claude outputs/shared_maps_mockup.html;
