@@ -182,6 +182,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #204 Dropping an overtaken async build's result isn't enough: its caller still draws the state it was overtaken in.
 - #205 A plan that takes a piece of the page out names only what it was for: list everything it also carried (an error and its Retry, a note about a cap, an extra request it made) and decide each.
 - #206 A prototype's rule ported into a case the prototype never met: the plan's new case needs its own data in the check, or the old rule's arithmetic decides it.
+- #207 A plan's model that leans on a setting the locked port hard-codes: the prototype ran a different model from the one its plan describes (pyfa's reload off, so every Sleeper neut ran all wave), and its numbers came from that. Read the port's fixed settings before trusting a prototype's figures.
 
 **Checks and test machinery**
 
@@ -3374,3 +3375,16 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **Do this instead:** when a plan extends a prototype's rule, follow every value the rule feeds (here the start time and the count, not only the
   stop) through the new case, and give the new case its own made-up data and a mutant in the check. See also #114, #177.
 
+## 207. A plan's model that leans on a setting the locked port hard-codes
+
+- **What happened (build queue 116, the build review, 2026-12-20):** the plan said each Sleeper's neut ran out when that Sleeper died, written as
+  pyfa's own clip model (a clip of its cycles until the kill, a reload longer than the wave), and its prototype passed the neuts that way to a copy
+  of `capSimPyfa`. The port runs with pyfa's `reload` off (`const reload = false`, as pyfa's Fit.__runCapSim does by default), and pyfa then clears
+  every clip but an injector's (`if not self.reload and not isInjector: clipSize = 0`). So in the prototype every neut ran the whole wave, and the
+  numbers the owner judged the mockup by (his own fit among them) came from that harsher model, not the plan's. Nothing failed: the copy did what
+  pyfa does with those arguments.
+- **How it was caught:** reading the port's own body for each argument the plan's model needs, before building on it.
+- **Do this instead:** when a plan's model relies on a locked port (PYFA CORE) doing something with its inputs, find each setting the port fixes
+  (here `reload`, the stagger of identical modules, the early stop when stable) and check the model survives each; say in the review which of the
+  prototype's figures will move. The fix belongs in the port as pyfa's own option (pyfa has `CapSimulator.reload`), verified against pyfa with it
+  on, never as a guess around it. See also #25, #206.

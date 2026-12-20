@@ -1,0 +1,8 @@
+  /* combat sites guide, delivery 2 (PROTOTYPE): the fit picker, the paste box, the per-wave "You:" line */
+  /* the build adds .wh-cs-you .wh-mapb to the map switcher's own rules (.wh-topl .wh-mapb ~3480); copied here for the prototype */
+  .wh-cs-you .wh-mapb{display:inline-flex; align-items:center; gap:7px; max-width:100%; min-height:32px; padding:0 10px; border:1px solid var(--line); border-radius:6px; background:rgba(18,23,28,.9); color:var(--heading); font:600 13px var(--sans); white-space:nowrap; cursor:pointer;}
+  .wh-cs-you .wh-mapb:hover, .wh-cs-you .wh-mapb[aria-expanded="true"]{border-color:var(--cyan);}
+  .wh-cs-you .wh-cs-p{flex-basis:100%; margin:0;}
+  .wh-cs-paste{flex-basis:100%; display:flex; flex-direction:column; gap:6px;} .wh-cs-paste textarea{width:100%; box-sizing:border-box; font:12px var(--mono);} .wh-cs-paste button{align-self:flex-start;}
+  .wh-cs-yw{font:12px var(--sans); color:var(--text); padding:2px 0 0;} .wh-cs-yw.bad{color:var(--danger);}
+  @media (max-width:699px){ .wh-cs-you .wh-mapb, .wh-cs-paste button{min-height:44px;} }

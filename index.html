@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-g8Eu1DAPzAbjk+cDtIvjUoGaS1KgExCBLylFEJPzKpY='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Kq1076QG3Tqne1ZFOs4tulA10rW/7qX89yXn8OoXzjI='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3589,7 +3589,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.20.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.20.2</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -40177,6 +40177,10 @@ function whCsKindHtml(k){
 }
 function whCsKindsHtml(){ return ['a', 'd', 'r', 'g'].map(whCsKindHtml).join(''); }
 function whCsListHtml(){ return `<div class="wh-cs-list">${whCsKindsHtml()}</div>`; }
+function whCsDpsFieldHtml(pick, F){   // D2: Your DPS picked, today's field and its line
+  return pick ? '' : `<label>DPS <input type="text" inputmode="numeric" maxlength="6" spellcheck="false" data-wh-cs-dps value="${escapeHtml(String(whCsDps()))}" aria-label="Your DPS"></label><span class="wh-note" data-wh-cs-res>${escapeHtml(whCsDpsResTxt(F))}</span>`;
+}
+function whFcErrHtml(pick){ return pick && whCs.fitErr ? `<span class="wh-note">${escapeHtml(whCs.fitErr)}</span>` : ''; }   // a paste that failed (FIT-0x)
 function whCsDpsResTxt(F){
   const d = whCsDps(), min = F.ehp / d / 60, held = F.W.map((x, k) => x.brk > d ? k + 1 : 0).filter(Boolean);
   const t = `Clears in about ${min < 1 ? 'a minute' : Math.round(min) + ' min'} of shooting`;
@@ -40186,7 +40190,7 @@ function whCsDpsResTxt(F){
 function whCsYouHtml(s, F){
   const pick = whFcPick();
   if(!pick || (pick === 'paste' && !whCs.fitF && !whCs.fitBusy)){
-    return `<div class="wh-cs-you">${whFcBtnHtml()}${pick && whCs.fitErr ? `<span class="wh-note">${escapeHtml(whCs.fitErr)}</span>` : ''}${pick ? '' : `<label>DPS <input type="text" inputmode="numeric" maxlength="6" spellcheck="false" data-wh-cs-dps value="${escapeHtml(String(whCsDps()))}" aria-label="Your DPS"></label><span class="wh-note" data-wh-cs-res>${escapeHtml(whCsDpsResTxt(F))}</span>`}${whFcPasteHtml()}</div>`;
+    return `<div class="wh-cs-you">${whFcBtnHtml()}${whFcErrHtml(pick)}${whCsDpsFieldHtml(pick, F)}${whFcPasteHtml()}</div>`;
   }
   if(!whCs.fitF || whCs.fitBusy){
     if(!whCs.fitBusy && pick !== 'paste' && whCs.fitTried !== pick) whFcLoad();   // one try per pick: a failure waits for the next pick
@@ -40240,16 +40244,16 @@ function whCsRowHtml([lo, hi, i, tr], rand){
   return `<li>${escapeHtml(`${whCsN(lo, hi)}× ${s.n}`)} <span>${escapeHtml(`${WH_CS_SZ[s.c]} · ${whCsNum(s.dps)} DPS · ${whCsK(s.ehp)} HP each`)}</span>${whCsTagsHtml(s)}${whCsTrgHtml(tr, rand)}</li>`;
 }
 function whCsRowsHtml(w, rand){ return whCsOrder(w).map(l => whCsRowHtml(l, rand)).join(''); }
-function whCsWaveHtml(w, k, F, head, rand, yw){   // yw (116): the wave's "You:" line, as HTML, or ''
+function whCsWaveHtml(w, k, F, head, rand, R){   // R (116): the fit check's waves, for this wave's "You:" line (none for escalations)
   const x = whCsWave(w), rep = x.brk ? ` · reps need ${whCsNum(x.brk)} DPS` : '';
-  return `<div class="wh-cs-w"><div class="wh-cs-wh">${escapeHtml(head)}<span>${escapeHtml(`${whCsNum(x.dps)} DPS · ${whCsK(x.ehp)} HP${rep}`)}</span></div>${yw || ''}<ol class="wh-cs-ol">${whCsRowsHtml(w, rand)}</ol></div>`;
+  return `<div class="wh-cs-w"><div class="wh-cs-wh">${escapeHtml(head)}<span>${escapeHtml(`${whCsNum(x.dps)} DPS · ${whCsK(x.ehp)} HP${rep}`)}</span></div>${whFcYwHtml(R, k)}<ol class="wh-cs-ol">${whCsRowsHtml(w, rand)}</ol></div>`;
 }
 function whCsTrigHtml(s, F){
   const out = [];
   if(s.rand) out.push('<span class="wh-note">Triggers are random here: kill in this order anyway.</span>');
   else out.push('<span class="wh-note">Kill order: scram, web and neut first, then remote repairers, then the most damage; the trigger last.</span>');
   const R = whCs.fitF && !whCs.fitBusy ? whFcRun(s) : null;   // 116 (D5): a fit picked: each wave's "You:" line; capital escalations get none
-  s.w.forEach((w, k) => { out.push(whCsWaveHtml(w, k, F, `Wave ${k + 1}`, s.rand, R ? whFcYwHtml(R, k) : '')); const a = s.act.find(([n]) => n === k); if(a) out.push(`<span class="wh-note">${escapeHtml(`Then: ${a[1]}.`)}</span>`); });
+  s.w.forEach((w, k) => { out.push(whCsWaveHtml(w, k, F, `Wave ${k + 1}`, s.rand, R)); const a = s.act.find(([n]) => n === k); if(a) out.push(`<span class="wh-note">${escapeHtml(`Then: ${a[1]}.`)}</span>`); });
   s.esc.forEach((w, k) => out.push(whCsWaveHtml(w, k, F, `${k ? '2nd' : '1st'} capital escalation`, true)));
   return out.join('');
 }
@@ -40258,9 +40262,10 @@ function whCsViewsHtml(){ return [['site', 'Site'], ['trig', 'Triggers']].map(wh
 function whCsBackHtml(){ return `<button type="button" class="wh-cs-back" data-wh-cs-back>‹ All ${escapeHtml(whCs.cls.toUpperCase())} sites</button>`; }
 function whCsDetHeadHtml(s){ return `<div class="wh-cs-h">${escapeHtml(s.n)}<span class="wh-sc d-x">${escapeHtml(WH_CS_KIND[s.k][1])}</span><div class="dmg-seg hm-seg" role="group" aria-label="View">${whCsViewsHtml()}</div></div>`; }
 function whCsBrkHtml(F){ return F.brk ? `<b>${escapeHtml(whCsNum(F.brk))} DPS</b> on one ship (${escapeHtml(`wave ${F.brkAt + 1}`)})` : 'no repairs worth breaking'; }
+function whCsGasRowHtml(s){ return s.gas ? `<dt>Gas</dt><dd>${escapeHtml(whCsGasTxt(s))}</dd>` : ''; }   // Q4: a gas site's gas first
 function whCsGasTxt(s){ return (s.gas || []).map(([n, u]) => `${n.replace(/^Fullerite-/, '')} × ${whCsNum(u)}`).join(' · '); }
 function whCsKeyHtml(s, F){
-  return `<dl class="wh-cs-k">${s.gas ? `<dt>Gas</dt><dd>${escapeHtml(whCsGasTxt(s))}</dd>` : ''}<dt>Hardest wave</dt><dd><b>${escapeHtml(whCsNum(F.peak))} DPS</b> (${escapeHtml(`wave ${F.pk + 1}`)}), all four damage types</dd>`
+  return `<dl class="wh-cs-k">${whCsGasRowHtml(s)}<dt>Hardest wave</dt><dd><b>${escapeHtml(whCsNum(F.peak))} DPS</b> (${escapeHtml(`wave ${F.pk + 1}`)}), all four damage types</dd>`
     + `<dt>To break reps</dt><dd>${whCsBrkHtml(F)}</dd><dt>HP in all</dt><dd>${escapeHtml(whCsK(F.ehp))}</dd><dt>Blue loot</dt><dd>${escapeHtml(whCsK(s.isk))} ISK</dd></dl>`;
 }
 function whCsSiteHtml(s, F){ return whCsKeyHtml(s, F) + whCsYouHtml(s, F) + whCsSumHtml(s, F) + '<div class="wh-sub">How to run it</div>' + whCsHowHtml(s, F); }
@@ -40301,7 +40306,7 @@ function whCsInput(f){
 // (DEVIATIONS.md section 3); only the capacitor is pyfa's own simulation (capSimPyfa with pyfa's startingCapacity and reload).
 const NPC_STUCK_LOOK = 600;   // a wave you can't finish: is your tank still there after another 10 minutes?
 const NPC_PULSED = ['Smart Bomb', 'Propulsion Module'];   // D9 (Q3 "Leave them out (Recommended)"): pulsed, so left off the capacitor
-const NPC_NEUT_RELOAD_MS = 1e12;   // R1: a Sleeper's neut is a clip of its cycles until it dies, then a "reload" longer than any wave
+const NPC_NEUT_RELOAD_MS = 1e12;   // R1: a Sleeper's neut is a clip of its cycles until it dies, then a "reload" longer than any wave; only with pyfa's reload on (LESSON #207)
 function npcRegen(C, rechargeMs, c, sec){ return Math.pow(1 + (Math.sqrt(Math.max(0, c) / C) - 1) * Math.exp(-sec * 5000 / rechargeMs), 2) * C; }   // pyfa's own step (eos/capSim.py)
 // You, from the fit's estimate with its saved module states (as the matchup board): damage by type, the capacitor's inputs, the tank.
 function npcYou(f, drones){
@@ -40455,7 +40460,7 @@ function whFcWaveTxt(r, you){
 }
 function whFcBad(r){ return r.dead !== undefined || !!r.stuck; }
 function whFcYwHtml(R, k){
-  const r = R[k]; if(!r) return '';
+  const r = R && R[k]; if(!r) return '';
   const prev = R.slice(0, k).some(whFcBad), bad = !prev && whFcBad(r);
   const t = prev ? 'You: not reached (an earlier wave stops you)' : `You: ${whFcWaveTxt(r, whFcYou())}`;
   return `<div class="${escapeHtml(bad ? 'wh-cs-yw bad' : 'wh-cs-yw')}">${escapeHtml(t)}</div>`;
