@@ -36,11 +36,32 @@ for (const [fid, fit] of Object.entries(golden)) {
     cases.push({ id, capacity: si.capacity, rechargeMs: si.rechargeMs, drains: si[v] });
     jsResults[id] = sb.capSimPyfa(si.capacity, si.rechargeMs, si[v]);
   }
+  // build queue 116 (the combat sites guide's fit check): pyfa's startingCapacity, reload and t_max, and where the run
+  // stopped (capEnd, capAtMs, ended). Each fit's best case from part-full, then with clipped incoming drains (a Sleeper's
+  // neut runs out when it dies: its clip is its cycles until then, its reload longer than the run), identical ones both
+  // staggered and not, so pyfa's stagger with reload on is held too.
+  if (si.capacity > 0 && si.rechargeMs > 0) {
+    const C = si.capacity, nA = [10000, C * 0.06, 7, true, 1e12, false], nB = [10000, C * 0.09, 13, true, 1e12, false];
+    const extra = [
+      { k: 'half', start: C * 0.5 },
+      { k: 'low5m', start: C * 0.2, tMaxMs: 300000 },
+      { k: 'neuts', start: C * 0.7, tMaxMs: 240000, reload: true, add: [nA, nB] },
+      { k: 'neutsStag', start: C, tMaxMs: 240000, reload: true, add: [[10000, C * 0.05, 9, false, 1e12, false], [10000, C * 0.05, 9, false, 1e12, false]] },
+      { k: 'neutsOff', start: C * 0.4, tMaxMs: 180000, reload: false, add: [nA] },
+    ];
+    for (const e of extra) {
+      const id = `${fid}:best:${e.k}`, drains = [...si.best, ...(e.add || [])];
+      const c = { id, capacity: C, rechargeMs: si.rechargeMs, drains, start: e.start, reload: !!e.reload, ends: true };
+      if (e.tMaxMs) c.tMaxMs = e.tMaxMs;
+      cases.push(c);
+      jsResults[id] = sb.capSimPyfa(C, si.rechargeMs, drains, e.tMaxMs || sb.CAP_SIM_PYFA_T_MAX_MS, { start: e.start, reload: !!e.reload, ends: true });
+    }
+  }
 }
 const tmp = path.join(os.tmpdir(), 'cap_sim_cases.json');
 fs.writeFileSync(tmp, JSON.stringify(cases));
 const oracle = JSON.parse(execFileSync('python3', ['-I', path.join(here, '..', 'tools', 'cap_sim_oracle.py'), tmp], { maxBuffer: 1 << 26 }).toString());
-let mismatches = 0, errors = 0, unstable = 0;
+let mismatches = 0, errors = 0, unstable = 0, ends = 0;
 for (const o of oracle) {
   const j = jsResults[o.id];
   if (o.skipped) continue;
@@ -51,8 +72,15 @@ for (const o of oracle) {
   const r1 = v => (v === null || v === undefined) ? null : pyRoundRef(v, 1);
   const exactOk = (j.timeToEmptyExactSec ?? null) === null ? o.timeToEmptySec === null || o.timeToEmptySec === undefined
     : Math.abs(j.timeToEmptyExactSec - o.timeToEmptySec) <= 1e-9 * Math.max(1, o.timeToEmptySec);
-  const same = j.stable === o.stable && j.stablePct === r1(o.stablePct) && j.timeToEmptySec === r1(o.timeToEmptySec) && j.eveStablePct === r1(o.eveStablePct) && exactOk;
+  let same = j.stable === o.stable && j.stablePct === r1(o.stablePct) && j.timeToEmptySec === r1(o.timeToEmptySec) && j.eveStablePct === r1(o.eveStablePct) && exactOk;
+  if (o.ended !== undefined) {   // build queue 116: where the run stopped (cap_sim_oracle.py rebuilds it from pyfa's saved_changes and t)
+    const endOk = o.ended === 'tmax|done' ? (j.ended === 'tmax' || j.ended === 'done') : j.ended === o.ended;
+    const capEnd = j.ended === 'empty' ? Math.max(0, j.capEnd) : j.capEnd;
+    same = same && endOk && j.capAtMs === o.capAtMs && Math.abs(capEnd - o.capEnd) <= 1e-9 * Math.max(1, o.capEnd)
+      && Math.abs(j.capLow - o.capLow) <= 1e-9 * Math.max(1, o.capLow);
+    ends++;
+  }
   if (!same) { mismatches++; console.log('  MISMATCH', o.id, 'JS', JSON.stringify(j), 'pyfa', JSON.stringify(o)); }
 }
-console.log(`${oracle.length} simulations (${unstable} unstable), ${mismatches} mismatches, ${errors} pyfa errors`);
+console.log(`${oracle.length} simulations (${unstable} unstable; ${ends} with a starting level, reload or t_max and their end), ${mismatches} mismatches, ${errors} pyfa errors`);
 process.exit(mismatches ? 1 : 0);

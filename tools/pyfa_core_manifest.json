@@ -125,7 +125,7 @@
         "node regression_suite/compare_cap_sim.mjs index.html (0 mismatches; needs PYFA_SRC)",
         "node regression_suite/run_regression.mjs index.html"
       ],
-      "sha256": "277247ddd0916ab1e4564cb2f56893328775863c2d77649284975b8da921e28a"
+      "sha256": "08d766c769c3ef0ab6510aa4fab1840f476e40982fe22eb4d86edc48b76542b7"
     },
     "sensor-effect-table": {
       "kind": "audited",

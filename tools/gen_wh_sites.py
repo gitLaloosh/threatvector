@@ -9,8 +9,10 @@ Two sources, never the JSON edited by hand:
 - tools/wh_sites.txt, kept by hand: each C1-C6 combat, data and relic site's waves, triggers and escalations as players report them,
   adapted from the EVE University wiki's per-site pages (CC BY-SA 4.0; the credit heads that file and is in NOTICE.md). CCP doesn't
   publish spawns. Its format is in its own header; this tool refuses an unknown ship, a bad count, a site with no wave, a duplicate site,
-  a class outside 1-6, a kind other than a/d/r, two triggers in one wave (unless the line is "W2:"), an action trigger after a wave
-  that isn't there, and escalations other than exactly two.
+  a class outside 1-6, a kind other than a/d/r/g, two triggers in one wave (unless the line is "W2:"), an action trigger after a wave
+  that isn't there, and escalations other than exactly two. Build queue 116 (delivery 2) added gas sites: kind g, a class range
+  ("1-4", inside 1-6, only on kind g; one JSON entry per class, so the page's per-class list is unchanged) and a "G:" line (gas type and
+  units, CCP type names, only on kind g, required there).
 - CCP's Sleeper and sentry stats, from the SDE as pyfa ships it (tools/pyfa_sde.py; the verified commit in tools/pyfa_core_manifest.json).
   A Sleeper name can have two types: an older one (30188-30217, sentry towers 30460-30462) and, for many, a newer twin (97487-97507,
   CCP's newer NPC behaviour effects) with the same numbers, except that the newer Emergent Preserver (97488) has no warp scramble strength
@@ -20,6 +22,9 @@ Two sources, never the JSON edited by hand:
 Per ship (all from CCP's stats): DPS = turret (damageMultiplier x the four damages / rate of fire) + missile (missileDamageMultiplier x the
 missile type's damages / missileLaunchDuration); EHP = each layer over its average resonance (omni); self repair, remote repair
 (amount x chance / duration), neut GJ/s, web %, scram (2 scram, 1 disrupt). The page sums waves from these (whCsWave).
+Build queue 116 (the fit check, any NPC against your fit): L, each layer's HP and its four resonances (shield, armour, hull; an attribute
+the type doesn't carry is the SDE's default, 1.0), and for a ship with a neut na / nc, its GJ a cycle and cycle ms (the chance a cycle lands
+isn't used: the owner, "Every cycle").
 Re-run when pyfa's data changes: tools/pyfa_update_check.py --run has it.
 """
 import sys, os, re, json
@@ -30,7 +35,7 @@ OUT = os.path.join(ROOT, 'data', 'wh-sites.json')
 MAX_BYTES = 40000
 SRC_NOTE = ('Waves and triggers: adapted from the EVE University wiki (wiki.eveuniversity.org), CC BY-SA 4.0 '
             '(https://creativecommons.org/licenses/by-sa/4.0/), per-site pages read 2026-12-12 (tools/wh_sites.txt). '
-            'Ship stats: CCP\'s SDE as pyfa ships it.')
+            'Gas sites: per-site pages read 2026-12-20. Ship stats: CCP\'s SDE as pyfa ships it.')
 DMG = ('emDamage', 'thermalDamage', 'kineticDamage', 'explosiveDamage')
 LINE_RX = re.compile(r'\s*(\d+)(?:-(\d+))?\s+([^*;|]+?)(\*?)\s*$')
 
@@ -58,13 +63,16 @@ def parse(text, known):
             f = l.split('|')
             if len(f) != 6: probs.append(f'{where(n)}: a SITE line has 6 fields'); continue
             _, c, k, nm, isk, ed = f
-            if c not in '123456' or len(c) != 1: probs.append(f'{where(n)}: class {c!r} is not 1-6')
-            if k not in ('a', 'd', 'r'): probs.append(f'{where(n)}: kind {k!r} is not a, d or r')
+            cr = re.fullmatch(r'([1-6])(?:-([1-6]))?', c)
+            if not cr: probs.append(f'{where(n)}: class {c!r} is not 1-6 (or, for a gas site, a range such as 1-4)')
+            elif cr.group(2) and (k != 'g' or int(cr.group(2)) <= int(cr.group(1))): probs.append(f'{where(n)}: class range {c!r} (only a gas site has one, low to high)')
+            if k not in ('a', 'd', 'r', 'g'): probs.append(f'{where(n)}: kind {k!r} is not a, d, r or g')
             if nm in seen: probs.append(f'{where(n)}: {nm!r} twice')
             if not re.fullmatch(r'\d+', isk): probs.append(f'{where(n)}: blue loot {isk!r} is not a number')
             if not re.fullmatch(r'\d{4}-\d\d-\d\d', ed): probs.append(f'{where(n)}: page date {ed!r} is not YYYY-MM-DD')
             seen.add(nm)
-            sites.append({'c': int(c) if c.isdigit() else 0, 'k': k, 'n': nm, 'isk': int(isk) if isk.isdigit() else 0, 'ed': ed,
+            cs = (list(range(int(cr.group(1)), int(cr.group(2) or cr.group(1)) + 1)) or [int(cr.group(1))]) if cr else [0]   # a reversed range is refused above
+            sites.append({'c': cs[0], 'cs': cs, 'k': k, 'n': nm, 'isk': int(isk) if isk.isdigit() else 0, 'ed': ed,
                           'w': [], 'esc': [], 'act': [], 'note': '', '_n': n})
             continue
         if not sites: probs.append(f'{where(n)}: {l[:20]!r} before any SITE line'); continue
@@ -79,11 +87,25 @@ def parse(text, known):
             m = re.fullmatch(r'T:\s*(\d+)\s+(.+)', l)
             if not m: probs.append(f'{where(n)}: an action trigger is "T: <wave> <text>"'); continue
             s['act'].append([int(m.group(1)), m.group(2).strip()])
+        elif l.startswith('G:'):
+            if s['k'] != 'g': probs.append(f'{where(n)}: a G: line is only for a gas site (kind g)')
+            g = []
+            for x in l[2:].split(';'):
+                m = re.fullmatch(r'\s*(\S+)\s+(\d+)\s*', x)
+                if not m: probs.append(f'{where(n)}: {x.strip()!r} is not "gas units"'); continue
+                if not known(m.group(1)): probs.append(f'{where(n)}: no CCP type named {m.group(1)!r}')
+                g.append([m.group(1), int(m.group(2))])
+            s['gas'] = g
+        elif l.startswith('U:'):   # 116 (D8): waves players report after the listed ones whose ships aren't reported
+            m = re.fullmatch(r'U:\s*([1-9])\s*', l)
+            if not m: probs.append(f'{where(n)}: an unreported-waves line is "U: <count>"'); continue
+            s['unk'] = int(m.group(1))
         elif l.startswith('R:'): s['rand'] = 1
         elif l.startswith('N:'): s['note'] = l[2:].strip()
-        else: probs.append(f'{where(n)}: {l[:20]!r} is not SITE, W, W2, E, T, R or N')
+        else: probs.append(f'{where(n)}: {l[:20]!r} is not SITE, W, W2, E, G, T, U, R or N')
     for s in sites:
         if not s['w']: probs.append(f'line {s["_n"]}: {s["n"]!r} has no wave')
+        if s['k'] == 'g' and not s.get('gas'): probs.append(f'line {s["_n"]}: gas site {s["n"]!r} has no G: line')
         for w, _ in s['act']:
             if not 1 <= w < len(s['w']): probs.append(f'line {s["_n"]}: {s["n"]!r} has an action trigger after wave {w}, which has no wave after it')
         del s['_n']
@@ -116,9 +138,14 @@ def ship_stats(name):
     web = -a.get('speedFactor', 0) if 'modifyTargetSpeed2' in e else 0
     scr = 2 if 'warpScrambleTargetMWDBlockActivationForEntity' in e else 1 if 'warpScrambleForEntity' in e else 0
     r = lambda v: int(round(v))
-    return {'n': name, 'c': c, 'id': int(t), 'dps': r(tur + mis), 'dt': [r(x) for x in dt], 'ehp': r(ehp), 'arm': round(res('armor'), 3),
-            'rep': r(selfrep), 'rr': r(rr), 'neut': r(neut), 'web': r(web), 'scr': scr, 'sig': r(a.get('signatureRadius', 0)),
-            'v': r(a.get('maxVelocity', 0)), 'orb': r(a.get('entityFlyRange', 0) / 1000), 'rng': r(a.get('maxRange', 0) / 1000)}
+    out = {'n': name, 'c': c, 'id': int(t), 'dps': r(tur + mis), 'dt': [r(x) for x in dt], 'ehp': r(ehp), 'arm': round(res('armor'), 3),
+           'rep': r(selfrep), 'rr': r(rr), 'neut': r(neut), 'web': r(web), 'scr': scr, 'sig': r(a.get('signatureRadius', 0)),
+           'v': r(a.get('maxVelocity', 0)), 'orb': r(a.get('entityFlyRange', 0) / 1000), 'rng': r(a.get('maxRange', 0) / 1000)}
+    # 116: each layer and its resonances (hull: emDamageResonance etc., lower case; absent on Sleepers, the SDE default 1.0)
+    rs = lambda p: [round(a.get(p + r + 'DamageResonance', 1), 3) for r in (('Em', 'Thermal', 'Kinetic', 'Explosive') if p else ('em', 'thermal', 'kinetic', 'explosive'))]
+    out['L'] = [[r(a.get('shieldCapacity', 0)), rs('shield')], [r(a.get('armorHP', 0)), rs('armor')], [r(a.get('hp', 0)), rs('')]]
+    if neut: out['na'], out['nc'] = a['energyNeutralizerAmount'], int(a['energyNeutralizerDuration'])
+    return out
 
 
 def build(text):
@@ -133,10 +160,13 @@ def build(text):
     def conv(w): return [[lo, hi, ix[nm], tr] for lo, hi, nm, tr in w]
     out = []
     for s in sites:
-        o = {'c': s['c'], 'k': s['k'], 'n': s['n'], 'isk': s['isk'], 'ed': s['ed'], 'w': [conv(w) for w in s['w']],
-             'esc': [conv(w) for w in s['esc']], 'act': s['act'], 'note': s['note']}
-        if s.get('rand'): o['rand'] = 1
-        out.append(o)
+        for c in s['cs']:   # 116: a gas site is listed in every class of its range
+            o = {'c': c, 'k': s['k'], 'n': s['n'], 'isk': s['isk'], 'ed': s['ed'], 'w': [conv(w) for w in s['w']],
+                 'esc': [conv(w) for w in s['esc']], 'act': s['act'], 'note': s['note']}
+            if s.get('rand'): o['rand'] = 1
+            if s.get('gas'): o['gas'] = s['gas']
+            if s.get('unk'): o['unk'] = s['unk']
+            out.append(o)
     js = json.dumps({'v': 1, 'src': SRC_NOTE, 'ships': ships, 'sites': out}, separators=(',', ':'), ensure_ascii=False) + '\n'
     return js, []
 
@@ -150,15 +180,22 @@ def file_rules(js):
     for c in range(1, 7):
         for k in 'adr':
             if not any(s['c'] == c and s['k'] == k for s in d['sites']): p.append(f'no {k} site in C{c}')
+    seen = set()
     for s in d['sites']:
+        if (s['n'], s['c']) in seen: p.append(f'{s["n"]} twice in C{s["c"]}')
+        seen.add((s['n'], s['c']))
+        if (s['k'] == 'g') != ('gas' in s): p.append(f'{s["n"]}: a gas line on a site that isn\'t a gas site, or none on one that is')
         for w in s['w'] + s['esc']:
             for lo, hi, i, tr in w:
                 if not 0 <= i < len(d['ships']): p.append(f'{s["n"]}: ship index {i} out of range')
+    for x in d['ships']:   # 116: the fit check reads these
+        if not (isinstance(x.get('L'), list) and len(x['L']) == 3 and all(len(l) == 2 and len(l[1]) == 4 for l in x['L'])): p.append(f'{x["n"]}: L is not 3 layers of [HP, 4 resonances]')
+        if x.get('neut') and not (x.get('na', 0) > 0 and x.get('nc', 0) > 0): p.append(f'{x["n"]}: a neut without na / nc')
     return p
 
 
 def self_test():
-    known = lambda n: n in {'Emergent Escort', 'Awakened Escort', 'Vigilant Sentry Tower', 'Sleepless Guardian'}
+    known = lambda n: n in {'Emergent Escort', 'Awakened Escort', 'Vigilant Sentry Tower', 'Sleepless Guardian', 'Gas'}
     good = 'SITE|1|a|A site|100|2023-01-15\nW: 2 Vigilant Sentry Tower; 1 Emergent Escort; 1 Awakened Escort*\nW: 0-1 Awakened Escort\n'
     s, n, p = parse(good, known)
     assert not p and len(s) == 1 and s[0]['w'][1] == [[0, 1, 'Awakened Escort', 0]] and n == ['Vigilant Sentry Tower', 'Emergent Escort', 'Awakened Escort'], (p, s)
@@ -174,10 +211,21 @@ def self_test():
         'an action trigger after the last wave': good + 'T: 2 hacking starts wave 3\n',
         'one escalation': good + 'E: 6 Sleepless Guardian\n',
         'an unknown line': good + 'X: what\n',
+        # 116: gas sites
+        'a class range on a combat site': good.replace('SITE|1|a|', 'SITE|1-4|a|'),
+        'a class range outside 1-6': good + 'SITE|4-7|g|G|1|2026-03-18\nW: 1 Emergent Escort\nG: Gas 10\n',
+        'a reversed class range': good + 'SITE|4-1|g|G|1|2026-03-18\nW: 1 Emergent Escort\nG: Gas 10\n',
+        'a G: line on a combat site': good + 'G: Gas 10\n',
+        'a gas site with no G: line': good + 'SITE|1-4|g|G|1|2026-03-18\nW: 1 Emergent Escort\n',
+        'an unknown gas': good + 'SITE|1-4|g|G|1|2026-03-18\nW: 1 Emergent Escort\nG: Made Up Gas 10\n',
+        'a gas line without units': good + 'SITE|1-4|g|G|1|2026-03-18\nW: 1 Emergent Escort\nG: Gas\n',
+        'a bad unreported-waves line': good + 'U: none\n',
     }
     for why, t in bad.items():
         assert parse(t, known)[2], f'not refused: {why}'
     assert not parse(good.replace('W: 2 Vigilant', 'W2: 2 Vigilant').replace('1 Emergent Escort;', '1 Emergent Escort*;'), known)[2], 'W2: refused'
+    gs, _, gp = parse(good + 'SITE|3-6|g|G|1|2026-03-18\nW: 1 Emergent Escort\nG: Gas 10; Gas 20\n', known)
+    assert not gp and gs[1]['cs'] == [3, 4, 5, 6] and gs[1]['gas'] == [['Gas', 10], ['Gas', 20]], (gp, gs)
     print(f'gen_wh_sites self-test ({len(bad)} bad tables refused): ok')
 
 

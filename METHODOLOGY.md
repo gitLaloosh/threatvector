@@ -860,6 +860,21 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
   other holes; each counts in the card's "+N" until its three letters are on one of the system's connections. Only the letters, the destination and the
   type are kept, for 24 hours: in this browser (tvWhBms) for your own map, on Threat Vector's map server for a shared one, where the last paste for a
   system wins.
+- **The Sites guide's fit check** (build queue 116; roadmap/combat-sites-d2-plan.md): a My Fit or a pasted one (worked out once, not saved)
+  against a site's waves, in the guide's kill order (scram, web, neut first, then remote repairers, then the most damage; the trigger last; a
+  "0-2" counts as 2). Raw damage both ways: no signature, speed, tracking or explosion, so big guns do less to Sleeper frigates than it says.
+  - **Your damage:** your weapons, fighters and drones by damage type, as the Fit Analyzer works them out with the fit's saved module states;
+    guns with no charge loaded take its best cargo guess (spread evenly over the four types, since Sleeper armour is near omni).
+  - **Kills, one Sleeper at a time:** each layer's HP over your damage through its resistances, less (on armour) its own repairs and every other
+    living Sleeper's remote repairs; your damage under them is "can't break". While each one lives, the damage on you is every living
+    Sleeper's added up, so it drops as they die.
+  - **Your tank:** shield and armour start full each wave (the pause before the next one tops you up); your repairers, passive shield and
+    ancillary repairers' clips as the matchup's time to kill has them, carried from one Sleeper's kill to the next.
+  - **Your capacitor:** pyfa's own simulation, one for the wave, from the level the wave before left; every Sleeper neut cycle lands, through
+    your neut resistance, and stops when its Sleeper dies; smartbombs and your propulsion module aren't counted (you pulse them). A guessed
+    cargo crystal changes the guns' capacitor need as a loaded one does. A wave whose capacitor runs dry is worked out again with one capacitor
+    repairer off (the one that costs most capacitor per HP); if that holds without running dry, the guide says so.
+  - **Gas sites:** the Sleepers that come later count as their first wave; a site whose next waves aren't reported says so.
 - **Shared maps: which of your characters are on one** (build queue 107, delivery 4a; roadmap/characters-d4a-plan.md): each connection proves
   every character saved in this browser to Threat Vector's map server in one step (the server checks each one's EVE login, then forgets the
   logins; nothing about them is stored), and each map asks which of them go on it, kept in this browser (tvWhShare). Nothing of yours is

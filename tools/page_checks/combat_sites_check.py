@@ -10,7 +10,7 @@ What the waves should add up to is worked out here, in Python, from the data fil
 functions. At 1440 and 390 px:
   1. the Sites button sits right after Types; it opens on the class of the system in focus (a made-up C4), C1 with no J-space system;
      the file is asked for once (a second opening asks nothing);
-  2. each class lists its 8 sites under Combat sites, Data sites, Relic sites;
+  2. each class lists its 8 sites under Combat sites, Data sites, Relic sites, then (build queue 116) the gas sites of its range under Gas sites;
   3. every wave of every site: its DPS and HP as the data file sums them (the plan's examples: Perimeter Ambush Point 182 / 159 / 194,
      Integrated Terminus 579 / 390 / 665, within 1); the Sleeper EHPs the plan checked against the wiki's table;
   4. reps to break: two Sleepless Wardens need (59 + 73) / 0.3 = 440 DPS on one;
@@ -99,14 +99,16 @@ def cases(b, html, parts=('open', 'list', 'figures', 'reps', 'order', 'esc', 'dp
         if 'In focus:' not in ev("() => document.querySelector('.wh-pop[data-pop=\"sites\"] .wh-ty-top').textContent"): out.append('the top should say what is in focus')
         ev("() => whPopClose()"); open_sites(pg)
         if hits['data'] != 1: out.append(f'the data file should be asked for once over two openings, not {hits["data"]} times')
-    # 2. each class: 8 sites under the three headings
+    # 2. each class: 8 sites under the three headings, then its gas sites (116)
     if 'list' in parts:
         for c in range(1, 7):
             pg.click(f'[data-wh-cs-cls="c{c}"]'); pg.wait_for_timeout(50)
             n = ev("() => document.querySelectorAll('.wh-cs-li').length"); heads = ev("() => [...document.querySelectorAll('.wh-cs-list .wh-sub')].map(x => x.textContent)")
             want = sorted(s['n'] for s in DATA['sites'] if s['c'] == c)
+            gas = sum(1 for s in DATA['sites'] if s['c'] == c and s['k'] == 'g')
             got = sorted(ev("() => [...document.querySelectorAll('.wh-cs-li')].map(b => b.dataset.whCsSite)"))
-            if n != 8 or heads != ['Combat sites', 'Data sites', 'Relic sites'] or got != want: out.append(f'C{c}: {n} sites under {heads}, want 8 under the three headings ({got} vs {want})'); break
+            wh = ['Combat sites', 'Data sites', 'Relic sites'] + (['Gas sites'] if gas else [])
+            if n != 8 + gas or heads != wh or got != want: out.append(f'C{c}: {n} sites under {heads}, want {8 + gas} under {wh} ({got} vs {want})'); break
     # 3. every wave of every site, against the data file's sums; the plan's examples
     if 'figures' in parts:
         page_w = ev("() => Object.fromEntries(whCs.data.sites.map(s => [s.n, s.w.map(w => { const x = whCsWave(w); return [Math.round(x.dps), Math.round(x.ehp)]; })]))")
@@ -155,7 +157,8 @@ def cases(b, html, parts=('open', 'list', 'figures', 'reps', 'order', 'esc', 'dp
         t = ev("() => document.querySelector('[data-wh-cs-body]').textContent")
         if 'didn’t load' not in t or '(WH-07)' not in t: out.append(f'a failed load should say so with WH-07: {t!r}')
         ev("() => whPopClose()"); open_sites(pg); pg.wait_for_timeout(200)
-        if hits['data'] != 2 or ev("() => document.querySelectorAll('.wh-cs-li').length") != 8: out.append(f'opening again should ask again and load ({hits["data"]} asks)')
+        c1 = sum(1 for s in DATA['sites'] if s['c'] == 1)
+        if hits['data'] != 2 or ev("() => document.querySelectorAll('.wh-cs-li').length") != c1: out.append(f'opening again should ask again and load ({hits["data"]} asks)')
         ctx.close()
     # 9. the wiki link
     if 'link' in parts:
@@ -199,7 +202,7 @@ if __name__ == '__main__':
         b = p.chromium.launch()
         out, errs = cases(b, HTML)
         for o in out: check(False, o)
-        check(not out, 'the Sites button and pop-up, 8 sites per class, every wave against the data file, reps, kill order, escalations, Your DPS, a failed load, the wiki link, a phone')
+        check(not out, 'the Sites button and pop-up, 8 sites per class (and its gas sites), every wave against the data file, reps, kill order, escalations, Your DPS, a failed load, the wiki link, a phone')
         check(not errs, f'no page errors {errs[:3]}')
         for name, old, new, parts in MUTANTS:
             if PAGE.count(old) != 1: check(False, f'mutant "{name}": its line isn\'t in the page once'); continue

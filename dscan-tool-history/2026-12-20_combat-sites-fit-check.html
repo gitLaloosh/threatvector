@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-20 — The Sites guide checks your fit; gas sites (build queue 116)</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>The Wormholes tab's Sites guide checks a fit against each wave; gas sites</h1>
+<p><span class="tag">Wormholes</span><span class="tag">PYFA CORE</span> 2026-12-20 &middot; <code>v2026.12.20.2</code> &middot; build queue 116 (plan <code>roadmap/combat-sites-d2-plan.md</code>, mockup <code>Claude outputs/combat_sites_fit_mockup.html</code>, its scripts <code>roadmap/combat-sites-d2-proto/</code>)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner, 2026-12-12: "any chance we could let users pick or provide a fit to find out if it will be sufficient for the site or is that too complex?", then "Second delivery", "My Fits + paste", "Keep it for no-fit use", "Raw damage + a note".</li>
+<li>2026-12-20, planning: "Picker in Your DPS", "Kill order", "HP full, cap carries", "Your ship in use", "Count them + a line", "Yes, any NPC's stats", "Every cycle"; and "add gas sites to the tool as well please".</li>
+<li>At the build review (the plan's section 0): a Sleeper's neut stops when it dies ("Stop at its death (Recommended)"); the capacitor after a quiet wave refills as the prototype did ("i'd keep the prototype's refill for now"); the trimmed info text; the Wormholes panel's cap to 527; the guessed crystal's capacitor modifier in the guide alone ("Yes, add the id"); the Capacitor card's own gap logged as a bug.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>The picker</b> in the Your DPS box (the map switcher's look, the shared menu): Your DPS (type it), every My Fit (most recent first, "in use"), Paste a fit&hellip; (used, not saved). It opens on the fit in use; one try a pick when a fit can't be worked out (MYSHIP-02, "Pick it again to retry").</li>
+<li><b>The fit check</b> (<code>npc*</code>, any NPC's stats): each wave in kill order, the damage on you dropping as each Sleeper dies, their repairs slowing your kills; shield and armour full each wave, the capacitor carried. The Site view's verdict (holds, breaks in wave N at M:SS, can't break a ship's repairs; the capacitor; scrams and your MWD; a wave whose ships aren't reported) and a note; a "You:" line under each wave in Triggers. A wave whose capacitor runs dry is tried with one capacitor repairer off.</li>
+<li><b>Your damage</b> is the estimate's; guns with no charge loaded take the Fit Analyzer's highest cargo guess, named in the box, and its capNeedBonus on those guns' capacitor (guide only). Smartbombs and the propulsion module are left off the capacitor and named.</li>
+<li><b>Gas sites:</b> a fourth group per class (Perimeter C1-C4, Frontier C3-C6, Core C5-C6), their gas, the guards' timing, "1 wave".</li>
+<li><b>Data</b> (<code>tools/gen_wh_sites.py</code>, <code>tools/wh_sites.txt</code>): each Sleeper's layers and resonances (<code>L</code>), its neut (<code>na</code>, <code>nc</code>); kind <code>g</code>, a class range, <code>G:</code> (gas) and <code>U:</code> (waves not reported) lines. Still <code>v: 1</code>: the older page ignores the new fields and kind g.</li>
+<li><b>The estimate</b> (no number changes; the regression dump differs only in the new fields): <code>capacitor.simInputs.bestWho</code> beside <code>best</code>, and each cargo guess's <code>typeId</code>, <code>capNeedBonus</code> and <code>weaponIds</code>. <code>ttkLayerEnd</code> is now a call of <code>ttkLayerRun</code> (the same steps with a start and an end).</li>
+<li>Info text: <code>whmap#sites</code> (four lines, 210 words), <code>whmap</code> ("gas", cap 527). ERRORS.md: MYSHIP-02 and FIT-01..03 name the guide. DEVIATIONS.md section 3 and METHODOLOGY.md (Wormholes) describe the model.</li>
+</ul>
+
+<h2>PYFA CORE "cap-sim"</h2>
+<p><code>capSimPyfa</code> gains pyfa's own <code>startingCapacity</code> (<code>o.start</code>) and <code>reload</code> (<code>o.reload</code>), and, asked (<code>o.ends</code>), where the run stopped: <code>capEnd</code>, <code>capAtMs</code>, <code>ended</code> and pyfa's <code>cap_stable_low</code> (<code>capLow</code>). Every older call passes none and gets exactly what it got. Verified at pyfa 3cc02d7 (v2.71.0): <code>regression_suite/compare_cap_sim.mjs</code> runs pyfa's unmodified <code>eos/capSim.py</code> (<code>tools/cap_sim_oracle.py</code>, which now sets <code>startingCapacity</code>, <code>reload</code> and <code>t_max</code> and rebuilds the end from <code>saved_changes</code> and <code>t</code>) on every golden fit plus five made-up cases a fit (part-full, a 5-minute run, clipped incoming drains staggered and not, reload off): 2,416 simulations, 1,510 with the new settings, 0 mismatches. Mutants: the starting level ignored, 991 mismatches; reload ignored, 413. <code>run_regression.mjs</code> ALL PASS; the manifest updated.</p>
+
+<h2>Checks</h2>
+<ul>
+<li><code>tools/page_checks/combat_sites_fit_check.py</code> (new): kill times and armour lost by hand from the data file; the capacitor over two waves against pyfa's simulator; drones; the verdict's stop; ESI refusing (one try); the picker and a paste; gas sites against the wiki's ranges written in the check; the MWD line; the Paladin's cargo crystals and pulsed modules; one repairer off; Vast; 390 px. 14 mutants, each failing a case.</li>
+<li><code>combat_sites_check.py</code>: each class lists its gas sites too.</li>
+<li><code>gen_wh_sites.py --self-test</code>: 19 bad tables refused (8 new).</li>
+</ul>
+
+<h2>Not verified</h2>
+<ul>
+<li>The wiki's gas data (guards, gas, groups), the guards' timing, Vast's second wave and Sleepers shooting drones: the owner's hand test.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<p>LESSON #207: the plan's capacitor model leaned on a setting the locked port fixes. pyfa clears every non-injector's clip unless <code>reload</code> is on, and the port ran with it off, so the prototype's neuts ran all wave and the numbers in the plan and the mockup came from that. Read each setting a PYFA CORE port fixes before trusting a prototype built on it, and put the missing option in the port as pyfa's own, verified against pyfa with it on.</p>
+</body>
+</html>

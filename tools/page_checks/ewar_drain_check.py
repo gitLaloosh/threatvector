@@ -161,7 +161,7 @@ MUTANTS = [
     ('no why sentence', "  if(cIn) why.you.text.push(cIn);\n", "", ('fight',)),
     ('times without the drains', "  const uIn = dIn && capUnderDrains(mEst, dIn.drains), uOut = dOut && capUnderDrains(tEst, dOut.drains);",
      "  const uIn = null, uOut = null;", ('fight',)),
-    ('no nosferatu gain', "    if(!noNos) for(const g of capNosGain) if(g) out.push(g.slice());", "", ('ring', 'weak')),
+    ('no nosferatu gain', "    if(!noNos) for(const g of capNosGain) if(g){ out.push(g.slice()); if(who) who.push({grp: 'nos'}); }", "", ('ring', 'weak')),
     ('no without-nos hover', "  const capNosTitle = cap.nosGainPerSec && cap.withoutNos && !asbDry", "  const capNosTitle = false", ('ring',)),
     ('no without-nos flag', "  const capWeakNoNos = !!(capBestSim.stable && capBestNoNosSim && !capBestNoNosSim.stable);", "  const capWeakNoNos = false;", ('weak',)),
 ]

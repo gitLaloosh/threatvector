@@ -34,7 +34,8 @@ is why this project uses it.
   Wormholes tab's Types lookup), both written into the page by `tools/gen_wh_statics.py`, which keeps its license text.
 - **EVE University wiki** (<https://wiki.eveuniversity.org/>), CC BY-SA 4.0 (<https://creativecommons.org/licenses/by-sa/4.0/>): the wave
   and trigger lists in `tools/wh_sites.txt` and `data/wh-sites.json` (the Wormholes tab's combat sites guide) are adapted from its
-  per-site pages, read 2026-12-12 (ship counts reorganised, triggers marked, notes rewritten). Creative Commons lists GPL v3 as a
+  per-site pages, read 2026-12-12, and the gas sites' guards, gas and groups from its per-site pages and its Wormhole_sites page, read
+  2026-12-20 (ship counts reorganised, triggers marked, notes rewritten). Creative Commons lists GPL v3 as a
   BY-SA 4.0 compatible license (<https://creativecommons.org/compatiblelicenses/>), so the adapted lists are shared under GPL v3 here.
   The ship stats beside them are CCP's.
 - **acorn** (<https://github.com/acornjs/acorn>), the JavaScript parser, MIT license: a copy of its `dist/acorn.js` (8.18.0)
