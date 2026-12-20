@@ -61,6 +61,7 @@ AREAS = {
     'wormhole_types_check': ['intel', 'layout'],   # 083: the Types lookup (which hole types appear where, where they lead)
     'wormhole_bookmarks_check': ['intel', 'wh', 'layout'],   # 111: a system's bookmarks (card, hover, panel, shared maps); every static beside the lock; its mutants
     'combat_sites_check': ['intel', 'wh', 'layout'],   # 106: the combat sites guide (the Wormholes header's Sites)
+    'combat_sites_fit_check': ['wh', 'calc', 'fit', 'myship', 'layout'],   # 116: the guide's fit check (the capacitor against pyfa's own) and gas sites; its mutants
     'admin_page_check': ['wh', 'layout'],   # 096: admin.html and the site's side of it (the Maps icon, the tab's answer, the caps), against the real map server; its mutants
     'shared_map_check': ['intel', 'wh', 'layout'],   # 090: shared wormhole maps against the real map server (node); its mutants
     'wormhole_mass_check': ['intel', 'layout'],   # 070: the Mass panel (crit or roll a hole), the steps replayed, + Add's Linked to
