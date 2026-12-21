@@ -17,15 +17,16 @@ Plan: `roadmap/combat-sites-d2-plan.md`. Research note: Project `claude/roadmap/
   `startingCapacity` (and `reload`, the plan's R1: this copy, like the port, ran every neut all wave) to capSimPyfa itself (plan 4.3).
 - `patch.py`: puts them into a copy of the real page, the site file inline (`WH_CS_MOCK`) and, with `seed.json`, three made-up My Fits
   (Gila in use, Rattlesnake, Vexor; `fits.py`) when the browser has none for the mockup's own address.
-- `snap.py`: the mockup's checks and pictures at 1440 and 390 px (ESI served from pyfa's SDE, `esi_from_sde.py`): all passed 2026-12-20
-  (29 checks at the build).
+- `snap.py`: the mockup's checks and pictures at 1440 and 390 px (ESI served from pyfa's SDE, `esi_from_sde.py`): 32 checks, all passed 2026-12-20
+  (29 when the build rebuilt it from bed82aa).
 - `num.py`: the numbers for 4 fits x 11 sites (plan section 15).
 - `csp_load.py`: the mockup under its own CSP, no bypass (run it before sending a mockup). The first mockup sent 2026-12-20 used `eval`
   for the cap-sim copy; the page's CSP refused it, the script stopped and the owner saw no Wormholes tab (snap.py's `bypass_csp` hid it).
   Fixed the same night: `patch.py` writes the copy as plain code.
 - `esi_down.py`: with ESI refused, opening a site makes one try (3 requests in 4 s at the build), not a loop.
 
-Rebuild, on a checkout of bed82aa (`git worktree add <dir> bed82aa`; pyfa's static data, PYFA_SRC at the manifest's commit):
+Rebuild, on a checkout of bed82aa (`git worktree add <dir> bed82aa`). pyfa's static data: `git clone --depth=1 --filter=blob:none --sparse https://github.com/pyfa-org/Pyfa`
+then `git sparse-checkout set --no-cone staticdata/fsd_built eos/capSim.py` (or a full clone at the manifest's commit):
 ```
 PYFA_SRC=<Pyfa> python3 -I ext.py <bed82aa> wh-sites2.json
 python3 -I patch.py <bed82aa>/index.html wh-sites2.json fc.js fc.css combat_sites_fit_mockup.html seed.json
