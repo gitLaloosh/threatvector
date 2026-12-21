@@ -79,7 +79,7 @@ def pick(pg, cls, site, view='site'):
     if view == 'trig': pg.click('[data-wh-cs-view="trig"]'); pg.wait_for_timeout(60)
 
 WAVES = """() => [...document.querySelectorAll('.wh-cs-w')].map(w => ({h: w.querySelector('.wh-cs-wh').firstChild.textContent, t: w.querySelector('.wh-cs-wh span').textContent,
-  rows: [...w.querySelectorAll('.wh-cs-ol > li')].map(l => ({n: l.firstChild.textContent.replace(/^[\\d–]+× /, '').trim(), trig: !!l.querySelector('.d-sp')}))}))"""
+  rows: [...w.querySelectorAll('.wh-cs-ol > li')].map(l => ({n: l.querySelector('button[data-npc]').textContent, trig: !!l.querySelector('.d-sp')}))}))"""
 
 def cases(b, html, parts=('open', 'list', 'figures', 'reps', 'order', 'esc', 'dps', 'fail', 'link', 'phone')):
     out, errs = [], []

@@ -1,0 +1,12 @@
+  /* NPC details: one panel over the page (rule B's look), the Fit Analyzer's cards in one column or two by its width; a sheet on a phone */
+  .npc-v{position:fixed; z-index:60; top:24px; left:50%; transform:translateX(-50%); width:min(1140px, calc(100vw - 32px)); max-height:calc(100vh - 48px); max-height:calc(100dvh - 48px); overflow:auto; overscroll-behavior:contain; box-sizing:border-box; padding:0 12px 12px; border:1px solid var(--line); border-radius:6px; background:var(--panel); box-shadow:0 8px 24px rgba(0,0,0,.5);}
+  .npc-v[hidden]{display:none;}
+  .npc-h{position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:10px; margin:0 -12px 10px; padding:10px 12px; background:var(--panel); border-bottom:1px solid var(--line-soft);}
+  .npc-ico{flex:none; width:40px; height:40px; border-radius:4px; background:var(--panel-2); overflow:hidden;} .npc-ico:empty{display:none;} .npc-ico img{width:100%; height:100%; display:block;}
+  .npc-t{display:flex; flex-direction:column; min-width:0;} .npc-t b{font:700 14px var(--sans); color:var(--heading);} .npc-r{margin-left:auto; display:flex; align-items:center; gap:6px;} .npc-r button.x-close{margin:0;}
+  .npc-cols{display:grid; grid-template-columns:minmax(0, 1fr); gap:0 14px; align-items:start;} .npc-cols > div{container-type:inline-size; min-width:0;}
+  .npc-cols .fit-summary, .npc-cols .ewar-card{margin:0 0 12px;} .npc-even{flex:none; font:700 14px var(--sans); color:var(--heading);}
+  .npc-dt{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-top:10px;} .npc-dt span{position:relative; display:flex; gap:6px; padding:0 0 7px; font:12px var(--sans); color:var(--text-dim);} .npc-dt em{font-style:normal;} .npc-dt b{color:var(--text); font-family:var(--mono);} .npc-dt i{position:absolute; left:0; bottom:0; height:4px; border-radius:2px;}
+  @media (min-width:900px){ .npc-cols{grid-template-columns:repeat(2, minmax(0, 1fr));} }
+  @media (max-width:599px){ .npc-v{top:auto; bottom:0; left:0; transform:none; width:100%; max-height:88vh; max-height:88dvh; border-radius:12px 12px 0 0;} }
+  .wh-cs-ol button.gd-go, .wh-cs-yw button.gd-go, .wh-cs-ul button.gd-go, .wh-cs-p button.gd-go{font-weight:600;} button.npc-go{vertical-align:baseline;} .wh-cs-ol button.gd-go{white-space:normal;}

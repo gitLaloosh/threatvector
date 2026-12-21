@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Kq1076QG3Tqne1ZFOs4tulA10rW/7qX89yXn8OoXzjI='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lvtnZht0rOjwVmeETyh/2rOmFNST0SPiji7lUH/qFms='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3343,6 +3343,19 @@
   .wh-cs-ol{margin:4px 0 0; padding-left:22px; display:flex; flex-direction:column; gap:3px; font:12px var(--sans); color:var(--text);} .wh-cs-ol li span{color:var(--text-dim);}
   .wh-cs-ol .wh-sc{margin-left:4px; font-size:11px;}
   @media (max-width:699px){ .wh-cs{grid-template-columns:minmax(0, 1fr);} .wh-cs.has .wh-cs-list{display:none;} .wh-cs:not(.has) .wh-cs-det{display:none;} .wh-cs-li{min-height:44px; justify-content:center;} .wh-cs-h .hm-seg{margin:0; width:100%;} .wh-cs-back{display:block; align-self:flex-start; min-height:44px;} .wh-cs-paste button{min-height:44px;} }
+  /* NPC details (120): one panel over the page (rule B's look), the Fit Analyzer's cards in two columns or one; a sheet on a phone */
+  .npc-v{position:fixed; z-index:60; top:24px; left:50%; transform:translateX(-50%); width:min(1140px, calc(100vw - 32px)); max-height:calc(100vh - 48px); max-height:calc(100dvh - 48px); overflow:auto; overscroll-behavior:contain; box-sizing:border-box; padding:0 12px 12px; border:1px solid var(--line); border-radius:6px; background:var(--panel); box-shadow:0 8px 24px rgba(0,0,0,.5);}
+  .npc-v[hidden]{display:none;}
+  .npc-h{position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:10px; margin:0 -12px 10px; padding:10px 12px; background:var(--panel); border-bottom:1px solid var(--line-soft);}
+  .npc-ico{flex:none; width:40px; height:40px; border-radius:4px; background:var(--panel-2); overflow:hidden;} .npc-ico:empty{display:none;} .npc-ico img{width:100%; height:100%; display:block;}
+  .npc-t{display:flex; flex-direction:column; min-width:0;} .npc-t b{font:700 14px var(--sans); color:var(--heading);} .npc-r{margin-left:auto; display:flex; align-items:center; gap:6px;} .npc-r > button.x-close{margin:0;} .npc-t .ctx{height:auto; white-space:normal;}
+  .npc-cols{display:grid; grid-template-columns:minmax(0, 1fr); gap:0 14px; align-items:start;} .npc-cols > div{container-type:inline-size; min-width:0;}
+  .npc-cols .fit-summary, .npc-cols .ewar-card{margin:0 0 12px;} .npc-even{flex:none; font:700 14px var(--sans); color:var(--heading);}
+  .npc-dt{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-top:10px;} .npc-dt span{position:relative; display:flex; gap:6px; padding:0 0 7px; font:12px var(--sans); color:var(--text-dim);} .npc-dt em{font-style:normal;} .npc-dt b{color:var(--text); font-family:var(--mono);} .npc-dt i{position:absolute; left:0; bottom:0; height:4px; border-radius:2px;}
+  button.npc-go{vertical-align:baseline;} .wh-cs button.npc-go{font-weight:600; white-space:normal;}
+  @media (min-width:900px){ .npc-cols{grid-template-columns:repeat(2, minmax(0, 1fr));} }
+  @media (max-width:599px){ .npc-v{top:auto; bottom:0; left:0; transform:none; width:100%; max-height:88vh; max-height:88dvh; border-radius:12px 12px 0 0;}
+    button.npc-go{margin:-14px 0;} }   /* 44 px to press without spreading the lines of a sentence or a list */
   /* 083: the Types lookup. Chips are .wh-sc tags you can press (rule A: tags, not the amber button); wandering is the same tag with no fill (D12) */
   .wh-pop[data-pop="types"]{width:min(780px, calc(100% - 16px));}
   .wh-ty-top{position:sticky; top:-10px; z-index:2; margin:-2px -12px 0; padding:4px 12px 6px; display:flex; flex-direction:column; gap:3px; background:var(--panel-2); border-bottom:1px solid var(--line);} .wh-ty-top b{color:var(--heading);}
@@ -3589,7 +3602,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.20.2</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.21.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -3846,7 +3859,8 @@ const CARD_NAMES = {
  "intel": "Intel",
  "itnear": "Near You",
  "itfeed": "Feed",
- "itmap": "Map"
+ "itmap": "Map",
+ "npc": "NPC Details"
 };
 function cardName(key){
   const n = CARD_NAMES[key];
@@ -4074,6 +4088,11 @@ const CARD_INFO = {
   "Which hole types can appear in each kind of system (rows) and where each leads (columns). The row of the system in focus is lit; on a phone, pick From.",
   "[Reading it] Filled: a static in some system of that class. Plain: a wandering hole. sh: only in shattered systems of that class. Any C1–C6: holes that can appear in every class from C1 to C6, not repeated on those six rows. Other: C13, Pochven and Drifter systems. Tap a code for its lifetime and masses.",
   "[Where it comes from] Where a hole leads, its lifetime and masses are CCP’s. Where it can appear comes from a community list (Wanderer), updated with the statics; CCP doesn’t publish it, so it can be wrong."
+ ],
+ "npc": [
+  "One NPC as EVE’s own game data describes it: what it does to you, and what it takes to kill it.",
+  "[The numbers] Damage is raw: every gun and missile in range and landing in full. Repairs count every cycle. EWAR shows its chance a cycle where EVE’s data gives one. Weaknesses averages its resists over its HP, as for a ship.",
+  "[Not in EVE’s data] Who it shoots first, when it switches targets, and where it spawns."
  ],
  "whmap#sites": [
   "Each wormhole class’s combat, data, relic and gas sites: what spawns, what it takes and how to run it. Opens on the class of the system in focus.",
@@ -11467,7 +11486,7 @@ async function runAnalysis(){
               ...scanRole(t.group.name, t.type.group_id, t.typeId)};
     });
     scanData = {ships, hasDist: ships.some(x => x.dist),
-      other: new Map(okC.filter(t => t.group.category_id !== 6).map(t => [t.name, {n: typeCounts.get(t.name) || 1, g: t.group.name}])),
+      other: new Map(okC.filter(t => t.group.category_id !== 6).map(t => [t.name, {n: typeCounts.get(t.name) || 1, g: t.group.name, id: t.typeId, npc: t.group.category_id === NPC_CAT}])),
       celestial: celestialCounts, fitting: fittingCounts, unresolved: unresolvedCounts};
     scanRailRender();
     const fittingLines = [...fittingCounts.values()].reduce((a, b) => a + b, 0);
@@ -11595,7 +11614,7 @@ function scanRailRender(){
   const list = (m) => [...m.entries()].map(([k, c]) => `${escapeHtml(k)} ×${c}`).join(', ');
   const sum = (m) => [...m.values()].reduce((a, b) => a + b, 0);
   const foot = [
-    D.other.size ? `<div><b>Not ships:</b> ${[...D.other].map(([k, o]) => `<span title="${escapeHtml(o.g)}">${escapeHtml(k)} ×${o.n}</span>`).join(', ')}</div>` : '',
+    D.other.size ? `<div><b>Not ships:</b> ${srOtherHtml(D.other)}</div>` : '',
     D.celestial.size ? `<div><b>Celestials:</b> ${sum(D.celestial)}, skipped</div>` : '',
     D.fitting.size ? `<div><b>Fitting items:</b> ${list(D.fitting)}, skipped (they never appear on D-Scan)</div>` : '',
     D.unresolved.size ? `<div class="sr-unk"><b>Unrecognized:</b> ${list(D.unresolved)}<span class="sr-note">No match on ESI, as typed or in Title Case. Open the parsed rows above the scan box to check what was read: a real ship or item name may be misspelled.</span></div>` : ''
@@ -11611,6 +11630,7 @@ function scanRailRender(){
   scanCardEl();
   if(keep){ const r = el.querySelector(`button.sr-row[data-sr="${keep.id}"]`); if(r) scanCardOpen(r, keep.pinned); }
 }
+function srOtherHtml(m){ return [...m].map(([k, o]) => `<span title="${escapeHtml(o.g)}">${npcNameHtml(o.id, k, o.npc)} ×${Number(o.n)}</span>`).join(', '); }   // "Not ships": an NPC opens its details (120)
 // The hover card: one at a time, built when it opens
 function scanCardHtml(s){
   const I = scanHullInfo(s), w = I.weakest, t = I.turret, sz = I.sizeInfo;
@@ -12300,6 +12320,55 @@ function breakPointIconSvg(titleText){
   const titleEl = titleText ? `<title>${escapeHtml(titleText)}</title>` : '';
   return `<svg class="bp-head-icon"${t} viewBox="0 0 24 24" fill="currentColor" stroke="none">${titleEl}<rect width="24" height="24" fill="transparent" stroke="none"/><rect x="2" y="10.5" width="9" height="3" rx="1.5"/><path d="M11 9.8 L17.5 12 L11 14.2 Z"/><rect x="14.5" y="2" width="3" height="6.5" rx="1"/><rect x="14.5" y="15.5" width="3" height="6.5" rx="1"/><polygon points="15,9.6 20,4 16.5,10"/><polygon points="15,14.4 20,20 16.5,14"/></svg>`;
 }
+function repairsTipHtml(t){ return t ? ` title="${escapeHtml(t)}"` : ''; }
+function repairsUnitHtml(v){ return v === null ? '' : '<span class="repairs-bp-unit">dps</span>'; }
+function repairsBurstHtml(v){ return v ? `<span class="repairs-bp-burst">${escapeHtml(v.toLocaleString())} burst</span>` : ''; }
+function repairsRowsHtml(layers, npc){   // the Repairs strip's rows (see resistanceCardHtml); npc (120): the hovers without a ship's modules
+  let h = '';
+  for(const l of layers){
+    let passiveVal = '', boostedVal = '', armorVal = '', hullVal = '', bpDps = null, bpTitle = '', burstDps = null;
+    if(!l.rep){
+      bpTitle = npc ? 'It doesn’t repair this layer' : `No repair module fitted on this layer — pure buffer, no sustained regen to race against`;
+    } else if(l.key === 'shield'){
+      passiveVal = l.rep.passiveDps.toLocaleString();
+      if(l.rep.activeDps){
+        boostedVal = l.rep.activeDps.toLocaleString();
+        bpDps = l.rep.breakPointDps;
+        bpTitle = `${l.rep.activeDps.toLocaleString()} DPS active${npc ? '' : ' (Shield Booster)'} + ${l.rep.passiveDps.toLocaleString()} DPS passive regen`;
+      } else {
+        bpDps = l.rep.passiveDps;
+        bpTitle = `Passive regen only${npc ? '' : ' (no Shield Booster fitted)'} — this is the curve's peak, reached only near 25% shield HP`;
+      }
+    } else if(l.key === 'armor'){
+      armorVal = l.rep.sustainedDps.toLocaleString();
+      bpDps = l.rep.sustainedDps;
+      if(l.rep.burstDps){
+        burstDps = l.rep.burstDps;
+        bpTitle = `${l.rep.burstDps.toLocaleString()} DPS during its Nanite Repair Paste burst${l.rep.burstAssumed ? ' (no paste shows on the killmail, so a full clip is assumed)' : ''}`;
+      }
+    } else {
+      hullVal = l.rep.sustainedDps.toLocaleString();
+      bpDps = l.rep.sustainedDps;
+    }
+    h += `
+        <div class="repairs-row">
+          ${layerIconHtml(l.key, 'c-' + l.key, l.label)}
+          <span class="repairs-layer-name c-${escapeHtml(l.key)}">${escapeHtml(l.label)}</span>
+          <div class="repairs-values">
+            <span class="repairs-cell c-shield${escapeHtml(passiveVal ? '' : ' empty')}">${escapeHtml(passiveVal || '—')}</span>
+            <span class="repairs-cell c-shield${escapeHtml(boostedVal ? '' : ' empty')}">${escapeHtml(boostedVal || '—')}</span>
+            <span class="repairs-cell c-armor${escapeHtml(armorVal ? '' : ' empty')}">${escapeHtml(armorVal || '—')}</span>
+            <span class="repairs-cell c-hull${escapeHtml(hullVal ? '' : ' empty')}">${escapeHtml(hullVal || '—')}</span>
+          </div>
+          <span class="repairs-bp${escapeHtml(bpDps === null ? ' empty' : '')}"${repairsTipHtml(bpTitle)}>
+            <span><span class="repairs-bp-val">${escapeHtml(bpDps === null ? '—' : bpDps.toLocaleString())}</span>${repairsUnitHtml(bpDps)}</span>
+            ${repairsBurstHtml(burstDps)}
+          </span>
+        </div>`;
+  }
+  return h;
+}
+function rsInfoHtml(f){ return f.npc ? '' : infoBtnHtml('rs'); }   // 120: the NPC panel's one info button explains all of its cards
 function resistanceCardHtml(f, estimate){
   const t = estimate.tankType;
   const tankStyle = estimate.tankStyle || {};
@@ -12373,47 +12442,7 @@ function resistanceCardHtml(f, estimate){
           <div class="repairs-icons">${repairsHeaderIconsHtml()}</div>
           ${breakPointIconSvg('Break Point — sustained DPS an attacker needs to out-race this layer’s repair/regen')}
         </div>
-        ${layers.map(l => {
-          let passiveVal = '', boostedVal = '', armorVal = '', hullVal = '', bpDps = null, bpTitle = '', burstDps = null;
-          if(!l.rep){
-            bpTitle = `No repair module fitted on this layer — pure buffer, no sustained regen to race against`;
-          } else if(l.key === 'shield'){
-            passiveVal = l.rep.passiveDps.toLocaleString();
-            if(l.rep.activeDps){
-              boostedVal = l.rep.activeDps.toLocaleString();
-              bpDps = l.rep.breakPointDps;
-              bpTitle = `${l.rep.activeDps.toLocaleString()} DPS active (Shield Booster) + ${l.rep.passiveDps.toLocaleString()} DPS passive regen`;
-            } else {
-              bpDps = l.rep.passiveDps;
-              bpTitle = `Passive regen only (no Shield Booster fitted) — this is the curve's peak, reached only near 25% shield HP`;
-            }
-          } else if(l.key === 'armor'){
-            armorVal = l.rep.sustainedDps.toLocaleString();
-            bpDps = l.rep.sustainedDps;
-            if(l.rep.burstDps){
-              burstDps = l.rep.burstDps;
-              bpTitle = `${l.rep.burstDps.toLocaleString()} DPS during its Nanite Repair Paste burst${l.rep.burstAssumed ? ' (no paste shows on the killmail, so a full clip is assumed)' : ''}`;
-            }
-          } else {
-            hullVal = l.rep.sustainedDps.toLocaleString();
-            bpDps = l.rep.sustainedDps;
-          }
-          return `
-        <div class="repairs-row">
-          ${layerIconHtml(l.key, 'c-' + l.key, LAYER_TITLE[l.key])}
-          <span class="repairs-layer-name c-${l.key}">${l.label}</span>
-          <div class="repairs-values">
-            <span class="repairs-cell c-shield${passiveVal ? '' : ' empty'}">${passiveVal || '—'}</span>
-            <span class="repairs-cell c-shield${boostedVal ? '' : ' empty'}">${boostedVal || '—'}</span>
-            <span class="repairs-cell c-armor${armorVal ? '' : ' empty'}">${armorVal || '—'}</span>
-            <span class="repairs-cell c-hull${hullVal ? '' : ' empty'}">${hullVal || '—'}</span>
-          </div>
-          <span class="repairs-bp${bpDps === null ? ' empty' : ''}"${bpTitle ? ` title="${escapeHtml(bpTitle)}"` : ''}>
-            <span><span class="repairs-bp-val">${bpDps === null ? '—' : bpDps.toLocaleString()}</span>${bpDps === null ? '' : '<span class="repairs-bp-unit">dps</span>'}</span>
-            ${burstDps ? `<span class="repairs-bp-burst">${burstDps.toLocaleString()} burst</span>` : ''}
-          </span>
-        </div>`;
-        }).join('')}
+        ${repairsRowsHtml(layers, f.npc)}
       </div>`;   // v2026.10.14.50 (subtext rule 2): the note under the strip moved to the card's info panel (CARD_INFO.rs)
 
   if(!cardIsOpen(f, 'rs')) return collapsedCardHtml('rs', `${estimate.totalHP.toLocaleString()} EHP`);
@@ -12421,7 +12450,7 @@ function resistanceCardHtml(f, estimate){
     <div class="fit-summary">
       <div class="resistance-head">
         ${cardLabelHtml('rs', 'fit-subsection-label', 'margin:0;')}
-        <span class="card-tools"><span class="resistance-total">${f.tacticalModes ? `<span class="td-mode-badge" title="${TACTICAL_MODE_LABEL[f.activeMode]} active">${tacticalModeIconSvg(f.activeMode)}</span> ` : ''}Total <b>${estimate.totalHP.toLocaleString()} ehp</b></span>${infoBtnHtml('rs')}</span>
+        <span class="card-tools"><span class="resistance-total">${f.tacticalModes ? `<span class="td-mode-badge" title="${TACTICAL_MODE_LABEL[f.activeMode]} active">${tacticalModeIconSvg(f.activeMode)}</span> ` : ''}Total <b>${estimate.totalHP.toLocaleString()} ehp</b></span>${rsInfoHtml(f)}</span>
       </div>
       <div class="resistance-collabels">
         <span></span><span></span>
@@ -12488,6 +12517,7 @@ function fighterEwarEntries(f, a){
 }
 function ewarR1(n){ return pyRound(n, 1); }
 function ewarEffectText(m){
+  if(m.npc) return npcEwTxt(m);   // 120
   if(m.kind === 'scram') return `scramble strength ${ewarR1(m.scramStrength)}`;
   if(m.kind === 'web') return `${ewarR1(m.speedBonusPct)}% speed`;
   if(m.kind === 'paint') return `+${ewarR1(m.sigRadiusBonusPct)}% sig`;
@@ -12540,6 +12570,7 @@ function ewarRangeText(m){
 // Badge letter per category -- T/D predate the 'drain' category (2026-10-12, cap warfare); B: Command Burst
 // (v2026.10.14.26). v2026.10.14.54: shared with the Damage Application chart's range badges (dmgRangeMarks).
 const EWAR_BADGE_LETTER = {tackle: 'T', disrupt: 'D', drain: 'C', boost: 'B'};
+function ewarToolsHtml(f, count){ return f.npc ? '' : `<span class="card-tools"><span class="ewar-card-count">${escapeHtml(count)}</span>${infoBtnHtml('ewar')}</span>`; }
 function ewarCardHtml(f, estimate){
   const modules = estimate.ewarModules || [];
   const miscTraits = estimate.miscTraits || [];
@@ -12591,7 +12622,7 @@ function ewarCardHtml(f, estimate){
     <div class="ewar-card">
       <div class="ewar-card-header">
         ${cardLabelHtml('ewar', 'ewar-card-title')}
-        <span class="card-tools"><span class="ewar-card-count">${countText}${typeCount > 1 ? `, ${typeCount} types` : ''}</span>${infoBtnHtml('ewar')}</span>
+        ${ewarToolsHtml(f, `${countText}${typeCount > 1 ? `, ${typeCount} types` : ''}`)}
       </div>
       <div class="ewar-chip-row">${chipsHtml}${miscChipsHtml}</div>
     </div>`;
@@ -13260,7 +13291,9 @@ async function renderOtherAttackers(km, mainCharacterId, container){
 
   const realWeapon = (a) => a.weapon_type_id && a.weapon_type_id !== a.ship_type_id;
   const uniqueWeapons = [...new Set(others.filter(realWeapon).map(a => a.weapon_type_id))];
-  const weaponInfos = await analyzeChunks(uniqueWeapons, getWeaponDamageInfo, 4);
+  const hulls = [...new Set(others.filter(a => !a.character_id && a.ship_type_id).map(a => a.ship_type_id))];   // 120: no pilot: an NPC (its name opens its details) or a structure
+  const [weaponInfos, cats] = await Promise.all([analyzeChunks(uniqueWeapons, getWeaponDamageInfo, 4), analyzeChunks(hulls, async (id) => (await getGroup((await getType(id)).group_id)).category_id, 4)]);
+  const npcs = new Set(hulls.filter((_, i) => cats[i] === NPC_CAT));
   const weaponInfoMap = new Map(uniqueWeapons.map((w, i) => [w, weaponInfos[i]]));
 
   const totalAttackers = (km.attackers || []).length - 1;
@@ -13270,7 +13303,7 @@ async function renderOtherAttackers(km, mainCharacterId, container){
     const weapon = realWeapon(a) ? (idToName.get(a.weapon_type_id) || `type ${a.weapon_type_id}`) : null;
     return `<div class="lk-att-row${a.final_blow ? ' finalblow' : ''}" role="row"${i >= LK_ATTACKERS_SHOWN ? ' hidden' : ''}>
         <span class="lk-att-who" role="cell">${escapeHtml(who)}</span>
-        <span class="lk-att-ship" role="cell"${hullClassTitleAttr(a.ship_type_id)}>${escapeHtml(ship)}</span>
+        <span class="lk-att-ship" role="cell"${hullClassTitleAttr(a.ship_type_id)}>${npcNameHtml(a.ship_type_id, ship, !a.character_id && npcs.has(a.ship_type_id))}</span>
         <span class="lk-att-weapon${weapon ? '' : ' none'}" role="cell">${weapon ? escapeHtml(weapon) : '—'}${a.final_blow ? '<span class="lk-fb"> · final blow</span>' : ''}</span>
         <span class="lk-att-dmg" role="cell">${realWeapon(a) ? lkDamageTagHtml(weaponInfoMap.get(a.weapon_type_id)) : ''}</span>
       </div>`;
@@ -28419,7 +28452,7 @@ function gdDossier(cfg){
   function sdSumTip(f){ return `From ${f.kills.length.toLocaleString('en-US')} of its ${Math.max(f.sum.n, f.kills.length).toLocaleString('en-US')} kills, spread over the whole fight. Open it to read the rest.`; }
   // a summary's groups without numbers (they'd be the sample's); else as every row
   function gdGpHtml(f, m){ if(!f.sum) return gdTkListHtml(m, 2); let h = ''; for(const [k] of [...m].sort((a, b) => b[1] - a[1]).slice(0, 2)) h += gdTkHtml(k); return h; }
-  function gdNpcHtml(f){ let h = ''; for(const [t, c] of [...f.npcT].sort((a, b) => b[1] - a[1]).slice(0, 3)) h += `<span class="h">${escapeHtml(`${gdNm(t)}${c > 1 ? ` ×${c}` : ''}`)}</span>`; return h; }
+  function gdNpcHtml(f){ let h = ''; for(const [t, c] of [...f.npcT].sort((a, b) => b[1] - a[1]).slice(0, 3)) h += `<span class="h">${npcNameHtml(t, gdNm(t), (gd.d.info.get(t) || {}).cat === NPC_CAT)}${escapeHtml(c > 1 ? ` ×${c}` : '')}</span>`; return h; }
   function gdSumXHtml(f, i){
     const b = f.sum, n = Math.min(b.miss.length, SD_PAGES_MAX), left = b.miss.length - n, tot = Math.max(b.n, f.kills.length);
     let h = `<div class="sd-sum"><p>${escapeHtml(`A summary, from ${f.kills.length.toLocaleString('en-US')} of ${tot.toLocaleString('en-US')} kills spread over the fight. More pilots, groups and ships may have been there; the ISK lost isn't known.`)}</p>`;
@@ -40197,7 +40230,7 @@ function whCsYouHtml(s, F){
     return `<div class="wh-cs-you">${whFcBtnHtml()}<span class="wh-note">${escapeHtml(whCs.fitErr || 'Working out your fit…')}</span></div>`;
   }
   const you = whFcYou(), R = whFcRun(s);
-  return `<div class="wh-cs-you">${whFcBtnHtml()}<span class="wh-note">${escapeHtml(`${whCsNum(you.dps)} DPS raw${you.ammo ? ` (${you.ammo.name} from cargo)` : ''}`)}</span><p class="wh-cs-p" data-wh-cs-res>${escapeHtml(whFcVerdict(s, you, R))}</p><span class="wh-note">${escapeHtml(whFcNoteTxt(you))}</span></div>`;
+  return `<div class="wh-cs-you">${whFcBtnHtml()}<span class="wh-note">${escapeHtml(`${whCsNum(you.dps)} DPS raw${you.ammo ? ` (${you.ammo.name} from cargo)` : ''}`)}</span><p class="wh-cs-p" data-wh-cs-res>${npcLinkHtml(whFcVerdict(s, you, R), R.filter(r => r.stuck).slice(0, 1).map(r => r.stuck))}</p><span class="wh-note">${escapeHtml(whFcNoteTxt(you))}</span></div>`;
 }
 function whCsSumHtml(s, F){
   const esc = s.esc.length ? `, plus ${s.esc.length} capital escalations` : '';
@@ -40208,7 +40241,9 @@ function whCsSumHtml(s, F){
   const n = s.w.length === 1 ? 'One wave' : `${s.w.length} waves`, hard = s.w.length === 1 ? `${whCsNum(F.peak)} DPS` : `Hardest wave: ${F.pk + 1}, ${whCsNum(F.peak)} DPS`;
   return `<p class="wh-cs-p">${escapeHtml(`${n} of Sleepers${kind}${esc}. ${hard}. About ${whCsK(F.ehp)} HP to shoot through in all. ${ew}`)}</p>`;
 }
-function whCsLisHtml(li){ return li.map(x => `<li>${escapeHtml(x)}</li>`).join(''); }
+function whCsLisHtml(li, s){   // 120: a ship of the site named in a line (the escalations, players' notes) opens its details
+  const ships = s.w.concat(s.esc).flat().map(([, , i]) => whCsShip(i)); return li.map(x => `<li>${npcLinkHtml(x, ships)}</li>`).join('');
+}
 function whCsHowHtml(s, F){
   if(s.k === 'g') return whCsGasHowHtml(s, F);
   const li = [`Ship: ${whCsShipLine(F)}.`, 'Tank all four damage types: Sleepers mix EM and thermal (guns) with kinetic and explosive (missiles), about half each.'];
@@ -40218,7 +40253,7 @@ function whCsHowHtml(s, F){
   for(const [w, t] of s.act) li.push(`Wave ${w + 1}: ${t}.`);
   if(s.esc.length) li.push(`Leave capitals home unless you want more: one on grid brings ${s.esc.map(e => e.map(([, n, i]) => `${n}× ${whCsShip(i).n}`).join(', ')).join(', then ')}.`);
   if(s.note) li.push(s.note.charAt(0).toUpperCase() + s.note.slice(1) + '.');
-  return `<ul class="wh-cs-ul">${whCsLisHtml(li)}</ul>`;
+  return `<ul class="wh-cs-ul">${whCsLisHtml(li, s)}</ul>`;
 }
 function whCsGasHowHtml(s, F){   // 116 (D6): the guards come later; the timing is players' (wiki), what starts it isn't certain
   const li = ['Empty when you land: players report the guards arriving about 15–20 minutes after the site is first warped to (what starts the timer isn’t certain). Harvest and leave before then, or bring a ship for them.',
@@ -40226,7 +40261,7 @@ function whCsGasHowHtml(s, F){   // 116 (D6): the guards come later; the timing 
   if(F.neutAt.length) li.push(F.neut >= 20 ? 'Neuts: a passive or cap-stable tank.' : 'Some neut pressure: keep an eye on your capacitor.');
   if(F.webAt.length) li.push('Webs: a harvester can’t run from them once they’re on grid.');
   if(s.note) li.push(s.note.charAt(0).toUpperCase() + s.note.slice(1) + '.');
-  return `<ul class="wh-cs-ul">${whCsLisHtml(li)}</ul>`;
+  return `<ul class="wh-cs-ul">${whCsLisHtml(li, s)}</ul>`;
 }
 function whCsSrcHtml(s){
   const u = 'https://wiki.eveuniversity.org/' + encodeURIComponent(s.n.replace(/ /g, '_'));
@@ -40241,7 +40276,7 @@ function whCsTagsHtml(s){
 function whCsTrgHtml(tr, rand){ return tr && !rand ? '<span class="wh-sc d-sp">Trigger: last</span>' : ''; }
 function whCsRowHtml([lo, hi, i, tr], rand){
   const s = whCsShip(i);
-  return `<li>${escapeHtml(`${whCsN(lo, hi)}× ${s.n}`)} <span>${escapeHtml(`${WH_CS_SZ[s.c]} · ${whCsNum(s.dps)} DPS · ${whCsK(s.ehp)} HP each`)}</span>${whCsTagsHtml(s)}${whCsTrgHtml(tr, rand)}</li>`;
+  return `<li>${escapeHtml(`${whCsN(lo, hi)}× `)}${npcGoHtml(s.id, s.n)} <span>${escapeHtml(`${WH_CS_SZ[s.c]} · ${whCsNum(s.dps)} DPS · ${whCsK(s.ehp)} HP each`)}</span>${whCsTagsHtml(s)}${whCsTrgHtml(tr, rand)}</li>`;
 }
 function whCsRowsHtml(w, rand){ return whCsOrder(w).map(l => whCsRowHtml(l, rand)).join(''); }
 function whCsWaveHtml(w, k, F, head, rand, R){   // R (116): the fit check's waves, for this wave's "You:" line (none for escalations)
@@ -40251,7 +40286,7 @@ function whCsWaveHtml(w, k, F, head, rand, R){   // R (116): the fit check's wav
 function whCsTrigHtml(s, F){
   const out = [];
   if(s.rand) out.push('<span class="wh-note">Triggers are random here: kill in this order anyway.</span>');
-  else out.push('<span class="wh-note">Kill order: scram, web and neut first, then remote repairers, then the most damage; the trigger last.</span>');
+  else out.push('<span class="wh-note">Kill order: scram, web and neut first, then remote repairers, then the most damage; the trigger last. Press a name for its details.</span>');
   const R = whCs.fitF && !whCs.fitBusy ? whFcRun(s) : null;   // 116 (D5): a fit picked: each wave's "You:" line; capital escalations get none
   s.w.forEach((w, k) => { out.push(whCsWaveHtml(w, k, F, `Wave ${k + 1}`, s.rand, R)); const a = s.act.find(([n]) => n === k); if(a) out.push(`<span class="wh-note">${escapeHtml(`Then: ${a[1]}.`)}</span>`); });
   s.esc.forEach((w, k) => out.push(whCsWaveHtml(w, k, F, `${k ? '2nd' : '1st'} capital escalation`, true)));
@@ -40463,7 +40498,7 @@ function whFcYwHtml(R, k){
   const r = R && R[k]; if(!r) return '';
   const prev = R.slice(0, k).some(whFcBad), bad = !prev && whFcBad(r);
   const t = prev ? 'You: not reached (an earlier wave stops you)' : `You: ${whFcWaveTxt(r, whFcYou())}`;
-  return `<div class="${escapeHtml(bad ? 'wh-cs-yw bad' : 'wh-cs-yw')}">${escapeHtml(t)}</div>`;
+  return `<div class="${escapeHtml(bad ? 'wh-cs-yw bad' : 'wh-cs-yw')}">${npcLinkHtml(t, r.stuck ? [r.stuck] : [])}</div>`;
 }
 // D4: one verdict by the first wave that stops you (nothing after it), then the capacitor, the one-repairer-off waves, the MWD and scrams, Vast's wave 2
 function whFcVerdict(s, you, R){
@@ -40512,6 +40547,201 @@ function whFcPaste(b){   // D3: worked out, used, never saved (My Fits unchanged
   }, (e) => { if(whCs.fit === 'paste') whCs.fitErr = withCode(e.message, errorCodeOf(e)); }).finally(() => { whCs.fitBusy = false; whCsPaint(); });
 }
 // ==== combat sites guide end ====
+// ==== NPC details (build queue 120; roadmap/npc-view-plan.md, mockup Claude outputs/npc_view_mockup.html). The owner: "anywhere the npc is named. ... it would
+// be nice to see each npc name function as a link that opens that npc in a view that show it's details similar to what we'd see in the fit analyzer."
+// A name that opens an NPC (npcNameHtml, any type of category 11) -> one panel over the page (npcOpen), read from EVE's own type answer through getType /
+// getGroup (kept as every type is; no request of its own kind, never a timer), drawn with the Fit Analyzer's card builders from an estimate-shaped object
+// (npcEst; `f.npc` marks it for them). Every id below is CCP's; npc_view_check.py works the numbers out again from CCP's data.
+const NPC_CAT = 11, NPC_D = [114, 118, 117, 116];   // DMG's order: EM, thermal, kinetic, explosive
+const NPC_REP = {   // its own repairs. fx (older entity effects): amt every dur, or ps a second; nfx (npcBehavior): namt every ndur
+  a: {fx: [2195, 2196, 2197, 878, 5370], amt: 631, dur: 630, ps: 1892, nfx: 6884, namt: 2635, ndur: 2633},
+  s: {fx: [2192, 2193, 2194, 876, 5371], amt: 637, dur: 636, ps: 1893, nfx: 6990, namt: 2723, ndur: 2725}};
+// EWAR: [effects, name, kind, badge, range, falloff, chance, {estimate field: attribute}, cycle]; 0: the effect has none. Older entity effects, then npcBehavior's
+const NPC_EW = [
+  [[575, 3714], 'Stasis web', 'web', 'tackle', 514, 0, 512, {speedBonusPct: 20}], [[6743], 'Stasis web', 'web', 'tackle', 2500, 2501, 0, {speedBonusPct: 20}],
+  [[563, 3713, 2481], 'Warp disruptor', 'scram', 'tackle', 103, 0, 504, {scramStrength: 105}], [[6744], 'Warp disruptor', 'scram', 'tackle', 2504, 0, 0, {scramStrength: 2510}],
+  [[39], 'Warp disruptor', 'scram', 'tackle', 54, 0, 0, {scramStrength: 105}],
+  [[5928], 'Warp scrambler', 'scram', 'tackle', 103, 0, 504, {scramStrength: 105}], [[6745], 'Warp scrambler', 'scram', 'tackle', 2507, 0, 0, {scramStrength: 2509}],
+  [[6691], 'Energy neutralizer', 'neut', 'drain', 98, 2452, 931, {capPerCycle: 97}, 942], [[6756], 'Energy neutralizer', 'neut', 'drain', 2520, 2521, 0, {capPerCycle: 97}, 2519],
+  [[6882], 'Energy nosferatu', 'npcnos', 'drain', 2632, 2631, 0, {capPerCycle: 90}, 2630],
+  [[1879], 'Target painter', 'paint', 'disrupt', 941, 954, 935, {sigRadiusBonusPct: 554}], [[6754], 'Target painter', 'paint', 'disrupt', 2524, 2525, 0, {sigRadiusBonusPct: 554}],
+  [[1878], 'Sensor dampener', 'damp', 'disrupt', 938, 950, 932, {targetingRangeMult: 237, scanResolutionMult: 565}],
+  [[6755], 'Sensor dampener', 'damp', 'disrupt', 2528, 2529, 0, {targetingRangeBonusPct: 309, scanResolutionBonusPct: 566}],
+  [[6695], 'ECM', 'ecm', 'disrupt', 936, 0, 930, {jamStrength: 238}], [[6757], 'ECM', 'ecm', 'disrupt', 2532, 2533, 0, {jamStrength: 238}],
+  [[4656], 'ECM', 'ecm', 'disrupt', 0, 0, 1664, {jamStrength: 238}], [[3710], 'ECM', 'npcjam', 'disrupt', 936, 953, 930, {jam: 192}],
+  [[6846], 'Tracking disruptor', 'trackingDisruptor', 'disrupt', 2516, 0, 933, {opticalBonusPct: 351, trackingSpeedBonusPct: 767}],
+  [[6747], 'Tracking disruptor', 'trackingDisruptor', 'disrupt', 2516, 2517, 0, {opticalBonusPct: 351, trackingSpeedBonusPct: 767}],
+  [[6746], 'Guidance disruptor', 'guidanceDisruptor', 'disrupt', 2512, 2513, 0, {missileVelocityBonusPct: 547, flightTimeBonusPct: 596}],
+  [[3852], 'Remote armor repairer', 'npcrep', 'boost', 0, 0, 1453, {hpPerCycle: 1455}, 1454], [[6165], 'Remote armor repairer', 'npcrep', 'boost', 0, 0, 0, {hpPerCycle: 1455}, 1454],
+  [[6741], 'Remote armor repairer', 'npcrep', 'boost', 2492, 2493, 0, {hpPerCycle: 84}, 2491],
+  [[3855], 'Remote shield booster', 'npcrep', 'boost', 0, 0, 1459, {hpPerCycle: 1460}, 1458], [[6742], 'Remote shield booster', 'npcrep', 'boost', 2496, 2497, 0, {hpPerCycle: 68}, 2495]];
+const npcSum = (v) => v.reduce((x, y) => x + y, 0), npcNum = (x) => Math.round(x).toLocaleString('en-US');
+function npcAttrs(t){ return new Map(((t && t.dogma_attributes) || []).map(x => [x.attribute_id, x.value])); }
+function npcGuns(a, has, mt){   // its weapons: damage a shot by type, every cyc seconds; sg: what siege multiplies it by
+  const out = [], M = npcAttrs(mt), m = (i) => M.get(i) || 0, sg = (i) => has([6885]) ? 1 + a(i) / 100 : 1;
+  if(has([10, 6995, 8088]) && a(51) > 0){
+    const v = NPC_D.map(i => a(64, 1) * a(i)), dis = has([6995]);
+    out.push({k: 't', name: dis ? 'Entropic disintegrator' : has([8088]) ? 'Chain lightning' : 'Guns', cyc: a(51) / 1000, v, opt: a(54), fall: a(158), trk: a(160), ramp: dis ? a(2734) : 0, sg: sg(2649)});
+  }
+  if(has([569]) && mt && a(506) > 0) out.push({k: 'm', name: mt.name, id: mt.type_id, cyc: a(506) / 1000, v: NPC_D.map(i => a(212, 1) * m(i)), rng: m(37) * a(645, 1) * m(281) / 1000 * a(646, 1),
+    er: m(654) * a(858, 1), ev: m(653) * a(859, 1), ramp: 0, sg: sg(2730)});
+  return out.filter(g => npcSum(g.v) > 0).map(g => ({...g, dps: npcSum(g.v) / g.cyc})).sort((x, y) => y.dps - x.dps);
+}
+function npcEwar(A, a, has){
+  const out = [];
+  for(const [fx, name, kind, category, r, f, c, S, cy] of NPC_EW){
+    if(!has(fx)) continue;
+    const o = {name, kind, category, qty: 1, npc: true, rangeM: a(r), falloffM: a(f)}; for(const [k, i] of Object.entries(S)) o[k] = a(i);
+    if(!Object.keys(S).some(k => o[k]) || (kind === 'web' && !(o.speedBonusPct < 0))) continue;
+    if(o.targetingRangeMult) Object.assign(o, {targetingRangeBonusPct: (o.targetingRangeMult - 1) * 100, scanResolutionBonusPct: (o.scanResolutionMult - 1) * 100});
+    if(cy) Object.assign(o, {sec: a(cy) / 1000, capPerSec: o.capPerCycle / (a(cy) / 1000)});
+    if(kind === 'ecm') o.ecmType = 'multispectral';
+    if(c && A.has(c)){
+      const ch = a(c) > 1 ? a(c) / 100 : a(c); if(!ch) continue;   // a chance of 0: it never uses it (the owner: "leave it out"); a few types write 50 for 50%
+      if(ch < 1) o.chance = ch;
+    }else if(c && kind !== 'npcrep') o.noChance = true;   // the effect has a chance and this type gives none: said, never hidden (CCP's own default is 1 for remote repairs)
+    out.push(o);
+  }
+  return out;
+}
+function npcMisc(a, has, guns, rep){
+  const out = [], sw = has([6042, 11716]) ? npcSum([2010, 2011, 2012, 2013].map(i => a(i))) : 0, far = kmText(a(2046) || a(54));
+  if(sw) out.push({name: 'Superweapon', severity: 'danger', qty: 1, short: `${npcNum(sw)} damage · ${far} km`, note: `${npcNum(sw)} damage in one hit, out to ${far} km; not in its DPS`});
+  if(has([6885])){
+    const d = npcSum(guns.map(g => g.dps * g.sg)), t = [d ? `${npcNum(d)} DPS` : '', rep ? `repairs ×${+((1 + a(2647) / 100) / (1 + a(2648) / 100)).toFixed(1)}` : ''].filter(Boolean).join(' · ');
+    out.push({name: 'Siege', severity: 'danger', qty: 1, short: t || 'it stops moving', note: `While in siege${t ? `: ${t}, and` : ''} it doesn’t move. The other cards show it out of siege.`});
+  }
+  if(has([7188])) out.push({name: 'Smartbomb', severity: 'danger', qty: 1, short: `${kmText(a(99))} km around it · every ${+(a(2812) / 1000).toFixed(1)} s`, note: 'Hits everything around it. EVE’s data doesn’t say how its damage is worked out, so it isn’t in the DPS'});
+  return out;
+}
+function npcRead(type, group, mt){   // ESI's answers (the type, its group, the missile it fires) -> everything the panel shows
+  const A = npcAttrs(type), F = new Set((type.dogma_effects || []).map(x => x.effect_id)), a = (i, d = 0) => A.has(i) ? A.get(i) : d, has = (L) => L.some(i => F.has(i)), rs = (L) => L.map(i => a(i, 1));
+  const guns = npcGuns(a, has, mt), dt = NPC_D.map((_, i) => npcSum(guns.map(g => g.v[i] / g.cyc)));
+  const L = [[a(263), rs([271, 274, 273, 272])], [a(265), rs([267, 270, 269, 268])], [a(9), rs([113, 110, 109, 111])]];
+  const rep = (R) => (has(R.fx) ? (a(R.amt) && a(R.dur) ? a(R.amt) / (a(R.dur) / 1000) : a(R.ps)) : 0) + (has([R.nfx]) && a(R.ndur) ? a(R.namt) / (a(R.ndur) / 1000) : 0);
+  const repA = rep(NPC_REP.a), repS = rep(NPC_REP.s);
+  return {id: type.type_id, n: type.name, cls: group ? group.name : '', guns, dt, dps: npcSum(dt), L, repA, repS, rech: a(479), ew: npcEwar(A, a, has), misc: npcMisc(a, has, guns, repA + repS),
+    sig: a(552), v: a(37), vo: a(508), orb: a(416) || a(2786), res: a(564), lk: a(192), nodr: a(1855), sen: Math.max(a(208), a(209), a(210), a(211))};
+}
+function npcEst(N){   // what the page's own card builders read (estimateHpAndDps's names)
+  const avg = (r) => npcSum(r) / 4, pct = (r) => Object.fromEntries(DMG.map((d, i) => [d, Math.round((1 - r[i]) * 100)])), dr = (x, r) => Math.round(x / avg(r));
+  const [s, ar, h] = N.L, e = N.L.map(([hp, r]) => dr(hp, r));
+  const pas = s[0] && N.rech ? dr(2.5 * s[0] / (N.rech / 1000), s[1]) : 0, act = s[0] && N.repS ? dr(N.repS, s[1]) : 0;   // passive: the recharge curve's peak, as a ship's
+  return {rawShieldHP: s[0], rawArmorHP: ar[0], rawHullHP: h[0], shieldHP: e[0], armorHP: e[1], hullHP: e[2], totalHP: npcSum(e), shieldResPct: pct(s[1]), armorResPct: pct(ar[1]), hullResPct: pct(h[1]),
+    tankStyle: {shield: s[0] ? {passiveDps: pas, activeDps: act || null, breakPointDps: pas + act} : null, armor: N.repA ? {sustainedDps: dr(N.repA, ar[1])} : null}, ewarModules: N.ew, miscTraits: N.misc};
+}
+function npcEwTxt(m){   // ewarEffectText's words for an NPC's entry, and how often it lands
+  const t = m.kind === 'npcrep' ? `${ewarR1(m.hpPerCycle)} HP/cycle (${ewarR1(m.hpPerCycle / m.sec)} HP/s)` : m.kind === 'npcjam' ? 'breaks every lock'
+    : m.kind === 'npcnos' ? `up to ${ewarR1(m.capPerCycle)} GJ/cycle (${ewarR1(m.capPerSec)} GJ/s)` : ewarEffectText({...m, npc: false});
+  return t + (m.chance ? ` · ${Math.round(m.chance * 100)}% a cycle` : m.noChance ? ' · chance not in EVE’s data' : '');
+}
+// ---- the cards that aren't a ship's
+function npcSubHtml(t, cls, full){ return t ? ctxHtml(t, cls, full || '') : ''; }
+function npcTileHtml(k, v, sub, full){ return `<div class="estimate-stat"><span class="estimate-label">${escapeHtml(k)}</span><span class="estimate-value">${escapeHtml(v)}</span>${npcSubHtml(sub, 'estimate-sub', full)}</div>`; }
+function npcRecHtml(k, v, sub, full){ return `<div class="rec-stat"><span class="rec-label">${escapeHtml(k)}</span><span class="rec-value" title="${escapeHtml(v)}">${escapeHtml(v)}</span>${npcSubHtml(sub, 'rec-sub', full)}</div>`; }
+function npcWeak(N){   // the page's own rule: resists weighted by HP over the layers; types within a point of each other count as one
+  const T = npcSum(N.L.map(l => l[0])) || 1, w = Object.fromEntries(DMG.map((d, i) => [d, npcSum(N.L.map(l => l[0] * l[1][i])) / T])), top = Math.max(...Object.values(w));
+  const weak = DMG.reduce((x, y) => w[y] > w[x] ? y : x), best = DMG.filter(d => top - w[d] < 0.0101);
+  return {best, weak, sec: secondWeakestOf(w, weak), res: Math.round((1 - top) * 100), even: best.length === DMG.length};
+}
+function npcBadgesHtml(W){ return W.even ? '<b class="npc-even">No weak spot</b>' : W.best.map(d => `<span class="dmg-badge lg ${escapeHtml(d)}">${escapeHtml(DMG_FULL[d])}</span>`).join(''); }
+function npcRecsHtml(N, W){
+  const sz = sizeClassFromSignature(N.sig, N.cls).droneSizes, size = N.sig > 0 ? `for a ${npcNum(N.sig)} m signature` : '', d = `won’t shoot drones under ${npcNum(N.nodr)} m`;
+  const sub = N.nodr > 0 ? d : size, full = N.nodr > 0 ? `It ${d} of signature (EVE’s data). Drone size ${size || 'by its group'}.` : '';
+  if(W.even) return npcRecHtml('Drones', sz[0].charAt(0).toUpperCase() + sz[0].slice(1), sub, full) + npcRecHtml('Ammo', 'Your highest damage', 'the damage type makes no difference');
+  const dr = droneRecommendation(W.weak, sz).primary, t = buildTurretRecs(W.weak, W.sec);
+  for(const k of ['laser', 'hybrid', 'projectile']) if(!t[k] || t[k].fallbackTo) t[k] = W.best.map(x => TURRET_RECS[x][k]).find(Boolean) || t[k];   // tied types: a charge for any of them is a direct answer
+  return npcRecHtml('Drone', `${dr.name} (${dr.size})`, sub, full) + npcRecHtml('Missile', W.best.map(x => RECS[x].missile.replace(/ \(.*/, '')).join(' or '))
+    + turretRecTileHtml('Laser', t.laser, W.weak, W.sec) + turretRecTileHtml('Hybrid', t.hybrid, W.weak, W.sec) + turretRecTileHtml('Projectile', t.projectile, W.weak, W.sec);
+}
+function npcWeakHtml(f, N){
+  const W = npcWeak(N), sub = W.even ? `${W.res}% resist overall to all four damage types` : W.best.length > 1 ? `${W.res}% resist` : `least resisted overall (${W.res}% resist)`;
+  if(!cardIsOpen(f, 'weak')) return collapsedCardHtml('weak', W.even ? `No weak spot (${W.res}% to all four)` : `${W.best.map(d => DMG_FULL[d]).join(', ')} (${W.res}% resist)`);
+  return `<div class="fit-summary"><div class="card-head">${cardLabelHtml('weak')}</div><div class="weakness-highlight"><div class="weakness-badge-row">${npcBadgesHtml(W)}<span class="weak-least">${ctxHtml(sub)}</span></div><div class="rec-grid">${npcRecsHtml(N, W)}</div></div></div>`;
+}
+function npcGunIcoHtml(g){ return g.id ? eveTypeIconHtml(g.id, g.name, 'fp-eve-icon', firepowerIconSvg('weapon')) : firepowerIconSvg('weapon'); }
+function npcGunHtml(g){
+  const T = weaponRangeText(g.k === 'm' ? {kind: 'missile', travelDistanceM: g.rng} : {kind: 'turret', optimalM: g.opt, falloffM: g.fall});
+  const rest = [`every ${+g.cyc.toFixed(1)} s`, g.k === 'm' ? `explosion ${npcNum(g.er)} m, ${npcNum(g.ev)} m/s` : g.trk ? `tracking ${+g.trk.toFixed(3)}` : ''].filter(Boolean).join(' · ');
+  return `<div class="firepower-row">${npcGunIcoHtml(g)}<span class="fp-name"><span class="fp-name-t">${escapeHtml(g.name)}</span>${ctxHtml(`${T.short} · ${rest}`, 'fp-sub', `${T.full} · ${rest}`)}</span><span class="fp-dps">${escapeHtml(npcNum(g.dps))}</span></div>`;
+}
+function npcGunsHtml(N){ return N.guns.map(npcGunHtml).join(''); }
+function npcTypeHtml(N, d, i){ return `<span><i class="fill-${escapeHtml(d)}" style="width:${Math.round(N.dt[i] / Math.max(...N.dt) * 100)}%"></i><em>${escapeHtml(DMG_LABEL[d])}</em><b>${escapeHtml(npcNum(N.dt[i]))}</b></span>`; }
+function npcTypeBarsHtml(N){ return DMG.map((d, i) => npcTypeHtml(N, d, i)).join(''); }
+function npcTypesHtml(N){   // its damage by type: four small bars on one line
+  return `<div class="npc-dt" role="img" aria-label="${escapeHtml(DMG.map((d, i) => `${DMG_FULL[d]} ${npcNum(N.dt[i])}`).join(', '))}">` + npcTypeBarsHtml(N) + '</div>';
+}
+function npcFpBodyHtml(N){
+  if(!N.guns.length) return '<p class="wh-cs-p">No weapons in EVE’s data for this one.</p>';
+  const vol = npcSum(N.guns.map(g => npcSum(g.v))), rm = N.guns.find(g => g.ramp), far = Math.max(...N.guns.map(g => g.k === 'm' ? g.rng : g.opt + g.fall));
+  return `<div class="estimate-box">${npcTileHtml('Total DPS', npcNum(N.dps), rm ? `ramps up to ${npcNum(N.dps + rm.dps * rm.ramp)}` : 'raw, all of it landing')}${npcTileHtml('Volley', npcNum(vol), 'all at once')}${npcTileHtml('Reaches', `${kmText(far)} km`, 'its longest range', 'Its longest reach: missile flight range, or a gun’s optimal plus one falloff')}</div>`
+    + npcTypesHtml(N) + '<div class="firepower-strip">' + npcGunsHtml(N) + '</div>';
+}
+function npcFpHtml(f, N){
+  if(!cardIsOpen(f, 'fp')) return collapsedCardHtml('fp', N.guns.length ? `${npcNum(N.dps)} DPS · ${npcNum(npcSum(N.guns.map(g => npcSum(g.v))))} volley` : 'no damage in EVE’s data');
+  return `<div class="fit-summary"><div class="card-head">${cardLabelHtml('fp')}</div>${npcFpBodyHtml(N)}</div>`;
+}
+function npcNavHtml(f, N){
+  const mv = N.v > 0, n = (x, u) => x > 0 ? `${npcNum(x)}${u}` : '—';
+  if(!cardIsOpen(f, 'nav')) return collapsedCardHtml('nav', `${mv ? n(N.v, ' m/s') : 'doesn’t move'} · ${n(N.sig, ' m signature')}`);
+  return `<div class="fit-summary"><div class="card-head">${cardLabelHtml('nav')}</div><div class="estimate-box">${npcTileHtml('Speed', n(N.v, ' m/s'), !mv ? 'it doesn’t move' : N.vo ? `${n(N.vo, ' m/s')} in orbit` : '', mv && N.vo ? 'Full speed while it closes in; the slower one when it isn’t chasing' : '')}`
+    + `${npcTileHtml('Orbit', mv && N.orb ? `${kmText(N.orb)} km` : '—', mv && N.orb ? 'the distance it keeps' : '')}${npcTileHtml('Signature', n(N.sig, ' m'))}</div>`
+    + `<div class="estimate-box">${npcTileHtml('Scan resolution', n(N.res, ' mm'))}${npcTileHtml('Locks', n(N.lk, N.lk === 1 ? ' target' : ' targets'))}${npcTileHtml('Sensor strength', n(N.sen, ''), 'against your ECM')}</div></div>`;
+}
+// ---- the panel
+const npcV = {el: null, id: 0, nth: 0, name: '', N: null, err: '', gen: 0, from: null, f: {npc: true}};
+function npcGoHtml(id, name){ return `<button type="button" class="gd-go npc-go" data-npc="${Number(id)}" title="${escapeHtml(`${name}: damage, EWAR, HP, speed`)}">${escapeHtml(name)}</button>`; }
+function npcNameHtml(id, name, isNpc){ return isNpc ? npcGoHtml(id, name) : escapeHtml(name); }   // structures and players' ships in the same lists stay text
+function npcLinkHtml(t, ships){   // a sentence naming ships: split in one pass, so a name twice is two buttons and never matched inside a button's own text
+  const by = new Map(ships.map(s => [s.n, s.id])); if(!by.size) return escapeHtml(t);
+  const rx = new RegExp('(' + [...by.keys()].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')');
+  return t.split(rx).map((x, i) => npcNameHtml(by.get(x), x, i % 2)).join('');
+}
+function npcHeadHtml(){
+  const N = npcV.N;
+  return `<div class="npc-h"><span class="npc-ico"><img src="https://images.evetech.net/types/${Number(npcV.id)}/render?size=64" alt="" data-imgfail="remove"></span><span class="npc-t"><b>${escapeHtml(N ? N.n : npcV.name)}</b>${npcSubHtml(N ? `${N.cls} · type ${N.id}` : '', '')}</span>`
+    + `<span class="npc-r">${infoBtnHtml('npc')}<button type="button" class="x-close" data-npc-x aria-label="Close" title="Close (Esc)">×</button></span></div>`;
+}
+function npcBodyHtml(){
+  const N = npcV.N, f = npcV.f;
+  if(npcV.err) return `<p class="wh-cs-p">${escapeHtml(npcV.err)}</p>`;
+  if(!N) return '<p class="wh-cs-p"><span class="busy-spin" aria-hidden="true"></span> Reading it from EVE…</p>';
+  if(!(npcSum(N.L.map(l => l[0])) > 0)) return '<p class="wh-cs-p">EVE’s data has no stats for this one.</p>';
+  const e = npcEst(N);
+  return `<div class="npc-cols"><div>${npcWeakHtml(f, N)}${ewarCardHtml(f, e)}${npcNavHtml(f, N)}</div><div>${npcFpHtml(f, N)}${resistanceCardHtml(f, e)}</div></div>`;
+}
+function npcPaint(){
+  const el = npcV.el;
+  el.setAttribute('aria-label', `${npcV.N ? npcV.N.n : npcV.name} details`);
+  el.innerHTML = npcHeadHtml() + npcBodyHtml();
+  wireCardToggles(el, npcV.f, npcPaint);
+}
+function npcFocusX(){ npcV.el.querySelector('[data-npc-x]').focus({preventScroll: true}); }
+function npcBtns(id){ return [...document.querySelectorAll(`button[data-npc="${Number(id)}"]`)]; }
+async function npcOpen(id, b){   // b: the name pressed. One try per press; a later press (or closing) drops an answer still on its way
+  if(!npcV.el){ npcV.el = document.createElement('div'); npcV.el.className = 'npc-v'; npcV.el.setAttribute('role', 'dialog'); document.body.appendChild(npcV.el); }
+  const gen = ++npcV.gen; Object.assign(npcV, {id, nth: npcBtns(id).indexOf(b), name: b.textContent, N: null, err: '', from: b}); npcV.el.hidden = false; npcPaint(); npcV.el.scrollTop = 0; npcFocusX();
+  try{
+    const t = await getType(id), g = await getGroup(t.group_id), m = npcAttrs(t).get(507), mt = m > 0 ? await getType(m) : null;
+    if(gen !== npcV.gen) return; npcV.N = npcRead(t, g, mt);
+  }catch(e){ if(gen !== npcV.gen) return; npcV.err = withCode(`Its details couldn’t be read (${e.message}). Press its name again to retry.`, errorCodeOf(e)); }
+  const had = npcV.el.contains(document.activeElement); npcPaint(); if(had) npcFocusX();
+}
+function npcShown(){ return !!npcV.el && !npcV.el.hidden; }
+function npcClose(back){   // back: the focus goes back to the name pressed, found again (the same one of several) if its list was redrawn
+  npcV.gen++; npcV.el.hidden = true; npcV.el.innerHTML = '';
+  const b = npcV.from.isConnected ? npcV.from : npcBtns(npcV.id)[npcV.nth]; if(back && b) b.focus({preventScroll: true});
+}
+(function npcInit(){
+  if(typeof document === 'undefined' || !document.addEventListener || typeof window === 'undefined' || !window.addEventListener) return;   // LESSON #36: stub DOM
+  document.addEventListener('click', (ev) => { const t = ev.target.closest && ev.target.closest('button[data-npc], [data-npc-x]'); if(!t) return; if(t.dataset.npc) npcOpen(Number(t.dataset.npc), t); else npcClose(true); });
+  document.addEventListener('pointerdown', (ev) => { if(npcShown() && !npcV.el.contains(ev.target) && !(ev.target.closest && ev.target.closest('button[data-npc]'))) npcClose(false); }, true);
+  window.addEventListener('keydown', (ev) => {   // on the window: before the tabs' own Escape on the document, since this panel is on top of them
+    if(ev.key !== 'Escape' || !npcShown()) return;
+    ev.preventDefault(); ev.stopPropagation(); const d = npcV.el.querySelector('details.info-pop[open]'); if(d){ d.open = false; d.querySelector('summary').focus(); } else npcClose(true);
+  }, true);
+})();
+// ==== NPC details end ====
 // ==== SHARED MAPS (build queue 090, delivery 1b: the page side; plan roadmap/shared-maps-1b-plan.md, mockup Claude outputs/shared_maps_mockup.html;
 // the server is server/, 089). The owner: "Kept apart, switch between them (Recommended)", "EVE login + access lists (Recommended)", "Read-only
 // until back (Recommended)", "Local logs now, logins later (Recommended)". What a map shares (Q10, 1a Q5): the chain, each system's status, tag,
@@ -41736,7 +41966,7 @@ function whWire(el){
   document.addEventListener('pointerdown', (ev) => {
     if(!whS.el) return; const m = whS.el.querySelector('.wh-hmenu'); if(!m.hidden && !m.contains(ev.target) && ev.button !== 2) whHereClose();
     const sm = whS.el.querySelector('.wh-smenu'); if(!sm.hidden && !sm.contains(ev.target) && !(ev.button === 2 && ev.target === whCv())) whMenuClose(false);   // a right-click on the map opens the next one
-    const p = [...whS.el.querySelectorAll('.wh-pop')].find(x => !x.hidden); if(p && !p.contains(ev.target) && !ev.target.closest('[data-wh-pop]') && !ev.target.closest('.ctx-menu')) whPopClose();   // 078: More…'s menu is in <body> (LESSON #188)
+    const p = [...whS.el.querySelectorAll('.wh-pop')].find(x => !x.hidden); if(p && !p.contains(ev.target) && !ev.target.closest('[data-wh-pop]') && !ev.target.closest('.ctx-menu, .npc-v')) whPopClose();   // 078: More…'s menu is in <body> (LESSON #188); 120: so is the NPC panel
   }, true);
   whWireMap(el);
 }

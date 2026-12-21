@@ -875,6 +875,13 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
     cargo crystal changes the guns' capacitor need as a loaded one does. A wave whose capacitor runs dry is worked out again with one capacitor
     repairer off (the one that costs most capacitor per HP); if that holds without running dry, the guide says so.
   - **Gas sites:** the Sleepers that come later count as their first wave; a site whose next waves aren't reported says so.
+- **An NPC's details** (build queue 120; roadmap/npc-view-plan.md): the panel an NPC's name opens is read from EVE's own type answer (its attributes and
+  effects, any type of the "Entity" category), kept as every type is. Damage is raw: guns are its damage multiplier times its four damages every shot,
+  missiles the type it fires times its missile multiplier; the DPS leaves out a superweapon, a smartbomb and siege, each its own chip. Its repairs count
+  every cycle (what CCP's "delay chance" does to them isn't described anywhere). EWAR shows the effect's own range, strength and its chance a cycle: under
+  100% it is said, a chance of 0 isn't shown (it never uses it), and an effect with no chance given says so. EHP is each layer's HP over its average
+  resistance, passive shield regeneration the recharge curve's peak, as a ship's. Weaknesses averages the resists over the HP of the layers; damage types
+  within a point of each other count as one, so most Sleepers have no weak spot. What it shoots first and when it switches isn't in EVE's data.
 - **Shared maps: which of your characters are on one** (build queue 107, delivery 4a; roadmap/characters-d4a-plan.md): each connection proves
   every character saved in this browser to Threat Vector's map server in one step (the server checks each one's EVE login, then forgets the
   logins; nothing about them is stored), and each map asks which of them go on it, kept in this browser (tvWhShare). Nothing of yours is

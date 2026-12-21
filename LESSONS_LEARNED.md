@@ -183,6 +183,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #205 A plan that takes a piece of the page out names only what it was for: list everything it also carried (an error and its Retry, a note about a cap, an extra request it made) and decide each.
 - #206 A prototype's rule ported into a case the prototype never met: the plan's new case needs its own data in the check, or the old rule's arithmetic decides it.
 - #207 A plan's model that leans on a setting the locked port hard-codes: the prototype ran a different model from the one its plan describes (pyfa's reload off, so every Sleeper neut ran all wave), and its numbers came from that. Read the port's fixed settings before trusting a prototype's figures.
+- #208 "Missing" read as 1 turns never into always: an NPC's EWAR with a chance of 0 was drawn as landing every cycle. Read a field's default from CCP's own attribute, and test the 0 and the missing apart. See also #63.
 
 **Checks and test machinery**
 
@@ -3388,3 +3389,15 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   (here `reload`, the stagger of identical modules, the early stop when stable) and check the model survives each; say in the review which of the
   prototype's figures will move. The fix belongs in the port as pyfa's own option (pyfa has `CapSimulator.reload`), verified against pyfa with it
   on, never as a guess around it. See also #25, #206.
+
+## 208. "Missing" read as 1 turns never into always
+
+- **What happened (build queue 120, the build review, 2026-12-20):** the NPC view's prototype read an EWAR effect's chance with "1 when it isn't there"
+  and said a chance only between 0 and 1. A chance of exactly 0 fell through that test and was drawn with no percentage, which on that card means
+  "every cycle": 95 NPCs that never scramble or web were shown doing it all the time. CCP's own default for those attributes is 0, not 1. The
+  prototype's check drew all 7,481 NPCs and passed: it looked for NaN and "undefined", and compared the numbers only for the 33 Sleepers, none of which has a 0.
+- **How it was caught:** counting, over every type, how many had the chance at 0, at 1, between and missing, before building on the table.
+- **Do this instead:** for every field with a "not there" case, read the default from CCP's attribute record (`defaultValue`), and give 0, missing and
+  the ordinary value each its own words and its own check. Compare every record with sums made from the source by name, not a sample: here
+  `npc_view_check.py` takes each effect's range and chance attributes from the effect's own record, so a wrong id or default shows on some NPC. See
+  also #63, #35.
