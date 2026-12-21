@@ -184,6 +184,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #206 A prototype's rule ported into a case the prototype never met: the plan's new case needs its own data in the check, or the old rule's arithmetic decides it.
 - #207 A plan's model that leans on a setting the locked port hard-codes: the prototype ran a different model from the one its plan describes (pyfa's reload off, so every Sleeper neut ran all wave), and its numbers came from that. Read the port's fixed settings before trusting a prototype's figures.
 - #208 "Missing" read as 1 turns never into always: an NPC's EWAR with a chance of 0 was drawn as landing every cycle. Read a field's default from CCP's own attribute, and test the 0 and the missing apart. See also #63.
+- #209 A helper that rebuilds the engine's call by hand drops the options added since: pass a changed input through the page's own option builder (chgEngineOptions), and test it on a fit that uses every option. See also #134.
 
 **Checks and test machinery**
 
@@ -3401,3 +3402,15 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   the ordinary value each its own words and its own check. Compare every record with sums made from the source by name, not a sample: here
   `npc_view_check.py` takes each effect's range and chance attributes from the effect's own record, so a wrong id or default shows on some NPC. See
   also #63, #35.
+
+## 209. A helper that rebuilds the engine's call by hand drops the options added since
+
+- **What happened (build queue 121, the build review, 2026-12-21):** the fit check's prototype estimated a fit once more with the drugs in its cargo, and
+  wrote out `estimateHpAndDps`'s options by hand: fit source, mutated modules, fighters. The page had a fourth, the modules set to "No charge"
+  (`unloaded`), so a My Fit with an ancillary repairer emptied by hand took the repair paste in its cargo again as soon as it also carried a drug. It also dropped `inputOwn`, so a charge
+  picked from the Charges list read as ammo aboard. The mockup's checks passed: none of their fits had a "No charge" module or a picked charge.
+- **How it was caught:** reading the prototype's call beside `recomputeFitWithStates`, the page's own, before building. Its first test cases, on guns and then on a repairer with nothing in the cargo, let the mutant survive:
+  `unloaded` only matters where the engine would load the module from the cargo, which reading where the option is used says (LESSON #163).
+- **Do this instead:** to estimate a changed copy of a fit, change the input and hand it to the page's own builders (`chgEngineOptions(f, x)`), and keep
+  every field of `f` that says what is his own (`inputOwn`). Give the check a fit that uses every option the call carries, compared with the same fit
+  without the change. See also #134.

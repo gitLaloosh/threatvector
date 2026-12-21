@@ -25,6 +25,11 @@ missile type's damages / missileLaunchDuration); EHP = each layer over its avera
 Build queue 116 (the fit check, any NPC against your fit): L, each layer's HP and its four resonances (shield, armour, hull; an attribute
 the type doesn't carry is the SDE's default, 1.0), and for a ship with a neut na / nc, its GJ a cycle and cycle ms (the chance a cycle lands
 isn't used: the owner, "Every cycle").
+Build queue 121 (what lands on you): a, how it flies and what its weapons need to hit: [its radius, orbit speed, orbit distance m, [guns' optimal,
+falloff, tracking, optimal signature], [missile range, explosion radius, explosion velocity, reduction factor] or null, web range m or null]. The
+orbit speed is entityCruiseSpeed ("The speed that entities fly at when not chasing a target"), never maxVelocity, the chase speed (v); the missile's
+numbers have the Sleeper's own multipliers in (missileEntity...Multiplier). Sentry towers don't move and have no orbit (0). The web's strength is web.
+A new field in the same version: the older page doesn't read it, and the page treats a ship without it as raw damage.
 Re-run when pyfa's data changes: tools/pyfa_update_check.py --run has it.
 """
 import sys, os, re, json
@@ -120,7 +125,7 @@ def ship_stats(name):
     e = {S.ename(x['effectID']) for x in S.td.get(str(t), {}).get('dogmaEffects', [])}
     g = S.gname(t)
     c = 's' if 'Sentry' in g else 'f' if 'Emergent' in g else 'c' if 'Awakened' in g else 'b'
-    tur = mis = 0.0; dt = [0.0] * 4
+    tur = mis = 0.0; dt = [0.0] * 4; m = None
     if 'targetAttack' in e and a.get('speed'):
         per = a.get('damageMultiplier', 1) / (a['speed'] / 1000)
         tur = per * sum(a.get(k, 0) for k in DMG); dt = [dt[i] + per * a.get(k, 0) for i, k in enumerate(DMG)]
@@ -144,6 +149,13 @@ def ship_stats(name):
     # 116: each layer and its resonances (hull: emDamageResonance etc., lower case; absent on Sleepers, the SDE default 1.0)
     rs = lambda p: [round(a.get(p + r + 'DamageResonance', 1), 3) for r in (('Em', 'Thermal', 'Kinetic', 'Explosive') if p else ('em', 'thermal', 'kinetic', 'explosive'))]
     out['L'] = [[r(a.get('shieldCapacity', 0)), rs('shield')], [r(a.get('armorHP', 0)), rs('armor')], [r(a.get('hp', 0)), rs('')]]
+    f3 = lambda v: round(v, 3) if v != int(v) else int(v)   # 121: a missing attribute reads 0, and ship_rules refuses the 0s a Sleeper can't have
+    mul = lambda k: a.get('missileEntity' + k + 'Multiplier', 0)
+    out['a'] = [f3(S.types[str(t)].get('radius', 0)), f3(a.get('entityCruiseSpeed', 0)), f3(a.get('entityFlyRange', 0)),
+                [f3(a.get(k, 0)) for k in ('maxRange', 'falloff', 'trackingSpeed', 'optimalSigRadius')],
+                [f3(m.get('maxVelocity', 0) * mul('Velocity') * m.get('explosionDelay', 0) / 1000 * mul('FlightTime')), f3(m.get('aoeCloudSize', 0) * mul('AoeCloudSize')),
+                 f3(m.get('aoeVelocity', 0) * mul('AoeVelocity')), f3(m.get('aoeDamageReductionFactor', 0))] if m else None,
+                f3(a.get('modifyTargetSpeedRange', 0)) if web else None]
     if neut: out['na'], out['nc'] = a['energyNeutralizerAmount'], int(a['energyNeutralizerDuration'])
     return out
 
@@ -171,6 +183,19 @@ def build(text):
     return js, []
 
 
+def ship_rules(x):
+    """121: a ship's `a`, which the fit check reads: whole, and no 0 where CCP's data has a number (a missing attribute, LESSON #208)."""
+    a = x.get('a')
+    if not (isinstance(a, list) and len(a) == 6 and isinstance(a[3], list) and len(a[3]) == 4): return [f'{x["n"]}: a is not [radius, orbit speed, orbit, guns, missile, web range]']
+    p, tower = [], x['c'] == 's'
+    if not a[0] > 0: p.append(f'{x["n"]}: no radius')
+    if (a[1] > 0) == tower or (a[2] > 0) == tower: p.append(f'{x["n"]}: orbit speed {a[1]} and distance {a[2]} ({"a sentry tower has neither" if tower else "both are needed"})')
+    if x['dt'][0] + x['dt'][1] > 0 and not all(v > 0 for v in a[3]): p.append(f'{x["n"]}: guns with a 0 in {a[3]}')
+    if (x['dt'][2] + x['dt'][3] > 0) != bool(a[4]) or (a[4] and not (len(a[4]) == 4 and all(v > 0 for v in a[4]))): p.append(f'{x["n"]}: missile {a[4]} for {x["dt"]}')
+    if (x['web'] > 0) != bool(a[5]): p.append(f'{x["n"]}: web {x["web"]}% with a range of {a[5]}')
+    return p
+
+
 def file_rules(js):
     """Rules on the written file itself (what the page relies on)."""
     p = []
@@ -190,6 +215,7 @@ def file_rules(js):
                 if not 0 <= i < len(d['ships']): p.append(f'{s["n"]}: ship index {i} out of range')
     for x in d['ships']:   # 116: the fit check reads these
         if not (isinstance(x.get('L'), list) and len(x['L']) == 3 and all(len(l) == 2 and len(l[1]) == 4 for l in x['L'])): p.append(f'{x["n"]}: L is not 3 layers of [HP, 4 resonances]')
+        p += ship_rules(x)
         if x.get('neut') and not (x.get('na', 0) > 0 and x.get('nc', 0) > 0): p.append(f'{x["n"]}: a neut without na / nc')
     return p
 
@@ -226,6 +252,12 @@ def self_test():
     assert not parse(good.replace('W: 2 Vigilant', 'W2: 2 Vigilant').replace('1 Emergent Escort;', '1 Emergent Escort*;'), known)[2], 'W2: refused'
     gs, _, gp = parse(good + 'SITE|3-6|g|G|1|2026-03-18\nW: 1 Emergent Escort\nG: Gas 10; Gas 20\n', known)
     assert not gp and gs[1]['cs'] == [3, 4, 5, 6] and gs[1]['gas'] == [['Gas', 10], ['Gas', 20]], (gp, gs)
+    ship = {'n': 'S', 'c': 'b', 'dt': [1, 1, 1, 1], 'web': 60, 'a': [350, 125, 19000, [50000, 25000, 0.04, 400], [148050, 249.15, 103.5, 0.882], 30000]}   # 121
+    assert not ship_rules(ship) and not ship_rules(dict(ship, c='s', dt=[1, 1, 0, 0], web=0, a=[45, 0, 0, [250000, 10000, 0.025, 250], None, None])), ship_rules(ship)
+    A = ship['a']
+    for why, a in {'no field': None, 'no orbit speed': [350, 0] + A[2:], 'no orbit': A[:2] + [0] + A[3:], 'no tracking': A[:3] + [[50000, 25000, 0, 400]] + A[4:],
+                   'no missile': A[:4] + [None, 30000], 'a missile without its multiplier': A[:4] + [[148050, 0, 103.5, 0.882], 30000], 'a web without a range': A[:5] + [None]}.items():
+        assert ship_rules(dict(ship, a=a)), f'not refused: {why}'
     print(f'gen_wh_sites self-test ({len(bad)} bad tables refused): ok')
 
 

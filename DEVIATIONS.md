@@ -89,11 +89,14 @@ introduces a difference.
   100 − gangRatio, the ISK is shortened (212.4b). Checked by `affiliation_check.py`.
 - EVE's closed-form capacitor stability, on ring hover (pyfa computes it as `cap_stable_eve` but doesn't display it).
 - Rounding of the tool's own values (missile application % and applied DPS in the ammo ranking, the ring's drawing geometry) stays JavaScript's `Math.round`. Every pyfa stat the tool shows is rounded with `pyRound` (Python `round()`, ties to even) since v2026.10.14.22.
-- The Wormholes tab's Sites guide, its fit check (v2026.12.20.2, build queue 116, roadmap/combat-sites-d2-plan.md). pyfa has no NPC fight. The
+- The Wormholes tab's Sites guide, its fit check (v2026.12.20.2, build queue 116, roadmap/combat-sites-d2-plan.md; v2026.12.21.2, 121). pyfa has no NPC fight. The
   page's own model, built from pyfa's pieces: your damage by type is the estimate's (and, for guns with no charge loaded, the Fit Analyzer's
   highest cargo guess, spread evenly over the four types); a Sleeper's kill time is each layer's HP over that damage through its CCP resonances,
-  less its own and the other living Sleepers' armour repairs; the damage on you is the living Sleepers' raw DPS by type (no signature, speed,
-  tracking or explosion, either way); your tank is the time to kill's (ttkLayerRun, ttkLayerEnd's own steps with a start and an end). The
+  less its own and the other living Sleepers' armour repairs; the damage on you is what the living Sleepers land by type (121: pyfa's own
+  turret, missile, web and stacking formulas, pyfaApplicationMult and pyfaProjectedPoint, unchanged; the page's own assumptions are where they are, CCP's
+  orbit distance and orbit speed and 30 km for a sentry tower, and how you move: an afterburner on, an MWD off, 12 directions averaged, every web landing),
+  yours on them raw (no signature, speed, tracking or explosion; a line names the ships a quarter or less of your guns lands on). Drugs in the cargo count
+  as taken in this guide only, one per free booster slot, the first listed (pyfa, and the Fit Analyzer, leave a "Name x2" line in the cargo); your tank is the time to kill's (ttkLayerRun, ttkLayerEnd's own steps with a start and an end). The
   capacitor is pyfa's own simulation (capSimPyfa with pyfa's startingCapacity and reload, PYFA CORE "cap-sim"): one run a wave from the level
   the wave before left, each Sleeper neut a clip of its cycles until its kill (every cycle lands: the owner, "Every cycle"), smartbombs and the
   propulsion module left out (the owner: "Leave them out"), a run that stops early refilled with nothing running to the wave's end (the owner:

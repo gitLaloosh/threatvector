@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ABEUMQh1sx1q0oyWurNJNMPXmfBDaUlut87w5NWMwvs='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LsUXS/zX/AJpISugtq4qFmvWXgUbtUCxY0kPxJ5m3Ek='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3602,7 +3602,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.21.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.21.2</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4096,9 +4096,9 @@ const CARD_INFO = {
  ],
  "whmap#sites": [
   "Each wormhole class’s combat, data, relic and gas sites: what spawns, what it takes and how to run it. Opens on the class of the system in focus.",
-  "[The numbers] Damage, HP, repairs and EWAR are worked out from EVE’s game data. A wave counts its largest spawn. To break reps: the damage one Sleeper needs to die while its own and its wave’s remote repairs work on it.",
-  "[Triggers] Which ships come in each wave and which kill starts the next come from players (EVE University wiki); CCP doesn’t publish them, so they can be out of date. Kill order: scram, web and neut first, then remote repairers, then the most damage; the trigger last.",
-  "[Your DPS or your fit] Your DPS is kept in this browser per class; its clear time counts shooting only. A My Fit or a pasted fit (not saved) fights each wave in kill order: their damage drops as each Sleeper dies, shield and armor start full each wave and the capacitor carries over. Smartbombs and your propulsion module aren’t counted on it. Guns with no charge use the best cargo ammo. Raw damage both ways.",
+  "[The numbers] Worked out from EVE’s game data. A wave counts its largest spawn. To break reps: the damage one Sleeper needs to die while its own and its wave’s remote repairs work on it.",
+  "[Triggers] Ships and triggers come from players (EVE University wiki), not CCP, so they can be out of date. Kill order: scram, web and neut first, then remote repairers, then the most damage; the trigger last.",
+  "[Your DPS or your fit] Your DPS is kept in this browser per class; its clear time counts shooting only. A My Fit or a pasted fit (not saved) fights each wave in kill order. Their damage counts signature, speed and range, each Sleeper at its own orbit, your afterburner on, your MWD off; yours is raw. Shield and armor start full each wave; the capacitor carries over, without smartbombs and your propulsion module. Guns with no charge use the best cargo ammo; drugs in cargo count.",
   "[Gas sites] Empty on landing; players report guards about 15–20 minutes after the site is first warped to."
  ],
  "whmap#mass": [
@@ -40230,7 +40230,7 @@ function whCsYouHtml(s, F){
     return `<div class="wh-cs-you">${whFcBtnHtml()}<span class="wh-note">${escapeHtml(whCs.fitErr || 'Working out your fit…')}</span></div>`;
   }
   const you = whFcYou(), R = whFcRun(s);
-  return `<div class="wh-cs-you">${whFcBtnHtml()}<span class="wh-note">${escapeHtml(`${whCsNum(you.dps)} DPS raw${you.ammo ? ` (${you.ammo.name} from cargo)` : ''}`)}</span><p class="wh-cs-p" data-wh-cs-res>${npcLinkHtml(whFcVerdict(s, you, R), R.filter(r => r.stuck).slice(0, 1).map(r => r.stuck))}</p><span class="wh-note">${escapeHtml(whFcNoteTxt(you))}</span></div>`;
+  return `<div class="wh-cs-you">${whFcBtnHtml()}<span class="wh-note">${escapeHtml(`${whCsNum(you.dps)} DPS raw${you.ammo ? ` (${you.ammo.name} from cargo)` : ''}`)}</span>${whFcDrugsHtml()}<p class="wh-cs-p" data-wh-cs-res>${npcLinkHtml(whFcVerdict(s, you, R), R.filter(r => r.stuck).slice(0, 1).map(r => r.stuck))}</p>${whFcBareHtml(s, you)}<span class="wh-note">${escapeHtml(whFcNoteTxt(you))}</span></div>`;
 }
 function whCsSumHtml(s, F){
   const esc = s.esc.length ? `, plus ${s.esc.length} capital escalations` : '';
@@ -40280,8 +40280,9 @@ function whCsRowHtml([lo, hi, i, tr], rand){
 }
 function whCsRowsHtml(w, rand){ return whCsOrder(w).map(l => whCsRowHtml(l, rand)).join(''); }
 function whCsWaveHtml(w, k, F, head, rand, R){   // R (116): the fit check's waves, for this wave's "You:" line (none for escalations)
-  const x = whCsWave(w), rep = x.brk ? ` · reps need ${whCsNum(x.brk)} DPS` : '';
-  return `<div class="wh-cs-w"><div class="wh-cs-wh">${escapeHtml(head)}<span>${escapeHtml(`${whCsNum(x.dps)} DPS · ${whCsK(x.ehp)} HP${rep}`)}</span></div>${whFcYwHtml(R, k)}<ol class="wh-cs-ol">${whCsRowsHtml(w, rand)}</ol></div>`;
+  const x = whCsWave(w), rep = x.brk ? ` · reps need ${whCsNum(x.brk)} DPS` : '', r = R && R[k];
+  const on = !r ? '' : r.lands >= r.raw * 0.97 ? ', all of it lands' : `, about ${whCsNum(r.lands)} lands on you`;   // 121 (D6)
+  return `<div class="wh-cs-w"><div class="wh-cs-wh">${escapeHtml(head)}<span>${escapeHtml(`${whCsNum(x.dps)} DPS${on} · ${whCsK(x.ehp)} HP${rep}`)}</span></div>${whFcYwHtml(R, k)}<ol class="wh-cs-ol">${whCsRowsHtml(w, rand)}</ol></div>`;
 }
 function whCsTrigHtml(s, F){
   const out = [];
@@ -40336,11 +40337,17 @@ function whCsInput(f){
 // ---- delivery 2 (build queue 116; roadmap/combat-sites-d2-plan.md, mockup Claude outputs/combat_sites_fit_mockup.html; the owner: "any chance we
 // could let users pick or provide a fit to find out if it will be sufficient for the site", answers E1-E8, D1-D12, the build review R1-R6).
 // The core (npc*, E6 "Yes, any NPC's stats"): an NPC is the data file's ship {n, dt [em, th, ki, ex] DPS, L [[HP, 4 resonances] shield, armour,
-// hull], rep (its own armour HP/s), rr (the remote armour HP/s it gives), na / nc (neut GJ a cycle, cycle ms), scr}. Raw damage both ways (the
-// owner, 2026-12-12: "Raw damage + a note"): no signature, speed, tracking or explosion. This is the page's own model, not a pyfa number
-// (DEVIATIONS.md section 3); only the capacitor is pyfa's own simulation (capSimPyfa with pyfa's startingCapacity and reload).
+// hull], rep (its own armour HP/s), rr (the remote armour HP/s it gives), na / nc (neut GJ a cycle, cycle ms), scr, sig, web (%), and since
+// build queue 121 a: [radius, orbit speed, orbit m, [guns' optimal, falloff, tracking, optimal signature], [missile range, explosion radius,
+// explosion velocity, reduction factor] or null, web range or null]}. Their damage is what lands on you (121; roadmap/combat-sites-d3-plan.md,
+// mockup Claude outputs/combat_sites_applied_mockup.html; the owner: "both great ideas", "i agree with all 10 choices."); yours is still raw
+// (build queue 122). This is the page's own model, not a pyfa number (DEVIATIONS.md section 3), put together from pyfa's own hit, missile and
+// web formulas (pyfaApplicationMult, pyfaProjectedPoint) and its capacitor simulation (capSimPyfa with pyfa's startingCapacity and reload).
 const NPC_STUCK_LOOK = 600;   // a wave you can't finish: is your tank still there after another 10 minutes?
 const NPC_PULSED = ['Smart Bomb', 'Propulsion Module'];   // D9 (Q3 "Leave them out (Recommended)"): pulsed, so left off the capacitor
+const NPC_ANG = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];   // 121 (D3): you fly in every direction against its circle, averaged
+const NPC_TOWER_M = 30000;   // D2: a sentry tower's distance isn't in CCP's data (they stand still and reach 250 km): assumed
+const NPC_BARE = 0.25;   // D7: your guns "barely hit" when a quarter or less of them lands
 const NPC_NEUT_RELOAD_MS = 1e12;   // R1: a Sleeper's neut is a clip of its cycles until it dies, then a "reload" longer than any wave; only with pyfa's reload on (LESSON #207)
 function npcRegen(C, rechargeMs, c, sec){ return Math.pow(1 + (Math.sqrt(Math.max(0, c) / C) - 1) * Math.exp(-sec * 5000 / rechargeMs), 2) * C; }   // pyfa's own step (eos/capSim.py)
 // You, from the fit's estimate with its saved module states (as the matchup board): damage by type, the capacitor's inputs, the tank.
@@ -40375,7 +40382,43 @@ function npcYou(f, drones){
   return {est, out, ammo, dps: DMG.reduce((s, d) => s + out[d], 0), droneDps, mwd: !!(pt && pt.variants && pt.variants.propKind === 'mwd'),
     prop: pt && pt.variants ? pt.variants.propKind : null, ewr: ewr === undefined ? 1 : ewr, si, pulsed, def: ttkDefense(est, Infinity)};
 }
-function npcInc(L){ const o = {em: 0, therm: 0, kin: 0, exp: 0}; for(const s of L) DMG.forEach((d, i) => { o[d] += s.dt[i]; }); return o; }
+function npcMemo(you, k, fn){ const m = you.memo || (you.memo = new Map()); if(!m.has(k)) m.set(k, fn()); return m.get(k); }   // kept for the fit's life (one repairer off shares it: only the tank differs)
+// 121: your speed and signature under the living Sleepers' webs and scrams, an afterburner on, an MWD off (D3; Bastion and siege read as still by
+// themselves); every web lands (its Sleeper orbits inside its range). null: the fit has no speed worked out, so their damage stays raw
+function npcMe(you, alive){
+  const pt = you.est && you.est.projectedTarget; if(!pt || !pt.variants) return null;
+  const webs = alive.filter(s => s.a && s.a[5] && s.a[2] <= s.a[5]).map(s => -s.web).sort((a, b) => a - b), scr = alive.some(s => s.scr === 2), k = `me|${webs.join()}|${scr}`;
+  return npcMemo(you, k, () => {
+    const me = dmgTargetObj(pt, you.prop === 'afterburner', 1), webMods = webs.map(boost => ({boost, optimal: 1e9, falloff: 0, stackingGroup: 'default', resAttrID: PROJ_TARGET_ATTRS.stasisWebifierResistance}));
+    const q = pyfaProjectedPoint({radius: 0, lockRange: 1e9, projected: Object.assign({}, DMG_EMPTY_PROJECTED, {webMods, scramRange: scr ? 1e9 : null})}, me, {distance: 0, tgtSpeed: pyfaTargetValue(me, 'maxVelocity', null, false)});
+    return {k, speed: q.tgtSpeed, sig: q.tgtSigRadius, radius: pt.radius};
+  });
+}
+// what one Sleeper lands on you from its own orbit, by type (DMG's order); one without `a` (an older data file) lands all of it
+function npcLands(you, me, s){
+  if(!me || !s.a) return s.dt;
+  return npcMemo(you, `in|${me.k}|${s.id}`, () => {
+    const [r, v, orb, g, m] = s.a, angs = me.speed > 0 ? NPC_ANG : [0];
+    const share = (w) => angs.reduce((t, x) => t + pyfaApplicationMult(w, {distance: orb || NPC_TOWER_M, atkSpeed: v, atkAngle: 90, atkRadius: r, tgtSpeed: me.speed, tgtAngle: x, tgtRadius: me.radius,
+      tgtSigRadius: me.sig, ignoreLockRange: true}), 0) / angs.length;
+    const gun = share({kind: 'turret', optimal: g[0], falloff: g[1], tracking: g[2], optimalSigRadius: g[3]});   // EM and thermal are its guns, kinetic and explosive its missiles
+    const mis = m ? share({kind: 'missile', missileMaxRangeData: [m[0], m[0], 0], aoeCloudSize: m[1], aoeVelocity: m[2], aoeDamageReductionFactor: m[3]}) : 0;
+    return s.dt.map((x, i) => x * (i < 2 ? gun : mis));
+  });
+}
+function npcInc(you, L){ const me = npcMe(you, L), o = {em: 0, therm: 0, kin: 0, exp: 0}; for(const s of L) npcLands(you, me, s).forEach((x, i) => { o[DMG[i]] += x; }); return o; }
+// 121 (D7): is a quarter or less of your guns and launchers all that lands on it, whatever is aboard? At its orbit, or closer in when you're faster
+// than it flies there (24 steps); your own webs and painters as the fit has them. Drones, fighters and smartbombs aren't guns
+function npcBare(you, s){
+  const G = (you.cands ? you.cands.groups : []).map(g => g.options).filter(l => l.length), me = npcMe(you, [s]); if(!G.length || !me || !s.a) return false;
+  const app = Object.assign({}, you.est.application, {projected: you.est.application.projected || DMG_EMPTY_PROJECTED, drones: [], fighters: []}), [r, v, orb] = s.a, far = orb || NPC_TOWER_M;
+  const top = (fn) => G.reduce((t, l) => t + Math.max(...l.map(o => fn(o.aw))), 0), raw = top(w => npcSum(DMG.map(d => (w.typeDps || {})[d] || 0)));
+  const at = (d) => top(w => dmgTypedPoint(Object.assign({}, app, {weapons: [w]}), {isFit: false, maxVelocity: v, signatureRadius: s.sig, radius: r}, {d, ySpeed: v, yAngle: 90, tSpeed: 0, tAngle: 0}).dps);
+  if(!(raw > 0) || at(far) > raw * NPC_BARE) return false;
+  if(me.speed > v) for(let n = 1; n < 25; n++) if(at(far * n / 25) > raw * NPC_BARE) return false;
+  return true;
+}
+function npcNear(you, s){ return !!s.a && s.a[2] > 0 && you.est.application.weapons.some(w => w.kind === 'smartbomb' && w.maxRange >= s.a[2]); }   // its orbit is inside your smartbombs' reach
 // how long you take to kill one NPC while its own repairer and the other living ships' remote repairs work on its armour (an upper bound, as 106's)
 function npcKillSec(you, s, rr){
   let t = 0;
@@ -40427,11 +40470,13 @@ function npcWave(you, ships, cap){
   ships.forEach((x, j) => { if(!x.na || !x.nc) return; const die = j < seg.length ? seg[j].t1 : end;
     drains.push([x.nc, x.na * you.ewr, Math.max(1, Math.ceil(die * 1000 / x.nc - 1e-9)), true, NPC_NEUT_RELOAD_MS, false]); });
   const c = npcCapRun(you.si, drains, cap, end), capSec = c.empty === null ? Infinity : c.empty;
+  const r = {cap: c.empty === null ? c.end : 0, capLow: c.low, capEmpty: c.empty, scram, capNone: !!c.none,
+    lands: npcSum(Object.values(npcInc(you, ships))), raw: npcSum(ships.map(s => npcSum(s.dt)))};   // 121 (D6): the wave line's two numbers, everything alive
   for(let i = 0; i < seg.length; i++){   // 3. the tank, segment by segment, with the capacitor's own empty time
-    const dead = npcTankRun(def, st, npcInc(seg[i].alive), seg[i].t, seg[i].t1, capSec);
-    if(dead !== null) return {dead, at: i, low: st.low, cap: c.empty === null ? c.end : 0, capLow: c.low, capEmpty: c.empty, scram, capNone: !!c.none};
+    const dead = npcTankRun(def, st, npcInc(you, seg[i].alive), seg[i].t, seg[i].t1, capSec);
+    if(dead !== null) return Object.assign(r, {dead, at: i, low: st.low});
   }
-  const r = {low: st.low, cap: c.empty === null ? c.end : 0, capLow: c.low, capEmpty: c.empty, scram, capNone: !!c.none};
+  r.low = st.low;
   return stuck ? Object.assign(r, {stuck, at: seg.length - 1}) : Object.assign(r, {clear: end});
 }
 // D11 (Q8 "Yes (Recommended)"; the owner turns one repairer off for a neuting Sleeper): you without one copy of the capacitor repairer that
@@ -40473,18 +40518,47 @@ function whFcSet(f){ whCs.fitF = f; whCs.fitYou = null; whCs.fitRes = new Map();
 async function whFcLoad(){   // one try per pick (the second mockup retried on every paint: 323 ESI requests in 4 s with ESI refusing)
   const r = whFcRec(); if(!r || whCs.fitBusy || whCs.fitTried === r.id) return;
   whCs.fitBusy = true; whCs.fitErr = ''; whCs.fitTried = r.id;
-  try{ const {f} = await myShipBuild(r); if(whCs.fit === r.id) whFcSet(f); }
+  try{ const {f} = await myShipBuild(r), g = await whFcReady(f); if(whCs.fit === r.id) whFcSet(g); }
   catch(e){ if(whCs.fit === r.id){ whCs.fitErr = withCode(`Your fit couldn’t be worked out (${errorCodeOf(e)}: ${e.message}). Pick it again to retry.`, 'MYSHIP-02'); whFcSet(null); } }
   whCs.fitBusy = false; whCsPaint();
 }
-function whFcYou(){ if(!whCs.fitYou && whCs.fitF) whCs.fitYou = npcYou(whCs.fitF, true); return whCs.fitYou; }
+// 121 (D8; the owner: "please make sure the tool is accounting for drugs in cargo"): a copy of the fit with the drugs in its cargo taken, one per
+// booster slot the fit hasn't filled, the first listed, for this guide only (the Fit Analyzer stays pyfa's, where a "Name x15" line is cargo); its
+// states, picked charges and modules set to "No charge" stay (chgEngineOptions, LESSON #209). And the ammo aboard, for the ships its guns barely hit (wpCandidates)
+async function whFcReady(f){
+  const own = f.inputOwn || f.input, used = new Set(), add = {}, names = [], g = Object.assign({}, f);
+  const slot = (t) => attrVal(t.dogma_attributes || [], BOOSTERNESS_ATTR, null);
+  for(const id of Object.keys((own.tally || {}).Boosters || {})) used.add(slot(await getType(Number(id))));
+  for(const id of own.cargoItemIds || []){
+    const t = await getType(id), b = slot(t); if(b === null || used.has(b) || PYFA_REMOVED_IMPLANT_IDS.includes(Number(id))) continue;
+    used.add(b); add[id] = {lossCount: 1, totalQty: 1}; names.push(t.name);
+  }
+  if(names.length){
+    const take = (x) => Object.assign({}, x, {tally: Object.assign({}, x.tally, {Boosters: Object.assign({}, (x.tally || {}).Boosters, add)})}), x = g.input = take(f.input);
+    if(f.inputOwn) g.inputOwn = take(f.inputOwn);
+    g.estimate = await estimateHpAndDps(x.shipTypeId, x.tally, x.cargoItemIds, x.highSlotByFlag, f.tacticalModes ? (f.activeMode || 'sharpshooter') : 'sharpshooter', x.midSlotByFlag,
+      f.moduleStates && Object.keys(f.moduleStates).length ? f.moduleStates : null, f.droneStates || null, chgEngineOptions(f, x));
+  }
+  g.csDrugs = names; g.csCands = await wpCandidates(g); return g;
+}
+function whFcYou(){ if(!whCs.fitYou && whCs.fitF){ whCs.fitYou = npcYou(whCs.fitF, true); whCs.fitYou.cands = whCs.fitF.csCands; } return whCs.fitYou; }
 function whFcRun(s){   // one result per fit, site and class (the Site view and every wave's line share it)
   const k = `${s.n}|${s.c}`; if(!whCs.fitRes) whCs.fitRes = new Map();
   if(!whCs.fitRes.has(k)) whCs.fitRes.set(k, npcSite(whFcYou(), s.w, whCsShip));
   return whCs.fitRes.get(k);
 }
 const whFcLayer = ['shield', 'armor', 'hull'];
-function whFcLowTxt(low){ return low[0] === 0 && low[1] > 0.995 ? 'shield untouched' : `${whFcLayer[low[0]]} down to ${Math.round(low[1] * 100)}%`; }
+function whFcLowTxt(low){ return low[1] > 0.995 ? (low[0] === 0 ? 'shield untouched' : `${whFcLayer[low[0]]} full`) : `${whFcLayer[low[0]]} down to ${Math.round(low[1] * 100)}%`; }
+function whFcPl(a){ return a.length < 2 ? a.map(n => n + 's').join('') : `${a.slice(0, -1).map(n => n + 's').join(', ')} and ${a[a.length - 1]}s`; }
+// 121 (D7): the site's ships your guns barely hit, those your smartbombs reach named apart
+function whFcBareHtml(s, you){
+  const L = [...new Set(s.w.flat().map(l => l[2]))].map(whCsShip).filter(x => npcBare(you, x)), near = L.filter(x => npcNear(you, x)).map(x => x.n), far = L.filter(x => !npcNear(you, x)).map(x => x.n), o = [];
+  const arms = L.length && you.cands.groups.every(g => g.options.every(o => o.aw.kind === 'missile')) ? 'missiles' : 'guns';
+  if(far.length) o.push(`Your ${arms} barely hit the ${whFcPl(far)}.`);
+  if(near.length) o.push(`Leave the ${whFcPl(near)} to your smartbombs: your ${arms} barely hit them.`);
+  return o.length ? `<p class="wh-cs-p" data-wh-cs-bare>${npcLinkHtml(o.join(' '), L.map(x => ({n: x.n + 's', id: x.id})))}</p>` : '';
+}
+function whFcDrugsHtml(){ const d = whCs.fitF.csDrugs || []; return d.length ? `<span class="wh-note" data-wh-cs-drugs>${escapeHtml(`Drugs from cargo: ${d.join(', ')}.`)}</span>` : ''; }
 function whFcCapPct(r, you){ return you.si ? Math.round(r.capLow / you.si.capacity * 100) : 0; }
 function whFcOffTxt(r, you){ return `turn one repairer off for the neuts: holds, capacitor lowest ${whFcCapPct(r, you)}%`; }
 function whFcWaveTxt(r, you){
@@ -40518,12 +40592,12 @@ function whFcVerdict(s, you, R){
   return out.join(' ');
 }
 function whFcNoteTxt(you){
-  const n = ['Raw damage both ways: big guns do less to Sleeper frigates than this says.'];
+  const n = ['Their damage counts signature, speed and range; yours is raw.'];
   if(you.droneDps > 0) n.push(`Sleepers shoot drones: ${whCsNum(you.droneDps)} of your DPS is drones.`);
   const p = you.pulsed, w = [];   // D9
   if(p.sb) w.push(p.sb === 1 ? 'a smartbomb' : `${p.sb} smartbombs`);
   if(p.prop) w.push(p.prop > 1 ? `your ${p.prop} propulsion modules` : you.prop === 'mwd' ? 'your microwarpdrive' : you.prop === 'afterburner' ? 'your afterburner' : 'your propulsion module');
-  if(w.length) n.push(`Not counted on the capacitor: ${w.join(', ')} (you pulse ${p.sb + p.prop === 1 ? 'it' : 'them'}).`);
+  if(w.length) n.push(`Not counted on the capacitor: ${w.join(', ')}.`);   // 121: no "you pulse it": the afterburner counts as on
   return n.join(' ');
 }
 function whFcBtnHtml(){ return `<button type="button" class="wh-mapb" data-wh-cs-fit aria-haspopup="menu" title="Check a saved fit or a pasted one against these Sleepers"><span>${escapeHtml(whFcLabel())}</span>${SH_CHEV}</button>`; }   // the map switcher's look (rule A: a pick, not an action)
@@ -40541,10 +40615,10 @@ function whFcMenu(b){   // D1: Your DPS, every My Fit (most recently used first,
 function whFcPaste(b){   // D3: worked out, used, never saved (My Fits unchanged); a failed paste shows the parser's own code
   const ta = b.parentNode.querySelector('[data-wh-cs-paste]'); whCs.pasteText = ta ? ta.value : '';
   whCs.fitBusy = true; whCs.fitErr = ''; whCsPaint();
-  buildFitFromEft(whCs.pasteText).then(({f, parsed}) => {
-    if(whCs.fit !== 'paste') return;
-    f.csTitle = `${parsed.shipName}${parsed.fitName ? ' · ' + parsed.fitName : ''} (pasted)`; whFcSet(f); whCs.paste = false;
-  }, (e) => { if(whCs.fit === 'paste') whCs.fitErr = withCode(e.message, errorCodeOf(e)); }).finally(() => { whCs.fitBusy = false; whCsPaint(); });
+  buildFitFromEft(whCs.pasteText).then(async ({f, parsed}) => {
+    const g = await whFcReady(f); if(whCs.fit !== 'paste') return;
+    g.csTitle = `${parsed.shipName}${parsed.fitName ? ' · ' + parsed.fitName : ''} (pasted)`; whFcSet(g); whCs.paste = false;
+  }).catch((e) => { if(whCs.fit === 'paste') whCs.fitErr = withCode(e.message, errorCodeOf(e)); }).finally(() => { whCs.fitBusy = false; whCsPaint(); });
 }
 // ==== combat sites guide end ====
 // ==== NPC details (build queue 120; roadmap/npc-view-plan.md, mockup Claude outputs/npc_view_mockup.html). The owner: "anywhere the npc is named. ... it would
