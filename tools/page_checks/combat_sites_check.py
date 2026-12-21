@@ -19,7 +19,7 @@ functions. At 1440 and 390 px:
   6. Core Garrison's Triggers view: 4 waves and the 1st and 2nd capital escalations;
   7. Your DPS: 1200 kept as tvWhCsDps.c4, the line redrawn and the field kept (focus stays); letters change nothing;
   8. a failed load says so with WH-07; opening again asks again and loads;
-  9. the wiki link names the site's page and asks before leaving (leaveAsk);
+  9. the wiki link names the site's page, is the site's cyan like every link out (120) and asks before leaving (leaveAsk);
   10. 390 px: the list, then a site with "‹ All C4 sites" (the list hidden), back; 44 px targets; no sideways scroll; no page errors.
 Mutants (each must fail a case): no trigger-last rule; a "0-2" counted as 0; reps without the remote repairers; open on C1 always; ask for
 the file on every opening; Your DPS not kept; the error without its code.
@@ -167,6 +167,8 @@ def cases(b, html, parts=('open', 'list', 'figures', 'reps', 'order', 'esc', 'dp
         a = pg.locator('.wh-cs-det a[href]')
         if a.count() != 1 or a.get_attribute('href') != 'https://wiki.eveuniversity.org/Solar_Cell': out.append(f'the source line should link the site\'s wiki page: {a.count()} links')
         else:
+            col = ev("() => { const a = document.querySelector('.wh-cs-det a[href]'), t = document.createElement('i'); t.style.color = 'var(--cyan)'; a.after(t); const r = [getComputedStyle(a).color, getComputedStyle(t).color]; t.remove(); return r; }")
+            if col[0] != col[1]: out.append(f'the wiki link should be the site\'s cyan, as every link out: {col}')
             a.click(); pg.wait_for_timeout(120)
             if not ev("() => !!document.getElementById('leaveBox')"): out.append('the wiki link should ask before leaving (leaveAsk)')
         ctx.close()
@@ -195,6 +197,7 @@ MUTANTS = [
     ('the file asked for on every opening', "  if(!whCs.data && !whCs.busy) whCsLoad();", "  whCsLoad();", ('open',)),
     ('Your DPS not kept', "whPut(WH_CS_KEY, Object.assign({v: 1}, whCs.dps));", "0;", ('dps',)),
     ('the load error without its code', "'The site list didn’t load. Close this and open it again to retry.', 'WH-07')", "'The site list didn’t load. Close this and open it again to retry.', '')", ('fail',)),
+    ('the wiki link in the browser\'s own blue', '<a class="sh-lnk" href="${escapeHtml(u)}">EVE University wiki', '<a href="${escapeHtml(u)}">EVE University wiki', ('link',)),
 ]
 
 if __name__ == '__main__':

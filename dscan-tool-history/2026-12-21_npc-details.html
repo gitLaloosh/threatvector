@@ -23,6 +23,7 @@ code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
 <li><b>One panel over the page</b> (<code>npcOpen</code>; a sheet on a phone): Weaknesses, EWAR / Misc, Navigation &amp; Targeting, Firepower, Resistance, read from ESI's own type answer (<code>npcRead</code>, at most 3 requests, one try a press). Escape, the close button or a press outside closes only it.</li>
 <li><b>The reader</b> covers both generations of CCP's NPC effects; siege (27 dreadnoughts, 3 to 9.4 times the damage), a superweapon and a smartbomb are chips of their own, outside the DPS.</li>
 <li><b>Shared builders:</b> <code>ewarEffectText</code>, <code>ewarCardHtml</code> and <code>resistanceCardHtml</code> take an NPC (<code>m.npc</code>, <code>f.npc</code>); a ship's cards are the same text as before (26 cards compared).</li>
+<li>Rode along (the owner: "fix it and use the site's style for external links"): the guide's "EVE University wiki" link was the browser's own dark blue; it is <code>a.sh-lnk</code> now, cyan like every link out.</li>
 <li>Last Kill reads a pilotless attacker's category beside the weapon lookups. No change to what the browser keeps, no new request address.</li>
 <li>Info text: <code>npc</code> (new). METHODOLOGY.md (Wormholes): how an NPC is read.</li>
 </ul>
@@ -30,7 +31,7 @@ code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
 <h2>Checks</h2>
 <ul>
 <li><code>tools/page_checks/npc_view_check.py</code> (new): all 7,481 NPC types with attributes against sums made from CCP's data by attribute name and each effect's own record; the 33 Sleepers against the guide's file; the words; the guide at 1440, 1024 and 390 px; Last Kill, D-Scan, the System Dossier; ESI refusing, slow and late. 16 mutants, each failing a case.</li>
-<li><code>combat_sites_check.py</code> reads a wave row's name from its button.</li>
+<li><code>combat_sites_check.py</code> reads a wave row's name from its button; the wiki link's colour, with a mutant.</li>
 </ul>
 
 <h2>Not verified</h2>
