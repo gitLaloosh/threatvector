@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-21 — Sites guide: how much of their damage lands on you (build queue 121)</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Sites guide: the fit check counts how much of the Sleepers' damage lands on you</h1>
+<p><span class="tag">Wormholes</span><span class="tag">Fit check</span> 2026-12-21 (UTC) &middot; <code>v2026.12.21.2</code> &middot; build queue 121, the first of two builds (plan: Project doc <code>roadmap/combat-sites-d3-plan.md</code> until 122 is delivered; mockup of both <code>Claude outputs/combat_sites_applied_mockup.html</code>, its scripts <code>roadmap/combat-sites-d3-mockup/</code>)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner, 2026-12-20: "both great ideas" (signature and speed in the fit check, which was raw both ways), "i agree with all 10 choices.", "please make sure the tool is accounting for drugs in cargo".</li>
+<li>Raw damage told small, fast ships they break in sites players run in them.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>What lands on you:</b> each Sleeper at its own orbit distance and orbit speed, your afterburner on and MWD off, every direction averaged, webbed while a webber lives. pyfa's own hit, missile, web and stacking formulas; no PYFA CORE change.</li>
+<li><b>Wave lines</b> give both numbers: "300 DPS, about 240 lands on you", or "all of it lands".</li>
+<li><b>Barely hit:</b> one line names the ships a quarter or less of your guns or missiles lands on, those your smartbombs reach apart. Each name opens that Sleeper's details.</li>
+<li><b>Drugs in cargo</b> count in this guide only, one per free booster slot, named in the box. The Fit Analyzer stays equal to pyfa.</li>
+<li>"armor down to 100%" says "armor full". The note says their damage counts signature, speed and range and yours is raw (until 122).</li>
+<li><b>Data:</b> <code>data/wh-sites.json</code> gains one field per Sleeper, <code>a</code> (<code>tools/gen_wh_sites.py</code>); still version 1. The older page ignores it, and the new page treats a ship without it as raw. Nothing new is kept in the browser.</li>
+<li>Info text: <code>whmap#sites</code>. METHODOLOGY.md and DEVIATIONS.md: the assumptions.</li>
+</ul>
+
+<h2>Different from the plan and its mockup</h2>
+<ul>
+<li>The mockup's drug step dropped modules set to "No charge" and picked charges (LESSON #209); built with the page's own option builder.</li>
+<li>Its <code>npcSum</code> clashed with build queue 120's; that one is used.</li>
+<li>"you pulse it" left the note: this model has the afterburner always on.</li>
+<li>Your MWD is always off here, so a scram can't change its signature; the check tests that an MWD fit gets neither its speed nor its signature.</li>
+<li>A missile ship's line says "Your missiles barely hit".</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>tools/page_checks/combat_sites_fit_check.py</code>, cases 15 to 20: a Python port of pyfa's formulas on CCP's attributes, read apart from the data file; 12 new page mutants and 2 data-file mutants, each failing a case.</li>
+<li><code>gen_wh_sites.py</code>: a 0 where a Sleeper must have a number is refused; 7 bad cases in its self-test.</li>
+</ul>
+
+<h2>Not verified</h2>
+<ul>
+<li>That a Sleeper settles at CCP's orbit distance and speed in game, and that its missiles use its own explosion multipliers: the owner's hand test, steps 2 and 3.</li>
+<li>A sentry tower's distance: 30 km is assumed.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<p>LESSON #209: a helper that rebuilds the engine's call by hand drops the options added since. Change the input, use the page's own option builder, and test on a fit that uses every option.</p>
+</body>
+</html>
