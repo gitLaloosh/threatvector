@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-21 — Check runs that don't start over</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Check runs that don't start over</h1>
+<p><span class="tag">Process</span><span class="tag">Tools</span> 2026-12-21 &middot; page unchanged, after <code>v2026.12.21.2</code> &middot; branch <code>123-check-restarts</code> &middot; build queue 123 (plan <code>roadmap/check-restarts-plan.md</code>)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner, 2026-12-21: "the check keep having to be restarted after a build is written and begins the testing process. we need to do something to avoid this as it's resulting in hours and hours of lost build time." Four of the last six deliveries threw away a run of over two hours.</li>
+<li>At the build review the owner agreed to change the plan's one saving that hid failures (keeping checks across a page edit by area) into an order, and to fix the same gaps in what <code>--auto</code> picks.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>What counts</b> (<code>tools/run_checks.py</code>): a page check's, a chain step's and the server mutants' saved results each depend only on the files that kind of check opens. Words, lints, the runner and time limits don't count; anything unknown does. The code that decides what a pass is counts, and so do local edits in the pyfa folder and origin/main for the check that reads it.</li>
+<li><b>Proven by watching:</b> a check this branch could have made open something new runs under <code>strace</code> and fails if it opened a file the lists leave out (<code>--check-inputs</code>: every one).</li>
+<li><b>The pyfa chain</b> is run and saved step by step: 47 steps; 15 more were fast lints that every run had just done. <code>tools/pyfa_update_check.py --run</code> by itself is as before.</li>
+<li><b>Time limits</b> are in <code>tools/check_limits.json</code>. Over its limit, a check gets one more go alone with twice the time, and is reported SLOW. A command that is stopped takes everything it started with it (its browsers used to run on).</li>
+<li><b>Order:</b> fast lints, the served copy, then the checks that failed last time or that an edit touches, the chain, the rest. A failed lint or served copy ends the run there.</li>
+<li><b>The end of a run</b> compares the files again: changed while it ran is NOT FINISHED. Before, passes from before such an edit counted.</li>
+<li><b>The picker</b> (<code>tools/check_picker.py</code>): a phone-width rule on its own line was "nothing"; now every page check. The damage chart, the Matchup, the Charges list and the generated tables an area shows now run the pyfa chain, which tests them.</li>
+</ul>
+
+<h2>How it was checked</h2>
+<ul>
+<li><code>run_checks.py --self-test</code>: 17 kinds of edit against real files in a made-up repository, time limits, the chain cut off and carried on, tracing. <code>check_picker.py --self-test</code>: 33 made-up edits. 26 mutants of the two, all caught.</li>
+<li>One whole run with every check traced, stopped on purpose and carried on: the pull request has its numbers.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<p>LESSON #210: a saved result is only as good as its list of inputs. Prove the list by watching what the check opens. A map of who owns the code can choose what runs first, not what may be skipped.</p>
+</body>
+</html>

@@ -18,20 +18,30 @@ Which tier (CLAUDE.md "Checks"): --auto (v2026.10.31.7, page unchanged) picks it
 (tools/check_picker.py): a calculation change or one of its inputs -> calc (+ the areas that show it); page or Intel work ->
 area with the areas touched; shared code, anything unmapped, or every 5th delivery -> all. Pick by hand only to run more.
 The fast lints always run, now with the regression suite and the D-Scan parse tests (seconds; they load the page script the
-way the chain does, so a start-up error can't wait for a calc run). Each page check has 5 minutes (SLOW: more), so a hung one
+way the chain does, so a start-up error can't wait for a calc run). Each page check has 5 minutes (tools/check_limits.json: more), so a hung one
 fails fast. A page check that fails is run again on its own once: passing then, it is reported as flaky (timing under load),
 not as a pass. A check in the ledger's Quarantine table still runs, but its failure doesn't fail the run until its date passes
 (at most 14 days; then it fails the run). Ends with "RUN CHECKS: N failed" (0 to deliver).
 
-A long run never loses its work (LESSON #200; the owner, 2026-12-15: "make sure something is in place to avoid losing results"):
-each page check's result, and the pyfa chain's, is printed and saved (SAVED, git-ignored) the moment it finishes. Run the same
-command again after a run was cut off and it carries on: what passed is kept, the rest and whatever failed is run. Only results of
-exactly the same files count (fingerprints: a change to the page, a tool, the server or pyfa starts over; a change to one page check
-reruns it and the checks that use it) and only for SAVED_HOURS. A run also stops by itself: nothing starts that might not end within --minutes (default 110; a background command here
-is stopped at 120). It then ends with "RUN CHECKS: NOT FINISHED" (exit 3, never a pass, no ledger row): run the command again.
---fresh ignores what was saved. A check that failed before and passes now on the same files is reported as flaky, never as a pass.
+A long run never loses its work (LESSON #200; the owner, 2026-12-15: "make sure something is in place to avoid losing results"), and starts
+over only when something it tested has changed (build queue 123, LESSON #210; the owner, 2026-12-21: "hours and hours of lost build time"):
+  * Every result (a page check, a step of the pyfa chain, the server's mutants) is printed and saved (SAVED, git-ignored) the moment it
+    finishes. The same command again carries on: what passed is kept, the rest and whatever failed is run. Only for SAVED_HOURS.
+  * A result counts only for exactly the same files (fingerprints). Files that kind of check never opens are left out of it (NOT_PAGE,
+    NOT_CHAIN, NOT_INPUT); a new or unknown file counts. The lists are proven, not trusted: a check the branch could have made read something
+    new (its own code, a helper, a tool, the lists changed) runs under strace and fails if it opened a file left out. --check-inputs does
+    that for every one. Without strace nothing is left out then. The code that decides what a pass is counts too (JUDGES).
+  * Time limits are in tools/check_limits.json and never count. Over its limit, a check runs once more alone with twice the time (at most what
+    fits one part of a run): passing then it is reported SLOW, not failed.
+  * Cheap things first: the fast lints, then the served copy can be made. A failure there ends the run before the long part (--keep-going runs it
+    anyway). Then the page checks that failed last time, that the branch changed, or that an edit to the page since the last run touches
+    (check_picker; for the order only: every check still runs), then the chain, then the rest.
+  * The files are compared again at the end: anything changed while it ran is NOT FINISHED, never a pass.
+A run also stops by itself: nothing starts that might not end within --minutes (default 110; a background command here is stopped at 120). It
+then ends with "RUN CHECKS: NOT FINISHED" (exit 3, never a pass, no ledger row): run the command again. --fresh ignores what was saved. A check
+that failed before and passes now on the same files is reported as flaky, never as a pass.
 """
-import sys, os, re, time, subprocess, datetime, hashlib, json, threading
+import sys, os, re, time, subprocess, datetime, hashlib, json, threading, fnmatch, shlex, shutil, signal, inspect, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I leaves this folder off the path; check_picker lives here
 from concurrent.futures import ThreadPoolExecutor
 
@@ -95,15 +105,32 @@ AREAS = {
     'csp_check': ['intel', 'pilot', 'myship', 'fit', 'system', 'layout'], 'close_buttons_check': ['intel', 'pilot', 'layout'], 'intel_redraw_check': ['intel', 'layout'], 'intel_map_layout_check': ['intel', 'layout'], 'intel_map_check': ['intel', 'layout'], 'intel_map_look_check': ['intel', 'layout'], 'intel_map_you_check': ['intel', 'layout'], 'wormhole_filter_check': ['intel', 'layout'], 'sov_upgrades_check': ['intel', 'layout'], 'paths_to_you_check': ['intel', 'layout'], 'tag_only_check': ['intel'], 'wormhole_sig_check': ['intel', 'layout'], 'wormhole_share_check': ['intel', 'layout'], 'route_planner_check': ['intel', 'system', 'layout'],
 }
 NAMES = sorted({a for v in AREAS.values() for a in v})
-# v2026.10.31.7: a page check gets 5 minutes, these more (their longest run under load, x1.5); a hung check fails fast
-PAGE_TIMEOUT = 300
-SLOW = {'npc_view_check': 1800, 'combat_sites_fit_check': 1500, 'system_dossier_check': 1500, 'admin_page_check': 900, 'wormhole_bookmarks_check': 1200, 'intel_off_map_check': 1200, 'shared_map_check': 1200, 'characters_share_check': 1800, 'characters_track_check': 900, 'wormhole_look_check': 900, 'group_analyzer_check': 1200, 'tab_links_check': 1200, 'activity_filter_check': 1500, 'sov_hubs_check': 1500, 'ly_distance_check': 600, 'live_map_filters_check': 2400, 'intel_home_check': 1200, 'wormhole_mass_check': 3600, 'wormhole_types_check': 900, 'combat_sites_check': 900, 'map_kill_counts_check': 900, 'system_boxes_check': 900, 'wormhole_layout_check': 900, 'wormhole_tree_check': 900, 'wormhole_lines_check': 900, 'ewar_drain_check': 900, 'intel_map_layout_check': 900, 'intel_map_stack_check': 900, 'intel_bridges_check': 900, 'wormhole_sigs_check': 900, 'wormhole_ends_check': 900, 'wormhole_chain_share_check': 900, 'intel_bridge_zones_check': 1500, 'sov_upgrades_check': 900, 'dossier_fights_check': 600, 'intel_kills_check': 1200, 'intel_bad_connection_check': 900, 'intel_guard_check': 600, 'feed_down_check': 600, 'wormhole_tab_check': 900, 'wormhole_menu_check': 900, 'wormhole_remove_check': 900, 'wormhole_home_check': 900, 'dashless_search_check': 600, 'wormhole_filter_check': 900, 'wormhole_sig_check': 900, 'wormhole_share_check': 900, 'route_planner_check': 900, 'intel_map_look_check': 600, 'region_names_check': 600, 'zkb_slow_check': 600, 'outage_check': 1500, 'sso_game_check': 900}
+# v2026.10.31.7: a page check gets 5 minutes, a chain step 10; the ones that need more are in LIMITS (their longest run under load, x1.5)
+PAGE_TIMEOUT, STEP_TIMEOUT = 300, 600
+LIMITS = 'tools/check_limits.json'
 QUARANTINE_MAX_DAYS = 14
 # LESSON #200: results kept as they finish, so a run cut off at the 2-hour limit (or by a restart) carries on where it was
 SAVED = os.path.join(ROOT, 'tools', 'check_results.local.jsonl')
-SAVED_HOURS, RUN_MINUTES, CHAIN_TIMEOUT = 24, 110, 3600
-# words about the work, and this runner: no page check reads them
-NOT_INPUT = ('roadmap/', 'dscan-tool-history/', 'Claude outputs/', 'tools/check_ledger.md', 'tools/run_checks.py', 'tools/README.md', 'CLAUDE.md', 'LESSONS_LEARNED.md')
+SAVED_HOURS, RUN_MINUTES = 24, 110
+LAST_PAGE = os.path.join(ROOT, 'tools', 'check_page.local.html')   # the page the last run checked (git-ignored): what was edited since goes first
+SERVER = 'shared maps server mutants (089)'   # a fast lint of nearly 3 minutes: saved, by the server's own files
+# LISTS BEGIN (a change here has every check traced again: must_trace)
+# words about the work, and this runner: neither a page check nor the chain reads them (a name, or how a folder's names begin)
+NOT_INPUT = ('roadmap/', 'dscan-tool-history/', 'Claude outputs/', 'tools/check_ledger.md', 'tools/run_checks.py', 'tools/check_limits.json', 'tools/README.md', 'CLAUDE.md', 'LESSONS_LEARNED.md')
+_WORDS = ('.github/*', '.gitignore', '.gitattributes', 'DEVIATIONS.md', 'ERRORS.md', 'PYFA_CORE.md', 'NOTICE.md', '*/README.md', 'LICENSE', 'CNAME', 'regression_suite/*_findings_*', 'regression_suite/suspect_fits_*',
+          'regression_suite/role_bonus_drift_report_*', 'regression_suite/subcap_sweep_ship_details_*')   # METHODOLOGY.md isn't here: page checks read it
+_LINTS = ('tools/check_card_names.py', 'tools/check_example_names.py', 'tools/check_game_data_pending.py', 'tools/check_html_sinks.py', 'tools/html_sinks_baseline.json', 'tools/check_lessons_*', 'tools/check_picker.py',
+          'tools/check_pii.py', 'tools/pii_reviewed_images.json', 'tools/check_plan_sources.py', 'tools/check_request_gates.py', 'tools/check_sec_shown.py', 'tools/check_subtext.py', 'tools/check_ui_rules.py',
+          'tools/check_unused.py', 'tools/gen_errors_md.py', 'tools/publish.py', 'tools/publish/*', 'tools/git-hooks/*', 'tools/handtest/*', 'tools/render_icons.py', 'tools/sde_change_report.py',
+          'tools/independent_checks/check_sde_change_report.py')
+# files no page check opens: words, lints, and what only the pyfa chain runs
+NOT_PAGE = _WORDS + _LINTS + ('tools/pyfa_update_check.py', 'tools/audit_*', 'tools/dump_*', 'tools/check_pyfa_core.mjs', 'tools/check_py_round.mjs', 'tools/select_class_presets.py', 'tools/gen_fighter_ability_icons.py',
+          'tools/speed_prop_effects.sha256', 'regression_suite/compare_cap_sim.mjs', 'regression_suite/dscan_parse_tests.mjs', 'regression_suite/run_regression.mjs', 'regression_suite/audit_role_bonus_drift.mjs',
+          'regression_suite/scaffold_golden_fit.mjs')
+# files no step of the pyfa chain opens (the steps that are fast lints aren't run with it: chain_only)
+NOT_CHAIN = _WORDS + _LINTS + ('METHODOLOGY.md', 'tools/page_checks/*', 'server/*', 'browser-extension/*', 'admin.html', 'favicon*', 'apple-touch-icon.png', 'regression_suite/dscan_parse_tests.mjs')
+# LISTS END
+CHECK_FILE = re.compile(r'tools/page_checks/(\w+_check)\.py')
 TMP_PAGE = re.compile(r'^(?:tmp\w{8}|\.wh_old_\w+)\.html$')   # a changed copy of the page a check is using now (.wh_old_: an older one, from git), or one a killed run left behind
 # build queue 027 (Project doc roadmap/page-publish-plan.md): the page checks run on the served copy before every pull request.
 # The source-form checks (the PYFA CORE lock, the HTML-sink baseline, LESSON markers) read comments, so they stay on the source.
@@ -193,17 +220,100 @@ def fast(html):
         # build queue 089: the shared maps server (server/, a Cloudflare Worker; Node 22.5+ for node:sqlite). Its tests (the last line the
         # fail count) and its mutants (each a break the tests must catch)
         ('shared maps server tests (089)', 'node --test --disable-warning=ExperimentalWarning --test-reporter=tap "server/test/*.test.mjs" 2>&1 | grep -E "^(not ok|# (tests|pass|fail) )"', lambda l: l == '# fail 0'),
-        ('shared maps server mutants (089)', 'node server/test/mutants.mjs', lambda l: bool(re.fullmatch(r'MUTANTS: \d+ caught, 0 survived', l))),
+        (SERVER, 'node server/test/mutants.mjs', lambda l: bool(re.fullmatch(r'MUTANTS: \d+ caught, 0 survived', l)), SERVER),   # saved
     ]
 
+def stop_tree(p):
+    """Stop a command and everything it started: killing the shell alone leaves its python, node and browsers running, slowing what comes next."""
+    if os.name != 'posix': p.kill(); return
+    kids = {}
+    for l in subprocess.run(['ps', '-eo', 'pid=,ppid='], capture_output=True, text=True).stdout.splitlines():
+        pid, up = map(int, l.split()); kids.setdefault(up, []).append(pid)
+    todo, tree = [p.pid], []
+    while todo: x = todo.pop(); tree.append(x); todo += kids.get(x, [])
+    for x in tree:
+        try: os.kill(x, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError): pass
+
+def run(cmd, timeout):
+    """(exit code, stdout, stderr); the exit code is None when it was stopped at its time limit."""
+    p = subprocess.Popen(cmd, cwd=ROOT, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors='replace')
+    try: out, err = p.communicate(timeout=timeout); return p.returncode, out, err
+    except subprocess.TimeoutExpired: stop_tree(p); p.communicate(); return None, '', ''
+
 def sh(cmd, timeout):
-    t0 = time.time()
+    t0 = time.time(); rc, out, err = run(cmd, timeout)
+    if rc is None: return f'TIMEOUT after {timeout:g} s', time.time() - t0
+    return (err.strip() + '\n' + out.strip()).strip(), time.time() - t0   # stdout last: a warning on stderr can't hide the result line
+
+def timed_out(out): return out.startswith('TIMEOUT after ')
+
+def limits():
+    """{'chain': {step: seconds}, 'page': {check: seconds}} (LIMITS)."""
+    with open(os.path.join(ROOT, LIMITS), encoding='utf-8') as f: d = json.load(f)
+    return {k: dict(d[k]) for k in ('chain', 'page')}
+
+def twice(limit, minutes):
+    """The time a check gets on its second go after hitting its limit: double, but no more than surely fits one part of a run (15 minutes are kept
+    for the lints before it), or it would be left over for ever."""
+    return max(limit, min(2 * limit, minutes * 60 - 900))
+
+# ---- which files a check opened (strace), against those its fingerprint leaves out
+def kind(name): return 'chain' if name.startswith('chain: ') else 'server' if name == SERVER else 'page'
+
+def left_out(k, f):
+    """Is this file left out of that kind of check's fingerprint?"""
+    if k == 'server': return not f.startswith('server/')
+    return f.startswith(NOT_INPUT) or any(fnmatch.fnmatchcase(f, g) for g in (NOT_PAGE if k == 'page' else NOT_CHAIN))
+
+def opened(log, files):
+    """The repository's files a traced command opened or ran (-y prints the whole path of what an open gave back)."""
+    got = set()
+    for l in open(log, encoding='utf-8', errors='replace'):
+        m = re.search(r'= \d+<(/.*)>$', l.rstrip()) if 'exec' not in l.split('(')[0] else re.search(r'execve(?:at)?\((?:[^"]*, )?"([^"]+)"', l)
+        if m and 'ENOENT' not in l: got.add(os.path.relpath(os.path.join(ROOT, m.group(1)), ROOT).replace(os.sep, '/'))
+    return got & files
+
+def traced(name, cmd, timeout, fp):
+    """(exit code, stdout, stderr, [files it opened that its fingerprint leaves out])."""
+    fd, log = tempfile.mkstemp(prefix='opened-'); os.close(fd)
     try:
-        p = subprocess.run(cmd, cwd=ROOT, shell=True, capture_output=True, text=True, timeout=timeout)
-        out = (p.stderr.strip() + '\n' + p.stdout.strip()).strip()   # stdout last: a warning on stderr can't hide the result line
-    except subprocess.TimeoutExpired:
-        out = f'TIMEOUT after {timeout} s'
-    return out, time.time() - t0
+        rc, out, err = run(f'strace -f -y --seccomp-bpf -qq -e trace=open,openat,openat2,execve,execveat -o {shlex.quote(log)} sh -c {shlex.quote(cmd)}', timeout)
+        k = kind(name); mine = {name} | uses(name, fp.texts) if k == 'page' else set()
+        def bad(f):
+            m = CHECK_FILE.fullmatch(f)
+            return m.group(1) not in mine if m else left_out(k, f)
+        return rc, out, err, sorted(f for f in opened(log, set(fp.files)) if bad(f))
+    finally: os.unlink(log)
+
+def look(name, cmd, timeout, fp, trace):
+    """Run a check, traced when trace(name) says so -> (exit code, stdout, stderr, seconds taken). One that opened a file left out of its fingerprint
+    fails: an edit to that file would have kept its old pass."""
+    t0 = time.time()
+    if not trace(name): return (*run(cmd, timeout), time.time() - t0)
+    rc, out, err, leak = traced(name, cmd, timeout, fp)
+    if leak and rc is not None: rc, out = rc or 1, out + f'\nFAIL it opened files the runner leaves out of its saved result: {", ".join(leak)[:300]} (take them off the lists in tools/run_checks.py)\nFAILURES: files left out'
+    return rc, out, err, time.time() - t0
+
+def page_text(rc, out, err, timeout): return f'TIMEOUT after {timeout:g} s' if rc is None else (err.strip() + '\n' + out.strip()).strip()
+
+def lists(text): return text.split('# LISTS BEGIN', 1)[-1].split('# LISTS END', 1)[0]
+
+def must_trace(fp, force=False, changed=None, old=None):
+    """trace(name): could this branch have made that check open a file it didn't before? Then its run is traced. changed: the files that differ from
+    where the branch left main; old: this runner's text there."""
+    if changed is None and not force:
+        import check_picker
+        g = lambda *a: subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True)
+        base = check_picker.git_base(ROOT)
+        if base == 'HEAD': force = True   # nothing to compare with
+        changed = {n for n in g('diff', '--name-only', '-z', base).stdout.split('\0') + g('ls-files', '--others', '--exclude-standard', '-z').stdout.split('\0') if n}
+        old = g('show', f'{base}:tools/run_checks.py').stdout
+    if force or lists(old) != lists(open(os.path.abspath(__file__), encoding='utf-8').read()): return lambda name: True
+    code = [f for f in changed if f.startswith(('tools/', 'regression_suite/', 'server/')) and f.endswith(('.py', '.mjs', '.js', '.json')) and not CHECK_FILE.fullmatch(f)]
+    own = {m.group(1) for f in changed for m in [CHECK_FILE.fullmatch(f)] if m}
+    every = {k: any(not left_out(k, f) for f in code) for k in ('page', 'chain', 'server')}
+    return lambda name: every[kind(name)] or bool(kind(name) == 'page' and ({name} | uses(name, fp.texts)) & own)
 
 def last(out): return (out.splitlines() or [''])[-1].strip()
 
@@ -238,39 +348,62 @@ def served_verdict(out):
     skipped = sum(bool(NO_LINE.match(l)) for l in fails)
     return bool(m) and int(m.group(1)) == len(fails) == skipped, skipped
 
-def fingerprints(html, called=None):
-    """fp(name): one hash of everything that check (or the chain) reads: the tracked and new files but NOT_INPUT, the page given and pyfa's
-    commit; of the page checks' own files only its own and those it uses, so mending one check keeps the others' results. None without git:
-    nothing is reused then."""
-    p = subprocess.run(['git', 'ls-files', '-co', '--exclude-standard', '-z'], cwd=ROOT, capture_output=True)
-    if p.returncode: return lambda name: None
-    h, texts = hashlib.sha256(), {}
-    for f in sorted(set(p.stdout.decode('utf-8', 'surrogateescape').split('\0')) - {''}) + [html]:
-        if f.startswith(NOT_INPUT) or TMP_PAGE.match(f): continue
-        try: b = open(os.path.join(ROOT, f), 'rb').read()
-        except OSError: b = b'gone'
-        m = re.fullmatch(r'tools/page_checks/(\w+_check)\.py', f)
-        if m: texts[m.group(1)] = b.decode('utf-8', 'replace'); continue
-        h.update((called if called and f == html else f).encode('utf-8', 'surrogateescape') + b'\0' + hashlib.sha256(b).digest())   # called: the served copy's folder has a new name each run
+def fingerprints(html, called=None, lean=True, root=ROOT):
+    """fp(name): one hash of everything that check reads: the tracked and new files but those left out for its kind (left_out; only NOT_INPUT when
+    not lean), the page given, pyfa's commit and any local edit there, and the code that judges it (JUDGES); of the page checks' own files only its own and
+    those it uses, so mending one check keeps the others' results; origin/main for a check that reads it. None without git: nothing is
+    reused then. fp.files: {file: hash} of all of it, words and lints too, but the ledger and the time limits; fp.texts: the page checks' code."""
+    git = lambda *a, cwd=root: subprocess.run(['git', '-C', cwd, *a], capture_output=True)
+    p = git('ls-files', '-co', '--exclude-standard', '-z')
+    if p.returncode:
+        none = lambda name: None
+        none.files, none.texts = {}, {}
+        return none
     src = os.environ.get('PYFA_SRC') or ''
-    if src: h.update(subprocess.run(['git', '-C', src, 'rev-parse', 'HEAD'], capture_output=True).stdout)
-    base = h.hexdigest()
-    def fp(name): return hashlib.sha256((base + ''.join(f'\n{n} {hashlib.sha256(texts.get(n, "").encode()).hexdigest()}' for n in sorted({name} | uses(name, texts)))).encode()).hexdigest()
+    same = '\n'.join(inspect.getsource(f) for f in JUDGES).encode() + NO_LINE.pattern.encode()
+    if src: same += git('rev-parse', 'HEAD', cwd=src).stdout + git('status', '--porcelain', cwd=src).stdout + git('diff', 'HEAD', cwd=src).stdout
+    hs, files, texts = {k: hashlib.sha256(same) for k in ('page', 'chain', 'server')}, {}, {}
+    for f in sorted(set(p.stdout.decode('utf-8', 'surrogateescape').split('\0')) - {''}) + [html]:
+        if TMP_PAGE.match(f): continue
+        try: b = open(os.path.join(root, f), 'rb').read()
+        except OSError: b = b'gone'
+        d = hashlib.sha256(b).digest()
+        if f not in ('tools/check_ledger.md', LIMITS): files[f] = d
+        m = CHECK_FILE.fullmatch(f)
+        if m: texts[m.group(1)] = b.decode('utf-8', 'replace'); continue
+        for k, h in hs.items():
+            if k == 'server' and left_out(k, f) or f != html and (left_out(k, f) if lean else f.startswith(NOT_INPUT)): continue
+            h.update((called if called and f == html else f).encode('utf-8', 'surrogateescape') + b'\0' + d)   # called: the served copy's folder has a new name each run
+    base = {k: h.hexdigest() for k, h in hs.items()}
+    main = git('rev-parse', '-q', '--verify', 'origin/main').stdout.decode()
+    def fp(name):
+        mine = sorted({name} | uses(name, texts)) if kind(name) == 'page' else []
+        more = ''.join(f'\n{n} {hashlib.sha256(texts.get(n, "").encode()).hexdigest()}' for n in mine) + (main if any('origin/main' in texts.get(n, '') for n in mine) else '')
+        return hashlib.sha256((base[kind(name)] + more).encode()).hexdigest()
+    fp.files, fp.texts = files, texts
     return fp
+
+def moved(names, fp, now):
+    """What changed while the run was going: the files, else that pyfa or origin/main did."""
+    got = sorted(f for f in fp.files.keys() | now.files.keys() if fp.files.get(f) != now.files.get(f))
+    return got or ['pyfa or origin/main'] * any(fp(n) != now(n) for n in names)
 
 class Saved:
     """The results file: one line of JSON a finished check, written to disk at once. A line cut short by a restart is skipped."""
-    def __init__(self, path, fp, fresh=False, now=time.time, again=None):   # fp(name): that check's files; again(): the same worked out now
-        self.again, self.told = again, False
+    def __init__(self, path, fp, fresh=False, now=time.time, again=None, trace=lambda name: False):   # fp(name): that check's files; again(): the same worked out now; trace(name): its run is traced
+        self.again, self.told, self.trace = again, False, trace
         self.path, self.fp, self.now, self.t0, self.run, self.lock = path, fp, now, now(), f'{now():.3f}-{os.getpid()}', threading.Lock()
-        self.got, self.failed, self.mins = {}, set(), {}
+        self.got, self.failed, self.mins, self.slow, self.bad = {}, set(), {}, set(), set()   # slow: hit its time limit, and its second go is still due; bad: failed last time, whatever the files
         try: rows = open(path, encoding='utf-8').read().splitlines() if not fresh else []
         except OSError: rows = []
         for l in rows:
-            try: r = json.loads(l); ok = r['fp'] is not None and r['fp'] == fp(r['name']) and 0 <= self.t0 - r['at'] < SAVED_HOURS * 3600; name, good, run, m = r['name'], r['good'], r['run'], r['mins']
+            try:
+                r = json.loads(l); (self.bad.discard if r['good'] else self.bad.add)(r['name'])
+                ok = r['fp'] is not None and r['fp'] == fp(r['name']) and 0 <= self.t0 - r['at'] < SAVED_HOURS * 3600 and (not r['good'] or bool(r.get('traced')) or not trace(r['name'])); name, good, run, m = r['name'], r['good'], r['run'], r['mins']
             except (ValueError, KeyError, TypeError): continue
             if not ok: continue
             self.mins[run] = max(self.mins.get(run, 0), m)
+            (self.slow.add if r.get('slow') and not good else self.slow.discard)(name)
             if good: self.got[name] = r
             else: self.got.pop(name, None); self.failed.add(name)
     def add(self, name, good, **more):
@@ -279,7 +412,7 @@ class Saved:
             fp = None
             if not self.told: self.told = True; print('     files changed during this run: the results they touch are not kept for the next one', flush=True)
         if not fp: return
-        r = {'fp': fp, 'at': self.now(), 'run': self.run, 'mins': round((self.now() - self.t0) / 60, 2), 'name': name, 'good': good, **more}
+        r = {'fp': fp, 'at': self.now(), 'run': self.run, 'mins': round((self.now() - self.t0) / 60, 2), 'name': name, 'good': good, **({'traced': True} if self.trace(name) else {}), **more}
         with self.lock, open(self.path, 'a+b') as f:
             f.seek(0, 2)
             if f.tell(): f.seek(-1, 2); cut = f.read(1) != b'\n'   # a line a restart cut short: never glued to this one
@@ -287,10 +420,10 @@ class Saved:
             f.write((b'\n' if cut else b'') + json.dumps(r).encode() + b'\n'); f.flush(); os.fsync(f.fileno())
     def before(self): return sum(self.mins.values())   # minutes the earlier parts of this run took
 
-def run_pages(want, cmd, limit, jobs, saved, left, say=lambda l: print(l, flush=True), judge=verdict):
-    """Run the page checks not yet passed, several at once, then each failed one once more on its own. cmd(name) -> (out, seconds);
-    limit(name): its time limit; left(): seconds before this run must be over; judge(out) -> (passed, mutants skipped).
-    -> ({name: result}, [names left])."""
+def run_pages(want, cmd, limit, jobs, saved, left, say=lambda l: print(l, flush=True), judge=verdict, longer=lambda n: 0):
+    """Run the page checks not yet passed, in the order given, several at once, then each failed one once more on its own (one stopped at its time limit
+    with longer(name) seconds; one still due that from an earlier part, first). cmd(name, seconds) -> (out, seconds taken); limit(name): its
+    time limit; left(): seconds before this run must be over; judge(out) -> (passed, mutants skipped). -> ({name: result}, [names left])."""
     res = {n: saved.got[n] for n in want if n in saved.got}
     todo, again, lock = [n for n in want if n not in res], {}, threading.Lock()
     def keep(name, good, line, **more):
@@ -301,42 +434,88 @@ def run_pages(want, cmd, limit, jobs, saved, left, say=lambda l: print(l, flush=
         note = f'; {skipped} mutants skipped (source only)' if skipped else ''
         if name in saved.failed: keep(name, True, f'FLKY {name}: failed in an earlier part of this run, passed now on the same files ({dt:.0f} s{note})', flaky=True, skipped=skipped)
         else: keep(name, True, f'OK   {name} ({dt:.0f} s{note})', skipped=skipped)
+    def alone(name, first):
+        """The second go of a check whose first ended with this output. False: no time for it now."""
+        slow = timed_out(first); t = max(longer(name), limit(name)) if slow else limit(name)
+        if t > left(): return False
+        out, dt = cmd(name, t); good, skipped = judge(out)
+        if good and slow: keep(name, True, f'SLOW {name}: over its {limit(name):g} s, passed alone ({dt:.0f} s); give it more in {LIMITS} (keeps every result)', flaky=True, skipped=skipped)
+        elif good: keep(name, True, f'FLKY {name}: {last(first)} under load, passed alone ({dt:.0f} s)', flaky=True, skipped=skipped, detail=why(first)[:3])
+        else: keep(name, False, f'FAIL {name}: {last(out)}', last=last(out), detail=why(out)[:6])
+        return True
+    for name in [n for n in todo if n in saved.slow]:
+        if alone(name, 'TIMEOUT after its limit, in an earlier part of this run'): todo.remove(name)
     def worker():
         while True:
             with lock:
-                name = next((n for n in todo if limit(n) <= left()), None)   # only what surely ends in time
+                name = next((n for n in todo if n not in saved.slow and limit(n) <= left()), None)   # only what surely ends in time
                 if name is None: return
                 todo.remove(name)
-            out, dt = cmd(name)
+            out, dt = cmd(name, limit(name))
             good, skipped = judge(out)
             if good: passed(name, dt, skipped)
             else:
-                saved.add(name, False); say(f'     {name}: {last(out)[:160]} under load; once more on its own at the end')
+                saved.add(name, False, **({'slow': True} if timed_out(out) else {})); say(f'     {name}: {last(out)[:160]} under load; once more on its own at the end')
                 with lock: again[name] = out
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as ex:
         for f in [ex.submit(worker) for _ in range(max(1, jobs))]: f.result()
     for name, out in sorted(again.items()):
-        if limit(name) > left(): todo.append(name); continue
-        out2, dt2 = cmd(name)
-        good, skipped = judge(out2)
-        if good: keep(name, True, f'FLKY {name}: {last(out)} under load, passed alone ({dt2:.0f} s)', flaky=True, skipped=skipped, detail=why(out)[:3])
-        else: keep(name, False, f'FAIL {name}: {last(out2)}', last=last(out2), detail=why(out2)[:6])
+        if not alone(name, out): todo.append(name)
     return res, sorted(todo)
+
+def chain_only(steps):
+    """The chain's steps that aren't among the fast lints, which every run has just done."""
+    key = lambda c: sorted(w for w in c.split() if not w.startswith('PYFA_SRC='))
+    lints = [key(cmd) for _, cmd, *_ in fast('index.html')]
+    return [s for s in steps if key(s[1]) not in lints]
+
+def chain_good(rc, out, ok):
+    """A step passed: it ended by itself, exit code 0, and its own test finds what it wants in what it printed."""
+    try: return rc == 0 and bool(ok(out))
+    except (IndexError, ValueError): return False   # it printed nothing
+
+def run_chain(steps, cmd, limit, saved, left, say, longer=lambda n: 0):
+    """The pyfa chain, a step at a time in order, each saved as 'chain: <its name>'; one stopped at its limit once more at the end with longer(name)
+    seconds (first, when that was still due from an earlier part). cmd(name, command, seconds) -> (exit code or None, output, seconds taken).
+    -> ({name: result}, [names left])."""
+    res, due, rest, tests = {}, [], [], {f'chain: {n}': (c, ok) for n, c, ok in steps}
+    def go(name, t, slow=False):
+        rc, out, dt = cmd(name, tests[name][0], t)
+        if rc is None and not slow: saved.add(name, False, slow=True); due.append(name); say(f'     {name}: over its {t:g} s; once more at the end'); return
+        good = chain_good(rc, out, tests[name][1]); text = f'TIMEOUT after {t:g} s' if rc is None else last(out)[:160]
+        line = (f'FAIL {name} ({dt:.0f} s): {text}' if not good else f'SLOW {name}: over its {limit(name):g} s, passed with more ({dt:.0f} s); give it more in {LIMITS} (keeps every result)' if slow
+                else f'FLKY {name}: failed in an earlier part of this run, passed now on the same files ({dt:.0f} s)' if name in saved.failed else f'OK   {name} ({dt:.0f} s): {text}')
+        more = {'line': line, **({'flaky': True} if good and (slow or name in saved.failed) else {})}
+        saved.add(name, good, **more); res[name] = {'good': good, **more}; say(line)
+    def second(names):
+        for name in names:
+            t = max(longer(name), limit(name))
+            if t > left(): rest.append(name)
+            else: go(name, t, True)
+    second([n for n in tests if n in saved.slow and n not in saved.got])
+    for name in tests:
+        if name in saved.got: res[name] = saved.got[name]
+        elif name in res or name in saved.slow: continue
+        elif limit(name) > left(): rest.append(name)
+        else: go(name, limit(name))
+    second(list(due))
+    return res, rest
+
+JUDGES = (verdict, served_verdict, last, timed_out, uses, left_out, opened, traced, look, page_text, run, sh, run_pages, chain_good, run_chain)   # what decides a pass: part of every fingerprint
 
 def self_test():
     """The saved results on made-up checks: a cut-off run carries on, nothing is hidden, nothing stale is used."""
-    import tempfile
     bad = []
     def eq(what, got, want):
         if got != want: bad.append(what); print(f'PROBLEM {what}: got {got}, want {want}')
     with tempfile.TemporaryDirectory(prefix='saved-') as d:
         path, quiet = os.path.join(d, 'r.jsonl'), lambda l: None
-        ran, answer, clock = [], {}, [1000.0]
-        def cmd(n): ran.append(n); a = answer.get(n, ['FAILURES: 0']); return (a.pop(0) if len(a) > 1 else a[0]), 1.0
+        ran, given, answer, clock = [], [], {}, [1000.0]
+        def cmd(n, seconds): ran.append(n); given.append(seconds); a = answer.get(n, ['FAILURES: 0']); return (a.pop(0) if len(a) > 1 else a[0]), 1.0
         def go(want, fp='A', room=1e9, lim=lambda n: 60, fresh=False):
-            ran.clear(); s = Saved(path, lambda name: fp, fresh, now=lambda: clock[0]); n = [room]
+            ran.clear(); given.clear(); s = Saved(path, lambda name: fp, fresh, now=lambda: clock[0]); n = [room]
             def left(): n[0] -= 1; return n[0]
-            r, rest = run_pages(want, cmd, lim, 1, s, left, quiet); return r, rest, s
+            r, rest = run_pages(want, cmd, lim, 1, s, left, quiet, longer=lambda n: twice(lim(n), 110)); return r, rest, s
         r, rest, _ = go(['a', 'b', 'c', 'd'], room=63)   # time for some of them only
         done = list(ran); eq('a run out of time stops and names the rest', (bool(done), rest), (True, [x for x in 'abcd' if x not in done]))
         r, rest, _ = go(['a', 'b', 'c', 'd']); eq('the next run does only the rest', (ran, rest, sorted(r)), ([x for x in 'abcd' if x not in done], [], list('abcd')))
@@ -349,6 +528,15 @@ def self_test():
         answer['e'] = ['FAILURES: 0']; r, _, _ = go(['e']); eq('failed, then passed on the same files: flaky, not a pass', (r['e']['good'], r['e'].get('flaky')), (True, True))
         answer['f'] = ['FAILURES: 1', 'FAILURES: 0']; r, _, _ = go(['f']); eq('passed alone: flaky', (r['f']['good'], r['f'].get('flaky')), (True, True))
         r, _, _ = go(['f']); eq('flaky stays flaky when carried on', (ran, r['f'].get('flaky')), ([], True))
+        # build queue 123: over its limit is not failed: once more alone, with twice the time
+        answer['s'] = ['TIMEOUT after 60 s', 'FAILURES: 0']; r, _, _ = go(['s']); eq('too slow: a second go with twice the time, reported SLOW', (given, r['s']['good'], r['s'].get('flaky'), r['s']['line'][:4]), ([60, 120], True, True, 'SLOW'))
+        go(['s']); eq('a slow pass is kept', ran, [])
+        answer['t'] = ['TIMEOUT after 60 s']; r, _, _ = go(['t']); eq('stopped twice: failed', (given, r['t']['good']), ([60, 120], False))
+        r, _, _ = go(['t']); eq('stopped twice is never kept as done', (given, r['t']['good']), ([60, 120], False))
+        answer['u'] = ['TIMEOUT after 60 s', 'FAILURES: 0']; r, rest, _ = go(['u'], room=100); eq('no time left for the second go: left for the next part', (given, rest, 'u' in r), ([60], ['u'], False))
+        r, _, _ = go(['v', 'u']); eq('the next part starts with that second go', (ran, given, r['u']['line'][:4]), (['u', 'v'], [120, 60], 'SLOW'))
+        answer['w'] = ['FAILURES: 1', 'TIMEOUT after 60 s']; r, _, _ = go(['w']); eq('failed, then stopped: failed, no longer go', (given, r['w']['good']), ([60, 60], False))
+        eq('the second go fits one part of a run', [twice(x, 110) for x in (300, 1800, 3600, 6000)], [600, 3600, 5700, 6000])
         with open(path, 'a') as f: f.write('{"fp": "A", "name": "h", "go')   # a restart in the middle of a write
         go(['g']); go(['g', 'h']); eq('a cut line hurts nothing', ran, ['h'])
         _, rest, _ = go(['i'], lim=lambda n: 2e9); eq('a check that might not end in time is left, not started', (ran, rest), ([], ['i']))
@@ -371,6 +559,67 @@ def self_test():
         eq('served copy: a check that stopped fails', [served_verdict(t)[0] for t in (N[0], N[0] + '\nTIMEOUT after 5 s', N[0] + '\nFAILURES: 2', '')], [False] * 4)
         eq('on the source a mutant with no line fails', verdict(N[0] + '\nFAILURES: 1'), (False, 0))
         eq('the minutes of every part add up', Saved(path, lambda n: 'M', now=lambda: clock[0]).before(), 15.0)
+        # the pyfa chain, a step at a time
+        path = os.path.join(d, 'c.jsonl'); replies = {}
+        def step(name, c, seconds): ran.append((name[7:], seconds)); a = replies.get(name[7:], [(0, 'ok')]); return (*(a.pop(0) if len(a) > 1 else a[0]), 1.0)
+        S = [(n, 'x', lambda o: o.splitlines()[-1] == 'ok') for n in ('one', 'two', 'three')]
+        def chain(fp='A', room=1e9):
+            ran.clear(); sv = Saved(path, lambda name: fp, now=lambda: clock[0]); n = [room]
+            def left(): n[0] -= 300; return n[0]
+            r, rest = run_chain(S, step, lambda n: 600, sv, left, quiet, lambda n: 1200); return {k[7:]: v['good'] for k, v in r.items()}, [x[7:] for x in rest], r
+        got = chain(room=1300)[:2]; eq('the chain cut off: the steps done are kept, the rest named', got, ({'one': True, 'two': True}, ['three']))
+        got = chain(); eq('the chain carried on', (ran, got[0]), ([('three', 600)], {'one': True, 'two': True, 'three': True}))
+        chain(fp='B'); eq('other files: every step again', len(ran), 3)
+        for what, reply, want in (('a wrong result', [(0, 'wrong')], False), ('an exit code', [(1, 'ok')], False), ('nothing printed', [(0, '')], False), ('stopped twice', [(None, '')], False), ('stopped, then right', [(None, ''), (0, 'ok')], True)):
+            replies['two'] = list(reply); g, _, r = chain(fp=what); eq(f'a step with {what}', (g['two'], bool(r['chain: two'].get('flaky'))), (want, want))
+            if want: eq('a slow step: its second go is last, with twice the time', ran[-1], ('two', 1200)); chain(fp=what); eq('and it is kept', ran, [])
+        replies['two'] = [(None, ''), (0, 'ok')]; g, rest, _ = chain(fp='D', room=2000); eq('no time for its second go: left', (g, rest), ({'one': True, 'three': True}, ['two']))
+        chain(fp='D'); eq('the next part starts with it', ran, [('two', 1200)])
+        # which edits reach which saved results: real files in a made-up repository
+        root = os.path.join(d, 'repo'); git = lambda *a: subprocess.run(['git', '-C', root, *a], capture_output=True, text=True)
+        def put(f, text): os.makedirs(os.path.dirname(os.path.join(root, f)), exist_ok=True); open(os.path.join(root, f), 'w').write(text)
+        code = {'tools/page_checks/a_check.py': 'import helper', 'tools/page_checks/b_check.py': "git('show', 'origin/main:index.html')", 'tools/page_checks/c_check.py': 'import a_check'}
+        for f in ('index.html', 'METHODOLOGY.md', 'DEVIATIONS.md', 'CLAUDE.md', 'roadmap/x.md', 'tools/check_ledger.md', LIMITS, 'tools/run_checks.py', 'tools/pyfa_update_check.py', 'tools/check_ui_rules.py', 'tools/gen_mode_table.py',
+                  'tools/page_checks/helper.py', 'server/worker.mjs', 'data/x.json', *code): put(f, code.get(f, 'x'))
+        git('init', '-q'); commit = lambda: (git('add', '-A'), git('-c', 'user.name=x', '-c', 'user.email=x', 'commit', '-qm', 'x'), git('update-ref', 'refs/remotes/origin/main', 'HEAD')); commit()
+        N = ['a_check', 'b_check', 'c_check', 'chain: x', SERVER]; now = lambda lean=True: fingerprints('index.html', lean=lean, root=root)
+        def kept(edit, lean=True):
+            was = now(lean); a = [was(n) for n in N]; undo = edit(); b = now(lean); r = ''.join('1' if x == b(n) else '0' for n, x in zip(N, a)); m = moved(N, was, b); undo(); return r, m
+        def write(f):
+            def edit():
+                q = os.path.join(root, f); old = open(q).read() if os.path.exists(q) else None; put(f, (old or '') + '\n# more')
+                return lambda: put(f, old) if old is not None else os.unlink(q)
+            return edit
+        for f, want in {'index.html': '00001', 'tools/new_thing.py': '00001', 'data/x.json': '00001', 'tools/gen_mode_table.py': '00001', LIMITS: '11111', 'tools/check_ledger.md': '11111', 'tools/run_checks.py': '11111', 'CLAUDE.md': '11111',
+                        'roadmap/x.md': '11111', 'DEVIATIONS.md': '11111', 'METHODOLOGY.md': '00011', 'tools/check_ui_rules.py': '11111', 'tools/pyfa_update_check.py': '11101', 'server/worker.mjs': '00010',
+                        'tools/page_checks/helper.py': '00011', 'tools/page_checks/a_check.py': '01011', 'tools/page_checks/b_check.py': '10111'}.items():
+            got, m = kept(write(f)); eq(f'an edit to {f}: what is kept (three page checks, the chain, the server)', got, want)
+            eq(f'an edit to {f} during a run: ' + ('nothing it tested' if f in (LIMITS, 'tools/check_ledger.md') else 'seen at its end'), m, [] if f in (LIMITS, 'tools/check_ledger.md') else [f])
+        eq('without strace a lint counts for the page checks and the chain', kept(write('tools/check_ui_rules.py'), False)[0], '00001')
+        put('CLAUDE.md', 'newer')
+        def newer(): git('add', '-A'); commit(); return lambda: None
+        eq('origin/main moved: only the check that reads it', kept(newer), ('10111', ['pyfa or origin/main']))
+        def judged():
+            old = JUDGES[:]; globals()['JUDGES'] = old[1:]; return lambda: globals().__setitem__('JUDGES', old)
+        eq('other judging code: nothing kept', kept(judged)[0], '00000')
+        # which checks are traced
+        me = open(os.path.abspath(__file__), encoding='utf-8').read(); fp = now()
+        tr = lambda changed, old=me, force=False: ''.join(str(int(must_trace(fp, force, set(changed), old)(n))) for n in N)
+        eq('traced: only what could open something new', [tr([]), tr(['index.html', 'CLAUDE.md', LIMITS, 'tools/run_checks.py', 'tools/check_pii.py']), tr(['tools/page_checks/a_check.py']), tr(['tools/page_checks/helper.py']), tr(['tools/gen_mode_table.py']),
+            tr(['tools/pyfa_update_check.py']), tr(['server/worker.mjs']), tr([], me.replace("'LICENSE', ", '', 1)), tr([], force=True)], ['00000', '00000', '10100', '11100', '11110', '00010', '11101', '11111', '11111'])
+        rows = os.path.join(d, 't.jsonl'); Saved(rows, lambda n: 'A').add('x', True)
+        eq('a pass that was not traced is not kept where a traced one is wanted', ['x' in Saved(rows, lambda n: 'A', trace=lambda n: t).got for t in (False, True)], [True, False])
+        Saved(rows, lambda n: 'A', trace=lambda n: True).add('x', True); eq('a traced one is', 'x' in Saved(rows, lambda n: 'A', trace=lambda n: True).got, True)
+        if shutil.which('strace') and sys.platform.startswith('linux'):
+            fp = fingerprints('index.html'); see = lambda name, c: look(name, c, 60, fp, lambda n: True)
+            rc, out, _, _ = see('header_check', 'cat METHODOLOGY.md > /dev/null; cd tools && cat ../DEVIATIONS.md > /dev/null; echo "FAILURES: 0"'); eq('a page check that opens a file left out fails', (rc, verdict(out)[0], 'DEVIATIONS.md' in out, 'METHODOLOGY.md' in out), (1, False, True, False))
+            rc, out, _, _ = see('header_check', 'cat tools/page_checks/layout_check.py > /dev/null; echo "FAILURES: 0"'); eq('or another page check it doesn\'t name', (rc, 'layout_check' in out), (1, True))
+            rc, out, _, _ = see('chain: x', 'cat METHODOLOGY.md > /dev/null; echo ok'); eq('and a chain step', chain_good(rc, out, lambda o: 'ok' in o), False)
+            rc, out, _, _ = see('header_check', 'cat index.html METHODOLOGY.md tools/page_checks/header_check.py > /dev/null; echo "FAILURES: 0"'); eq('one that opens only what counts passes', (rc, verdict(out)[0]), (0, True))
+        if os.name == 'posix':
+            out, dt = sh('sleep 31.7 & (sleep 31.7; true); true', 1); time.sleep(.2)
+            eq('a command over its limit is stopped with all it started', (timed_out(out), dt < 10, 'sleep 31.7' in subprocess.run(['ps', '-eo', 'args='], capture_output=True, text=True).stdout.splitlines()), (True, True, False))
+        eq('a failed lint or served copy ends the run early', [stops([], []), stops(['UI rules'], []), stops(['the served copy'], ['--keep-going'])], [False, True, False])
     print(f'SAVED RESULTS: {len(bad)} problems'); return 1 if bad else 0
 
 def check_tags():
@@ -378,6 +627,13 @@ def check_tags():
     problems = [f'{f}.py: no area in AREAS (tools/run_checks.py)' for f in sorted(files - AREAS.keys())]
     problems += [f'{f}: in AREAS but tools/page_checks/{f}.py is gone' for f in sorted(AREAS.keys() - files)]
     problems += [f'quarantine: {p}' for p in quarantine()[1]]
+    try: lim = limits()
+    except (OSError, ValueError, KeyError) as e: lim = {}; problems.append(f'{LIMITS} can\'t be read: {e!r}')
+    steps = open(os.path.join(ROOT, 'tools', 'pyfa_update_check.py'), encoding='utf-8').read()
+    for k, d in lim.items():
+        for n, t in d.items():
+            if n not in AREAS if k == 'page' else f"('{n}'," not in steps: problems.append(f'{LIMITS}: {n} is no {"page check" if k == "page" else "step of the pyfa chain"}')
+            if not isinstance(t, int) or t <= 0: problems.append(f'{LIMITS}: {n}: {t!r} is not a number of seconds')
     for p in problems: print('PROBLEM', p)
     print(f'PAGE CHECK AREAS: {len(files)} page checks, {len(NAMES)} areas ({", ".join(NAMES)}); {len(problems)} problems')
     return 1 if problems else 0
@@ -396,6 +652,47 @@ def check_pyfa_src():
 def version(html):
     m = re.search(r'class="build-tag"[^>]*>(v[\d.]+)<', open(os.path.join(ROOT, html), encoding='utf-8').read())
     return m.group(1) if m else '?'
+
+def start(html, argv, say, called=None):
+    """(fingerprints, trace, lean) for this run: which checks are traced (must_trace), or, without strace, nothing left out of a fingerprint."""
+    fp = fingerprints(html, called); trace = must_trace(fp, '--check-inputs' in argv)
+    if not any(trace(n) for n in [*AREAS, 'chain: ', SERVER]): return fp, trace, True
+    if shutil.which('strace') and sys.platform.startswith('linux'):
+        say('     this branch can change which files the checks open: those checks run traced (strace)'); return fp, trace, True
+    say('     no strace here to see which files the checks open: every file counts in every saved result')
+    return fingerprints(html, called, False), lambda name: False, False
+
+def page_cmd(html, fp, trace):
+    def cmd(name, seconds):
+        rc, out, err, dt = look(name, f'python3 -I tools/page_checks/{name}.py {html}', seconds, fp, trace)
+        return page_text(rc, out, err, seconds), dt
+    return cmd
+
+def first_and_rest(want, html, saved):
+    """The page checks in the order to run them: (first, rest). First: those that failed last time, those this branch changed (and the checks that use
+    them), and those an edit to the page since the last run touches. The rest: what the branch's page edits touch, then the others. Only the
+    order: every one still runs (build queue 123: keeping the untouched ones hid real failures, LESSON #210)."""
+    import check_picker
+    page = open(os.path.join(ROOT, html), encoding='utf-8').read(); early, near = set(saved.bad), set()
+    def touched(old):
+        areas = check_picker.map_html(old, page)[0]
+        return set(want) if areas & {check_picker.ALL, check_picker.PAGES} else {n for n in want if set(AREAS[n]) & areas}
+    try: old = open(LAST_PAGE, encoding='utf-8').read()
+    except OSError: old = page
+    if old != page: early |= touched(old)
+    g = lambda *a: subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True, encoding='utf-8')
+    base = check_picker.git_base(ROOT)
+    changed = {m.group(1) for f in g('diff', '--name-only', '-z', base).stdout.split('\0') + g('ls-files', '--others', '--exclude-standard', '-z').stdout.split('\0') for m in [CHECK_FILE.fullmatch(f)] if m}
+    early |= {n for n in want if ({n} | uses(n, saved.fp.texts)) & changed}
+    was = g('show', f'{base}:index.html')
+    if was.returncode == 0 and was.stdout != page: near = touched(was.stdout)
+    with open(LAST_PAGE, 'w', encoding='utf-8') as f: f.write(page)
+    if len(early & set(want)) == len(want): early = set(saved.bad)   # everything is touched: nothing to put first
+    return [n for n in want if n in early], sorted((n for n in want if n not in early), key=lambda n: n not in near)
+
+def stops(failed, argv):
+    """After the fast lints and the served copy: does the run end here, before the long part?"""
+    return bool(failed) and '--keep-going' not in argv
 
 def served(argv):
     """Make the served copy (tools/publish.py) in a scratch folder and run the served-copy checks against it. Saved, carried on and stopped
@@ -419,11 +716,14 @@ def served(argv):
         want = [n for n in (sorted(AREAS) if '--all' in argv else SERVED_CHECKS) if n not in SOURCE_ONLY]
         if '--all' in argv:
             for n, why in SOURCE_ONLY.items(): say(f'SKIP {n}: source only ({why})')
-        saved = Saved(SAVED, fingerprints(html, 'the served copy'), '--fresh' in argv, again=lambda: fingerprints(html, 'the served copy'))
+        again = lambda: fingerprints(html, 'the served copy', lean)
+        fp, trace, lean = start(html, argv, say, 'the served copy')
+        saved = Saved(SAVED, fp, '--fresh' in argv, again=again, trace=trace)
         kept = [n for n in want if n in saved.got]
         if kept: say(f'carried on from before: {len(kept)} of {len(want)} page checks already passed on exactly these files')
-        limit = lambda name: SLOW.get(name, PAGE_TIMEOUT)
-        res, rest = run_pages(want, lambda name: sh(f'python3 -I tools/page_checks/{name}.py {html}', limit(name)), limit, jobs, saved, left, say, served_verdict)
+        lim = limits()['page']; limit = lambda name: lim.get(name, PAGE_TIMEOUT)
+        res, rest = run_pages(want, page_cmd(html, fp, trace), limit, jobs, saved, left, say, served_verdict, lambda name: twice(limit(name), minutes))
+        changed = moved(want, fp, again())
     flaky = [n for n in want if n in res and res[n].get('flaky')]; failed += [n for n in want if n in res and not res[n]['good']]
     say('--- what needs a look:' if failed or flaky else '--- no page check needs a look')
     for n in want:
@@ -431,6 +731,9 @@ def served(argv):
             for l in [res[n]['line']] + res[n].get('detail', []): say(l)
     skipped = sum(r.get('skipped', 0) for r in res.values())
     if skipped: print(f'{skipped} mutants skipped in {sum(bool(r.get("skipped")) for r in res.values())} page checks: their line is only in the source, where they run')
+    if changed:
+        print(f'files changed during this run: {", ".join(changed)[:300]}')
+        print('RUN CHECKS (served): NOT FINISHED: what ran before the change says nothing about it: run the same command again'); return 3
     if rest:
         print(f'{len(want) - len(rest)} of {len(want)} page checks done and saved; left: {", ".join(rest)}')
         print(f'RUN CHECKS (served): NOT FINISHED, {len(rest)} left, {len(failed)} failed so far: run the same command again to carry on'); return 3
@@ -467,35 +770,55 @@ def main(argv):
     t0 = time.time(); failed, flaky, left_over = [], [], []
     minutes = float(opt('--minutes', str(RUN_MINUTES))); left = lambda: minutes * 60 - (time.time() - t0)
     say = lambda l: print(l, flush=True)   # as it happens, so a run that is cut off has said what it knew
-    saved = Saved(SAVED, fingerprints(html), '--fresh' in argv, again=lambda: fingerprints(html))
-    for label, cmd, ok in fast(html):
-        out, dt = sh(cmd, 600); good = ok(last(out))
+    fp, trace, lean = start(html, argv, say)
+    saved = Saved(SAVED, fp, '--fresh' in argv, again=lambda: fingerprints(html, lean=lean), trace=trace)
+    for label, cmd, ok, *key in fast(html):
+        if key and key[0] in saved.got: say(f'OK   {label}: passed before on exactly these files'); continue
+        if key: rc, o, e, dt = look(key[0], cmd, STEP_TIMEOUT, fp, trace); out = page_text(rc, o, e, STEP_TIMEOUT)
+        else: out, dt = sh(cmd, STEP_TIMEOUT)
+        good = ok(last(out))
         say(f'{"OK  " if good else "FAIL"} {label} ({dt:.0f} s): {last(out)[:160]}')
+        if key: saved.add(key[0], good)
         if not good: failed.append(label)
-    if tier in ('calc', 'all'):
-        r = saved.got.get('the pyfa chain')
-        if r is None and CHAIN_TIMEOUT > left(): left_over.append('the pyfa chain')
-        elif r is None:
-            out, dt = sh(f'python3 -I tools/pyfa_update_check.py --run', CHAIN_TIMEOUT)
-            bad_steps = [l for l in out.splitlines() if l.strip().startswith('FAIL')]
-            notices = chain_notices(out)   # what moved (build queue 035: was the first 4 indented lines, OK steps included)
-            good = 'UP TO DATE' in out and not bad_steps and not notices and ' OK ' in out
-            r = {'ok': good, 'line': f'{"OK  " if good else "FAIL"} the pyfa chain ({dt / 60:.0f} min): {len(bad_steps)} steps failed, {len(notices)} notices',
-                 'detail': ['     notice: ' + l.strip()[:190] for l in notices] + ['     ' + l.strip()[:200] for l in bad_steps]}
-            # kept when every step ran and passed: a notice (pyfa has a newer release) still fails the run below, but isn't worth 40 minutes again
-            saved.add('the pyfa chain', good or (bool(notices) and not bad_steps and ' OK ' in out), **r)
-        if r is not None:
-            for l in [r['line']] + r['detail']: say(l)
-            if not r['ok']: failed.append('pyfa chain')
+    if tier != 'fast' and html == 'index.html':   # build queue 123: a page that can't be published is found now, not after the long run
+        out, dt = sh('python3 -I tools/publish.py --size', STEP_TIMEOUT); good = 'served (gzip' in last(out)
+        say(f'{"OK  " if good else "FAIL"} the served copy can be made ({dt:.0f} s): {last(out)[:160]}')
+        if not good: failed.append('the served copy')
+    if tier != 'fast' and stops(failed, argv):
+        print('stopped before the long part: mending these changes what it would test (--keep-going runs it anyway)')
+        print(f'RUN CHECKS: {len(failed)} failed ({", ".join(failed)})'); return 1
     want = sorted(AREAS) if tier == 'all' else sorted(k for k, v in AREAS.items() if set(v) & (set(areas) | ({'calc'} if tier == 'calc' else set())))
     env = '' if os.environ.get('PYFA_SRC') else '(PYFA_SRC not set: page checks that need pyfa will fail) '
     qr, _ = quarantine(); today = datetime.datetime.now(datetime.timezone.utc).date(); held = []
-    tmo = lambda name: SLOW.get(name, PAGE_TIMEOUT)
+    lim = limits(); tmo = lambda name: lim['page'].get(name, PAGE_TIMEOUT); step = lambda name: lim['chain'].get(name[len('chain: '):], STEP_TIMEOUT)
     kept = [n for n in want if n in saved.got]
     if kept: say(f'carried on from before: {len(kept)} of {len(want)} page checks already passed on exactly these files')
-    res, rest = run_pages(want, lambda name: sh(f'python3 -I tools/page_checks/{name}.py {html}', tmo(name)), tmo, jobs, saved, left, say)
+    pages = lambda names: run_pages(names, page_cmd(html, fp, trace), tmo, jobs, saved, left, say, longer=lambda name: twice(tmo(name), minutes))
+    first, others = first_and_rest(want, html, saved) if want else ([], [])
+    if first: say(f'first, {len(first)} page checks that failed last time or that an edit touched')
+    res, rest = pages(first); chain, steps = {}, []
+    if tier in ('calc', 'all') and not os.environ.get('PYFA_SRC'): failed.append('pyfa chain (PYFA_SRC not set)')
+    elif tier in ('calc', 'all'):
+        import pyfa_update_check
+        out, _ = sh('python3 -I tools/pyfa_update_check.py', 120)   # what moved at pyfa: asked every time, never saved. It fails the run, but doesn't stop it
+        notes = chain_notices(out)
+        for l in notes: say('     notice: ' + l.strip()[:190])
+        if notes or 'UP TO DATE' not in out: failed.append('pyfa chain (its notices)')
+        every = pyfa_update_check.chain_steps(); steps = chain_only(every)
+        def cmd(name, c, seconds):
+            rc, o, e, dt = look(name, c, seconds, fp, trace)
+            return rc, (o + e).strip(), dt
+        n = sum(f'chain: {x[0]}' in saved.got for x in steps)
+        say(f'the pyfa chain: {len(steps)} steps ({len(every) - len(steps)} more are fast lints, run above)' + (f'; {n} already passed on exactly these files' if n else ''))
+        chain, more = run_chain(steps, cmd, step, saved, left, say, lambda name: twice(step(name), minutes)); left_over += more
+        for name, r in chain.items():
+            if not r['good']: failed.append(name)
+            elif r.get('flaky'): flaky.append(name)
+    r2, rest2 = pages(others); res.update(r2); rest = sorted(rest + rest2)
     left_over += rest
-    say('--- what needs a look:' if any(not r['good'] or r.get('flaky') for r in res.values()) else '--- no page check needs a look')
+    say('--- what needs a look:' if any(not r['good'] or r.get('flaky') for r in [*res.values(), *chain.values()]) else '--- no check needs a look')
+    for r in chain.values():
+        if not r['good'] or r.get('flaky'): say(r['line'])
     for name in want:
         r = res.get(name)
         if r is None or (r['good'] and not r.get('flaky')): continue
@@ -507,13 +830,17 @@ def main(argv):
             if name in qr: say(f'     {name}: its quarantine ended {qr[name][2]}')
         for l in [r['line']] + r.get('detail', []): say(l)
     mins = (time.time() - t0) / 60 + saved.before()
+    changed = moved([*want, SERVER, 'chain: '], fp, fingerprints(html, lean=lean))
+    if changed:   # what ran before the change says nothing about it, the lints included
+        print(f'files changed during this run: {", ".join(changed)[:300]}')
+        print('RUN CHECKS: NOT FINISHED: run the same command again (what the change can\'t touch is kept)'); return 3
     if left_over:   # never a pass, never a ledger row
         print(f'{len(want) - len(rest)} of {len(want)} page checks done and saved; left: {", ".join(left_over)}')
         long = [n for n in rest if tmo(n) >= minutes * 60]
         if long: print(f'--minutes {minutes:g} is shorter than the limit of {", ".join(long)}: give it more')
         print(f'RUN CHECKS: NOT FINISHED, {len(left_over)} left, {len(failed)} failed so far: run the same command again to carry on'); return 3
     run_desc = ('auto: ' if auto else '') + tier + (f' ({",".join(areas)})' if areas else '')
-    print(f'{env}{version(html)}, tier {run_desc}: {len(fast(html))} lints{" + the pyfa chain" if tier in ("calc", "all") else ""} + {len(want)} page checks in {mins:.0f} min; {len(flaky)} flaky')
+    print(f'{env}{version(html)}, tier {run_desc}: {len(fast(html))} lints{f" + {len(steps)} steps of the pyfa chain" if tier in ("calc", "all") else ""} + {len(want)} page checks in {mins:.0f} min; {len(flaky)} flaky')
     if '--ledger' in argv:
         led = os.path.join(ROOT, 'tools', 'check_ledger.md')
         row = (f'| {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d} | {version(html)} | {run_desc} | {len(want)} | {mins:.0f} | '

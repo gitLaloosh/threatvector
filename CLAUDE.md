@@ -1073,22 +1073,34 @@ v2026.10.31.7, the owner: "yes please" to the review's "choose the level from th
 not, `git merge-base HEAD origin/main`, so `git fetch origin` first; or `--since <a copy of main>` without one) runs the fast lints, then the tier `tools/check_picker.py` picks from the changed lines and files:
 the engine, a PYFA CORE section or a calculation input (regression_suite/, the generators, the pyfa tools) -> `calc`; one
 area's functions, CSS or info text -> `area` with those areas; shared code or anything unmapped -> `all`; every 5th delivery
--> `all`. `--plan` only says what it would run. Pick a tier by hand only to run more than it picks. When a section moves or a
+-> `all`. Code and tables an area shows but the chain tests (the damage chart, the Charges list, Intel's ship names: `CHAIN_NAMES`) -> `calc` too, and a
+phone-width rule on its own line -> every page check (build queue 123). `--plan` only says what it would run. Pick a tier by hand only to run more than it picks. When a section moves or a
 new area gets its own prefix, update REGIONS / PREFIX / CSS in check_picker.py (its `--self-test`, a fast lint, says so).
 Until 2026-11-08 `--auto` alone compared with the last commit, so once a branch's work was committed it ran only the lints (026); it
 now says what it compared with on its second line. The CSP meta's script hash (it follows every edit) isn't a change of its own, and
 git-ignored local files never count. `--plan` first when in doubt: a page change must pick page areas, not "fast" alone.
-The fast lints include the regression suite, the D-Scan parse tests (seconds) and a check that PYFA_SRC is the verified pyfa commit (LESSON #116). A page check gets 5 minutes (`SLOW` for
-more). A new page check gets its areas in `AREAS` (`--check-tags`, a chain step). A check that keeps failing under load gets
+The fast lints include the regression suite, the D-Scan parse tests (seconds) and a check that PYFA_SRC is the verified pyfa commit (LESSON #116). A page check gets 5 minutes
+(`tools/check_limits.json` for more). A new page check gets its areas in `AREAS` (`--check-tags`, a chain step). A check that keeps failing under load gets
 its cause fixed (LESSON #115); while that's under way it may go in the ledger's Quarantine table (a reason, at most 14 days;
 an expired one fails the run). Run with `--ledger` and fill in "Caught" in `tools/check_ledger.md` before delivering; every 10
 rows, review it with the owner (slow checks that never catch anything go to `all` only; repeat flakes get fixed). A new feature
 still gets its own targeted check and mutants.
-**A run that is cut off loses nothing** (v2026.12.16.1, LESSON #200; the owner: "make sure something is in place to avoid losing results"): every
-result is saved as it finishes, so run the same command again and it carries on (only results for exactly the same files count). It ends by itself
-within `--minutes` (110): "RUN CHECKS: NOT FINISHED" (exit 3) is never a pass; repeat the command until it ends with "N failed". Between the
-parts, mending a page check reruns that one and the checks that use it; a change to the page, the server or a tool starts it all over. Don't split a
-run by hand or write ledger rows for parts.
+**A run that is cut off loses nothing** (v2026.12.16.1, LESSON #200; the owner: "make sure something is in place to avoid losing results"), **and starts
+over only when something it tested changed** (page unchanged, build queue 123, LESSON #210; the owner: "hours and hours of lost build time"):
+- Every result (each page check, each step of the pyfa chain, the server's mutants) is saved as it finishes: run the same command again and it carries on.
+  It ends by itself within `--minutes` (110): "RUN CHECKS: NOT FINISHED" (exit 3) is never a pass; repeat the command until it ends with "N failed".
+  Don't split a run by hand or write ledger rows for parts.
+- **What starts it over:** a change to the page, the server, a page check's helper, or a tool or data file a check reads (a new file counts until it's
+  listed). **What doesn't:** words, lints, the runner itself, time limits; mending one page check reruns it and the checks that use it. The lists of what
+  doesn't count (`NOT_PAGE`, `NOT_CHAIN` in `run_checks.py`) are proven: a check the branch could have made open something new runs under strace and
+  fails if it opened a listed file: take that file off the list. `--check-inputs` traces every one.
+- **The run stops before its long part** when a fast lint fails or the served copy can't be made (`--keep-going` runs it anyway).
+- **Time limits are in `tools/check_limits.json`.** Over its limit, a check runs once more alone with twice the time: SLOW, not failed. Raise the
+  limit there; it keeps every result.
+- **Edit nothing in the clone while it runs:** the files are compared again at the end, and any change is NOT FINISHED. After an edit to the page, the
+  checks it touches run first, but every one runs again: keeping the untouched ones hid real failures.
+- **Before the long run:** write the pull request's text, look at the screenshots, rehearse the hand test's steps on the page, and run the changed checks alone.
+  While it goes, review the next item's plan (reading only).
 
 **How the numbers are worked out, for people:** `METHODOLOGY.md` (was the "How effective HP and DPS are
 calculated" note on the page, removed in v2026.10.14.51); each card's short version is its ⓘ panel (`CARD_INFO`).
