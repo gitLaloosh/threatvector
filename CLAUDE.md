@@ -862,6 +862,14 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   (`whCsLoad`, the one same-origin fetch: connect-src `'self'`; WH-07); the file is made only by `tools/gen_wh_sites.py` from the hand-kept
   `tools/wh_sites.txt` (players' wave reports adapted from the EVE University wiki, CC BY-SA 4.0, NOTICE.md) and CCP's Sleeper stats, never by hand.
   `combat_sites_check.py`.
+  Build queue 120 (v2026.12.21.1; roadmap/npc-view-plan.md, mockup `Claude outputs/npc_view_mockup.html`; the owner: "anywhere the npc is named", "Panel over the
+  page (Recommended)", "Show the chance (Recommended)", "leave it out"): an NPC's name opens its details, site-wide. A name of a category 11 type is
+  `npcNameHtml(id, name, isNpc)` (`button.gd-go`; structures and players' ships stay text), one inside a sentence `npcLinkHtml(text, ships)`: any new line that
+  names an NPC goes through one of them. One panel over the page (`npcOpen`, `.npc-v`, in <body>: rule B's look, a sheet on a phone), read on the press from
+  ESI's type answer (`npcRead` by `getType` / `getGroup`; at most 3 requests, one try a press, never a timer), drawn with the Fit Analyzer's builders from
+  `npcEst` (`f.npc`, an EWAR entry's `m.npc`). `NPC_EW` holds every EWAR effect: a chance of 0 is left out, one not given is said (LESSON #208). Escape
+  (a window listener), × or a press outside closes only it, never the Sites pop-up under it; the focus goes back to the name. `npc_view_check.py`
+  compares every NPC in CCP's data.
   Build queue 111 (v2026.12.16.1; roadmap/wh-bookmarks-plan.md, mockup `Claude outputs/bookmark_chips_mockup.html`; the owner: "how about showing the
   bookmarks on hover?", "i dont want a +1, i want to see the statics", "The selected system", "24 hours (Recommended)"): a system's bookmarks, pasted with
   Ctrl+V from the game's Locations window (`whBmParse`: after a "." the letters may stand before or after the class, else they come first; a list with

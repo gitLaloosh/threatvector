@@ -50,6 +50,7 @@ types a name by hand.
 | `itnear` | Near You | v2026.10.14.96: the Intel card's systems reported near you, nearest first |
 | `itfeed` | Feed | v2026.10.14.96: the Intel card's lines, newest first |
 | `itmap` | Map | v2026.11.02.4: the Intel card's map of the systems around you, beside Near You |
+| `npc` | NPC Details | v2026.12.21.1 (build queue 120): the panel an NPC's name opens, over the page |
 
 Settled: Title Case for every name (the open capitalisation question is closed).
 

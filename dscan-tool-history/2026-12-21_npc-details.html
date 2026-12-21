@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-21 — An NPC's name opens its details (build queue 120)</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Every NPC's name opens a panel with its damage, EWAR, resists and speed</h1>
+<p><span class="tag">Wormholes</span><span class="tag">Dossiers</span><span class="tag">D-Scan</span> 2026-12-21 (UTC) &middot; <code>v2026.12.21.1</code> &middot; build queue 120 (plan <code>roadmap/npc-view-plan.md</code>, mockup <code>Claude outputs/npc_view_mockup.html</code>, its scripts <code>roadmap/npc-view-mockup/</code>)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner, 2026-12-20: "anywhere the npc is named. ... it would be nice to see each npc name function as a link that opens that npc in a view that show it's details similar to what we'd see in the fit analyzer." Then "Panel over the page", "Second build" (your fit against it), "Show the chance", the four cards.</li>
+<li>At the build review (the plan's section 0): an EWAR chance of 0 "leave it out"; one the data doesn't give is said.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>Names are buttons</b> in the Sites guide (wave rows, escalations, players' notes, "can't break the …'s repairs"), the Group and System dossiers' fights lost to NPCs, Last Kill's attackers and D-Scan's "Not ships" line. Structures and players' ships stay text.</li>
+<li><b>One panel over the page</b> (<code>npcOpen</code>; a sheet on a phone): Weaknesses, EWAR / Misc, Navigation &amp; Targeting, Firepower, Resistance, read from ESI's own type answer (<code>npcRead</code>, at most 3 requests, one try a press). Escape, the close button or a press outside closes only it.</li>
+<li><b>The reader</b> covers both generations of CCP's NPC effects; siege (27 dreadnoughts, 3 to 9.4 times the damage), a superweapon and a smartbomb are chips of their own, outside the DPS.</li>
+<li><b>Shared builders:</b> <code>ewarEffectText</code>, <code>ewarCardHtml</code> and <code>resistanceCardHtml</code> take an NPC (<code>m.npc</code>, <code>f.npc</code>); a ship's cards are the same text as before (26 cards compared).</li>
+<li>Rode along (the owner: "fix it and use the site's style for external links"): the guide's "EVE University wiki" link was the browser's own dark blue; it is <code>a.sh-lnk</code> now, cyan like every link out.</li>
+<li>Last Kill reads a pilotless attacker's category beside the weapon lookups. No change to what the browser keeps, no new request address.</li>
+<li>Info text: <code>npc</code> (new). METHODOLOGY.md (Wormholes): how an NPC is read.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>tools/page_checks/npc_view_check.py</code> (new): all 7,481 NPC types with attributes against sums made from CCP's data by attribute name and each effect's own record; the 33 Sleepers against the guide's file; the words; the guide at 1440, 1024 and 390 px; Last Kill, D-Scan, the System Dossier; ESI refusing, slow and late. 16 mutants, each failing a case.</li>
+<li><code>combat_sites_check.py</code> reads a wave row's name from its button; the wiki link's colour, with a mutant.</li>
+</ul>
+
+<h2>Not verified</h2>
+<ul>
+<li>Which of the two Sleeper sets spawns today, and whether ESI's name lookup knows NPC names (D-Scan): the owner's hand test. What CCP's "repair delay chance" does: no description; repairs count every cycle and the panel says so.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<p>LESSON #208: the prototype read a missing EWAR chance as 1 and said a chance only between 0 and 1, so a chance of exactly 0 was drawn as "every cycle" on 95 NPCs. Read a field's default from CCP's own attribute record, give 0, missing and the ordinary value each its own words, and compare every record, not a sample.</p>
+</body>
+</html>
