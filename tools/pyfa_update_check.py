@@ -129,7 +129,9 @@ if '--run' in sys.argv:
     bad = 0
     # build queue 042: the Weaknesses picks comparison builds an oracle fit per candidate, and with pyfa v2.70.1's fourth run
     # time ('earliest') and the new goldens it passed 600 s on this machine (0 mismatches when run alone); it gets 20 minutes.
-    SLOW = {'Weaknesses picks vs pyfa': 1200}
+    # build queue 121: the matchup comparison takes 9 min 36 s alone on this machine (253,952 times worked out twice), so any load took it past
+    # 600 s (it had in 101 too): the same 20 minutes.
+    SLOW = {'Weaknesses picks vs pyfa': 1200, 'matchup strip vs pyfa': 1200}
     for name, cmd, good in chain:
         rc, out = sh(cmd, timeout=SLOW.get(name, 600))
         ok = rc == 0 and good(out)
