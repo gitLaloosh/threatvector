@@ -140,7 +140,7 @@ with sync_playwright() as p:
     check(bw == [False, True, True, False], f'an icon beside its word: no title, hidden from readers; alone: titled {bw}')
     # v2026.10.31.2 (the owner: "we need a refresh / retry icon ... even if we need to add a timer"): zKillboard not answering
     # v2026.11.04.7: like zkbFetchNow, the first lookup reaches zKillboard and fails, the ones after it are held back (notSent)
-    pg.evaluate("() => { window.__fls = fetchLossesStubs; fetchLossesStubs = async (c, h, f, o = {}) => { if(o.cacheOnly) return null; const held = zkbUnavailableUntil > Date.now(); if(!held){ zkbUnavailableUntil = Date.now() + 3000; zkbPauseSave(); } throw Object.assign(new Error(zkbUnavailableText()), {code: 'ZKB-01', zkbUnavailable: true, notSent: held}); }; lossStubCache.clear(); zkbMem.clear(); }   // v2026.11.04.5: the pause starts when a lookup fails, as zkbFetchNow does")
+    pg.evaluate("() => { window.__fls = fetchLossesStubs; fetchLossesStubs = async (c, h, f, o = {}) => { if(o.cacheOnly) return null; const held = zkbUnavailableUntil > Date.now(); if(!held){ zkbUnavailableUntil = Date.now() + 8000; zkbPauseSave(); } throw Object.assign(new Error(zkbUnavailableText()), {code: 'ZKB-01', zkbUnavailable: true, notSent: held}); }; lossStubCache.clear(); zkbMem.clear(); }   // v2026.11.04.5: the pause starts when a lookup fails, as zkbFetchNow does")
     pg.evaluate("() => fkOpen(fk.killId, fk.hash, null, null, {from: 'intel', km: fk.km})"); pg.wait_for_timeout(300); fleet_done(pg)
     # v2026.11.04.5 (the owner: "retry should probably be the same Load and Load All buttons ... modify the message to indicate the
     # nature of the issue and show the retry timer on the buttons themselves"): no Retry in the head; each row says what happened and
@@ -176,9 +176,11 @@ with sync_playwright() as p:
     fs = pg.evaluate("() => [fkFailShort(zkbUnavailableText() + ' (ZKB-01)'), fkFailShort(zkbBudgetError().message + ' (ZKB-04)'), fkFailShort('Killmail 1 fetch: not found (status 404) (ESI-05)')]")
     check(fs == ["zKillboard isn't responding (ZKB-01)", 'zKillboard limit reached in this browser (ZKB-04)', 'Killmail 1 fetch: not found (status 404) (ESI-05)'], f'a row names the issue: zKillboard down, the page\'s limit, anything else as its message says {fs}')
     pg2 = ctx.new_page(); pg2.goto('file://' + HTML); pg2.wait_for_timeout(300)
-    w2 = pg2.evaluate("() => zkbWaitMs()"); pg2.close()
-    check(w2 > 0, f'the pause is kept for a reload or another tab ({w2} ms left there)')
-    pg.wait_for_timeout(3600)
+    # LESSON #115: when the pause ends, not how much of it is left: under load the second tab opened after it was over (build queue 124)
+    w2 = pg2.evaluate("() => { const w = zkbWaitMs(); return [zkbUnavailableUntil, w > 0 || Date.now() >= zkbUnavailableUntil]; }"); pg2.close()
+    w1 = pg.evaluate("() => zkbUnavailableUntil")
+    check(w1 > 0 and w2 == [w1, True], f'the pause is kept for a reload or another tab: it ends at the same moment there {w2} {w1}')
+    pg.wait_for_function("() => zkbWaitMs() === 0"); pg.wait_for_timeout(1200)
     R2 = pg.evaluate(LS)
     pg.evaluate("() => { fetchLossesStubs = window.__fls; }")
     pg.click('#fleetPanel .fk-card button.fk-la'); pg.wait_for_timeout(300); fleet_done(pg)
