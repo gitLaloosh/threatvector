@@ -1,0 +1,58 @@
+# Trial only, on the branch checks-trial: never merged. How long do the page checks and the pyfa chain take on GitHub's machines?
+name: Checks trial
+on:
+  push:
+    branches: [checks-trial]
+permissions:
+  contents: read
+concurrency:
+  group: checks-trial
+  cancel-in-progress: true
+env:
+  SHARES: 12
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      shares: ${{ steps.s.outputs.shares }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        run: echo "shares=$(python3 ci_trial.py --list "$SHARES")" >> "$GITHUB_OUTPUT"
+  pages:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        share: ${{ fromJSON(needs.plan.outputs.shares) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: ./.github/actions/trial-setup
+      - name: This share's page checks, with no network but the machine's own
+        run: ./offline.sh python -u ci_trial.py --share ${{ matrix.share }} "$SHARES" 4
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "results-${{ matrix.share }}", path: "results-*.jsonl" }
+  chain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: ./.github/actions/trial-setup
+      - name: The pyfa chain (its notice about pyfa's newer commits is expected)
+        shell: bash   # with pipefail: a failed step fails the job
+        run: python -u -I tools/pyfa_update_check.py --run | while IFS= read -r l; do echo "$(date +%T) $l"; done
+  sum:
+    needs: pages
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: got, merge-multiple: true }
+      - run: python3 ci_trial.py --sum got/results-*.jsonl | tee -a "$GITHUB_STEP_SUMMARY"; exit "${PIPESTATUS[0]}"
+        shell: bash

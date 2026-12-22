@@ -1,0 +1,22 @@
+# On the trial branch only: what the checks need, the same versions as the build machine
+name: Trial setup
+description: Python, Node, Playwright's Chromium, the pinned pyfa
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with: { python-version: "3.13" }
+    - uses: actions/setup-node@v4
+      with: { node-version: "22" }
+    - shell: bash
+      run: |
+        pip install playwright==1.63.0 cryptography
+        python -m playwright install --with-deps chromium
+        sudo mkdir -p /opt/pw-browsers
+        sudo ln -sfn "$(python -c "from playwright.sync_api import sync_playwright as s
+        with s() as p: print(p.chromium.executable_path)")" /opt/pw-browsers/chromium
+        want=$(python -c "import json; print(json.load(open('tools/pyfa_core_manifest.json'))['pyfa']['commit'])")
+        git init -q "$RUNNER_TEMP/pyfa"
+        git -C "$RUNNER_TEMP/pyfa" fetch -q --depth 1 https://github.com/pyfa-org/Pyfa "$want"
+        git -C "$RUNNER_TEMP/pyfa" checkout -q FETCH_HEAD
+        echo "PYFA_SRC=$RUNNER_TEMP/pyfa" >> "$GITHUB_ENV"
