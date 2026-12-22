@@ -186,6 +186,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #207 A plan's model that leans on a setting the locked port hard-codes: the prototype ran a different model from the one its plan describes (pyfa's reload off, so every Sleeper neut ran all wave), and its numbers came from that. Read the port's fixed settings before trusting a prototype's figures.
 - #208 "Missing" read as 1 turns never into always: an NPC's EWAR with a chance of 0 was drawn as landing every cycle. Read a field's default from CCP's own attribute, and test the 0 and the missing apart. See also #63.
 - #209 A helper that rebuilds the engine's call by hand drops the options added since: pass a changed input through the page's own option builder (chgEngineOptions), and test it on a fit that uses every option. See also #134.
+- #211 A cost that should be zero most of the time needs a case where it is zero: run the model with the thing and without it over every record, and compare where nothing should change. See also #163, #165.
 
 **Checks and test machinery**
 
@@ -3430,3 +3431,14 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   not who uses it: 2,252 of the page's 2,406 area functions are reached from shared code. Use it to choose what runs first, never what may be skipped in a
   full run. (3) Things that aren't what was tested (time limits, words, the runner's own text) stay out of the hash; the code that decides what a pass is goes in.
   (4) Compare the inputs again at the end: a change in the middle is not a pass. See also #149, #166.
+
+## 211. A cost that should be zero most of the time needs a case where it is zero
+
+- **What happened (build queue 122, the build review, 2026-12-21):** the Sites guide's mockup counted your smartbombs on the capacitor "for as long as they run", and its
+  code had them running whenever the fit had one, also in waves with no ship in their reach. Three made-up Paladins got another result in 11 to 16 of 48 sites, one of them
+  "breaks" in a site it holds. The same mockup charged every ammo the loaded one's capacitor (25% more for Conflagration), and "at most 24 orders a wave" was measured on
+  sites up to C5: a C6 wave has 5,040, two seconds with the page frozen. The mockup's own checks and pictures passed: each used the fits and sites it was made for.
+- **How it was caught:** running the same fit with and without a smartbomb over every site in the data file, and asking where a wave with nothing in reach had changed; the
+  slowest site of the whole file, not the usual ones.
+- **Do this instead:** for a term that switches on and off, give the check a case where it must be exactly zero (here: the capacitor untouched with nothing in reach) beside
+  the one where it works, each with its mutant. Before trusting "at most N" or "takes M ms", take the maximum over every record the page can show. See also #163, #165.

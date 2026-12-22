@@ -862,13 +862,20 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   (`whCsLoad`, the one same-origin fetch: connect-src `'self'`; WH-07); the file is made only by `tools/gen_wh_sites.py` from the hand-kept
   `tools/wh_sites.txt` (players' wave reports adapted from the EVE University wiki, CC BY-SA 4.0, NOTICE.md) and CCP's Sleeper stats, never by hand.
   `combat_sites_check.py`.
-  Build queue 121 (v2026.12.21.2; Project doc roadmap/combat-sites-d3-plan.md until 122 is delivered, mockup `Claude outputs/combat_sites_applied_mockup.html`,
+  Build queue 121 (v2026.12.21.2; roadmap/combat-sites-d3-plan.md, mockup `Claude outputs/combat_sites_applied_mockup.html`,
   both builds in one; the owner: "both great ideas", "i agree with all 10 choices."): the fit check's damage on you is what lands. The data file's `a` per
   Sleeper (`gen_wh_sites.py`, `ship_rules`; without it: raw) feeds `npcMe` (your speed and signature under the living webs and scrams, afterburner on, MWD
   off), `npcLands` (one Sleeper from its orbit, 12 directions averaged) and `npcInc`: pyfa's own formulas, no PYFA CORE change; kept on `you.memo`. Wave lines
   give both numbers ("about N lands on you" / "all of it lands", from 97%), `npcBare` / `whFcBareHtml` name the ships your guns (or missiles) barely hit,
-  `whFcReady` takes the drugs in cargo for this guide only on a copy of the fit (`chgEngineOptions`, LESSON #209) and gets the ammo aboard. Your own damage
-  is still raw (122). Names ending in "s" are buttons too: hand `npcLinkHtml` the plural. `combat_sites_fit_check.py` (a Python port of pyfa's formulas).
+  `whFcReady` takes the drugs in cargo for this guide only on a copy of the fit (`chgEngineOptions`, LESSON #209) and gets the ammo aboard. Names ending in "s" are buttons too: hand `npcLinkHtml` the plural. `combat_sites_fit_check.py` (a Python port of pyfa's formulas).
+  Build queue 122 (v2026.12.22.1; the same plan, its section 0 first; the owner: "make this a setting", "the trigger only means killing the LAST of that type", "be
+  careful about putting any complex timing into a plan", "called out properly as not being in the fit you provided"): your damage is what lands too (`npcHit`), and the kills
+  go event by event (`npcFight`): guns on the ships your smartbombs don't reach, bombs on every ship in reach at once (`npcBombOn`; the capacitor only while one is there),
+  remote repairs shared, the last trigger ship after everything else, bombs held when they'd kill it. The capacitor takes the ammo named (`npcGunSi`, the engine's own
+  `wpCapNeed`). Triggers has Kill order "For your fit | Standard" (`whFcOrd`, `tvWhCsOrder` `{v: 1, ord}`): `npcSite`'s mode 'fit' changes a wave only by `npcWorth` (another
+  result, or over 10% sooner), over 5 lines by the shorter search (`npcBestOrder`); a data-file `whole` wave ("K:" in `wh_sites.txt`) keeps all its triggers for last. Ammo
+  per wave (`npcAmmo`); ammo not aboard after the result is on the screen (`whFcBring`), amber "Not in your fit", never in the verdict, times or "Ammo:", its lookups
+  through `whFcLook` only (what isn't kept, not while ESI is down or asked to wait, the first refusal stops them: WH-08). No timing: no health level, no seconds.
   Build queue 120 (v2026.12.21.1; roadmap/npc-view-plan.md, mockup `Claude outputs/npc_view_mockup.html`; the owner: "anywhere the npc is named", "Panel over the
   page (Recommended)", "Show the chance (Recommended)", "leave it out"): an NPC's name opens its details, site-wide. A name of a category 11 type is
   `npcNameHtml(id, name, isNpc)` (`button.gd-go`; structures and players' ships stay text), one inside a sentence `npcLinkHtml(text, ships)`: any new line that

@@ -213,7 +213,7 @@ def c_guide(b, html, widths=((1440, 900), (1024, 768), (390, 844))):
         if w != 1024:   # a fit that can't break a wave's repairs (a pasted one, made harmless and very hard to kill)
             pg.evaluate("() => { whCs.fit = 'paste'; whCs.paste = true; whCsPaint(); }"); pg.fill('.wh-cs-you textarea', BIG); pg.click('[data-wh-cs-use]'); pg.wait_for_function("() => !!whCs.fitF", timeout=60000)
             r = pg.evaluate("() => { const you = whFcYou(); for(const d of DMG) you.out[d] = 1; for(const l of you.def.layers) l.hp = 1e9; whCs.fitRes = new Map(); for(const s of whCs.data.sites){ whCs.cls = 'c' + s.c; whCs.pick = s.n; const R = whFcRun(s), k = R.findIndex(whFcBad); if(k < 0 || !R[k].stuck) continue; whCs.view = 'site'; whCsPaint(); const p = document.querySelector('[data-wh-cs-res]'); whCs.view = 'trig'; const a = [p.textContent, [...p.querySelectorAll('button')].map(b => b.textContent)]; whCsPaint(); const y = document.querySelector('.wh-cs-yw.bad'); return [R[k].stuck.n, a, [y.textContent, [...y.querySelectorAll('button')].map(b => b.textContent)]]; } return null; }")
-            bad(r and r[1][1] == [r[0]] and r[2][1] == [r[0]] and 'repairs outheal you' in r[1][0] and 'can’t break' in r[2][0], f'the Sleeper your fit can’t break opens from both lines {r}')
+            bad(r and r[1][1] == [r[0]] and r[2][1] == [r[0]] and 'outheal you' in r[1][0] and 'can’t finish it' in r[2][0], f'the Sleeper your fit can’t break opens from both lines {r}')
         bad(not errs, f'page errors {errs[:2]}'); ctx.close()
     return out
 

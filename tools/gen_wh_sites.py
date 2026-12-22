@@ -30,6 +30,7 @@ falloff, tracking, optimal signature], [missile range, explosion radius, explosi
 orbit speed is entityCruiseSpeed ("The speed that entities fly at when not chasing a target"), never maxVelocity, the chase speed (v); the missile's
 numbers have the Sleeper's own multipliers in (missileEntity...Multiplier). Sentry towers don't move and have no orbit (0). The web's strength is web.
 A new field in the same version: the older page doesn't read it, and the page treats a ship without it as raw damage.
+Build queue 122: a site's `whole`, the waves (from 0) whose trigger type all stays last, from the table's "K:" lines; elsewhere only the last one does.
 Re-run when pyfa's data changes: tools/pyfa_update_check.py --run has it.
 """
 import sys, os, re, json
@@ -105,14 +106,20 @@ def parse(text, known):
             m = re.fullmatch(r'U:\s*([1-9])\s*', l)
             if not m: probs.append(f'{where(n)}: an unreported-waves line is "U: <count>"'); continue
             s['unk'] = int(m.group(1))
+        elif l.startswith('K:'):   # 122 (D16): a wave whose whole trigger type stays last (players report the next one early with one of them left)
+            m = re.fullmatch(r'K:\s*(\d+)\s*', l)
+            if not m: probs.append(f'{where(n)}: a keep-the-triggers line is "K: <wave>"'); continue
+            s.setdefault('whole', []).append(int(m.group(1)))
         elif l.startswith('R:'): s['rand'] = 1
         elif l.startswith('N:'): s['note'] = l[2:].strip()
-        else: probs.append(f'{where(n)}: {l[:20]!r} is not SITE, W, W2, E, G, T, U, R or N')
+        else: probs.append(f'{where(n)}: {l[:20]!r} is not SITE, W, W2, E, G, T, U, K, R or N')
     for s in sites:
         if not s['w']: probs.append(f'line {s["_n"]}: {s["n"]!r} has no wave')
         if s['k'] == 'g' and not s.get('gas'): probs.append(f'line {s["_n"]}: gas site {s["n"]!r} has no G: line')
         for w, _ in s['act']:
             if not 1 <= w < len(s['w']): probs.append(f'line {s["_n"]}: {s["n"]!r} has an action trigger after wave {w}, which has no wave after it')
+        for w in s.get('whole', []):
+            if not 1 <= w <= len(s['w']) or not any(l[3] and l[1] > 1 for l in s['w'][w - 1]): probs.append(f'line {s["_n"]}: {s["n"]!r} keeps wave {w}\'s triggers for last, but it has no two of them')
         del s['_n']
     return sites, names, probs
 
@@ -178,6 +185,7 @@ def build(text):
             if s.get('rand'): o['rand'] = 1
             if s.get('gas'): o['gas'] = s['gas']
             if s.get('unk'): o['unk'] = s['unk']
+            if s.get('whole'): o['whole'] = [w - 1 for w in s['whole']]   # the page counts waves from 0
             out.append(o)
     js = json.dumps({'v': 1, 'src': SRC_NOTE, 'ships': ships, 'sites': out}, separators=(',', ':'), ensure_ascii=False) + '\n'
     return js, []
@@ -246,6 +254,9 @@ def self_test():
         'an unknown gas': good + 'SITE|1-4|g|G|1|2026-03-18\nW: 1 Emergent Escort\nG: Made Up Gas 10\n',
         'a gas line without units': good + 'SITE|1-4|g|G|1|2026-03-18\nW: 1 Emergent Escort\nG: Gas\n',
         'a bad unreported-waves line': good + 'U: none\n',
+        'a bad keep-the-triggers line': good + 'K: all\n',   # 122
+        'keeping the triggers of a wave that has one': good + 'K: 1\n',
+        'keeping the triggers of a wave that isn\'t there': good + 'K: 3\n',
     }
     for why, t in bad.items():
         assert parse(t, known)[2], f'not refused: {why}'

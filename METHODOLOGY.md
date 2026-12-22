@@ -861,9 +861,7 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
   type are kept, for 24 hours: in this browser (tvWhBms) for your own map, on Threat Vector's map server for a shared one, where the last paste for a
   system wins.
 - **The Sites guide's fit check** (build queue 116; roadmap/combat-sites-d2-plan.md): a My Fit or a pasted one (worked out once, not saved)
-  against a site's waves, in the guide's kill order (scram, web, neut first, then remote repairers, then the most damage; the trigger last; a
-  "0-2" counts as 2). Their damage on you is what lands (below, build queue 121); yours on them is still raw: no signature, speed, tracking or
-  explosion, so big guns do less to Sleeper frigates than it says, and one line names the ships they barely hit.
+  against a site's waves (a "0-2" counts as 2). Damage is what lands, both ways (build queues 121 and 122; roadmap/combat-sites-d3-plan.md).
   - **What lands on you:** each Sleeper circles you at its own orbit distance and orbit speed (CCP's "speed that entities fly at when not chasing a
     target", not the chase speed), and its guns and missiles go through pyfa's own hit and missile formulas against your signature and speed, its
     missiles with its own explosion and flight multipliers. You fly with your afterburner on and your MWD off (scrams switch it off, and its signature
@@ -874,16 +872,26 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
     flies there, with the best of the ammo aboard, you standing still against its circle. Those inside your smartbombs' reach are named apart.
   - **Drugs in cargo** count here as taken, one for each booster slot the fit hasn't filled, the first one listed, side effects off; the box names
     them. The Fit Analyzer leaves them in the cargo, as pyfa does.
-  - **Your damage:** your weapons, fighters and drones by damage type, as the Fit Analyzer works them out with the fit's saved module states;
-    guns with no charge loaded take its best cargo guess (spread evenly over the four types, since Sleeper armour is near omni).
-  - **Kills, one Sleeper at a time:** each layer's HP over your damage through its resistances, less (on armour) its own repairs and every other
-    living Sleeper's remote repairs; your damage under them is "can't break". While each one lives, the damage on you is what every living
-    Sleeper lands, added up, so it drops as they die.
+  - **Your damage** on a Sleeper is what your guns, launchers, drones and fighters land on it at its orbit, flying at its orbit speed across your line of fire,
+    through pyfa's own formulas, with your own webs and painters as the fit has them. Faster than it flies there, you close in when more lands (24 steps). The
+    box's "DPS raw" is the Fit Analyzer's (guns with no charge loaded take its best cargo guess).
+  - **Smartbombs** hit every ship whose orbit is inside their reach, all at once, while the guns and drones work down the others; then the guns help. In a wave whose
+    trigger they reach they wait until the ships out of reach are dead, since they can't spare one (a tougher ship in their reach can then outlive it).
+  - **Kills:** each layer's HP over what lands through its resistances, less (on armour) its own repairs and the living Sleepers' remote repairs, shared out evenly
+    among the damaged ones. Nothing left that can die, or over an hour, is "can't finish it", with the reason: barely hit, or the repairs. While each Sleeper lives,
+    the damage on you is what every living one lands, added up, so it drops as they die.
+  - **Kill order:** Standard is scram, web and neut first, then remote repairers, then the most damage; the trigger last. For your fit tries the orders of the wave's
+    lines (warp scramblers stay first, so you can leave; a wave of more than five lines moves one line at a time until nothing gets better) and is used in a wave only
+    when it changes the result or is over 10% sooner. Only the last ship of the trigger type calls the next wave, so the others may die earlier, except where players
+    report the next wave with one of them left, and where your smartbombs reach them.
+  - **Ammo:** one kind a wave, the best of what's aboard; a second only when it changes the result or is over 10% sooner, the swap's time counted (CCP's reload time;
+    lasers swap at once). Reloading the same ammo isn't counted. Ammo that isn't in the fit is tried by the same rule, every charge the guns take, and said on its
+    own line; no verdict or time counts on it.
   - **Your tank:** shield and armour start full each wave (the pause before the next one tops you up); your repairers, passive shield and
     ancillary repairers' clips as the matchup's time to kill has them, carried from one Sleeper's kill to the next.
   - **Your capacitor:** pyfa's own simulation, one for the wave, from the level the wave before left; every Sleeper neut cycle lands, through
-    your neut resistance, and stops when its Sleeper dies; smartbombs and your propulsion module aren't counted (the note says which). A guessed
-    cargo crystal changes the guns' capacitor need as a loaded one does. A wave whose capacitor runs dry is worked out again with one capacitor
+    your neut resistance, and stops when its Sleeper dies; the guns take what the wave's ammo needs (of two, the thirstier); smartbombs count for as long
+    as they have something in reach, from the wave's start; your propulsion module isn't counted (the note says so). A wave whose capacitor runs dry is worked out again with one capacitor
     repairer off (the one that costs most capacitor per HP); if that holds without running dry, the guide says so.
   - **Gas sites:** the Sleepers that come later count as their first wave; a site whose next waves aren't reported says so.
 - **An NPC's details** (build queue 120; roadmap/npc-view-plan.md): the panel an NPC's name opens is read from EVE's own type answer (its attributes and

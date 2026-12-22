@@ -1,7 +1,7 @@
 # Signature, speed and range mockup (research session, 2026-12-20, main f6e18b7)
 
-Plan: `combat-sites-d3-plan.md` (a Project doc until build queue 122 is delivered, then here in `roadmap/`). Mockup: `Claude outputs/combat_sites_applied_mockup.html`,
-both builds in one: 121 built their damage on you, 122 builds the rest.
+Plan: `roadmap/combat-sites-d3-plan.md` (its section 0: what build queue 122 did differently from this mockup, faults found in it included). Mockup: `Claude outputs/combat_sites_applied_mockup.html`,
+both builds in one: 121 built their damage on you, 122 the rest.
 
 - `mock.js`, `mock.css`: the core (`npc*`) and the guide's side (`whFc*`, `whCs*`). Declared after the page's own functions of the same name, which they replace; the build writes them in place.
 - `patch.py`: puts them into a copy of the real page **at f6e18b7** (since build queue 120 the page has its own `npcSum`), with the Sleepers' extra stats inline

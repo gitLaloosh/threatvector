@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-22 — Sites guide: your damage on them, the kill order, ammo (build queue 122)</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Sites guide: the fit check counts what you land on them, picks a kill order and names the ammo</h1>
+<p><span class="tag">Wormholes</span><span class="tag">Fit check</span> 2026-12-22 (UTC) &middot; <code>v2026.12.22.1</code> &middot; build queue 122, the second of two builds (plan: <code>roadmap/combat-sites-d3-plan.md</code>; mockup <code>Claude outputs/combat_sites_applied_mockup.html</code>, its scripts <code>roadmap/combat-sites-d3-mockup/</code>)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner, 2026-12-20: "both great ideas" (signature and speed both ways), "make this a setting" (the kill order), "the trigger only means killing the LAST of that type", "can you account for ammo switches/suggestions?", "i think recommending ammo that's not in the fit would be a good thing. just make sure that it's called out properly as not being in the fit you provided."</li>
+<li>Raw damage told a big ship it kills frigates it can't track, and one that can't reach a wave that it holds.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>Your damage is what lands</b> on each Sleeper at its own orbit; a faster ship closes in. pyfa's own formulas; no PYFA CORE change.</li>
+<li><b>Smartbombs</b> hit every ship in their reach at once, count on the capacitor while they do, and wait when they'd kill the trigger ("Hold your smartbombs until the others are dead: they kill the trigger.").</li>
+<li><b>Kill order: For your fit | Standard</b> in the Triggers view, kept in the browser (<code>tvWhCsOrder</code>). For your fit changes a wave only when that changes the result or is over 10% sooner, and says what the standard order takes.</li>
+<li><b>Ammo</b> per wave, a second one only by the same rule. <b>Not in your fit</b>, amber, names ammo you don't carry that would change a wave; nothing counts on it.</li>
+<li><b>Why you can't finish</b> a wave: barely hit, or the repairs.</li>
+<li><b>WH-08</b>: the ammo lookups failed. <b>Data:</b> The Line's wave 2 is marked <code>whole</code> (all its triggers last); still version 1.</li>
+<li>Info text: <code>whmap#sites</code>. METHODOLOGY.md and DEVIATIONS.md: the assumptions.</li>
+</ul>
+
+<h2>Different from the mockup</h2>
+<p>The plan's section 0 lists it. The faults found in the mockup: smartbombs drained the capacitor with nothing in reach, every ammo cost the loaded one's capacitor, a C6 wave froze the page for two seconds, a hull's kinetic bonus was ignored for ammo not aboard, a failed lookup said nothing.</p>
+
+<h2>Checks</h2>
+<ul>
+<li><code>tools/page_checks/combat_sites_fit_check.py</code>, cases 21 to 26: the damage against a Python port of pyfa's formulas, the capacitor against pyfa's simulator, the kills against a step simulation written apart, in every wave of every site.</li>
+<li>22 new page mutants, each failing a case; <code>gen_wh_sites.py</code>: 3 bad tables more in its self-test.</li>
+</ul>
+
+<h2>Not verified</h2>
+<p>That a Sleeper settles at CCP's orbit distance and speed, that its missiles use its own explosion multipliers, how remote repairs are shared, and that only the last trigger ship calls the next wave: the owner's hand test.</p>
+
+<h2>Lesson for future models</h2>
+<p>LESSON #211: a cost that should be zero most of the time needs a case where it is zero, and "at most N" needs the maximum over every record.</p>
+</body>
+</html>
