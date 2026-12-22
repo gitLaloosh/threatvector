@@ -3448,7 +3448,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 
 - **What happened (build queue 124, 2026-12-22):** the check runner starts a page check only when its whole time limit still fits the part of the run, and took them by
   name. `wormhole_mass_check` (limit 60 minutes) came near the end of the alphabet, so in 122's run it was skipped in two parts and then ran alone in a third: 227 minutes
-  instead of about 185, with half an hour of the second part unused. The pyfa chain, one process on two cores, ran alone for 45 of them.
+  with half an hour of the second part unused; the same checks took 137 in the new order. The pyfa chain, one process on two cores, ran alone for 45 of them.
   The same run had seven checks that failed under load and passed later. Why was lost: a check that passes in a later part had lost its first answer, so
   the cause couldn't be looked for. Run again under load, one showed it: `fleet_vs_check` asked how much of a 3-second pause was left after opening a second tab.
 - **How it was caught:** the owner asked what a delivery's changes had cost; then a model of the run (each check's own time, two cores) that gave 122's three parts within
