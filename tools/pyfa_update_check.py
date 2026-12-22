@@ -31,38 +31,43 @@ def sh(cmd, cwd=None, timeout=600):
     except subprocess.TimeoutExpired:
         return 124, 'timeout'
 
-local = {}
-if SRC and os.path.isdir(SRC):
-    try: local['version'] = re.search(r'version:\s*(\S+)', open(os.path.join(SRC, 'version.yml')).read()).group(1)
-    except Exception: pass
-    local['commit'] = sh('git rev-parse HEAD', cwd=SRC)[1]
-    try:
-        meta = json.load(open(os.path.join(SRC, 'staticdata', 'phobos', 'metadata.0.json')))
-        local['clientBuild'] = next(x['field_value'] for x in meta if x['field_name'] == 'client_build')
-    except Exception: pass
-remote = {}
-rc, out = sh('git ls-remote --tags https://github.com/pyfa-org/Pyfa', timeout=30)
-if rc == 0:
-    tags = re.findall(r'refs/tags/(v\d+(?:\.\d+)*)$', out, re.M)
-    if tags: remote['version'] = sorted(tags, key=lambda v: [int(x) for x in v[1:].split('.')])[-1]
-rc, out = sh('git ls-remote https://github.com/pyfa-org/Pyfa HEAD', timeout=30)
-if rc == 0 and out: remote['commit'] = out.split()[0]
+def versions():
+    """Print the three versions and what moved."""
+    local = {}
+    if SRC and os.path.isdir(SRC):
+        try: local['version'] = re.search(r'version:\s*(\S+)', open(os.path.join(SRC, 'version.yml')).read()).group(1)
+        except Exception: pass
+        local['commit'] = sh('git rev-parse HEAD', cwd=SRC)[1]
+        try:
+            meta = json.load(open(os.path.join(SRC, 'staticdata', 'phobos', 'metadata.0.json')))
+            local['clientBuild'] = next(x['field_value'] for x in meta if x['field_name'] == 'client_build')
+        except Exception: pass
+    remote = {}
+    rc, out = sh('git ls-remote --tags https://github.com/pyfa-org/Pyfa', timeout=30)
+    if rc == 0:
+        tags = re.findall(r'refs/tags/(v\d+(?:\.\d+)*)$', out, re.M)
+        if tags: remote['version'] = sorted(tags, key=lambda v: [int(x) for x in v[1:].split('.')])[-1]
+    rc, out = sh('git ls-remote https://github.com/pyfa-org/Pyfa HEAD', timeout=30)
+    if rc == 0 and out: remote['commit'] = out.split()[0]
 
-print(f"{'':10}{'version':10}{'commit':12}client build")
-for label, d in (('manifest', MAN), ('local', local), ('remote', remote)):
-    print(f"{label:10}{str(d.get('version', '?')):10}{str(d.get('commit', '?'))[:10]:12}{d.get('clientBuild', '-' if label == 'remote' else '?')}")
-moved = []
-if remote.get('version') and remote['version'] != MAN['version']: moved.append(f"new pyfa release {remote['version']} (verified against {MAN['version']})")
-if remote.get('commit') and remote['commit'] != MAN['commit']: moved.append('pyfa master has new commits (check the changelog; data updates land here first)')
-if local and local.get('commit') != MAN['commit']: moved.append('local PYFA_SRC is not the verified commit')
-if local.get('clientBuild') and local['clientBuild'] != MAN['clientBuild']: moved.append(f"SDE client build {local['clientBuild']} != verified {MAN['clientBuild']}")
-if not remote: moved.append('could not reach GitHub -- check pyfa releases by hand')
-print('\n' + ('UP TO DATE: pyfa matches the verified version.' if not moved else 'ATTENTION:\n  ' + '\n  '.join(moved)))
+    print(f"{'':10}{'version':10}{'commit':12}client build")
+    for label, d in (('manifest', MAN), ('local', local), ('remote', remote)):
+        print(f"{label:10}{str(d.get('version', '?')):10}{str(d.get('commit', '?'))[:10]:12}{d.get('clientBuild', '-' if label == 'remote' else '?')}")
+    moved = []
+    if remote.get('version') and remote['version'] != MAN['version']: moved.append(f"new pyfa release {remote['version']} (verified against {MAN['version']})")
+    if remote.get('commit') and remote['commit'] != MAN['commit']: moved.append('pyfa master has new commits (check the changelog; data updates land here first)')
+    if local and local.get('commit') != MAN['commit']: moved.append('local PYFA_SRC is not the verified commit')
+    if local.get('clientBuild') and local['clientBuild'] != MAN['clientBuild']: moved.append(f"SDE client build {local['clientBuild']} != verified {MAN['clientBuild']}")
+    if not remote: moved.append('could not reach GitHub -- check pyfa releases by hand')
+    print('\n' + ('UP TO DATE: pyfa matches the verified version.' if not moved else 'ATTENTION:\n  ' + '\n  '.join(moved)))
 
-if '--run' in sys.argv:
-    if not SRC: sys.exit('--run needs PYFA_SRC')
+def chain_steps():
+    """The verification chain: (name, command, pass test on its output). Run in order by --run below, and by run_checks.py, which saves each
+    step's result by itself (build queue 123). Its time limit is in tools/check_limits.json (600 s when not named there)."""
     env = f'PYFA_SRC={SRC} '
-    chain = [
+    # Firepower (hand-tables Phase 1, v2026.10.14.3): the hand fallback must only list hulls without pyfa damage effects.
+    FP = 'SHIP_ROLE_BONUS,MODULE_DAMAGE_GROUP_CATEGORY,TURRET_SPECIALIZATION_SKILL_IDS,MISSILE_SPECIALIZATION_SKILL_IDS,DRONE_SIZE_CLASS_SKILL_IDS,DRONE_RACIAL_SPECIALIZATION_SKILL_IDS,SHIP_DRONE_CONTROL_RANGE_BONUS,SHIP_DRONE_CONTROL_RANGE_PENALTY_MULT'
+    return [
         ('PYFA CORE lock', 'node tools/check_pyfa_core.mjs index.html', lambda o: 'match the manifest' in o),
         ('golden-fit data vs SDE', env + 'python3 -I tools/refresh_golden_fixtures.py', lambda o: o.startswith('0 of')),
         ('weapon-range table', env + 'python3 -I tools/gen_weapon_range_table.py index.html', lambda o: 'up to date' in o),
@@ -125,23 +130,20 @@ if '--run' in sys.argv:
         ('the Intel example\'s made-up names (tools/check_example_names.py, offline)', 'python3 -I tools/check_example_names.py index.html', lambda o: o.strip().splitlines()[-1].endswith(' 0 problems')),
         ('requests to zKillboard go through its gates (LESSON #93)', 'python3 -I tools/check_request_gates.py index.html', lambda o: o.strip().splitlines()[-1].endswith(' 0 problems')),  # v2026.10.14.104
         ('pasted names, either apostrophe', env + 'python3 -I tools/independent_checks/check_apostrophe_names.py index.html', lambda o: o.strip().splitlines()[-1].startswith('0 misses')),
+        ('firepower fallback audit', f'node tools/dump_effect_tables.mjs index.html {FP} > /tmp/_fp.json && ' + env + 'python3 -I tools/audit_firepower.py /tmp/_fp.json', lambda o: 'should be 0): 0' in o),
     ]
-    bad = 0
-    # build queue 042: the Weaknesses picks comparison builds an oracle fit per candidate, and with pyfa v2.70.1's fourth run
-    # time ('earliest') and the new goldens it passed 600 s on this machine (0 mismatches when run alone); it gets 20 minutes.
-    # build queue 121: the matchup comparison takes 9 min 36 s alone on this machine (253,952 times worked out twice), so any load took it past
-    # 600 s (it had in 101 too): the same 20 minutes.
-    SLOW = {'Weaknesses picks vs pyfa': 1200, 'matchup strip vs pyfa': 1200}
-    for name, cmd, good in chain:
-        rc, out = sh(cmd, timeout=SLOW.get(name, 600))
+
+def run_chain():
+    if not SRC: sys.exit('--run needs PYFA_SRC')
+    limits = json.load(open(os.path.join(ROOT, 'tools', 'check_limits.json'), encoding='utf-8'))['chain']; bad = 0
+    for name, cmd, good in chain_steps():
+        rc, out = sh(cmd, timeout=limits.get(name, 600))
         ok = rc == 0 and good(out)
         bad += not ok
         last = out.strip().splitlines()[-1] if out.strip() else ''
         print(f"  {'OK  ' if ok else 'FAIL'} {name}: {last[:110]}")
-    # Firepower (hand-tables Phase 1, v2026.10.14.3): the hand fallback must only list hulls without pyfa damage effects.
-    FP = 'SHIP_ROLE_BONUS,MODULE_DAMAGE_GROUP_CATEGORY,TURRET_SPECIALIZATION_SKILL_IDS,MISSILE_SPECIALIZATION_SKILL_IDS,DRONE_SIZE_CLASS_SKILL_IDS,DRONE_RACIAL_SPECIALIZATION_SKILL_IDS,SHIP_DRONE_CONTROL_RANGE_BONUS,SHIP_DRONE_CONTROL_RANGE_PENALTY_MULT'
-    rc, out = sh(f'node tools/dump_effect_tables.mjs index.html {FP} > /tmp/_fp.json && ' + env + 'python3 -I tools/audit_firepower.py /tmp/_fp.json')
-    ok = rc == 0 and 'should be 0): 0' in out
-    bad += not ok
-    print(f"  {'OK  ' if ok else 'FAIL'} firepower fallback audit: {(out.splitlines() or [''])[0][:110]}")
-    sys.exit(1 if bad else 0)
+    return 1 if bad else 0
+
+if __name__ == '__main__':
+    versions()
+    if '--run' in sys.argv: sys.exit(run_chain())

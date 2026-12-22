@@ -177,6 +177,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #192 What belongs to a sticky bar goes inside it: a question drawn just after a pinned line scrolls away behind it. Check it with its box scrolled, on a phone, where the box scrolls.
 - #195 A timer that holds the element pressed loses it when the view redraws before it fires: keep its key and look it up again. And a check that flakes only under load can be the page's own race (find it by running copies at once)
 - #200 A long job that reports only at its end loses everything when it is cut off: save each piece as it finishes, carry on from what was saved, and never let an unfinished run read as a pass.
+- #210 A saved result is only as good as its list of inputs: prove the list by watching what the check opens, never keep a result because a map says the edit can't reach it, and compare the inputs again at the end.
 - #201 Text people type by hand comes in more shapes than the agreed one, and a paste must never be answered with silence: read what is clear in any order, and say what is missing.
 - #199 Controls moved into another container take on its rules; a mutant that dies on the check's own error wasn't caught: the setup steps moved into Intel's settings met "don't redraw the settings in use", and Choose folder showed nothing. Go through one whole first use by hand, and count a mutant as caught only when a case says why, never on a timeout.
 - #204 Dropping an overtaken async build's result isn't enough: its caller still draws the state it was overtaken in.
@@ -3297,7 +3298,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   end in time, and say "NOT FINISHED" with its own exit code: a part of a run must never read as a pass. Nothing that failed is kept as done, and
   what failed before and passes now on the same files is called flaky. Test it by killing a real run: that showed the checks' own temporary copies of
   the page, left in the repo, would have changed the hash and thrown everything away; and its first full run failed on one stale check, whose mending
-  would have thrown away 120 good results, so each result's hash now covers only what that check uses. See also #115, #116, #168.
+  would have thrown away 120 good results, so each result's hash now covers only what that check uses (narrowed again, and proven, in #210). See also #115, #116, #168.
 
 ## 201. Text people type by hand comes in more shapes than the agreed one, and a paste must never be answered with silence
 
@@ -3414,3 +3415,18 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **Do this instead:** to estimate a changed copy of a fit, change the input and hand it to the page's own builders (`chgEngineOptions(f, x)`), and keep
   every field of `f` that says what is his own (`inputOwn`). Give the check a fit that uses every option the call carries, compared with the same fit
   without the change. See also #134.
+
+## 210. A saved result is only as good as its list of inputs
+
+- **What happened (build queue 123, 2026-12-21):** saved check results (#200) were tied to one hash of nearly every file, so raising a time limit threw
+  away two hours of passes, and four of six deliveries lost a run. The plan to narrow it had three ways to keep a real failure as a pass. Its list of
+  files no page check reads held `*.md`, and three page checks read METHODOLOGY.md; the build's own list, written knowing that, still held CNAME, which header_check reads: only the traced run found it. After a page edit it kept the checks outside the edited area, by the
+  picker's map: a broken `pdSize` (the dossier's) failed sa_size_check, a System Analyzer check that would have been kept; 27 phone-width lines mapped to nothing;
+  a broken `dmgPoint` kept the chain that tests it. And the runner of #200 itself counted passes from before an edit made while it ran.
+- **How it was caught:** the owner's queue note, "look for any way a real failure could be kept as a pass", and breaking the page on purpose in a copy and
+  running a check the plan would have kept. Reading the plan alone had passed it.
+- **Do this instead:** (1) prove what a check depends on by watching it (`strace`: `opened`, `traced`), again whenever its code, a helper or the list
+  could have changed, and fail it when it opened something left out; an unknown file counts. (2) A map of which area an edit is in says who owns the code,
+  not who uses it: 2,252 of the page's 2,406 area functions are reached from shared code. Use it to choose what runs first, never what may be skipped in a
+  full run. (3) Things that aren't what was tested (time limits, words, the runner's own text) stay out of the hash; the code that decides what a pass is goes in.
+  (4) Compare the inputs again at the end: a change in the middle is not a pass. See also #149, #166.

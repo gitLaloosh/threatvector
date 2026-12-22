@@ -13,7 +13,10 @@ counts as nothing; a change to the policy itself counts as every page check. Git
   * otherwise the area of the section it sits in (REGIONS, in file order); shared code (escapeHtml, the cards, the analyzers'
     common drawing) -> everything;
   * CSS: by its class names (.it-* Intel, ...); a class no area owns -> every page check, but not the chain (CSS can't change a
-    number); comments and blank lines -> nothing.
+    number); a width or container rule on its own line, or a brace more or less -> every page check; comments and blank lines -> nothing.
+  * code and tables the calculation chain tests against pyfa or CCP's data, whatever area shows them -> that chain too (CHAIN_NAMES and the
+    prefixes; build queue 123: an edit to the damage chart or to Intel's ship names skipped the step that tests it). --self-test finds the
+    names the chain's tools use and fails on one that isn't mapped to it.
 Other files: the calculation's inputs (regression_suite/, the pyfa core manifest, the table generators, tools/independent_checks/,
 the pyfa tools) -> tier calc; a page check -> its areas and the checks that build on it; docs and the lints -> the fast lints only;
 anything not listed -> everything. Every 5th delivery (four ledger rows since the last full run) -> everything.
@@ -34,10 +37,12 @@ PREFIX = {
     'zkb': ['pilot', 'intel'], 'ZKB': ['pilot', 'intel'],
     'fk': ['pilot', 'system', 'intel'], 'FK': ['pilot', 'system', 'intel'], 'fleet': ['pilot', 'system', 'intel'], 'FLEET': ['pilot', 'system', 'intel'],
     'my': ['myship'], 'MY': ['myship'], 'mys': ['myship'], 'MYS': ['myship'],
-    'dmg': ['myship', 'calc'], 'ttk': ['myship', 'calc'], 'TTK': ['myship', 'calc'], 'wp': [CHAIN, 'myship', 'calc'], 'WP': [CHAIN, 'myship', 'calc'],
-    'chg': ['fit'], 'CHG': ['fit'],
+    'dmg': [CHAIN, 'myship', 'calc'], 'ttk': [CHAIN, 'myship', 'calc'], 'TTK': [CHAIN, 'myship', 'calc'], 'wp': [CHAIN, 'myship', 'calc'], 'WP': [CHAIN, 'myship', 'calc'],
+    'chg': [CHAIN, 'fit'], 'CHG': [CHAIN, 'fit'],
     'pyfa': [CHAIN, 'calc'], 'PYFA': [CHAIN, 'calc'], 'MAX': [CHAIN, 'calc'],
 }
+# Top-level names of an area that a step of the calculation chain tests too (generated tables, what its compare tools call)
+CHAIN_NAMES = {'CYNO_FIT', 'INTEL_JUMPS', 'INTEL_MAP', 'INTEL_PROBES', 'INTEL_SHIPS', 'INTEL_SOV', 'INTEL_WH', 'IT_WH_TYPE', 'IT_WH_LIFE', 'IT_WH_EFF_MOD', 'SOV_GROUPS', 'WH_EFF', 'mysFight', 'mysMatchup', 'recomputeFitWithStates'}
 # Regions of index.html's script, in file order: a line takes the areas of the last region start above it. A start is a section
 # banner or a top-level name (a name keeps working when lines move).
 REGIONS = [
@@ -49,8 +54,8 @@ REGIONS = [
     (r'^const SHIP_SENSOR_ATTR_EFFECTS\b', [CHAIN, 'calc']),    # the engine: module states, estimateHpAndDps
     (r'^function capWeakGaugeHtml\b', [ALL]),                   # cards shared by the Pilot and Fit Analyzers
     (r'^// ==== FIT LAYOUT TABLE', ['fit', 'pilot', 'layout']),  # the Fit card: ring, racks, bays, module states
-    (r'^// ==== THEIR DAMAGE ON YOU', ['myship', 'calc']),
-    (r'^// ==== MATCHUP STRIP', ['myship', 'calc']),
+    (r'^// ==== THEIR DAMAGE ON YOU', [CHAIN, 'myship', 'calc']),
+    (r'^// ==== MATCHUP STRIP', [CHAIN, 'myship', 'calc']),
     (r'^// ==== WEAKNESS PICKS', [CHAIN, 'myship', 'calc']),
     (r'^// ==== ASSUMED CHARGES', [CHAIN, 'fit', 'calc']),
     (r'^// ==== MY SHIP', ['myship']),
@@ -153,12 +158,13 @@ def _line_info(lines):
                 name = m.group(1) or m.group(2)
                 p = re.match(r'[a-z]+|[A-Z][A-Z0-9]*(?=_|$)|[A-Z][a-z]+', name)
                 sym_areas = PREFIX.get(p.group(0)) if p else None
+                if name in CHAIN_NAMES: sym_areas = [CHAIN, *(sym_areas or region)]
                 table = bool(TABLES.match(l)); key_areas = [PAGES]
             if table:
                 k = re.match(r'^ "([^"]+)"\s*:', l)
                 if k: key_areas = KEYS.get(re.split(r'[#.\-]', k.group(1))[0], [PAGES])
             if 'PYFA CORE BEGIN' in l: core = True
-            cmt = in_cmt or s.startswith('//') or s.startswith('/*') or s.startswith('*')
+            cmt = in_cmt or s.startswith('//') or s.startswith('/*') and not s.partition('*/')[2].strip() or s.startswith('*')   # /* a note */ code() is code
             if s.startswith('/*') and '*/' not in s: in_cmt = True
             if in_cmt and '*/' in s: in_cmt = False
             if s and not cmt: info = ('code', [CHAIN, 'calc'] if core else key_areas if table else (sym_areas or region))
@@ -175,7 +181,8 @@ def _line_info(lines):
                     sel = rest.split('{')[0] if '{' in rest else None
                 else: sel = head
                 if sel is not None: last_sel = sel
-            if code and not was and sel is not None and not re.fullmatch(r'[{}\s]*', code) and not code.startswith('<'):
+            if code.startswith('@') and sel is None: info = ('code', [PAGES])   # @media (max-width: 599px){ on its own line: every rule in it
+            elif code and not was and sel is not None and not re.fullmatch(r'[{}\s]*', code) and not code.startswith('<'):
                 info = ('code', _css_areas(sel))
         else:   # markup
             if s and not SKIP_LINE.search(l) and not s.startswith('<!--'):
@@ -185,6 +192,12 @@ def _line_info(lines):
         out.append(info)
         if '</style>' in l or '</script>' in l: mode = 'html'
     return out
+
+
+def _css_open(text):
+    """How many braces the page's CSS leaves open: one lost closes or opens the rules after it, on a line that names no class."""
+    css = re.sub(r'/\*.*?\*/', '', ''.join(re.findall(r'<style\b[^>]*>(.*?)</style>', text, re.S)), flags=re.S)
+    return css.count('{') - css.count('}')
 
 
 def _css_areas(sel):
@@ -204,6 +217,7 @@ def map_html(old, new):
     a, b = old.split('\n'), new.split('\n')
     ia, ib = _line_info(a), _line_info(b)
     areas, why = set(), {}
+    if _css_open(old) != _css_open(new): areas.add(PAGES); why[PAGES] = 'index.html: a brace more or less in the CSS'
     sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
     for op, i1, i2, j1, j2 in sm.get_opcodes():
         if op == 'equal': continue
@@ -310,6 +324,20 @@ def pick(root, since=None, AREAS=None, names=None):
     return tier, sorted(areas - {ALL, CHAIN, PAGES}), why
 
 
+def chain_tested(root, names):
+    """The page's top-level names the chain's own tools use in code (its generators and compare tools; not the lints, nor short or plain-word
+    names, which are the tools' own variables)."""
+    got = {}
+    for d in ('tools', 'tools/independent_checks'):
+        for f in sorted(os.listdir(os.path.join(root, d))):
+            if not f.endswith(('.py', '.mjs')) or d == 'tools' and not re.match(r'gen_(?!errors|wh_statics)|audit_|dump_|select_class', f): continue
+            t = re.sub(r'^\s*"""[\s\S]*?"""', '', open(os.path.join(root, d, f), encoding='utf-8').read(), count=1)
+            t = re.sub(r'(^|\s)(#|//) .*', '', t)
+            for w in set(re.findall(r'[A-Za-z_$][\w$]*', t)) & names:
+                if len(w) > 5 and re.search(r'[a-z][A-Z]|_', w): got.setdefault(w, f)
+    return got
+
+
 def self_test(root):
     """Made-up one-line edits of the real index.html, each with the areas it must map to; every region start found once."""
     html = open(os.path.join(root, 'index.html'), encoding='utf-8').read(); L = html.split('\n'); problems = []
@@ -332,6 +360,10 @@ def self_test(root):
         ('the Intel info text', (r'^ "intel": \[', r'^const CARD_INFO\b'), {'intel'}),
         ('a comment', (r'^// ==== INTEL ', None), set()),
         ('the version tag', (r'class="build-tag"', None), set()),
+        # build queue 123: what the chain tests, whatever shows it; rules on lines that name no class
+        ('the damage chart', (r'^function dmgPoint\b', None), {CHAIN, 'myship', 'calc'}), ('the charges list', (r'^async function chgBuild\b', None), {CHAIN, 'fit'}),
+        ("Intel's ship names", (r'^const INTEL_SHIPS\b', None), {CHAIN, 'intel'}), ('the cyno table', (r'^const CYNO_FIT\b', None), {CHAIN, 'system'}), ('wormhole lifetimes', (r'^const IT_WH_LIFE\b', None), {CHAIN, 'intel'}),
+        ('a phone width on its own line', (r'^\s*@media \(max-width: ?\d+px\)\{\s*$', None), {PAGES}), ('a lost CSS brace', (r'^\s*\}\s*$', r'<style\b'), {PAGES}),
         ('the CSP hash only', (r'Content-Security-Policy', None), set()),
         ('the CSP policy', (r'Content-Security-Policy', None), {PAGES}),
     ]
@@ -340,10 +372,23 @@ def self_test(root):
         if i is None: problems.append(f'{what}: no line matches {rx!r}'); continue
         j = i + 1 if what == 'the Intel info text' else i   # the entry's text, not its key
         if what == 'the CSP hash only': new = L[:j] + [re.sub(r"'sha256-[A-Za-z0-9+/=]+'", "'sha256-" + 'Z' * 43 + "='", L[j])] + L[j + 1:]
+        elif what == 'a lost CSS brace': new = L[:j] + [''] + L[j + 1:]
+        elif what == 'a phone width on its own line': new = L[:j] + [re.sub(r'\d+px', '59px', L[j])] + L[j + 1:]
         elif what == 'the CSP policy': new = L[:j] + [L[j].replace("object-src 'none'", "object-src 'self'")] + L[j + 1:]
         else: new = L[:j] + [L[j] + ' /*x*/ 1'] + L[j + 1:] if what not in ('a comment', 'the version tag') else L[:j] + [L[j] + ' x'] + L[j + 1:]
         got, _ = map_html(html, '\n'.join(new))
         if got != want: problems.append(f'{what} (line {j + 1}): {sorted(got)}, expected {sorted(want)}')
+    info, tops = _line_info(L), {}
+    for i, l in enumerate(L):
+        m = re.match(r'(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)|(?:const|let|var|class)\s+([A-Za-z_$][\w$]*)', l)
+        if m and info[i][0] == 'code': tops[m.group(1) or m.group(2)] = info[i][1]
+    tested = chain_tested(root, set(tops))
+    for n, f in sorted(tested.items()):
+        if not {CHAIN, ALL} & set(tops[n]): problems.append(f'{n} ({", ".join(tops[n])}): the chain tests it ({f}), so an edit to it must run the chain: add it to CHAIN_NAMES')
+    if len(tested) < 60: problems.append(f'only {len(tested)} names found that the chain tests: chain_tested has stopped finding them')
+    for what, line, want in (('code after a note', '/* a note */ go();', 'code'), ('a note alone', '/* a note */', 'skip')):
+        got = _line_info(['<script>', line])[1][0]
+        if got != want: problems.append(f'{what}: {got}, expected {want}')
     file_cases = [   # (a changed file, the rule it must get) -- build queue 035
         ('tools/sde_change_report.py', []), ('tools/independent_checks/check_sde_change_report.py', []),
         ('tools/independent_checks/check_resist.py', [CHAIN, 'calc']), ('tools/gen_resist_table.py', [CHAIN, 'calc']),
