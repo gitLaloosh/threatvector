@@ -1106,6 +1106,9 @@ over only when something it tested changed** (page unchanged, build queue 123, L
   limit there; it keeps every result.
 - **Edit nothing in the clone while it runs:** the files are compared again at the end, and any change is NOT FINISHED. After an edit to the page, the
   checks it touches run first, but every one runs again: keeping the untouched ones hid real failures.
+- **The order** (page unchanged, build queue 124, LESSON #212): in each part, what failed last time or an edit touches, then the pyfa chain with one page check at a
+  time beside it, then the rest, the longest time limit first (`in_order`). A limit in `tools/check_limits.json` that is far too high puts its check early.
+  What a check said when it failed under load is kept, printed with its FLKY line, and written in the ledger row's last cell: keep it there when you fill in "Caught".
 - **Before the long run:** write the pull request's text, look at the screenshots, rehearse the hand test's steps on the page, and run the changed checks alone.
   While it goes, review the next item's plan (reading only).
 

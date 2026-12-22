@@ -178,6 +178,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #195 A timer that holds the element pressed loses it when the view redraws before it fires: keep its key and look it up again. And a check that flakes only under load can be the page's own race (find it by running copies at once)
 - #200 A long job that reports only at its end loses everything when it is cut off: save each piece as it finishes, carry on from what was saved, and never let an unfinished run read as a pass.
 - #210 A saved result is only as good as its list of inputs: prove the list by watching what the check opens, never keep a result because a map says the edit can't reach it, and compare the inputs again at the end.
+- #212 The longest job, started late, never fits: where work starts only if its whole time limit still fits, start the longest first, and keep what a failure said even when it passes later. See also #115, #200.
 - #201 Text people type by hand comes in more shapes than the agreed one, and a paste must never be answered with silence: read what is clear in any order, and say what is missing.
 - #199 Controls moved into another container take on its rules; a mutant that dies on the check's own error wasn't caught: the setup steps moved into Intel's settings met "don't redraw the settings in use", and Choose folder showed nothing. Go through one whole first use by hand, and count a mutant as caught only when a case says why, never on a timeout.
 - #204 Dropping an overtaken async build's result isn't enough: its caller still draws the state it was overtaken in.
@@ -3442,3 +3443,16 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   slowest site of the whole file, not the usual ones.
 - **Do this instead:** for a term that switches on and off, give the check a case where it must be exactly zero (here: the capacitor untouched with nothing in reach) beside
   the one where it works, each with its mutant. Before trusting "at most N" or "takes M ms", take the maximum over every record the page can show. See also #163, #165.
+
+## 212. The longest job, started late, never fits
+
+- **What happened (build queue 124, 2026-12-22):** the check runner starts a page check only when its whole time limit still fits the part of the run, and took them by
+  name. `wormhole_mass_check` (limit 60 minutes) came near the end of the alphabet, so in 122's run it was skipped in two parts and then ran alone in a third: 227 minutes
+  instead of about 185, with half an hour of the second part unused. The pyfa chain, one process on two cores, ran alone for 45 of them.
+  The same run had seven checks that failed under load and passed later. Why was lost: a check that passes in a later part had lost its first answer, so
+  the cause couldn't be looked for. Run again under load, one showed it: `fleet_vs_check` asked how much of a 3-second pause was left after opening a second tab.
+- **How it was caught:** the owner asked what a delivery's changes had cost; then a model of the run (each check's own time, two cores) that gave 122's three parts within
+  a few minutes, so other orders could be compared before building one.
+- **Do this instead:** where work starts only if it surely ends in time, start the longest first. Before adding order or machines, look for what leaves a core idle.
+  Save what a failure said with the failure, not with the final verdict. A check about something kept compares the thing kept (when the pause ends), never the time left.
+  See also #115, #200.

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-22 — The longest checks first</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>The longest checks first</h1>
+<p><span class="tag">Process</span><span class="tag">Tools</span> 2026-12-22 &middot; page unchanged, after <code>v2026.12.22.1</code> &middot; branch <code>124-longest-checks-first</code> &middot; build queue 124</p>
+
+<h2>Why</h2>
+<ul>
+<li>122's full check run took 227 minutes in three parts, against 148 to 176 before. <code>wormhole_mass_check</code> may take 60 minutes, came near the end of the alphabet, and no longer fitted twice; the third part ran it alone.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>Order</b> (<code>in_order</code> in <code>tools/run_checks.py</code>): what failed last time or an edit touches still goes first; then the longest time limit first. A check whose limit is over half a part goes before everything else, since it fits only early. By limits, not measured times: a model of 122's run gave totals within 2 minutes of each other.</li>
+<li><b>Beside the pyfa chain</b> (<code>with_chain</code>): the chain keeps one of the two cores busy for about 45 minutes, so one page check at a time runs beside it. Measured before building: the chain's matchup step took 478 s beside the mass check (576 s alone, recorded in the ledger), the mass check 2371 s in company (2261 s alone). Not on one core, nor with <code>--jobs 1</code>.</li>
+<li><b>What a failure under load said</b> is saved with it, printed with the FLKY line and written in the ledger row, also when the check passes in a later part.</li>
+<li><b><code>fleet_vs_check</code></b> asked how much of a made-up 3-second pause was left after opening a second tab, which under load came later than that. It now compares when the pause ends.</li>
+</ul>
+
+<h2>How it was checked</h2>
+<ul>
+<li><code>run_checks.py --self-test</code>: the order, every check once beside the chain and after it, one at a time while the chain runs, carrying on after a stop, a failure beside the chain that passes later (flaky), a chain that stops on an error, the reason kept. 15 mutants: 13 caught, one the same program, one a line that did nothing (taken out).</li>
+<li>One whole run: its minutes are in the ledger and the pull request.</li>
+<li>Of 122's seven checks that failed under load, only <code>fleet_vs_check</code> failed again in two tries under load; the cause of the other six isn't known.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<p>LESSON #212: the longest job, started late, never fits. Start the longest first, look for the idle core before adding anything, and save what a failure said with the failure.</p>
+</body>
+</html>
