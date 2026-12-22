@@ -44,6 +44,16 @@ not from the data file's new field:
       to "No charge" stays empty and a picked charge isn't aboard; the fit's own estimate and input don't move; the box names them;
   19. "barely hit" against the port, every ship of the site, with the fit's own guns; closer in when you're faster; the smartbombs' sentence; a name is a button;
   20. "about N lands on you" (N the port's), "all of it lands", "armor full", the note.
+Build queue 122 (yours on them, the kill order, ammo; the plan's section 12, build 2). Times by hand, the capacitor by pyfa's simulator:
+  21. your damage on one Sleeper at its orbit is the port's, with each crystal aboard; closer in when you're faster; each crystal's capacitor need;
+  22. smartbombs: ships in their reach die together, none out of reach is touched; the capacitor carries them only while one is there; the last trigger ship
+      dies after the rest; a trigger in reach: the bombs wait; remote repairs are shared out;
+  23. the kill order: one trigger ship last, all of them in The Line's wave 2 and where bombs reach them; scramblers first; Standard is whCsOrder; the shorter search
+      of a long wave finds the full one's result; the setting survives a reload; a changed wave says so and is worth it, and a wave that isn't changed doesn't;
+  24. ammo: a wave's result equals a run with exactly the ammo named, the capacitor counting it; a second only by the 10% rule, the swap's time counted; one kind: no line;
+  25. "Not in your fit": a Paladin without Scorch L is told of it, the verdict and times the same before and after, never one that's aboard; the cut keeps each missile
+      damage type; ESI refusing: WH-08 once, the rest not asked, nothing more on later paints; ESI down: nothing asked;
+  26. the kills, event by event, equal an independent 0.02-second step simulation within 1% (or 0.3 s) in every wave of every site, for two fits.
 Mutants (each must fail a case): below, MUTANTS.
 """
 import sys, os, re, json, tempfile, subprocess, copy, math
@@ -152,6 +162,13 @@ def start(b, html, w, errs, h=900, esi=True, data=None, my=True):
     pg.evaluate("switchTab('wh')"); pg.wait_for_timeout(200)
     return ctx, pg, hits
 
+# 122: a made-up launcher whose every volley lands (range and explosion past any ship), DPS by type; a bomb; one ammo of a weapon group
+MKGUN = """window.__gun = (d) => ({kind: 'missile', typeDps: Object.fromEntries(['em', 'therm', 'kin', 'exp'].map((k, i) => [k, d[i]])), missileMaxRangeData: [1e9, 1e9, 0], aoeCloudSize: 1, aoeVelocity: 1e9, aoeDamageReductionFactor: 1, weaponTypeId: 1});
+  window.__bomb = (dps, m) => ({kind: 'smartbomb', maxRange: m, typeDps: {em: dps, therm: 0, kin: 0, exp: 0}, weaponTypeId: 2});
+  window.__ammo = (id, d, capNeed) => ({chargeTypeId: id, name: 'Ammo ' + id, aw: __gun(d), capNeed: capNeed || null});"""
+def npc(n, hp, orb, i=0, **k): return dict({'n': n, 'id': 900 + i, 'c': 'b', 'dt': [0] * 4, 'L': [[0, [1] * 4], [hp, [1] * 4], [0, [1] * 4]], 'rep': 0, 'rr': 0, 'scr': 0, 'web': 0, 'neut': 0, 'dps': 0, 'sig': 100, 'a': [100, 100, orb, [1, 1, 1, 1], None, None]}, **k)
+STILL = {'v': 0, 'sig': 400, 'r': 300}
+
 SEED = """(c) => { const T = whTable(); let id = null; for(let i = 0; i < T.ids.length; i++){ if(WH_CLS_KEY[T.cls[i]] === c && /^J\\d{6}$/.test(T.names[i])){ id = T.ids[i]; break; } }
   whSeen(id, Date.now() - 60e3, false); whSave(); whSelect(id); whState().drawKey = ''; return id; }"""
 def open_sites(pg): pg.click('[data-wh-pop="sites"]'); pg.wait_for_timeout(300)
@@ -181,15 +198,15 @@ MKYOU = """(o) => { const D = ['em', 'therm', 'kin', 'exp'], res = (a) => Object
   const est = P ? {projectedTarget: {isFit: true, radius: P.r, disallowOffensiveModifiers: false, resist: {2115: P.res === undefined ? 1 : P.res}, variants: {on: P.on ? va(P.on.v, P.on.sig) : null, off: va(P.v, P.sig)}},
     application: Object.assign({weapons: [], drones: [], fighters: [], radius: P.r, lockRange: 2e5, droneControlRange: 6e4}, o.app)} : undefined;
   return {est, cands: o.cands || null, out: res(o.out || [100, 100, 100, 100]), dps: (o.out || [100, 100, 100, 100]).reduce((a, b) => a + b, 0), droneDps: 0, ammo: null, mwd: false, prop: o.prop || null, ewr: 1,
-    pulsed: {sb: 0, prop: 0}, si: o.si || null, def: {layers: L.map(([hp, r, reps], k) => ({key: ['shield', 'armor', 'hull'][k], hp, res: res(r), rep: 0, reps, passive: 0})), capSec: Infinity}}; }"""
+    pulsed: {sb: o.sb || [], prop: 0}, reload: o.reload || [], si: o.si || null, def: {layers: L.map(([hp, r, reps], k) => ({key: ['shield', 'armor', 'hull'][k], hp, res: res(r), rep: 0, reps, passive: 0})), capSec: Infinity}}; }"""
 
 def unit_cases(pg, parts):
     out = []; ev = pg.evaluate
-    ev(f"() => {{ window.__mk = {MKYOU}; }}")
+    ev(f"() => {{ window.__mk = {MKYOU}; {MKGUN} }}")
     # 1. kill time
     if 'kill' in parts:
         w = SHIP['Sleepless Warden']; want = (kill_sec([300] * 4, w, 0), kill_sec([300] * 4, w, w['rr']))
-        got = ev("() => { const s = whCs.data.ships.find(x => x.n === 'Sleepless Warden'), y = __mk({out: [300, 300, 300, 300]}); return [npcKillSec(y, s, 0), npcKillSec(y, s, s.rr)]; }")
+        got = ev("() => { const s = whCs.data.ships.find(x => x.n === 'Sleepless Warden'), y = __mk({out: [300, 300, 300, 300]}); const st = npcFight(y, [s], [], {z: 0}), two = npcFight(y, [s, s], [], {z: 0}); return [st.end, two.S[0].dead]; }")
         if not (w['rr'] > 0 and all(x < float('inf') for x in want)) or any(g is None or abs(g - x) > 1e-6 * x for g, x in zip(got, want)): out.append(f'Sleepless Warden kill time {got}, by hand {want} (its remote repair {w["rr"]})')
     # 2. damage drops in kill order
     if 'order' in parts:
@@ -205,7 +222,7 @@ def unit_cases(pg, parts):
         N = {'n': 'neut', 'dt': [0, 0, 0, 0], 'L': [[0, [1] * 4], [4000, [1] * 4], [0, [1] * 4]], 'rep': 0, 'rr': 0, 'scr': 0, 'na': 50.0, 'nc': 10000}   # dies at 10 s
         T = {'n': 'tough', 'dt': [0, 0, 0, 0], 'L': [[0, [1] * 4], [20000, [1] * 4], [0, [1] * 4]], 'rep': 0, 'rr': 0, 'scr': 0}               # then 50 s more
         got = ev("""([si, N, T]) => { const y = __mk({si}); const w = [[1, 1, 0, 0], [1, 1, 1, 0]], f = whCsOrder(w)[0][2];
-          const R = npcSite(y, [w, w], (i) => i === f ? N : T); return R.map(r => [r.clear, r.cap, r.capLow, r.capEmpty]); }""",
+          const R = npcSite(y, {w: [w, w]}, (i) => i === f ? N : T, 'std'); return R.map(r => [r.clear, r.cap, r.capLow, r.capEmpty]); }""",
           [{'capacity': C, 'rechargeMs': RECH, 'best': best, 'who': [{}]}, N, T])
         o1 = oracle([{'id': 'w1', 'capacity': C, 'rechargeMs': RECH, 'drains': best + [[10000, 50.0, 1, True, 1e12, False]], 'start': C, 'reload': True, 'tMaxMs': 60000, 'ends': True}])['w1']
         end1 = regen(C, RECH, o1['capEnd'], 60 - o1['capAtMs'] / 1000)
@@ -215,7 +232,7 @@ def unit_cases(pg, parts):
         if len(got) != 2 or any(abs(g[0] - x[0]) > 1e-6 or abs(g[1] - x[1]) > 1e-6 or abs(g[2] - x[2]) > 1e-6 or g[3] is not None for g, x in zip(got, want)):
             out.append(f'the capacitor over two waves {got}, pyfa {want}')
         dry = ev("""([si, N, T]) => { const y = __mk({si}); const w = [[1, 1, 0, 0], [1, 1, 1, 0]], f = whCsOrder(w)[0][2];
-          return npcSite(y, [w, w], (i) => i === f ? N : T).map(r => [r.capEmpty, r.cap]); }""",
+          return npcSite(y, {w: [w, w]}, (i) => i === f ? N : T, 'std').map(r => [r.capEmpty, r.cap]); }""",
           [{'capacity': C, 'rechargeMs': RECH, 'best': [[1000, 300.0, 0, False, 0, False]], 'who': [{}]}, N, T])
         o3 = oracle([{'id': 'w3', 'capacity': C, 'rechargeMs': RECH, 'drains': [[1000, 300.0, 0, False, 0, False], [10000, 50.0, 1, True, 1e12, False]], 'start': 0.0, 'reload': True, 'tMaxMs': 60000, 'ends': True}])['w3']
         if not (dry[0][0] is not None and dry[1][0] is not None and abs(dry[1][0] - o3['timeToEmptySec']) < 1e-6):
@@ -226,11 +243,11 @@ def unit_cases(pg, parts):
           const R = [{clear: 90, low: [1, 0.5], capLow: 800, capEmpty: null, scram: false}, {dead: 110, at: 0, low: [2, 0], capLow: 600, capEmpty: null, scram: false},
             {clear: 30, low: [0, 1], capLow: 0, capEmpty: 20, scram: true}];
           const R2 = [R[0], Object.assign({}, R[1], {dead: undefined, stuck: {n: 'Sleepless Warden'}})];
-          return [whFcVerdict(s, you, R), whFcYwHtml(R, 2), whFcVerdict(s, you, R2), npcKillSec(__mk({out: [1, 1, 1, 1]}), whCs.data.ships.find(x => x.n === 'Sleepless Warden'), 0)]; }""")
+          return [whFcVerdict(s, you, R), whFcYwHtml(R, 2), whFcVerdict(s, you, R2), !!npcFight(__mk({out: [1, 1, 1, 1]}), [whCs.data.ships.find(x => x.n === 'Sleepless Warden')], [], {z: 0}).stuck]; }""")
         if not v[0].startswith('Breaks in wave 2 at 1:50.') or 'wave 3' in v[0] or 'lowest about 60%' not in v[0]: out.append(f'the verdict should stop at wave 2: {v[0]!r}')
         if 'not reached' not in v[1]: out.append(f'wave 3 after the stop: {v[1]!r}')
-        if not v[2].startswith('Can’t finish wave 2: the Sleepless Warden’s repairs outheal you.'): out.append(f'"can\'t break": {v[2]!r}')
-        if v[3] not in (None, float('inf')): out.append(f'4 DPS on a Sleepless Warden should never kill it (Infinity), not {v[3]}')
+        if not v[2].startswith('Can’t finish wave 2: the repairs on the Sleepless Warden outheal you.'): out.append(f'"can\'t break": {v[2]!r}')
+        if v[3] is not True: out.append('4 DPS on a Sleepless Warden should never kill it')
     # 15. what lands on you
     near = lambda g, w: all(abs(x - y) <= 1e-5 * max(1, y)   # the data file keeps 3 decimals
                              for x, y in zip(g, w))
@@ -254,7 +271,7 @@ def unit_cases(pg, parts):
         W, T, sig = 'Emergent Sentinel', 'Sleepless Patroller', 125.0; pt = {'v': 200, 'sig': sig, 'r': 150, 'on': {'v': 900, 'sig': sig}}
         kW = kill_sec([400] * 4, SHIP[W], 0); kT = kill_sec([400] * 4, SHIP[T], SHIP[W]['rr'] * 0)
         want = (sum(lands(W, 360, sig, 150)) + sum(lands(T, 360, sig, 150))) * kW + sum(lands(T, 900, sig, 150)) * kT
-        got = ev("""([W, T, pt]) => { const f = (x) => whCs.data.ships.find(s => s.n === x), y = __mk({pt, prop: 'afterburner', out: [400, 400, 400, 400], armor: 1e7}), r = npcWave(y, [f(W), f(T)], 0);
+        got = ev("""([W, T, pt]) => { const f = (x) => whCs.data.ships.find(s => s.n === x), y = __mk({pt, prop: 'afterburner', armor: 1e7, app: {weapons: [__gun([400, 400, 400, 400])]}}), r = npcSite(y, {w: [[[1, 1, 0, 0], [1, 1, 1, 1]]]}, (i) => f([W, T][i]), 'std')[0];
           return [(1 - r.low[1]) * 1e7, r.clear, r.lands, r.raw]; }""", [W, T, pt])
         if abs(got[0] - want) > 1e-5 * want or abs(got[1] - kW - kT) > 1e-6: out.append(f'a dead webber frees you: armour lost {got[0]} in {got[1]} s, by hand {want} in {kW + kT}')
         l0 = sum(lands(W, 360, sig, 150)) + sum(lands(T, 360, sig, 150)); r0 = sum(SHIP[W]['dt']) + sum(SHIP[T]['dt'])
@@ -286,11 +303,11 @@ def unit_cases(pg, parts):
         reps = [{'layer': 'armor', 'rate': 140.0, 'qty': 2, 'name': 'Made-up Repairer', 'moduleId': 7}]
         Wv = {'n': 'neuter', 'dt': [25, 25, 25, 25], 'L': [[0, [1] * 4], [240000, [1] * 4], [0, [1] * 4]], 'rep': 0, 'rr': 0, 'scr': 0, 'na': 120.0, 'nc': 10000}   # 600 s
         r = ev("""([si, reps, Wv]) => { const y = __mk({si, reps, armor: 30000, hull: 1}); const w = [[1, 1, 0, 0]];
-          const R = npcSite(y, [w], () => Wv); return [R[0].oneOff || null, R[0].dead === undefined && !R[0].stuck, R[0].capEmpty, whFcVerdict({w: [1]}, y, R)]; }""", [si, reps, Wv])
+          const R = npcSite(y, {w: [w]}, () => Wv, 'std'); return [R[0].oneOff || null, R[0].dead === undefined && !R[0].stuck, R[0].capEmpty, whFcVerdict({w: [1]}, y, R)]; }""", [si, reps, Wv])
         if r[0] != 'Made-up Repairer' or not r[1] or r[2] is not None or 'Wave 1: turn one repairer off for the neuts: holds' not in r[3]:
             out.append(f'dry with both repairers, holds with one: {r}')
         Wv2 = dict(Wv, na=300.0)
-        r2 = ev("([si, reps, Wv]) => { const y = __mk({si, reps, armor: 30000, hull: 1}); return npcSite(y, [[[1, 1, 0, 0]]], () => Wv).map(r => [r.oneOff || null, r.capEmpty]); }", [si, reps, Wv2])
+        r2 = ev("([si, reps, Wv]) => { const y = __mk({si, reps, armor: 30000, hull: 1}); return npcSite(y, {w: [[[1, 1, 0, 0]]]}, () => Wv, 'std').map(r => [r.oneOff || null, r.capEmpty]); }", [si, reps, Wv2])
         if r2[0][0] is not None or r2[0][1] is None: out.append(f'dry with one repairer off too: "runs dry" kept {r2}')
         asb = [{'layer': 'armor', 'rate': 140.0, 'qty': 2, 'name': 'Made-up ASB', 'moduleId': 7, 'asb': {'clip': 9, 'cycleSec': 4, 'reloadSec': 60, 'cycles': 1e9}}]
         r3 = ev("([si, reps]) => npcOneOff(__mk({si, reps}))", [si, asb])
@@ -300,6 +317,60 @@ def unit_cases(pg, parts):
         v = ev("""() => { const s = whCs.data.sites.find(x => x.n === 'Vast Frontier Reservoir' && x.c === 3);
           return [s.w.length, s.unk, whFcVerdict(s, {si: null, mwd: false}, [{clear: 120, low: [1, 0.9], capLow: 0, capEmpty: null, scram: false, capNone: true}])]; }""")
         if v[0] != 1 or v[1] != 1 or 'Wave 2: ships not reported.' not in v[2]: out.append(f'Vast Frontier Reservoir: {v}')
+    # 22. smartbombs, the trigger, shared repairs
+    if 'bombs' in parts:
+        A, B, C1, C2 = npc('A', 1000, 5000, 1), npc('B', 500, 5000, 2), npc('C', 3000, 20000, 3), npc('D', 1000, 20000, 4)
+        go = """([L, o]) => { const y = __mk({pt: STILL_, app: {weapons: [__gun([100, 0, 0, 0]), __bomb(50, 7000)]}}); const F = npcFight(y, L, [], o); return [F.S.map(x => x.dead), F.bomb, F.end]; }""".replace('STILL_', json.dumps(STILL))
+        near2 = lambda g, w: all(abs(x - y) < 1e-6 for x, y in zip(g, w))
+        r = ev(go, [[C1, A, B, C2], {'z': 1}])   # guns: C 30 s, then A (in reach, 1000 - 50 x 30 < 0: dead at 20 s), D last; bombs: B 10 s, A 20 s
+        if not near2(r[0], [30, 20, 10, 40]) or abs(r[1] - 20) > 1e-6: out.append(f'bombs hit both ships in reach at once and nothing else, and stop with the last of them: {r}')
+        r = ev(go, [[A, C2], {'z': 1}])   # nothing else out of reach: the guns help on A before the trigger
+        if not near2(r[0], [1000 / 150, 1000 / 150 + 10]): out.append(f'the last trigger ship after everything else: {r}')
+        r = ev(go, [[C2, A, B], {'z': 1, 'hold': True}])   # held until D is dead at 10 s; then the guns on A too, and on B for its last HP
+        tA = 1000 / 150; tB = tA + (500 - 50 * tA) / 150
+        if not near2(r[0], [10, 10 + tA, 10 + tB]) or abs(r[1] - tB) > 1e-6: out.append(f'bombs held while the trigger is in reach: {r}')
+        R3 = [npc('R1', 1000, 5000, 5), npc('R2', 1000, 5000, 6), npc('R', 4000, 20000, 7, rr=20)]   # one repairer over two hurt ships: 10 each
+        r = ev(go, [R3, {'z': 1}])
+        t2 = 1000 / 140   # guns on R1 (150 - 10); R2 has lost 40 a second, then takes 150 - 20 alone
+        if not near2(r[0][:2], [t2, t2 + (1000 - 40 * t2) / 130]): out.append(f'remote repairs shared by the two hurt ships: {r}')
+        cap = {'capacity': 1000.0, 'rechargeMs': 300000, 'best': [], 'who': []}
+        q = ev("""([si, L1, L2]) => { const mk = () => __mk({pt: STILL_, si, sb: [[5000, 60]], app: {weapons: [__gun([100, 0, 0, 0]), __bomb(50, 7000)]}}); return [L1, L2].map(L => { const r = npcWave(mk(), L, 1000, [], {z: 0}); return [r.capLow, r.clear]; }); }""".replace('STILL_', json.dumps(STILL)), [cap, [C1, A, B], [C1, C2]])
+        o = oracle([{'id': 'b', 'capacity': 1000.0, 'rechargeMs': 300000, 'drains': [[5000, 60.0, 4, True, 1e12, False]], 'start': 1000.0, 'reload': True, 'tMaxMs': 30000, 'ends': True}])['b']
+        if abs(q[0][0] - o['capLow']) > 1e-6 or q[1][0] != 1000: out.append(f'the capacitor with bombs for 20 s ({o["capLow"]} in pyfa), and untouched with nothing in reach: {q}')
+    # 23. the kill order
+    if 'orders' in parts:
+        r = ev("""() => { const y = __mk({}), b = __mk({pt: STILL_, app: {weapons: [__bomb(50, 7500)]}}), L = [], T = {}; let std = true;
+          for(const s of whCs.data.sites) s.w.forEach((w, k) => { const O = npcLines(y, w, s.rand, (s.whole || []).includes(k), whCsShip), n = (l) => l.reduce((a, x) => a + x[1], 0); if(JSON.stringify(O.std) !== JSON.stringify(whCsOrder(w))) std = false;
+            if(n(O.move) + n(O.last) !== n(w)) L.push(s.n); T[`${s.n}|${s.c}|${k + 1}`] = [n(O.last), n(w.filter(l => l[3]))]; });
+          const cs = whCs.data.sites.find(s => s.n === 'Core Garrison'), g = npcLines(b, cs.w[1], 0, false, whCsShip); return [std, L, T, [g.last, cs.w[1].filter(l => l[3])]]; }""".replace('STILL_', json.dumps(STILL)))
+        if not r[0] or r[1]: out.append(f'the standard order is whCsOrder and no ship is lost: {r[0]}, {r[1]}')
+        rand = {(s['n'], s['c']) for s in DATA['sites'] if s.get('rand')}
+        for k, (last, tr) in r[2].items():
+            n, c, w = k.split('|'); lines = sum(1 for l in next(s for s in DATA['sites'] if s['n'] == n and str(s['c']) == c)['w'][int(w) - 1] if l[3])
+            want = 0 if (n, int(c)) in rand else tr if (n, w) == ('The Line', '2') else lines
+            if last != want: out.append(f'{n} wave {w}: {last} trigger ships last, want {want} of {tr}')
+        if r[3][0] != r[3][1]: out.append(f'bombs that reach the trigger keep all of it last: {r[3]}')
+        # each ship its own wave line; scramblers first; a wave of 7 lines: the shorter search against every order
+        r = ev("""() => { const y = __mk({pt: STILL_, app: {weapons: [__gun([300, 300, 300, 300])]}, armor: 5e4}), o = [];
+          for(const s of whCs.data.sites) s.w.forEach((w, k) => { const O = npcLines(y, w, s.rand, false, whCsShip); if(O.move.length < 6) return; const run = (rows) => npcWave(y, npcList(rows, whCsShip), 0, [], {z: 1}); let all = null, n = 0;
+            for(const p of npcPerms(O.move)){ if(p.some((l, i) => i && whCsShip(l[2]).scr && !whCsShip(p[i - 1][2]).scr)) continue; n++; const x = run(npcRows([...p, ...O.last])); if(!all || npcLess(x, all)) all = x; }
+            let m = 0; const b = npcBestOrder(O.move, O.last, whCsShip, (rows) => { m++; return run(rows); }); o.push([s.n, k + 1, n, m, npcRank(all), npcRank(b.x), b.rows.findIndex(l => !whCsShip(l[2]).scr) >= b.rows.filter(l => whCsShip(l[2]).scr && !l[3]).length]); }); return o; }""".replace('STILL_', json.dumps(STILL)))
+        if len(r) < 3 or any(abs(x[4][1] - x[5][1]) > 0.5 or x[4][0] != x[5][0] or not x[6] for x in r) or max(x[3] for x in r) > 150: out.append(f'the shorter search (6 or more lines) finds the best order, scramblers first, in under 150 runs: {r}')
+        # a repairer first ends it sooner than the standard order (a neut first); a difference under 10% changes nothing
+        r = ev("""([N, R, T]) => [T, Object.assign({}, R, {rr: 8})].map((x, i) => { const y = __mk({pt: STILL_, app: {weapons: [__gun([100, 0, 0, 0])]}}), S = i ? [N, x, T] : [N, R, T], old = whCs.data; whCs.data = {ships: S}; const q = npcSite(y, {w: [[[1, 1, 0, 0], [1, 1, 1, 0], [1, 1, 2, 1]]]}, (k) => S[k], 'fit')[0]; whCs.data = old;
+          return [q.rows.map(l => l[2]), q.clear, q.std ? q.std.clear : null]; })""".replace('STILL_', json.dumps(STILL)), [npc('N', 1000, 20000, 1, neut=5), npc('R', 1000, 20000, 2, rr=60), npc('T', 1000, 20000, 3)])
+        if r[0] != [[1, 0, 2], 30, 45] or r[1][0] != [0, 1, 2] or r[1][2] is not None: out.append(f'the repairer first (30 s, 45 in the standard order); not for under 10%: {r}')
+    # 24. ammo
+    if 'ammo' in parts:
+        X, Y, Z = npc('X', 1000, 20000, 1), npc('Y', 1000, 20000, 2), npc('Z', 1000, 20000, 3); X['L'][1][1] = [1, 1, 0, 0]; Y['L'][1][1] = [0, 0, 1, 1]; Z['L'][1][1] = [1, 1, 0.8, 0.8]
+        r = ev("""([X, Y, Z]) => { const E = __ammo(11, [100, 0, 0, 0], 20), K = __ammo(12, [0, 0, 100, 0], 10), K2 = __ammo(13, [0, 0, 96, 0], 10); const mk = (l, reload) => __mk({pt: STILL_, reload: [reload], cands: {groups: [{weaponTypeId: 1, name: 'G', options: l}]}, si: {capacity: 1e4, rechargeMs: 1e6, best: [[1000, 15, 0, false, 0, false], [1000, 1, 0, false, 0, false]], who: [{tid: 1}, {tid: 5}]}, app: {weapons: [__gun([9, 9, 9, 9])]}});
+          const go = (l, S, reload) => { const q = npcSite(mk(l, reload), {w: [S.map((s, i) => [1, 1, i, i === S.length - 1 ? 1 : 0])]}, (k) => S[k], 'std')[0]; return [q.sets[0].map(o => o.chargeTypeId), q.clear === undefined ? null : q.clear]; };
+          const y = mk([E, K], 0); return [go([E, K], [X, Y], 0), go([E, K], [X, Y], 10), go([E, K], [Z, Z], 0), go([K, K2], [Y, Y], 0), npcGunSi(y, [[E]]).best.map(d => d[1]), npcGunSi(y, [[K]]).best.map(d => d[1]), npcGunSi(y, [[E, K]]).best.map(d => d[1])]; }""".replace('STILL_', json.dumps(STILL)), [X, Y, Z])
+        if r[:4] != [[[11, 12], 20], [[11, 12], 30], [[11], 20], [[12], 20]]: out.append(f'two ammos only where one can\'t do it, the swap\'s 10 s counted; else the best one: {r[:4]}')
+        if r[4:] != [[20, 1], [10, 1], [20, 1]]: out.append(f'the capacitor takes the named ammo\'s need (of two the higher), other drains as they were: {r[4:]}')
+        c = ev("""() => { const m = (id, em, th, ki, ex, o) => ({type_id: id, dogma_attributes: Object.entries(Object.assign({114: em, 118: th, 117: ki, 116: ex}, o)).map(([a, v]) => ({attribute_id: Number(a), value: v}))}), M = {654: 40, 653: 100, 37: 5000, 281: 5000};
+          return [whFcCut([m(1, 100, 0, 0, 0, M), m(2, 0, 0, 100, 0, M), m(3, 0, 0, 90, 0, M), m(4, 0, 100, 0, 0, M)]).map(t => t.type_id), whFcCut([m(5, 50, 20, 0, 0, {120: 1}), m(6, 40, 20, 0, 0, {120: 1}), m(7, 30, 20, 0, 0, {120: 1.5}), m(8, 20, 50, 0, 0, {120: 1})]).map(t => t.type_id)]; }""")
+        if c != [[1, 2, 4], [5, 7]]: out.append(f'the cut keeps each missile damage type, and of the guns\' ammo the ones nothing beats: {c}')
     return out
 
 def fit_cases(b, html, parts, errs, data=None):
@@ -360,7 +431,7 @@ def fit_cases(b, html, parts, errs, data=None):
           return {snap: JSON.stringify([si.best, si.bestWho]), top: ae[ae.length - 1], ammo: y.ammo && y.ammo.name, you: (document.querySelector('.wh-cs-you') || {}).textContent,
             est: k >= 0 ? si.best[k][1] : null, mine: j >= 0 ? y.si.best[j][1] : null, sb: si.bestWho.filter(w => w.grp === 'Smart Bomb').length,
             prop: si.bestWho.filter(w => w.grp === 'Propulsion Module').length, left: y.si.who.filter(w => w.grp === 'Smart Bomb' || w.grp === 'Propulsion Module').length,
-            n: [si.best.length, y.si.best.length], note: whFcNoteTxt(y)}; }""")
+            n: [si.best.length, y.si.best.length], sbs: y.pulsed.sb.filter(x => x[0] > 0 && x[1] > 0).length, note: whFcNoteTxt(y)}; }""")
         if 'cargo' in parts:
             tid = next(int(k) for k in SDE.types if SDE.name(k) == p['top']['name'])
             bonus = {SDE.aname(x['attributeID']): x['value'] for x in SDE.td[str(tid)]['dogmaAttributes']}.get('capNeedBonus', 0)
@@ -368,13 +439,13 @@ def fit_cases(b, html, parts, errs, data=None):
             if not (p['est'] and p['mine'] and abs(p['mine'] / p['est'] - (1 + bonus / 100)) < 1e-9 and bonus != 0): out.append(f'the guns\' capacitor need with {p["top"]["name"]} (capNeedBonus {bonus}): {p["mine"]} against the estimate\'s {p["est"]}')
         if 'pulsed' in parts:
             if not (p['sb'] == 2 and p['prop'] == 1 and p['left'] == 0 and p['n'][0] - p['n'][1] == 3): out.append(f'the smartbombs and MWD off the guide\'s capacitor: {p["sb"]} smartbombs, {p["prop"]} prop, {p["left"]} left, {p["n"]}')
-            if 'Not counted on the capacitor: 2 smartbombs, your microwarpdrive.' not in p['note']: out.append(f'the note names them: {p["note"]!r}')
+            if 'Not counted on the capacitor: your microwarpdrive.' not in p['note'] or p['sbs'] != 2: out.append(f'the note names them: {p["note"]!r}')
             if ev("() => { const si = whFcYou().est.capacitor.simInputs; return JSON.stringify([si.best, si.bestWho]); }") != p['snap']: out.append('the estimate\'s own best and bestWho must be unchanged')
     # 17. never over raw
     if 'cap15' in parts:
         for nm in ('Gila', 'Rattlesnake', 'Vexor', 'Paladin'):
             pick(pg, 'c3', DATA['sites'][[s['c'] for s in DATA['sites']].index(3)]['n']); menu_pick(pg, nm); wait_fit(pg)
-            q = ev("""() => { const y = whFcYou(); let hi = 0, lo = 9, at = ''; for(const s of whCs.data.sites) for(const w of s.w){ const L = npcShips(w, whCsShip), l = npcSum(Object.values(npcInc(y, L))) / npcSum(L.map(x => npcSum(x.dt)));
+            q = ev("""() => { const y = whFcYou(); let hi = 0, lo = 9, at = ''; for(const s of whCs.data.sites) for(const w of s.w){ const L = npcList(w, whCsShip), l = npcSum(Object.values(npcInc(y, L))) / npcSum(L.map(x => npcSum(x.dt)));
               if(l > hi){ hi = l; at = s.n; } lo = Math.min(lo, l); } return [hi, lo, at]; }""")
             if not (0 < q[1] <= q[0] <= 1.015): out.append(f'{nm}: the share that lands runs {q[1]} to {q[0]} ({q[2]}), at most 1.015 of raw')
             if nm == 'Gila' and not q[1] < 0.8: out.append(f'a Gila on its afterburner should take less than raw somewhere: {q}')
@@ -429,7 +500,7 @@ def fit_cases(b, html, parts, errs, data=None):
                 if abs(l - w) > 1e-6 * w: out.append(f'wave {k + 1} on the Paladin: {l} lands, the port {w}')
                 if (', all of it lands' in L[k]) != (w >= 0.97 * r): out.append(f'wave {k + 1}: {L[k]!r}, {w / r:.3f} of raw lands')
             if not any(', all of it lands' in x for x in L[:n]) or any('land' in x for x in L[n:]): out.append(f'a still Paladin takes all of it in some wave, and escalations say nothing: {L}')
-            if not q['note'].startswith('Their damage counts signature, speed and range; yours is raw.') or 'you pulse' in q['note']: out.append(f'the note: {q["note"]!r}')
+            if not q['note'].startswith('Counts what lands both ways: signature, speed and range.') or 'you pulse' in q['note']: out.append(f'the note: {q["note"]!r}')
             some = 0
             c3 = next(s for s in DATA['sites'] if s['n'] == 'Solar Cell'); pg.click('[data-wh-cs-view="site"]'); pick(pg, 'c3', 'Solar Cell'); menu_pick(pg, 'Gila'); wait_fit(pg); pg.click('[data-wh-cs-view="trig"]'); pg.wait_for_timeout(100)
             g = ev("() => { const y = whFcYou(), m = npcMe(y, []); return [m.speed, m.sig, m.radius, y.prop, [...document.querySelectorAll('.wh-cs-wh span')].map(x => x.textContent)]; }")
@@ -445,12 +516,112 @@ def fit_cases(b, html, parts, errs, data=None):
                 if n != far_[0]: out.append(f'a plural name opens that Sleeper: {n!r}, want {far_[0]!r}')
             pg.click('[data-wh-cs-view="site"]'); pick(pg, 'c5', site); menu_pick(pg, 'Rattlesnake'); wait_fit(pg); r = ev("() => (document.querySelector('[data-wh-cs-bare]') || {}).textContent || ''")
             if not r.startswith('Your missiles barely hit the ') or 'guns' in r: out.append(f'a missile ship\'s line says missiles: {r!r}')
+    # 21, 23 to 26. a Paladin in Bastion with three crystals: the page's own presses
+    if set(parts) & {'yours', 'lineup', 'step', 'more'}:
+        out += yours_cases(pg, parts)
     # 10. 1440 px with a fit open
     if 'layout' in parts:
         sw = ev("() => [document.documentElement.scrollWidth, innerWidth]")
         if sw[0] > sw[1]: out.append(f'1440 px: sideways scroll {sw}')
     ctx.close()
     return out
+
+CRYSTALS = "[Paladin, three crystals]\nLarge Armor Repairer II\nLarge Armor Repairer II\nMultispectrum Energized Membrane II\nMultispectrum Energized Membrane II\nHeat Sink II\nCapacitor Power Relay II\nCapacitor Power Relay II\n\nCap Recharger II\nCap Recharger II\nCap Recharger II\nCap Recharger II\n\nMega Pulse Laser II, Conflagration L\nMega Pulse Laser II, Conflagration L\nMega Pulse Laser II, Conflagration L\nMega Pulse Laser II, Conflagration L\nBastion Module I\nImperial Navy Large EMP Smartbomb\nImperial Navy Large EMP Smartbomb\n\nLarge Capacitor Control Circuit II\nLarge Capacitor Control Circuit II\n\n\nHammerhead II x5\n\nScorch L x4\nImperial Navy Multifrequency L x4\n"
+def paste(pg, eft):
+    menu_pick(pg, 'Paste'); pg.fill('[data-wh-cs-paste]', eft); pg.click('[data-wh-cs-use]'); wait_fit(pg)
+TRIG = "() => [...document.querySelectorAll('.wh-cs-w')].map(w => ({t: w.textContent, rows: [...w.querySelectorAll('li')].map(l => l.textContent)}))"
+STEP = """(dt) => { const you = whFcYou(), bad = []; let n = 0;   // written apart from npcFight: small steps, plain loops
+  for(const s of whCs.data.sites) npcSite(you, s, whCsShip, 'fit').forEach((r, k) => { const L = npcList(r.rows, whCsShip), F = npcFight(you, L, r.sets, r); n++;
+    const S = L.map((x, j) => ({s: x, hp: x.L.map(l => l[0]), b: npcBombOn(you, x), last: j >= L.length - r.z, dead: null})); let t = 0, prev = null, free = [], end = Infinity;
+    while(t < 3600){ const A = S.filter(x => x.dead === null); if(!A.length){ end = t; break; } const me = npcMe(you, A.map(x => x.s)); let g = null; for(const x of A) if(!x.b && !x.last){ g = x; break; } if(!g) for(const x of A) if(x.b){ g = x; break; } if(!g) g = A[0];
+      const on = A.some(x => x.b) && (!r.hold || !A.some(x => !x.b)), p = npcPick(you, me, g.s, r.sets); if(!prev) free = p.map(() => 0); else p.forEach((o, i) => { if(o !== prev[i] && you.reload[i] > 0.1) free[i] = t + you.reload[i]; }); prev = p;
+      const d = npcHit(you, me, g.s, p.map((o, i) => t < free[i] - 1e-9 ? null : o)), lay = (x) => x.hp[0] > 0 ? 0 : x.hp[1] > 0 ? 1 : 2;
+      for(const x of A){ const q = x.s.L[lay(x)][1]; let v = 0; DMG.forEach((e, i) => { if(x === g) v += d[e] * q[i]; if(on && x.b) v += x.b[e] * q[i]; }); x.hp[lay(x)] -= v * dt; }
+      const H = A.filter(x => x.hp[0] <= 0 && x.hp[1] > 0 && x.hp[1] < x.s.L[1][0]); for(const x of H) x.hp[1] += x.s.rep * dt; for(const y of A) if(y.s.rr){ const h = H.filter(x => x !== y); for(const x of h) x.hp[1] += y.s.rr / h.length * dt; } for(const x of H) x.hp[1] = Math.min(x.hp[1], x.s.L[1][0]);
+      t += dt; for(const x of A) if(x.hp[2] <= 0) x.dead = t; }
+    const e = F.stuck ? Infinity : F.end; if(e !== end && !(Math.abs(e - end) <= Math.max(0.3, end * 0.01))) bad.push([s.n, k + 1, e, end]); }); return [n, bad.slice(0, 4)]; }"""
+def yours_cases(pg, parts):
+    out = []; ev = pg.evaluate
+    site = 'Core Garrison'; S5 = next(s for s in DATA['sites'] if s['n'] == site and s['c'] == 5)
+    pick(pg, 'c5', site); paste(pg, CRYSTALS)
+    if 'yours' in parts:
+        q = ev("""() => { const y = whFcYou(), me = npcMe(y, []), G = y.cands.groups[0].options, nd = Object.assign({}, y, {memo: new Map(), est: Object.assign({}, y.est, {application: Object.assign({}, y.est.application, {drones: []})})});
+          return {r: me.radius, v: me.speed, o: G.map(o => ({n: o.name, w: [o.aw.optimal, o.aw.falloff, o.aw.tracking, o.aw.optimalSigRadius], d: DMG.map(d => o.aw.typeDps[d] || 0), cap: o.capNeed})), hit: whCs.data.ships.map(s => G.map(o => DMG.map(d => npcHit(nd, me, s, [o])[d])))}; }""")
+        if len(q['o']) != 3 or q['v'] != 0: out.append(f'the made-up Paladin: three crystals, still in Bastion: {q["o"]}')
+        bon = {o['n']: ccp(next(int(k) for k in SDE.types if SDE.name(k) == o['n'])).get('capNeedBonus', 0) for o in q['o']}; base = [o['cap'] / (1 + bon[o['n']] / 100) for o in q['o']]
+        if max(base) - min(base) > 1e-9 * max(base) or len(set(bon.values())) < 2: out.append(f'each crystal\'s capacitor need is one shot times its own capNeedBonus {bon}: {[o["cap"] for o in q["o"]]}')
+        for s, H in zip(S, q['hit']):
+            a = ccp(s['id']); d = a.get('entityFlyRange', 0) or 30000
+            for o, g in zip(q['o'], H):
+                m = turret(*o['w'], d, 0, q['r'], a.get('entityCruiseSpeed', 0), 90, SDE.types[str(s['id'])]['radius'], a['signatureRadius'])
+                if any(abs(x - y * m) > 1e-5 * max(1, y * m) for x, y in zip(g, o['d'])): out.append(f'{o["n"]} on {s["n"]}: {g}, the port {[y * m for y in o["d"]]}'); break
+        r = ev("""([s]) => { const g = {kind: 'turret', optimal: 3000, falloff: 2000, tracking: 100, optimalSigRadius: 100, typeDps: {em: 100, therm: 0, kin: 0, exp: 0}, weaponTypeId: 1}, f = (o) => { const y = __mk(Object.assign({app: {weapons: [g]}}, o)); return npcHit(y, npcMe(y, [s]), s, []).em; };
+          return [f({pt: {v: 50, sig: 125, r: 150}}), f({pt: {v: 50, sig: 125, r: 150, on: {v: 800, sig: 125}}, prop: 'afterburner'})]; }""", [npc('far', 1000, 19000, 1)])
+        if not (r[0] < 1 and r[1] > 95): out.append(f'3 km guns on a ship at 19 km: nothing when slower, all when faster: {r}')
+        pick(pg, 'c5', site, 'trig'); T = ev(TRIG); R = ev("() => whFcRun(whCsPicked()).map(r => ({hold: r.hold, rows: r.rows, std: r.std ? [r.std.clear || null] : null, sets: r.sets[0].map(o => o.name), clear: r.clear === undefined ? null : r.clear}))")
+        for k, (t, r) in enumerate(zip(T, R)):
+            if ('Hold your smartbombs until the others are dead: they kill the trigger.' in t['t']) != r['hold'] or r['hold'] != (k == 1): out.append(f'wave {k + 1}: the bombs held only in wave 2, whose trigger they reach: {r["hold"]}')
+            if f'Ammo: {r["sets"][0]}' not in t['t'] and not (len(r['sets']) == 2 and f'Ammo: {r["sets"][1]}, and {r["sets"][0]} for the ' in t['t']): out.append(f'wave {k + 1}: its ammo {r["sets"]}: {t["t"][:260]!r}')
+            if len(t['rows']) != len(r['rows']): out.append(f'wave {k + 1}: the rows are the order\'s')
+        if not any(len(r['sets']) == 2 for r in R[:4]): out.append(f'the case needs a wave with two ammos: {[r["sets"] for r in R]}')
+        x = ev("""() => { const you = whFcYou(), s = whCsPicked(); let cap = you.si.capacity; const one = npcOneOff(you); return whFcRun(s).map(r => { const q = npcRunWave(you, one, npcList(r.rows, whCsShip), cap, r.sets, r), o = [q.clear === r.clear, q.capLow === r.capLow]; cap = r.capEmpty !== null ? 0 : r.cap; return o; }); }""")
+        if not all(all(y) for y in x): out.append(f'each wave\'s result is a run with exactly the ammo and order named: {x}')
+        if ev("() => [...document.querySelectorAll('.wh-cs-w')].some(w => /Ammo:/.test(w.textContent) && /capital escalation/.test(w.textContent))"): out.append('escalations get no ammo line')
+    if 'lineup' in parts:   # the setting, its words, a reload
+        pick(pg, 'c5', 'Core Stronghold', 'trig'); on = "() => [...document.querySelectorAll('[data-wh-cs-ord]')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.whCsOrd).join()"
+        a = [ev(on), ev(TRIG), ev("() => whFcRun(whCsPicked()).map(r => r.std ? [r.clear, r.std.clear] : null)")]
+        w = next((k for k, x in enumerate(a[2]) if x), None)
+        if a[0] != 'fit' or w is None: out.append(f'starts on For your fit, with a wave changed: {a[0]}, {a[2]}')
+        else:
+            c, s_ = a[2][w]; m = f'Order changed for your fit; in the standard order it takes {int(round(s_)) // 60}:{int(round(s_)) % 60:02d}.'
+            if m not in a[1][w]['t'] or not c < 0.9 * s_: out.append(f'the changed wave says so and is over 10% sooner ({c}, {s_}): {a[1][w]["t"][:200]!r}')
+        if any(('Order changed' in x['t']) != bool(y) for x, y in zip(a[1], a[2])): out.append('only a changed wave says so')
+        pg.click('[data-wh-cs-ord="std"]'); pg.wait_for_timeout(150); b_ = [ev(on), ev(TRIG)]
+        want = ev("() => whCsPicked().w.map(w => whCsOrder(w).map(l => whCsShip(l[2]).n))")
+        if b_[0] != 'std' or any('Order changed' in x['t'] for x in b_[1]) or any([n in r for n, r in zip(ns, x['rows'])] != [True] * len(ns) or len(ns) != len(x['rows']) for ns, x in zip(want, b_[1])): out.append(f'Standard is today\'s order: {[x["rows"] for x in b_[1]][:2]}')
+        if ev("() => localStorage.getItem('tvWhCsOrder')") != '{"v":1,"ord":"std"}': out.append(f'the setting is kept: {ev("() => localStorage.getItem(`tvWhCsOrder`)")}')
+        ev("() => { whCs.ord = null; whCsPaint(); }"); k1 = ev(on); ev("() => { localStorage.setItem('tvWhCsOrder', '[7'); whCs.ord = null; whCsPaint(); }"); k2 = ev(on)
+        if [k1, k2] != ['std', 'fit']: out.append(f'read back from the browser, unreadable: For your fit: {k1}, {k2}')
+        ev("() => localStorage.removeItem('tvWhCsOrder')"); menu_pick(pg, 'Your DPS') if pg.locator('[data-wh-cs-fit]').count() else (pg.click('[data-wh-cs-view="site"]'), menu_pick(pg, 'Your DPS'))
+        pg.click('[data-wh-cs-view="trig"]'); pg.wait_for_timeout(100)
+        if pg.locator('[data-wh-cs-ord]').count() or not ev("() => document.querySelector('.wh-cs-det').textContent").count('Kill order: scram, web and neut first'): out.append('with Your DPS: no setting, the standard order\'s line')
+        pg.click('[data-wh-cs-view="site"]'); paste(pg, CRYSTALS)
+    if 'step' in parts:
+        for eft in (CRYSTALS, RATTLE.replace('Scourge Fury Cruise Missile\n\nLarge', 'Scourge Fury Cruise Missile\n\nLarge') + '\nScourge Precision Cruise Missile x100\n'):
+            paste(pg, eft); n, bad = ev(STEP, 0.02)
+            if n < 150 or bad: out.append(f'the kills against a 0.02 s step simulation ({n} waves): {bad}')
+        paste(pg, CRYSTALS)
+    if 'more' in parts:
+        pick(pg, 'c5', site); paste(pg, CRYSTALS.replace('Scorch L x4\n', ''))
+        V = "() => JSON.stringify([document.querySelector('[data-wh-cs-res]').textContent, whFcRun(whCsPicked()).map(r => [r.clear, r.dead, r.cap, r.sets.map(l => l.map(o => o.name))])])"
+        v0 = ev("() => { const p = whCsPicked(), R = npcSite(whFcYou(), p, whCsShip, 'fit'); return JSON.stringify([whFcVerdict(p, whFcYou(), R), R.map(r => [r.clear, r.dead, r.cap, r.sets.map(l => l.map(o => o.name))])]); }")
+        pg.wait_for_function("() => whFcRun(whCsPicked()).bring", timeout=60000); pg.wait_for_timeout(200)
+        m = ev("() => [...document.querySelectorAll('.wh-cs-you .wh-cs-yw')].map(x => x.textContent)"); tag = ev("() => [...document.querySelectorAll('.wh-cs-you .wh-cs-yw .wh-sc')].map(x => x.className)")
+        if m != ['Not in your fitScorch L would get you through wave 4.'] or tag != ['wh-sc d-mid']: out.append(f'the Site view names the ammo that isn\'t aboard, amber: {m}, {tag}')
+        if ev(V) != v0: out.append(f'the verdict and times don\'t count on it: {v0[:200]} / {ev(V)[:200]}')
+        pg.click('[data-wh-cs-view="trig"]'); t = ev(TRIG)[3]['t']; c = ev("() => { const R = whFcRun(whCsPicked()); return [R[3].bring === undefined, R.bring[3][1].clear, whFcYou().cands.groups[0].options.map(o => o.name).includes('Scorch L')]; }")
+        if f'Not in your fitScorch L would finish this wave in about {int(round(c[1])) // 60}:{int(round(c[1])) % 60:02d}. Nothing you brought can.' not in t or c[2] or 'Ammo: Scorch' in t: out.append(f'wave 4: the line, apart from "Ammo:": {t[:330]!r}')
+        if 'you barely hit the Sleepless Keepers at 65 km' not in t: out.append(f'why wave 4 can\'t be finished: {t[:200]!r}')
+        pg.click('[data-wh-cs-view="site"]'); paste(pg, CRYSTALS); pg.wait_for_function("() => whFcRun(whCsPicked()).bring", timeout=60000)
+        if ev("() => Object.values(whFcRun(whCsPicked()).bring).some(x => whFcYou().cands.groups[0].options.some(o => o.name === x[0]))"): out.append('never ammo that\'s aboard')
+    return out
+
+def refused_case(b, html, errs):   # 25: ESI refuses the ammo lookups of a fit already worked out; then ESI down
+    out = []; ctx, pg, hits = start(b, html, 1440, errs); ev = pg.evaluate
+    ev(SEED, 'c5'); pg.wait_for_timeout(150); open_sites(pg); pick(pg, 'c5', 'Core Garrison'); menu_pick(pg, 'Your DPS')
+    ready = "async ([eft, name]) => { window[name] = await whFcReady((await buildFitFromEft(eft)).f); }"; run_async(pg, ready, [CRYSTALS, '__f1']); run_async(pg, ready, [CRYSTALS, '__f2'])
+    n = {'t': 0}
+    def no(r): n['t'] += 1; r.fulfill(status=500, headers={'access-control-allow-origin': '*'}, body='{"error":"no"}')
+    pg.route(re.compile(r'https://esi\.evetech\.net/.*/universe/(types|groups)/.*'), no)
+    show = "(name) => { whCs.fit = 'paste'; whFcSet(window[name]); whCsPaint(); }"; note = "() => [...document.querySelectorAll('[data-wh-cs-more]')].map(x => x.textContent).join('|')"
+    ev(show, '__f1'); pg.wait_for_function("() => whFcRun(whCsPicked()).bring", timeout=20000); pg.wait_for_timeout(300); a, t = n['t'], ev(note)
+    if not 1 <= a <= 8 or t.count('(WH-08)') != 1 or 'Pick your fit again to retry.' not in t: out.append(f'ESI refusing: the first refusal stops the rest (at most the 8 in the air) and says WH-08 once: {a} requests, {t!r}')
+    if 'Holds every wave' not in ev(YOU): out.append(f'the verdict stands without it: {ev(YOU)[:160]!r}')
+    pg.click('[data-wh-cs-view="trig"]'); pg.click('[data-wh-cs-ord="std"]'); pg.wait_for_timeout(200); pg.click('[data-wh-cs-view="site"]'); pick(pg, 'c5', 'Core Stronghold'); pg.wait_for_timeout(500)
+    if n['t'] != a: out.append(f'no second try on later paints, orders or sites: {a}, then {n["t"]}')
+    ev("() => { esiDown.on = true; }"); ev(show, '__f2'); pg.wait_for_function("() => whFcRun(whCsPicked()).bring", timeout=20000); pg.wait_for_timeout(300)
+    if n['t'] != a or 'ESI is down' not in ev(note): out.append(f'ESI down: nothing asked, and said: {n["t"] - a} requests, {ev(note)!r}')
+    ctx.close(); return out
 
 def phone_case(b, html, errs):
     out = []
@@ -464,6 +635,8 @@ def phone_case(b, html, errs):
     if not m or m[0] < 0 or m[1] > m[4] + 0.5 or m[2] < 0 or m[3] > m[5] + 0.5: out.append(f'390 px: the menu inside the window {m}')
     pg.click('.ctx-menu [data-ctx-i="1"]'); wait_fit(pg)   # the fit in use again (closes the menu; Escape would shut the pop-up too)
     pg.click('[data-wh-cs-view="trig"]'); pg.wait_for_timeout(120)
+    tall = ev("() => [...document.querySelectorAll('[data-wh-cs-ord]')].map(b => b.getBoundingClientRect().height)")   # 122
+    if len(tall) != 2 or min(tall) < 43.5: out.append(f'390 px: the kill order\'s buttons {tall}')
     if ev("() => document.querySelectorAll('.wh-cs-yw').length") < 1: out.append('390 px: the Triggers view has the You lines')
     sw = ev("() => [document.documentElement.scrollWidth, innerWidth, ...(q => [q.scrollWidth, q.clientWidth])(document.querySelector('.wh-pop[data-pop=\"sites\"]'))]")
     if sw[0] > sw[1] or sw[2] > sw[3] + 1: out.append(f'390 px: sideways scroll {sw}')
@@ -488,12 +661,13 @@ def esi_case(b, html, errs):
     return out
 
 PARTS = ('kill', 'order', 'cap', 'verdict', 'oneoff', 'vast', 'gas', 'picker', 'drones', 'mwd', 'cargo', 'pulsed', 'layout',
-         'lands', 'webs', 'closer', 'words', 'cap15', 'drugs', 'bare', 'lines')
-def cases(b, html, parts=PARTS + ('phone', 'esi'), data=None):
+         'lands', 'webs', 'closer', 'words', 'cap15', 'drugs', 'bare', 'lines', 'bombs', 'orders', 'ammo', 'yours', 'lineup', 'step', 'more')
+def cases(b, html, parts=PARTS + ('phone', 'esi', 'refused'), data=None):
     errs = []
     out = fit_cases(b, html, parts, errs, data) if set(parts) & set(PARTS) else []
     if 'phone' in parts: out += phone_case(b, html, errs)
     if 'esi' in parts: out += esi_case(b, html, errs)
+    if 'refused' in parts: out += refused_case(b, html, errs)
     return out, errs
 
 # 121: a data file with the chase speed as the orbit speed, and one with the missile types' own explosion (no Sleeper multipliers)
@@ -505,9 +679,9 @@ for _s in PLAIN['ships']:
 GAS_FIRST = copy.deepcopy(DATA); _seen = set()
 GAS_FIRST['sites'] = [s for s in GAS_FIRST['sites'] if s['k'] != 'g' or not (s['n'] in _seen or _seen.add(s['n']))]
 MUTANTS = [   # (name, [(old, new), ...], parts)
-    ('no remote repairs in the kill time', [("net = eff - (k === 1 ? s.rep + rr : 0);", "net = eff - (k === 1 ? s.rep : 0);")], ('kill',)),
-    ('damage constant for the whole wave', [("const dead = npcTankRun(def, st, npcInc(you, seg[i].alive),", "const dead = npcTankRun(def, st, npcInc(you, ships),")], ('order',)),
-    ('the capacitor restarted full each wave', [("    cap = r.capEmpty !== null ? 0 : r.cap;\n", "    cap = you.si ? you.si.capacity : 0;\n")], ('cap',)),
+    ('no remote repairs in the kill time', [("d -= x.s.rep; if(hurt[i]) alive", "d -= x.s.rep; if(false) alive")], ('kill',)),
+    ('damage constant for the whole wave', [("dead = npcTankRun(def, st, npcInc(you, g.alive),", "dead = npcTankRun(def, st, npcInc(you, ships),")], ('order',)),
+    ('the capacitor restarted full each wave', [("    cap = r.capEmpty !== null ? 0 : r.cap; return r;\n", "    cap = you.si ? you.si.capacity : 0; return r;\n")], ('cap',)),
     ('neuts all wave (reload off)', [("{start, reload: true, ends: true}", "{start, reload: false, ends: true}")], ('cap',)),
     ('drones left out', [("droneDps += d.dps; if(drones) add(d.typeDps);", "droneDps += d.dps;")], ('drones',)),
     ('the verdict reporting a wave after the stop', [("upto = bad < 0 ? R : R.slice(0, bad + 1), out = [];", "upto = R, out = [];")], ('verdict',)),
@@ -520,7 +694,7 @@ MUTANTS = [   # (name, [(old, new), ...], parts)
                                 ("if(!whCs.fitBusy && pick !== 'paste' && whCs.fitTried !== pick) whFcLoad();", "if(!whCs.fitBusy && pick !== 'paste') whFcLoad();")], ('esi',)),
     ('Vast\'s wave 2 not said', [("if(s.unk && bad < 0) out.push", "if(false) out.push")], ('vast',)),
     # 121
-    ('their webs never lifted', [("const dead = npcTankRun(def, st, npcInc(you, seg[i].alive),", "const dead = npcTankRun(def, st, ((me) => { const o = {em: 0, therm: 0, kin: 0, exp: 0}; for(const s of seg[i].alive) npcLands(you, me, s).forEach((x, j) => { o[DMG[j]] += x; }); return o; })(npcMe(you, ships)),")], ('webs',)),
+    ('their webs never lifted', [("dead = npcTankRun(def, st, npcInc(you, g.alive),", "dead = npcTankRun(def, st, ((me) => { const o = {em: 0, therm: 0, kin: 0, exp: 0}; for(const s of g.alive) npcLands(you, me, s).forEach((x, j) => { o[DMG[j]] += x; }); return o; })(npcMe(you, ships)),")], ('webs',)),
     ('webs ignored', [("alive.filter(s => s.a && s.a[5] && s.a[2] <= s.a[5])", "alive.filter(s => false)")], ('webs',)),
     ('an MWD counted as on', [("dmgTargetObj(pt, you.prop === 'afterburner', 1)", "dmgTargetObj(pt, !!you.prop, 1)")], ('webs',)),
     ('one direction only', [("angs = me.speed > 0 ? NPC_ANG : [0];", "angs = [90];")], ('lands',)),
@@ -529,8 +703,31 @@ MUTANTS = [   # (name, [(old, new), ...], parts)
     ('a second drug for one slot', [("if(b === null || used.has(b) || PYFA", "if(b === null || PYFA")], ('drugs',)),
     ('modules set to "No charge" forgotten', [("f.droneStates || null, chgEngineOptions(f, x));\n  }\n  g.csDrugs", "f.droneStates || null, {fitSource: x.fitSource || null, mutated: x.mutated || null, fighterStates: f.fighterStates || null});\n  }\n  g.csDrugs")], ('drugs',)),
     ('a picked charge counted as aboard', [("if(f.inputOwn) g.inputOwn = take(f.inputOwn);", "g.inputOwn = null;")], ('drugs',)),
-    ('never closer than its orbit', [("if(me.speed > v) for(let n = 1; n < 25; n++)", "if(false) for(let n = 1; n < 25; n++)")], ('closer',)),
-    ('smartbomb reach ignored', [("w.kind === 'smartbomb' && w.maxRange >= s.a[2]", "w.kind === 'smartbomb'")], ('bare',)),
+    ('never closer than its orbit', [("if(me.speed > v) for(let n = 1; n < 25; n++) if(at(", "if(false) for(let n = 1; n < 25; n++) if(at(")], ('closer',)),
+    ('smartbomb reach ignored', [("w.kind === 'smartbomb' && w.maxRange >= s.a[2]", "w.kind === 'smartbomb'")], ('bombs',)),
+    # 122
+    ('your damage raw', [("  if(!me || !s.a) return you.out;\n", "  return you.out;\n")], ('yours',)),
+    ('your guns never closer', [("if(me.speed > v) for(let n = 1; n < 25; n++){ const x", "if(false) for(let n = 1; n < 25; n++){ const x")], ('yours',)),
+    ('bombs on one ship at a time', [("(x.bomb && on ? npcEff(x.bomb, r) : 0)", "(x.bomb && on && x === alive.find(y => y.bomb) ? npcEff(x.bomb, r) : 0)")], ('bombs',)),
+    ('bombs at once with the trigger in reach', [("on = alive.some(x => x.bomb) && (!o.hold || alive.every(x => x.bomb))", "on = alive.some(x => x.bomb)")], ('bombs',)),
+    ('bombs draining with nothing in reach', [("on = alive.some(x => x.bomb) && (!o.hold", "on = (!o.hold")], ('bombs',)),
+    ('the trigger shot before the ships in reach', [("alive.find(x => !x.bomb && !x.z) ||", "alive.find(x => !x.bomb) ||")], ('bombs',)),
+    ('each hurt ship gets every repair', [("d -= y.s.rr / hurt.filter((q, m) => q && m !== j).length;", "d -= y.s.rr;")], ('bombs',)),
+    ('the whole trigger type held back everywhere', [("keep = whole || trg.some", "keep = true || trg.some")], ('orders',)),
+    ('one trigger last where the next wave comes early', [("keep = whole || trg.some", "keep = trg.some")], ('orders',)),
+    ('scramblers anywhere in the order', [("const ok = (p) => p.every(", "const ok = (p) => true || p.every(")], ('orders',)),
+    ('any better order taken', [("npcWorth(f, r)) r = Object.assign(f, {std: r}); }", "npcLess(f, r)) r = Object.assign(f, {std: r}); }")], ('orders',)),
+    ('no second pass in the shorter search', [("for(let more = true; more;){ more = false;", "for(let more = false; more;){ more = false;")], ('orders',)),
+    ('the setting not kept', [("whPut(WH_CS_ORD_KEY, {v: 1, ord: whCs.ord});", "")], ('lineup',)),
+    ('"Order changed" with nothing changed', [("return (o ? `<div class=\"wh-cs-yw\">", "return (o || (o = r) ? `<div class=\"wh-cs-yw\">")], ('lineup',)),
+    ('an ammo swap takes no time', [("swap[g] = t + you.reload[g]; });", "swap[g] = 0; });")], ('ammo',)),
+    ('always two ammos', [("w = npcWorth(p.r, a.r) ? p : a;", "w = p;")], ('ammo',)),
+    ('the loaded ammo\'s capacitor for every ammo', [("return need.size ? Object.assign({}, you.si,", "return false ? Object.assign({}, you.si,")], ('ammo',)),
+    ('missiles cut by their total damage', [("(g(654, 0) > 0 ? dm : [npcSum(dm)])", "[npcSum(dm)]")], ('ammo',)),
+    ('ammo that isn\'t aboard counted in the verdict', [("  if(Object.keys(R.bring).length) whCsPaint();", "  for(const [k, x] of Object.entries(R.bring)) Object.assign(R[k], {stuck: undefined, dead: undefined}, x[1]); if(Object.keys(R.bring).length) whCsPaint();")], ('more',)),
+    ('every lookup asked after a refusal', [("if(bad || cache.has(id)) return;", "if(cache.has(id)) return;"), ("if(!bad) await get(id);", "await get(id);")], ('refused',)),
+    ('lookups while ESI is down', [("(esiDownNow() || bgEsiUse().wait > 0)", "false")], ('refused',)),
+    ('a failed lookup says nothing', [("R.bring = {}; R.bringErr = err;", "R.bring = {}; R.bringErr = '';")], ('refused',)),
     ('the wave line always raw', [("const on = !r ? '' : r.lands >= r.raw * 0.97 ?", "const on = !r ? '' : true ?")], ('lines',)),
 ]
 

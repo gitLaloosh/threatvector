@@ -5,6 +5,7 @@
 # E: 1st | 2nd capital escalation; T: N text = an action trigger after wave N; R: random = triggers are random; N: a note (our words)
 # A gas site's class is its group's range (1-4 Perimeter, 3-6 Frontier, 5-6 Core); G: its gas, type and units, in the page's order.
 # U: N = N more waves players report after the listed ones, their ships not reported.
+# K: N = all of wave N's trigger ships stay last (players report the next wave coming with one of them left); elsewhere only the last one does.
 SITE|1|a|Perimeter Ambush Point|8600000|2023-01-15
 W: 2 Vigilant Sentry Tower; 1 Emergent Escort; 1 Awakened Escort*
 W: 3 Emergent Patroller; 2 Awakened Escort*
@@ -22,6 +23,7 @@ SITE|1|a|The Line|10400000|2023-01-15
 W: 0-4 Emergent Patroller; 3 Emergent Watchman; 1 Awakened Watchman*
 W: 3 Emergent Escort; 2 Awakened Patroller*
 W: 5 Awakened Watchman
+K: 2
 N: wave 3 may spawn early (seen with all but one wave-2 trigger dead); wave 3 neuts hard: passive tank; site 100-150 km across, waves 70-90 km out
 SITE|1|d|Unsecured Perimeter Amplifier|10200000|2023-01-15
 W: 2 Awakened Patroller*
