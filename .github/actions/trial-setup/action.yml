@@ -10,8 +10,14 @@ runs:
       with: { node-version: "22" }
     - shell: bash
       run: |
-        pip install playwright==1.63.0 cryptography
+        pip install playwright==1.63.0 cryptography pillow
         python -m playwright install --with-deps chromium
+        # the build machine's text font (sizes in the checks were measured with it), and no core dump holding on to a tab a check crashes on purpose
+        sudo apt-get install -y -qq fonts-inter fonts-liberation fonts-dejavu-core > /dev/null
+        mkdir -p ~/.config/fontconfig
+        echo '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><match target="pattern"><test qual="any" name="family"><string>sans-serif</string></test><edit name="family" mode="prepend" binding="strong"><string>Inter</string></edit></match></fontconfig>' > ~/.config/fontconfig/fonts.conf
+        fc-cache -f; fc-match sans-serif; fc-match Arial
+        sudo sysctl -w kernel.core_pattern=core
         sudo mkdir -p /opt/pw-browsers
         sudo ln -sfn "$(python -c "from playwright.sync_api import sync_playwright as s
         with s() as p: print(p.chromium.executable_path)")" /opt/pw-browsers/chromium
