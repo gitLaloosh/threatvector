@@ -117,8 +117,8 @@ SERVER = 'shared maps server mutants (089)'   # a fast lint of nearly 3 minutes:
 # LISTS BEGIN (a change here has every check traced again: must_trace)
 # words about the work, and this runner: neither a page check nor the chain reads them (a name, or how a folder's names begin)
 NOT_INPUT = ('roadmap/', 'dscan-tool-history/', 'Claude outputs/', 'tools/check_ledger.md', 'tools/run_checks.py', 'tools/check_limits.json', 'tools/README.md', 'CLAUDE.md', 'LESSONS_LEARNED.md')
-_WORDS = ('.github/*', '.gitignore', '.gitattributes', 'DEVIATIONS.md', 'ERRORS.md', 'PYFA_CORE.md', 'NOTICE.md', '*/README.md', 'LICENSE', 'CNAME', 'regression_suite/*_findings_*', 'regression_suite/suspect_fits_*',
-          'regression_suite/role_bonus_drift_report_*', 'regression_suite/subcap_sweep_ship_details_*')   # METHODOLOGY.md isn't here: page checks read it
+_WORDS = ('.github/*', '.gitignore', '.gitattributes', 'DEVIATIONS.md', 'ERRORS.md', 'METHODOLOGY.md', 'PYFA_CORE.md', 'NOTICE.md', '*/README.md', 'LICENSE', 'CNAME', 'regression_suite/*_findings_*', 'regression_suite/suspect_fits_*',
+          'regression_suite/role_bonus_drift_report_*', 'regression_suite/subcap_sweep_ship_details_*')
 _LINTS = ('tools/check_card_names.py', 'tools/check_example_names.py', 'tools/check_game_data_pending.py', 'tools/check_html_sinks.py', 'tools/html_sinks_baseline.json', 'tools/check_lessons_*', 'tools/check_picker.py',
           'tools/check_pii.py', 'tools/pii_reviewed_images.json', 'tools/check_plan_sources.py', 'tools/check_request_gates.py', 'tools/check_sec_shown.py', 'tools/check_subtext.py', 'tools/check_ui_rules.py',
           'tools/check_unused.py', 'tools/gen_errors_md.py', 'tools/publish.py', 'tools/publish/*', 'tools/git-hooks/*', 'tools/handtest/*', 'tools/render_icons.py', 'tools/sde_change_report.py',
@@ -128,7 +128,9 @@ NOT_PAGE = _WORDS + _LINTS + ('tools/pyfa_update_check.py', 'tools/audit_*', 'to
           'tools/speed_prop_effects.sha256', 'regression_suite/compare_cap_sim.mjs', 'regression_suite/dscan_parse_tests.mjs', 'regression_suite/run_regression.mjs', 'regression_suite/audit_role_bonus_drift.mjs',
           'regression_suite/scaffold_golden_fit.mjs')
 # files no step of the pyfa chain opens (the steps that are fast lints aren't run with it: chain_only)
-NOT_CHAIN = _WORDS + _LINTS + ('METHODOLOGY.md', 'tools/page_checks/*', 'server/*', 'browser-extension/*', 'admin.html', 'favicon*', 'apple-touch-icon.png', 'regression_suite/dscan_parse_tests.mjs')
+NOT_CHAIN = _WORDS + _LINTS + ('tools/page_checks/*', 'server/*', 'browser-extension/*', 'admin.html', 'favicon*', 'apple-touch-icon.png', 'regression_suite/dscan_parse_tests.mjs')
+# but these page checks do read these: an edit there reruns them (and the checks that use them), not every one
+ALSO = {'header_check': ('CNAME',), 'fighter_picks_check': ('METHODOLOGY.md',), 'fighter_tile_check': ('METHODOLOGY.md',), 'intel_check': ('METHODOLOGY.md',)}
 # LISTS END
 CHECK_FILE = re.compile(r'tools/page_checks/(\w+_check)\.py')
 TMP_PAGE = re.compile(r'^(?:tmp\w{8}|\.wh_old_\w+)\.html$')   # a changed copy of the page a check is using now (.wh_old_: an older one, from git), or one a killed run left behind
@@ -266,6 +268,10 @@ def left_out(k, f):
     if k == 'server': return not f.startswith('server/')
     return f.startswith(NOT_INPUT) or any(fnmatch.fnmatchcase(f, g) for g in (NOT_PAGE if k == 'page' else NOT_CHAIN))
 
+def also(names):
+    """The files left out for page checks that these ones read all the same (ALSO)."""
+    return {f for n in names for f in ALSO.get(n, ())}
+
 def opened(log, files):
     """The repository's files a traced command opened or ran (-y prints the whole path of what an open gave back)."""
     got = set()
@@ -282,7 +288,7 @@ def traced(name, cmd, timeout, fp):
         k = kind(name); mine = {name} | uses(name, fp.texts) if k == 'page' else set()
         def bad(f):
             m = CHECK_FILE.fullmatch(f)
-            return m.group(1) not in mine if m else left_out(k, f)
+            return m.group(1) not in mine if m else left_out(k, f) and f not in also(mine)
         return rc, out, err, sorted(f for f in opened(log, set(fp.files)) if bad(f))
     finally: os.unlink(log)
 
@@ -292,23 +298,30 @@ def look(name, cmd, timeout, fp, trace):
     t0 = time.time()
     if not trace(name): return (*run(cmd, timeout), time.time() - t0)
     rc, out, err, leak = traced(name, cmd, timeout, fp)
-    if leak and rc is not None: rc, out = rc or 1, out + f'\nFAIL it opened files the runner leaves out of its saved result: {", ".join(leak)[:300]} (take them off the lists in tools/run_checks.py)\nFAILURES: files left out'
+    if leak and rc is not None: rc, out = rc or 1, out + f'\nFAIL it opened files the runner leaves out of its saved result: {", ".join(leak)[:300]} (name them for this check in ALSO, tools/run_checks.py)\nFAILURES: files left out'
     return rc, out, err, time.time() - t0
 
 def page_text(rc, out, err, timeout): return f'TIMEOUT after {timeout:g} s' if rc is None else (err.strip() + '\n' + out.strip()).strip()
 
 def lists(text): return text.split('# LISTS BEGIN', 1)[-1].split('# LISTS END', 1)[0]
 
+def branch_changes():
+    """(where this branch left main, the files that differ from it, new ones included)."""
+    import check_picker
+    g = lambda *a: subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True).stdout
+    base = check_picker.git_base(ROOT)
+    return base, {n for n in g('diff', '--name-only', '-z', base).split('\0') + g('ls-files', '--others', '--exclude-standard', '-z').split('\0') if n}
+
+def at(base, f):
+    """A file's text there; '' when it wasn't."""
+    return subprocess.run(['git', '-C', ROOT, 'show', f'{base}:{f}'], capture_output=True, text=True, encoding='utf-8').stdout
+
 def must_trace(fp, force=False, changed=None, old=None):
     """trace(name): could this branch have made that check open a file it didn't before? Then its run is traced. changed: the files that differ from
     where the branch left main; old: this runner's text there."""
     if changed is None and not force:
-        import check_picker
-        g = lambda *a: subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True)
-        base = check_picker.git_base(ROOT)
-        if base == 'HEAD': force = True   # nothing to compare with
-        changed = {n for n in g('diff', '--name-only', '-z', base).stdout.split('\0') + g('ls-files', '--others', '--exclude-standard', '-z').stdout.split('\0') if n}
-        old = g('show', f'{base}:tools/run_checks.py').stdout
+        base, changed = branch_changes(); old = at(base, 'tools/run_checks.py')
+        force = base == 'HEAD'   # no origin/main: nothing to compare with
     if force or lists(old) != lists(open(os.path.abspath(__file__), encoding='utf-8').read()): return lambda name: True
     code = [f for f in changed if f.startswith(('tools/', 'regression_suite/', 'server/')) and f.endswith(('.py', '.mjs', '.js', '.json')) and not CHECK_FILE.fullmatch(f)]
     own = {m.group(1) for f in changed for m in [CHECK_FILE.fullmatch(f)] if m}
@@ -360,7 +373,8 @@ def fingerprints(html, called=None, lean=True, root=ROOT):
         none.files, none.texts = {}, {}
         return none
     src = os.environ.get('PYFA_SRC') or ''
-    same = '\n'.join(inspect.getsource(f) for f in JUDGES).encode() + NO_LINE.pattern.encode()
+    if JUDGES not in JUDGED: JUDGED[JUDGES] = '\n'.join(inspect.getsource(f) for f in JUDGES).encode() + NO_LINE.pattern.encode()   # once: what this process runs, whatever is written to the file meanwhile
+    same = JUDGED[JUDGES]
     if src: same += git('rev-parse', 'HEAD', cwd=src).stdout + git('status', '--porcelain', cwd=src).stdout + git('diff', 'HEAD', cwd=src).stdout
     hs, files, texts = {k: hashlib.sha256(same) for k in ('page', 'chain', 'server')}, {}, {}
     for f in sorted(set(p.stdout.decode('utf-8', 'surrogateescape').split('\0')) - {''}) + [html]:
@@ -378,10 +392,12 @@ def fingerprints(html, called=None, lean=True, root=ROOT):
     main = git('rev-parse', '-q', '--verify', 'origin/main').stdout.decode()
     def fp(name):
         mine = sorted({name} | uses(name, texts)) if kind(name) == 'page' else []
-        more = ''.join(f'\n{n} {hashlib.sha256(texts.get(n, "").encode()).hexdigest()}' for n in mine) + (main if any('origin/main' in texts.get(n, '') for n in mine) else '')
+        more = ''.join(f'\n{n} {hashlib.sha256(texts.get(n, "").encode()).hexdigest()}' for n in mine) + ''.join(f'\n{f} {files[f].hex() if f in files else "gone"}' for f in sorted(also(mine))) + (main if any('origin/main' in texts.get(n, '') for n in mine) else '')
         return hashlib.sha256((base[kind(name)] + more).encode()).hexdigest()
     fp.files, fp.texts = files, texts
     return fp
+
+JUDGED = {}
 
 def moved(names, fp, now):
     """What changed while the run was going: the files, else that pyfa or origin/main did."""
@@ -501,7 +517,7 @@ def run_chain(steps, cmd, limit, saved, left, say, longer=lambda n: 0):
     second(list(due))
     return res, rest
 
-JUDGES = (verdict, served_verdict, last, timed_out, uses, left_out, opened, traced, look, page_text, run, sh, run_pages, chain_good, run_chain)   # what decides a pass: part of every fingerprint
+JUDGES = (verdict, served_verdict, last, timed_out, uses, left_out, also, opened, traced, look, page_text, run, sh, run_pages, chain_good, run_chain)   # what decides a pass: part of every fingerprint
 
 def self_test():
     """The saved results on made-up checks: a cut-off run carries on, nothing is hidden, nothing stale is used."""
@@ -582,6 +598,7 @@ def self_test():
         for f in ('index.html', 'METHODOLOGY.md', 'DEVIATIONS.md', 'CLAUDE.md', 'roadmap/x.md', 'tools/check_ledger.md', LIMITS, 'tools/run_checks.py', 'tools/pyfa_update_check.py', 'tools/check_ui_rules.py', 'tools/gen_mode_table.py',
                   'tools/page_checks/helper.py', 'server/worker.mjs', 'data/x.json', *code): put(f, code.get(f, 'x'))
         git('init', '-q'); commit = lambda: (git('add', '-A'), git('-c', 'user.name=x', '-c', 'user.email=x', 'commit', '-qm', 'x'), git('update-ref', 'refs/remotes/origin/main', 'HEAD')); commit()
+        old_also = dict(ALSO); ALSO.clear(); ALSO['a_check'] = ('METHODOLOGY.md',)
         N = ['a_check', 'b_check', 'c_check', 'chain: x', SERVER]; now = lambda lean=True: fingerprints('index.html', lean=lean, root=root)
         def kept(edit, lean=True):
             was = now(lean); a = [was(n) for n in N]; undo = edit(); b = now(lean); r = ''.join('1' if x == b(n) else '0' for n, x in zip(N, a)); m = moved(N, was, b); undo(); return r, m
@@ -591,7 +608,7 @@ def self_test():
                 return lambda: put(f, old) if old is not None else os.unlink(q)
             return edit
         for f, want in {'index.html': '00001', 'tools/new_thing.py': '00001', 'data/x.json': '00001', 'tools/gen_mode_table.py': '00001', LIMITS: '11111', 'tools/check_ledger.md': '11111', 'tools/run_checks.py': '11111', 'CLAUDE.md': '11111',
-                        'roadmap/x.md': '11111', 'DEVIATIONS.md': '11111', 'METHODOLOGY.md': '00011', 'tools/check_ui_rules.py': '11111', 'tools/pyfa_update_check.py': '11101', 'server/worker.mjs': '00010',
+                        'roadmap/x.md': '11111', 'DEVIATIONS.md': '11111', 'METHODOLOGY.md': '01011', 'tools/check_ui_rules.py': '11111', 'tools/pyfa_update_check.py': '11101', 'server/worker.mjs': '00010',
                         'tools/page_checks/helper.py': '00011', 'tools/page_checks/a_check.py': '01011', 'tools/page_checks/b_check.py': '10111'}.items():
             got, m = kept(write(f)); eq(f'an edit to {f}: what is kept (three page checks, the chain, the server)', got, want)
             eq(f'an edit to {f} during a run: ' + ('nothing it tested' if f in (LIMITS, 'tools/check_ledger.md') else 'seen at its end'), m, [] if f in (LIMITS, 'tools/check_ledger.md') else [f])
@@ -602,20 +619,22 @@ def self_test():
         def judged():
             old = JUDGES[:]; globals()['JUDGES'] = old[1:]; return lambda: globals().__setitem__('JUDGES', old)
         eq('other judging code: nothing kept', kept(judged)[0], '00000')
+        eq('the judging code is read once, not from a file edited meanwhile', JUDGES in JUDGED, True)
+        ALSO.clear(); ALSO.update(old_also)
         # which checks are traced
         me = open(os.path.abspath(__file__), encoding='utf-8').read(); fp = now()
         tr = lambda changed, old=me, force=False: ''.join(str(int(must_trace(fp, force, set(changed), old)(n))) for n in N)
         eq('traced: only what could open something new', [tr([]), tr(['index.html', 'CLAUDE.md', LIMITS, 'tools/run_checks.py', 'tools/check_pii.py']), tr(['tools/page_checks/a_check.py']), tr(['tools/page_checks/helper.py']), tr(['tools/gen_mode_table.py']),
-            tr(['tools/pyfa_update_check.py']), tr(['server/worker.mjs']), tr([], me.replace("'LICENSE', ", '', 1)), tr([], force=True)], ['00000', '00000', '10100', '11100', '11110', '00010', '11101', '11111', '11111'])
+            tr(['tools/pyfa_update_check.py']), tr(['server/worker.mjs']), tr([], me.replace("'LICENSE', ", '', 1)), tr([], me.replace("('CNAME',)", '()', 1)), tr([], force=True)], ['00000', '00000', '10100', '11100', '11110', '00010', '11101', '11111', '11111', '11111'])
         rows = os.path.join(d, 't.jsonl'); Saved(rows, lambda n: 'A').add('x', True)
         eq('a pass that was not traced is not kept where a traced one is wanted', ['x' in Saved(rows, lambda n: 'A', trace=lambda n: t).got for t in (False, True)], [True, False])
         Saved(rows, lambda n: 'A', trace=lambda n: True).add('x', True); eq('a traced one is', 'x' in Saved(rows, lambda n: 'A', trace=lambda n: True).got, True)
         if shutil.which('strace') and sys.platform.startswith('linux'):
             fp = fingerprints('index.html'); see = lambda name, c: look(name, c, 60, fp, lambda n: True)
-            rc, out, _, _ = see('header_check', 'cat METHODOLOGY.md > /dev/null; cd tools && cat ../DEVIATIONS.md > /dev/null; echo "FAILURES: 0"'); eq('a page check that opens a file left out fails', (rc, verdict(out)[0], 'DEVIATIONS.md' in out, 'METHODOLOGY.md' in out), (1, False, True, False))
+            rc, out, _, _ = see('header_check', 'cat CNAME > /dev/null; cd tools && cat ../DEVIATIONS.md > /dev/null; echo "FAILURES: 0"'); eq('a page check that opens a file left out fails', (rc, verdict(out)[0], 'DEVIATIONS.md' in out, 'CNAME' in out), (1, False, True, False))
             rc, out, _, _ = see('header_check', 'cat tools/page_checks/layout_check.py > /dev/null; echo "FAILURES: 0"'); eq('or another page check it doesn\'t name', (rc, 'layout_check' in out), (1, True))
             rc, out, _, _ = see('chain: x', 'cat METHODOLOGY.md > /dev/null; echo ok'); eq('and a chain step', chain_good(rc, out, lambda o: 'ok' in o), False)
-            rc, out, _, _ = see('header_check', 'cat index.html METHODOLOGY.md tools/page_checks/header_check.py > /dev/null; echo "FAILURES: 0"'); eq('one that opens only what counts passes', (rc, verdict(out)[0]), (0, True))
+            rc, out, _, _ = see('header_check', 'cat index.html CNAME tools/page_checks/header_check.py > /dev/null; echo "FAILURES: 0"'); eq('one that opens only what counts passes', (rc, verdict(out)[0]), (0, True))
         if os.name == 'posix':
             out, dt = sh('sleep 31.7 & (sleep 31.7; true); true', 1); time.sleep(.2)
             eq('a command over its limit is stopped with all it started', (timed_out(out), dt < 10, 'sleep 31.7' in subprocess.run(['ps', '-eo', 'args='], capture_output=True, text=True).stdout.splitlines()), (True, True, False))
@@ -680,12 +699,10 @@ def first_and_rest(want, html, saved):
     try: old = open(LAST_PAGE, encoding='utf-8').read()
     except OSError: old = page
     if old != page: early |= touched(old)
-    g = lambda *a: subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True, encoding='utf-8')
-    base = check_picker.git_base(ROOT)
-    changed = {m.group(1) for f in g('diff', '--name-only', '-z', base).stdout.split('\0') + g('ls-files', '--others', '--exclude-standard', '-z').stdout.split('\0') for m in [CHECK_FILE.fullmatch(f)] if m}
+    base, files = branch_changes(); changed = {m.group(1) for f in files for m in [CHECK_FILE.fullmatch(f)] if m}
     early |= {n for n in want if ({n} | uses(n, saved.fp.texts)) & changed}
-    was = g('show', f'{base}:index.html')
-    if was.returncode == 0 and was.stdout != page: near = touched(was.stdout)
+    was = at(base, 'index.html')
+    if was and was != page: near = touched(was)
     with open(LAST_PAGE, 'w', encoding='utf-8') as f: f.write(page)
     if len(early & set(want)) == len(want): early = set(saved.bad)   # everything is touched: nothing to put first
     return [n for n in want if n in early], sorted((n for n in want if n not in early), key=lambda n: n not in near)
@@ -816,7 +833,7 @@ def main(argv):
             elif r.get('flaky'): flaky.append(name)
     r2, rest2 = pages(others); res.update(r2); rest = sorted(rest + rest2)
     left_over += rest
-    say('--- what needs a look:' if any(not r['good'] or r.get('flaky') for r in [*res.values(), *chain.values()]) else '--- no check needs a look')
+    say('--- what needs a look:' if any(not r['good'] or r.get('flaky') for r in [*res.values(), *chain.values()]) else '--- no check needs a look' + (' so far' if left_over else ''))
     for r in chain.values():
         if not r['good'] or r.get('flaky'): say(r['line'])
     for name in want:

@@ -10,7 +10,7 @@ The owner, 2026-12-21: "the check keep having to be restarted after a build is w
 - **D7 sets the order only; nothing is kept across a page edit.** Breaks made on purpose, each kept as a pass by D7 as written: `pdSize` (sa_size_check fails), 27 stand-alone `@media` lines (header_check 6 failures, layout_check 10), `dmgPoint` (chain step "damage chart vs pyfa", 244 mismatches), `INTEL_SHIPS`, `IT_WH_LIFE`, `CYNO_FIT` (their table steps report a change). Following every use instead of the area reruns everything for 2,252 of 2,406 area functions, so there is no safe middle.
 - **The picker's gaps are fixed here too** (they affected `--auto`): `@media` lines, code and tables the chain tests.
 - **A page changed during a run** counted the passes from before the edit (the runner before this too): the files are compared again at the end, and a difference is NOT FINISHED.
-- **D1:** METHODOLOGY.md isn't on the leave-out list (fighter_tile_check, fighter_picks_check and intel_check read it).
+- **D1:** fighter_tile_check, fighter_picks_check and intel_check read METHODOLOGY.md, and header_check reads CNAME (found by the traced run, on this build's own list): `ALSO` names such a file for the checks that read it, so an edit reruns those and no others.
 - **D2:** no lint on names. A check is traced again whenever the branch changed it, a helper, a tool or the lists. Tracing cost 7-17% on three checks.
 - **Judging code is part of the fingerprint;** so are origin/main for a check that reads it, and local edits in the pyfa folder.
 - **D5:** the second go is capped to fit one part of a run (wormhole_mass_check's double is 120 minutes, a part 110); a first timeout is saved; a timed-out program's children are stopped.

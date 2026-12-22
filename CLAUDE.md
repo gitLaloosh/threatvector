@@ -1093,7 +1093,7 @@ over only when something it tested changed** (page unchanged, build queue 123, L
 - **What starts it over:** a change to the page, the server, a page check's helper, or a tool or data file a check reads (a new file counts until it's
   listed). **What doesn't:** words, lints, the runner itself, time limits; mending one page check reruns it and the checks that use it. The lists of what
   doesn't count (`NOT_PAGE`, `NOT_CHAIN` in `run_checks.py`) are proven: a check the branch could have made open something new runs under strace and
-  fails if it opened a listed file: take that file off the list. `--check-inputs` traces every one.
+  fails if it opened a listed file: name that file for the check in `ALSO`. `--check-inputs` traces every one.
 - **The run stops before its long part** when a fast lint fails or the served copy can't be made (`--keep-going` runs it anyway).
 - **Time limits are in `tools/check_limits.json`.** Over its limit, a check runs once more alone with twice the time: SLOW, not failed. Raise the
   limit there; it keeps every result.

@@ -3420,7 +3420,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 
 - **What happened (build queue 123, 2026-12-21):** saved check results (#200) were tied to one hash of nearly every file, so raising a time limit threw
   away two hours of passes, and four of six deliveries lost a run. The plan to narrow it had three ways to keep a real failure as a pass. Its list of
-  files no page check reads held `*.md`, and three page checks read METHODOLOGY.md. After a page edit it kept the checks outside the edited area, by the
+  files no page check reads held `*.md`, and three page checks read METHODOLOGY.md; the build's own list, written knowing that, still held CNAME, which header_check reads: only the traced run found it. After a page edit it kept the checks outside the edited area, by the
   picker's map: a broken `pdSize` (the dossier's) failed sa_size_check, a System Analyzer check that would have been kept; 27 phone-width lines mapped to nothing;
   a broken `dmgPoint` kept the chain that tests it. And the runner of #200 itself counted passes from before an edit made while it ran.
 - **How it was caught:** the owner's queue note, "look for any way a real failure could be kept as a pass", and breaking the page on purpose in a copy and
