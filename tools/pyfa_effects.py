@@ -26,7 +26,7 @@ Example:
     calls, err = run(4559, 'module')   # pass evaluator=... to test filters (see filter_hits)
     for coll, meth, args, kw in calls: print(coll, meth, args, kw)
 """
-import re, sys, os
+import re, sys, os, functools, types as pytypes
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # run on its own with -I (--self-test)
 from pyfa_sde import *
 
@@ -313,13 +313,14 @@ def counting_effects(pool=None):
         out[eid] = {'counter': names, 'states': counted, 'calls': per[int(S.ONLINE)][1]}
     return out
 
+@functools.cache
 def carriers():
-    """effectId -> [published typeIds carrying it]."""
+    """effectId -> (published typeIds carrying it). Remembered, read-only (pyfa_sde.reqs, build queue 129)."""
     out = {}
     for t, v in types.items():
         if not v.get('published'): continue
         for e in td.get(t, {}).get('dogmaEffects', []): out.setdefault(e['effectID'], []).append(int(t))
-    return out
+    return pytypes.MappingProxyType({e: tuple(ts) for e, ts in out.items()})
 
 def self_test():
     """--self-test (build queue 102, LESSON #203; a fast lint): the loader runs pyfa's helpers, so every reactive hardener
@@ -339,6 +340,11 @@ def self_test():
                       and kw.get('penaltyGroup') == 'preMul' and str(a[0]).startswith(layer)})
         want = sorted(f'{layer}{d}DamageResonance' for d in ('Em', 'Thermal', 'Kinetic', 'Explosive'))
         if hit != want: problems.append(f'effect {eid}: multiplies {hit} into the ship, expected {want}')
+    # build queue 129: the remembered answers are shared by every caller, so nobody may change one
+    for what, change in (('carriers()', lambda: carriers().__setitem__(0, ())), ('a list in carriers()', lambda: next(iter(carriers().values())).append(0)),
+                         ('reqs()', lambda: reqs(2456).add(0)), ('pyfa_removed_types()', lambda: pyfa_removed_types().add(0))):
+        try: change(); problems.append(f'{what} can be changed by a caller')
+        except (TypeError, AttributeError): pass
     try:
         load_effects(helpers=False)
         problems.append('mutant survived: the loader without helpers loaded effects.py')

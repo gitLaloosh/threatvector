@@ -192,10 +192,17 @@ import ast
 _esrc = open(os.path.join(PYFA_SRC, 'eos', 'effects.py')).read()
 # Build queue 102 (D3, the owner: "Ignore description changes (Recommended)"): the hash covers the class's code, never its
 # docstring. pyfa v2.71.0 changed only the docstrings' "Used by" counts (74 -> 77 of 150 modules), which made this fail.
+# Build queue 129: ast.get_source_segment splits the whole text again for every piece asked for (over two minutes here), so the lines are split once.
+# Python counts columns in UTF-8 bytes, and only \n, \r and \r\n end a line for it (a form feed doesn't).
+_elines = [l.encode() for l in re.findall(r'[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+', _esrc)]
+def _segment(n):
+    a, b = n.lineno - 1, n.end_lineno - 1
+    if a == b: return _elines[a][n.col_offset:n.end_col_offset].decode()
+    return b''.join([_elines[a][n.col_offset:], *_elines[a + 1:b], _elines[b][:n.end_col_offset]]).decode()
 def _code_only(n):
     body = n.body[1:] if (n.body and isinstance(n.body[0], ast.Expr) and isinstance(getattr(n.body[0], 'value', None), ast.Constant)
                           and isinstance(n.body[0].value.value, str)) else n.body
-    return f'class {n.name}:\n' + '\n'.join(ast.get_source_segment(_esrc, x) for x in body)
+    return f'class {n.name}:\n' + '\n'.join(_segment(x) for x in body)
 _cls = {n.name: _code_only(n) for n in ast.parse(_esrc).body if isinstance(n, ast.ClassDef)}
 srcSha = {e: hashlib.sha256(_cls[f'Effect{e}'].encode()).hexdigest() for e in PROP}
 known = json.load(open(SRC_SHA_FILE)) if os.path.exists(SRC_SHA_FILE) else None

@@ -1102,6 +1102,10 @@ over only when something it tested changed** (page unchanged, build queue 123, L
   doesn't count (`NOT_PAGE`, `NOT_CHAIN` in `run_checks.py`) are proven: a check the branch could have made open something new runs under strace and
   fails if it opened a listed file: name that file for the check in `ALSO`. `--check-inputs` traces every one.
 - **The run stops before its long part** when a fast lint fails or the served copy can't be made (`--keep-going` runs it anyway).
+- **Every mutant's line is looked up first** (page unchanged, build queue 129): `tools/check_mutant_lines.py`, a fast lint, fails when a line a page check breaks
+  on purpose isn't on its page exactly once. Write mutants as a list of `(name, old text, new text, ...)`; one it can't read fails too (named in the tool, with why).
+- **pyfa's own news isn't a failure** (129): new commits on its master, a new release (first, in capitals: plan the update) or GitHub not answering is one line at the
+  end and in the ledger row. A failed step, `PYFA_SRC` missing or on another commit, or game data of another build still fails the run.
 - **Time limits are in `tools/check_limits.json`.** Over its limit, a check runs once more alone with twice the time: SLOW, not failed. Raise the
   limit there; it keeps every result.
 - **Edit nothing in the clone while it runs:** the files are compared again at the end, and any change is NOT FINISHED. After an edit to the page, the

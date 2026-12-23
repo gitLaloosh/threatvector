@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-23 — Checks, quick wins</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Checks, quick wins</h1>
+<p><span class="tag">Process</span><span class="tag">Tools</span> 2026-12-23 &middot; page unchanged, after <code>v2026.12.22.1</code> &middot; branch <code>129-checks-quick-wins</code> &middot; build queue 129, build A of the check split</p>
+
+<h2>Why</h2>
+<ul>
+<li>A full check run took 137 minutes, about 41 of them the pyfa chain. It ended "1 failed" every time, because pyfa's master is one commit past the release this page is pinned to. And a broken copy whose line had moved was found an hour or two in.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>The pyfa chain remembers its answers:</b> <code>pyfa_sde.reqs</code>, <code>pyfa_sde.pyfa_removed_types</code> and <code>pyfa_effects.carriers</code> are worked out once and handed out read-only. <code>gen_speed_table.py</code> splits pyfa's <code>effects.py</code> into lines once: 157 s became 4 s. The prototype swapped a private function inside Python for one that ignores its input; a small function of our own replaced that.</li>
+<li><b>pyfa's own news isn't a failure:</b> new commits, a new release or GitHub not answering is one line at the end and in the ledger row. Only those three (<code>PYFA_NEWS</code>): anything else the version check reports, or no answer from it, still fails the run.</li>
+<li><b><code>tools/check_mutant_lines.py</code></b>, a fast lint: every line a page check breaks on purpose is still on its page exactly once. 875 lines of 67 checks in 2 seconds. A mutant it can't read is a problem, so a new way of writing them isn't skipped in silence.</li>
+</ul>
+
+<h2>How it was checked</h2>
+<ul>
+<li>The tables' generators and the effect tables audit print the same before and after. The new line splitter gives what Python's own gives for all 7,771 statements in <code>effects.py</code>.</li>
+<li>Every new rule has a self-test, and each was broken on purpose: 38 mutants, 38 caught.</li>
+<li>One full run: 142 page checks and the chain's 47 steps, 0 failed, one flaky (sov_hubs_check, a page load over 30 s), in 127 minutes and two parts, against 137 for build queue 124. The chain took 1,157 s against 2,485 s measured before. Every check ran traced, which 124's didn't need, so the saving is a little understated.</li>
+</ul>
+
+<h2>Lesson for future models</h2>
+<p>None new. A result that is always "failed" says nothing: keep what happened elsewhere apart from what this run found.</p>
+</body>
+</html>
