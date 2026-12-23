@@ -58,7 +58,7 @@ def versions():
     if remote.get('commit') and remote['commit'] != MAN['commit']: moved.append('pyfa master has new commits (check the changelog; data updates land here first)')
     if local and local.get('commit') != MAN['commit']: moved.append('local PYFA_SRC is not the verified commit')
     if local.get('clientBuild') and local['clientBuild'] != MAN['clientBuild']: moved.append(f"SDE client build {local['clientBuild']} != verified {MAN['clientBuild']}")
-    if not remote: moved.append('could not reach GitHub -- check pyfa releases by hand')
+    if not remote.get('version'): moved.append('could not reach GitHub -- check pyfa releases by hand')
     print('\n' + ('UP TO DATE: pyfa matches the verified version.' if not moved else 'ATTENTION:\n  ' + '\n  '.join(moved)))
 
 def chain_steps():

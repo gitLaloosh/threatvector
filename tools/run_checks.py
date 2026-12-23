@@ -121,7 +121,7 @@ NOT_INPUT = ('roadmap/', 'dscan-tool-history/', 'Claude outputs/', 'tools/check_
 _WORDS = ('.github/*', '.gitignore', '.gitattributes', 'DEVIATIONS.md', 'ERRORS.md', 'METHODOLOGY.md', 'PYFA_CORE.md', 'NOTICE.md', '*/README.md', 'LICENSE', 'CNAME', 'regression_suite/*_findings_*', 'regression_suite/suspect_fits_*',
           'regression_suite/role_bonus_drift_report_*', 'regression_suite/subcap_sweep_ship_details_*')
 _LINTS = ('tools/check_card_names.py', 'tools/check_example_names.py', 'tools/check_game_data_pending.py', 'tools/check_html_sinks.py', 'tools/html_sinks_baseline.json', 'tools/check_lessons_*', 'tools/check_picker.py',
-          'tools/check_pii.py', 'tools/pii_reviewed_images.json', 'tools/check_plan_sources.py', 'tools/check_request_gates.py', 'tools/check_sec_shown.py', 'tools/check_subtext.py', 'tools/check_ui_rules.py',
+          'tools/check_mutant_lines.py', 'tools/check_pii.py', 'tools/pii_reviewed_images.json', 'tools/check_plan_sources.py', 'tools/check_request_gates.py', 'tools/check_sec_shown.py', 'tools/check_subtext.py', 'tools/check_ui_rules.py',
           'tools/check_unused.py', 'tools/gen_errors_md.py', 'tools/publish.py', 'tools/publish/*', 'tools/git-hooks/*', 'tools/handtest/*', 'tools/render_icons.py', 'tools/sde_change_report.py',
           'tools/independent_checks/check_sde_change_report.py')
 # files no page check opens: words, lints, and what only the pyfa chain runs
@@ -194,6 +194,9 @@ def fast(html):
         # build queue 114: nothing left over in the page: a top-level name nothing reaches, a CSS class nothing names
         ('unused code and CSS (114)', q('check_unused.py'), lambda l: l.endswith(' 0 problems')),
         ('unused-code lint self-test', 'python3 -I tools/check_unused.py --self-test', lambda l: l.endswith(': 0 problems')),
+        # build queue 129: a page check breaks a line of the page on purpose (a mutant); a line that is gone or twice there was found hours into a run
+        ('every mutant\'s line is on its page (129)', q('check_mutant_lines.py'), lambda l: l.endswith(' 0 problems')),
+        ('mutant-line lint self-test', 'python3 -I tools/check_mutant_lines.py --self-test', lambda l: l.endswith(': 0 problems')),
         ('plan sources lint self-test (LESSON #147)', 'python3 -I tools/check_plan_sources.py --self-test', lambda l: l.endswith(': ok')),
         ('subtext rule', q('check_subtext.py'), lambda l: l.endswith(' 0 problems')),
         ('card names', q('check_card_names.py'), lambda l: l.endswith(' 0 problems')),
@@ -342,6 +345,20 @@ def chain_notices(out):
         if not l.startswith('  ') or not s or s.startswith(('OK ', 'FAIL')): break
         got.append(l)
     return got
+
+# Build queue 129: what pyfa did on its side says nothing about this run. Anything else it reports (PYFA_SRC on another commit, game data of another
+# build, a notice added later) still fails the run.
+PYFA_NEWS = ('new pyfa release ', 'pyfa master has new commits', 'could not reach GitHub')
+def pyfa_news(out):
+    """pyfa_update_check's output -> ([what fails the run], [its notices, which don't: a new release first and in capitals, it is something to plan])."""
+    got = [l.strip() for l in chain_notices(out)]; news = [l for l in got if l.startswith(PYFA_NEWS)]; bad = [l for l in got if l not in news]
+    if not got and 'UP TO DATE' not in out: bad = ['its version check gave no answer']
+    new = [l for l in news if l.startswith(PYFA_NEWS[0])]
+    return bad, [l.replace('new pyfa release', 'NEW PYFA RELEASE', 1) + ': plan the update' for l in new] + [l for l in news if l not in new]
+
+def news_words(news):
+    """The run's own line about them, and the ledger's ('' for none)."""
+    return f'pyfa: {len(news)} notice{"s" * (len(news) != 1)}, not a failure: ' + '; '.join(news) if news else ''
 
 def uses(name, texts):
     """The other page checks this one names anywhere but in its opening words (an import, a file it reads), and theirs in turn."""
@@ -680,6 +697,17 @@ def self_test():
         if os.name == 'posix':
             out, dt = sh('sleep 31.7 & (sleep 31.7; true); true', 1); time.sleep(.2)
             eq('a command over its limit is stopped with all it started', (timed_out(out), dt < 10, 'sleep 31.7' in subprocess.run(['ps', '-eo', 'args='], capture_output=True, text=True).stdout.splitlines()), (True, True, False))
+        # build queue 129: pyfa's own news is said, not failed; anything else its version check reports still fails
+        says = lambda *l: 'manifest  v1\n\n' + ('ATTENTION:\n  ' + '\n  '.join(l) if l else 'UP TO DATE: pyfa matches the verified version.')
+        master, new, deaf = 'pyfa master has new commits (check the changelog)', 'new pyfa release v9.0.0 (verified against v2.71.0)', 'could not reach GitHub -- check pyfa releases by hand'
+        eq('pyfa up to date: nothing to say', pyfa_news(says()), ([], []))
+        eq('new commits, or no answer from GitHub: said, not failed', [pyfa_news(says(l)) for l in (master, deaf)], [([], [master]), ([], [deaf])])
+        eq('a new release: first, in capitals', pyfa_news(says(master, new)), ([], ['NEW PYFA RELEASE v9.0.0 (verified against v2.71.0): plan the update', master]))
+        for l in ('local PYFA_SRC is not the verified commit', 'SDE client build 1 != verified 2', 'something added later'): eq(f'{l}: fails', pyfa_news(says(master, l)), ([l], [master]))
+        eq('no answer at all: fails', [bool(pyfa_news(t)[0]) for t in ('', 'Traceback\nKeyError: x', 'TIMEOUT after 120 s')], [True] * 3)
+        eq('its words', [news_words([]), news_words(['a']), news_words(['a', 'b'])], ['', 'pyfa: 1 notice, not a failure: a', 'pyfa: 2 notices, not a failure: a; b'])
+        import pyfa_update_check
+        eq('the words it knows are the ones the version check writes', [w for w in PYFA_NEWS if w not in open(pyfa_update_check.__file__, encoding='utf-8').read()], [])
         eq('a failed lint or served copy ends the run early', [stops([], []), stops(['UI rules'], []), stops(['the served copy'], ['--keep-going'])], [False, True, False])
     print(f'SAVED RESULTS: {len(bad)} problems'); return 1 if bad else 0
 
@@ -846,7 +874,7 @@ def main(argv):
     bad = [a for a in areas if a not in NAMES]
     if tier not in ('fast', 'area', 'calc', 'all') or bad or (tier == 'area' and not areas):
         print(f'usage: --tier fast|area|calc|all, --area one or more of {",".join(NAMES)} (needed with --tier area)'); return 2
-    t0 = time.time(); failed, flaky, left_over = [], [], []
+    t0 = time.time(); failed, flaky, left_over, news = [], [], [], []
     minutes = float(opt('--minutes', str(RUN_MINUTES))); left = lambda: minutes * 60 - (time.time() - t0)
     say = lambda l: print(l, flush=True)   # as it happens, so a run that is cut off has said what it knew
     fp, trace, lean = start(html, argv, say)
@@ -879,10 +907,10 @@ def main(argv):
     if tier in ('calc', 'all') and not os.environ.get('PYFA_SRC'): failed.append('pyfa chain (PYFA_SRC not set)')
     elif tier in ('calc', 'all'):
         import pyfa_update_check
-        out, _ = sh('python3 -I tools/pyfa_update_check.py', 120)   # what moved at pyfa: asked every time, never saved. It fails the run, but doesn't stop it
-        notes = chain_notices(out)
-        for l in notes: say('     notice: ' + l.strip()[:190])
-        if notes or 'UP TO DATE' not in out: failed.append('pyfa chain (its notices)')
+        out, _ = sh('python3 -I tools/pyfa_update_check.py', 120)   # what moved at pyfa: asked every time, never saved
+        bad, news = pyfa_news(out)
+        for l in bad + news: say('     notice: ' + l[:190])
+        failed += [f'pyfa chain ({l})' for l in bad]
         every = pyfa_update_check.chain_steps(); steps = chain_only(every)
         def cmd(name, c, seconds):
             rc, o, e, dt = look(name, c, seconds, fp, trace)
@@ -915,6 +943,7 @@ def main(argv):
     if changed:   # what ran before the change says nothing about it, the lints included
         print(f'files changed during this run: {", ".join(changed)[:300]}')
         print('RUN CHECKS: NOT FINISHED: run the same command again (what the change can\'t touch is kept)'); return 3
+    if news: say(news_words(news))
     if left_over:   # never a pass, never a ledger row
         print(f'{len(want) - len(rest)} of {len(want)} page checks done and saved; left: {", ".join(left_over)}')
         long = [n for n in rest if tmo(n) >= minutes * 60]
@@ -925,7 +954,7 @@ def main(argv):
     if '--ledger' in argv:
         led = os.path.join(ROOT, 'tools', 'check_ledger.md')
         row = (f'| {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d} | {version(html)} | {run_desc} | {len(want)} | {mins:.0f} | '
-               f'{", ".join(failed) or "none"} | {", ".join(flaky + [f"{h} (quarantined, failed)" for h in held]) or "none"} | (fill in){flake_words(flaky, res)} |\n')
+               f'{", ".join(failed) or "none"} | {", ".join(flaky + [f"{h} (quarantined, failed)" for h in held]) or "none"} | (fill in){flake_words(flaky, res)}{" P" + news_words(news)[1:].replace("|", "/") + "." if news else ""} |\n')
         with open(led, 'a', encoding='utf-8') as f: f.write(row)
         print(f'ledger: appended to tools/check_ledger.md; fill in "Caught" before delivering')
     print(f'RUN CHECKS: {len(failed)} failed' + (f' ({", ".join(failed)})' if failed else ''))

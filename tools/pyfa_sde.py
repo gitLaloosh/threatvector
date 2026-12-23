@@ -11,7 +11,7 @@ Helpers: types, td (type dogma), attrs, effs, groups, cats;
 name(typeId), aname(attrId), ename(effectId), T(typeName) -> typeId str,
 A(typeName) -> {attributeName: value}, gname(typeId), reqs(typeId).
 """
-import json, glob, os, re
+import json, glob, os, re, functools
 PYFA_SRC = os.environ.get('PYFA_SRC', os.path.join(os.path.dirname(__file__), 'pyfa'))
 B = os.path.join(PYFA_SRC, 'staticdata', 'fsd_built') + os.sep
 if not os.path.isdir(B):
@@ -42,10 +42,13 @@ def A(n):
     t = T(n)
     if t is None: raise KeyError(f'no SDE type named {n!r}')
     return {aname(x['attributeID']): x['value'] for x in td[t]['dogmaAttributes']}
+# Build queue 129: reqs, pyfa_removed_types and pyfa_effects.carriers are worked out once and remembered (asked again thousands of times, they were
+# half of the chain's time). Everyone gets the same answer object, so each is read-only: a caller that needs to change one makes its own copy.
+@functools.cache
 def reqs(t):
-    """Direct required skills (requiredSkill1-6) -- what pyfa's requiresSkill() checks."""
+    """Direct required skills (requiredSkill1-6) -- what pyfa's requiresSkill() checks. Remembered, read-only."""
     a = {x['attributeID']: x['value'] for x in td.get(str(t), {}).get('dogmaAttributes', [])}
-    return {int(a[i]) for i in (182, 183, 184, 1285, 1289, 1290) if i in a}
+    return frozenset(int(a[i]) for i in (182, 183, 184, 1285, 1289, 1290) if i in a)
 
 _FILAMENT_KEEP = ("'Needlejack'", "'Devana'", "'Pochven'", "'Extraction'", "'Krai Veles'", "'Krai Perun'", "'Krai Svarog'")
 def pyfa_db_published(t):
@@ -66,6 +69,7 @@ def pyfa_db_published(t):
              or int(t) in (92609, 95625))
     return in_db, pub
 
+@functools.cache
 def pyfa_removed_types():
     """Type ids the SDE has but pyfa's database does not offer (db_update.py, v2.70.1):
       * implants and boosters (category 20) processEveTypes leaves out: unpublished after its name overrides
@@ -98,4 +102,4 @@ def pyfa_removed_types():
         if cat(t) == 20 and pub:   # the query filters Item.published
             for a in td.get(str(t), {}).get('dogmaAttributes', []):
                 if a['attributeID'] == lastInj and a['value'] < dumpDays: out.add(int(t))
-    return out
+    return frozenset(out)
