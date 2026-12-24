@@ -122,7 +122,7 @@ _WORDS = ('.github/*', '.gitignore', '.gitattributes', 'DEVIATIONS.md', 'ERRORS.
           'regression_suite/role_bonus_drift_report_*', 'regression_suite/subcap_sweep_ship_details_*')
 _LINTS = ('tools/check_card_names.py', 'tools/check_example_names.py', 'tools/check_game_data_pending.py', 'tools/check_html_sinks.py', 'tools/html_sinks_baseline.json', 'tools/check_lessons_*', 'tools/check_picker.py',
           'tools/check_mutant_lines.py', 'tools/check_pii.py', 'tools/pii_reviewed_images.json', 'tools/check_plan_sources.py', 'tools/check_request_gates.py', 'tools/check_sec_shown.py', 'tools/check_subtext.py', 'tools/check_ui_rules.py',
-          'tools/check_unused.py', 'tools/gen_errors_md.py', 'tools/publish.py', 'tools/publish/*', 'tools/git-hooks/*', 'tools/handtest/*', 'tools/render_icons.py', 'tools/sde_change_report.py',
+          'tools/check_unused.py', 'tools/check_undeclared.py', 'tools/engine_map.py', 'tools/gen_errors_md.py', 'tools/publish.py', 'tools/publish/*', 'tools/git-hooks/*', 'tools/handtest/*', 'tools/render_icons.py', 'tools/sde_change_report.py',
           'tools/independent_checks/check_sde_change_report.py')
 # files no page check opens: words, lints, and what only the pyfa chain runs
 NOT_PAGE = _WORDS + _LINTS + ('tools/pyfa_update_check.py', 'tools/audit_*', 'tools/dump_*', 'tools/check_pyfa_core.mjs', 'tools/check_py_round.mjs', 'tools/select_class_presets.py', 'tools/gen_fighter_ability_icons.py',
@@ -194,6 +194,10 @@ def fast(html):
         # build queue 114: nothing left over in the page: a top-level name nothing reaches, a CSS class nothing names
         ('unused code and CSS (114)', q('check_unused.py'), lambda l: l.endswith(' 0 problems')),
         ('unused-code lint self-test', 'python3 -I tools/check_unused.py --self-test', lambda l: l.endswith(': 0 problems')),
+        # build queue 128: the opposite: a name a script uses that nothing declares
+        ('names nothing declares (128)', q('check_undeclared.py'), lambda l: l.endswith(' 0 problems')),
+        ('undeclared-names lint self-test', 'python3 -I tools/check_undeclared.py --self-test', lambda l: l.endswith(': 0 problems')),
+        ('engine map self-test (127)', 'python3 -I tools/engine_map.py --self-test', lambda l: l.endswith(': 0 problems')),   # it prints a map, never judges the page
         # build queue 129: a page check breaks a line of the page on purpose (a mutant); a line that is gone or twice there was found hours into a run
         ('every mutant\'s line is on its page (129)', q('check_mutant_lines.py'), lambda l: l.endswith(' 0 problems')),
         ('mutant-line lint self-test', 'python3 -I tools/check_mutant_lines.py --self-test', lambda l: l.endswith(': 0 problems')),

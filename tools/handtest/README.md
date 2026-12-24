@@ -65,6 +65,14 @@ tools\handtest\handtest.cmd main
 
 switches back to `main` and pulls. Close the page server's window (or press Ctrl+C in it) to stop it.
 
+To try the page as it is on `main` (what is merged), without testing a branch:
+
+```
+tools\handtest\handtest.cmd main start
+```
+
+switches to `main`, pulls, starts the page's server and opens http://localhost:8000. It never deploys the test Worker.
+
 If the script can't run, the same steps by hand (in your clone's folder): `git status` (nothing changed), `git fetch origin`,
 `git switch <branch>`, `git pull`, then `python -m http.server 8000` (on Windows `py -m http.server 8000` if `python` isn't found) and open
 http://localhost:8000/. Afterwards: `git switch main` and `git pull`.
