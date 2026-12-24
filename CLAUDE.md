@@ -27,6 +27,8 @@ proved the same program name for name on every publish), the spaces nobody needs
 - **The switch:** if the live page ever misbehaves, set `SHORTEN = False` in `tools/publish.py` and merge; the ceiling (step 6) then only warns.
 - **Nothing is left over:** `tools/check_unused.py` (a fast lint) fails on a top-level name the page never reaches or a CSS class named nowhere. Take
   it out; its lists are only for what a tool or a check reads, or a class name put together in code.
+- **Nothing is misspelt:** `tools/check_undeclared.py` (a fast lint, build queue 128) fails on a name nothing declares, `typeof` included. A new thing the
+  page takes from the browser goes on its list, on purpose; one no longer used comes off.
 - **Mutants on the served copy:** `run_checks.py --served` skips and counts a check's mutant whose line isn't in the shortened script; every
   other failure counts. `SOURCE_ONLY` there names the page checks that can't run on it.
 No served page other than index.html may run script (build queue 097, bug 4; the owner: "Stop publishing it + check (Recommended)"):
@@ -95,6 +97,8 @@ Before changing any calculation:
      own tables. `tools/pyfa_fit_oracle.py` runs pyfa's handlers on a whole
      fit (hull, modules, charges, skills, mode) and is the reference for
      resistances; reuse it for any stat it covers.
+   - `tools/engine_map.py` shows where a name in `estimateHpAndDps` is declared, changed and read, and what a range of its lines takes in and
+     hands on.
 3. Run `node regression_suite/run_regression.mjs index.html`. It must print
    ALL PASS. Add a constructed golden fit for every new mechanism.
 4. Bump the version tag in `header.hero`: `vYYYY.MM.DD.N` is the delivery's own date (UTC)

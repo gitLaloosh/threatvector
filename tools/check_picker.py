@@ -125,7 +125,7 @@ FILES = [
     ('tools/check_pyfa_core.mjs', [CHAIN, 'calc']), ('tools/check_py_round.mjs', [CHAIN, 'calc']), ('tools/dump_*', [CHAIN, 'calc']),
     ('tools/speed_prop_effects.sha256', [CHAIN, 'calc']), ('tools/select_class_presets.py', [CHAIN, 'calc']),
     ('tools/refresh_golden_fixtures.py', [CHAIN, 'calc']),
-    ('tools/check_*', []), ('tools/run_checks.py', []), ('tools/README.md', []), ('tools/pii_*', []),
+    ('tools/check_*', []), ('tools/engine_map.py', []), ('tools/run_checks.py', []), ('tools/README.md', []), ('tools/pii_*', []),
     ('tools/git-hooks/*', []),
     ('tools/handtest/*', []),   # the owner's hand test helpers (never served, nothing on the page reads them): the fast lints only
     # 2026-11-08 (the owner: "these deliveries have been taking forever"; a replay of 12 deliveries found these picking everything):
