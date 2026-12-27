@@ -3,7 +3,9 @@
 **Status:** **BUILT 2026-12-27** (build queue 133, v2026.12.27.1). Where it differs from the sections below: section 0 (agreed at the build review), and
 - a fit whose capacitor runs dry without needing it says "capacitor runs dry, which doesn't stop you" (the mockup's "capacitor lowest 0%" read as a fault);
 - the Triggers block's heading is "Capital escalation, for each kind of capital" on a combat site;
-- the info text keeps its first sentence: with [Triggers] unchanged the new Drifter sentence fits.
+- the info text keeps its first sentence; [Triggers] says "Each wave's ships and triggers come from players", and the source line under a site adds "what a capital brings from CCP's patch notes";
+- from the fresh review: the Triggers block names the ammo the answer is worked out with, as a wave does; the page asks whether its kept copy of `data/wh-sites.json` is
+  current (`cache: 'no-cache'`), so a new page never shows an old list; the generator takes four damage types without a missile only on a ship with a shield.
 
 Before the build: PLAN READY 2026-12-27, **queued as 133**: every question answered (section 2), the mockup approved ([stated] 2026-12-27 "looks good"; he didn't say what his own fit showed, so hand test step 1 still checks the Drifter's answer against his boss fight). check_plan_sources 0 problems (research session, main 792d0ef, v2026.12.22.1, served page 735,028 of 800,000 bytes). Backlog: `dscan-backlog-15`. Research note: `claude/roadmap/sites-drifter-research.md`. Mockup: `sites_drifter_mockup.html` (sent in the chat; the build makes it again with `patch.py` from main 792d0ef and puts it in the repo's `Claude outputs/`), scripts `claude/roadmap/sites-drifter-mockup/`.
 Continues repo `roadmap/combat-sites-plan.md` (106), `combat-sites-d2-plan.md` (116), and the Project doc `claude/roadmap/combat-sites-d3-plan.md` (121, 122).

@@ -211,7 +211,7 @@ def ship_rules(x):
     if not a[0] > 0: p.append(f'{x["n"]}: no radius')
     if (a[1] > 0) == tower or (a[2] > 0) == tower: p.append(f'{x["n"]}: orbit speed {a[1]} and distance {a[2]} ({"a sentry tower has neither" if tower else "both are needed"})')
     if x['dt'][0] + x['dt'][1] > 0 and not all(v > 0 for v in a[3]): p.append(f'{x["n"]}: guns with a 0 in {a[3]}')
-    if (x['dt'][2] + x['dt'][3] > 0 and not a[4] and not x['dt'][0] == x['dt'][1] == x['dt'][2] == x['dt'][3]) or (a[4] and not x['dt'][2] + x['dt'][3] > 0) or (a[4] and not (len(a[4]) == 4 and all(v > 0 for v in a[4]))): p.append(f'{x["n"]}: missile {a[4]} for {x["dt"]}')   # 133: no missile and four equal types: a Drifter's guns fire them all
+    if (x['dt'][2] + x['dt'][3] > 0 and not a[4] and not (x.get('rech') and x['dt'][0] == x['dt'][1] == x['dt'][2] == x['dt'][3])) or (a[4] and not x['dt'][2] + x['dt'][3] > 0) or (a[4] and not (len(a[4]) == 4 and all(v > 0 for v in a[4]))): p.append(f'{x["n"]}: missile {a[4]} for {x["dt"]}')   # 133: no missile, a shield and four equal types: a Drifter's guns fire them all (a Sleeper has no shield)
     if (x['web'] > 0) != bool(a[5]): p.append(f'{x["n"]}: web {x["web"]}% with a range of {a[5]}')
     return p
 
@@ -288,11 +288,12 @@ def self_test():
     ship = {'n': 'S', 'c': 'b', 'dt': [1, 1, 1, 1], 'web': 60, 'a': [350, 125, 19000, [50000, 25000, 0.04, 400], [148050, 249.15, 103.5, 0.882], 30000]}   # 121
     assert not ship_rules(ship) and not ship_rules(dict(ship, c='s', dt=[1, 1, 0, 0], web=0, a=[45, 0, 0, [250000, 10000, 0.025, 250], None, None])), ship_rules(ship)
     A = ship['a']
-    assert not ship_rules(dict(ship, dt=[267] * 4, a=A[:4] + [None, 30000])), 'a Drifter: four equal types from its guns, no missile'   # 133
+    assert not ship_rules(dict(ship, dt=[267] * 4, rech=6500, a=A[:4] + [None, 30000])), 'a Drifter: four equal types from its guns, no missile'   # 133
     for why, a in {'no field': None, 'no orbit speed': [350, 0] + A[2:], 'no orbit': A[:2] + [0] + A[3:], 'no tracking': A[:3] + [[50000, 25000, 0, 400]] + A[4:],
                    'a missile without its multiplier': A[:4] + [[148050, 0, 103.5, 0.882], 30000], 'a web without a range': A[:5] + [None]}.items():
         assert ship_rules(dict(ship, a=a)), f'not refused: {why}'
     assert ship_rules(dict(ship, dt=[1, 1, 2, 2], a=A[:4] + [None, 30000])), 'not refused: no missile'
+    assert ship_rules(dict(ship, a=A[:4] + [None, 30000])), 'not refused: four equal types, no missile, no shield'
     print(f'gen_wh_sites self-test ({len(bad)} bad tables refused): ok')
 
 

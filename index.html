@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3D0mrxnc/BuLdsVjs3FcJY4IEe91An/U/tULDMNtFXE='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RaQvKehS0HBb7LGoxp75qzdtMZpNvLhC4QQNnbhexsg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -4098,7 +4098,7 @@ const CARD_INFO = {
  "whmap#sites": [
   "Each wormhole class’s combat, data, relic and gas sites: what spawns, what it takes and how to run it. Opens on the class of the system in focus.",
   "[The numbers] Worked out from EVE’s game data. A wave counts its largest spawn. To break reps: the damage one Sleeper needs to die while its own and its wave’s remote repairs work on it.",
-  "[Triggers] Ships and triggers come from players (EVE University wiki), not CCP, so they can be out of date. Standard kill order: scram, web and neut first, then remote repairers, then the most damage; the trigger last.",
+  "[Triggers] Each wave’s ships and triggers come from players (EVE University wiki), not CCP, so they can be out of date. Standard kill order: scram, web and neut first, then remote repairers, then the most damage; the trigger last.",
   "[Your DPS or your fit] Your DPS is kept in this browser per class; its clear time counts shooting only. A My Fit or a pasted fit (not saved) fights each wave. Signature, speed and range count both ways: each Sleeper at its own orbit, your afterburner on, your MWD off. Smartbombs hit every Sleeper they reach. Shield and armor start full each wave; the capacitor carries over, without your propulsion module. The Drifter is separate: full tank, full capacitor. Ammo and drugs in cargo count.",
   "[Gas sites] Empty on landing; players report guards about 15–20 minutes after the site is first warped to."
  ],
@@ -40167,7 +40167,7 @@ function whCsOpen(){
 async function whCsLoad(){   // one same-origin request (CSP connect-src 'self'; tools/check_request_gates.py), only from whCsOpen
   whCs.busy = true; whCs.err = '';
   try{
-    const r = await fetch(WH_CS_URL); if(!r.ok) throw new Error(String(r.status));
+    const r = await fetch(WH_CS_URL, {cache: 'no-cache'}); if(!r.ok) throw new Error(String(r.status));
     const d = await r.json();
     if(!d || d.v !== 1 || !Array.isArray(d.ships) || !Array.isArray(d.sites)) throw new Error('bad file');
     whCs.data = d;
@@ -40298,7 +40298,7 @@ function whCsGasHowHtml(s, F){   // 116 (D6): the guards come later; the timing 
 }
 function whCsSrcHtml(s){
   const u = 'https://wiki.eveuniversity.org/' + encodeURIComponent(s.n.replace(/ /g, '_'));
-  return `<span class="wh-note">Waves and triggers as players report them (<a class="sh-lnk" href="${escapeHtml(u)}">EVE University wiki ↗</a>, page edited ${escapeHtml(s.ed)}); damage, HP and EWAR from EVE’s game data.</span>`;
+  return `<span class="wh-note">Waves and triggers as players report them (<a class="sh-lnk" href="${escapeHtml(u)}">EVE University wiki ↗</a>, page edited ${escapeHtml(s.ed)}); damage, HP and EWAR from EVE’s game data${escapeHtml(s.esc.length ? '; what a capital brings from CCP’s patch notes' : '')}.</span>`;
 }
 function whCsTagsHtml(s){
   const t = [];
@@ -40648,11 +40648,12 @@ const NPC_NEEDS_CAP = ['Shield Hardener', 'Armor Hardener', 'Flex Shield Hardene
 function npcDrifter(you, s){
   if(!you.memo) you.memo = new Map();
   const need = !!you.si && you.si.best.some((d, k) => d[1] > 0 && (you.si.who[k].turret || NPC_NEEDS_CAP.includes(you.si.who[k].grp))), L = you.cands ? you.cands.groups.map(g => g.options) : [], one = npcOneOff(you);
-  return npcAmmo((sets) => {
+  const x = npcAmmo((sets) => {
     const r = npcRunWave(you, one, [s], you.si ? you.si.capacity : 0, sets, {hold: false, z: 0});
     if(need && r.capEmpty !== null && (r.dead === undefined || r.capEmpty < r.dead)) Object.assign(r, {dry: true, dead: r.capEmpty});
     return r;
-  }, L).r;
+  }, L);
+  return Object.assign(x.r, {sets: x.sets});
 }
 // ---- the guide's side (whFc*)
 function whFcOrd(){ if(!whCs.ord) whCs.ord = (whJson(WH_CS_ORD_KEY) || {}).ord === 'std' ? 'std' : 'fit'; return whCs.ord; }   // 122 (D14; the owner: "make this a setting"): For your fit until changed
@@ -40819,7 +40820,7 @@ function whFcYwMoreHtml(r, you){   // 122: the order changed, the ammo, the bomb
 }
 // 133: the optional Drifter's own answer, never part of the site's (the owner: "with its own answer, separate from whether the fit holds the site")
 function whFcDrShip(s){ return whCsShip(s.dr[whCs.fitF.csCap ? 1 : 0]); }
-function whFcDrRun(s){ const you = whFcYou(), x = whFcDrShip(s); if(!you.dr) you.dr = new Map(); if(!you.dr.has(x.id)) you.dr.set(x.id, npcDrifter(you, x)); return you.dr.get(x.id); }   // once per fit
+function whFcDrRun(s){ const you = whFcYou(), x = whFcDrShip(s); if(!you.dr) you.dr = new Map(); if(!you.dr.has(x.id)) you.dr.set(x.id, Object.assign(npcDrifter(you, x), {rows: [[1, 1, s.dr.find(i => whCsShip(i) === x), 0]]})); return you.dr.get(x.id); }   // once per fit
 function whFcDrTxt(s){
   const r = whFcDrRun(s), you = whFcYou(), x = whFcDrShip(s);
   if(r.dry) return `don’t attack the relay: your capacitor runs dry at ${ttkClock(r.capEmpty)}`;
@@ -40829,7 +40830,10 @@ function whFcDrTxt(s){
   return `holds${r.oneOff ? ' with one repairer off for its neuts' : ''} (${whFcLowTxt(r.low)}) · about ${Math.max(1, Math.round(r.clear / 60))} min of shooting${cap}`;
 }
 function whFcDrHtml(s){ return s.dr ? `<p class="wh-cs-p" data-wh-cs-dr><b>Optional, the Drifter:</b> ${npcLinkHtml(`${whFcDrShip(s).n}: ${whFcDrTxt(s)}.`, [whFcDrShip(s)])}</p>` : ''; }
-function whFcDrYwHtml(s){ return `<div class="${escapeHtml(whFcBad(whFcDrRun(s)) ? 'wh-cs-yw bad' : 'wh-cs-yw')}">${escapeHtml(`You: ${whFcDrTxt(s)}`)}</div>`; }
+function whFcDrYwHtml(s){   // its line in the Triggers view and, as for a wave, the ammo it is worked out with
+  const a = whFcAmmoTxt(whFcDrRun(s), whFcYou());
+  return `<div class="${escapeHtml(whFcBad(whFcDrRun(s)) ? 'wh-cs-yw bad' : 'wh-cs-yw')}">${escapeHtml(`You: ${whFcDrTxt(s)}`)}</div>` + (a ? `<div class="wh-cs-yw"><b>Ammo:</b> ${escapeHtml(a)}</div>` : '');
+}
 // D4: one verdict by the first wave that stops you (nothing after it), then the capacitor, the one-repairer-off waves, the MWD and scrams, Vast's wave 2
 function whFcVerdict(s, you, R){
   const bad = R.findIndex(whFcBad), upto = bad < 0 ? R : R.slice(0, bad + 1), out = [];

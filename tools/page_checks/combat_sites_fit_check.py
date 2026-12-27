@@ -567,6 +567,7 @@ def drifter_cases(pg, parts):
             for pt, vt, sig, rt in (({'v': 0, 'sig': 420, 'r': 400}, 0, 420, 400), ({'v': 300, 'sig': 30, 'r': 40}, 300 * (1 + a['speedFactor'] / 100), 30, 40)):
                 g = ev("([n, pt]) => { const y = __mk({pt}), s = __sh(n); return npcLands(y, npcMe(y, [s]), s); }", [name, pt]); w = lands(name, vt, sig, rt)
                 if min(g) <= 0 or any(abs(x - y) > 1e-5 * max(1, y) for x, y in zip(g, w)): out.append(f'{name} on {pt}: {g}, the port {w}')
+        if SHIP['Upgraded Avenger']['rep'] != ccp(37472)['entityArmorRepairAmountPerSecond']: out.append(f'an Upgraded Avenger\'s own repair: {SHIP["Upgraded Avenger"]["rep"]}')
         p = ev("(pt) => { const y = __mk({pt, cands: {groups: [{weaponTypeId: 1, options: []}]}, app: {weapons: []}}), s = __sh('Drifter Recon Battleship'); return npcPick(y, npcMe(y, [s]), s, [[__ammo(1, [0, 0, 0, 105]), __ammo(2, [0, 100, 0, 0])]]).map(o => o.chargeTypeId); }", STILL)
         if p != [2]: out.append(f'thermal is through its shield and armor sooner, though explosive does more to the armor: picked {p}')
     if 'recharge' in parts:   # 29
@@ -576,6 +577,9 @@ def drifter_cases(pg, parts):
                 if (g is None) != (w is None) or (w and abs(g - w) > 0.002 * w): out.append(f'{name} at {dps} DPS: {g}, a step simulation {w}')
         t = ev("() => { whCs.fitF = {csCap: false}; whCs.fitYou = __mk({out: [40, 40, 40, 40], armor: 1e9}); const s = whCs.data.sites.find(x => x.n === 'Core Garrison'), t = whFcDrTxt(s); whFcSet(null); return t; }")
         if t != 'you can’t kill it: too little damage for its HP and its shield recharge': out.append(f'160 DPS: {t!r}')
+        t = ev("""(pt) => { const g = {kind: 'turret', optimal: 3000, falloff: 2000, tracking: 100, optimalSigRadius: 100, typeDps: {em: 900, therm: 900, kin: 0, exp: 0}, weaponTypeId: 1}; whCs.fitF = {csCap: false};
+          whCs.fitYou = __mk({pt, armor: 1e9, app: {weapons: [g]}, cands: {groups: [{name: 'Gun', weaponTypeId: 1, options: [{chargeTypeId: 1, name: 'A', aw: g}]}]}, reload: [0]}); const t = whFcDrTxt(whCs.data.sites.find(x => x.n === 'Core Garrison')); whFcSet(null); return t; }""", STILL)
+        if t != 'you barely hit it at 40 km': out.append(f'guns of 3 km: {t!r}')
     if 'drapart' in parts:   # 30
         q = run_async(pg, """async (eft) => { const go = async (first) => { whFcSet(await whFcReady((await buildFitFromEft(eft)).f)); const y = whFcYou(), o = []; for(const s of whCs.data.sites.filter(s => s.dr)){ if(first) whFcDrRun(s);
             const R = npcSite(y, s, whCsShip, 'fit'), bare = Object.assign({}, s); delete bare.dr; o.push([s.n, whFcVerdict(s, y, R), R.map(r => [r.clear, r.dead, r.cap, r.capLow, r.rows, r.low]), whFcVerdict(bare, y, R)]); if(!first) whFcDrRun(s); } return o; };
@@ -585,7 +589,9 @@ def drifter_cases(pg, parts):
         pick(pg, 'c5', 'Core Stronghold'); paste(pg, NOBATT); T = lambda q: ev(f"() => (document.querySelector('{q}') || {{}}).textContent || ''"); a = [T('[data-wh-cs-res]'), T('[data-wh-cs-dr]')]
         pick(pg, 'c5', 'Core Garrison'); a += [T('[data-wh-cs-res]'), T('[data-wh-cs-dr]')]; pick(pg, 'c5', 'Unsecured Frontier Server Bank'); a.append(T('[data-wh-cs-dr]'))
         if not (a[0].startswith('Holds every wave') and a[1].startswith('Optional, the Drifter: Drifter Recon Battleship: don’t attack the relay: your capacitor runs dry at ') and a[2].startswith('Breaks in wave ') and a[3] == a[1] and a[4] == ''): out.append(f'a site held with a Drifter that isn\'t, one not held, a data site: {a}')
-        pick(pg, 'c5', 'Core Garrison', 'trig'); y = T('[data-wh-cs-drb] .wh-cs-yw.bad'); pg.click('[data-wh-cs-view="site"]')
+        pick(pg, 'c5', 'Core Garrison', 'trig'); y = T('[data-wh-cs-drb] .wh-cs-yw.bad'); am = T('[data-wh-cs-drb] .wh-cs-yw:not(.bad)'); pg.click('[data-wh-cs-view="site"]')
+        w = ev("() => { const y = whFcYou(), r = whFcDrRun(whCsPicked()), x = whFcDrShip(whCsPicked()); return [npcPick(y, npcMe(y, [x]), x, r.sets)[0].name, r.sets[0].length, y.cands.groups[0].options.length]; }")
+        if w[2] != 3 or w[1] > 2 or am != 'Ammo: ' + w[0]: out.append(f'the ammo it is worked out with, by name: {am!r}, {w}')
         if y != 'You: ' + a[3].split('Battleship: ')[1].rstrip('.'): out.append(f'the Triggers view\'s line is the same answer: {y!r}')
     if 'drdry' in parts:   # 31
         C, RECH, best = 6000.0, 600000, [[10000, 20.0, 0, False, 0, False]]; a = ccp(86498)
@@ -718,6 +724,10 @@ def phone_case(b, html, errs):
     if ev("() => document.querySelectorAll('.wh-cs-yw').length") < 1: out.append('390 px: the Triggers view has the You lines')
     sw = ev("() => [document.documentElement.scrollWidth, innerWidth, ...(q => [q.scrollWidth, q.clientWidth])(document.querySelector('.wh-pop[data-pop=\"sites\"]'))]")
     if sw[0] > sw[1] or sw[2] > sw[3] + 1: out.append(f'390 px: sideways scroll {sw}')
+    pg.click('[data-wh-cs-back]'); pg.click('[data-wh-cs-cls="c5"]'); pg.click('[data-wh-cs-site="Core Garrison"]'); wait_fit(pg); pg.wait_for_timeout(100)   # 133: the Drifter's block, still in the Triggers view
+    if pg.locator('[data-wh-cs-view="trig"][aria-pressed="false"]').count(): pg.click('[data-wh-cs-view="trig"]'); pg.wait_for_timeout(100)
+    tall = ev("() => [...document.querySelectorAll('[data-wh-cs-drb] button[data-npc]')].map(b => b.getBoundingClientRect().height)"); sw = ev("() => (q => [q.scrollWidth, q.clientWidth])(document.querySelector('.wh-pop[data-pop=\"sites\"]'))")
+    if len(tall) != 2 or min(tall) < 43.5 or sw[0] > sw[1] + 1: out.append(f'390 px: the Drifter\'s two names {tall}, sideways {sw}')
     ctx.close()
     return out
 
@@ -813,6 +823,7 @@ MUTANTS = [   # (name, [(old, new), ...], parts)
     ('its ammo by the armor alone', [("return [s.L[0][0] > 0 ? 1 /", "return [false ? 1 /")], ('drlands',)),
     ('no shield recharge', [("if(k === 0 && x.s.rech){", "if(false){")], ('recharge',)),
     ('the Drifter counted in the site\'s verdict', [("const bad = R.findIndex(whFcBad), upto", "const bad = s.dr && whFcBad(whFcDrRun(s)) ? 0 : R.findIndex(whFcBad), upto")], ('drapart',)),
+    ('its ammo not said', [("+ (a ? `<div class=\"wh-cs-yw\"><b>Ammo:</b> ${escapeHtml(a)}</div>` : '');", ";")], ('drapart',)),
     ('half a capacitor at the start', [("[s], you.si ? you.si.capacity : 0, sets", "[s], you.si ? you.si.capacity / 2 : 0, sets")], ('drdry',)),
     ('a dry capacitor ignored', [("if(need && r.capEmpty !== null &&", "if(false && r.capEmpty !== null &&")], ('drdry',)),
     ('any module needs the capacitor', [("(you.si.who[k].turret || NPC_NEEDS_CAP.includes(you.si.who[k].grp))", "true")], ('drdry',)),

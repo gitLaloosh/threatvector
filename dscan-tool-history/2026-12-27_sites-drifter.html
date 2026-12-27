@@ -23,7 +23,7 @@ code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
 <li><b>The optional Drifter</b> on the 8 C5 and C6 combat sites: what brings it, both ships, and its own fit answer (<code>npcDrifter</code>) under the site's, from a full tank and capacitor: the Recon, or the Response when the ship you pick is a capital.</li>
 <li><b>Capital escalations</b> as CCP has them since 2016 and 2024: 3 Upgraded Avengers in C5, 4 in C6; in a combat site for each kind of capital, in a data or relic site once. 15 sites; Strange Energy Readings is new.</li>
 <li><b>The core:</b> guns that fire all four damage types, a shield that recharges, ammo picked through every layer of a ship with a shield. No Sleeper's result changes. No PYFA CORE change.</li>
-<li><b>Data:</b> three ships more, <code>dr</code> on a site, <code>rech</code> on a ship; still version 1.</li>
+<li><b>Data:</b> three ships more, <code>dr</code> on a site, <code>rech</code> on a ship; still version 1. The page asks whether its kept copy is current (<code>cache: 'no-cache'</code>): a browser could show the old list on the new page.</li>
 <li>Info text: <code>whmap#sites</code>. METHODOLOGY.md and DEVIATIONS.md: the assumptions.</li>
 </ul>
 
@@ -31,11 +31,12 @@ code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
 <ul>
 <li>How many Avengers: CCP's own Citadel notes give the numbers and "one for a dread, one for a carrier, one for a force auxiliary", so the lines no longer say "as players report", and combat sites say "for each kind of capital you bring".</li>
 <li>A dry capacitor counts only for guns, hardeners and repairers; in the mockup one web on a passive missile ship was enough.</li>
+<li>The Triggers view names the ammo the Drifter's answer is worked out with (the fresh review).</li>
 </ul>
 
 <h2>Checks</h2>
 <ul>
-<li><code>combat_sites_fit_check.py</code>, cases 27 to 32, 9 new mutants: a pasted fit's repairers, what the Drifters land against the port of pyfa's formula, the kill time against a step simulation, the dry capacitor against pyfa's simulator, the site's answer unchanged.</li>
+<li><code>combat_sites_fit_check.py</code>, cases 27 to 32, 10 new mutants: a pasted fit's repairers, what the Drifters land against the port of pyfa's formula, the kill time against a step simulation, the dry capacitor against pyfa's simulator, the site's answer unchanged.</li>
 <li><code>combat_sites_check.py</code>, case 6: the escalation and the Drifter on every C5 and C6 site, an older data file; 3 new mutants. <code>gen_wh_sites.py</code>: 6 bad tables more in its self-test.</li>
 </ul>
 
