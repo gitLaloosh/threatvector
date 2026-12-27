@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-28 — The site serves only its own files; a public copy of the source (build queue 126)</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>The site serves only its own files; a public copy of the source</h1>
+<p><span class="tag">Publishing</span> 2026-12-28 (UTC) &middot; <code>v2026.12.28.1</code> &middot; build queue 126, build 1 of the Project doc roadmap/public-repo-plan.md (no mockup, the owner's choice)</p>
+
+<h2>Why</h2>
+<p>The owner, 2026-12-22: "i'm just looking for an easy way to host the site at little or no cost and serve the source code publicly but privatize all of the other files." This delivery holds everything needed before the repository can go private; moving the site to Cloudflare Pages and the change of visibility are the owner's own steps after it.</p>
+
+<h2>What changed</h2>
+<ul>
+<li><code>tools/publish.py</code> serves a list (<code>SERVED</code>) instead of everything but four folders: 37 files, 1,087 before. It reads the files from git or, where git can't answer, from the folder. Its self-test follows every address the pages ask for.</li>
+<li><code>404.html</code>: one line and a link, no script.</li>
+<li><code>tools/site_build.sh</code>: what Cloudflare Pages runs. <code>pages.yml</code> is unchanged until the domain has moved.</li>
+<li><code>tools/export_public.py</code> and <code>public/README.md</code>: the public copy of the source, <code>gitLaloosh/threatvector-source</code>. The footer's source link and three tools' User-Agent lines name it.</li>
+<li><code>tools/git-hooks/pre-push</code> refuses a push to <code>main</code>: GitHub's rule for it isn't enforced in a private repository on the free plan.</li>
+<li>No change to saved data, requests, the server, the data file or any number.</li>
+</ul>
+
+<h2>Different from the plan</h2>
+<ul>
+<li>The pre-push hook (the review; the owner: "go").</li>
+<li>Only the four files of <code>tools/publish/</code> the publish step uses are public, not the lints' readers beside them.</li>
+<li><code>--into</code> makes the public commit too, so its author and words never depend on a session's git settings.</li>
+<li>The plan's build 2 (rewording the comments) isn't needed: "if it only says "the owner" that's not a big deal. i'm just worried about anything that potentially identifies ME" (the owner, 2026-12-27).</li>
+</ul>
+
+<h2>Checks</h2>
+<p>Self-tests of <code>publish.py</code> and <code>export_public.py</code> (a fast lint now), <code>site_build.sh</code> run whole, the export built on its own, 15 of the 17 generators run from an exported folder (the other two need files given by hand), <code>header_check.py</code> with the new address, and the runs in <code>tools/check_ledger.md</code>. Page size: source 1,257,329 bytes, served 736,655.</p>
+
+<h2>Lesson for future models</h2>
+<p>None new.</p>
+</body>
+</html>

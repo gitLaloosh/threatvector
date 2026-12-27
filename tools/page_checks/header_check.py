@@ -12,7 +12,7 @@ The owner 2026-10-25: "EVE Threat Assessment", tagline A, tab title with "(ETA)"
     shows its status where the version tag is, and the tag comes back 5 s later;
   * a ship saved before the rename (localStorage "dscanMyShip", the key kept on purpose) is still there after a reload.
 v2026.11.06.2 (build queue 013, the owner 2026-11-04): title "Threat Vector · EVE Online threat assessment", the name "Threat Vector",
-the tagline "For EVE Online: ..."; the footer's source link written in (https://github.com/gitLaloosh/threatvector), no #siteSrc span
+the tagline "For EVE Online: ..."; the footer's source link written in (https://github.com/gitLaloosh/threatvector-source), no #siteSrc span
 left, and the CNAME file at the repository root is exactly "threatvector.space" and a newline.
 No page errors.
 """
@@ -43,7 +43,7 @@ def run(b, W):
     ft = pg.evaluate("""() => { const f = document.getElementById('siteFoot'), p = f.querySelector('p');
         return {src: [...f.querySelectorAll('a')].filter(a => /source is on GitHub/.test(a.textContent)).map(a => a.getAttribute('href')),
           span: !!document.getElementById('siteSrc'), first: p.textContent.slice(0, 60)}; }""")
-    check(ft['src'] == ['https://github.com/gitLaloosh/threatvector'] and not ft['span'] and ft['first'].startswith('Threat Vector is free software'),
+    check(ft['src'] == ['https://github.com/gitLaloosh/threatvector-source'] and not ft['span'] and ft['first'].startswith('Threat Vector is free software'),
           f'{W}: the footer names Threat Vector and links the source, written in, no #siteSrc {ft}')
     check('ESI' in h['btn'] and 'week' in h['btn'], f'{W}: the caching sentence is the Refresh button\'s hover ("{h["btn"]}")')
     check(h['tabs'] == (['Intel', 'Wormholes', 'System Analyzer', 'Group Analyzer', 'Pilot Analyzer', 'Fit Analyzer'] if W >= 600 else ['Intel', 'Wormholes', 'More']), f'{W}: the tabs keep their names (048: Wormholes after Intel; under 600 px the rest are under More), in the order of use: Intel, System Analyzer (was D-Scan, v.81), Pilot, Fit (v2026.10.30.1) {h["tabs"]}')

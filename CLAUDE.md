@@ -1,6 +1,7 @@
 # Notes for AI assistants working on this repo
 
-**This repository is public. Nothing personal goes in it (LESSON #90).** No real names (the
+**Nothing personal goes in this repository (LESSON #90), private or not:** it was public until build queue 126 (it goes private once the site
+has moved to Cloudflare), copies of that time stay, and part of it is published on every delivery (step 8). No real names (the
 owner's, his characters', other players', corporations' or alliances' from his screenshots, logs
 or pastes), no paths from his computer (`C:\Users\<name>\...`), no e-mail addresses, no keys or
 tokens, no screenshots and no raw intel (chat lines, D-Scan or Local pastes). Refer to him as "the
@@ -12,10 +13,10 @@ are in the git-ignored `tools/pii_terms.local.txt` on the owner's computer.
 A build session's clone lacks it: copy it in from the Project first (build queue README, "The personal-data check's names list").
 
 **The served copy** (build queue 027; Project doc roadmap/page-publish-plan.md): threatvector.space serves what
-`tools/publish.py` makes from `main` (`.github/workflows/pages.yml`, on every merge): every tracked file as is except the mockups in
-`Claude outputs/` (`NOT_SERVED`, page unchanged after v2026.11.08.4: served, they shared the site's browser storage), the shared maps
-server `server/` (089), the owner's hand test helpers `tools/handtest/` and the browser extension `browser-extension/` (097: loaded unpacked
-from a clone, never from the site), and index.html
+`tools/publish.py` makes from `main` on every merge: only the files and folders in its `SERVED` (build queue 126; before it everything but four
+folders, plans and history notes too). A new picture in `img/` or file in `data/` needs no line there; a new page does, and a missing address shows
+`404.html`. Cloudflare Pages builds it from this repository with `tools/site_build.sh`; until the owner has moved the domain there,
+`.github/workflows/pages.yml` does the same for GitHub Pages. index.html is served
 without comments (the script through `tools/publish/strip_js.js`: acorn, a copy kept in `tools/publish/`, checked against npm in
 the workflow; CSS and HTML comments by a small scanner; the CSP hash rewritten). The repo keeps the commented source; nothing in
 `_site` is edited by hand. Error reports quote codes, not line numbers, so the two copies needn't line up.
@@ -56,11 +57,11 @@ live service from the owner's machine counts against his address too.
 
 Threat Vector (called D-Scan Analyzer until v2026.10.14.60, then EVE Threat Assessment (ETA) until v2026.11.06.2) is a
 single-file tool (`index.html`) that estimates EVE Online ship stats from killmails and EFT fits. It is published at
-https://threatvector.space (GitHub Pages from `main`, the `CNAME` file; build queue 013) from the repository
+https://threatvector.space (from `main`, "The served copy" above) from the repository
 `gitLaloosh/threatvector` (renamed from `dscan-tool`). The saved-data names keep the old ones on purpose (localStorage
 `dscan…`, IndexedDB `dscan-tool-cache`, `eta-intel`, `dscan-intel-sounds`), as do `dscan-tool-history/` and the extension's
-`eta-*` menu IDs: users never see them, and renaming them would lose what's saved. The footer's source link is the one place the account name is written into the page (the owner, 2026-11-04: "Write the repo link in"); the page no longer
-works it out from a github.io address. Its calculations must match **pyfa**
+`eta-*` menu IDs: users never see them, and renaming them would lose what's saved. The footer's source link, to the public copy of the source (`gitLaloosh/threatvector-source`, step 8), is the one place the account name is
+written into the page (the owner, 2026-11-04: "Write the repo link in"). Its calculations must match **pyfa**
 exactly, using primary sources only: pyfa's source code and CCP's SDE / live ESI.
 
 Before any calculation work, check that pyfa hasn't moved:
@@ -114,8 +115,9 @@ Before changing any calculation:
 5. Deliver on a branch, through a pull request the owner merges (the owner, 2026-11-03: "one builder with access to
    branch. the rest can read for planning purposes."; the build queue README's "Repo access: one builder, on branches").
    - Only the one build session with write access pushes. Research and planning sessions only read the repository.
-   - Never push to `main` and never force-push: `main`'s ruleset requires a pull request, blocks force pushes and
-     deletion, and merges by squash. One branch per queue item, named after it (`011-list-caps`), started from `main`
+   - Never push to `main` and never force-push: a push to `main` publishes the site. `main`'s ruleset (a pull request, no force push or
+     deletion, squash merges) isn't enforced once the repository is private on GitHub's free plan, so `tools/git-hooks/pre-push` refuses it
+     (`git config core.hooksPath tools/git-hooks`, once per clone). One branch per queue item, named after it (`011-list-caps`), started from `main`
      after the previous pull request is merged (index.html is one file: parallel branches would conflict).
    - Commit and run the checks on the branch, then open a pull request into `main`. Its title is the Summary line: under
      72 characters, starting with the version (or "page unchanged" for tools and docs only). Its body is the
@@ -124,7 +126,7 @@ Before changing any calculation:
      browsers (localStorage keys, IndexedDB stores). Such a change must be safe both ways (the 012 review, 2026-11-04):
      the new page still reads what the older page wrote (upgrading is safe), and the older page still reads what the new
      page writes (reverting is safe; keep an existing key's form and put new data under a new key). Say both in the body.
-   - The owner reads the diff and merges; GitHub Pages publishes only after his merge. The reply links the pull request.
+   - The owner reads the diff and merges; the site is published only after his merge. The reply links the pull request.
    - The owner's hand test (in the reply and the pull request) starts with `tools\handtest\handtest.cmd <branch>` and ends with
      `tools\handtest\handtest.cmd main` (`tools/handtest/README.md`: it switches branch, redeploys the test Worker when `server/`
      changed, starts the page on localhost:8000); the manual commands follow beneath as a fallback. A change to the server's wire
@@ -145,6 +147,12 @@ Before changing any calculation:
    (`check_subtext.py`: the length cap; the test in the Project doc roadmap/info-panels-review.md: the open part says what the card shows
    and what to do with it, how it's built goes to METHODOLOGY.md). The pull request says `Info text: checked; changed: <keys>` or
    `Info text: checked; none`. Never the header's Lookup budgets gauge; the Intel example's tutorial text only to fix a wrong line.
+
+8. The public copy of the source (build queue 126, roadmap/public-repo-plan.md): after the merge, from `main` with the names list in place,
+   `python3 -I tools/export_public.py --into <a clone of gitLaloosh/threatvector-source>`, look at `git show --stat` there, then
+   `git push origin HEAD:main`: the one repository a build session pushes to `main` of. Its commit says the version and nothing else. `PUBLIC` in
+   that tool is the one list of what is public: a new file the page, a generator or the server needs goes on it; plans, lessons, tests and
+   checks never do. What identifies the owner matters there, not the words "the owner" (the owner, 2026-12-27).
 
 **Error messages carry codes** (`ERRORS.md`). Every error the page writes ends
 with a code such as `(ZKB-01)`, defined once in `ERROR_CODES` in `index.html`
@@ -1137,7 +1145,7 @@ owner what you added. If both are empty, say nothing about it.
 **Adding a backlog item or bug (when the owner asks).** The backlog is not in this repo. It lives in Claude's project memory for
 this Project; new items go in the newest backlog file (`areas/dscan-backlog-3.md` today; `-2` is at its size cap), written with the memory tools in the
 format `**Severity | Scope — Name** — [stated] "<the owner's words>"`, plus what's known and "Not started". Bugs go in the same
-file, starting with `**BUG | …`. Never put the backlog in a repo file: the repo is public and the backlog quotes the owner.
+file, starting with `**BUG | …`. Never put the backlog in a repo file: the backlog quotes the owner.
 **If you don't have the memory tools, say so and stop.** Tell the owner you can't add it to the backlog from here; don't write it
 anywhere else.
 Build queue: the Project docs folder `claude/build-queue/` holds prompts waiting to be built; read its README when the owner says to take the next item.

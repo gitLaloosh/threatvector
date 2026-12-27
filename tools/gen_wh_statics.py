@@ -91,7 +91,7 @@ def summary(text):
     if f:
         with open(f, 'a', encoding='utf-8') as h: h.write(text + '\n')
 def fetch(url):
-    req = urllib.request.Request(url, headers={'User-Agent': 'threat-vector wormhole statics check (github.com/gitlaloosh/threatvector)'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'threat-vector wormhole statics check (github.com/gitLaloosh/threatvector-source)'})
     with urllib.request.urlopen(req, timeout=120) as r: return r.read()
 
 def fnv(s):   # FNV-1a, 32 bit, over the string's UTF-8 bytes (the page's whFnv, over an ASCII string)

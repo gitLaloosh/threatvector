@@ -35,7 +35,7 @@ IMAGE_DIRS = ('img/fighter-abilities/', 'browser-extension/icons/')
 IMAGE_FILES = ('favicon-32.png', 'apple-touch-icon.png')   # v2026.11.07.4 (022): the site's icons, rendered from the logo by tools/render_icons.py
 TEXT_EXT = ('.html', '.htm', '.md', '.txt', '.json', '.js', '.mjs', '.py', '.css', '.eft', '.csv', '.yml', '.yaml', '.sh', '.sha256', '')
 TERMS_FILE = os.environ.get('PII_TERMS') or os.path.join(ROOT, 'tools', 'pii_terms.local.txt')
-REVIEWED = os.path.join(ROOT, 'tools', 'pii_reviewed_images.json')
+REVIEWED = os.environ.get('PII_REVIEWED') or os.path.join(ROOT, 'tools', 'pii_reviewed_images.json')   # 126: tools/export_public.py checks a folder without the list
 SELF = {'tools/check_pii.py', 'tools/pii_reviewed_images.json', 'tools/pii_terms.local.txt'}
 
 PLACEHOLDER = r'(?!\.\.\.|<|%USERNAME%|USERNAME\b|YOU\b|you\b|Public\b|Default\b|All Users\b|runner\b|claude\b)'

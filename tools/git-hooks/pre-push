@@ -1,0 +1,12 @@
+#!/bin/sh
+# Refuses a push to main of the private repository (build queue 126). A merge into main publishes the site, and GitHub's own rule for
+# main isn't enforced in a private repository on the free plan. Deliver on a branch, through a pull request the owner merges.
+# Turned on with the pre-commit hook: git config core.hooksPath tools/git-hooks. The public source repository (threatvector-source)
+# is pushed from its own clone, which doesn't have this hook.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "pre-push: refused: never push to main (it publishes the site). Push a branch and open a pull request." >&2
+    exit 1
+  fi
+done
+exit 0
