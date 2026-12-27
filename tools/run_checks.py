@@ -192,6 +192,8 @@ def fast(html):
         ('the Intel example\'s made-up names (offline)', q('check_example_names.py'), lambda l: l.endswith(' 0 problems')),
         ('publish step self-test (027)', 'python3 -I tools/publish.py --self-test', lambda l: l.endswith(': 0 problems')),
         ('public copy of the source self-test (126)', 'python3 -I tools/export_public.py --self-test', lambda l: l.endswith(': 0 problems')),
+        # 126: the hook that stands in for GitHub's rule on main; run as git runs it, so a lost executable bit fails too
+        ('the pre-push hook refuses main (126)', "for r in main 126-x; do echo \"a b refs/heads/$r c\" | tools/git-hooks/pre-push 2>/dev/null; printf '%s %s ' $r $?; done", lambda l: l.strip() == 'main 1 126-x 0'),
         # build queue 114: nothing left over in the page: a top-level name nothing reaches, a CSS class nothing names
         ('unused code and CSS (114)', q('check_unused.py'), lambda l: l.endswith(' 0 problems')),
         ('unused-code lint self-test', 'python3 -I tools/check_unused.py --self-test', lambda l: l.endswith(': 0 problems')),

@@ -7,7 +7,7 @@ This is a copy of the source, updated after each release. The work happens elsew
 - **Problems and ideas:** open an issue here. Please leave out anything private (chat logs, access lists, character names you don't want public) and give the version shown at the top right of the page.
 - **Pull requests** aren't merged here, but one that shows a fix is welcome as an issue with the change in it.
 - Updates of game data alone (stargates, changed items, wormhole statics) reach the site first and this copy with the next release.
-- Comments mention plans, lessons, checks and item numbers that aren't in this copy.
+- Comments and documents mention plans, lessons, item numbers, and tests and checks (the server's too) that aren't in this copy.
 
 ## What's here
 

@@ -1,0 +1,9 @@
+# what the tools here make: never part of the source
+_site/
+__pycache__/
+*.pyc
+server/node_modules/
+server/package.json
+server/package-lock.json
+server/.wrangler/
+server/.dev.vars

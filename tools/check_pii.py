@@ -3,7 +3,7 @@
     python3 -I tools/check_pii.py [repo folder]          every file in the folder (not .git), as the chain step does
     python3 -I tools/check_pii.py --staged               only the files staged for the next commit (the git pre-commit hook)
 
-The repository is public (GitHub Pages). The owner, 2026-10-28: personal data must never be saved to it, and "any saved
+The repository was public until build queue 126, and part of it still is (tools/export_public.py). The owner, 2026-10-28: personal data must never be saved to it, and "any saved
 data (including screen shots)" must be called out or refused. This check fails on:
 
   * a home folder with a real user name in it: C:\\Users\\<name>\\..., /Users/<name>/..., /home/<name>/... (a placeholder

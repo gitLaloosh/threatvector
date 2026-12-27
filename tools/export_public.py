@@ -8,9 +8,10 @@ roadmap/public-repo-plan.md). The footer links there; this repository's plans, h
 Run it from the commit being delivered. Refused, with nothing written, when: a listed file is missing or has a change that isn't committed;
 check_pii.py finds anything (the names list must be there: tools/pii_terms.local.txt); an exported tool imports one that isn't exported; or
 the exported folder, building the site by itself, gives anything but the site this repository gives. The commit says the version and nothing
-else, by "Threat Vector", whatever git is set to here: no name, branch, pull request or private message goes along.
+else, by "Threat Vector", its time in UTC, whatever git and this machine are set to: no name, time zone, branch, pull request or private
+message goes along.
 """
-import ast, filecmp, os, re, shutil, subprocess, sys, tempfile
+import ast, filecmp, os, re, shutil, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 
@@ -30,7 +31,7 @@ PUBLIC = (
     'browser-extension/', 'server/',   # the owner's picks, 2026-12-22
 )
 NOT_PUBLIC = ('server/test/',)                      # tests and checks stay private
-MOVED = {'public/README.md': 'README.md'}           # written for the public copy: its place here -> its place there
+MOVED = {'public/README.md': 'README.md', 'public/gitignore.txt': '.gitignore'}   # written for the public copy: its place here -> its place there
 NOT_TABLES = {'tools/gen_errors_md.py'}             # a gen_ tool that makes a private document, not a table in the page
 REPO = 'gitLaloosh/threatvector-source'
 WHO = ('Threat Vector', 'noreply@threatvector.space')
@@ -143,7 +144,7 @@ def into(clone, made, version):
     git(['add', '-A', '-f'], clone)
     if not git(['status', '--porcelain'], clone).strip(): return False
     env = dict(os.environ)
-    for k in ('AUTHOR', 'COMMITTER'): env[f'GIT_{k}_NAME'], env[f'GIT_{k}_EMAIL'] = WHO
+    for k in ('AUTHOR', 'COMMITTER'): (env[f'GIT_{k}_NAME'], env[f'GIT_{k}_EMAIL']), env[f'GIT_{k}_DATE'] = WHO, f'{int(time.time())} +0000'
     git(['-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', version], clone, env)
     return True
 
@@ -163,7 +164,7 @@ def self_test():
         try: version = make(out, terms, committed=False)
         except ExportError as e: print(f'EXPORT SELF-TEST the export: {e}\nEXPORT SELF-TEST: 1 problems'); return 1
         got = all_files(out)
-        for f in ('README.md', 'index.html', 'server/worker.mjs', 'tools/publish.py', 'browser-extension/manifest.json', 'LICENSE'):
+        for f in ('README.md', '.gitignore', 'index.html', 'server/worker.mjs', 'tools/publish.py', 'browser-extension/manifest.json', 'LICENSE'):
             if f not in got: fails.append(f'{f} is not in the copy')
         for f in got:
             if re.match(r'(roadmap|dscan-tool-history|Claude outputs|regression_suite|public|server/test|tools/page_checks|tools/handtest|\.github)/|(CLAUDE|LESSONS_LEARNED|METHODOLOGY|ERRORS)\.md$|CNAME$|.*\.local\.|.*\.pyc$', f): fails.append(f'{f} is in the copy')
@@ -190,6 +191,21 @@ def self_test():
         with open(os.path.join(b, 'p.html'), 'w') as h: h.write('one')
         with open(os.path.join(b, 'more.txt'), 'w') as h: h.write('')
         if differences(a, b) != ['more.txt']: fails.append('a file more went unnoticed')
+        # make() itself refuses, each time for that reason (the parts above, wired in): each part in turn made to find something
+        was = dict(globals())
+        def built(folder, to):   # two sites that differ, without building them
+            os.makedirs(to)
+            with open(os.path.join(to, 'index.html'), 'w') as h: h.write(folder)
+        for i, (what, name, fake, said) in enumerate((
+                ('personal data', 'personal', lambda *a: ['PII somebody'], 'personal data'),
+                ('an import of a private tool', 'missing_imports', lambda *a: [('a.py', 'b')], 'tools/a.py imports b.py'),
+                ('an undecided generator', 'unlisted_tables', lambda *a: ['tools/gen_x.py'], 'gen_x.py'),
+                ('another site built', 'build', built, 'does not build the same site'),
+                ('a change not committed', 'git', lambda args, cwd, env=None: ' M index.html\n' if args[0] == 'status' else was['git'](args, cwd, env), 'not committed yet: index.html'))):
+            to = os.path.join(d, f'made{i}'); os.mkdir(to)
+            globals()[name] = fake
+            try: refused(f'make() with {what}', lambda: make(to, terms, committed=name == 'git'), said)
+            finally: globals()[name] = was[name]
         # the commit: its author and words, a second one with nothing new, and the wrong clone
         clone = os.path.join(os.path.realpath(d), 'clone'); os.mkdir(clone)
         git(['init', '-q', '-b', 'main'], clone); git(['config', 'user.name', 'Somebody Else'], clone); git(['config', 'user.email', 'else@example.com'], clone)
@@ -197,7 +213,7 @@ def self_test():
         refused('a clone of the private repository', lambda: into(clone, out, version), 'is not a clone of')
         git(['remote', 'set-url', 'origin', f'https://github.com/{REPO}'], clone)
         if not into(clone, out, version): fails.append('no commit was made')
-        if git(['log', '--format=%an|%ae|%cn|%ce|%B'], clone).strip() != '|'.join(WHO * 2) + '|' + version: fails.append('the commit says more or less than it should')
+        if re.sub(r'\d{9,}', 'N', git(['log', '--date=raw', '--format=%an|%ae|%ad|%cn|%ce|%cd|%B'], clone).strip()) != '|'.join((*WHO, 'N +0000') * 2) + '|' + version: fails.append('the commit says more or less than it should')
         if set(git(['ls-files', '-z'], clone).split('\0')) - {''} != got: fails.append('the commit does not hold the copy')
         if into(clone, out, version): fails.append('a commit with nothing new')
         os.remove(os.path.join(out, 'NOTICE.md'))
@@ -218,6 +234,10 @@ def main(argv):
     try:
         if where == ROOT or where.startswith(ROOT + os.sep) or ROOT.startswith(where + os.sep): raise ExportError('the folder must be outside this repository')
         if '--out' in argv and os.path.exists(where) and (not os.path.isdir(where) or os.listdir(where)): raise ExportError(f'{where} is not empty')
+        head = git(['rev-parse', 'HEAD'], ROOT).strip()
+        try: main_is = git(['rev-parse', 'origin/main'], ROOT).strip()
+        except ExportError: main_is = ''
+        print(f'EXPORT: from commit {head[:7]}, ' + ('origin/main' if head == main_is else 'NOT origin/main as last fetched: right only just before its merge'))
         with tempfile.TemporaryDirectory() as d:
             made = os.path.join(d, 'public'); os.mkdir(made)
             version = make(made, os.environ.get('PII_TERMS') or os.path.join(HERE, 'pii_terms.local.txt'))
