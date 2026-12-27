@@ -99,7 +99,9 @@ introduces a difference.
   capacitor is pyfa's own simulation (capSimPyfa with pyfa's startingCapacity and reload, PYFA CORE "cap-sim"): one run a wave from the level
   the wave before left, each Sleeper neut a clip of its cycles until its kill (every cycle lands: the owner, "Every cycle"), smartbombs a clip for as long as they hit something (122), the
   propulsion module left out (the owner: "Leave them out"), a run that stops early refilled with nothing running to the wave's end (the owner:
-  "i'd keep the prototype's refill for now"). Each ammo's capacitor need is the engine's with it loaded (pyfa's ammoInfluenceCapNeed), in the guide only (the Capacitor card's own gap is a bug of its own in the backlog).
+  "i'd keep the prototype's refill for now"). The optional Drifter (v2026.12.27.1, build queue 133, roadmap/sites-drifter-plan.md) is one wave of its own from a full
+  tank and capacitor; its shield recharges by EVE's curve in steps of a twentieth; a capacitor that runs dry ends it for a fit whose guns, hardeners or repairers need one
+  (in the Sleeper waves a dry capacitor stops repairers only). Each ammo's capacitor need is the engine's with it loaded (pyfa's ammoInfluenceCapNeed), in the guide only (the Capacitor card's own gap is a bug of its own in the backlog).
 
 ## 4. Not modeled (gaps, not choices)
 

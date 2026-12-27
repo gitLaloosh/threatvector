@@ -893,6 +893,12 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
     your neut resistance, and stops when its Sleeper dies; the guns take what the wave's ammo needs (of two, the thirstier); smartbombs count for as long
     as they have something in reach, from the wave's start; your propulsion module isn't counted (the note says so). A wave whose capacitor runs dry is worked out again with one capacitor
     repairer off (the one that costs most capacitor per HP); if that holds without running dry, the guide says so.
+  - **The optional Drifter** (build queue 133; roadmap/sites-drifter-plan.md), after a C5 or C6 combat site: a fight of its own against one ship, never part of the
+    site's answer. The Drifter Recon Battleship, or the Response when the ship you pick is a capital (a Rorqual isn't one here). You start with a full tank and a
+    full capacitor. It stays at its 40 km orbit, all four damage types come from its guns, and every neut cycle lands. Its shield recharges by EVE's own curve while
+    you shoot it, worked out a twentieth of the shield at a time; the ammo is the one that is through shield, armour and hull first. If the capacitor runs dry before it's
+    dead, that counts as "don't attack" for a fit whose guns, hardeners or repairers use capacitor; any other fit fights on, and the guide says so. One repairer off is tried
+    as for a wave. That it may leave when its armour gets low isn't counted.
   - **Gas sites:** the Sleepers that come later count as their first wave; a site whose next waves aren't reported says so.
 - **An NPC's details** (build queue 120; roadmap/npc-view-plan.md): the panel an NPC's name opens is read from EVE's own type answer (its attributes and
   effects, any type of the "Entity" category), kept as every type is. Damage is raw: guns are its damage multiplier times its four damages every shot,

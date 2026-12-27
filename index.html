@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8yCl1IntBrNFS7rPgOmnbWQrWjfEQVaTPwt37T8b7jg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3D0mrxnc/BuLdsVjs3FcJY4IEe91An/U/tULDMNtFXE='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3603,7 +3603,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.22.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.27.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4099,7 +4099,7 @@ const CARD_INFO = {
   "Each wormhole class’s combat, data, relic and gas sites: what spawns, what it takes and how to run it. Opens on the class of the system in focus.",
   "[The numbers] Worked out from EVE’s game data. A wave counts its largest spawn. To break reps: the damage one Sleeper needs to die while its own and its wave’s remote repairs work on it.",
   "[Triggers] Ships and triggers come from players (EVE University wiki), not CCP, so they can be out of date. Standard kill order: scram, web and neut first, then remote repairers, then the most damage; the trigger last.",
-  "[Your DPS or your fit] Your DPS is kept in this browser per class; its clear time counts shooting only. A My Fit or a pasted fit (not saved) fights each wave. Signature, speed and range count both ways: each Sleeper at its own orbit, your afterburner on, your MWD off. Smartbombs hit every Sleeper they reach. Shield and armor start full each wave; the capacitor carries over, without your propulsion module. Ammo and drugs in cargo count.",
+  "[Your DPS or your fit] Your DPS is kept in this browser per class; its clear time counts shooting only. A My Fit or a pasted fit (not saved) fights each wave. Signature, speed and range count both ways: each Sleeper at its own orbit, your afterburner on, your MWD off. Smartbombs hit every Sleeper they reach. Shield and armor start full each wave; the capacitor carries over, without your propulsion module. The Drifter is separate: full tank, full capacitor. Ammo and drugs in cargo count.",
   "[Gas sites] Empty on landing; players report guards about 15–20 minutes after the site is first warped to."
  ],
  "whmap#mass": [
@@ -21648,7 +21648,7 @@ function dmgTypedPoint(app, tgt, q){
 function ttkLocalReps(reps, pairedById, tgById, cargoDt, missing, tally, aarPaste){
   const cargoQty = (id) => ['Cargo', 'Fleet hangar'].reduce((s, g) => { const d = (tally[g] || {})[id]; return s + (d ? (d.totalQty || 1) / (d.lossCount || 1) : 0); }, 0);
   return reps.map(r => {
-    const base = {layer: r.layer, rate: r.rate, name: r.name, qty: r.qty};   // v.58: name and count, for the "why" panel
+    const base = {layer: r.layer, rate: r.rate, name: r.name, qty: r.qty, moduleId: r.moduleId};   // v.58: name and count, for the "why" panel; 133: moduleId, whose capacitor it is (npcOneOff; LESSON #213)
     if(r.aar) return ttkAarRep(r, base, aarPaste);   // v.61
     if(!r.asb) return base;
     const pid = pairedById.get(r.moduleId), cdt = pid !== undefined ? tgById.get(pid) : cargoDt;
@@ -40151,6 +40151,7 @@ const WH_CS_SVG = WH_SG_ICON['Combat Site'];   // the header button: the Signatu
 const WH_CS_URL = 'data/wh-sites.json', WH_CS_CLS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'], WH_CS_KEY = 'tvWhCsDps', WH_CS_ORD_KEY = 'tvWhCsOrder';
 const WH_CS_KIND = {a: ['Combat sites', 'Combat site'], d: ['Data sites', 'Data site'], r: ['Relic sites', 'Relic site'], g: ['Gas sites', 'Gas site']};   // g: 116
 const WH_CS_SZ = {f: 'frigate', c: 'cruiser', b: 'battleship', s: 'sentry tower'};
+const WH_CS_CAPS = [30, 485, 547, 659, 1538, 4594];   // 133: titan, dreadnought, carrier, supercarrier, force auxiliary, lancer dreadnought; a Rorqual (883) doesn't escalate (CCP, 2024-12-03.1)
 const WH_CS_DPS0 = {c1: 150, c2: 300, c3: 500, c4: 800, c5: 1500, c6: 2500};   // Your DPS before you type one (per class)
 var whCs = {data: null, busy: false, err: '', cls: '', pick: '', view: 'site', dps: null,
   // 116, the fit check (memory only, D1): fit '' Your DPS, a My Fit's id, or 'paste'; undefined until the guide first opens (E4: the ship in use).
@@ -40245,10 +40246,10 @@ function whCsYouHtml(s, F){
     return `<div class="wh-cs-you">${whFcBtnHtml()}<span class="wh-note">${escapeHtml(whCs.fitErr || 'Working out your fit…')}</span></div>`;
   }
   const you = whFcYou(), R = whFcRun(s);
-  return `<div class="wh-cs-you">${whFcBtnHtml()}<span class="wh-note">${escapeHtml(`${whCsNum(you.dps)} DPS raw${you.ammo ? ` (${you.ammo.name} from cargo)` : ''}`)}</span>${whFcDrugsHtml()}<p class="wh-cs-p" data-wh-cs-res>${npcLinkHtml(whFcVerdict(s, you, R), whFcNames(R.filter(r => r.stuck).map(r => r.stuck)))}</p>${whFcBringSiteHtml(R)}${whFcBareHtml(s, you)}<span class="wh-note">${escapeHtml(whFcNoteTxt(you))}</span></div>`;
+  return `<div class="wh-cs-you">${whFcBtnHtml()}<span class="wh-note">${escapeHtml(`${whCsNum(you.dps)} DPS raw${you.ammo ? ` (${you.ammo.name} from cargo)` : ''}`)}</span>${whFcDrugsHtml()}<p class="wh-cs-p" data-wh-cs-res>${npcLinkHtml(whFcVerdict(s, you, R), whFcNames(R.filter(r => r.stuck).map(r => r.stuck)))}</p>${whFcDrHtml(s)}${whFcBringSiteHtml(R)}${whFcBareHtml(s, you)}<span class="wh-note">${escapeHtml(whFcNoteTxt(you))}</span></div>`;
 }
 function whCsSumHtml(s, F){
-  const esc = s.esc.length ? `, plus ${s.esc.length} capital escalations` : '';
+  const esc = (s.dr ? ', then an optional Drifter' : '') + (s.esc.length ? '; more Sleepers if you bring a capital' : '');
   const kind = s.k === 'a' ? '' : s.k === 'd' ? ' guarding the data cans' : s.k === 'g' ? ' guarding the gas' : ' guarding the relic cans';
   const ew = [F.neutAt.length ? `Neuts in ${whCsWv(F.neutAt)} (up to ${whCsNum(F.neut)} GJ/s together).` : '',
     F.scrAt.length ? `Scrams in ${whCsWv(F.scrAt)}: no MWD and no warping out.` : F.disAt.length ? `Warp disruption in ${whCsWv(F.disAt)}.` : '',
@@ -40257,7 +40258,23 @@ function whCsSumHtml(s, F){
   return `<p class="wh-cs-p">${escapeHtml(`${n} of Sleepers${kind}${esc}. ${hard}. About ${whCsK(F.ehp)} HP to shoot through in all. ${ew}`)}</p>`;
 }
 function whCsLisHtml(li, s){   // 120: a ship of the site named in a line (the escalations, players' notes) opens its details
-  const ships = s.w.concat(s.esc).flat().map(([, , i]) => whCsShip(i)); return li.map(x => `<li>${npcLinkHtml(x, ships)}</li>`).join('');
+  const ships = s.w.concat(s.esc).flat().map(([, , i]) => whCsShip(i)).concat((s.dr || []).map(whCsShip)); return li.map(x => `<li>${npcLinkHtml(x, ships)}</li>`).join('');
+}
+// 133: the optional Drifter and the capital escalation, in words. What escalates a site, what ends it and how many come are CCP's patch notes (tools/wh_sites.txt)
+function whCsDrTxt(s){
+  const [a, b] = s.dr.map(whCsShip), f = (x) => `${whCsNum(x.dps)} DPS, ${whCsK(x.ehp)} HP, neuts ${x.neut} GJ/s`;
+  return `Optional: when the last wave is dead, a Decloaked Transmission Relay appears. Attack it and a ${a.n} comes (${f(a)}). Its scram reaches 100 km: you can’t warp off. If a capital has the site escalated, it’s the ${b.n} (${f(b)}).`;
+}
+function whCsEscTxt(s){
+  const w = `${s.esc[0][0][1]}× ${whCsShip(s.esc[0][0][2]).n}`;
+  return 'Leave capitals home unless you want more. ' + (s.k === 'a' ? `One within 100 km of the warp-in before wave 2 spawns escalates the site: ${w} for each kind of capital you bring (dreadnought, carrier, force auxiliary). Once wave 2 is there, it ends when no capital is within 100 km.`
+    : `The first time one is within 100 km of the warp-in it brings ${w}, once per site. They leave when no capital is within 100 km.`) + ' A Rorqual doesn’t count.';
+}
+function whCsDrRowHtml(i, k){ const x = whCsShip(i); return `<li>${npcGoHtml(x.id, x.n)} <span>${escapeHtml(`${k ? 'site escalated by a capital' : 'no capital'} · ${whCsNum(x.dps)} DPS · ${whCsK(x.ehp)} HP`)}</span>${whCsTagsHtml(x)}</li>`; }
+function whCsDrRowsHtml(s){ return s.dr.map(whCsDrRowHtml).join(''); }
+function whCsDrBlockHtml(s, R){   // two alternatives, not a wave: no order, no sum
+  return s.dr ? '<div class="wh-cs-w" data-wh-cs-drb><div class="wh-cs-wh">Optional: the Drifter<span>one of these, if you attack the relay</span></div>' + (R ? whFcDrYwHtml(s) : '') + '<ul class="wh-cs-ol">' + whCsDrRowsHtml(s)
+    + '</ul><span class="wh-note">Players report it leaves when its armor gets low, unless you hold it: 4 points of warp scramble.</span></div>' : '';
 }
 function whCsHowHtml(s, F){
   if(s.k === 'g') return whCsGasHowHtml(s, F);
@@ -40266,7 +40283,8 @@ function whCsHowHtml(s, F){
   if(F.scrAt.length) li.push(`Kill the scramblers first in ${whCsWv(F.scrAt)}; until they die you can’t warp off.`);
   li.push(s.rand ? 'Triggers are random: the next wave can come at any kill.' : 'In each wave, shoot the trigger last: the next wave comes when it dies.');
   for(const [w, t] of s.act) li.push(`Wave ${w + 1}: ${t}.`);
-  if(s.esc.length) li.push(`Leave capitals home unless you want more: one on grid brings ${s.esc.map(e => e.map(([, n, i]) => `${n}× ${whCsShip(i).n}`).join(', ')).join(', then ')}.`);
+  if(s.dr) li.push(whCsDrTxt(s));
+  if(s.esc.length) li.push(whCsEscTxt(s));
   if(s.note) li.push(s.note.charAt(0).toUpperCase() + s.note.slice(1) + '.');
   return `<ul class="wh-cs-ul">${whCsLisHtml(li, s)}</ul>`;
 }
@@ -40304,7 +40322,8 @@ function whCsTrigHtml(s, F){
   if(R) out.push(whFcOrdHtml());
   out.push(`<span class="wh-note">${escapeHtml(whFcOrdTxt(s, R))} Press a name for its details.</span>`);
   s.w.forEach((w, k) => { out.push(whCsWaveHtml(w, k, F, `Wave ${k + 1}`, s.rand, R)); const a = s.act.find(([n]) => n === k); if(a) out.push(`<span class="wh-note">${escapeHtml(`Then: ${a[1]}.`)}</span>`); });
-  s.esc.forEach((w, k) => out.push(whCsWaveHtml(w, k, F, `${k ? '2nd' : '1st'} capital escalation`, true)));
+  out.push(whCsDrBlockHtml(s, R));
+  s.esc.forEach((w, k) => out.push(whCsWaveHtml(w, k, F, s.k === 'a' ? 'Capital escalation, for each kind of capital' : 'Capital escalation', true)));
   return out.join('');
 }
 function whCsViewBtnHtml([v, l]){ return `<button type="button" data-wh-cs-view="${escapeHtml(v)}" aria-pressed="${escapeHtml(String(v === whCs.view))}">${escapeHtml(l)}</button>`; }
@@ -40420,9 +40439,9 @@ function npcLands(you, me, s){
     const [r, v, orb, g, m] = s.a, angs = me.speed > 0 ? NPC_ANG : [0];
     const share = (w) => angs.reduce((t, x) => t + pyfaApplicationMult(w, {distance: orb || NPC_TOWER_M, atkSpeed: v, atkAngle: 90, atkRadius: r, tgtSpeed: me.speed, tgtAngle: x, tgtRadius: me.radius,
       tgtSigRadius: me.sig, ignoreLockRange: true}), 0) / angs.length;
-    const gun = share({kind: 'turret', optimal: g[0], falloff: g[1], tracking: g[2], optimalSigRadius: g[3]});   // EM and thermal are its guns, kinetic and explosive its missiles
+    const gun = share({kind: 'turret', optimal: g[0], falloff: g[1], tracking: g[2], optimalSigRadius: g[3]});   // EM and thermal are its guns, kinetic and explosive its missiles; with no missile (133: a Drifter) all four are its guns
     const mis = m ? share({kind: 'missile', missileMaxRangeData: [m[0], m[0], 0], aoeCloudSize: m[1], aoeVelocity: m[2], aoeDamageReductionFactor: m[3]}) : 0;
-    return s.dt.map((x, i) => x * (i < 2 ? gun : mis));
+    return s.dt.map((x, i) => x * (i < 2 || !m ? gun : mis));
   });
 }
 function npcInc(you, L){ const me = npcMe(you, L), o = {em: 0, therm: 0, kin: 0, exp: 0}; for(const s of L) npcLands(you, me, s).forEach((x, i) => { o[DMG[i]] += x; }); return o; }
@@ -40458,10 +40477,10 @@ function npcHit(you, me, s, pick){
     return b.typed;
   });
 }
-function npcPick(you, me, s, sets){   // per weapon group, the ammo of `sets` that hurts this Sleeper's armor most
+function npcPick(you, me, s, sets){   // per weapon group, the ammo of `sets` that hurts this Sleeper's armor most; with a shield (133) the one that is through all its layers first
   if(!me || !s.a) return sets.map(l => l[0] || null);
   return npcMemo(you, `pick|${me.k}|${s.id}|${sets.map(l => l.map(o => o.chargeTypeId).join('+')).join()}`, () => sets.map((l, g) => l.length < 2 ? l[0] || null
-    : l.map(o => [npcEff(npcHit(you, me, s, sets.map((x, j) => j === g ? o : null)), s.L[1][1]), o]).reduce((a, b) => b[0] > a[0] ? b : a)[1]));
+    : l.map(o => { const t = npcHit(you, me, s, sets.map((x, j) => j === g ? o : null)); return [s.L[0][0] > 0 ? 1 / npcSum(s.L.map(([hp, r]) => hp / Math.max(1e-9, npcEff(t, r)))) : npcEff(t, s.L[1][1]), o]; }).reduce((a, b) => b[0] > a[0] ? b : a)[1]));
 }
 // 122: the kills of one wave, from event to event (a layer gone, a ship dead, an ammo swap done, armor full again), never in time steps. Guns and drones
 // work down the kill order on the ships your smartbombs don't reach, then on those they do, the last o.z ships (the trigger) after everything else;
@@ -40483,6 +40502,11 @@ function npcFight(you, ships, sets, o){
     let dt = Math.min(Infinity, ...swap.filter(x => x > t).map(x => x - t));
     const net = alive.map((x, i) => {
       const k = lay(x); let d = raw[i];
+      if(k === 0 && x.s.rech){   // 133: a shield that recharges (EVE's own curve, 10 x HP / time x (sqrt(share) - share)), a twentieth of the shield at a time
+        const T = x.s.L[0][0], h = x.hp[0] / T, q = Math.ceil(h * 20 - 1e-9), mid = (q - 0.5) / 20; d -= 10 * T / x.s.rech * (Math.sqrt(mid) - mid);
+        if(d > 1e-9) dt = Math.min(dt, (h - (q - 1) / 20) * T / d); else d = 0;
+        return d;
+      }
       if(k === 1){ d -= x.s.rep; if(hurt[i]) alive.forEach((y, j) => { if(j !== i && y.s.rr) d -= y.s.rr / hurt.filter((q, m) => q && m !== j).length; }); }
       if(d < 0 && (k !== 1 || full(x))) d = 0;
       if(d > 1e-9) dt = Math.min(dt, x.hp[k] / d); else if(d < -1e-9) dt = Math.min(dt, (x.s.L[1][0] - x.hp[1]) / -d);
@@ -40617,6 +40641,19 @@ function npcSite(you, s, ship, mode){
     cap = r.capEmpty !== null ? 0 : r.cap; return r;
   });
 }
+// 133 (roadmap/sites-drifter-plan.md): the optional Drifter, a wave of its own from a full tank and a full capacitor (D5). A capacitor that runs dry stops a
+// fit that needs it (D6, R2): its guns, hardeners or repairers; a web or a sensor booster going off doesn't
+const NPC_NEEDS_CAP = ['Shield Hardener', 'Armor Hardener', 'Flex Shield Hardener', 'Flex Armor Hardener', 'Armor Resistance Shift Hardener', 'Reactive Shield Hardener', 'Non-Repeating Hardeners',
+  'Shield Booster', 'Armor Repair Unit', 'Hull Repair Unit', 'Ancillary Shield Booster', 'Ancillary Armor Repairer'];
+function npcDrifter(you, s){
+  if(!you.memo) you.memo = new Map();
+  const need = !!you.si && you.si.best.some((d, k) => d[1] > 0 && (you.si.who[k].turret || NPC_NEEDS_CAP.includes(you.si.who[k].grp))), L = you.cands ? you.cands.groups.map(g => g.options) : [], one = npcOneOff(you);
+  return npcAmmo((sets) => {
+    const r = npcRunWave(you, one, [s], you.si ? you.si.capacity : 0, sets, {hold: false, z: 0});
+    if(need && r.capEmpty !== null && (r.dead === undefined || r.capEmpty < r.dead)) Object.assign(r, {dry: true, dead: r.capEmpty});
+    return r;
+  }, L).r;
+}
 // ---- the guide's side (whFc*)
 function whFcOrd(){ if(!whCs.ord) whCs.ord = (whJson(WH_CS_ORD_KEY) || {}).ord === 'std' ? 'std' : 'fit'; return whCs.ord; }   // 122 (D14; the owner: "make this a setting"): For your fit until changed
 function whFcOrdBtnHtml([v, l]){ return `<button type="button" data-wh-cs-ord="${escapeHtml(v)}" aria-pressed="${escapeHtml(String(v === whFcOrd()))}">${escapeHtml(l)}</button>`; }
@@ -40658,6 +40695,7 @@ async function whFcReady(f){
   }
   g.csDrugs = names; g.csCands = await wpCandidates(g); g.csReload = [];
   for(const x of g.csCands ? g.csCands.groups : []) g.csReload.push(attrVal((await getType(x.weaponTypeId)).dogma_attributes || [], NPC_RELOAD_ATTR, 0) / 1000);   // 122: seconds an ammo swap takes
+  g.csCap = WH_CS_CAPS.includes((await getType(own.shipTypeId)).group_id);   // 133 (D7): a capital brings the escalated Drifter
   return g;
 }
 function whFcYou(){ if(!whCs.fitYou && whCs.fitF){ whCs.fitYou = npcYou(whCs.fitF, true); whCs.fitYou.cands = whCs.fitF.csCands; whCs.fitYou.reload = whCs.fitF.csReload; } return whCs.fitYou; }
@@ -40779,6 +40817,19 @@ function whFcYwMoreHtml(r, you){   // 122: the order changed, the ammo, the bomb
     + (a ? `<div class="wh-cs-yw"><b>Ammo:</b> ${npcLinkHtml(a, whFcNames(npcList(r.rows, whCsShip)))}</div>` : '')
     + (r.hold ? '<div class="wh-cs-yw">Hold your smartbombs until the others are dead: they kill the trigger.</div>' : '');
 }
+// 133: the optional Drifter's own answer, never part of the site's (the owner: "with its own answer, separate from whether the fit holds the site")
+function whFcDrShip(s){ return whCsShip(s.dr[whCs.fitF.csCap ? 1 : 0]); }
+function whFcDrRun(s){ const you = whFcYou(), x = whFcDrShip(s); if(!you.dr) you.dr = new Map(); if(!you.dr.has(x.id)) you.dr.set(x.id, npcDrifter(you, x)); return you.dr.get(x.id); }   // once per fit
+function whFcDrTxt(s){
+  const r = whFcDrRun(s), you = whFcYou(), x = whFcDrShip(s);
+  if(r.dry) return `don’t attack the relay: your capacitor runs dry at ${ttkClock(r.capEmpty)}`;
+  if(r.dead !== undefined) return `don’t attack the relay: you break at ${ttkClock(r.dead)}`;
+  if(r.stuck) return r.bare ? `you barely hit it at ${x.orb} km` : 'you can’t kill it: too little damage for its HP and its shield recharge';
+  const cap = r.capNone ? '' : r.capEmpty !== null ? ' · capacitor runs dry, which doesn’t stop you' : ` · capacitor lowest ${whFcCapPct(r, you)}%`;
+  return `holds${r.oneOff ? ' with one repairer off for its neuts' : ''} (${whFcLowTxt(r.low)}) · about ${Math.max(1, Math.round(r.clear / 60))} min of shooting${cap}`;
+}
+function whFcDrHtml(s){ return s.dr ? `<p class="wh-cs-p" data-wh-cs-dr><b>Optional, the Drifter:</b> ${npcLinkHtml(`${whFcDrShip(s).n}: ${whFcDrTxt(s)}.`, [whFcDrShip(s)])}</p>` : ''; }
+function whFcDrYwHtml(s){ return `<div class="${escapeHtml(whFcBad(whFcDrRun(s)) ? 'wh-cs-yw bad' : 'wh-cs-yw')}">${escapeHtml(`You: ${whFcDrTxt(s)}`)}</div>`; }
 // D4: one verdict by the first wave that stops you (nothing after it), then the capacitor, the one-repairer-off waves, the MWD and scrams, Vast's wave 2
 function whFcVerdict(s, you, R){
   const bad = R.findIndex(whFcBad), upto = bad < 0 ? R : R.slice(0, bad + 1), out = [];

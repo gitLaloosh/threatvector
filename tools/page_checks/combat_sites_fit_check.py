@@ -54,6 +54,14 @@ Build queue 122 (yours on them, the kill order, ammo; the plan's section 12, bui
   25. "Not in your fit": a Paladin without Scorch L is told of it, the verdict and times the same before and after, never one that's aboard; the cut keeps each missile
       damage type; ESI refusing: WH-08 once, the rest not asked, nothing more on later paints; ESI down: nothing asked;
   26. the kills, event by event, equal an independent 0.02-second step simulation within 1% (or 0.3 s) in every wave of every site, for two fits.
+Build queue 133 (the optional Drifter; roadmap/sites-drifter-plan.md section 11). Its numbers from CCP's attributes, read here:
+  27. "one repairer off" through a real estimate: a Paladin's EFT with two repairers (case 13's made-up repairer had the id the page's own entries lacked: LESSON
+      #213): every repairer carries its module's id, and Core Garrison's wave 2 holds with one off;
+  28. what each Drifter lands is the port's turret formula on all four types (it has no missile); the ammo that is through shield and armor first, not armor alone;
+  29. its time to kill with the shield's recharge against a 0.02-second step simulation written here, at five damage levels on both; too weak: "can't kill it";
+  30. the site's results, order and verdict are the same with and without the Drifter, asked before or after; its answer shows on a site the fit doesn't hold;
+  31. a dry capacitor, its time by pyfa's own simulator from a full one: guns or hardeners need it: "don't attack"; only a web does: it fights on and says so;
+  32. the Recon for a Paladin and a Rorqual, the Response for a dreadnought; the capital groups by CCP's own names.
 Mutants (each must fail a case): below, MUTANTS.
 """
 import sys, os, re, json, tempfile, subprocess, copy, math
@@ -130,7 +138,8 @@ def lands(name, vt, sig, rt, chase=False):
     s = SHIP[name]; a = ccp(s['id']); d = a.get('entityFlyRange', 0) or 30000; va = a.get('maxVelocity' if chase else 'entityCruiseSpeed', 0); ra = SDE.types[str(s['id'])]['radius']
     A = range(0, 360, 30) if vt > 0 else [0]
     g = sum(turret(a['maxRange'], a['falloff'], a['trackingSpeed'], a['optimalSigRadius'], d, va, ra, vt, x, rt, sig) for x in A) / len(A); m = 0
-    if s['dt'][2] + s['dt'][3] > 0:
+    if not a.get('entityMissileTypeID'): m = g   # 133: a Drifter fires all four types from its guns
+    elif s['dt'][2] + s['dt'][3] > 0:
         k = ccp(int(a['entityMissileTypeID'])); u = lambda n: a['missileEntity' + n + 'Multiplier']
         m = missile(k['maxVelocity'] * u('Velocity') * k['explosionDelay'] / 1000 * u('FlightTime'), k['aoeCloudSize'] * u('AoeCloudSize'), k['aoeVelocity'] * u('AoeVelocity'), k['aoeDamageReductionFactor'], d, vt, sig)
     return [s['dt'][0] * g, s['dt'][1] * g, s['dt'][2] * m, s['dt'][3] * m]
@@ -519,11 +528,80 @@ def fit_cases(b, html, parts, errs, data=None):
     # 21, 23 to 26. a Paladin in Bastion with three crystals: the page's own presses
     if set(parts) & {'yours', 'lineup', 'step', 'more'}:
         out += yours_cases(pg, parts)
+    # 27 to 32. the optional Drifter (133)
+    if set(parts) & set(DR_PARTS): out += drifter_cases(pg, parts)
     # 10. 1440 px with a fit open
     if 'layout' in parts:
         sw = ev("() => [document.documentElement.scrollWidth, innerWidth]")
         if sw[0] > sw[1]: out.append(f'1440 px: sideways scroll {sw}')
     ctx.close()
+    return out
+
+# 133: two repairers and three batteries (or none); a dreadnought; a Rorqual
+def two_reps(name, mids): return f"[Paladin, {name}]\nCore X-Type Large Armor Repairer\nCore X-Type Large Armor Repairer\nDamage Control II\nImperial Navy Multispectrum Energized Membrane\nImperial Navy Heat Sink\nImperial Navy Heat Sink\nImperial Navy Heat Sink\n\n{mids}\nMega Pulse Laser II\nMega Pulse Laser II\nMega Pulse Laser II\nMega Pulse Laser II\nBastion Module I\nImperial Navy Large EMP Smartbomb\nImperial Navy Large EMP Smartbomb\nHeavy Energy Nosferatu II\n\nLarge Capacitor Control Circuit II\nLarge Capacitor Control Circuit II\n\n\n\nConflagration L x8\nImperial Navy Multifrequency L x4\nScorch L x8\n"
+BATT = two_reps('three batteries', 'Republic Fleet Large Cap Battery\n' * 3 + 'True Sansha Cap Recharger\n'); NOBATT = two_reps('no battery', 'True Sansha Cap Recharger\n' * 4)
+DREAD = "[Revelation, made-up]\nCapital Armor Repairer II\nDamage Control II\n\nCap Recharger II\n\nDual Giga Pulse Laser II, Scorch XL\nSiege Module II\n"
+RORQ = "[Rorqual, made-up]\nDamage Control II\n\nCap Recharger II\n"
+DRIFTERS = {'Drifter Recon Battleship': 86498, 'Drifter Response Battleship': 37473}
+def drifter_kill(name, dps, dt=0.02):   # small steps, CCP's attributes, EVE's recharge curve; None: not in an hour
+    a = ccp(DRIFTERS[name]); res = lambda p: sum(a[p + x + 'DamageResonance'] for x in ('Em', 'Thermal', 'Kinetic', 'Explosive')) / 4
+    C, T, h, t = a['shieldCapacity'], a['shieldRechargeRate'] / 1000, a['shieldCapacity'], 0.0
+    while h > 0:
+        x = h / C; h += (10 * C / T * (math.sqrt(x) - x) - dps * res('shield')) * dt; t += dt
+        if t > 3600: return None
+    t += a['armorHP'] / (dps * res('armor')) + a['hp'] / dps
+    return t if t < 3600 else None
+def drifter_cases(pg, parts):
+    out = []; ev = pg.evaluate
+    ev(f"() => {{ window.__mk = {MKYOU}; {MKGUN} window.__sh = (n) => whCs.data.ships.find(s => s.n === n); }}")
+    if 'realoff' in parts:   # 27
+        run_async(pg, "async (eft) => { whFcSet(await whFcReady((await buildFitFromEft(eft)).f)); }", BATT)
+        nm = 'Core X-Type Large Armor Repairer'; tid = next(int(k) for k in SDE.types if SDE.name(k) == nm)
+        r = ev("() => { const y = whFcYou(), o = npcOneOff(y), s = whCs.data.sites.find(x => x.n === 'Core Garrison'), R = npcSite(y, s, whCsShip, 'fit'); return [y.est.exact.localReps.map(r => [r.name, r.qty, r.moduleId]), o && o.off, R.map(r => r.oneOff || null), whFcVerdict(s, y, R)]; }")
+        if r[0] != [[nm, 2, tid]] or r[1] != nm: out.append(f'a real fit\'s two repairers, with their module\'s id: {r[:2]}')
+        if r[2] != [None, nm, None, None] or not r[3].startswith('Holds every wave;') or 'Wave 2: turn one repairer off for the neuts: holds' not in r[3]: out.append(f'Core Garrison on it: wave 2 holds with one repairer off: {r[2:]}')
+    if 'drlands' in parts:   # 28
+        for name, tid in DRIFTERS.items():
+            a = ccp(tid); per = a['damageMultiplier'] / (a['speed'] / 1000)
+            if SHIP[name]['id'] != tid or any(abs(x - per * a[k + 'Damage']) > 0.5 for x, k in zip(SHIP[name]['dt'], ('em', 'thermal', 'kinetic', 'explosive'))): out.append(f'{name} in the data file: {SHIP[name]["dt"]}')
+            for pt, vt, sig, rt in (({'v': 0, 'sig': 420, 'r': 400}, 0, 420, 400), ({'v': 300, 'sig': 30, 'r': 40}, 300 * (1 + a['speedFactor'] / 100), 30, 40)):
+                g = ev("([n, pt]) => { const y = __mk({pt}), s = __sh(n); return npcLands(y, npcMe(y, [s]), s); }", [name, pt]); w = lands(name, vt, sig, rt)
+                if min(g) <= 0 or any(abs(x - y) > 1e-5 * max(1, y) for x, y in zip(g, w)): out.append(f'{name} on {pt}: {g}, the port {w}')
+        p = ev("(pt) => { const y = __mk({pt, cands: {groups: [{weaponTypeId: 1, options: []}]}, app: {weapons: []}}), s = __sh('Drifter Recon Battleship'); return npcPick(y, npcMe(y, [s]), s, [[__ammo(1, [0, 0, 0, 105]), __ammo(2, [0, 100, 0, 0])]]).map(o => o.chargeTypeId); }", STILL)
+        if p != [2]: out.append(f'thermal is through its shield and armor sooner, though explosive does more to the armor: picked {p}')
+    if 'recharge' in parts:   # 29
+        for name in DRIFTERS:
+            for dps in (500, 800, 1200, 2500, 6000):
+                g = ev("([n, d]) => { const F = npcFight(__mk({out: [d / 4, d / 4, d / 4, d / 4]}), [__sh(n)], [], {z: 0}); return F.stuck ? null : F.end; }", [name, dps]); w = drifter_kill(name, dps)
+                if (g is None) != (w is None) or (w and abs(g - w) > 0.002 * w): out.append(f'{name} at {dps} DPS: {g}, a step simulation {w}')
+        t = ev("() => { whCs.fitF = {csCap: false}; whCs.fitYou = __mk({out: [40, 40, 40, 40], armor: 1e9}); const s = whCs.data.sites.find(x => x.n === 'Core Garrison'), t = whFcDrTxt(s); whFcSet(null); return t; }")
+        if t != 'you can’t kill it: too little damage for its HP and its shield recharge': out.append(f'160 DPS: {t!r}')
+    if 'drapart' in parts:   # 30
+        q = run_async(pg, """async (eft) => { const go = async (first) => { whFcSet(await whFcReady((await buildFitFromEft(eft)).f)); const y = whFcYou(), o = []; for(const s of whCs.data.sites.filter(s => s.dr)){ if(first) whFcDrRun(s);
+            const R = npcSite(y, s, whCsShip, 'fit'), bare = Object.assign({}, s); delete bare.dr; o.push([s.n, whFcVerdict(s, y, R), R.map(r => [r.clear, r.dead, r.cap, r.capLow, r.rows, r.low]), whFcVerdict(bare, y, R)]); if(!first) whFcDrRun(s); } return o; };
+          return [JSON.stringify(await go(false)), JSON.stringify(await go(true))]; }""", NOBATT)
+        A = json.loads(q[0])
+        if q[0] != q[1] or len(A) != 8 or any(a[1] != a[3] or 'Drifter' in a[1] for a in A): out.append('the Drifter changes a site\'s own answer')
+        pick(pg, 'c5', 'Core Stronghold'); paste(pg, NOBATT); T = lambda q: ev(f"() => (document.querySelector('{q}') || {{}}).textContent || ''"); a = [T('[data-wh-cs-res]'), T('[data-wh-cs-dr]')]
+        pick(pg, 'c5', 'Core Garrison'); a += [T('[data-wh-cs-res]'), T('[data-wh-cs-dr]')]; pick(pg, 'c5', 'Unsecured Frontier Server Bank'); a.append(T('[data-wh-cs-dr]'))
+        if not (a[0].startswith('Holds every wave') and a[1].startswith('Optional, the Drifter: Drifter Recon Battleship: don’t attack the relay: your capacitor runs dry at ') and a[2].startswith('Breaks in wave ') and a[3] == a[1] and a[4] == ''): out.append(f'a site held with a Drifter that isn\'t, one not held, a data site: {a}')
+        pick(pg, 'c5', 'Core Garrison', 'trig'); y = T('[data-wh-cs-drb] .wh-cs-yw.bad'); pg.click('[data-wh-cs-view="site"]')
+        if y != 'You: ' + a[3].split('Battleship: ')[1].rstrip('.'): out.append(f'the Triggers view\'s line is the same answer: {y!r}')
+    if 'drdry' in parts:   # 31
+        C, RECH, best = 6000.0, 600000, [[10000, 20.0, 0, False, 0, False]]; a = ccp(86498)
+        n = 200   # more cycles than it lives
+        o = oracle([{'id': 'd', 'capacity': C, 'rechargeMs': RECH, 'drains': best + [[int(a['behaviorEnergyNeutralizerDuration']), a['energyNeutralizerAmount'], n, True, 1e12, False]], 'start': C, 'reload': True, 'tMaxMs': 1500000, 'ends': True}])['d']
+        for who, need in (({'turret': True, 'grp': 'Energy Weapon'}, True), ({'grp': 'Shield Hardener'}, True), ({'grp': 'Armor Repair Unit'}, True), ({'grp': 'Stasis Web'}, False), ({'grp': 'Sensor Booster'}, False)):
+            r = ev("""([si, who]) => { whCs.fitF = {csCap: false}; whCs.fitYou = __mk({out: [300, 300, 300, 300], armor: 1e9, si: Object.assign({}, si, {who: [Object.assign({tid: 1}, who)]})}); const s = whCs.data.sites.find(x => x.n === 'Core Garrison');
+              const r = whFcDrRun(s), t = whFcDrTxt(s); whFcSet(null); return [r.dead === undefined ? null : r.dead, r.clear || null, r.capEmpty, t]; }""", [{'capacity': C, 'rechargeMs': RECH, 'best': best}, who])
+            if r[2] is None or abs(r[2] - o['timeToEmptySec']) > 1e-6 or (r[0] == r[2]) != need or (r[0] is None) == need: out.append(f'{who["grp"]}: dry at {r[2]} (pyfa {o["timeToEmptySec"]}), stops it {need}: {r}')
+            if need != r[3].startswith('don’t attack the relay: your capacitor runs dry at ') or (not need and not (r[3].startswith('holds (armor ') and r[3].endswith(' · capacitor runs dry, which doesn’t stop you'))): out.append(f'{who["grp"]}: its words {r[3]!r}')
+    if 'drwhich' in parts:   # 32
+        for eft, want in ((BATT, 'Drifter Recon Battleship'), (DREAD, 'Drifter Response Battleship'), (RORQ, 'Drifter Recon Battleship')):
+            g = run_async(pg, "async (eft) => { whFcSet(await whFcReady((await buildFitFromEft(eft)).f)); return whFcDrShip(whCs.data.sites.find(x => x.dr)).n; }", eft)
+            if g != want: out.append(f'{eft[:12]}: {g}, want {want}')
+        caps = sorted(int(k) for k, x in SDE.groups.items() if x['categoryID'] == 6 and SDE._en(x['groupName']) in ('Dreadnought', 'Lancer Dreadnought', 'Carrier', 'Supercarrier', 'Force Auxiliary', 'Titan'))
+        if len(caps) != 6 or ev('() => WH_CS_CAPS.slice().sort((a, b) => a - b)') != caps: out.append(f'the capital groups, by CCP\'s names {caps}')
     return out
 
 CRYSTALS = "[Paladin, three crystals]\nLarge Armor Repairer II\nLarge Armor Repairer II\nMultispectrum Energized Membrane II\nMultispectrum Energized Membrane II\nHeat Sink II\nCapacitor Power Relay II\nCapacitor Power Relay II\n\nCap Recharger II\nCap Recharger II\nCap Recharger II\nCap Recharger II\n\nMega Pulse Laser II, Conflagration L\nMega Pulse Laser II, Conflagration L\nMega Pulse Laser II, Conflagration L\nMega Pulse Laser II, Conflagration L\nBastion Module I\nImperial Navy Large EMP Smartbomb\nImperial Navy Large EMP Smartbomb\n\nLarge Capacitor Control Circuit II\nLarge Capacitor Control Circuit II\n\n\nHammerhead II x5\n\nScorch L x4\nImperial Navy Multifrequency L x4\n"
@@ -566,7 +644,7 @@ def yours_cases(pg, parts):
         if not any(len(r['sets']) == 2 for r in R[:4]): out.append(f'the case needs a wave with two ammos: {[r["sets"] for r in R]}')
         x = ev("""() => { const you = whFcYou(), s = whCsPicked(); let cap = you.si.capacity; const one = npcOneOff(you); return whFcRun(s).map(r => { const q = npcRunWave(you, one, npcList(r.rows, whCsShip), cap, r.sets, r), o = [q.clear === r.clear, q.capLow === r.capLow]; cap = r.capEmpty !== null ? 0 : r.cap; return o; }); }""")
         if not all(all(y) for y in x): out.append(f'each wave\'s result is a run with exactly the ammo and order named: {x}')
-        if ev("() => [...document.querySelectorAll('.wh-cs-w')].some(w => /Ammo:/.test(w.textContent) && /capital escalation/.test(w.textContent))"): out.append('escalations get no ammo line')
+        if ev("() => [...document.querySelectorAll('.wh-cs-w')].some(w => /Ammo:/.test(w.textContent) && /Capital escalation/.test(w.textContent))"): out.append('escalations get no ammo line')
     if 'lineup' in parts:   # the setting, its words, a reload
         pick(pg, 'c5', 'Core Stronghold', 'trig'); on = "() => [...document.querySelectorAll('[data-wh-cs-ord]')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.whCsOrd).join()"
         a = [ev(on), ev(TRIG), ev("() => whFcRun(whCsPicked()).map(r => r.std ? [r.clear, r.std.clear] : null)")]
@@ -660,7 +738,8 @@ def esi_case(b, html, errs):
     ctx.close()
     return out
 
-PARTS = ('kill', 'order', 'cap', 'verdict', 'oneoff', 'vast', 'gas', 'picker', 'drones', 'mwd', 'cargo', 'pulsed', 'layout',
+DR_PARTS = ('realoff', 'drlands', 'recharge', 'drapart', 'drdry', 'drwhich')   # 133
+PARTS = DR_PARTS + ('kill', 'order', 'cap', 'verdict', 'oneoff', 'vast', 'gas', 'picker', 'drones', 'mwd', 'cargo', 'pulsed', 'layout',
          'lands', 'webs', 'closer', 'words', 'cap15', 'drugs', 'bare', 'lines', 'bombs', 'orders', 'ammo', 'yours', 'lineup', 'step', 'more')
 def cases(b, html, parts=PARTS + ('phone', 'esi', 'refused'), data=None):
     errs = []
@@ -728,6 +807,16 @@ MUTANTS = [   # (name, [(old, new), ...], parts)
     ('every lookup asked after a refusal', [("if(bad || cache.has(id)) return;", "if(cache.has(id)) return;"), ("if(!bad) await get(id);", "await get(id);")], ('refused',)),
     ('lookups while ESI is down', [("(esiDownNow() || bgEsiUse().wait > 0)", "false")], ('refused',)),
     ('a failed lookup says nothing', [("R.bring = {}; R.bringErr = err;", "R.bring = {}; R.bringErr = '';")], ('refused',)),
+    # 133
+    ('a repairer without its module\'s id', [("qty: r.qty, moduleId: r.moduleId};", "qty: r.qty};")], ('realoff',)),
+    ('a Drifter\'s kinetic and explosive dropped', [("(i < 2 || !m ? gun : mis)", "(i < 2 ? gun : mis)")], ('drlands',)),
+    ('its ammo by the armor alone', [("return [s.L[0][0] > 0 ? 1 /", "return [false ? 1 /")], ('drlands',)),
+    ('no shield recharge', [("if(k === 0 && x.s.rech){", "if(false){")], ('recharge',)),
+    ('the Drifter counted in the site\'s verdict', [("const bad = R.findIndex(whFcBad), upto", "const bad = s.dr && whFcBad(whFcDrRun(s)) ? 0 : R.findIndex(whFcBad), upto")], ('drapart',)),
+    ('half a capacitor at the start', [("[s], you.si ? you.si.capacity : 0, sets", "[s], you.si ? you.si.capacity / 2 : 0, sets")], ('drdry',)),
+    ('a dry capacitor ignored', [("if(need && r.capEmpty !== null &&", "if(false && r.capEmpty !== null &&")], ('drdry',)),
+    ('any module needs the capacitor', [("(you.si.who[k].turret || NPC_NEEDS_CAP.includes(you.si.who[k].grp))", "true")], ('drdry',)),
+    ('always the Recon', [("s.dr[whCs.fitF.csCap ? 1 : 0]", "s.dr[0]")], ('drwhich',)),
     ('the wave line always raw', [("const on = !r ? '' : r.lands >= r.raw * 0.97 ?", "const on = !r ? '' : true ?")], ('lines',)),
 ]
 
@@ -736,7 +825,7 @@ if __name__ == '__main__':
         b = p.chromium.launch()
         out, errs = cases(b, HTML)
         for o in out: check(False, o)
-        check(not out, 'kill times, kill order, the capacitor against pyfa, drones, the verdict, ESI refusing, the picker, gas sites, the MWD line, cargo crystals, pulsed modules, one repairer off, Vast, 1440 and 390 px, what lands on you, webs, drugs in cargo, barely hit, the wave lines')
+        check(not out, 'kill times, kill order, the capacitor against pyfa, drones, the verdict, ESI refusing, the picker, gas sites, the MWD line, cargo crystals, pulsed modules, one repairer off, Vast, 1440 and 390 px, what lands on you, webs, drugs in cargo, barely hit, the wave lines, one repairer off on a real fit, the optional Drifter')
         check(not errs, f'no page errors {errs[:3]}')
         if SCRAM_SITE is None: check(False, 'no C3-C5 combat site with a scram in wave 1 in the data file (case 9)')
         for name, pairs, parts in MUTANTS:

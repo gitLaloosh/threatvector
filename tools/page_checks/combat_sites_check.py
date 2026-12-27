@@ -16,13 +16,16 @@ functions. At 1440 and 390 px:
   4. reps to break: two Sleepless Wardens need (59 + 73) / 0.3 = 440 DPS on one;
   5. kill order: Integrated Terminus wave 3 Safeguard, Emergent Upholder, Emergent Defender; every trigger last in its wave in every site;
      Quarantine Area shows no trigger tag and says its triggers are random;
-  6. Core Garrison's Triggers view: 4 waves and the 1st and 2nd capital escalations;
+  6. (build queue 133, roadmap/sites-drifter-plan.md) the C5/C6 combat, data and relic sites: one capital escalation on 15 of them, 3 Upgraded Avengers in C5
+     and 4 in C6 (CCP's numbers, written here), combat sites' rule (each kind of capital, before wave 2) and data and relic sites' (once per site); the
+     optional Drifter on the 8 combat sites (their names written here) and no others: its line, its block after the last wave with both ships as buttons;
+     an older data file (no `dr`): no Drifter, no page error;
   7. Your DPS: 1200 kept as tvWhCsDps.c4, the line redrawn and the field kept (focus stays); letters change nothing;
   8. a failed load says so with WH-07; opening again asks again and loads;
   9. the wiki link names the site's page, is the site's cyan like every link out (120) and asks before leaving (leaveAsk);
   10. 390 px: the list, then a site with "‹ All C4 sites" (the list hidden), back; 44 px targets; no sideways scroll; no page errors.
 Mutants (each must fail a case): no trigger-last rule; a "0-2" counted as 0; reps without the remote repairers; open on C1 always; ask for
-the file on every opening; Your DPS not kept; the error without its code.
+the file on every opening; Your DPS not kept; the error without its code; one escalation rule for all; no Drifter block; an older data file not read.
 """
 import sys, os, re, json, tempfile
 from urllib.parse import urlparse
@@ -44,7 +47,13 @@ def wave_sum(w): return round(sum(hi * S[i]['dps'] for lo, hi, i, t in w)), roun
 SITE = {s['n']: s for s in DATA['sites']}
 SHIP = {s['n']: s for s in S}
 
-def start(b, html, w, errs, h=900, fail_first=False):
+# 133: the sites and numbers of the plan, not read from the data file
+DRIFTER = {'Core Garrison', 'Core Stronghold', 'Oruze Osobnyk', 'Quarantine Area', 'Core Citadel', 'Core Bastion', 'Strange Energy Readings', 'The Mirror'}
+NO_ESC = {'Forgotten Core Information Pen'}
+OLD = json.loads(json.dumps(DATA))
+for _s in OLD['sites']: _s.pop('dr', None)
+
+def start(b, html, w, errs, h=900, fail_first=False, data=None):
     ctx = b.new_context(bypass_csp=True, viewport={'width': w, 'height': h})
     hits = {'data': 0, 'fail': fail_first}
     base = os.path.dirname(html)
@@ -55,7 +64,7 @@ def start(b, html, w, errs, h=900, fail_first=False):
         if path == 'data/wh-sites.json':
             hits['data'] += 1
             if hits['fail']: hits['fail'] = False; return r.fulfill(status=503, body='down')
-            return r.fulfill(status=200, content_type='application/json', body=open(os.path.join(REPO, 'data', 'wh-sites.json'), 'rb').read())
+            return r.fulfill(status=200, content_type='application/json', body=json.dumps(data).encode() if data else open(os.path.join(REPO, 'data', 'wh-sites.json'), 'rb').read())
         f = os.path.join(base, path)
         if os.path.isfile(f) and os.path.dirname(os.path.abspath(f)) == base: return r.fulfill(status=200, content_type='text/html', body=open(f, 'rb').read())
         return r.fulfill(status=404, body='')
@@ -81,7 +90,7 @@ def pick(pg, cls, site, view='site'):
 WAVES = """() => [...document.querySelectorAll('.wh-cs-w')].map(w => ({h: w.querySelector('.wh-cs-wh').firstChild.textContent, t: w.querySelector('.wh-cs-wh span').textContent,
   rows: [...w.querySelectorAll('.wh-cs-ol > li')].map(l => ({n: l.querySelector('button[data-npc]').textContent, trig: !!l.querySelector('.d-sp')}))}))"""
 
-def cases(b, html, parts=('open', 'list', 'figures', 'reps', 'order', 'esc', 'dps', 'fail', 'link', 'phone')):
+def cases(b, html, parts=('open', 'list', 'figures', 'reps', 'order', 'esc', 'old', 'dps', 'fail', 'link', 'phone')):
     out, errs = [], []
     # 1. no J-space system: C1; then a C4 in focus: C4; the file asked for once
     ctx, pg, hits = start(b, html, 1440, errs); ev = pg.evaluate
@@ -134,10 +143,26 @@ def cases(b, html, parts=('open', 'list', 'figures', 'reps', 'order', 'esc', 'dp
         if last: out.append(f'a trigger not last in its wave: {last[:3]}')
         pick(pg, 'c5', 'Quarantine Area', 'trig'); W = ev(WAVES)
         if any(r['trig'] for w in W for r in w['rows']) or 'random' not in ev("() => document.querySelector('.wh-cs-det').textContent"): out.append('Quarantine Area: no trigger tag, and it should say its triggers are random')
-    # 6. escalations
+    # 6. the capital escalation and the optional Drifter (133)
     if 'esc' in parts:
-        pick(pg, 'c5', 'Core Garrison', 'trig'); W = ev(WAVES)
-        if [w['h'] for w in W] != ['Wave 1', 'Wave 2', 'Wave 3', 'Wave 4', '1st capital escalation', '2nd capital escalation']: out.append(f'Core Garrison: {[w["h"] for w in W]}')
+        n = 0
+        for s in (s for s in DATA['sites'] if s['c'] >= 5 and s['k'] != 'g'):
+            pick(pg, f"c{s['c']}", s['n']); t = ev("() => document.querySelector('.wh-cs-det').textContent"); av = f"{3 if s['c'] == 5 else 4}× Upgraded Avenger"
+            pg.click('[data-wh-cs-view="trig"]'); pg.wait_for_timeout(40); H = ev("() => [...document.querySelectorAll('.wh-cs-w')].map(w => w.querySelector('.wh-cs-wh').firstChild.textContent)"); W = ev(WAVES)
+            dr = ev("() => { const d = document.querySelector('[data-wh-cs-drb]'); return d ? [[...d.querySelectorAll('li button[data-npc]')].map(b => [Number(b.dataset.npc), b.textContent]), d.textContent] : null; }"); pg.click('[data-wh-cs-view="site"]')
+            kind = s['k'] == 'a'; has = s['n'] in DRIFTER; esc = s['n'] not in NO_ESC; n += esc
+            want = [f'Wave {k + 1}' for k in range(len(s['w']))] + (['Optional: the Drifter'] if has else []) + ((['Capital escalation, for each kind of capital'] if kind else ['Capital escalation']) if esc else [])
+            if H != want: out.append(f"{s['n']}: its blocks {H}, want {want}")
+            if esc and (len(W[-1]['rows']) != 1 or W[-1]['rows'][0]['n'] != 'Upgraded Avenger' or not W[-1]['t'].startswith(f"{(3 if s['c'] == 5 else 4) * SHIP['Upgraded Avenger']['dps']:,} DPS")): out.append(f"{s['n']}: the escalation {W[-1]}")
+            rule = [f'before wave 2 spawns escalates the site: {av} for each kind of capital you bring (dreadnought, carrier, force auxiliary).' in t, f'it brings {av}, once per site.' in t]
+            if rule != ([esc and kind, esc and not kind]): out.append(f"{s['n']}: the capital rule (combat, data and relic) {rule}")
+            if has != ('a Decloaked Transmission Relay appears. Attack it and a Drifter Recon Battleship comes (1,067 DPS, 1.2 M HP, neuts 100 GJ/s)' in t and 'it’s the Drifter Response Battleship (1,600 DPS, 3.4 M HP, neuts 200 GJ/s)' in t) or has != ('then an optional Drifter' in t) or ('Drifter' in t) != has: out.append(f"{s['n']}: the Drifter's line, only on the 8 combat sites")
+            if (dr and dr[0]) != ([[86498, 'Drifter Recon Battleship'], [37473, 'Drifter Response Battleship']] if has else None) or (has and dr[1].count('Scram') != 2) or (has and 'You:' in dr[1]): out.append(f"{s['n']}: the Drifter's block {dr}")
+        if n != 15: out.append(f'{n} sites with an escalation, want 15')
+    if 'old' in parts:
+        c2, p2, _ = start(b, html, 1440, errs, data=OLD); open_sites(p2); pick(p2, 'c5', 'Core Garrison'); t = p2.evaluate("() => document.querySelector('.wh-cs-det').textContent"); p2.click('[data-wh-cs-view="trig"]'); p2.wait_for_timeout(50)
+        if 'Drifter' in t or 'Drifter' in p2.evaluate("() => document.querySelector('.wh-cs-det').textContent") or 'Leave capitals home' not in t: out.append('an older data file: no Drifter, the rest as it was')
+        c2.close()
     # 7. Your DPS
     if 'dps' in parts:
         pick(pg, 'c4', 'Integrated Terminus')
@@ -195,6 +220,9 @@ MUTANTS = [
     ('reps without the remote repairers', "const need = (s.rep + rrAll - s.rr) / s.arm;", "const need = s.rep / s.arm;", ('reps',)),
     ('open on C1 always', "whCs.cls = f || whCs.cls || 'c1';", "whCs.cls = 'c1';", ('open',)),
     ('the file asked for on every opening', "  if(!whCs.data && !whCs.busy) whCsLoad();", "  whCsLoad();", ('open',)),
+    ('one escalation rule for every site', "'Leave capitals home unless you want more. ' + (s.k === 'a' ?", "'Leave capitals home unless you want more. ' + (true ?", ('esc',)),
+    ('the Drifter\'s block left out', "  out.push(whCsDrBlockHtml(s, R));\n", "", ('esc',)),
+    ('an older data file breaks the guide', "function whCsDrBlockHtml(s, R){   // two alternatives, not a wave: no order, no sum\n  return s.dr ?", "function whCsDrBlockHtml(s, R){   // two alternatives, not a wave: no order, no sum\n  return true ?", ('old',)),
     ('Your DPS not kept', "whPut(WH_CS_KEY, Object.assign({v: 1}, whCs.dps));", "0;", ('dps',)),
     ('the load error without its code', "'The site list didn’t load. Close this and open it again to retry.', 'WH-07')", "'The site list didn’t load. Close this and open it again to retry.', '')", ('fail',)),
     ('the wiki link in the browser\'s own blue', '<a class="sh-lnk" href="${escapeHtml(u)}">EVE University wiki', '<a href="${escapeHtml(u)}">EVE University wiki', ('link',)),
@@ -205,7 +233,7 @@ if __name__ == '__main__':
         b = p.chromium.launch()
         out, errs = cases(b, HTML)
         for o in out: check(False, o)
-        check(not out, 'the Sites button and pop-up, 8 sites per class (and its gas sites), every wave against the data file, reps, kill order, escalations, Your DPS, a failed load, the wiki link, a phone')
+        check(not out, 'the Sites button and pop-up, 8 sites per class (and its gas sites), every wave against the data file, reps, kill order, the capital escalation and the optional Drifter, Your DPS, a failed load, the wiki link, a phone')
         check(not errs, f'no page errors {errs[:3]}')
         for name, old, new, parts in MUTANTS:
             if PAGE.count(old) != 1: check(False, f'mutant "{name}": its line isn\'t in the page once'); continue

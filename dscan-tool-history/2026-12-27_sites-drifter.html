@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-27 — Sites guide: the optional Drifter, today's capital escalations, one repairer off (build queue 133)</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Sites guide: the optional Drifter, today's capital escalations, and "one repairer off" works</h1>
+<p><span class="tag">Wormholes</span><span class="tag">Fit check</span> 2026-12-27 (UTC) &middot; <code>v2026.12.27.1</code> &middot; build queue 133 (plan: <code>roadmap/sites-drifter-plan.md</code>; mockup <code>Claude outputs/sites_drifter_mockup.html</code>, its scripts <code>roadmap/sites-drifter-mockup/</code>)</p>
+
+<h2>Why</h2>
+<ul>
+<li>The owner, 2026-12-26: "why doesn't the tool show the drifters that can be spawned in the combat sites?"; "with its own answer, separate from whether the fit holds the site".</li>
+<li>The guide's capital escalations were the ones CCP replaced in April 2016.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li><b>Fixed: "turn one repairer off for the neuts"</b> never worked for a real fit (live since v2026.12.20.2): <code>ttkLocalReps</code> left out the module's id. Some sites read "Breaks" that the fit holds.</li>
+<li><b>The optional Drifter</b> on the 8 C5 and C6 combat sites: what brings it, both ships, and its own fit answer (<code>npcDrifter</code>) under the site's, from a full tank and capacitor: the Recon, or the Response when the ship you pick is a capital.</li>
+<li><b>Capital escalations</b> as CCP has them since 2016 and 2024: 3 Upgraded Avengers in C5, 4 in C6; in a combat site for each kind of capital, in a data or relic site once. 15 sites; Strange Energy Readings is new.</li>
+<li><b>The core:</b> guns that fire all four damage types, a shield that recharges, ammo picked through every layer of a ship with a shield. No Sleeper's result changes. No PYFA CORE change.</li>
+<li><b>Data:</b> three ships more, <code>dr</code> on a site, <code>rech</code> on a ship; still version 1.</li>
+<li>Info text: <code>whmap#sites</code>. METHODOLOGY.md and DEVIATIONS.md: the assumptions.</li>
+</ul>
+
+<h2>Different from the mockup</h2>
+<ul>
+<li>How many Avengers: CCP's own Citadel notes give the numbers and "one for a dread, one for a carrier, one for a force auxiliary", so the lines no longer say "as players report", and combat sites say "for each kind of capital you bring".</li>
+<li>A dry capacitor counts only for guns, hardeners and repairers; in the mockup one web on a passive missile ship was enough.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><code>combat_sites_fit_check.py</code>, cases 27 to 32, 9 new mutants: a pasted fit's repairers, what the Drifters land against the port of pyfa's formula, the kill time against a step simulation, the dry capacitor against pyfa's simulator, the site's answer unchanged.</li>
+<li><code>combat_sites_check.py</code>, case 6: the escalation and the Drifter on every C5 and C6 site, an older data file; 3 new mutants. <code>gen_wh_sites.py</code>: 6 bad tables more in its self-test.</li>
+</ul>
+
+<h2>Not verified</h2>
+<p>That combat sites still bring a wave for each kind of capital (CCP's text is from 2016), that the Drifter settles at 40 km, that every neut cycle lands, and when it leaves: the owner's hand test.</p>
+
+<h2>Lesson for future models</h2>
+<p>LESSON #213: a check that hands in a made-up entry shows what the code does with it, not that the page ever makes one.</p>
+</body>
+</html>
