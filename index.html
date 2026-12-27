@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KUbWGzjeiFWMAy44Fd0HL32axL0G0xgHZ9575MH8gB4='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PM0QzEkkj6SNpqypz/c+OZzJ10jFbm+5EPTlid8a2NM='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3603,7 +3603,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.27.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.27.2</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -40262,15 +40262,15 @@ function whCsLisHtml(li, s){   // 120: a ship of the site named in a line (the e
 }
 // 133: the optional Drifter and the capital escalation, in words. What escalates a site, what ends it and how many come are CCP's patch notes (tools/wh_sites.txt)
 function whCsDrTxt(s){
-  const [a, b] = s.dr.map(whCsShip), f = (x) => `${whCsNum(x.dps)} DPS, ${whCsK(x.ehp)} HP, neuts ${x.neut} GJ/s`;
-  return `Optional: when the last wave is dead, a Decloaked Transmission Relay appears. Attack it and a ${a.n} comes (${f(a)}). Its scram reaches 100 km: you can’t warp off. If a capital has the site escalated, it’s the ${b.n} (${f(b)}).`;
+  const [a, b] = s.dr.map(whCsShip), f = (x) => `${whCsNum(x.dps)} DPS, ${whCsK(x.ehp)} HP, neuts ${x.neut} GJ/s`, nm = (x) => NPC_PILOT[x.id] ? `${x.n} (${NPC_PILOT[x.id]})` : x.n;
+  return `Optional: when the last wave is dead, a Decloaked Transmission Relay appears. Attack it and a ${nm(a)} comes (${f(a)}). Its scram reaches 100 km: you can’t warp off. If a capital has the site escalated, it’s the ${nm(b)}: ${f(b)}.`;
 }
 function whCsEscTxt(s){
   const w = `${s.esc[0][0][1]}× ${whCsShip(s.esc[0][0][2]).n}`;
   return 'Leave capitals home unless you want more. ' + (s.k === 'a' ? `One within 100 km of the warp-in before wave 2 spawns escalates the site: ${w} for each kind of capital you bring (dreadnought, carrier, force auxiliary). Once wave 2 is there, it ends when no capital is within 100 km.`
     : `The first time one is within 100 km of the warp-in it brings ${w}, once per site. They leave when no capital is within 100 km.`) + ' A Rorqual doesn’t count.';
 }
-function whCsDrRowHtml(i, k){ const x = whCsShip(i); return `<li>${npcGoHtml(x.id, x.n)} <span>${escapeHtml(`${k ? 'site escalated by a capital' : 'no capital'} · ${whCsNum(x.dps)} DPS · ${whCsK(x.ehp)} HP`)}</span>${whCsTagsHtml(x)}</li>`; }
+function whCsDrRowHtml(i, k){ const x = whCsShip(i); return `<li>${npcGoHtml(x.id, x.n)} <span>${escapeHtml([NPC_PILOT[x.id], k ? 'site escalated by a capital' : 'no capital', `${whCsNum(x.dps)} DPS`, `${whCsK(x.ehp)} HP`].filter(Boolean).join(' · '))}</span>${whCsTagsHtml(x)}</li>`; }
 function whCsDrRowsHtml(s){ return s.dr.map(whCsDrRowHtml).join(''); }
 function whCsDrBlockHtml(s, R){   // two alternatives, not a wave: no order, no sum
   return s.dr ? '<div class="wh-cs-w" data-wh-cs-drb><div class="wh-cs-wh">Optional: the Drifter<span>one of these, if you attack the relay</span></div>' + (R ? whFcDrYwHtml(s) : '') + '<ul class="wh-cs-ol">' + whCsDrRowsHtml(s)
@@ -40884,6 +40884,7 @@ function whFcPaste(b){   // D3: worked out, used, never saved (My Fits unchanged
 // A name that opens an NPC (npcNameHtml, any type of category 11) -> one panel over the page (npcOpen), read from EVE's own type answer through getType /
 // getGroup (kept as every type is; no request of its own kind, never a timer), drawn with the Fit Analyzer's card builders from an estimate-shaped object
 // (npcEst; `f.npc` marks it for them). Every id below is CCP's; npc_view_check.py works the numbers out again from CCP's data.
+const NPC_PILOT = {86498: 'Hyleus Tyrannos', 37473: 'Arithmos Tyrannos'};   // 134: a Drifter's name in the overview isn't its type's. Players' (EVE University wiki), not in CCP's data
 const NPC_CAT = 11, NPC_D = [114, 118, 117, 116];   // DMG's order: EM, thermal, kinetic, explosive
 const NPC_REP = {   // its own repairs. fx (older entity effects): amt every dur, or ps a second; nfx (npcBehavior): namt every ndur
   a: {fx: [2195, 2196, 2197, 878, 5370], amt: 631, dur: 630, ps: 1892, nfx: 6884, namt: 2635, ndur: 2633},
@@ -41031,7 +41032,7 @@ function npcLinkHtml(t, ships){   // a sentence naming ships: split in one pass,
 }
 function npcHeadHtml(){
   const N = npcV.N;
-  return `<div class="npc-h"><span class="npc-ico"><img src="https://images.evetech.net/types/${Number(npcV.id)}/render?size=64" alt="" data-imgfail="remove"></span><span class="npc-t"><b>${escapeHtml(N ? N.n : npcV.name)}</b>${npcSubHtml(N ? `${N.cls} · type ${N.id}` : '', '')}</span>`
+  return `<div class="npc-h"><span class="npc-ico"><img src="https://images.evetech.net/types/${Number(npcV.id)}/render?size=64" alt="" data-imgfail="remove"></span><span class="npc-t"><b>${escapeHtml(N ? N.n : npcV.name)}</b>${npcSubHtml(NPC_PILOT[npcV.id] ? `${NPC_PILOT[npcV.id]} in the overview` : '', '')}${npcSubHtml(N ? `${N.cls} · type ${N.id}` : '', '')}</span>`
     + `<span class="npc-r">${infoBtnHtml('npc')}<button type="button" class="x-close" data-npc-x aria-label="Close" title="Close (Esc)">×</button></span></div>`;
 }
 function npcBodyHtml(){
