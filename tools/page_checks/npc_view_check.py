@@ -183,7 +183,7 @@ def c_guide(b, html, widths=((1440, 900), (1024, 768), (390, 844))):
         bad(len(rows) > 3 and all(r == [1, True] for r in rows), f'every wave row names one button, the count before it {rows[:3]}'); bad('Press a name for its details.' in pg.inner_text('.wh-cs-det'), 'the kill-order line says a name can be pressed')
         shot(pg, f'{w}_waves')
         names = pg.locator('.wh-cs-ol button[data-npc]'); nm = names.first.inner_text(); names.first.click(); opened(pg); shot(pg, f'{w}_open')
-        bad(nm in pg.inner_text('.npc-h') and pg.evaluate(GUIDE) == 'trig Core Garrison', f'{nm} opens over the guide, which stays'); bad(pg.evaluate("() => document.activeElement.matches('[data-npc-x]')"), 'the focus is on the close button')
+        bad('in the overview' not in pg.inner_text('.npc-h'), 'a Sleeper has no overview name of its own (134)'); bad(nm in pg.inner_text('.npc-h') and pg.evaluate(GUIDE) == 'trig Core Garrison', f'{nm} opens over the guide, which stays'); bad(pg.evaluate("() => document.activeElement.matches('[data-npc-x]')"), 'the focus is on the close button')
         bx = pg.evaluate("() => { const v = document.querySelector('.npc-v'), r = v.getBoundingClientRect(); return [r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, v.scrollWidth - v.clientWidth, document.documentElement.scrollWidth - innerWidth]; }")
         bad(bx[0] and bx[1] <= 0 and bx[2] <= 0, f'inside the window, no sideways scroll {bx}')
         shut = pg.locator('.npc-v .cc-closed').count(); bad(shut == (4 if w < 700 else 0), f'closed cards at the start: {shut}')
@@ -202,7 +202,9 @@ def c_guide(b, html, widths=((1440, 900), (1024, 768), (390, 844))):
         pg.locator('.npc-v .fit-summary').first.dispatch_event('pointerdown'); bad(shown(pg), 'a press inside keeps it')
         pg.locator('.wh-cs-h').first.dispatch_event('pointerdown'); bad(not shown(pg) and pg.evaluate(GUIDE) == 'trig Core Garrison', 'a press on the guide closes the panel, not the guide')
         names.first.click(); opened(pg); pg.locator('.npc-h').dispatch_event('pointerdown'); bad(pg.evaluate(GUIDE) == 'trig Core Garrison', 'a press in the panel doesn’t close the guide'); pg.keyboard.press('Escape')
-        pg.locator('[data-wh-cs-drb] button[data-npc]').first.click(); opened(pg); bad('Drifter Recon Battleship' in pg.inner_text('.npc-h'), 'the optional Drifter’s name opens it (133)'); pg.keyboard.press('Escape')
+        for i, (ty, who) in enumerate((('Drifter Recon Battleship', 'Hyleus Tyrannos'), ('Drifter Response Battleship', 'Arithmos Tyrannos'))):
+            pg.locator('[data-wh-cs-drb] button[data-npc]').nth(i).click(); opened(pg); t = pg.inner_text('.npc-h'); bad(ty in t and f'{who} in the overview' in t, f'the optional Drifter’s name opens it, with its overview name (133, 134) {t!r}'); shot(pg, f'{w}_drifter{i}'); pg.keyboard.press('Escape')
+        pg.locator('[data-wh-cs-drb]').scroll_into_view_if_needed(); shot(pg, f'{w}_drifter_rows')
         # the site view: the escalations and the players' notes
         site(pg, 'c5', 'Core Garrison', 'site'); e = pg.evaluate("() => [...document.querySelectorAll('.wh-cs-ul li')].map(l => [l.textContent, [...l.querySelectorAll('button[data-npc]')].map(b => b.textContent), l.getBoundingClientRect().height, (() => { const c = l.cloneNode(false); c.textContent = l.textContent; l.after(c); const h = c.getBoundingClientRect().height; c.remove(); return h; })()]).filter(x => /Leave capitals/.test(x[0]))[0]")
         bad(e and e[1] == ['Upgraded Avenger'] and '3× Upgraded Avenger for each kind of capital' in e[0], f'the escalation line {e}'); pg.locator('.wh-cs-ul').scroll_into_view_if_needed(); shot(pg, f'{w}_site')
@@ -293,6 +295,7 @@ MUTANTS = [
     ('only the escalations’ ships in the notes', 'const ships = s.w.concat(s.esc)', 'const ships = s.esc', 'guide', {'widths': ((1440, 900),)}),
     ('a phone’s names spread the lines', 'button.npc-go{margin:-14px 0;}', '', 'guide', {'widths': ((390, 844),)}),
     ('the info panel’s close button beside its title', '.npc-r > button.x-close{margin:0;}', '.npc-r button.x-close{margin:0;}', 'guide', {'widths': ((1440, 900),)}),
+    ('no overview name in the panel', "NPC_PILOT[npcV.id] ? `${NPC_PILOT[npcV.id]} in the overview` : ''", "''", 'guide', {'widths': ((1440, 900),)}),
     ('structures linked', 'npcs.has(a.ship_type_id))}</span>', 'true)}</span>', 'places', {'widths': (1440,)}),
     ('a late answer drawn', "mt = m > 0 ? await getType(m) : null;\n    if(gen !== npcV.gen) return;", "mt = m > 0 ? await getType(m) : null;", 'esi', {}),
     ('names replaced one by one', "return t.split(rx).map((x, i) => npcNameHtml(by.get(x), x, i % 2)).join('');", "let h = escapeHtml(t); for(const s of ships) h = h.replace(escapeHtml(s.n), npcGoHtml(s.id, s.n)); return h;", 'words', {}),

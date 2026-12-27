@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-27 — Sites guide: the Drifters' in-game names (build queue 134)</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Sites guide: the Drifters' in-game names</h1>
+<p><span class="tag">Wormholes</span> 2026-12-27 (UTC) &middot; <code>v2026.12.27.2</code> &middot; build queue 134 (follow-up to 133; no mockup, the owner's choice)</p>
+
+<h2>Why</h2>
+<p>A Drifter's name in the overview isn't its type's, so "Drifter Recon Battleship" in the guide couldn't be matched to the ship in front of you. The owner, 2026-12-27: "is that the same one you're thinking of?"</p>
+
+<h2>What changed</h2>
+<ul>
+<li><code>NPC_PILOT</code>: 86498 Hyleus Tyrannos (the Recon), 37473 Arithmos Tyrannos (the Response). A type not in it shows as before.</li>
+<li>Shown on the Drifter's two rows in the Triggers view, in brackets in the Site view's line, and under the heading of the NPC details panel ("... in the overview"), wherever that panel is opened from.</li>
+<li>No change to the data file, saved data, requests, the server or any number.</li>
+</ul>
+
+<h2>Checks</h2>
+<p><code>combat_sites_check.py</code> case 6 (both names on the 8 sites; 2 mutants) and <code>npc_view_check.py</code> (the panel for both, and none for a Sleeper; 1 mutant). The owner asked for no full run: "this is a small change." Run: the fast lints, those two checks, <code>combat_sites_fit_check.py</code> and the served copy's checks. No fresh review.</p>
+
+<h2>Not verified</h2>
+<p>Both names are players', not in CCP's data: Arithmos and its ship from the EVE University wiki; Hyleus is on the wiki's list of Drifter pilots, matched to the Recon by the owner's recollection. The Name and Type columns of the overview settle both.</p>
+
+<h2>Lesson for future models</h2>
+<p>None new.</p>
+</body>
+</html>

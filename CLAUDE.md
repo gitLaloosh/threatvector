@@ -888,6 +888,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   `npcEst` (`f.npc`, an EWAR entry's `m.npc`). `NPC_EW` holds every EWAR effect: a chance of 0 is left out, one not given is said (LESSON #208). Escape
   (a window listener), × or a press outside closes only it, never the Sites pop-up under it; the focus goes back to the name. `npc_view_check.py`
   compares every NPC in CCP's data.
+  Build queue 134: a Drifter's name in the overview isn't its type's (`NPC_PILOT`, players' names, by type id): shown in the Sites guide and under the panel's heading.
   Build queue 111 (v2026.12.16.1; roadmap/wh-bookmarks-plan.md, mockup `Claude outputs/bookmark_chips_mockup.html`; the owner: "how about showing the
   bookmarks on hover?", "i dont want a +1, i want to see the statics", "The selected system", "24 hours (Recommended)"): a system's bookmarks, pasted with
   Ctrl+V from the game's Locations window (`whBmParse`: after a "." the letters may stand before or after the class, else they come first; a list with

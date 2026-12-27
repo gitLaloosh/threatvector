@@ -156,8 +156,8 @@ def cases(b, html, parts=('open', 'list', 'figures', 'reps', 'order', 'esc', 'ol
             if esc and (len(W[-1]['rows']) != 1 or W[-1]['rows'][0]['n'] != 'Upgraded Avenger' or not W[-1]['t'].startswith(f"{(3 if s['c'] == 5 else 4) * SHIP['Upgraded Avenger']['dps']:,} DPS")): out.append(f"{s['n']}: the escalation {W[-1]}")
             rule = [f'before wave 2 spawns escalates the site: {av} for each kind of capital you bring (dreadnought, carrier, force auxiliary).' in t, f'it brings {av}, once per site.' in t]
             if rule != ([esc and kind, esc and not kind]): out.append(f"{s['n']}: the capital rule (combat, data and relic) {rule}")
-            if has != ('a Decloaked Transmission Relay appears. Attack it and a Drifter Recon Battleship comes (1,067 DPS, 1.2 M HP, neuts 100 GJ/s)' in t and 'it’s the Drifter Response Battleship (1,600 DPS, 3.4 M HP, neuts 200 GJ/s)' in t) or has != ('then an optional Drifter' in t) or ('Drifter' in t) != has: out.append(f"{s['n']}: the Drifter's line, only on the 8 combat sites")
-            if (dr and dr[0]) != ([[86498, 'Drifter Recon Battleship'], [37473, 'Drifter Response Battleship']] if has else None) or (has and dr[1].count('Scram') != 2) or (has and 'You:' in dr[1]): out.append(f"{s['n']}: the Drifter's block {dr}")
+            if has != ('a Decloaked Transmission Relay appears. Attack it and a Drifter Recon Battleship (Hyleus Tyrannos) comes (1,067 DPS, 1.2 M HP, neuts 100 GJ/s)' in t and 'it’s the Drifter Response Battleship (Arithmos Tyrannos): 1,600 DPS, 3.4 M HP, neuts 200 GJ/s.' in t) or has != ('then an optional Drifter' in t) or ('Drifter' in t) != has: out.append(f"{s['n']}: the Drifter's line, only on the 8 combat sites")
+            if (dr and dr[0]) != ([[86498, 'Drifter Recon Battleship'], [37473, 'Drifter Response Battleship']] if has else None) or (has and dr[1].count('Scram') != 2) or (has and 'You:' in dr[1]) or (has and not ('Hyleus Tyrannos · no capital · 1,067 DPS' in dr[1] and 'Arithmos Tyrannos · site escalated by a capital · 1,600 DPS' in dr[1])): out.append(f"{s['n']}: the Drifter's block {dr}")
         if n != 15: out.append(f'{n} sites with an escalation, want 15')
     if 'old' in parts:
         c2, p2, _ = start(b, html, 1440, errs, data=OLD); open_sites(p2); pick(p2, 'c5', 'Core Garrison'); t = p2.evaluate("() => document.querySelector('.wh-cs-det').textContent"); p2.click('[data-wh-cs-view="trig"]'); p2.wait_for_timeout(50)
@@ -222,6 +222,8 @@ MUTANTS = [
     ('the file asked for on every opening', "  if(!whCs.data && !whCs.busy) whCsLoad();", "  whCsLoad();", ('open',)),
     ('one escalation rule for every site', "'Leave capitals home unless you want more. ' + (s.k === 'a' ?", "'Leave capitals home unless you want more. ' + (true ?", ('esc',)),
     ('the Drifter\'s block left out', "  out.push(whCsDrBlockHtml(s, R));\n", "", ('esc',)),
+    ('the two Drifters\' names swapped', "{86498: 'Hyleus Tyrannos', 37473: 'Arithmos Tyrannos'}", "{37473: 'Hyleus Tyrannos', 86498: 'Arithmos Tyrannos'}", ('esc',)),
+    ('no names in the Triggers rows', "escapeHtml([NPC_PILOT[x.id], k ?", "escapeHtml(['', k ?", ('esc',)),
     ('an older data file breaks the guide', "function whCsDrBlockHtml(s, R){   // two alternatives, not a wave: no order, no sum\n  return s.dr ?", "function whCsDrBlockHtml(s, R){   // two alternatives, not a wave: no order, no sum\n  return true ?", ('old',)),
     ('Your DPS not kept', "whPut(WH_CS_KEY, Object.assign({v: 1}, whCs.dps));", "0;", ('dps',)),
     ('the load error without its code', "'The site list didn’t load. Close this and open it again to retry.', 'WH-07')", "'The site list didn’t load. Close this and open it again to retry.', '')", ('fail',)),
