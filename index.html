@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PM0QzEkkj6SNpqypz/c+OZzJ10jFbm+5EPTlid8a2NM='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J6RN3I0kD3QCjEKTblML91DXNMFpKQYFgEU8CE7OGqM='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -8051,7 +8051,7 @@ const INTERCEPTOR_MWD_SIG_BONUS_ATTR = 568; // eliteBonusInterceptor, per-level 
 const MAX_INTERCEPTOR_SKILL_LEVEL = 5;
 // Flat (non-stacking-penalized, ModAdd) signature radius contributors,
 // confirmed live via ESI /dogma/effects/{id}'s `modifiers` array against
-// this exact real Loki killmail (138935092) fit, cross-checked against the
+// this exact real Loki killmail fit, cross-checked against the
 // pasted real pyfa figure for the same fit:
 //   - T3 Strategic Cruiser Defensive subsystems add their OWN 552 value to
 //     the ship's 552 via a self-referential ItemModifier (effect 3808 on
@@ -14160,7 +14160,7 @@ function buildLossTally(km){
   // accounted for?"): the exact same module+charge flag-sharing mechanic
   // holds for a Capacitor Booster's loaded Cap Booster charge, just in a
   // MID slot (flags 19-26) instead of High -- confirmed live against this
-  // file's own curse_zkb139073592_ewar killmail (its Medium F-RX Compact
+  // file's own real Curse killmail (its Medium F-RX Compact
   // Capacitor Booster and its loaded Navy Cap Booster 800 charge share
   // flag 19, while 4 more spare charges sit in Cargo at flag 5, unpaired).
   // midSlotByFlag mirrors highSlotByFlag exactly, scoped to 'Mid slots'
@@ -16849,7 +16849,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
     // also carries a value on attribute 147, for something else entirely
     // -- EVE reuses generic "Modifier Percent" attribute slots across
     // unrelated effects). Caught by the regression suite
-    // (loki_zkb138935092's capacitorCapacity dropped 1875->1406 before
+    // (that Loki killmail's capacitorCapacity dropped 1875->1406 before
     // this gate was added, its fitted MWD's own attr147=0.75 being
     // misread as a capacitor-capacity cut). Gated to the real group names
     // (confirmed live via everef.net / the local pyfa SDE cache: "Capacitor
@@ -18317,7 +18317,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
   // get_volley(), which sums every damage-dealing item's own get_volley()
   // with no category exclusion -- drones/fighters genuinely do count toward
   // pyfa's Volley stat, not just turrets/missiles) and directly verified
-  // against a real pyfa report on a real killmail (138935092, a Loki):
+  // against a real pyfa report on a real killmail (a Loki):
   // pyfa's Volley 1349 vs. this formula's 1349, exact match.
   const volleyFixed = droneVolley + fighterVolley + fixedHighSlotVolley + confirmedVolley;
   // build queue 116: each guess also names its charge (typeId) and its capNeedBonus (attr 317, pyfa ammoInfluenceCapNeed), for the
@@ -29276,7 +29276,7 @@ function sysRegion(id){
   return i === undefined ? '' : T.names[T.reg[i]] || '';
 }
 // A sentence's bracket after a system's name (plain text; the caller escapes): " (Querious)", with jumps " (Querious, 4 jumps)", with
-// no region today's " (4 jumps)" or nothing. One place, so the sentences can't drift apart (the owner: "8-YNBE (Querious, 4 jumps)").
+// no region today's " (4 jumps)" or nothing. One place, so the sentences can't drift apart (the owner's form: "system (region, 4 jumps)").
 function sysBracket(id, j = null){
   const parts = [sysRegion(id), j === null || j === undefined ? '' : `${j} jump${j === 1 ? '' : 's'}`].filter(Boolean);
   return parts.length ? ` (${parts.join(', ')})` : '';
@@ -29324,7 +29324,7 @@ function itShips(){
     }
   }
   for(const [s, v] of zhShort) if(v && !m.has(s)) m.set(s, v);   // "秃鹫" as well as "秃鹫级", when only one ship has it
-  // v2026.10.31.4 (the owner's report: "8-WYQZ Gate Drag Bubbled Cormorrant Navy Fleet" put a character named "Navy" in Near You):
+  // v2026.10.31.4 (the owner's report: "<system> Gate Drag Bubbled Cormorrant Navy Fleet" put a character named "Navy" in Near You):
   // a Navy Issue hull by its short names, "Cormorant Navy" and "Navy Cormorant" (when no other ship has that name)
   const navy = new Map();
   for(const [k, v] of m){ const b = /^([a-z][a-z -]*) navy issue$/.exec(k); if(b) for(const n of [`${b[1]} navy`, `navy ${b[1]}`]) navy.set(n, navy.has(n) ? null : v); }

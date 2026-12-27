@@ -34,6 +34,7 @@ NOT_PUBLIC = ('server/test/',)                      # tests and checks stay priv
 MOVED = {'public/README.md': 'README.md', 'public/gitignore.txt': '.gitignore'}   # written for the public copy: its place here -> its place there
 NOT_TABLES = {'tools/gen_errors_md.py'}             # a gen_ tool that makes a private document, not a table in the page
 REPO = 'gitLaloosh/threatvector-source'
+KILL_NUMBER = re.compile(r'(?:zkb|kill(?:mail)?s?|loss)[^\n0-9]{0,40}(1\d{8})(?!\d)', re.I)   # a real killmail names its pilot, and it may be the owner's
 WHO = ('Threat Vector', 'noreply@threatvector.space')
 
 
@@ -85,6 +86,11 @@ def personal(folder, terms):
     bad = [l for l in lines if l.startswith('PII ')]
     if 'names were not checked' in lines[-1]: bad.append('the names list is not here (tools/pii_terms.local.txt), so no name was looked for')
     if r.returncode and not bad: bad.append(lines[-1])
+    for f in sorted(all_files(folder)):
+        try:
+            with open(os.path.join(folder, f), encoding='utf-8') as h: text = h.read()
+        except UnicodeDecodeError: continue
+        bad += [f"PII  {f}:{text.count(chr(10), 0, m.start()) + 1}: a killmail's number, which leads to its pilot: {m.group(1)}" for m in KILL_NUMBER.finditer(text)]
     return bad
 
 
@@ -181,6 +187,8 @@ def self_test():
         if personal(out, terms): fails.append('a clean copy was refused')
         if not spoiled('server/worker.mjs', '// seen by madeup pilotname\n', lambda: personal(out, terms)): fails.append('a name was let through')
         if not spoiled('README.md', 'write to someone@' + 'mail.test\n', lambda: personal(out, terms)): fails.append('an e-mail address was let through')
+        for t in ('// a real Loki killmail (12345' + '6789)\n', '// loki_zkb12345' + '6789\n', 'https://zkillboard.com/kill/12345' + '6789/\n'):
+            if not spoiled('server/worker.mjs', t, lambda: personal(out, terms)): fails.append(f'a killmail number was let through: {t.strip()}')
         if not personal(out, os.path.join(d, 'none.txt')): fails.append('a copy whose names were not checked was let through')
         if spoiled('tools/csp_hash.py', 'import run_checks\n', lambda: missing_imports(out)) != [('csp_hash.py', 'run_checks')]: fails.append('an import of a private tool went unnoticed')
         a, b = os.path.join(d, 'a'), os.path.join(d, 'b')
