@@ -68,6 +68,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #3 Checking the tool against itself.
 - #6 Trimmed golden-fit records hid effects.
 - #154 A merge that keeps whatever the newer source lacks also keeps what the newer source removed: refreshed fixtures doubled two hull bonuses after a patch. See also #6, #10.
+- #213 A made-up entry in a check doesn't show that the real one has the field: run the case once through the real builder. See also #37, #211.
 - #37 A fixture built from the code's assumption agrees with the code.
 - #9 Comparing different quantities with pyfa.
 - #10 Different game data versions.
@@ -3456,3 +3457,12 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **Do this instead:** where work starts only if it surely ends in time, start the longest first. Before adding order or machines, look for what leaves a core idle.
   Save what a failure said with the failure, not with the final verdict. A check about something kept compares the thing kept (when the pause ends), never the time left.
   See also #115, #200.
+
+## 213. A made-up entry in a check doesn't show that the real one has the field
+
+- **What happened (live from build queue 116, 2026-12-20, to 133, 2026-12-27):** the Sites guide's "turn one repairer off for the neuts" never worked for anyone. It looks up a
+  repairer's capacitor by its `moduleId`; the page's own builder of those entries (`ttkLocalReps`) copied the layer, rate, name and count and left the id out, so the search found
+  nothing and the guide said "Breaks" where the fit holds. The check passed all along: its case handed in a repairer written by hand, with the id.
+- **How it was caught:** planning the Drifter, whose neuts make that rule the whole answer: the owner's own way of fighting it came out as a loss, so the rule was run on a pasted fit.
+- **Do this instead:** when a function reads a field of something another function builds, at least one case goes through the real builder (a pasted fit, the parser, the engine), and
+  its mutant drops the field there. Keep the made-up entry for the arithmetic. See also #37, #211.

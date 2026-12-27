@@ -101,7 +101,7 @@ for m in re.finditer(r'(?<![\w.$])fetch\(', src):
     elif fn == 'shFetch':
         if not arg.startswith('h + path, {') or 'const h = shHost()' not in (body(src, 'shFetch') or '') or "credentials: 'omit'" not in arg: problems.append(f'index.html:{line(src, m.start())}: shFetch must fetch shHost() + its path, without cookies')
     elif fn == 'whCsLoad':   # build queue 106: this site's own file only (a relative data/ path, so connect-src 'self' is all it needs), from whCsOpen only
-        if not arg.startswith('WH_CS_URL)') or not re.search(r"const WH_CS_URL = 'data/[a-z0-9-]+\.json'", src): problems.append(f'index.html:{line(src, m.start())}: whCsLoad must fetch WH_CS_URL, a relative data/*.json path')
+        if not arg.startswith("WH_CS_URL, {cache: 'no-cache'})") or not re.search(r"const WH_CS_URL = 'data/[a-z0-9-]+\.json'", src): problems.append(f'index.html:{line(src, m.start())}: whCsLoad must fetch WH_CS_URL, a relative data/*.json path, asking whether the kept copy is current')
         callers = sorted({enclosing(starts, c.start()) for c in re.finditer(r'(?<![\w.])whCsLoad\(', code_only(src)) if enclosing(starts, c.start()) != 'whCsLoad'} - {None})
         if callers != ['whCsOpen']: problems.append(f'whCsLoad() must be called only from whCsOpen(), not {callers}')
     elif fn == 'esiFetch':

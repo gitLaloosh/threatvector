@@ -6,11 +6,11 @@
     python3 -I tools/gen_wh_sites.py --self-test                        # bad tables are refused (no pyfa needed)
 
 Two sources, never the JSON edited by hand:
-- tools/wh_sites.txt, kept by hand: each C1-C6 combat, data and relic site's waves, triggers and escalations as players report them,
+- tools/wh_sites.txt, kept by hand: each C1-C6 combat, data and relic site's waves and triggers as players report them (escalations: CCP's patch notes),
   adapted from the EVE University wiki's per-site pages (CC BY-SA 4.0; the credit heads that file and is in NOTICE.md). CCP doesn't
   publish spawns. Its format is in its own header; this tool refuses an unknown ship, a bad count, a site with no wave, a duplicate site,
   a class outside 1-6, a kind other than a/d/r/g, two triggers in one wave (unless the line is "W2:"), an action trigger after a wave
-  that isn't there, and escalations other than exactly two. Build queue 116 (delivery 2) added gas sites: kind g, a class range
+  that isn't there, and an escalation of more than one wave. Build queue 116 (delivery 2) added gas sites: kind g, a class range
   ("1-4", inside 1-6, only on kind g; one JSON entry per class, so the page's per-class list is unchanged) and a "G:" line (gas type and
   units, CCP type names, only on kind g, required there).
 - CCP's Sleeper and sentry stats, from the SDE as pyfa ships it (tools/pyfa_sde.py; the verified commit in tools/pyfa_core_manifest.json).
@@ -31,6 +31,10 @@ orbit speed is entityCruiseSpeed ("The speed that entities fly at when not chasi
 numbers have the Sleeper's own multipliers in (missileEntity...Multiplier). Sentry towers don't move and have no orbit (0). The web's strength is web.
 A new field in the same version: the older page doesn't read it, and the page treats a ship without it as raw damage.
 Build queue 122: a site's `whole`, the waves (from 0) whose trigger type all stays last, from the table's "K:" lines; elsewhere only the last one does.
+Build queue 133 (the optional Drifter; roadmap/sites-drifter-plan.md): a site's `dr`, two ships from its "D:" line (without a capital, and with the site
+escalated), only on a C5/C6 combat site; a ship's `rech`, the seconds its shield takes to recharge, only where it has a shield. The Drifters fire all four
+damage types from their guns and carry their neut in another attribute (behaviorEnergyNeutralizerDuration); an Upgraded Avenger repairs by the second
+(entityArmorRepairAmountPerSecond). Still version 1: the older page reads neither new field and draws the one escalation.
 Re-run when pyfa's data changes: tools/pyfa_update_check.py --run has it.
 """
 import sys, os, re, json
@@ -41,7 +45,7 @@ OUT = os.path.join(ROOT, 'data', 'wh-sites.json')
 MAX_BYTES = 40000
 SRC_NOTE = ('Waves and triggers: adapted from the EVE University wiki (wiki.eveuniversity.org), CC BY-SA 4.0 '
             '(https://creativecommons.org/licenses/by-sa/4.0/), per-site pages read 2026-12-12 (tools/wh_sites.txt). '
-            'Gas sites: per-site pages read 2026-12-20. Ship stats: CCP\'s SDE as pyfa ships it.')
+            'Gas sites: per-site pages read 2026-12-20. Capital escalations and the Drifter: CCP\'s patch notes. Ship stats: CCP\'s SDE as pyfa ships it.')
 DMG = ('emDamage', 'thermalDamage', 'kineticDamage', 'explosiveDamage')
 LINE_RX = re.compile(r'\s*(\d+)(?:-(\d+))?\s+([^*;|]+?)(\*?)\s*$')
 
@@ -79,7 +83,7 @@ def parse(text, known):
             seen.add(nm)
             cs = (list(range(int(cr.group(1)), int(cr.group(2) or cr.group(1)) + 1)) or [int(cr.group(1))]) if cr else [0]   # a reversed range is refused above
             sites.append({'c': cs[0], 'cs': cs, 'k': k, 'n': nm, 'isk': int(isk) if isk.isdigit() else 0, 'ed': ed,
-                          'w': [], 'esc': [], 'act': [], 'note': '', '_n': n})
+                          'w': [], 'esc': [], 'dr': [], 'act': [], 'note': '', '_n': n})
             continue
         if not sites: probs.append(f'{where(n)}: {l[:20]!r} before any SITE line'); continue
         s = sites[-1]
@@ -87,8 +91,13 @@ def parse(text, known):
         elif l.startswith('W2:'): s['w'].append(wave(l[3:], n, True))
         elif l.startswith('E:'):
             e = [wave(x, n) for x in l[2:].split('|')]
-            if len(e) != 2: probs.append(f'{where(n)}: escalations are the 1st | 2nd, {len(e)} given')
+            if len(e) != 1: probs.append(f'{where(n)}: a capital escalation is one wave, {len(e)} given')   # 133: CCP's 2016 change; what brings it again is the page's words
             s['esc'] = e
+        elif l.startswith('D:'):   # 133: the optional Drifter, without a capital | with the site escalated
+            d = [wave(x, n) for x in l[2:].split('|')]
+            if len(d) != 2 or any(len(w) != 1 or w[0][:2] != [1, 1] or w[0][3] for w in d): probs.append(f'{where(n)}: the Drifter is "1 name | 1 name": without a capital, and with the site escalated')
+            if s['k'] != 'a' or s['c'] < 5: probs.append(f'{where(n)}: a D: line is only for a C5 or C6 combat site')
+            s['dr'] = [w[0][2] for w in d if w]
         elif l.startswith('T:'):
             m = re.fullmatch(r'T:\s*(\d+)\s+(.+)', l)
             if not m: probs.append(f'{where(n)}: an action trigger is "T: <wave> <text>"'); continue
@@ -112,7 +121,7 @@ def parse(text, known):
             s.setdefault('whole', []).append(int(m.group(1)))
         elif l.startswith('R:'): s['rand'] = 1
         elif l.startswith('N:'): s['note'] = l[2:].strip()
-        else: probs.append(f'{where(n)}: {l[:20]!r} is not SITE, W, W2, E, G, T, U, K, R or N')
+        else: probs.append(f'{where(n)}: {l[:20]!r} is not SITE, W, W2, E, D, G, T, U, K, R or N')
     for s in sites:
         if not s['w']: probs.append(f'line {s["_n"]}: {s["n"]!r} has no wave')
         if s['k'] == 'g' and not s.get('gas'): probs.append(f'line {s["_n"]}: gas site {s["n"]!r} has no G: line')
@@ -143,10 +152,11 @@ def ship_stats(name):
         mis = per * sum(m.get(k, 0) for k in DMG); dt = [dt[i] + per * m.get(k, 0) for i, k in enumerate(DMG)]
     res = lambda p: sum(a.get(p + r + 'DamageResonance', 1) for r in ('Em', 'Thermal', 'Kinetic', 'Explosive')) / 4
     ehp = a.get('shieldCapacity', 0) / res('shield') + a.get('armorHP', 0) / res('armor') + a.get('hp', 0) / res('')
-    selfrep = a.get('entityArmorRepairAmount', 0) / (a.get('entityArmorRepairDuration', 1) / 1000) if any('ArmorRepairing' in x for x in e) else 0
+    selfrep = a.get('entityArmorRepairAmount', 0) / (a.get('entityArmorRepairDuration', 1) / 1000) + a.get('entityArmorRepairAmountPerSecond', 0) if any('ArmorRepairing' in x for x in e) else 0
     rr = (a.get('npcRemoteArmorRepairAmount', 0) * a.get('npcRemoteArmorRepairChance', 0) / (a.get('npcRemoteArmorRepairDuration', 1) / 1000)
           if 'NPCRemoteArmorRepair' in e else 0)
-    neut = a.get('energyNeutralizerAmount', 0) / (a.get('energyNeutralizerDuration', 1) / 1000) if any('Neutralizer' in x for x in e) else 0
+    nc = a.get('energyNeutralizerDuration') or a.get('behaviorEnergyNeutralizerDuration')   # 133: the Drifters' own
+    neut = a.get('energyNeutralizerAmount', 0) / ((nc or 1) / 1000) if any('Neutralizer' in x for x in e) else 0
     web = -a.get('speedFactor', 0) if 'modifyTargetSpeed2' in e else 0
     scr = 2 if 'warpScrambleTargetMWDBlockActivationForEntity' in e else 1 if 'warpScrambleForEntity' in e else 0
     r = lambda v: int(round(v))
@@ -163,7 +173,8 @@ def ship_stats(name):
                 [f3(m.get('maxVelocity', 0) * mul('Velocity') * m.get('explosionDelay', 0) / 1000 * mul('FlightTime')), f3(m.get('aoeCloudSize', 0) * mul('AoeCloudSize')),
                  f3(m.get('aoeVelocity', 0) * mul('AoeVelocity')), f3(m.get('aoeDamageReductionFactor', 0))] if m else None,
                 f3(a.get('modifyTargetSpeedRange', 0)) if web else None]
-    if neut: out['na'], out['nc'] = a['energyNeutralizerAmount'], int(a['energyNeutralizerDuration'])
+    if neut: out['na'], out['nc'] = a['energyNeutralizerAmount'], int(nc or 0)   # 0: file_rules refuses it
+    if out['L'][0][0]: out['rech'] = f3(a.get('shieldRechargeRate', 0) / 1000)   # 133
     return out
 
 
@@ -185,6 +196,7 @@ def build(text):
             if s.get('rand'): o['rand'] = 1
             if s.get('gas'): o['gas'] = s['gas']
             if s.get('unk'): o['unk'] = s['unk']
+            if s['dr']: o['dr'] = [ix[nm] for nm in s['dr']]
             if s.get('whole'): o['whole'] = [w - 1 for w in s['whole']]   # the page counts waves from 0
             out.append(o)
     js = json.dumps({'v': 1, 'src': SRC_NOTE, 'ships': ships, 'sites': out}, separators=(',', ':'), ensure_ascii=False) + '\n'
@@ -199,7 +211,7 @@ def ship_rules(x):
     if not a[0] > 0: p.append(f'{x["n"]}: no radius')
     if (a[1] > 0) == tower or (a[2] > 0) == tower: p.append(f'{x["n"]}: orbit speed {a[1]} and distance {a[2]} ({"a sentry tower has neither" if tower else "both are needed"})')
     if x['dt'][0] + x['dt'][1] > 0 and not all(v > 0 for v in a[3]): p.append(f'{x["n"]}: guns with a 0 in {a[3]}')
-    if (x['dt'][2] + x['dt'][3] > 0) != bool(a[4]) or (a[4] and not (len(a[4]) == 4 and all(v > 0 for v in a[4]))): p.append(f'{x["n"]}: missile {a[4]} for {x["dt"]}')
+    if (x['dt'][2] + x['dt'][3] > 0 and not a[4] and not (x.get('rech') and x['dt'][0] == x['dt'][1] == x['dt'][2] == x['dt'][3])) or (a[4] and not x['dt'][2] + x['dt'][3] > 0) or (a[4] and not (len(a[4]) == 4 and all(v > 0 for v in a[4]))): p.append(f'{x["n"]}: missile {a[4]} for {x["dt"]}')   # 133: no missile, a shield and four equal types: a Drifter's guns fire them all (a Sleeper has no shield)
     if (x['web'] > 0) != bool(a[5]): p.append(f'{x["n"]}: web {x["web"]}% with a range of {a[5]}')
     return p
 
@@ -218,6 +230,7 @@ def file_rules(js):
         if (s['n'], s['c']) in seen: p.append(f'{s["n"]} twice in C{s["c"]}')
         seen.add((s['n'], s['c']))
         if (s['k'] == 'g') != ('gas' in s): p.append(f'{s["n"]}: a gas line on a site that isn\'t a gas site, or none on one that is')
+        if 'dr' in s and not (s['k'] == 'a' and s['c'] >= 5 and len(s['dr']) == 2 and all(0 <= i < len(d['ships']) for i in s['dr'])): p.append(f'{s["n"]}: a Drifter where none comes, or not two of them')
         for w in s['w'] + s['esc']:
             for lo, hi, i, tr in w:
                 if not 0 <= i < len(d['ships']): p.append(f'{s["n"]}: ship index {i} out of range')
@@ -225,14 +238,17 @@ def file_rules(js):
         if not (isinstance(x.get('L'), list) and len(x['L']) == 3 and all(len(l) == 2 and len(l[1]) == 4 for l in x['L'])): p.append(f'{x["n"]}: L is not 3 layers of [HP, 4 resonances]')
         p += ship_rules(x)
         if x.get('neut') and not (x.get('na', 0) > 0 and x.get('nc', 0) > 0): p.append(f'{x["n"]}: a neut without na / nc')
+        if (x['L'][0][0] > 0) != (x.get('rech', 0) > 0): p.append(f'{x["n"]}: a shield without its recharge time, or one without a shield')   # 133
     return p
 
 
 def self_test():
-    known = lambda n: n in {'Emergent Escort', 'Awakened Escort', 'Vigilant Sentry Tower', 'Sleepless Guardian', 'Gas'}
+    known = lambda n: n in {'Emergent Escort', 'Awakened Escort', 'Vigilant Sentry Tower', 'Sleepless Guardian', 'Gas', 'Recon', 'Response'}
     good = 'SITE|1|a|A site|100|2023-01-15\nW: 2 Vigilant Sentry Tower; 1 Emergent Escort; 1 Awakened Escort*\nW: 0-1 Awakened Escort\n'
     s, n, p = parse(good, known)
     assert not p and len(s) == 1 and s[0]['w'][1] == [[0, 1, 'Awakened Escort', 0]] and n == ['Vigilant Sentry Tower', 'Emergent Escort', 'Awakened Escort'], (p, s)
+    c5 = 'SITE|5|a|C5 site|100|2023-01-15\nW: 1 Emergent Escort\nE: 3 Sleepless Guardian\nD: 1 Recon | 1 Response\n'   # 133
+    cs, _, cp = parse(c5, known); assert not cp and cs[0]['dr'] == ['Recon', 'Response'] and len(cs[0]['esc']) == 1, (cp, cs)
     bad = {
         'an unknown ship': good + 'SITE|2|a|B|1|2023-01-15\nW: 1 Made Up Sleeper\n',
         'a bad count': good.replace('0-1 Awakened', '3-1 Awakened'),
@@ -243,7 +259,7 @@ def self_test():
         'a kind other than a/d/r': good.replace('|a|', '|x|'),
         'two triggers in a wave': good.replace('1 Emergent Escort;', '1 Emergent Escort*;'),
         'an action trigger after the last wave': good + 'T: 2 hacking starts wave 3\n',
-        'one escalation': good + 'E: 6 Sleepless Guardian\n',
+        'two escalations': good + 'E: 6 Sleepless Guardian | 8 Sleepless Guardian\n',
         'an unknown line': good + 'X: what\n',
         # 116: gas sites
         'a class range on a combat site': good.replace('SITE|1|a|', 'SITE|1-4|a|'),
@@ -257,6 +273,12 @@ def self_test():
         'a bad keep-the-triggers line': good + 'K: all\n',   # 122
         'keeping the triggers of a wave that has one': good + 'K: 1\n',
         'keeping the triggers of a wave that isn\'t there': good + 'K: 3\n',
+        'a Drifter on a C4 site': c5.replace('SITE|5|', 'SITE|4|'),   # 133
+        'a Drifter on a data site': c5.replace('|a|C5', '|d|C5'),
+        'a Drifter on a gas site': c5.replace('SITE|5|a|', 'SITE|5-6|g|') + 'G: Gas 10\n',
+        'one Drifter only': c5.replace(' | 1 Response', ''),
+        'two Drifters at once': c5.replace('1 Recon', '2 Recon'),
+        'an unknown Drifter': c5.replace('1 Recon', '1 Made Up Drifter'),
     }
     for why, t in bad.items():
         assert parse(t, known)[2], f'not refused: {why}'
@@ -266,9 +288,12 @@ def self_test():
     ship = {'n': 'S', 'c': 'b', 'dt': [1, 1, 1, 1], 'web': 60, 'a': [350, 125, 19000, [50000, 25000, 0.04, 400], [148050, 249.15, 103.5, 0.882], 30000]}   # 121
     assert not ship_rules(ship) and not ship_rules(dict(ship, c='s', dt=[1, 1, 0, 0], web=0, a=[45, 0, 0, [250000, 10000, 0.025, 250], None, None])), ship_rules(ship)
     A = ship['a']
+    assert not ship_rules(dict(ship, dt=[267] * 4, rech=6500, a=A[:4] + [None, 30000])), 'a Drifter: four equal types from its guns, no missile'   # 133
     for why, a in {'no field': None, 'no orbit speed': [350, 0] + A[2:], 'no orbit': A[:2] + [0] + A[3:], 'no tracking': A[:3] + [[50000, 25000, 0, 400]] + A[4:],
-                   'no missile': A[:4] + [None, 30000], 'a missile without its multiplier': A[:4] + [[148050, 0, 103.5, 0.882], 30000], 'a web without a range': A[:5] + [None]}.items():
+                   'a missile without its multiplier': A[:4] + [[148050, 0, 103.5, 0.882], 30000], 'a web without a range': A[:5] + [None]}.items():
         assert ship_rules(dict(ship, a=a)), f'not refused: {why}'
+    assert ship_rules(dict(ship, dt=[1, 1, 2, 2], a=A[:4] + [None, 30000])), 'not refused: no missile'
+    assert ship_rules(dict(ship, a=A[:4] + [None, 30000])), 'not refused: four equal types, no missile, no shield'
     print(f'gen_wh_sites self-test ({len(bad)} bad tables refused): ok')
 
 

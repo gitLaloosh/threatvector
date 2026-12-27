@@ -2,9 +2,13 @@
 # https://creativecommons.org/licenses/by-sa/4.0/): counts reorganised, triggers marked with *, notes rewritten. Read 2026-12-12.
 # Gas sites (build queue 116): the same wiki's per-site pages and its Wormhole_sites page, read 2026-12-20.
 # Format: SITE|class|kind (a combat, d data, r relic, g gas)|name|blue loot ISK|page edited; W: a wave (count name, * = trigger, 0-1 = may spawn);
-# E: 1st | 2nd capital escalation; T: N text = an action trigger after wave N; R: random = triggers are random; N: a note (our words)
+# E: the capital escalation (one wave); D: the optional Drifter, no capital | escalated; T: N text = an action trigger after wave N; R: random = triggers are random; N: a note (our words)
 # A gas site's class is its group's range (1-4 Perimeter, 3-6 Frontier, 5-6 Core); G: its gas, type and units, in the page's order.
 # U: N = N more waves players report after the listed ones, their ships not reported.
+# E: is CCP's, not the wiki's (build queue 133): its patch notes for Citadel (2016-04-27, https://www.eveonline.com/news/view/patch-notes-for-eve-online-citadel)
+# replaced the old escalation waves: 3 new ships a wave in C5, 4 in C6. In a combat site up to three waves, one for each kind of capital (dreadnought,
+# carrier, force auxiliary); in a data or relic site once (2024-11-28.1, https://www.eveonline.com/news/view/patch-notes-version-22-02).
+# D: only on a C5/C6 combat site: what comes when the Decloaked Transmission Relay is attacked (2025-01-16.1, the same page).
 # K: N = all of wave N's trigger ships stay last (players report the next wave coming with one of them left); elsewhere only the last one does.
 SITE|1|a|Perimeter Ambush Point|8600000|2023-01-15
 W: 2 Vigilant Sentry Tower; 1 Emergent Escort; 1 Awakened Escort*
@@ -168,23 +172,27 @@ W: 3 Restless Sentry Tower; 5 Emergent Sentinel; 5 Awakened Sentinel*
 W: 6 Emergent Keeper*; 3 Sleepless Sentinel
 W: 5 Awakened Sentinel; 3 Awakened Keeper; 3 Sleepless Sentinel*
 W: 3 Emergent Warden; 2 Awakened Sentinel; 2 Sleepless Keeper
-E: 6 Sleepless Guardian | 8 Sleepless Guardian
+E: 3 Upgraded Avenger
+D: 1 Drifter Recon Battleship | 1 Drifter Response Battleship
 SITE|5|a|Core Stronghold|234900000|2024-06-12
 W: 6 Restless Sentry Tower; 4 Emergent Sentinel*
 W: 2 Sleepless Keeper; 2 Sleepless Warden*
 W: 6 Emergent Warden; 7 Awakened Sentinel*
 W: 4 Awakened Warden; 2 Sleepless Keeper; 3 Sleepless Warden
-E: 6 Sleepless Guardian | 8 Sleepless Guardian
+E: 3 Upgraded Avenger
+D: 1 Drifter Recon Battleship | 1 Drifter Response Battleship
 SITE|5|a|Oruze Osobnyk|164700000|2023-01-15
 W: 4 Emergent Sentinel; 1 Sleepless Keeper; 3 Sleepless Sentinel*
 W: 6 Awakened Sentinel; 1 Sleepless Guardian*
 W: 4 Emergent Keeper; 2 Emergent Warden; 3 Awakened Warden
-E: 6 Sleepless Guardian | 8 Sleepless Guardian
+E: 3 Upgraded Avenger
+D: 1 Drifter Recon Battleship | 1 Drifter Response Battleship
 SITE|5|a|Quarantine Area|146900000|2023-01-15
 W: 4 Restless Sentry Tower; 3 Emergent Escort; 2 Awakened Keeper; 1 Sleepless Sentinel
 W: 4 Awakened Sentinel; 2 Sleepless Sentinel
 W: 5 Emergent Sentinel; 3 Awakened Warden; 2 Sleepless Keeper
-E: 6 Sleepless Guardian | 8 Sleepless Guardian
+E: 3 Upgraded Avenger
+D: 1 Drifter Recon Battleship | 1 Drifter Response Battleship
 R: random
 N: triggers are random
 SITE|5|d|Unsecured Frontier Enclave Relay|329900000|2023-01-15
@@ -192,20 +200,20 @@ W: 3 Sleepless Keeper*; 0-1 Sleepless Sentinel
 W: 5 Emergent Keeper; 4 Awakened Warden; 2-3 Sleepless Keeper*
 W: 3 Emergent Keeper; 4 Emergent Warden; 3 Awakened Sentinel; 4 Awakened Warden; 2 Sleepless Keeper*
 W: 3 Emergent Warden; 3 Awakened Warden; 5 Sleepless Warden
-E: 6 Sleepless Guardian | 8 Sleepless Guardian
+E: 3 Upgraded Avenger
 N: 114 M of the blue loot is in the waves before hacking; the wave-1 Sentinel comes only when a Talocan relic can spawns
 SITE|5|d|Unsecured Frontier Server Bank|272100000|2023-01-15
 W: 5 Emergent Sentinel; 5 Awakened Keeper*
 W: 3 Emergent Keeper; 3 Emergent Warden; 4 Awakened Keeper*; 2 Awakened Sentinel; 4 Awakened Warden
 W: 5 Emergent Warden; 2 Sleepless Keeper*; 1 Sleepless Sentinel
 W: 2 Awakened Keeper; 3 Awakened Warden; 2 Sleepless Keeper; 2 Sleepless Warden
-E: 6 Sleepless Guardian | 8 Sleepless Guardian
+E: 3 Upgraded Avenger
 SITE|5|r|Forgotten Core Data Field|279000000|2023-01-15
 W: 5 Emergent Sentinel; 5 Awakened Keeper*
 W: 4 Emergent Keeper; 4 Emergent Warden; 3 Awakened Keeper*; 2 Awakened Sentinel; 3 Awakened Warden
 W: 6 Emergent Warden; 2 Sleepless Keeper*; 2 Sleepless Sentinel
 W: 2 Awakened Keeper; 2 Awakened Warden; 2 Sleepless Keeper; 2 Sleepless Warden
-E: 6 Sleepless Guardian | 8 Sleepless Guardian
+E: 3 Upgraded Avenger
 SITE|5|r|Forgotten Core Information Pen|330000000|2023-01-15
 W: 3 Sleepless Keeper*; 0-1 Sleepless Sentinel
 W: 4 Emergent Keeper; 4 Awakened Warden; 2 Sleepless Keeper
@@ -218,50 +226,54 @@ W: 1 Sleepless Keeper; 1 Sleepless Sentinel; 1 Sleepless Warden*
 W: 8 Emergent Keeper; 3 Sleepless Sentinel; 1 Sleepless Warden*
 W: 8 Emergent Keeper; 3 Sleepless Keeper*; 3 Sleepless Warden
 W: 8 Emergent Keeper; 2 Sleepless Guardian
-E: 6 Sleepless Warden | 8 Sleepless Warden
+E: 4 Upgraded Avenger
+D: 1 Drifter Recon Battleship | 1 Drifter Response Battleship
 SITE|6|a|Core Bastion|455600000|2023-01-15
 W: 3 Restless Sentry Tower; 2 Sleepless Sentinel; 3 Awakened Sentinel; 3 Awakened Warden; 3 Awakened Keeper; 3 Emergent Keeper*; 3 Emergent Sentinel
 W: 4 Awakened Sentinel; 4 Awakened Warden*; 4 Sleepless Keeper
 W: 6 Emergent Warden; 5 Awakened Warden; 5 Sleepless Guardian*
 W: 4 Sleepless Sentinel; 2 Sleepless Guardian
-E: 6 Sleepless Warden | 8 Sleepless Warden
+E: 4 Upgraded Avenger
+D: 1 Drifter Recon Battleship | 1 Drifter Response Battleship
 SITE|6|a|Strange Energy Readings|293000000|2023-01-15
 W: 5 Awakened Warden*; 5 Emergent Keeper; 0-2 Sleepless Keeper
 W: 6 Awakened Keeper; 3 Sleepless Guardian*
 W: 6 Emergent Keeper; 4 Awakened Warden; 5 Sleepless Keeper
-N: no capital escalation listed on the wiki
+E: 4 Upgraded Avenger
+D: 1 Drifter Recon Battleship | 1 Drifter Response Battleship
 SITE|6|a|The Mirror|363000000|2023-01-15
 W: 6 Restless Sentry Tower; 2 Sleepless Sentinel; 3 Sleepless Warden*; 4 Awakened Warden; 6 Emergent Warden
 W: 6 Emergent Sentinel; 2 Sleepless Keeper; 3 Sleepless Guardian*
 W: 4 Emergent Keeper; 4 Emergent Warden; 4 Awakened Keeper; 4 Awakened Warden; 4 Sleepless Keeper
-E: 6 Sleepless Warden | 8 Sleepless Warden
+E: 4 Upgraded Avenger
+D: 1 Drifter Recon Battleship | 1 Drifter Response Battleship
 SITE|6|d|Unsecured Core Backup Array|688300000|2025-09-04
 W: 3 Wakeful Sentry Tower; 3 Restless Sentry Tower; 10 Emergent Sentinel; 3 Sleepless Keeper; 2 Sleepless Sentinel; 2 Sleepless Warden*; 0-1 Sleepless Guardian
 W: 6 Awakened Keeper; 3 Sleepless Sentinel; 3 Sleepless Keeper; 2 Sleepless Warden*
 W: 4 Awakened Warden; 3 Sleepless Sentinel; 3 Sleepless Keeper; 3 Sleepless Warden*
 W: 10 Emergent Sentinel; 8 Awakened Sentinel; 6 Sleepless Guardian
-E: 6 Sleepless Warden | 8 Sleepless Warden
+E: 4 Upgraded Avenger
 N: the wave-1 Guardian comes only when a Talocan relic can spawns
 SITE|6|d|Unsecured Core Emergence|627100000|2023-01-15
 W: 4 Wakeful Sentry Tower; 4 Restless Sentry Tower; 9 Emergent Sentinel; 9 Emergent Keeper; 9 Emergent Warden*; 1-2 Sleepless Guardian
 W: 4 Emergent Warden; 7 Awakened Sentinel; 7 Awakened Keeper; 7 Awakened Warden*
 W: 5 Emergent Sentinel; 3 Sleepless Sentinel; 3 Sleepless Keeper; 3 Sleepless Warden; 1 Sleepless Guardian*
 W: 4 Emergent Sentinel; 4 Emergent Keeper; 4 Awakened Sentinel; 4 Awakened Keeper; 4 Awakened Warden; 2 Sleepless Sentinel; 2 Sleepless Keeper; 2 Sleepless Warden
-E: 6 Sleepless Warden | 8 Sleepless Warden
+E: 4 Upgraded Avenger
 N: a second wave-1 Guardian comes only when a Talocan relic can spawns; waves nearly match Circuitry Disassembler's (possible copy on the wiki)
 SITE|6|r|Forgotten Core Assembly Hall|642500000|2023-01-15
 W: 6 Restless Sentry Tower; 5 Emergent Sentinel; 3 Sleepless Keeper; 3 Sleepless Sentinel; 3 Sleepless Warden*; 0-1 Sleepless Guardian
 W: 6 Awakened Keeper; 3 Sleepless Keeper; 2 Sleepless Sentinel; 1 Sleepless Warden*
 W: 6 Awakened Warden; 3 Sleepless Keeper; 2 Sleepless Sentinel; 2 Sleepless Warden*
 W: 10 Emergent Sentinel; 6 Awakened Sentinel; 6 Sleepless Guardian
-E: 6 Sleepless Guardian | 8 Sleepless Guardian
+E: 4 Upgraded Avenger
 N: the wave-1 Guardian comes only when a Talocan relic can spawns
 SITE|6|r|Forgotten Core Circuitry Disassembler|657600000|2023-01-15
 W: 3 Wakeful Sentry Tower; 4 Restless Sentry Tower; 9 Emergent Sentinel; 9 Emergent Keeper; 9 Emergent Warden*; 1 Sleepless Guardian
 W: 4 Emergent Warden; 7 Awakened Sentinel; 7 Awakened Keeper; 7 Awakened Warden*
 W: 5 Emergent Sentinel; 3 Sleepless Sentinel; 3 Sleepless Keeper; 3 Sleepless Warden; 1 Sleepless Guardian*
 W: 4 Emergent Sentinel; 4 Emergent Keeper; 4 Awakened Sentinel; 4 Awakened Keeper; 4 Awakened Warden; 2 Sleepless Sentinel; 2 Sleepless Keeper; 2 Sleepless Warden; 3 Sleepless Guardian
-E: 6 Sleepless Warden | 8 Sleepless Warden
+E: 4 Upgraded Avenger
 N: waves nearly match Unsecured Core Emergence's (possible copy on the wiki)
 SITE|1-4|g|Barren Perimeter Reservoir|2000000|2026-03-18
 W: 3 Emergent Patroller; 2 Emergent Watchman

@@ -179,7 +179,7 @@ def c_guide(b, html, widths=((1440, 900), (1024, 768), (390, 844))):
     for w, h in widths:
         ctx, pg, errs = start(b, html, w, h); bad = lambda ok, m: None if ok else out.append(f'{w}: {m}')
         site(pg, 'c5', 'Core Garrison', 'trig')
-        rows = pg.evaluate("() => [...document.querySelectorAll('.wh-cs-ol > li')].map(l => [l.querySelectorAll('button[data-npc]').length, /^\\d[\\d–]*× \\S/.test(l.textContent)])")
+        rows = pg.evaluate("() => [...document.querySelectorAll('ol.wh-cs-ol > li')].map(l => [l.querySelectorAll('button[data-npc]').length, /^\\d[\\d–]*× \\S/.test(l.textContent)])")
         bad(len(rows) > 3 and all(r == [1, True] for r in rows), f'every wave row names one button, the count before it {rows[:3]}'); bad('Press a name for its details.' in pg.inner_text('.wh-cs-det'), 'the kill-order line says a name can be pressed')
         shot(pg, f'{w}_waves')
         names = pg.locator('.wh-cs-ol button[data-npc]'); nm = names.first.inner_text(); names.first.click(); opened(pg); shot(pg, f'{w}_open')
@@ -202,11 +202,12 @@ def c_guide(b, html, widths=((1440, 900), (1024, 768), (390, 844))):
         pg.locator('.npc-v .fit-summary').first.dispatch_event('pointerdown'); bad(shown(pg), 'a press inside keeps it')
         pg.locator('.wh-cs-h').first.dispatch_event('pointerdown'); bad(not shown(pg) and pg.evaluate(GUIDE) == 'trig Core Garrison', 'a press on the guide closes the panel, not the guide')
         names.first.click(); opened(pg); pg.locator('.npc-h').dispatch_event('pointerdown'); bad(pg.evaluate(GUIDE) == 'trig Core Garrison', 'a press in the panel doesn’t close the guide'); pg.keyboard.press('Escape')
+        pg.locator('[data-wh-cs-drb] button[data-npc]').first.click(); opened(pg); bad('Drifter Recon Battleship' in pg.inner_text('.npc-h'), 'the optional Drifter’s name opens it (133)'); pg.keyboard.press('Escape')
         # the site view: the escalations and the players' notes
-        site(pg, 'c5', 'Core Garrison', 'site'); e = pg.evaluate("() => [...document.querySelectorAll('.wh-cs-ul li')].map(l => [l.textContent, [...l.querySelectorAll('button[data-npc]')].map(b => b.textContent), l.getBoundingClientRect().height]).filter(x => /Leave capitals/.test(x[0]))[0]")
-        bad(e and e[1] == ['Sleepless Guardian'] * 2 and re.search(r'one on grid brings \d+× Sleepless Guardian, then \d+× Sleepless Guardian\.$', e[0]), f'the escalation line {e}'); pg.locator('.wh-cs-ul').scroll_into_view_if_needed(); shot(pg, f'{w}_site')
+        site(pg, 'c5', 'Core Garrison', 'site'); e = pg.evaluate("() => [...document.querySelectorAll('.wh-cs-ul li')].map(l => [l.textContent, [...l.querySelectorAll('button[data-npc]')].map(b => b.textContent), l.getBoundingClientRect().height, (() => { const c = l.cloneNode(false); c.textContent = l.textContent; l.after(c); const h = c.getBoundingClientRect().height; c.remove(); return h; })()]).filter(x => /Leave capitals/.test(x[0]))[0]")
+        bad(e and e[1] == ['Upgraded Avenger'] and '3× Upgraded Avenger for each kind of capital' in e[0], f'the escalation line {e}'); pg.locator('.wh-cs-ul').scroll_into_view_if_needed(); shot(pg, f'{w}_site')
         if w < 700:
-            tall = pg.evaluate("() => [...document.querySelectorAll('.wh-cs-ul button[data-npc]')].map(b => Math.round(b.getBoundingClientRect().height))"); bad(min(tall) >= 44, f'names in a sentence are 44 px tall {tall}'); bad(e[2] <= 56, f'and don’t spread its lines ({e[2]} px)')
+            tall = pg.evaluate("() => [...document.querySelectorAll('.wh-cs-ul button[data-npc]')].map(b => Math.round(b.getBoundingClientRect().height))"); bad(min(tall) >= 44, f'names in a sentence are 44 px tall {tall}'); bad(e[2] <= e[3] + 1, f'and don’t spread its lines ({e[2]} px, {e[3]} as plain text)')
         site(pg, 'c3', 'Solar Cell', 'site') if any(s['n'] == 'Solar Cell' and s['c'] == 3 for s in DATA['sites']) else None
         site(pg, 'c4', 'Frontier Command Post', 'site'); n = pg.evaluate("() => [...document.querySelectorAll('.wh-cs-ul li')].filter(l => /complete the site/.test(l.textContent)).map(l => [l.textContent, [...l.querySelectorAll('button')].map(b => b.textContent)])")
         bad(n and n[0][1] == ['Awakened Preserver'] and 'Awakened Preservers complete' in n[0][0], f'a note naming a Sleeper {n}')
