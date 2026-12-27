@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RaQvKehS0HBb7LGoxp75qzdtMZpNvLhC4QQNnbhexsg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KUbWGzjeiFWMAy44Fd0HL32axL0G0xgHZ9575MH8gB4='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -40298,7 +40298,7 @@ function whCsGasHowHtml(s, F){   // 116 (D6): the guards come later; the timing 
 }
 function whCsSrcHtml(s){
   const u = 'https://wiki.eveuniversity.org/' + encodeURIComponent(s.n.replace(/ /g, '_'));
-  return `<span class="wh-note">Waves and triggers as players report them (<a class="sh-lnk" href="${escapeHtml(u)}">EVE University wiki ↗</a>, page edited ${escapeHtml(s.ed)}); damage, HP and EWAR from EVE’s game data${escapeHtml(s.esc.length ? '; what a capital brings from CCP’s patch notes' : '')}.</span>`;
+  return `<span class="wh-note">Waves and triggers as players report them (<a class="sh-lnk" href="${escapeHtml(u)}">EVE University wiki ↗</a>, page edited ${escapeHtml(s.ed)}); damage, HP and EWAR from EVE’s game data${escapeHtml(s.dr || s.esc.length ? `; ${s.dr ? 'the Drifter and ' : ''}what a capital brings from CCP’s patch notes` : '')}.</span>`;
 }
 function whCsTagsHtml(s){
   const t = [];

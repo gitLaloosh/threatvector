@@ -3,7 +3,7 @@
 **Status:** **BUILT 2026-12-27** (build queue 133, v2026.12.27.1). Where it differs from the sections below: section 0 (agreed at the build review), and
 - a fit whose capacitor runs dry without needing it says "capacitor runs dry, which doesn't stop you" (the mockup's "capacitor lowest 0%" read as a fault);
 - the Triggers block's heading is "Capital escalation, for each kind of capital" on a combat site;
-- the info text keeps its first sentence; [Triggers] says "Each wave's ships and triggers come from players", and the source line under a site adds "what a capital brings from CCP's patch notes";
+- the info text keeps its first sentence; [Triggers] says "Each wave's ships and triggers come from players", and the source line under a site adds "the Drifter and what a capital brings from CCP's patch notes";
 - from the fresh review: the Triggers block names the ammo the answer is worked out with, as a wave does; the page asks whether its kept copy of `data/wh-sites.json` is
   current (`cache: 'no-cache'`), so a new page never shows an old list; the generator takes four damage types without a missile only on a ship with a shield.
 
