@@ -109,8 +109,8 @@ def make(folder, terms, committed=True):
     files = listed(names)
     if unlisted_tables(names): raise ExportError('a generator neither in PUBLIC nor in NOT_TABLES: ' + ', '.join(unlisted_tables(names)))
     if committed:
-        dirty = git(['status', '--porcelain', '--'] + sorted(files) + ['tools/publish'], ROOT).strip()
-        if dirty: raise ExportError('not committed yet: ' + ', '.join(l[3:] for l in dirty.splitlines()[:5]))
+        dirty = git(['status', '--porcelain', '--'] + sorted(files) + ['tools/publish'], ROOT)
+        if dirty.strip(): raise ExportError('not committed yet: ' + ', '.join(l[3:] for l in dirty.splitlines()[:5]))
     for src, dst in files.items():
         p = os.path.join(folder, dst)
         os.makedirs(os.path.dirname(p), exist_ok=True)
