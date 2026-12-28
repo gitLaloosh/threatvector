@@ -1,5 +1,4 @@
-// Your maps (build queue 089, plan section 4a; the owner, Q4: "if they log in with a character and it's on an access list, show the map as an
-// option"): one table, entry (kind, id, map, name), holding every access-list entry that isn't Blocked and the map it lets in. A map's object
+// Your maps (build queue 089, plan section 4a; the owner, Q4): one table, entry (kind, id, map, name), holding every access-list entry that isn't Blocked and the map it lets in. A map's object
 // replaces its rows after every list change and drops them when the map is deleted. Storage is any {exec, all, run}.
 import {KINDS} from './acl.mjs';
 import {mapName, SHARE_MAX} from './rules.mjs';
@@ -9,7 +8,7 @@ export const MAP_ID_RX = /^[0-9a-f]{64}$/;
 // whole count each time, so any report corrects a missed one; 0 sockets drops the row; a row not reported for LIVE_STALE_MS (the hourly
 // re-check plus slack) is dropped as gone, which covers a restart that closed sockets without telling the object
 export const LIVE_STALE_MS = 75 * 60e3, LIVE_MAX = 100000;
-// 096 (D16-D19; the owner: "20 (Recommended)", "Yes, 500 (Recommended)", "No, same caps for everyone (Recommended)"): the most maps one
+// 096 (D16-D19; the owner): the most maps one
 // character may be an Admin of when it makes one, and the most on the server; the Worker's vars MAPS_PER_CHAR / MAPS_MAX change them
 export const CAP_PER_CHAR = 20, CAP_ALL = 500;
 export function dirInit(sql){

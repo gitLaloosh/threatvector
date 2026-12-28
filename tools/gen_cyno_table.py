@@ -1,6 +1,6 @@
 """Generate CYNO_FIT (index.html, v2026.11.02.2): which hulls can fit a cynosural field generator, by kind, read from CCP's
 SDE (the modules' canFitShipGroupNN / canFitShipTypeN attributes), for the System Analyzer's "Ships on scan" rail
-(the owner: "some industrial ships can light cynos so let's have a 'Cyno Capable' category").
+(the owner).
 
     PYFA_SRC=/path/to/Pyfa python3 -I tools/gen_cyno_table.py [index.html]          # diff
     PYFA_SRC=/path/to/Pyfa python3 -I tools/gen_cyno_table.py [index.html] --write  # embed

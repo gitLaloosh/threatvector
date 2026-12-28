@@ -152,7 +152,9 @@ Before changing any calculation:
    `python3 -I tools/export_public.py --into <a clone of gitLaloosh/threatvector-source>`, look at `git show --stat` there, then
    `git push origin HEAD:main`: the one repository a build session pushes to `main` of. Its commit says the version and nothing else. `PUBLIC` in
    that tool is the one list of what is public: a new file the page, a generator or the server needs goes on it; plans, lessons, tests and
-   checks never do. What identifies the owner matters there, not the words "the owner" (the owner, 2026-12-27).
+   checks never do. **His words are never quoted in a public file** (the owner, 2026-12-28: "let's strip the
+   quotes"): in index.html, `server/`, a generator or DEVIATIONS.md say what was decided ("the owner: only the timer while it runs"), and keep the quote
+   for the history note, the plan or a lesson, which stay private. "The owner" itself is fine there. The export refuses a quote (`HIS_WORDS`).
 
 **Error messages carry codes** (`ERRORS.md`). Every error the page writes ends
 with a code such as `(ZKB-01)`, defined once in `ERROR_CODES` in `index.html`

@@ -5,7 +5,7 @@ script's local names shortened (build queue 114).
     python3 -I tools/publish.py --size          -> only the two gzipped sizes (index.html made and checked in memory; nothing written)
     python3 -I tools/publish.py --self-test     -> made-up pages with comments in awkward places, and the checks catching harm
 
-Project doc roadmap/page-publish-plan.md; the owner, 2026-11-08: "GitHub Actions deploys it (Recommended)", and the 800 KB
+Project doc roadmap/page-publish-plan.md; the owner, 2026-11-08, and the 800 KB
 ceiling applies to the served copy ("confirmed"). The repo keeps the commented source; nothing is ever edited in the output by
 hand. tools/site_build.sh (Cloudflare Pages, build queue 126) and, until the site has moved there, .github/workflows/pages.yml run this
 on every merge to main and publish the folder.
@@ -23,7 +23,7 @@ What is served: the files and folders in SERVED, nothing else (126). index.html,
 Checks before anything is written (any failure: exit 1, nothing published): node --check on the script; csp_hash's problems;
 outside the script, the output is the source with exactly the comment spans removed, each span a whole comment; the same ids,
 data-* attribute names and tags; and the size line. Owner's ceiling: 800 KB gzipped for the served copy; with SHORTEN off,
-past it is only a warning (the owner, 2026-12-16, to "have the 800,000 limit only warn while the off switch is used": "yes"), so
+past it is only a warning (the owner, 2026-12-16), so
 the switch always works.
 """
 import sys, os, re, json, shutil, subprocess, gzip, tempfile
@@ -37,7 +37,7 @@ STRIP_JS = os.path.join(HERE, 'publish', 'strip_js.js')
 SHORT_JS = os.path.join(HERE, 'publish', 'short_names.js')
 SHORTEN = True   # False: the served script keeps its names, spaces and SOURCE_ONLY (114; for an emergency)
 SOURCE_ONLY = ['ERROR_CODES']   # constants only our tools read, from the source; refused if one is missing or the page reads it
-CEILING = 800_000   # the owner, 2026-11-03: "At 800 KB"; since 027 it applies to the served copy
+CEILING = 800_000   # the owner, 2026-11-03; since 027 it applies to the served copy
 SCRIPT_RX = re.compile(r'<script>(.*?)</script>', re.S)
 
 
@@ -221,7 +221,7 @@ MAY_BE_MISSING = ('CNAME',)   # only GitHub Pages reads it; it goes when the sit
 # 097, bug 4: a served page other than index.html that runs script would run on the same site as the saved logins (IndexedDB tv-logins)
 # and every setting the page keeps. So nothing else served may: no <script>, no on...= attribute, no javascript: address. Read as HTML
 # (tags and attributes), never as text, so a history note quoting `onmouseover="..."` in its words passes. One page is excepted, by its own
-# rule (build queue 096; the owner, 2026-12-17, asked to let admin.html alone run script on these terms: "yes"): admin.html, the map server's
+# rule (build queue 096; the owner, 2026-12-17, asked to let admin.html alone run script on these terms): admin.html, the map server's
 # usage page, only while admin_problems finds nothing: one inline script, named by hash in exactly csp_hash.EXPECTED_ADMIN, no handler or
 # javascript: address, and a script that never names this browser's saved data or turns text into code or HTML. Another page needs its own OK.
 ADMIN_PAGE = 'admin.html'

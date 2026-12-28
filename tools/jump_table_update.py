@@ -6,8 +6,7 @@
     ... --sde PATH   use a downloaded copy (the JSON Lines zip, or a folder holding mapStargates.jsonl and
                      mapSolarSystems.jsonl, with latest.jsonl for the build) instead of downloading
 
-The owner, 2026-10-29: "Eve deploys patches very often. is there a way to automate the update so the user never has to
-see it?" Until v2026.10.29.4 the page compared EVE's build (ESI /status/) with the build its table came from and showed an
+The owner's request, 2026-10-29 Until v2026.10.29.4 the page compared EVE's build (ESI /status/) with the build its table came from and showed an
 amber warning after every patch, though patches seldom touch stargates. Now .github/workflows/jump-table.yml runs this
 twice a day: CCP publishes the static data with each build (developers.eveonline.com/docs/services/static-data/:
 tranquility/latest.jsonl names the build; eve-online-static-data-<build>-jsonl.zip holds mapStargates.jsonl, each gate
@@ -26,7 +25,7 @@ v2026.11.04.1 (light-years in the map's hover, roadmap/map-ly-hover-plan.md): IN
 space, CCP's geographic `position` (3D, metres; position2D is only the flat map's), as p3: x for every system, then y,
 then z, each in units of p3u = 0.0001 light-year (CCP's light-year, LY_M = 9.46e15 m, not the real-world one), rounded
 half up, int24 little-endian (the largest is about 54 LY: 540,000 units). 0.0001 LY rather than 0.001: the page rounds
-distances UP to 0.01 LY (the owner: "Round up to 0.01"), so the table's own error must stay far below that step; it cost
+distances UP to 0.01 LY (the owner), so the table's own error must stay far below that step; it cost
 4.1 KB gzipped more (measured on build 3665151).
 
 Build queue 047 (the route planner, roadmap/route-planner-plan.md change 1a): INTEL_MAP also holds band, each system's security band
@@ -248,7 +247,7 @@ def sec_band(v): return 0 if v <= 0.0 else 1 if v < 0.45 else 2   # 047: CCP's r
 # (checked in game 2026-11-20 on 10 systems, the owner's screenshots and his checks: section 2 of the plan).
 # A value on a halfway point (it reads x.x5000 at five decimals) could go either way in the game, so the tenth the owner saw there is kept
 # in SEC_CHECKED_IN_GAME; one that isn't takes the nearest tenth and is named at the top of the pull request "to check in game" (the
-# owner at the 063 review: "yes, the second.", over failing the run, which would also hold back that build's stargate changes).
+# owner at the 063 review, over failing the run, which would also hold back that build's stargate changes).
 SEC_TIE = 5e-6   # in security units: A2V6-6 (-0.85000008) and A-5M31 (-0.15000151) are ties; 2JJ-0E (-0.6500063) and KW-OAM (-0.6499916) aren't
 SEC_CHECKED_IN_GAME = {30004550: -9, 30004544: -2}   # A2V6-6 -0.9, A-5M31 -0.2 (the owner, in game, 2026-11-20)
 SEC_SAMPLES = {30000585: -6, 30000645: -6, 30000307: -3, 30000617: -1, 30000784: -5, 30002063: 2, 30000051: 6,   # the owner's 7 screenshots

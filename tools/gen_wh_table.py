@@ -69,7 +69,7 @@ for t, v in types.items():
     life[m.group(1)] = row
 assert life.get('C247') == [960, 2000000, 375000, 0], life.get('C247')
 print('lifetime and mass:', len(life), 'codes')
-# 062 (E1, plan roadmap/wormholes-part4-plan.md section 5; the owner: "we need to add any affects that the hole has", Q12 "Name and numbers"):
+# 062 (E1, plan roadmap/wormholes-part4-plan.md section 5; the owner, Q12):
 # each J-space effect's numbers by its beacon's class, from CCP's 36 beacons "Class 1-6 <effect> Effects" (group 920 Effect Beacon; pyfa's copy of CCP's
 # data at the manifest's commit). One line per modifying attribute, as a percent change: operation 4 (multiply) (v - 1) x 100; operation 6 (a percent
 # added to a resonance, i.e. to the damage taken) v itself, the words saying "damage taken". The words are this table's (how each reads in the game's

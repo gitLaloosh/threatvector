@@ -180,7 +180,7 @@ export class Room {
   // the characters every socket shows (the re-check's affiliation lookup; 096's counts)
   chars(){ return [...new Set([...this.socks.values()].flatMap(s => s.shown))]; }
   // one place per pilot (092, D1): two sockets sending the same pilot (two devices tracking one character) keep the newest `at`, an entry without
-  // `at` losing to one with it; on the same `at` the one that knows `on` (the owner: "The one with a known state (Recommended)"), else the later
+  // `at` losing to one with it; on the same `at` the one that knows `on` (the owner), else the later
   here(){
     const out = new Map(), at = (x) => Number.isInteger(x.at) ? x.at : -1;
     for(const s of this.socks.values()) for(const x of s.here || []){

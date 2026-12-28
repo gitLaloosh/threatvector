@@ -25,7 +25,7 @@ export function apply(S, op, now){
       put(S.sys[op.id], op.f);
       return op;
     }
-    case 'pos': {   // where a system sits and its lock (the owner, Q5: "Share it")
+    case 'pos': {   // where a system sits and its lock (the owner, Q5)
       if(!S.sys[op.id] || g('s' + op.id)) return 'no-such-system';
       const p = (S.pos[op.id] = S.pos[op.id] || {});
       put(p, Object.fromEntries(['at', 'lock'].filter(k => k in op).map(k => [k, op[k]])));
@@ -77,7 +77,7 @@ export function apply(S, op, now){
       delete S.sigs[op.sys][op.id];
       return op;
     }
-    case 'bm': {   // 111: a system's bookmarks, the whole list (N3, the owner: "Their paste replaces it (Recommended)")
+    case 'bm': {   // 111: a system's bookmarks, the whole list (N3, the owner)
       if(!S.sys[op.sys]) return 'no-such-system';
       // stamped with the server's clock; an undo sends back the time of the list it restores (op.t), so an old list doesn't become a fresh one
       const t = op.t !== undefined && op.t <= now ? op.t : now;

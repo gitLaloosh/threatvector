@@ -60,7 +60,7 @@ found = sync_effects(pool)
 # Build queue 102 (pyfa v2.71.0, its b6b783c): the Cryonic set. Its modules write rigSetCryostormBonus into the Cryonic
 # Synchronizers like the other sets, but the rig MULTIPLIES a per-module value by it (Effect13092) and the result only
 # raises the Cryonic modules' overheat bonuses (cryostormOverloadBonus -> overload..., heatDamage). The page doesn't model
-# overheating (module-state plan D5; the owner, 2026-12-12: "out of scope but prioritize support for overheating"), so a
+# overheating (module-state plan D5; the owner, 2026-12-12), so a
 # set is skipped here when following its bonus attribute through pyfa's handlers ends only in overheat attributes, which
 # only 'overheat' effects read. Anything else that reads it is a problem, so a set that starts to matter outside overheating
 # fails this generator instead of being skipped.

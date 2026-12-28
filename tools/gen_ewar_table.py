@@ -36,9 +36,9 @@ from pyfa_effects import *
 
 EWAR_GROUPS = ['Warp Scrambler', 'Stasis Web', 'Stasis Grappler', 'ECM', 'Sensor Dampener', 'Target Painter',
                'Weapon Disruptor', 'Energy Neutralizer', 'Energy Nosferatu',
-               # v2026.10.14.26 (the owner: "4. do it" -- bubbles and Command Bursts on the EWAR / Misc card)
+               # v2026.10.14.26 (the owner -- bubbles and Command Bursts on the EWAR / Misc card)
                'Warp Disrupt Field Generator', 'Command Burst',
-               # v2026.10.14.29 (the owner: "start on 1 and 2 together" -- effect-audit leftovers): the ECM Burst
+               # v2026.10.14.29 (the owner -- effect-audit leftovers): the ECM Burst
                # (an area jam around the ship) and the Supercarriers' Burst Projectors (area web / neut / paint /
                # damp / disruption / ECM / bubble fields projected up to 200-500 km away)
                'Burst Jammer', 'Burst Projectors']

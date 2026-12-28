@@ -1,6 +1,6 @@
 // The login check and the server's own ticket (build queue 089). Web Crypto only (the same API in Node, browsers and Cloudflare Workers).
 // The EVE access token is checked once, by the page's own rule (index.html ssoVerify): the key its kid names from CCP's published keys, RS256
-// with an RSA key or ES256 with a P-256 key and nothing else (the owner at the build review: "Match the page: RS256 or ES256"), the issuer,
+// with an RSA key or ES256 with a P-256 key and nothing else (the owner at the build review), the issuer,
 // the audience (this deployment's client ID and "EVE Online"), the expiry, a character. Never stored, logged or forwarded; the browser then
 // uses the server's short-lived ticket.
 const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));

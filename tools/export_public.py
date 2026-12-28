@@ -6,7 +6,8 @@ roadmap/public-repo-plan.md). The footer links there; this repository's plans, h
     python3 -I tools/export_public.py --self-test
 
 Run it from the commit being delivered. Refused, with nothing written, when: a listed file is missing or has a change that isn't committed;
-check_pii.py finds anything (the names list must be there: tools/pii_terms.local.txt); an exported tool imports one that isn't exported; or
+check_pii.py finds anything (the names list must be there: tools/pii_terms.local.txt); a file quotes the owner (say what was decided, in
+other words); an exported tool imports one that isn't exported; or
 the exported folder, building the site by itself, gives anything but the site this repository gives. The commit says the version and nothing
 else, by "Threat Vector", its time in UTC, whatever git and this machine are set to: no name, time zone, branch, pull request or private
 message goes along.
@@ -35,6 +36,11 @@ MOVED = {'public/README.md': 'README.md', 'public/gitignore.txt': '.gitignore'} 
 NOT_TABLES = {'tools/gen_errors_md.py'}             # a gen_ tool that makes a private document, not a table in the page
 REPO = 'gitLaloosh/threatvector-source'
 KILL_NUMBER = re.compile(r'(?:zkb|kill(?:mail)?s?|loss)[^\n0-9]{0,40}(1\d{8})(?!\d)', re.I)   # a real killmail names its pilot, and it may be the owner's
+# The owner's own words stay private (the owner, 2026-12-28): what was decided may be said, never quoted from him. Comment lines are joined first.
+FOLD = re.compile(r'[ \t]*\r?\n[ \t]*(?://+|\*(?!/)|#+)?[ \t]*')
+HIS_WORDS = (re.compile(r'\bowner\b(?:[^"“`<>{}()]|\([^()"“]{0,60}\)){0,80}(?::|->)\s*\\?["“]', re.I),            # the owner ...: "..."
+             re.compile(r'\[stated\]|\(Recommended\)"', re.I),                          # the private notes' mark, and an answer picked from a list
+             re.compile(r'["“](?:[^"“”\\`<>{}=]{0,80}[ (])?(?:i|i\'m|i\'d|i\'ll|let\'s|can (?:we|you)|dont|wont) [^"“”`<>{}=]{3,}["”]'))   # as he types
 WHO = ('Threat Vector', 'noreply@threatvector.space')
 
 
@@ -94,6 +100,17 @@ def personal(folder, terms):
     return bad
 
 
+def quotes(folder):
+    """Where a public file quotes the owner ([]: nowhere)."""
+    bad = []
+    for f in sorted(all_files(folder)):
+        try:
+            with open(os.path.join(folder, f), encoding='utf-8') as h: text = FOLD.sub(' ', h.read())
+        except UnicodeDecodeError: continue
+        bad += [f'{f}: ...{text[max(0, m.start() - 20):m.end() + 40]}...' for rx in HIS_WORDS for m in rx.finditer(text)]
+    return bad
+
+
 def build(folder, out):
     r = subprocess.run([sys.executable, '-I', os.path.join(folder, 'tools', 'publish.py'), '--out', out], capture_output=True)
     if r.returncode: raise ExportError(f'publish.py in {folder}: ' + r.stdout.decode('utf-8', 'replace').strip()[-300:])
@@ -125,6 +142,8 @@ def make(folder, terms, committed=True):
     if bad: raise ExportError('; '.join(f'tools/{t} imports {m}.py, which is not in PUBLIC' for t, m in bad))
     bad = personal(folder, terms)
     if bad: raise ExportError('personal data: ' + ' | '.join(bad[:5]))
+    bad = quotes(folder)
+    if bad: raise ExportError("the owner's own words: " + ' | '.join(bad[:5]))
     with tempfile.TemporaryDirectory() as d:
         build(ROOT, os.path.join(d, 'here')); build(folder, os.path.join(d, 'there'))
         diff = differences(os.path.join(d, 'here'), os.path.join(d, 'there'))
@@ -190,6 +209,11 @@ def self_test():
         for t in ('// a real Loki killmail (12345' + '6789)\n', '// loki_zkb12345' + '6789\n', 'https://zkillboard.com/kill/12345' + '6789/\n'):
             if not spoiled('server/worker.mjs', t, lambda: personal(out, terms)): fails.append(f'a killmail number was let through: {t.strip()}')
         if not personal(out, os.path.join(d, 'none.txt')): fails.append('a copy whose names were not checked was let through')
+        for t in ('// (the owner: "make it blue")\n', '// The owner (2026-12-28): "Blue"\n', '// the owner, 2026-12-28, at the\n// build review: "yes"\n', '# [stated] it is blue\n', '// Q1, "Blue (Recommended)": blue\n',
+                  '// later: "ok but i think blue is\n  // nicer"\n', '"why": "The owner: \\"blue\\""\n'):
+            if not spoiled('server/worker.mjs', t, lambda: quotes(out)): fails.append(f"the owner's words were let through: {t.strip()}")
+        if quotes(out): fails.append('a clean copy was said to quote the owner')
+        if spoiled('server/worker.mjs', '// the owner: blue, as "Colour" says; a player types "we need to go" (the owner): "Red" stays\n', lambda: quotes(out)): fails.append('a label was taken for his words')
         if spoiled('tools/csp_hash.py', 'import run_checks\n', lambda: missing_imports(out)) != [('csp_hash.py', 'run_checks')]: fails.append('an import of a private tool went unnoticed')
         a, b = os.path.join(d, 'a'), os.path.join(d, 'b')
         for x, t in ((a, 'one'), (b, 'two')):
@@ -206,6 +230,7 @@ def self_test():
             with open(os.path.join(to, 'index.html'), 'w') as h: h.write(folder)
         for i, (what, name, fake, said) in enumerate((
                 ('personal data', 'personal', lambda *a: ['PII somebody'], 'personal data'),
+                ("the owner's words", 'quotes', lambda *a: ['x'], "the owner's own words"),
                 ('an import of a private tool', 'missing_imports', lambda *a: [('a.py', 'b')], 'tools/a.py imports b.py'),
                 ('an undecided generator', 'unlisted_tables', lambda *a: ['tools/gen_x.py'], 'gen_x.py'),
                 ('another site built', 'build', built, 'does not build the same site'),
