@@ -231,7 +231,7 @@ FIGHTER_ATTRS = FIGHTER_ATTRS + FIGHTER_SPEED_BONUS
 # v2026.10.14.70 (fighter gaps delivery 2): what the support abilities read (pyfa Effect6435 / 6434 / 6437 / 6436 and
 # cache/projected.py getProjFighterData): the web's speed penalty, optimal and falloff (applied, webFighters); the
 # neutralizer's amount, ranges and cycle, the ECM's four strengths, ranges and cycle, the warp disruption's strength and
-# range (shown on the EWAR card, not applied: the owner's).
+# range (shown on the EWAR card, not applied; the owner).
 FIGHTER_EWAR = ('fighterAbilityStasisWebifierSpeedPenalty', 'fighterAbilityStasisWebifierOptimalRange', 'fighterAbilityStasisWebifierFalloffRange',
                 'fighterAbilityStasisWebifierResistanceID',
                 'fighterAbilityEnergyNeutralizerAmount', 'fighterAbilityEnergyNeutralizerOptimalRange', 'fighterAbilityEnergyNeutralizerFalloffRange',

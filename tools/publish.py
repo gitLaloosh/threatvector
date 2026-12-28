@@ -6,7 +6,7 @@ script's local names shortened (build queue 114).
     python3 -I tools/publish.py --self-test     -> made-up pages with comments in awkward places, and the checks catching harm
 
 Project doc roadmap/page-publish-plan.md; the owner, 2026-11-08, and the 800 KB
-ceiling applies to the served copy ("confirmed"). The repo keeps the commented source; nothing is ever edited in the output by
+ceiling applies to the served copy. The repo keeps the commented source; nothing is ever edited in the output by
 hand. tools/site_build.sh (Cloudflare Pages, build queue 126) and, until the site has moved there, .github/workflows/pages.yml run this
 on every merge to main and publish the folder.
 

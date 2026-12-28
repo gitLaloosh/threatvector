@@ -69,7 +69,7 @@ introduces a difference.
   then the charge already loaded. Choices: only ammo and drones aboard (loaded, cargo, drone bay; pyfa's
   isValidCharge rule for what loads); a drone pick is one type at a time (as many as the bay, 5 drones and the
   bandwidth allow), not mixed flights; the fight's webs, painters and scram are the fit's current ones, whatever
-  is being ranked. Fighters (v2026.10.14.72, the owner, abilities "As set in the Fighter bay"): one
+  is being ranked. Fighters (v2026.10.14.72, the owner; abilities follow the Fighter bay's settings): one
   pick per class (light, heavy), each damage-dealing type flown in that class's squadrons -- as many as its bay, the class
   limit and the tubes left by the other classes' squadrons in space allow -- with its abilities as set (pyfa's defaults
   otherwise); support squadrons aren't ranked (they deal no damage). Checked by `check_weakness_picks.py`.

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QG3uxTU51nbdW9oC/Q1GIW2AtyLLJXc+FYHlz1tp4kc='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A5PgfVG+D9b2Ae35YUQKYCdAYF6FtsBGPH+88am9HSg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -92,7 +92,7 @@
        danger badge, parse-error highlighting), so retuning it for one of
        those would unintentionally recolor Break Point too. */
     --break-point:var(--danger);
-    /* Capacitor ring status scale (2026-10-13 addendum, the owner's choice with explicit bucket boundaries:
+    /* Capacitor ring status scale (2026-10-13 addendum, green to red as it nears 0%, the owner's boundaries:
        50-100%=good, 10-49%=caution, >0%-<10%=warn, unstable=critical). Not
        reused from any existing token -- deliberately distinct from
        --cyan/--amber (the boost-toggle's own "confident"/"assumed" colors,
@@ -3799,7 +3799,7 @@ const ESI = 'https://esi.evetech.net/latest';
 const ESI_COMPAT = '2025-08-26', ESI_UA = 'Threat Vector (https://threatvector.space; threatvectorapp@gmail.com)';
 const ZKB = 'https://zkillboard.com/api';
 
-// CARD NAMES (v2026.10.14.45, roadmap/card-names.md). The owner's request 2026-10-23 This is the one place a card or page part is named: titles, collapsed rows, notes and tooltips
+// CARD NAMES (v2026.10.14.45, roadmap/card-names.md). The owner's request, 2026-10-23. This is the one place a card or page part is named: titles, collapsed rows, notes and tooltips
 // call cardName(<key>); ERROR_CODES writes {card:key} (tools/gen_errors_md.py fills the name in). Renaming a card
 // is one edit here plus the same row in roadmap/card-names.md. tools/check_card_names.py (in the update-check chain)
 // fails when a name is typed by hand anywhere the page shows text. Title Case (the owner). JSON on purpose, so the Python tools can read it.
@@ -4712,7 +4712,7 @@ const ERROR_CODES = {
   "where": "the Fleet tab's amber and red icons (hover), the Pilot Analyzer status line, the {card:sysan}",
   "trigger": "zKillboard answered its own 503 'API result unavailable' (its worker didn't finish the list in its 60 s) or the page's 65 s wait ran out. That list only: the page asks once more 30 s later, inside the minute zKillboard keeps a finished list, shared by every caller and tab (localStorage dscanZkbSlow); slow a second time, it stays 'couldn't load' until someone presses Load or Analyze again. Three slow lists in a row pause the page (ZKB-01).",
   "check": "Usually a big list (an alliance's losses in a popular hull). Wait for the retry; if it says couldn't load, try again later. Other lookups carry on meanwhile.",
-  "why": "2026-11-05, the owner's report: one lookup timing out kept the rest from being done. The page gave up at 20 s and paused everything for one slow list (build queue 014, roadmap/zkb-slow-lists-plan.md).",
+  "why": "2026-11-05, the owner's report: a single timeout stopped every later lookup. The page gave up at 20 s and paused everything for one slow list (build queue 014, roadmap/zkb-slow-lists-plan.md).",
   "since": "v2026.11.06.4",
   "doc": "2026-11-06_zkillboard-slow-lists.html"
  },
@@ -6053,8 +6053,8 @@ function isChargeCompatibleWithWeapon(weaponDogma, chargeGroupId, chargeDogma){
 function applyStacking(fractions){ return pyfaPenalizedProduct(fractions.map(f => 1 - f)); }
 // Mirror of applyStacking() for bonuses that INCREASE a value (damage mods)
 // rather than reduce one (resistances, RoF mods) — same penalty curve, sign flipped.
-// NOT-stacking-penalized counterparts (2026-10-13, found checking the owner's full
-// Rorqual EFT against his pyfa screenshot: 102k GJ capacitor). pyfa applies the
+// NOT-stacking-penalized counterparts (2026-10-13, found checking a full Rorqual fit against pyfa: 102k GJ capacitor).
+// pyfa applies the
 // capacitor/shield capacity and recharge multipliers of Power Diagnostic
 // System, Capacitor/Shield Flux Coil, Capacitor/Shield Recharger, Capacitor/
 // Shield Power Relay and Reactor Control Unit with plain multiplyItemAttr /
@@ -7670,7 +7670,7 @@ const SIEGE_HAW_ROF_BONUS_ATTR = 2821;         // siegeHAWMissileROFBonus -- Rap
 // the same group name covers items that carry entirely different attribute
 // sets).
 //
-// CORRECTION 2026-10-13 (bug-list #1, the owner's Rorqual QuadFeed fit + pyfa screenshot): "Industrial Core
+// CORRECTION 2026-10-13 (bug-list #1, a Rorqual fit in pyfa): "Industrial Core
 // has no weapon effect at all" above is true
 // for TURRETS/LAUNCHERS only. The 2026-10-12 audit's report that the
 // Industrial Cores carry "2351 (ewar resistance) only" was WRONG -- its
@@ -7910,8 +7910,8 @@ function smartbombDurationMult(dogma){
   return REQUIRED_SKILL_ATTRS.some(attrId => attrVal(dogma, attrId, 0) === ENERGY_PULSE_WEAPONS_SKILL_ID) ? MAX_ENERGY_PULSE_WEAPONS_DURATION_MULT : 1;
 }
 
-// Passive shield recharge fix (2026-10-12, the owner -- answer
-// was no, this is the fix). EVE's passive shield (and capacitor) regen
+// Passive shield recharge fix (2026-10-12, the owner asked whether it counts in the DPS that breaks a tank; it didn't, this is the fix).
+// EVE's passive shield (and capacitor) regen
 // follows rate(x) = 10 * sqrt(x) * (1 - sqrt(x)) * capacity /
 // rechargeTimeSec, x = currentHP/maxHP -- confirmed directly against
 // pyfa's own eos/saveddata/fit.py (calculateShieldRecharge(), its own
@@ -9483,8 +9483,8 @@ const CAPACITOR_RECHARGE_TIME_ATTR = 55;
 const CAPACITOR_NEED_ATTR = 6;
 const MAX_CAPACITOR_MANAGEMENT_MULT = 1.25;
 const MAX_CAPACITOR_SYSTEMS_OPERATION_MULT = 0.75;
-// Capacitor Battery/Power Relay/Flux Coil/Cap Recharger fix (2026-10-12,
-// The owner's request). Confirmed live via
+// Capacitor Battery/Power Relay/Flux Coil/Cap Recharger fix (2026-10-12, the owner's request). Confirmed
+// live via
 // everef.net dogma-attribute data, none of these 3 attributes were read
 // anywhere in this file before this fix -- every fitted module affecting
 // capacity/recharge besides a T3 subsystem's own self-add (see
@@ -10169,8 +10169,8 @@ const TURRET_RECS = {
   }
 };
 
-// 2026-10-12 (the owner's request: extend weakness info for weapon systems with 'No answer'
-// to utilize the next weakest resist type to pick an ammo type, saying it isn't the primary weakness). Reuses
+// 2026-10-12 (the owner: when a weapon system has no answer to the weakest
+// resistance, name ammo for the second weakest and say so). Reuses
 // the SAME per-type weighted-resist map weakest/weaknessPct already come
 // from (see the two call sites below) -- just the runner-up damage type
 // instead of the max. No new resist math, purely a 2nd lookup into an
@@ -11137,7 +11137,7 @@ const GROUP_TIER = {
 
   // 'capital industrial ship' (the Rorqual's real ESI group name, verified
   // live 2026-10-13 against everef.net/type/28352) moved OUT of the
-  // 'industrial' tier and into 'capital' here, per the owner's bug report Root cause: this lookup table previously
+  // 'industrial' tier and into 'capital' here, per the owner's bug report (light drones recommended against a Rorqual). Root cause: this lookup table previously
   // put 'capital industrial ship' in with Freighters/Mining Barges/
   // Exhumers/Transport Ships (droneSizes:['light']) purely because its ESI
   // group name contains the word "industrial" -- but the Rorqual's real
@@ -11170,7 +11170,7 @@ function sizeClassFromGroup(groupName){
   return {label: groupName, droneSizes:['medium']};
 }
 
-// The owner's request, 2026-10-13, following the Rorqual fix Correct diagnosis -- GROUP_TIER above (and the
+// The owner's request, 2026-10-13, following the Rorqual fix: are drones picked by hull class, not by the numbers? Correct diagnosis -- GROUP_TIER above (and the
 // on-page "Industrial hull"/"Capital hull" label it drove) was exactly
 // that: an ESI-group-NAME bucket, blind to the real signature radius the
 // tool was already computing a few hundred lines later in the very same
@@ -11216,7 +11216,7 @@ const SIG_DRONE_TIERS = [
 // sigRadius should be the REAL, calculated, UNBOOSTED signature radius
 // (hull + flat module add-ons + rig drawbacks only -- see the comment on
 // baseSignatureRadius in the Pilot/Fit Analyzer function for the full
-// formula). Explicit design decision, the owner's own words So this is deliberately fed
+// formula). Explicit design decision, the owner: picking drones never assumes a running MWD; the smaller, unbloomed signature counts. So this is deliberately fed
 // baseSignatureRadius, never boostedSignatureRadius, on the Pilot/Fit
 // Analyzer path. On the plain D-Scan path it's the ship's raw base
 // signature-radius attribute (no fit visibility exists there at all to
@@ -11470,7 +11470,7 @@ async function runAnalysis(){
 // ==== SHIPS ON SCAN: the System Analyzer's scan rail (v2026.11.02.2; Project doc roadmap/scan-rail-plan.md) ====
 // The owner's request (the rail on the left, Local's results as they
 // were on the right). Before the build: D-Scan alone takes the full width; pressing a row pins its card; a "-" distance is its
-// own count ("no reading"); "Cyno Capable" (some industrial ships can light cynos), then "Role + tag". It replaced one big
+// own count ("no reading"); "Cyno Capable" (haulers that fit an industrial cyno too), then "Role + tag". It replaced one big
 // card per ship type (#resultsGrid). D-Scan never says who flies what, so the rail and Local's groups are never joined.
 const SCAN_GRID_KM = 10000;   // on grid: within 10,000 km (m or km); AU and ly are off grid
 // CCP's SDE: the hulls each cynosural field generator fits (tools/gen_cyno_table.py; do not edit by hand)
@@ -13727,7 +13727,7 @@ const PD_SHOW_STEP = 10;
 function pdKillList(h){
   return [...h.kills, ...pd.older.filter(k => k.hull === h.id)].filter(k => pd.mode === 'all' || k.size === pd.mode).sort((a, b) => b.t - a.t);
 }
-const PD_RECENT_MS = 4 * 3600 * 1000;   // v2026.10.31.3 (the owner)
+const PD_RECENT_MS = 4 * 3600 * 1000;   // v2026.10.31.3 (the owner: a kill this recent has its time in amber)
 const PD_KHEAD = '<div class="pdk pdk-h" aria-hidden="true"><span>When</span><span>Victim</span><span title="How many pilots were on the kill">Fleet size</span><span>System</span><span>Region</span><span>Their weapon</span><span>With them</span><span class="pdk-val">Value</span><span></span></div>';
 // v2026.11.07.5 (build queue 011): past PD_SHOW_STEP rows they scroll inside a box PD_SHOW_STEP rows tall (pdKlFit measures it), the
 // heading row inside it (sticky, so the columns stay over theirs beside the scrollbar), with "Show fewer" beside "Show 10 more"
@@ -14587,8 +14587,8 @@ async function classifyHighSlotItem(typeId){
   return {kind:'other', type, group};
 }
 
-// Capacitor Booster reload (2026-10-13, v2026.10.13.12, from the owner's pyfa screenshot of his Rorqual, "Capital
-// Capacitor Booster II ... +229 GJ/s ...
+// Capacitor Booster reload (2026-10-13, v2026.10.13.12, from pyfa's own line for a fitted one, "Capital Capacitor Booster II
+// ... +229 GJ/s ...
 // 16k / 60s (+10s) ... Cap Booster 3200 (5)"). pyfa's capacitor sim ALWAYS
 // models a cap injector's reload, even with reload factoring off (eos/
 // capSim.py: "set clipSize to infinite if reloads are disabled unless it's"
@@ -15129,7 +15129,7 @@ function fighterLaunchReason(cls, limits, classRoom, tubesLeft, tubesTotal){
   return `all ${tubesTotal} tube${tubesTotal === 1 ? ' is' : 's are'} in use`;
 }
 async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag, tacticalMode = 'sharpshooter', midSlotByFlag, moduleStates = null, droneStates = null, options = null){
-  // v2026.10.14.24 (the owner, backlog "cap-booster/ASB with no charges found", option A): options.fitSource
+  // v2026.10.14.24 (the owner, option A): options.fitSource
   // 'eft' = a pasted fit (Fit Analyzer). A pasted fit has no "used them all up" alibi like a killmail, so a
   // Capacitor Booster or Ancillary Shield Booster with no charge loaded and none in cargo / fleet hangar is
   // taken as EMPTY: the Capacitor Booster injects nothing, the ASB runs on capacitor, and the Weaknesses
@@ -18789,7 +18789,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
   // pilot knows activating it blooms their own sig radius and invites a
   // lot more incoming damage.
   //
-  // Speed is more nuanced, per the owner's same-day follow-up An Afterburner carries none of the MWD's sig-bloom
+  // Speed is more nuanced, per the owner's same-day follow-up: an AB may be assumed on. An Afterburner carries none of the MWD's sig-bloom
   // tradeoff, so it's safe to assume ONE is running here (an MWD still
   // never is). droneSpeedBasis picks whichever of boostedSpeed/
   // secondaryBoostedSpeed actually belongs to the fitted Afterburner --
@@ -18864,7 +18864,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
   // skill multiplier, same "flat adds first, then the max-skill multiply"
   // order already used for shieldHP/armorHP/hullHP above.
   // Capacitor Battery/Power Relay/Flux Coil/Cap Recharger fix (2026-10-12,
-  // The owner's request -- answer was no, these
+  // the owner asked whether cap batteries were counted; they weren't, these
   // module-driven pct pools are the fix): applied AFTER the flat add and
   // skill multiplier, same "flat adds, then skill mult, then module %
   // mults" order as shieldHP/armorHP's own shieldHpPctMults/armorHpPctMults
@@ -18936,8 +18936,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
   // comment above). Two independent charge-fed mechanisms, combined into
   // one CONFIDENT tier (only flag-paired/cargo-inferred charges -- never
   // guessed) and one ASSUMED tier (snaps to the best case when a
-  // boost-capable module is fitted but no charge was found anywhere, per
-  // The owner's request).
+  // boost-capable module is fitted but no charge was found anywhere, per the owner's request).
   const capBoosterGainIdentified = capBoosterGainPerSec > 0; // confirmed/cargo-inferred Capacitor Booster injection
   const capBoosterRangeIdentified = capBoosterRangeMaxPerSec > 0; // no charge found anywhere, but a real grounded min-max envelope exists (module capacity bounds it)
   const asbDrainIfConfirmed = (hasAncillaryShieldBooster && asbChargeConfirmed) ? ancillaryShieldBoosterCapDrainPerSec : 0;
@@ -18953,7 +18952,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
   const capSimResultBoosted = capBoostConfident
     ? runCapSim([...capModuleDrains(!(hasAncillaryShieldBooster && asbChargeConfirmed)), ...capInjectorsIdentified])
     : null;
-  // v2026.10.13.27 (the owner: drop the ring toggle --). The capacitor figures are now the BEST CASE of the
+  // v2026.10.13.27 (the owner: no toggle on the ring). The capacitor figures are now the BEST CASE of the
   // modules that are running: every ACTIVE Capacitor Booster injects (loaded
   // charge, else one from cargo/fleet hangar, else the largest compatible
   // charge), and every ACTIVE Ancillary Shield Booster has charges, so it uses
@@ -18961,7 +18960,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
   //   activeDrain = what running modules consume (a charged ASB consumes none)
   //   injection   = Capacitor Booster gain (per-second average incl. reload)
   //   sim         = drain - injection
-  // asbDry: the one alternative left, the owner --
+  // asbDry: the one alternative left (the owner):
   // the ASBs out of charges, running on capacitor (Capacitor Boosters still
   // injecting). withoutBoosts: no injection and ASBs on capacitor (reference).
   const capBestInjectionPerSec = capBoosterGainPerSec + capBoosterRangeMaxPerSec; // identified instances + best compatible charge for unidentified ones
@@ -18990,8 +18989,8 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
       capSavedPerSec: pyRound(ancillaryShieldBoosterCapDrainPerSec, 1)});
   }
 
-  // 2026-10-13 (the owner): drop the thin-margin trigger from the Weaknesses-card
-  // flag entirely -- flag only on an actual drain. And evaluate against the
+  // 2026-10-13 (the owner): a thin margin alone no longer flags on the Weaknesses card, only an actual drain.
+  // And evaluate against the
   // best-case ASSUMED tier whenever a boost-capable module is fitted at
   // all, never gated on whether a charge was actually visible this time: a fit that can run them is assumed to have them next time; it may have used them all before it died (the owner; a
   // killmail/d-scan snapshot only shows inventory at time of death/scan,
@@ -19053,7 +19052,7 @@ async function estimateHpAndDps(shipTypeId, tally, cargoItemIds, highSlotByFlag,
     fighterSquadronCount: pyRound(fighterSquadronCount),
     fighterBayCount: pyRound(fighterBayCount),
     fighterDpsBreakdown,
-    // v2026.10.14.68 (the owner's screenshot: his Nergal as My Ship showed 0 DPS, "drones and fixed weapons only"; its gun was
+    // v2026.10.14.68 (the owner's report: a Nergal as My Ship showed 0 DPS, "drones and fixed weapons only"; its gun was
     // set Online): weapon types with no copy Active -- they don't fire (pyfa: a module below ACTIVE deals no damage), and the
     // cards say so. {typeId, name, count, state: 'online' | 'offline'}
     inactiveWeapons: [...weaponTypesSeen].map(([id, name]) => ({id, name, st: moduleStateResult.byId.get(id)})).filter(x => x.st && !(x.st.active > 0))
@@ -19606,7 +19605,7 @@ function flPinAll(){ if(typeof document !== 'undefined' && document.querySelecto
 
 // ==== FIT LAYOUT TABLE (v2026.10.14.37) ====
 // The owner's request 2026-10-23, option B (two
-// columns at 1280 px and up), "built on a layout table" so a later "Edit layout" mode (backlog) only has to
+// columns at 1280 px and up), built on a layout table so a later "Edit layout" mode (backlog) only has to
 // change this table. Layout only: no numbers.
 //   stacks: the cards stacked in each column, top to bottom (the same at every width).
 //   bands:  cards that sit in their own grid area and may span columns (rendered only when the view has them;
@@ -21510,8 +21509,8 @@ function dmgTypedPoint(app, tgt, q){
   for(const f of app.fighters || []) add(f.typeDps, pyfaGetFighterAbilityMult(app, f, p2));   // v2026.10.14.64 (D5 fighters)
   return {dps: DMG.reduce((s, d) => s + typed[d], 0), typed, speed: pt.tgtSpeed, sig: pt.tgtSigRadius};
 }
-// ANCILLARY SHIELD BOOSTER CLIP (v2026.10.14.57; the owner 2026-10-24, Orthrus vs his Osprey Navy Issue, both with an X-Large
-// ASB = simulate the clip). An ASB on charges uses no capacitor (pyfa
+// ANCILLARY SHIELD BOOSTER CLIP (v2026.10.14.57; the owner 2026-10-24, an Orthrus against an Osprey Navy Issue, both with an X-Large ASB: simulate the clip).
+// An ASB on charges uses no capacitor (pyfa
 // calculateSustainableTank: no capUse), so the capacitor running dry doesn't stop it; it stops to reload instead:
 // numShots cycles (pyfa Module.numShots = floor(capacity / charge volume) / chargeRate), then reloadTime (60 s for every
 // ASB), while charges last: a loaded clip (assumed full) plus the same charge in cargo / fleet hangar (all of it,
@@ -22075,7 +22074,7 @@ async function wpBuildCandidates(f, est){
       if(ad) drones.push({typeId: dk.typeId, name: ad.name, count: ad.qty, ad});
     }
   }
-  // v2026.10.14.72 (fighter gaps delivery 4; the owner, abilities "As set in the Fighter bay"): for light
+  // v2026.10.14.72 (fighter gaps delivery 4; the owner; abilities follow the Fighter bay's settings): for light
   // and for heavy fighters, each damage-dealing type in the bay (its abilities as set, pyfa's defaults otherwise) flown in
   // that class's squadrons: the class's squadrons in space replaced by that type, as many as its bay, the class limit and
   // the tubes left by the OTHER classes' squadrons in space allow. One engine run per candidate (a class change moves the
@@ -23102,7 +23101,7 @@ function dmgAssumedText(assumed, whose){
 //     picking one there or in the panel makes it the ship in use everywhere. roadmap/my-ship-plan.md "My Ships".
 // Presentation and inputs only: the same buildFitFromEft() / recomputeFitWithStates() as the Fit Analyzer.
 const MY_SHIP_KEY = 'dscanMyShip';   // v2026.10.14.33: the one ship; since v.65 a copy of the ship in use (an older build still finds it)
-// v2026.10.14.65 (the owner 2026-10-25; switch in the panel AND on the Matchup, most recently used
+// v2026.10.14.65 (the owner 2026-10-25; the switch is in both the panel and the Matchup; most recently used
 // first, 20 at most for now): every saved fit, {v: 2, inUse: id, use, fits: [...]}.
 // Each fit keeps its own EFT text and module / drone / mode states; one is in use (myShip.rec), and "Use in assessments"
 // is one switch for whichever it is. The v.33 record is read once and becomes the first saved fit.
@@ -24349,7 +24348,7 @@ async function mysRenderMineView(mv){
   });
 })();
 // ==== SYSTEM ANALYZER (v2026.10.14.81; roadmap/local-and-fleet-plan.md step 1 = L1 friendlies + L2 local list) ====
-// The owner's request 2026-10-27 while D-Scan reaches ~14 AU. Decisions D1-D7 in the plan: replaces the D-Scan tab (D1); friendlies from your
+// The owner's request, 2026-10-27: Local lists everyone in the system, in space or docked, while D-Scan reaches ~14 AU. Decisions D1-D7 in the plan: replaces the D-Scan tab (D1); friendlies from your
 // pilot's corp + alliance plus any you add, neutral and hostile separate (D2); hostile = your list, then zKillboard
 // evidence, your list wins (D2b); small gang / fleet threshold 15, a setting, at most 30 (D3, D4); Standings (was Your Side) is a chip
 // beside My Ship (D7); evidence in step 1; "Paste a list of alliances" and "Suggested
@@ -27337,7 +27336,7 @@ function fkFocusKey(el){
   return null;
 }
 function fkFocusBack(el, sel){ if(!sel) return; const f = el.querySelector(sel); if(f && document.activeElement !== f) f.focus({preventScroll: true}); }
-// The head line's system: " · <b>E-VKJV</b> (Querious)" (build queue 038: with its region)
+// The head line's system: " · <b>HED-GP</b> (Catch)" (build queue 038: with its region)
 function fkSubSysHtml(){ return fk.sys ? ` · <b>${sysNameHtml(fk.km.solar_system_id, fk.sys)}</b>${escapeHtml(sysBracket(fk.km.solar_system_id))}` : ''; }
 function fkRender(){
   const el = document.getElementById('fleetPanel');
@@ -27417,7 +27416,7 @@ function fkRender(){
   fillOrgTickers(el);
   fkFocusBack(el, focused);
 }
-// v2026.10.31.2 (the owner; a row list in Intel, with lists changing on both sides of the page, was hard to read):
+// v2026.10.31.2 (the owner; as a list in Intel, two moving lists at once were hard to follow):
 // a kill badge covering several kills opens the newest
 // with the others listed here, as they were when it was clicked (Intel's later kills don't reshuffle it). picks: {id, hash, km, name,
 // ship, sys, ships, t, v (the victim's side), word}.
@@ -27515,10 +27514,9 @@ function fkGroupHtml(g){
   const tip = `${g.name}: ${who.replace(' · ', ', ')}${g.isk ? `, ${itIsk(g.isk)} ISK` : ''}, ${k === 1 ? '' : 'newest '}${itAgo(g.newest)} ago. ${g.loose ? FK_KG_LOOSE_TIP : g.one ? 'The pilots on this one kill.' : FK_KG_TIP}${g.loose ? '' : ` ${FK_KG_HULLS_TIP}`}`;
   return `<div class="fk-kg${g.loose ? ' loose' : ''}"><button type="button" class="fk-kg-h" data-fk-kg="${g.key}" aria-expanded="${open}"${open ? ` aria-controls="fkkg-${g.key}"` : ''} title="${escapeHtml(tip)}"><span class="fk-kg-c" aria-hidden="true">${IT_CHEV}</span><span class="fk-kg-t">${escapeHtml(g.name)}</span><span class="fk-kg-m">${who}</span>${here ? '<span class="fk-kg-here">analyzing</span>' : ''}${fkHullsHtml(g)}<span class="fk-kg-x">${isk}<span class="fk-kg-a">${k === 1 ? '' : 'newest '}${escapeHtml(itAgo(g.newest))} ago</span>${vic}</span></button>${open ? `<div class="fk-kg-r" id="fkkg-${g.key}" role="group" aria-label="${escapeHtml(`${g.name}: its kills`)}">${g.idx.map(i => fkPickHtml(P[i], i)).join('')}</div>` : ''}</div>`;
 }
-// build queue 038: a kill picker row's Region cell; its name on hover too, as the column narrows on a smaller window (only Near You and the
-// Feed were to have no hover: the owner)
+// build queue 038: a kill picker row's Region cell; its name on hover too, as the column narrows on a smaller window (the owner: no hover in Near You or the Feed)
 function fkPickRegionHtml(id){ const r = sysRegion(id); return `<span class="fk-pk-r" title="${escapeHtml(r)}">${escapeHtml(r)}</span>`; }
-// " in E-VKJV (Querious)" when every kill is in one system (build queue 038: with its region)
+// " in HED-GP (Catch)" when every kill is in one system (build queue 038: with its region)
 function fkPicksWhereHtml(P, where){
   if(where.length !== 1 || !where[0]) return '';
   return P[0].sysId ? ` in ${sysNameHtml(P[0].sysId, where[0])}${escapeHtml(sysBracket(P[0].sysId))}` : ` in ${escapeHtml(where[0])}`;
@@ -28821,8 +28819,8 @@ const IT_AGE_FAST_MS = 10000, IT_AGE_SLOW_MS = 30000;   // v2026.11.01.4: how of
 const IT_RESCAN_MS = 15000;                  // how often the folder is looked at for a new file (a relog)
 const IT_RECENT_DAYS = 2;                    // channels and characters offered: logs from the last 2 days
 const IT_FIRST_READ = 2 * 1024 * 1024;       // a long session's log: only its last 2 MB is read at the start
-// The chat log watched for a channel is the one written to last (the owner, 2026-11-11: an alt's log that started later and then went
-// quiet was watched while his main's older log kept logging: "no lines yet"; LESSON #158). IT_LOG_MINE_MS: your own character's log still wins when
+// The chat log watched for a channel is the one written to last (the owner, 2026-11-11: one character's log that started later and then went quiet was watched while another's older log kept logging: "no lines yet";
+// LESSON #158). IT_LOG_MINE_MS: your own character's log still wins when
 // it was written within this of the newest; IT_LOG_SAME_MS: the file watched stays when another was written only this much later
 // (two characters in one channel get the same line at about the same moment). IT_SWITCH_READ: how much of the end of a log is read
 // when the page moves to it; lines already read from the other log (same time, who and text) are skipped.
@@ -29111,7 +29109,7 @@ function sysRegion(id){
   const i = itGraphGet().at.get(n);
   return i === undefined ? '' : T.names[T.reg[i]] || '';
 }
-// A sentence's bracket after a system's name (plain text; the caller escapes): " (Querious)", with jumps " (Querious, 4 jumps)", with
+// A sentence's bracket after a system's name (plain text; the caller escapes): " (Catch)", with jumps " (Catch, 4 jumps)", with
 // no region today's " (4 jumps)" or nothing. One place, so the sentences can't drift apart (the owner's form).
 function sysBracket(id, j = null){
   const parts = [sysRegion(id), j === null || j === undefined ? '' : `${j} jump${j === 1 ? '' : 's'}`].filter(Boolean);
@@ -29255,8 +29253,8 @@ function itAliases(){
   itAliasMemo = {text, N, map, rows};
   return itAliasMemo;
 }
-// ---- build queue 041 (Project doc roadmap/jump-bridges-plan.md; mockup Claude outputs/jump_bridges_mockup.html; the owner). Your alliance's bridges, pasted one per line under the gear (it.set.bridges; his own list
-// is alliance data, never in a check, a mockup or the repo). Read here, the one place: the map's bridge graph (itBridgeAdj) and 053's Sov
+// ---- build queue 041 (Project doc roadmap/jump-bridges-plan.md; mockup Claude outputs/jump_bridges_mockup.html; the owner). Your alliance's bridges, pasted one per line under the gear (it.set.bridges; a real list is alliance data,
+// never in a check, a mockup or the repo). Read here, the one place: the map's bridge graph (itBridgeAdj) and 053's Sov
 // filter (sovBridgeEnds) both come from it. Near You, its alerts and the Feed never use it (the owner): itJumps stays by stargate.
 const IT_BRIDGE_MAX = 12000;   // characters kept (a few hundred lines)
 const IT_BRIDGE_SEP = /»|«|<->|->|<-|=>|→|←|⇄|↔/;   // D7: on a line with one of these, the bridge is the last name before it and the first after
@@ -29664,7 +29662,7 @@ function itMapJbTip(k, x, y){
   const tw = tip.offsetWidth, th = tip.offsetHeight;
   tip.style.left = Math.max(4, Math.min(itm.W - tw - 6, x + 14)) + 'px'; tip.style.top = (y + th + 18 > itm.H ? Math.max(4, y - th - 12) : y + 14) + 'px';
 }
-// v2026.10.31.5 (the owner: people name a gate by a shorthand of about three characters, one of which may be a "-", beside "gate"):
+// v2026.10.31.5 (the owner: a gate's short name, about 3 letters, digits or a dash, beside "gate"):
 // the word before gate / gt / gat names one of the
 // gates of the system they're in: it is read once that system is known (itGates), never as a pilot
 const IT_GATE_WORDS = new Set(['gate', 'gt', 'gat', 'gates']);
@@ -30172,7 +30170,7 @@ function itChoose(p, mySys){
     return null;
   });
   const J = (i) => mySys ? itJumps(mySys, S[i].id) : null, isP = (i) => !!itSysPilot(p, i);
-  // v2026.10.31.5: "D-W7F0 gate camp on T5ZI-S gate": two names before "gate", one gate apart: the first named is where they are
+  // v2026.10.31.5: "V-3YG7 gate camp on HED-GP gate": two names before "gate", one gate apart: the first named is where they are
   // (reports name the system first), the other its gate (v.2026.10.30.2 took the nearer one)
   if(S.length === 2 && role[0] === 'gate' && role[1] === 'gate' && itJumps(S[0].id, S[1].id) === 1){ const f = S[0].at < S[1].at ? 0 : 1; role[f] = null; }
   let cand = S.map((s, i) => i).filter(i => !role[i]);
@@ -30206,10 +30204,10 @@ function itSysPilot(p, i){
   if(it.pilots.get(itSysText(p, s).toLowerCase())) return {from: s.at, to: s.at + s.k - 1};
   return null;
 }
-// v2026.11.06.3 (the owner): a line whose only system is inside a pilot's name ("Ressa
-// E-VKJV Sabre") names the pilot and no system: no report. Stricter than with two systems, since a wrong guess loses a report: the
-// stretch in the name's own capitals as typed (or dragged in), and the words beside the system not a pilot on their own ("Marrek
-// E-VKJV": Marrek is a pilot, so Marrek is in E-VKJV, as before).
+// v2026.11.06.3 (the owner): a line whose only system is inside a pilot's name ("Ressa HED-GP Sabre") names
+// the pilot and no system: no report. Stricter than with two systems, since a wrong guess loses a report: the
+// stretch in the name's own capitals as typed (or dragged in), and the words beside the system not a pilot on their own ("Marrek HED-GP": Marrek is a pilot, so Marrek is in HED-GP,
+// as before).
 function itIsPilotWords(p, from, to){
   const text = p.W.slice(from, to + 1).map(x => x.w).join(' '), hit = it.pilots.get(text.toLowerCase());
   if(!hit) return false;
@@ -31295,8 +31293,8 @@ function itNearSum(){
   }
   return {h, sys, j, cs, in: inn};
 }
-// v2026.10.30.1 (the owner; his example: a neutral
-// killed by a pilot of his own corporation). v.100 showed such kills in the Feed (the owner) but Near
+// v2026.10.30.1 (the owner; for example a neutral killed by a pilot of your own corporation).
+// v.100 showed such kills in the Feed (the owner) but Near
 // You hid every system with friendlies only. Now such a kill is a sighting of the victim's side (itAddKill: e.sighting, itNearAdd).
 // v.98: a pilot's name opens them in the Pilot Analyzer (in the ship the line pairs them with, the owner)
 function itPilotTitle(x, pair){ return `${SIDE_WORD[x.side]} (${x.sw || cardName('side')}). Open ${x.name} in the Pilot Analyzer${pair ? `, in the ${pair.name} reported with them` : ''}`; }
@@ -31574,9 +31572,9 @@ function itSysBtnHtml(sys, cls){
 // v2026.10.31.6 (the owner; candidate 3 still looked like a target when small): radar rings
 const IT_ANALYZE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none"/><path d="M4.7 4.7a4.7 4.7 0 0 0 0 6.6M11.3 4.7a4.7 4.7 0 0 1 0 6.6"/><path d="M2.4 2.4a7.9 7.9 0 0 0 0 11.2M13.6 2.4a7.9 7.9 0 0 1 0 11.2" opacity=".6"/></svg>';
 // v2026.10.31.5 (the owner, from the mockup, a camp needs a gate and camp words in one report, "toward you" too, and a report's camp told apart from zKillboard's kills by a slight colour difference):
-// one tag after the word. A camp a report names: red, "Camp · T5ZI-S gate" (or "Camp" when
+// one tag after the word. A camp a report names: red, "Camp · HED-GP gate" (or "Camp" when
 // no gate could be read); 2 kills or more at one gate in the time window with no such report: the same tag in orange; a report
-// that only places them on a gate: grey, "5BTK-M gate". "toward you" when that gate leads to a system nearer you.
+// that only places them on a gate: grey, "HED-GP gate". "toward you" when that gate leads to a system nearer you.
 const IT_CAMP_KILLS = 2;
 function itGateTagHtml(st, now = Date.now(), short = false){   // short (build queue 043, the Paths to you tree): a camp's word only, the gate in its hover
   const keep = now - it.set.forget * 60000, G = (st.gates || []).filter(x => x.t >= keep);
@@ -31744,7 +31742,7 @@ function itFeedRowHtml(e){
   // v2026.10.30.1 (the owner, from the mockup): the jump count first; the system in a column as wide as the widest system name; the amber
   // edge when within the alert range; no background highlighting on kills. v2026.10.30.2: another system named in a report follows as a
   // note (itSysNoteHtml). v2026.10.31.6 (the owner; roadmap/near-you-layout-d.md): Near You's layout D. Line 1: the
-  // jumps, the system (a button: the Feed shows only it), then the notes and tags in the free width ("on 5BTK-M gate" no longer wraps in
+  // jumps, the system (a button: the Feed shows only it), then the notes and tags in the free width ("on HED-GP gate" no longer wraps in
   // the system column), the time at the right. A kill's label is a tag there and still opens the Fleet tab; no REPORT label (every row that
   // isn't a kill is a report; its cyan read as a link out); Clear, the ESS and a bubble are tags as in Near You. Line 2: the toggle under
   // the jumps, then what was reported; a kill keeps its two lines, the second ending in the dossier's fleet size (fleetSizeHtml).
@@ -33552,7 +33550,7 @@ function itMapSecText(i){ return (itMapSecT(i) / 10).toFixed(1); }
 const IT_MAP_LV = {sovh: 'sov', jumph: 'jumps', killh: 'kills'};
 const IT_MAP_SOVC = {y: '#4f8fe0', f: '#8db8f2', n: '#a8b2b9', h: '#c65b4e', npc: '#7a6f58', u: IT_MAP_PLAIN};   // yours --side-friendly, hostile --danger; NPC faction space muted khaki
 const IT_MAP_SOVW = {y: 'your alliance', f: 'friendly', n: 'neutral', h: 'hostile'};
-const IT_MAP_JH = ['#5f676e', '#8f7d2c', '#cfa526', '#f5891c', '#ff5420', '#ff2433'], IT_MAP_JHS = [0, 1, 10, 50, 150, 500];   // 0 / 1–9 / 10–49 / 50–149 / 150–499 / 500+ (median 14); the owner at the hand test (as the game's map)
+const IT_MAP_JH = ['#5f676e', '#8f7d2c', '#cfa526', '#f5891c', '#ff5420', '#ff2433'], IT_MAP_JHS = [0, 1, 10, 50, 150, 500];   // 0 / 1–9 / 10–49 / 50–149 / 150–499 / 500+ (median 14); the owner at the hand test: yellow to red, grey for none (as the game's map)
 const IT_MAP_KH = ['#2a3640', '#6b4a52', '#9a4f55', '#c65b4e', '#ef8f78'], IT_MAP_KHS = [0, 1, 2, 5, 20], IT_MAP_KHN = [0, 1, 50, 200, 500];   // ships + pods 0 / 1 / 2–4 / 5–19 / 20+; NPC 0 / 1–49 / 50–199 / 200–499 / 500+
 function itMapLvStep(v, S){ let k = 0; while(k + 1 < S.length && v >= S[k + 1]) k++; return k; }
 function itMapLvFmt(v){ return v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1) + 'k' : String(v); }
@@ -35091,7 +35089,7 @@ function itMapWh(){
   // 062's K1 (your chain's k-space ends marked like a live report) went with build queue 066 (the owner): only Intel's own entries are drawn; your own k-space <-> J-space
   // jumps still add one (itWhJumpAdd), which its list can remove
   // 058 (Q21): with Wormholes on, the kept holes that match every Only filter that is on join the live ones; a kept hole that doesn't match
-  // keeps only the off-filter rule (live: thin rings, as a report; else no wormhole mark). The owner's request
+  // keeps only the off-filter rule (live: thin rings, as a report; else no wormhole mark)
   const out = {kept, live, mark: live};
   if(itMapWhOn()){ const mt = itMapMatch(out), mark = new Map(live); if(mt) for(const [i, w] of kept) if(mt.m[i]) mark.set(i, w); out.mark = mark; }
   return out;
@@ -36101,7 +36099,7 @@ function sysComboBind(inp, ul, o){
   });
   ul.addEventListener('mousedown', (e) => { const li = e.target.closest('[data-sys-pick]'); if(li){ e.preventDefault(); pick(Number(li.dataset.sysPick)); } });
 }
-// build queue 066 (the owner's choice for the shorthands): the boxes where one system is typed and
+// build queue 066 (the owner; the shorthands box is left out): the boxes where one system is typed and
 // added (Intel's Wormholes list and Routes → Avoid; the Wormholes tab's + Add, "Add a system here" and Routes → Pin) are a .sys-cb: the box and
 // the map search's own list (.it-rp-sug), bound by sysComboBind the first time the box takes focus (so a panel's redraw needs nothing more).
 // The scope is the box's data-scope ('all' on the Wormholes tab, else 'k', as each box's sysFind). A pick fills the box; Add / Pin or Enter
@@ -37103,7 +37101,7 @@ function whBmView(n){
   return {t: e.t, st, ot, codes: new Set(by.values()), left: ot.filter(r => r.on === null).length};
 }
 function whBmKey(){ return Object.keys(whS.bm).map(k => { const v = whBmView(Number(k)); return v ? [k, v.t, v.left, ...v.codes].join(':') : ''; }).join(); }   // in the map's draw key (LESSON #120): a paste, an end's ID, a list's 24 hours
-// D3 in a tab on the card's top edge at the right, the pilots tab's mirror (whPilTabs); in map units, neutral
+// D3: a tab with "+N" on the card's top edge at the right, the pilots tab's mirror (whPilTabs); in map units, neutral
 function whBmTab(c, p, C, font, left){
   c.font = `800 9.5px ${font}`; const t = '+' + left, w = c.measureText(t).width + 10, x = p.x + WH_NW - 8 - w, y = p.y - 13;
   c.fillStyle = C.panel; c.beginPath(); c.roundRect(x, y, w, 13, [3, 3, 0, 0]); c.fill();
@@ -37581,7 +37579,7 @@ function whExits(n, p){
 // inside the bottom-right corner, your tag on a tab across the bottom edge; D5: four corner brackets round the system in focus; far out a tile you can read (D11)
 function whCardDraw(c, n, p, C, font, far, s, me, fo){
   const k = !whIsJ(n), cl = whCls(n), mk = whMk(n), st = mk.st || '', sc = st ? C.st[st] : null, W = WH_NW, H = WH_NH, sk = k ? whSecKey(n) : null;
-  const kc = k ? (sk === null ? C.k : IT_MAP_SEC[sk]) : null, tint = k ? kc : ['c13', 'th', 'dr'].includes(cl) || whShattered(n) ? C.sp : null;   // the owner
+  const kc = k ? (sk === null ? C.k : IT_MAP_SEC[sk]) : null, tint = k ? kc : ['c13', 'th', 'dr'].includes(cl) || whShattered(n) ? C.sp : null;   // the owner: a colour bar on the left edge
   c.save(); c.beginPath(); c.roundRect(p.x, p.y, W, H, 5); c.clip();
   c.fillStyle = C.panel; c.fillRect(p.x, p.y, W, H);
   if(tint){ if(far){ const g = c.createLinearGradient(p.x, p.y, p.x + W * 0.9, p.y + H); g.addColorStop(0, whRgba(tint, 0.75)); g.addColorStop(1, whRgba(tint, 0.45)); c.fillStyle = g; c.fillRect(p.x, p.y, W, H); }
@@ -37600,7 +37598,7 @@ function whCardDraw(c, n, p, C, font, far, s, me, fo){
   if(n === fo){ const x0 = p.x - 6, y0 = p.y - 6, x1 = p.x + W + 6, y1 = p.y + H + 6, Lb = 9; c.strokeStyle = C.text; c.lineWidth = 1.6; c.beginPath();
     for(const [x, y, dx, dy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]){ c.moveTo(x + dx * Lb, y); c.lineTo(x, y); c.lineTo(x, y + dy * Lb); } c.stroke(); }
   const X = p.x + (tint ? 9 : 6), R = p.x + W - 6, Y1 = p.y + 14.5, Y2 = p.y + 33, tg = mk.tag ? mk.tag.toUpperCase() : '', r2 = mk.lock ? R - 14 : R;
-  if(mk.lock){ const lx = R - 9, ly = p.y + H - 18; c.save(); c.globalAlpha = 0.85; c.strokeStyle = C.text; c.fillStyle = C.text; c.lineWidth = 1.6;   // the owner
+  if(mk.lock){ const lx = R - 9, ly = p.y + H - 18; c.save(); c.globalAlpha = 0.85; c.strokeStyle = C.text; c.fillStyle = C.text; c.lineWidth = 1.6;   // the owner: the lock inside, bottom right
     c.beginPath(); c.arc(lx + 4.5, ly + 4.5, 3, Math.PI, 0); c.lineTo(lx + 7.5, ly + 6); c.moveTo(lx + 1.5, ly + 4.5); c.lineTo(lx + 1.5, ly + 6); c.stroke();
     c.beginPath(); c.roundRect(lx, ly + 6, 9, 7, 1.5); c.fill(); c.restore(); c.fillStyle = C.panel; c.fillRect(lx + 3.9, ly + 8.3, 1.3, 2.6); }
   if(tg){   // your tag (the owner at the build review: it sits across the card's edge)
@@ -37616,7 +37614,7 @@ function whCardDraw(c, n, p, C, font, far, s, me, fo){
     c.fillStyle = kc; c.beginPath(); c.roundRect(X, Y2 - 9.5, tw, 13, 3); c.fill(); c.fillStyle = whLum(kc) > 0.22 ? C.bg : C.text; c.fillText(t, X + 4, Y2);
     const bw = sk === null ? 'k-space' : sk >= 5 ? 'Highsec' : sk > 0 ? 'Lowsec' : 'Nullsec'; c.font = `600 10px ${font}`; if(X + tw + 5 + c.measureText(bw).width <= r2){ c.fillStyle = C.dim; c.fillText(bw, X + tw + 5, Y2); }
     return; }
-  // the owner; a Drifter's short name in its place (D13), "Drifter" on row 2
+  // row 1: class, name, the effect at the right (the owner); a Drifter's short name in its place (D13), "Drifter" on row 2
   const dr = cl === 'dr', ink = whRgba(C.text, 0.88), eff = whEff(n), ct = dr ? (WH_DR_SHORT[n] || whName(n)) : cl ? whClsName(cl) : '?', nm = dr || whName(n) === ct ? '' : whName(n), er = eff ? 17 : 0;   // Thera's name is its class word: once
   let cz = 12; c.font = `700 ${cz}px ${font}`; while(dr && cz > 10 && c.measureText(ct).width > R - X - er){ cz -= 0.5; c.font = `700 ${cz}px ${font}`; }
   c.fillStyle = whClsInk(cl, C, ink); c.fillText(ct, X, Y1);
@@ -37687,7 +37685,7 @@ function whDraw(){
       if(L.long){ c.strokeStyle = C.lo; c.globalAlpha = GA * (L.dflt ? 0.12 : 0.25); c.lineWidth = 6 * k; c.beginPath(); c.arc(x, y, R + 1 * k, 0, 6.283); c.stroke(); c.globalAlpha = GA * 0.55; c.lineWidth = 1.2 * k; c.beginPath(); c.arc(x, y, R + 2.6 * k, 0, 6.283); c.stroke(); c.globalAlpha = GA; }   // more than 24 h left
       c.strokeStyle = rc(L.hrs); c.lineWidth = 2.5 * k; c.lineCap = 'round'; if(L.dflt) c.globalAlpha = GA * 0.5;   // a default: half strength
       c.beginPath(); c.arc(x, y, R - 2 * k, -Math.PI / 2, -Math.PI / 2 + Math.max(0.35, L.f * 6.283)); c.stroke(); c.globalAlpha = GA; c.lineCap = 'butt'; }
-    if(m.l.dr){ const d = 4.2 * k, dx = x + R * 0.72, dy = y - R * 0.72; c.fillStyle = C.dr; c.strokeStyle = C.bg; c.lineWidth = 1.5 * k; c.beginPath(); c.moveTo(dx, dy - d); c.lineTo(dx + d, dy); c.lineTo(dx, dy + d); c.lineTo(dx - d, dy); c.closePath(); c.fill(); c.stroke(); }   // the owner
+    if(m.l.dr){ const d = 4.2 * k, dx = x + R * 0.72, dy = y - R * 0.72; c.fillStyle = C.dr; c.strokeStyle = C.bg; c.lineWidth = 1.5 * k; c.beginPath(); c.moveTo(dx, dy - d); c.lineTo(dx + d, dy); c.lineTo(dx, dy + d); c.lineTo(dx - d, dy); c.closePath(); c.fill(); c.stroke(); }   // the owner: a Drifter's diamond on the ring
     const t = WH_SIZE_T[m.sz.size] || '?'; c.font = `800 ${(t.length > 1 ? 7.5 : 8.5) * k}px ${font}`; c.fillStyle = C.text; c.textAlign = 'center'; if(m.sz.dflt) c.globalAlpha = GA * 0.5;   // D15: a default S at half strength
     c.fillText(t, x, y + 3 * k); c.textAlign = 'start'; c.globalAlpha = 1;
   }
@@ -38563,7 +38561,7 @@ function whLnMenuOpen(l, x, y){
 function whLnAct(act, btn){
   const S = whS, l = S.lnMenu && whLnOf(S.lnMenu), m = S.el.querySelector('.wh-smenu'); if(!l){ whMenuClose(true); return; }
   const [k, v] = act.split(':'), nm = `${whName(l.a)} ↔ ${whName(l.b)}`, fm = shFront();
-  if(k === 'close'){ whMenuClose(true); return; }   // D8, the owner
+  if(k === 'close'){ whMenuClose(true); return; }   // D8, the owner: the × closes this menu
   if(k === 'mass-panel'){ const fo = whFocus(), n = fo === l.a || fo === l.b ? fo : l.a; whMenuClose(false); whSelect(n); S.hmWant = l; whPop('mass'); return; }
   if(btn && btn.getAttribute('aria-disabled') === 'true'){ whMsg(shRoText(fm), true); return; }
   if(k === 'rm'){ const it0 = m.querySelector('[data-wh-ln="rm"]'); it0.outerHTML = whAskHtml(`Remove the connection ${nm}?`, [['ln-yes', 'Remove'], ['ln-no', 'Cancel']]); whAskFocus(m); whMenuReplace(m); return; }
@@ -38813,7 +38811,7 @@ function whRtPinForm(f){
   whS.pn = {}; whPanels(); const i = whS.el.querySelector('#whPnRt [data-wh-rt-pin] input'); if(i) i.focus({preventScroll: true});
 }
 // ==== 070: Mass, crit or roll a hole (Project doc roadmap/hole-mass-plan.md, mockup Claude outputs/hole_mass_mockup.html) ====
-// The owner's request, 2026-11-22 A toolbar button opens a .wh-pop: the hole
+// The owner's request, 2026-11-22. A toolbar button opens a .wh-pop: the hole
 // (a connection of the system in focus, or a type), what Show Info says now, the goal and the side to finish on, up to 4 ships (a saved fit or a
 // typed hull); then one step at a time (a group of ships, in / out, hot / cold), answered with what Show Info says next. Nothing goes to EVE.
 // What it knows is a list of the holes still possible (hmPoss): small boxes of totals and amounts left, [total, left, half the box's width in
@@ -39013,7 +39011,7 @@ function hmNext(pl, now, o){
   const pol = (g, d) => Math.max(0, ...g.map(x => { const t = S[x.i].last[d]; return t && now - t < WH_MASS_POL_MS ? t + WH_MASS_POL_MS : 0; }));
   const combos = (idx) => idx.reduce((acc, i) => acc.flatMap(c => S[i].modes.map(mo => c.concat([{i, mo}]))), [[]]);   // a mode for each ship (3^5 at most)
   const sum = (g) => g.reduce((a, x) => a + x.mo.m, 0);
-  const kept = (i) => S[i].fin && !free.has(i);   // the owner
+  const kept = (i) => S[i].fin && !free.has(i);   // the owner: a finisher is kept back until needed
   const fin = (g) => g.some(x => kept(x.i)) ? 1 : 0, finN = (g) => g.filter(x => kept(x.i)).length;   // 080 D2: how many kept finishers a group sends
   // home: everyone started on the finish side (a lighter ship would be the answer); lastIn: the ship whose jump in would close it (going out, the
   // one with the heaviest way back; coming in, the heaviest); safe: rounded down to 100 t
@@ -39050,7 +39048,7 @@ function hmNext(pl, now, o){
   }
   // a finisher is kept until it's needed: once the hole says less than 10%, when nothing else can jump, when it's the only safe step (080 D1: every
   // group without it risky, one with it safe; the owner; it stays a finisher afterwards, D3), or when a saved run of
-  // the older page sent it (Send X instead, 072 decision 6, replayed as {t: 'free'}); the owner
+  // the older page sent it (Send X instead, 072 decision 6, replayed as {t: 'free'})
   // 103 (D3, D4): also when nothing is safe and its step is at most half as risky as the best without it (hmFinLess), Roll and Crit
   const nf = C.filter(c => !c.fin), finSafe = !nf.some(c => c.risk === 0) && C.some(c => c.risk === 0), pool = pl.obs === 'critical' || !nf.length || finSafe || hmFinLess(C, nf, 0.5) ? C : nf;   // LESSON #190
   const fk = finSafe ? 'fn' : 'fin';   // D2: the only safe steps hold a finisher: the fewest finishers first, then the heaviest
@@ -40619,8 +40617,8 @@ function whFcPaste(b){   // D3: worked out, used, never saved (My Fits unchanged
   }).catch((e) => { if(whCs.fit === 'paste') whCs.fitErr = withCode(e.message, errorCodeOf(e)); }).finally(() => { whCs.fitBusy = false; whCsPaint(); });
 }
 // ==== combat sites guide end ====
-// ==== NPC details (build queue 120; roadmap/npc-view-plan.md, mockup Claude outputs/npc_view_mockup.html). The owner's request
-// A name that opens an NPC (npcNameHtml, any type of category 11) -> one panel over the page (npcOpen), read from EVE's own type answer through getType /
+// ==== NPC details (build queue 120; roadmap/npc-view-plan.md, mockup Claude outputs/npc_view_mockup.html). The owner's request. A name that opens an NPC
+// (npcNameHtml, any type of category 11) -> one panel over the page (npcOpen), read from EVE's own type answer through getType /
 // getGroup (kept as every type is; no request of its own kind, never a timer), drawn with the Fit Analyzer's card builders from an estimate-shaped object
 // (npcEst; `f.npc` marks it for them). Every id below is CCP's; npc_view_check.py works the numbers out again from CCP's data.
 const NPC_PILOT = {86498: 'Hyleus Tyrannos', 37473: 'Arithmos Tyrannos'};   // 134: a Drifter's name in the overview isn't its type's. Players' (EVE University wiki), not in CCP's data

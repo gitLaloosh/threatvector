@@ -6,7 +6,7 @@
     ... --sde PATH   use a downloaded copy (the JSON Lines zip, or a folder holding mapStargates.jsonl and
                      mapSolarSystems.jsonl, with latest.jsonl for the build) instead of downloading
 
-The owner's request, 2026-10-29 Until v2026.10.29.4 the page compared EVE's build (ESI /status/) with the build its table came from and showed an
+The owner's request, 2026-10-29. Until v2026.10.29.4 the page compared EVE's build (ESI /status/) with the build its table came from and showed an
 amber warning after every patch, though patches seldom touch stargates. Now .github/workflows/jump-table.yml runs this
 twice a day: CCP publishes the static data with each build (developers.eveonline.com/docs/services/static-data/:
 tranquility/latest.jsonl names the build; eve-online-static-data-<build>-jsonl.zip holds mapStargates.jsonl, each gate

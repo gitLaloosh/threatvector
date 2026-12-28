@@ -12,7 +12,7 @@ the exported folder, building the site by itself, gives anything but the site th
 else, by "Threat Vector", its time in UTC, whatever git and this machine are set to: no name, time zone, branch, pull request or private
 message goes along.
 """
-import ast, filecmp, os, re, shutil, subprocess, sys, tempfile, time
+import ast, bisect, filecmp, os, re, shutil, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 
@@ -38,7 +38,9 @@ REPO = 'gitLaloosh/threatvector-source'
 KILL_NUMBER = re.compile(r'(?:zkb|kill(?:mail)?s?|loss)[^\n0-9]{0,40}(1\d{8})(?!\d)', re.I)   # a real killmail names its pilot, and it may be the owner's
 # The owner's own words stay private (the owner, 2026-12-28): what was decided may be said, never quoted from him. Comment lines are joined first.
 FOLD = re.compile(r'[ \t]*\r?\n[ \t]*(?://+|\*(?!/)|#+)?[ \t]*')
-HIS_WORDS = (re.compile(r'\bowner\b(?:[^"“`<>{}()]|\([^()"“]{0,60}\)){0,80}(?::|->)\s*\\?["“]', re.I),            # the owner ...: "..."
+HIS_WORDS = (re.compile(r'\bthe owner\b(?! of)(?:[^"“`<>{}()]|\([^()"“]{0,60}\)){0,80}(?::|->)\s*\\?["“\'‘]', re.I),            # the owner ...: "..."
+             re.compile(r'\("(?:yes|sure|ok|okay|go|fair|agreed|confirmed|both fine)\b[^"]{0,20}"\)', re.I),   # a short answer of his
+             re.compile(r'"[^"\\`<>{}=]{0,80}(?<![-\w])(?:please(?! use one| try again)|we should|we need|we want|doesnt|didnt|cant|make sure|could we)(?![-\w])[^"`<>{}=]*"'),
              re.compile(r'\[stated\]|\(Recommended\)"', re.I),                          # the private notes' mark, and an answer picked from a list
              re.compile(r'["“](?:[^"“”\\`<>{}=]{0,80}[ (])?(?:i|i\'m|i\'d|i\'ll|let\'s|can (?:we|you)|dont|wont) [^"“”`<>{}=]{3,}["”]'))   # as he types
 WHO = ('Threat Vector', 'noreply@threatvector.space')
@@ -105,9 +107,11 @@ def quotes(folder):
     bad = []
     for f in sorted(all_files(folder)):
         try:
-            with open(os.path.join(folder, f), encoding='utf-8') as h: text = FOLD.sub(' ', h.read())
+            with open(os.path.join(folder, f), encoding='utf-8') as h: raw = h.read()
         except UnicodeDecodeError: continue
-        bad += [f'{f}: ...{text[max(0, m.start() - 20):m.end() + 40]}...' for rx in HIS_WORDS for m in rx.finditer(text)]
+        text, ends, cut = FOLD.sub(' ', raw), [], 0
+        for m in FOLD.finditer(raw): ends.append(m.start() - cut); cut += len(m.group(0)) - 1   # where each line ends in the joined text
+        bad += [f'{f}:{1 + bisect.bisect_left(ends, m.start())}: ...{text[max(0, m.start() - 20):m.end() + 40]}...' for rx in HIS_WORDS for m in rx.finditer(text)]
     return bad
 
 
@@ -210,10 +214,13 @@ def self_test():
             if not spoiled('server/worker.mjs', t, lambda: personal(out, terms)): fails.append(f'a killmail number was let through: {t.strip()}')
         if not personal(out, os.path.join(d, 'none.txt')): fails.append('a copy whose names were not checked was let through')
         for t in ('// (the owner: "make it blue")\n', '// The owner (2026-12-28): "Blue"\n', '// the owner, 2026-12-28, at the\n// build review: "yes"\n', '# [stated] it is blue\n', '// Q1, "Blue (Recommended)": blue\n',
-                  '// later: "ok but i think blue is\n  // nicer"\n', '"why": "The owner: \\"blue\\""\n'):
+                  '// later: "ok but i think blue is\n  // nicer"\n', '"why": "The owner: \\"blue\\""\n',
+                  '"why": "the owner: \'blue it is\'"\n', '// blue ("sure"): as before\n', '// "please make it blue"\n'):
             if not spoiled('server/worker.mjs', t, lambda: quotes(out)): fails.append(f"the owner's words were let through: {t.strip()}")
+        n = open(os.path.join(out, 'server/worker.mjs'), encoding='utf-8').read().count('\n')
+        if not (spoiled('server/worker.mjs', '//\n// the owner: "blue"\n', lambda: quotes(out)) or [''])[0].startswith(f'server/worker.mjs:{n + 2}:'): fails.append('a quote was given another line')
         if quotes(out): fails.append('a clean copy was said to quote the owner')
-        if spoiled('server/worker.mjs', '// the owner: blue, as "Colour" says; a player types "we need to go" (the owner): "Red" stays\n', lambda: quotes(out)): fails.append('a label was taken for his words')
+        if spoiled('server/worker.mjs', '// the owner: blue, as "Colour" says; a player types "gate camp here now" (the owner): "Red" stays\n', lambda: quotes(out)): fails.append('a label was taken for his words')
         if spoiled('tools/csp_hash.py', 'import run_checks\n', lambda: missing_imports(out)) != [('csp_hash.py', 'run_checks')]: fails.append('an import of a private tool went unnoticed')
         a, b = os.path.join(d, 'a'), os.path.join(d, 'b')
         for x, t in ((a, 'one'), (b, 'two')):
