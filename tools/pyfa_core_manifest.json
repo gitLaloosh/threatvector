@@ -59,7 +59,7 @@
         "python3 -I tools/independent_checks/compare_speed.py index.html ; compare_resists.py ; compare_ewar.py (the same fits, 0 mismatches)",
         "node regression_suite/run_regression.mjs index.html"
       ],
-      "sha256": "805bf03791c81e3bd6bd86c827e12a350367801006f8e2ccfa95afdf4c46bf99"
+      "sha256": "6b61e3b5ce03310d93e950e70fab75510302df98d6c0d7e2a2ad4db410ddf44d"
     },
     "sig-effect-tables": {
       "kind": "audited",
@@ -96,7 +96,7 @@
         "python3 -I tools/independent_checks/compare_fit_stats.py index.html (0 mismatches: the application inputs per weapon vs pyfa's handlers)",
         "node regression_suite/run_regression.mjs index.html"
       ],
-      "sha256": "06db719ca1cd74093b84c7ac4995d390b74e55ecf2642f30e4e8acd6856a6b85"
+      "sha256": "c278ac9b9d205748121f4ea27f3494bf61bda5dba5d44caf8072bdcdfe9845bb"
     },
     "projected": {
       "kind": "generated + port",
@@ -107,7 +107,7 @@
         "python3 -I tools/independent_checks/check_energy_drains.py index.html (0 mismatches: build queue 060, pyfa's Effect6187 / 6197 / 6691 / 6434 and Fit.addDrain on oracle attributes from every golden fit with a neutralizer, nosferatu, EV drone or Cenobite onto every golden fit over a 19-distance grid, the drain lists and pyfa's eos/capSim.py on the target's best case plus them, and 7 mutants)",
         "node regression_suite/run_regression.mjs index.html"
       ],
-      "sha256": "d4c9a0c8ab2fbf37471c408f88e25babd87fc5f01036d767deccd5cb9a5f08b7"
+      "sha256": "c233888a1d6f66593a2605ff135bd68769c91530d4c24efacfbf8a82d521ed49"
     },
     "cap-rep-effect-tables": {
       "kind": "audited",

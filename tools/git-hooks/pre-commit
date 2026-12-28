@@ -1,5 +1,5 @@
 #!/bin/sh
-# Refuses a commit that would put personal data in this public repository: tools/check_pii.py on the staged files
+# Refuses a commit that would put personal data in this repository: tools/check_pii.py on the staged files
 # (paths with a user name, e-mail addresses, keys and tokens, screenshots, unreviewed embedded images, and the names
 # in the git-ignored tools/pii_terms.local.txt). LESSON #90. Since v2026.11.07.3 it also refuses a stale CSP script hash
 # in the staged index.html (tools/csp_hash.py, LESSON #145).

@@ -131,6 +131,7 @@ FILES = [
     # 2026-11-08 (the owner: "these deliveries have been taking forever"; a replay of 12 deliveries found these picking everything):
     ('tools/html_sinks_baseline.json', []), ('tools/csp_hash.py', []), ('tools/publish.py', []), ('tools/publish/*', []),   # lints and the publish step (its own self-test; --served)
     ('tools/render_icons.py', ['layout']), ('favicon*', ['layout']), ('apple-touch-icon.png', ['layout']), ('CNAME', ['layout']), ('LICENSE', []),
+    ('404.html', []), ('tools/export_public.py', []), ('tools/site_build.sh', []),   # 126: no page check opens them; publish.py and the export test themselves
     ('browser-extension/*', ['extension']),
     ('img/*', ['layout']),
     ('*.md', []), ('dscan-tool-history/*', []), ('roadmap/*', []), ('Claude outputs/*', []), ('todo-inbox/*', []),

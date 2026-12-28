@@ -24,7 +24,7 @@ missile type's damages / missileLaunchDuration); EHP = each layer over its avera
 (amount x chance / duration), neut GJ/s, web %, scram (2 scram, 1 disrupt). The page sums waves from these (whCsWave).
 Build queue 116 (the fit check, any NPC against your fit): L, each layer's HP and its four resonances (shield, armour, hull; an attribute
 the type doesn't carry is the SDE's default, 1.0), and for a ship with a neut na / nc, its GJ a cycle and cycle ms (the chance a cycle lands
-isn't used: the owner, "Every cycle").
+isn't used: the owner).
 Build queue 121 (what lands on you): a, how it flies and what its weapons need to hit: [its radius, orbit speed, orbit distance m, [guns' optimal,
 falloff, tracking, optimal signature], [missile range, explosion radius, explosion velocity, reduction factor] or null, web range m or null]. The
 orbit speed is entityCruiseSpeed ("The speed that entities fly at when not chasing a target"), never maxVelocity, the chase speed (v); the missile's

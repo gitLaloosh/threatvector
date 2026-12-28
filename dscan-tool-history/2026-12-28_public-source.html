@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-28 — The site serves only its own files; a public copy of the source (build queue 126)</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>The site serves only its own files; a public copy of the source</h1>
+<p><span class="tag">Publishing</span> 2026-12-28 (UTC) &middot; <code>v2026.12.28.1</code> &middot; build queue 126, build 1 of the Project doc roadmap/public-repo-plan.md (no mockup, the owner's choice)</p>
+
+<h2>Why</h2>
+<p>The owner, 2026-12-22: "i'm just looking for an easy way to host the site at little or no cost and serve the source code publicly but privatize all of the other files." This delivery holds everything needed before the repository can go private; moving the site to Cloudflare Pages and the change of visibility are the owner's own steps after it.</p>
+
+<h2>What changed</h2>
+<ul>
+<li><code>tools/publish.py</code> serves a list (<code>SERVED</code>) instead of everything but four folders: 37 files, 1,087 before. It reads the files from git or, where git can't answer, from the folder. Its self-test follows every address the pages ask for.</li>
+<li><code>404.html</code>: one line and a link, no script.</li>
+<li><code>tools/site_build.sh</code>: what Cloudflare Pages runs. <code>pages.yml</code> is unchanged until the domain has moved.</li>
+<li><code>tools/export_public.py</code> and <code>public/README.md</code>: the public copy of the source, <code>gitLaloosh/threatvector-source</code>. The footer's source link and three tools' User-Agent lines name it.</li>
+<li><code>tools/git-hooks/pre-push</code> refuses a push to <code>main</code>: GitHub's rule for it isn't enforced in a private repository on the free plan.</li>
+<li>No change to saved data, requests, the server, the data file or any number.</li>
+</ul>
+
+<h2>Different from the plan</h2>
+<ul>
+<li>The pre-push hook (the review; the owner: "go").</li>
+<li>Only the four files of <code>tools/publish/</code> the publish step uses are public, not the lints' readers beside them.</li>
+<li><code>--into</code> makes the public commit too, so its author and words never depend on a session's git settings.</li>
+<li>The plan's build 2 (rewording the comments) isn't needed: "if it only says "the owner" that's not a big deal. i'm just worried about anything that potentially identifies ME" (the owner, 2026-12-27). A day later he chose to take his own words out: "I'd be more comfortable if my actual words were not public. let's strip the quotes." See below.</li>
+</ul>
+
+<h2>The fresh review</h2>
+<p>A helper read the diff with the queue README's brief. Fixed: the public commit carried this machine's time zone (now UTC, tested); the self-test never saw <code>make()</code> itself refuse (five cases added); the pre-push hook had no check (a fast lint now); the export says which commit it is from; the public copy has a <code>.gitignore</code>; two out-of-date lines.</p>
+
+<h2>The owner's words, out of the public files</h2>
+<p>About 800 quotes of the owner are out of the comments and error reasons of the exported files (index.html, DEVIATIONS.md, server/, the generators, the extension): 639 by a script, the rest by hand, each comment saying what was decided instead. "The owner" stays. The quotes themselves stay in this repository's history notes, plans and lessons, and in git's history before this delivery. Proof that nothing else moved: the served page is the same byte for byte but for its script hash, the server's files and every other generator are the same program apart from comments, and three locked calculation sections (implant-calc, application, projected) changed in comments only, so their fingerprints were taken again. The export now refuses a quote of him, so none can come back unnoticed (it can't see his words with the quote marks left off; a search for any six of his quoted words in a row found none).</p>
+<p>A fresh review of the stripping found four quotes left, 26 comments the edits had broken or emptied, and hints worth removing: ships called his, one home region in the examples, "his main". All are changed.</p>
+<h2>What could lead to the owner</h2>
+<p>Read over the exported files for it: two comments quoted him with a real system or region, four gave the numbers of two real killmails (a killmail names its pilot). Both are out of index.html's comments, and the export refuses killmail numbers. No name, character, corporation, alliance, place or folder of his was found.</p>
+
+<h2>Checks</h2>
+<p>Self-tests of <code>publish.py</code> and <code>export_public.py</code> (a fast lint now), <code>site_build.sh</code> run whole, the export built on its own, 15 of the 17 generators run from an exported folder (the other two need files given by hand), <code>header_check.py</code> with the new address, and the runs in <code>tools/check_ledger.md</code>. Page size: source 1,257,289 bytes, served 736,655.</p>
+
+<h2>Lesson for future models</h2>
+<p>None new.</p>
+</body>
+</html>

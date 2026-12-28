@@ -12,10 +12,10 @@ export const MSG_MAX = 65536, OPS_MAX = 200, OPS_PER_MIN = 240, HERE_MAX = 50;
 export const SHARE_MAX = 20, SHIP_MAX = 2147483647;
 export const shipOk = (v) => Number.isInteger(v) && v > 0 && v <= SHIP_MAX;
 // 092 (D1): a pilot here may carry `at`, when its place was read (ms): kept only within the last hour and at most 2 minutes past the server's
-// clock (the game's log time vs this clock, the owner: "Up to 2 minutes ahead (Recommended)"); else dropped, never refused
+// clock (the game's log time vs this clock, the owner); else dropped, never refused
 export const HERE_AT_PAST = 3600e3, HERE_AT_AHEAD = 120e3;
 export const TAG_MAX = 8, NOTES_MAX = 400, WHO_MAX = 40, NAME_MAX = 32, POS_MAX = 1e6;
-export const ROLES = ['blocked', 'viewer', 'member', 'manager', 'admin'];   // low to high; in game Admin > Manager > Member > Blocked, + Viewer (the owner: "add viewer")
+export const ROLES = ['blocked', 'viewer', 'member', 'manager', 'admin'];   // low to high; in game Admin > Manager > Member > Blocked, + Viewer (the owner)
 const CLS = new Set(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c13', 'th', 'dr']);                          // WH_CLS_OPT
 const ST = new Set(['home', 'friendly', 'looking', 'warning', 'target', 'danger']);                    // WH_ST
 const INFO = {life: new Set(['lt2d', 'lt1d', 'lt16h', 'lt12h', 'lt4h5', 'eol', 'lt1h']),   // 095 (D9): seven; lt1d, eol, lt1h as proto 1 knew them
@@ -56,7 +56,7 @@ export const LINK_F = {
   dr: (v) => v === '' || v === true ? v : null,
   lt: (v) => v === '' || (Number.isInteger(v) && v > 0 && v <= Date.now() + HERE_AT_AHEAD) ? v : null,   // 095 (D10): when life was set (ms), at most the 092 slack ahead
 };
-// 095 (D14, the owner: "Translate for old tabs (Recommended)") and 107 (P3): each socket gets the messages of its own wire version, one step per
+// 095 (D14, the owner) and 107 (P3): each socket gets the messages of its own wire version, one step per
 // version, so proto 2 gets exactly what it got before 107: pilots here without `ship`, the hello's answer without `you`. Proto 1 is refused at
 // hello (107), so there is no step for it. The message passed in is never changed.
 const noShip = (L) => Array.isArray(L) ? L.map(x => { if(!x || typeof x !== 'object' || !('ship' in x)) return x; const {ship: _, ...o} = x; return o; }) : L;
@@ -80,7 +80,7 @@ export const POS_F = {
 };
 // 111 (Project doc roadmap/wh-bookmarks-plan.md section 8): a system's bookmarks, one list a system, replaced whole by the next paste ({op: 'bm'}).
 // Only the hole's 3 letters, where it leads and its type: never the label typed in the game. A page that doesn't know the op leaves it out, so
-// the wire version stays 3 (the build review). Kept BM_MS from the paste (the owner: "24 hours (Recommended)"), by the server's clock.
+// the wire version stays 3 (the build review). Kept BM_MS from the paste (the owner), by the server's clock.
 export const BM_ROWS = 50, BM_SYS = 200, BM_MS = 24 * 3600e3;
 const BM_TO = new Set(['', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c13', 'c1-3', 'c4-5', 'hs', 'ls', 'ns', 'th', 'po', 'dr']);   // the page's WH_BM_TO
 const bmRow = (r) => r && typeof r === 'object' && !Array.isArray(r) && Object.keys(r).length === 3 && typeof r.sig === 'string' && /^[A-Z]{3}$/.test(r.sig)

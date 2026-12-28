@@ -1,16 +1,16 @@
-"""The copy of the site GitHub Pages serves: the repo's files, index.html without comments (build queue 027) and with its
+"""The copy of the site that is served: the files in SERVED, index.html without comments (build queue 027) and with its
 script's local names shortened (build queue 114).
 
     python3 -I tools/publish.py [--out _site]   -> writes the folder; 'PUBLISH: ok' and both gzipped sizes, or exits 1
     python3 -I tools/publish.py --size          -> only the two gzipped sizes (index.html made and checked in memory; nothing written)
     python3 -I tools/publish.py --self-test     -> made-up pages with comments in awkward places, and the checks catching harm
 
-Project doc roadmap/page-publish-plan.md; the owner, 2026-11-08: "GitHub Actions deploys it (Recommended)", and the 800 KB
-ceiling applies to the served copy ("confirmed"). The repo keeps the commented source; nothing is ever edited in the output by
-hand. .github/workflows/pages.yml runs this on every merge to main and publishes the folder.
+Project doc roadmap/page-publish-plan.md; the owner, 2026-11-08, and the 800 KB
+ceiling applies to the served copy. The repo keeps the commented source; nothing is ever edited in the output by
+hand. tools/site_build.sh (Cloudflare Pages, build queue 126) and, until the site has moved there, .github/workflows/pages.yml run this
+on every merge to main and publish the folder.
 
-What is served: every file git tracks (what Pages served from the branch), less dotfiles and .github/ (Jekyll never served
-those). index.html, stripped:
+What is served: the files and folders in SERVED, nothing else (126). index.html, stripped:
 - the one inline script: tools/publish/strip_js.js (acorn, a copy kept in tools/publish/) drops comments and the spaces
   around tokens, copies every token's text as is, and checks the tokens are the source's one for one;
 - CSS comments inside <style> and HTML comments elsewhere: a small scanner (strings and url(...) skipped); a comment alone on
@@ -23,7 +23,7 @@ those). index.html, stripped:
 Checks before anything is written (any failure: exit 1, nothing published): node --check on the script; csp_hash's problems;
 outside the script, the output is the source with exactly the comment spans removed, each span a whole comment; the same ids,
 data-* attribute names and tags; and the size line. Owner's ceiling: 800 KB gzipped for the served copy; with SHORTEN off,
-past it is only a warning (the owner, 2026-12-16, to "have the 800,000 limit only warn while the off switch is used": "yes"), so
+past it is only a warning (the owner, 2026-12-16), so
 the switch always works.
 """
 import sys, os, re, json, shutil, subprocess, gzip, tempfile
@@ -37,7 +37,7 @@ STRIP_JS = os.path.join(HERE, 'publish', 'strip_js.js')
 SHORT_JS = os.path.join(HERE, 'publish', 'short_names.js')
 SHORTEN = True   # False: the served script keeps its names, spaces and SOURCE_ONLY (114; for an emergency)
 SOURCE_ONLY = ['ERROR_CODES']   # constants only our tools read, from the source; refused if one is missing or the page reads it
-CEILING = 800_000   # the owner, 2026-11-03: "At 800 KB"; since 027 it applies to the served copy
+CEILING = 800_000   # the owner, 2026-11-03; since 027 it applies to the served copy
 SCRIPT_RX = re.compile(r'<script>(.*?)</script>', re.S)
 
 
@@ -211,17 +211,17 @@ def gz(data):
         return len(gzip.compress(data, 9))
 
 
-# Folders kept in the repo but never served (the owner, 2026-11-08: "i'd like you to just take care of it"): the mockups in
-# `Claude outputs/` are copies of the page with made-up data and stand-in logins; served on the site they would share its browser
-# storage (a visitor's Intel settings, Standings, My Fits) and could pass for the real page.
-NOT_SERVED = ('Claude outputs/', 'server/', 'tools/handtest/', 'browser-extension/')   # 089: the shared maps server runs on Cloudflare, not on the site; the owner's hand test helpers (tools/handtest/README.md) run only on his localhost
-# 097 (the owner: "Stop publishing it + check (Recommended)"): the browser extension is loaded unpacked from a clone (browser-extension/
-# README.md, "Load unpacked"), never from the site; served, its options page ran script on the same site as the saved EVE logins.
+# What the site serves, and nothing else (build queue 126; before it everything but four folders was served, 1,087 files with the plans and
+# history notes). A name ending in "/" is a folder with all that is in it, so a new picture or data file needs no line here; a new page does.
+# Why the rest stays out: a mockup would share the site's browser storage and could pass for the real page (2026-11-08); the browser extension
+# is loaded unpacked, never from the site (097); server/ runs on its own Worker (089).
+SERVED = ('index.html', 'admin.html', '404.html', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'img/', 'data/', 'LICENSE', 'NOTICE.md', 'CNAME')
+MAY_BE_MISSING = ('CNAME',)   # only GitHub Pages reads it; it goes when the site has moved to Cloudflare
 
 # 097, bug 4: a served page other than index.html that runs script would run on the same site as the saved logins (IndexedDB tv-logins)
 # and every setting the page keeps. So nothing else served may: no <script>, no on...= attribute, no javascript: address. Read as HTML
 # (tags and attributes), never as text, so a history note quoting `onmouseover="..."` in its words passes. One page is excepted, by its own
-# rule (build queue 096; the owner, 2026-12-17, asked to let admin.html alone run script on these terms: "yes"): admin.html, the map server's
+# rule (build queue 096; the owner, 2026-12-17, asked to let admin.html alone run script on these terms): admin.html, the map server's
 # usage page, only while admin_problems finds nothing: one inline script, named by hash in exactly csp_hash.EXPECTED_ADMIN, no handler or
 # javascript: address, and a script that never names this browser's saved data or turns text into code or HTML. Another page needs its own OK.
 ADMIN_PAGE = 'admin.html'
@@ -269,14 +269,52 @@ def script_pages(files):
     return out
 
 
-def tracked():
-    r = subprocess.run(['git', 'ls-files', '-z'], cwd=ROOT, capture_output=True, check=True)
-    out = []
-    for f in r.stdout.decode('utf-8').split('\0'):
-        if not f or any(part.startswith('.') for part in f.split('/')): continue
-        if f.startswith(NOT_SERVED): continue
-        out.append(f)
+def is_served(f):
+    """Whether the site serves this path (from the repo's root, with /)."""
+    return not any(part.startswith('.') for part in f.split('/')) and any(f.startswith(x) if x.endswith('/') else f == x for x in SERVED)
+
+
+def in_git():
+    """Every file git tracks here, or [] where git can't say (no git, not a clone, or this folder untracked inside another repo)."""
+    try: r = subprocess.run(['git', 'ls-files', '-z'], cwd=ROOT, capture_output=True)
+    except OSError: return []
+    out = r.stdout.decode('utf-8').split('\0') if r.returncode == 0 else []
+    return out if 'index.html' in out else []
+
+
+def in_folder():
+    """The same without git: the files in the folder, only under what is served."""
+    out = [x for x in SERVED if not x.endswith('/') and os.path.isfile(os.path.join(ROOT, x))]
+    for top in (x for x in SERVED if x.endswith('/')):
+        for d, dirs, fs in os.walk(os.path.join(ROOT, top)):
+            dirs.sort()
+            out += [os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, '/') for f in sorted(fs)]
     return out
+
+
+def served_files(names=None):
+    """The files the site serves, sorted. Raises PublishError when one of SERVED isn't there: a site without its icons or data isn't published."""
+    out = sorted(f for f in (names if names is not None else in_git() or in_folder()) if is_served(f))
+    gone = [x for x in SERVED if x not in MAY_BE_MISSING and not any(f.startswith(x) if x.endswith('/') else f == x for f in out)]
+    if gone: raise PublishError('to be served, but not here: ' + ', '.join(gone))
+    return out
+
+
+ADDRESS = re.compile(r"""(?:href|src)="([^"#$]+)"|window\.open\('([^'$]+)'|['"`]((?:img|data)/[^'"`$]*)""")
+
+
+def addresses(text):
+    """The site's own addresses a page names: in its tags, a window it opens, a picture or data file its script asks for (up to a ${...})."""
+    out = {next(g for g in m.groups() if g) for m in ADDRESS.finditer(text)}
+    return sorted(a for a in out if not re.match(r'[a-z][a-z0-9+.-]*:|//', a, re.I))
+
+
+def unserved_addresses(text, files):
+    """Those the site wouldn't answer. An address cut at a ${...} is a folder: something in it must be served."""
+    def ok(a):
+        a = re.sub(r'^\.?/', '', a)
+        return a == '' or a in files or (a.endswith('/') and any(f.startswith(a) for f in files))
+    return [a for a in addresses(text) if not ok(a)]
 
 
 def sizes():
@@ -303,8 +341,7 @@ def publish(out_dir):
     if out_dir == ROOT or ROOT.startswith(out_dir + os.sep): raise PublishError('the output folder must not hold the repo')
     src = open(os.path.join(ROOT, 'index.html'), 'rb').read().decode('utf-8')
     page = served_page(src)
-    files = tracked()
-    if 'index.html' not in files: raise PublishError('index.html is not tracked')
+    files = served_files()
     bad = script_pages(files)
     if bad: raise PublishError('a served page other than index.html runs script (097): ' + '; '.join(f'{f} ({", ".join(w[:3])})' for f, w in bad))
     if os.path.isdir(out_dir): shutil.rmtree(out_dir)
@@ -412,13 +449,25 @@ const div = 4 / 2 / 1;
             if past_ceiling(11) or 'WARNING' not in said.getvalue(): fails.append('with SHORTEN off the ceiling stops the publish, or says nothing')
             if served_page(page) != out: fails.append('SHORTEN off does not serve the copy without comments alone')
     finally: SHORTEN, CEILING = was
-    # what is served: tracked files, never a dotfile or .github/
-    if any(part.startswith('.') for f in tracked() for part in f.split('/')): fails.append('a dotfile or .github/ would be served')
-    if 'index.html' not in tracked(): fails.append('index.html is not among the files served')
-    if any(f.startswith(NOT_SERVED) for f in tracked()): fails.append("a mockup in 'Claude outputs/' would be served")
-    # 097, bug 4: the extension isn't served; no served page but index.html runs script; the finder reads tags, not words
-    if any(f.startswith('browser-extension/') for f in tracked()): fails.append('browser-extension/ would be served')
-    for f, why in script_pages(tracked()): fails.append(f'a served page runs script: {f} ({", ".join(why[:3])})')
+    # 126: only what is listed is served, with git and without it
+    files = served_files()
+    if in_git() and in_folder() and sorted(f for f in in_folder() if is_served(f)) != files: fails.append('the list read from the folder is not the one git gives (a file not committed yet?)')
+    for f in ('CLAUDE.md', 'x/evil.html', 'evil.html', 'tools/publish.py', 'server/worker.mjs', 'browser-extension/options.html', 'Claude outputs/a.html', 'img/.hidden', '.github/a.yml', 'index.html/x', 'my-index.html', 'data.html'):
+        if is_served(f): fails.append(f'{f} would be served')
+    for f in ('index.html', '404.html', 'img/a/b.png', 'data/map.0123456789ab.json'):
+        if not is_served(f): fails.append(f'{f} would not be served')
+    for gone in ('404.html', 'data/'):
+        try:
+            served_files([f for f in files if not f.startswith(gone)]); fails.append(f'a site without {gone} was accepted')
+        except PublishError:
+            pass
+    for f in ('index.html', ADMIN_PAGE, '404.html'):
+        for a in unserved_addresses(open(os.path.join(ROOT, f), encoding='utf-8').read(), files): fails.append(f'{f} asks for {a}, which is not served')
+    if unserved_addresses('<img src="img/x/${n}.png"><a href="https://a.test/">a</a><a href="/">b</a>', ['img/x/1.png']): fails.append('unserved_addresses refused a good page')
+    for t in ('<a href="CLAUDE.md">a</a>', "fetch('data/gone.json')", '`img/gone/${n}.png`', "window.open('evil.html', '_blank')"):
+        if not unserved_addresses(t, files): fails.append(f'unserved_addresses missed {t}')
+    # 097, bug 4: no served page but index.html runs script; the finder reads tags, not words
+    for f, why in script_pages(files): fails.append(f'a served page runs script: {f} ({", ".join(why[:3])})')
     for name, t in {'a script tag': '<p>x</p><script src="a.js"></script>', 'an inline handler': '<img src="a.png" onerror="go()">',
                     'a javascript: link': '<a href=" JaVaScript:go()">x</a>', 'a handler in SVG': '<svg><circle onload="go()"/></svg>',
                     'a handler in capitals': '<body ONLOAD="go()">'}.items():

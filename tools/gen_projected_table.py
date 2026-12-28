@@ -201,7 +201,7 @@ def build_drones():
         if len(variants) > 1: raise AssertionError(f"effect {eid}: drone rows differ by context: {variants}")
     return dict(sorted(table.items(), key=lambda kv: (int(kv[0].split(':')[-1]), kv[0]))), sorted(skillRows), skipped
 
-# v2026.10.14.64 (D5 fighters, the owner 2026-10-25 "let's tackle fighter damage application"): what pyfa's
+# v2026.10.14.64 (D5 fighters, the owner 2026-10-25): what pyfa's
 # getFighterAbilityMult (graphs/data/fitDamageStats/calc/application.py) reads on a fighter, for each damage ability
 # prefix: the squadron's maxVelocity and radius, the ability's range (RangeOptimal, else Range), RangeFalloff,
 # explosion radius / velocity, damage reduction factor / sensitivity (either spelling) and ResistanceID. Every handler
@@ -231,7 +231,7 @@ FIGHTER_ATTRS = FIGHTER_ATTRS + FIGHTER_SPEED_BONUS
 # v2026.10.14.70 (fighter gaps delivery 2): what the support abilities read (pyfa Effect6435 / 6434 / 6437 / 6436 and
 # cache/projected.py getProjFighterData): the web's speed penalty, optimal and falloff (applied, webFighters); the
 # neutralizer's amount, ranges and cycle, the ECM's four strengths, ranges and cycle, the warp disruption's strength and
-# range (shown on the EWAR card, not applied: the owner's "Webs applied, rest shown").
+# range (shown on the EWAR card, not applied; the owner).
 FIGHTER_EWAR = ('fighterAbilityStasisWebifierSpeedPenalty', 'fighterAbilityStasisWebifierOptimalRange', 'fighterAbilityStasisWebifierFalloffRange',
                 'fighterAbilityStasisWebifierResistanceID',
                 'fighterAbilityEnergyNeutralizerAmount', 'fighterAbilityEnergyNeutralizerOptimalRange', 'fighterAbilityEnergyNeutralizerFalloffRange',

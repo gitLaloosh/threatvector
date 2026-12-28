@@ -1,7 +1,5 @@
-// Threat Vector for zKillboard (v1.2.0, with the tool's v2026.12.03.2; v1.1.0 with v2026.11.06.2; was "EVE Threat Assessment for zKillboard" v1.0.0, v2026.10.14.80). The owner: "create a google chrome extension
-// that would let me right click on a pilot name or killmail in zkillboard.com and send it to the tool"; the menu items:
-// "all three" (kill links and pages, pilot links and pages, a selected pilot name). v1.2.0 (build queue 076; the owner: "let's include
-// an update to the chrome extension for the tool that allows you to send a corp or alliance to the tool from zkillboard"): corporation
+// Threat Vector for zKillboard (v1.2.0, with the tool's v2026.12.03.2; v1.1.0 with v2026.11.06.2; was "EVE Threat Assessment for zKillboard" v1.0.0, v2026.10.14.80). The owner's request; the menu items:
+// all three kinds (kill links and pages, pilot links and pages, a selected pilot name). v1.2.0 (build queue 076; the owner): corporation
 // and alliance links and pages open the Group Analyzer; a selected name the tool tries as a pilot, then an alliance, then a corporation.
 //
 // What it does: adds right-click items and opens the tool in a new tab with a link the tool reads (see index.html,

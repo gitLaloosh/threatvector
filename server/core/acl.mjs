@@ -1,5 +1,4 @@
-// A shared map's access list, after EVE's own lists (the owner: "Map owners can assign roles to members of the list just like in-game access
-// lists.", then "add viewer"). Entries: {kind: 'char'|'corp'|'alliance', id, role}. Only characters may be Admin or Manager (as in game);
+// A shared map's access list, after EVE's own lists (the owner). Entries: {kind: 'char'|'corp'|'alliance', id, role}. Only characters may be Admin or Manager (as in game);
 // corporations and alliances are Member, Viewer or Blocked. A Blocked entry that matches wins over everything (as in game: blocked even
 // inside an allowed corporation); otherwise the highest matching role. A map always keeps at least one Admin character.
 import {ROLES} from './rules.mjs';

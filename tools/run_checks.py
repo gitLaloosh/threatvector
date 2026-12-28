@@ -10,7 +10,7 @@
     python3 -I tools/run_checks.py --check-tags      # every page check has an area (a chain step)
     add --ledger to append the run to tools/check_ledger.md; --jobs N (default twice the cores, at most 6); an index.html path to check another copy
     python3 -I tools/run_checks.py --self-test       # the saved results below, on made-up checks (a fast lint)
-    python3 -I tools/run_checks.py --served [--all]  # build queue 027: the copy GitHub Pages serves (tools/publish.py), made in a
+    python3 -I tools/run_checks.py --served [--all]  # build queue 027: the copy the site serves (tools/publish.py), made in a
                                                      # scratch folder, through SERVED_CHECKS (--all: every page check); its results
                                                      # are saved and carried on as below (114)
 
@@ -122,7 +122,7 @@ _WORDS = ('.github/*', '.gitignore', '.gitattributes', 'DEVIATIONS.md', 'ERRORS.
           'regression_suite/role_bonus_drift_report_*', 'regression_suite/subcap_sweep_ship_details_*')
 _LINTS = ('tools/check_card_names.py', 'tools/check_example_names.py', 'tools/check_game_data_pending.py', 'tools/check_html_sinks.py', 'tools/html_sinks_baseline.json', 'tools/check_lessons_*', 'tools/check_picker.py',
           'tools/check_mutant_lines.py', 'tools/check_pii.py', 'tools/pii_reviewed_images.json', 'tools/check_plan_sources.py', 'tools/check_request_gates.py', 'tools/check_sec_shown.py', 'tools/check_subtext.py', 'tools/check_ui_rules.py',
-          'tools/check_unused.py', 'tools/check_undeclared.py', 'tools/engine_map.py', 'tools/gen_errors_md.py', 'tools/publish.py', 'tools/publish/*', 'tools/git-hooks/*', 'tools/handtest/*', 'tools/render_icons.py', 'tools/sde_change_report.py',
+          'tools/check_unused.py', 'tools/check_undeclared.py', 'tools/engine_map.py', 'tools/gen_errors_md.py', 'tools/publish.py', 'tools/publish/*', 'tools/export_public.py', 'tools/site_build.sh', '404.html', 'tools/git-hooks/*', 'tools/handtest/*', 'tools/render_icons.py', 'tools/sde_change_report.py',
           'tools/independent_checks/check_sde_change_report.py')
 # files no page check opens: words, lints, and what only the pyfa chain runs
 NOT_PAGE = _WORDS + _LINTS + ('tools/pyfa_update_check.py', 'tools/audit_*', 'tools/dump_*', 'tools/check_pyfa_core.mjs', 'tools/check_py_round.mjs', 'tools/select_class_presets.py', 'tools/gen_fighter_ability_icons.py',
@@ -191,6 +191,9 @@ def fast(html):
         ('HTML-sink lint self-test', q('check_html_sinks.py') + ' --self-test', lambda l: l.endswith(': ok')),
         ('the Intel example\'s made-up names (offline)', q('check_example_names.py'), lambda l: l.endswith(' 0 problems')),
         ('publish step self-test (027)', 'python3 -I tools/publish.py --self-test', lambda l: l.endswith(': 0 problems')),
+        ('public copy of the source self-test (126)', 'python3 -I tools/export_public.py --self-test', lambda l: l.endswith(': 0 problems')),
+        # 126: the hook that stands in for GitHub's rule on main; run as git runs it, so a lost executable bit fails too
+        ('the pre-push hook refuses main (126)', "for r in main 126-x; do echo \"a b refs/heads/$r c\" | tools/git-hooks/pre-push 2>/dev/null; printf '%s %s ' $r $?; done", lambda l: l.strip() == 'main 1 126-x 0'),
         # build queue 114: nothing left over in the page: a top-level name nothing reaches, a CSS class nothing names
         ('unused code and CSS (114)', q('check_unused.py'), lambda l: l.endswith(' 0 problems')),
         ('unused-code lint self-test', 'python3 -I tools/check_unused.py --self-test', lambda l: l.endswith(': 0 problems')),

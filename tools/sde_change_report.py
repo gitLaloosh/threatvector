@@ -8,9 +8,7 @@
                                                    # local copies (CCP's JSON Lines zip, or a folder of its .jsonl files)
     ... --changes DIR                              # local copies of changes/<build>.jsonl (the checks; no network)
 
-Build queue 008 (roadmap/game-data-update-plan.md section 2; the owner 2026-11-02: "Eve has an expansion releasing on Nov 10th
-... How do we identify stat changes, new skills or modules, etc. Also need to address any implication on pyfa calculations
-changing."). The page's numbers come from ESI's live item data run through pyfa's handlers (PYFA CORE tables generated from
+Build queue 008 (roadmap/game-data-update-plan.md section 2; the owner 2026-11-02). The page's numbers come from ESI's live item data run through pyfa's handlers (PYFA CORE tables generated from
 the pyfa release in tools/pyfa_core_manifest.json, its `clientBuild`). After a patch, an item whose attributes or effects
 changed may be off until pyfa updates; a new effect pyfa has no handler for can't be right at all. This lists them:
 
@@ -47,7 +45,7 @@ OPTS = {k: opt(k) for k in ('--pyfa', '--sde-old', '--sde-new', '--old-build', '
 HTML = next((a for a in args if a not in OPTS.values()), os.path.join(HERE, '..', 'index.html'))
 WRITE = '--write' in sys.argv
 BASE = OPTS['--base'] or 'https://developers.eveonline.com/static-data/tranquility'
-UA = 'threat-vector patch-day report (github.com/gitlaloosh/threatvector)'
+UA = 'threat-vector patch-day report (github.com/gitLaloosh/threatvector-source)'
 SCOPE = {6: 'Ships', 7: 'Modules', 8: 'Charges', 16: 'Skills', 18: 'Drones', 20: 'Implants', 32: 'Subsystems', 87: 'Fighters'}
 TYPE_FIELDS = ('mass', 'volume', 'capacity', 'radius')
 FILES = ('types.jsonl', 'groups.jsonl', 'typeDogma.jsonl', 'dogmaEffects.jsonl', 'dogmaAttributes.jsonl')

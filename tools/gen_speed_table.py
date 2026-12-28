@@ -190,7 +190,7 @@ for e, err in errors: print('  handler error (not a speed effect?):', e, ename(e
 # the prop-module handlers the core ports (pyfaPropBoost)
 import ast
 _esrc = open(os.path.join(PYFA_SRC, 'eos', 'effects.py')).read()
-# Build queue 102 (D3, the owner: "Ignore description changes (Recommended)"): the hash covers the class's code, never its
+# Build queue 102 (D3, the owner): the hash covers the class's code, never its
 # docstring. pyfa v2.71.0 changed only the docstrings' "Used by" counts (74 -> 77 of 150 modules), which made this fail.
 # Build queue 129: ast.get_source_segment splits the whole text again for every piece asked for (over two minutes here), so the lines are split once.
 # Python counts columns in UTF-8 bytes, and only \n, \r and \r\n end a line for it (a form feed doesn't).

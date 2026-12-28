@@ -1,5 +1,4 @@
-"""Fighter ability icons, from the EVE client's own data (v2026.10.14.66; the owner 2026-10-25, on the Fighter bay mockup:
-"can you use the actual fighter ability icons from the game?").
+"""Fighter ability icons, from the EVE client's own data (v2026.10.14.66; the owner 2026-10-25, on the Fighter bay mockup).
 
     PYFA_SRC=/path/to/pyfa python3 -I tools/gen_fighter_ability_icons.py --cache DIR [index.html] [--write]
     PYFA_SRC=/path/to/pyfa python3 -I tools/gen_fighter_ability_icons.py --check [index.html]   # no client: coverage only

@@ -13,7 +13,7 @@ Only `solarSystemID` and `statics` are read (LESSON #153: the other fields may c
 The file is outside data: every record is checked before anything is written, and only type codes the page already knows (IT_WH_TYPE,
 CCP's, tools/gen_wh_table.py) reach the page. Matched by ID, never by name (Wanderer calls CCP's "Liberated Barbican" "Barbican").
 
-INTEL_WH_STC, in its own block after the wormhole table (the owner at the 061 review, "go with your recommendations": not a field of
+INTEL_WH_STC, in its own block after the wormhole table (the owner at the 061 review: not a field of
 INTEL_WH, which tools/jump_table_update.py rebuilds and compares whole):
   n     the number of systems it follows; of: FNV-1a (32 bit) of INTEL_WH.sys, the system list it follows. The page uses the statics only
         while both match (whTable), so a wormhole table rebuilt for a new system list can't pair systems with another system's statics.
@@ -91,7 +91,7 @@ def summary(text):
     if f:
         with open(f, 'a', encoding='utf-8') as h: h.write(text + '\n')
 def fetch(url):
-    req = urllib.request.Request(url, headers={'User-Agent': 'threat-vector wormhole statics check (github.com/gitlaloosh/threatvector)'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'threat-vector wormhole statics check (github.com/gitLaloosh/threatvector-source)'})
     with urllib.request.urlopen(req, timeout=120) as r: return r.read()
 
 def fnv(s):   # FNV-1a, 32 bit, over the string's UTF-8 bytes (the page's whFnv, over an ASCII string)

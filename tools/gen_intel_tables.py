@@ -65,7 +65,7 @@ zhCount = {}
 for en, zh in ships.values(): zhCount[zh] = zhCount.get(zh, 0) + 1
 shipRows = {str(t): [en, zh if zh and zhCount[zh] == 1 else ''] for t, (en, zh) in sorted(ships.items())}
 assert len(shipRows) > 300, len(shipRows)
-# build queue 049 (the owner at its review: "probes only for now"): probes, not bubbles, depots, cyno fields or wrecks
+# build queue 049 (the owner at its review): probes, not bubbles, depots, cyno fields or wrecks
 PROBE_GROUPS = {'Scanner Probe', 'Survey Probe', 'Interdiction Probe'}
 probeGroups = {int(g) for g, v in groups.items() if v.get('categoryID') == 8 and (v.get('groupName') or {}).get('en-us') in PROBE_GROUPS}
 assert len(probeGroups) == len(PROBE_GROUPS), probeGroups

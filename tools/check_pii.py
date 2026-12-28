@@ -3,7 +3,7 @@
     python3 -I tools/check_pii.py [repo folder]          every file in the folder (not .git), as the chain step does
     python3 -I tools/check_pii.py --staged               only the files staged for the next commit (the git pre-commit hook)
 
-The repository is public (GitHub Pages). The owner, 2026-10-28: personal data must never be saved to it, and "any saved
+The repository was public until build queue 126, and part of it still is (tools/export_public.py). The owner, 2026-10-28: personal data must never be saved to it, and "any saved
 data (including screen shots)" must be called out or refused. This check fails on:
 
   * a home folder with a real user name in it: C:\\Users\\<name>\\..., /Users/<name>/..., /home/<name>/... (a placeholder
@@ -35,7 +35,7 @@ IMAGE_DIRS = ('img/fighter-abilities/', 'browser-extension/icons/')
 IMAGE_FILES = ('favicon-32.png', 'apple-touch-icon.png')   # v2026.11.07.4 (022): the site's icons, rendered from the logo by tools/render_icons.py
 TEXT_EXT = ('.html', '.htm', '.md', '.txt', '.json', '.js', '.mjs', '.py', '.css', '.eft', '.csv', '.yml', '.yaml', '.sh', '.sha256', '')
 TERMS_FILE = os.environ.get('PII_TERMS') or os.path.join(ROOT, 'tools', 'pii_terms.local.txt')
-REVIEWED = os.path.join(ROOT, 'tools', 'pii_reviewed_images.json')
+REVIEWED = os.environ.get('PII_REVIEWED') or os.path.join(ROOT, 'tools', 'pii_reviewed_images.json')   # 126: tools/export_public.py checks a folder without the list
 SELF = {'tools/check_pii.py', 'tools/pii_reviewed_images.json', 'tools/pii_terms.local.txt'}
 
 PLACEHOLDER = r'(?!\.\.\.|<|%USERNAME%|USERNAME\b|YOU\b|you\b|Public\b|Default\b|All Users\b|runner\b|claude\b)'
