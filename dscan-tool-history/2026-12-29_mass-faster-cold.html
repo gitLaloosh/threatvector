@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-29 — Mass: the faster way goes out cold first (build queue 135)</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Mass: the faster way goes out cold first</h1>
+<p><span class="tag">Wormholes</span> 2026-12-29 (UTC) &middot; <code>v2026.12.29.1</code> &middot; build queue 135 (<code>roadmap/mass-faster-cold-plan.md</code>)</p>
+
+<h2>Why</h2>
+<p>The faster card could send a ship out hot when the same ship out cold was far less likely to be stuck: a Megathron on a D382 at less than 50%, beside an Onyx finisher, about 1 in 8 against 1 in 131. The owner, 2026-12-28: "i was thinking more so about any final trip with any cold/hot combo that might strand a ship if the hot jump were to occur first."</p>
+
+<h2>What changed</h2>
+<ul>
+<li><code>hmNext</code>: after the faster group is picked as before, the same ships go with the hot ones cold when that is less likely to strand one. The trip must still carry a risk, and no ship is put in ZPME.</li>
+<li>The faster card then says "Out cold first: going out hot is likelier to strand a ship." (<code>st.fast.coldFirst</code>, <code>hmWayHtml</code>), only when no ship in it goes hot. A phone hides the line, as it does the card's other small text.</li>
+<li>A few faster cards are no longer offered: sent cold, the trip is no quicker than the safe plan (<code>hmFaster</code>, unchanged).</li>
+<li>The safe step, the finisher's rules, saved runs and saved data are as they were.</li>
+<li>Rode along: the lessons-review rows of 2026-12-21 (#106, #190/#178, CLAUDE.md's block line, #93's note).</li>
+</ul>
+
+<h2>Found at the build review</h2>
+<p>As planned, the rule took the version least likely to be stuck with no other condition. With a HIC that isn't a finisher that is nearly always its ZPME, with no risk and hardly any mass moved: 197 of 1,170 offered cards went, and 29 said "Risky" with no odds. The plan's own trial had used only a HIC marked Finisher. Hence the two conditions.</p>
+
+<h2>Checks</h2>
+<p><code>wormhole_mass_check.py</code>: <code>calc135</code> (every faster way met over 8 fleets worked out again from every group weighed; the D382 example), the card's line in <code>fast_cases</code>, 7 new mutants, 2 older ones moved with their lines.</p>
+
+<h2>Lesson for future models</h2>
+<p>None new. #178 covers it: a rule that ranks only by risk picks the choice that does nothing.</p>
+</body>
+</html>

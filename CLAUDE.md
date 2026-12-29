@@ -40,7 +40,7 @@ served only while `publish.py`'s `admin_problems` finds nothing: one inline scri
 never names the browser's saved data or turns text into HTML or code. After any edit: `python3 -I tools/csp_hash.py --write admin.html`.
 
 **Never get the user's address blocked (LESSON #93).** zKillboard blocks an address that asks too fast
-(its live feed: over 15 requests a second, for an hour). Every request to zKillboard goes through one
+(its live feed: over 15 requests a second; a block of no set length). Every request to zKillboard goes through one
 of two gates: `zkbFetch` (the API: starts 1 s apart, at most 3 in the air since v2026.11.06.4; a list zKillboard couldn't finish
 is slow (ZKB-06), not down: asked once more 30 s later, `dscanZkbSlow`, LESSON #140; a lookup that is an extra fails alone,
 `o.alone`, build queue 079, LESSON #189: zKillboard's stats, asked at `…/kills/` since the redirect reaches the browser without the
@@ -909,6 +909,9 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   card's rows, the System panel's Bookmarks block (its trash button asks first). `whBmKey` is in the draw key. No "→" before the statics, so three fit
   beside the lock. `wormhole_bookmarks_check.py`. Rode along, build queue 103 (roadmap/mass-fixes-plan.md): `hmNext` counts a way home that closes the hole
   (no ZPME round trips at the end of a roll), and `hmFinLess` sends a finisher when nothing is safe and it is at most half as risky.
+  Build queue 135 (roadmap/mass-faster-cold-plan.md): the faster way (`st.fast`) sends its hot ships cold when that is less likely to strand one, still with a
+  risk and never into ZPME (`coldFirst`, "Out cold first" on its card): no offer may be likelier to strand a ship than the same ships sent
+  colder, unless the colder trip has no risk at all (that is the safe step's) or needs a ZPME.
   Build queue 073 (v2026.11.26.2; roadmap/wh-tree-layout-plan.md, mockup `Claude outputs/wh_tree_mockup.html`; the owner: "ideally, i'd like to be
   able to move a system w/out it automatically moving any others"): a tree per chain from Home (else your first k-space entry; `whLayout`, Home first,
   a parent centred on its children); placed systems (moved, locked or pinned) never move, every other one grows from the nearest placed system above
