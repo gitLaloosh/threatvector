@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0yX0T3VN7s9Tcjv7+Eny5ZJ4lvT3WBi2J0mLA93rs4w='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aJS1tBLRRMPre8D2me702EJCwsLQuxB+k3DrN+2VKLw='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -39829,7 +39829,7 @@ function hmSheetGo(){   // to New Run with the sheet's type, fresh. New Run alre
   if(!H.pl && !H.prev){ if(H.ty !== H.qt){ H.link = null; H.ty = H.qt; H.st = 'fresh'; } H.pick = false; H.ask = null; }
   H.tab = 'run'; H.tpOpen = undefined; hmPop().scrollTop = 0;
 }
-function hmFollow(){   // the system in focus changed while the sheet shows: its types list follows (not while its type box is in use). New Run stays on the system it was opened on
+function hmFollow(){   // the system in focus changed while the sheet shows: its types list follows (not while its type box is in use). New Run's comes along at its next redraw
   const p = hmPop(), H = whS.hm; if(!p || p.hidden || !H || H.tab !== 'sheet') return;
   const f = whTyFocus(), a = document.activeElement; if(H.tpKey === f.r + '|' + f.name || (a && a.dataset.hmQt !== undefined && p.contains(a))) return;
   hmPaint();
@@ -39925,7 +39925,7 @@ function hmChange(t){   // from whWire's change handler, for the panel's fields
     else if(d.hmAf === 'hull'){ const s = hmShipId(t.value); a.row = {hull: s ? s[1] : t.value.trim().slice(0, 40)}; }
     else if(d.hmAf === 'at') a.at = t.value;
     keep('hmAf'); return; }
-  if(d.hmQt !== undefined){ H.qt = t.value.trim().toUpperCase(); H.tpOpen = undefined; if(hmPop().matches(':active')) document.addEventListener('mouseup', () => setTimeout(hmPaint, 0), {once: true, capture: true}); else keep('hmQt'); return; }   // a press elsewhere in the panel ended the typing: drawn after its click, or the click would miss   // 136: the sheet's own type and its One pass switch
+  if(d.hmQt !== undefined){ H.qt = t.value.trim().toUpperCase(); H.tpOpen = undefined; if(hmPop().matches(':active')) document.addEventListener('mouseup', () => setTimeout(() => { const f = hmPop().querySelector('[data-hm-qt]'); if(f && f.defaultValue !== H.qt) hmPaint(); }, 0), {once: true, capture: true}); else keep('hmQt'); return; }   // a press elsewhere in the panel ended the typing: drawn after its click, or the click would miss, and only if the click didn't draw it   // 136: the sheet's own type and its One pass switch
   if(d.hmQo !== undefined){ H.qo = t.checked; keep('hmQo'); return; }
   if(d.hm === 'link' || d.hm === 'ty') H.tpOpen = undefined;
   if(['link', 'ty', 'st'].includes(d.hm)) H.prev = null;   // another hole, or what it says now: a fresh start

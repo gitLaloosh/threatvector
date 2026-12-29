@@ -35,6 +35,7 @@ The counts were played again with separate code at the worst allowed masses, eac
 ## 3b. Changed after the fresh review (2026-12-28)
 - The New Run button leaves New Run as it is when it's already on the sheet's type (the connection, and what Show Info said); Fresh only with a new type.
 - A redraw from elsewhere leaves a type being typed alone, and the first click after typing works.
+- New Run's types list follows the system in focus at its next redraw, not at once: the rest of that panel does the same.
 - Mass in a connection's menu gives the sheet that hole's type too.
 - In All types a code that can both lead out and come in is lit by the likelier way.
 

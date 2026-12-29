@@ -246,6 +246,7 @@ def cases(b, html, parts=('numbers', 'scenes', 'pass', 'keep', 'types', 'phone')
         # a press straight after typing, no Enter: the type is taken and the press works
         for what, sel, ok in (('One pass', '.hm-q1 label', "() => hmState().qo === true"), ('the types list', '[data-hm-tpx]', "() => document.querySelector('[data-hm-tpx]').getAttribute('aria-expanded') === 'true'"), ('New Run', '[data-hm-tab="run"]', "() => hmState().tab === 'run'")):
             typed(pg, 'D845'); f.fill(''); f.press_sequentially('H296'); pg.click(sel); pg.wait_for_timeout(120)
+            if ev("() => document.activeElement === document.body"): out.append(f'typing, then a press on {what}: the focus is lost')
             if not ev(ok) or ev("() => hmState().qt") != 'H296': out.append(f'typing H296, then a press on {what}: the press was lost, or the type ({ev("() => hmState().qt")!r})')
         typed_ = pg.click('[data-hm-tab="sheet"]'); typed(pg, 'D845'); f.fill('H296'); pg.click('.hm-pop .hm-head, .hm-pop b >> nth=0'); pg.wait_for_timeout(120); ev("() => { hmState().qo = false; }")
         if 'H296 → C5' not in ev(BODY): out.append('typing H296, then a press beside it: the sheet should show it')
@@ -335,6 +336,7 @@ MUTANTS = [
     ("another system's static not faded", "less: own.length > 0 && !own.includes(c) && whTyIsStat(c, r)", "less: false", ('types',)),
     ('not narrowed by the far side', "fr = far === null ? '' : whTyRowOf(far)", "fr = ''", ('types',)),
     ('the far side of a connection the focus is not on', "H.tab !== 'sheet' && H.link && (H.link.a === n || H.link.b === n) ? H.link : null", "H.tab !== 'sheet' ? H.link : null", ('types',)),
+    ('the focus lost after typing and a press', "if(f && f.defaultValue !== H.qt) hmPaint();", "hmPaint();", ('keep',)),
     ('the first press after typing lost', "if(hmPop().matches(':active')) document", "if(false) document", ('keep',)),
     ('750,000 t called too tight for a battleship', "fits ? `${c} is too small to do safely", "!fits ? `${c} is too small to do safely", ('scenes',)),
     ("a phone's sheet not filling the screen", ".hm-pop.hm-sheet{position:fixed;", ".hm-pop.hm-sheet{", ('phone',)),
