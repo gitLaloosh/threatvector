@@ -38,8 +38,63 @@ None. `whmap#mass` [Safety] stays true.
 - `fast`: the line on the D382 card, offered and in use, never on the safe card, nor where the picked group was already the least stuck.
 - Mutants: kept hot; a trip with no risk; a ship put in ZPME; the line with a ship still hot; the line on every faster way; no line. Two older ones follow the lines they break.
 
-## 8. Hand test
-In the pull request.
+## 8. Hand test (the owner)
+In Command Prompt, in your clone's folder:
+
+```
+tools\handtest\handtest.cmd 135-faster-cold-first
+```
+
+It switches to the branch and opens Chrome on http://localhost:8000 (the version at the top right reads v2026.12.29.1). This local page keeps its own fits, apart from the live site's.
+
+1. **Save two test fits.** Press **Fit** in the strip at the top right. If a list of fits shows, press **+ Add a fit**; if none is saved yet, the paste box is already open. Paste this and press the amber save button (**Save as my fit** or **Save to My Fits**):
+   ```
+   [Megathron, Hand test]
+   Damage Control II
+
+   500MN Microwarpdrive II
+
+   Large Higgs Anchor I
+   ```
+   Press **+ Add a fit** again, paste this and press **Save to My Fits**:
+   ```
+   [Onyx, Hand test]
+   Damage Control II
+
+   500MN Microwarpdrive II
+   Zero-Point Mass Entangler
+
+   Medium Higgs Anchor I
+   ```
+   Press Escape to close the panel.
+2. **Set up the hole.** Open the **Wormholes** tab and press **Mass** above the map. Under Hole pick **Another hole (type it)** if it isn't picked, and type `D382` in the Type box. Show Info says now: **< 50%**. Goal: **Roll it**.
+3. **Pick the ships.** In the first ship row pick **Megathron · Hand test**; press **+ Ship** if there is no second row, and pick **Onyx · Hand test** there. Press **Finisher** on the Onyx's row. The Megathron should read 296,800 t hot and 196,800 t cold, the Onyx 130,800 t hot. Press **Show the steps**.
+   - Pass: two cards. The left one says Safe, Onyx OUT HOT. The right one says Risky, **Megathron OUT COLD**, "About 1 in 131 stuck" and "Out cold first: going out hot is likelier to strand a ship." (On the live site today it says OUT HOT, about 1 in 8.)
+4. **Use it.** Press the right card. Pass: it says ✓ In use and keeps the line; the left card doesn't have the line.
+5. **The HIC as an ordinary ship.** Press the pencil icon (its hover says Change ships or goal), press **Finisher** on the Onyx's row to turn it off, then **Show the steps** (or **Start over**, if that shows instead). Pass: the same two cards; the right one never says ZPME.
+
+Afterwards, close the page's server window, then in Command Prompt, in your clone's folder:
+
+```
+tools\handtest\handtest.cmd main
+```
+
+If the helper doesn't work, the same by hand, in Command Prompt, in your clone's folder:
+
+```
+git status
+git fetch origin
+git switch 135-faster-cold-first
+git pull
+py -m http.server 8000
+```
+
+Open http://localhost:8000 in Chrome. When you're done, press Ctrl+C in Command Prompt, then:
+
+```
+git switch main
+git pull
+```
 
 ## 9. Carrying cost (estimates; the real figures are in the pull request)
 1. Check minutes: under 1. 2. Served page: about 0.2 KB. 3. Rule files: 0 to 6 lines.
