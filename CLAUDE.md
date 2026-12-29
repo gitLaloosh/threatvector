@@ -841,7 +841,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   follows New Run's type when that changes (`hmSheetSync`); its button goes to New Run (`hmSheetGo`). **Never change a count or a percentage by hand:**
   change it, run `mass_sheet_check.py` (it plays them) and `roadmap/mass-cheat-sheet-mockup/one_pass_check.py`, take the percentages from them. Under
   the type on both tabs, the hole types by total mass, lit if they can be in the system in focus (`hmTypesHtml`; New Run's also by the connection's far
-  side and the ships' mass; `whTyRowOf` is any system's row). Under 600 px the sheet fills the screen (`.hm-sheet`, `--hmTop`).
+  side and the ships' mass; `whTyRowOf` is any system's row). Only the possible ones, none faded, until Show all (`hmTypesAll`, off at first, one
+  switch for both tabs; mockup `Claude outputs/show_all_mockup.html`). Under 600 px the sheet fills the screen (`.hm-sheet`, `--hmTop`).
   Build queue 091 (v2026.12.11.2; roadmap/sig-paste-plan.md, mockup `Claude outputs/sig_paste_mockup.html`; the owner: "can we get rid of the input box
   and treat the list area like it's the input itself?", "support ctrl+a, ctrl+c, ctrl+v"): Signatures has no paste box. Ctrl+V anywhere on the tab outside
   a text field, a menu or a dialog (`whKeyOff`) reads a Probe Scanner list into the system in focus (`whSgPaste`: the System panel opens, a folded section
