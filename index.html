@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A5PgfVG+D9b2Ae35YUQKYCdAYF6FtsBGPH+88am9HSg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qnQRpsPxHymcLscYUzb5yKxm07n2cH82N58rm29Ig6E='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3587,7 +3587,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.28.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.29.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -39058,8 +39058,12 @@ function hmNext(pl, now, o){
   const st = out(fr || best, away, safeOut, true);
   if(st.risk === 0){   // safe: the least risky group at least twice as heavy, offered when the safe way is slow (hmSlow, hmWaysOf), never chosen here;
     // 080 D6 (the owner): when the finisher is sent because it's the only safe step, the faster way never sends it
-    const f = (finSafe ? nf : pool).filter(c => c.risk > 0 && c.risk < 0.99 && c.m >= 2 * st.m).sort((a, b) => a.stuck - b.stuck || a.risk - b.risk || (a.wait > 0) - (b.wait > 0) || b.m - a.m)[0];
-    if(f){ st.fast = out(f, away, safeOut, true); st.fast.isFast = true; st.fast.slow = {...st}; }
+    const fp = finSafe ? nf : pool, f0 = fp.filter(c => c.risk > 0 && c.risk < 0.99 && c.m >= 2 * st.m).sort((a, b) => a.stuck - b.stuck || a.risk - b.risk || (a.wait > 0) - (b.wait > 0) || b.m - a.m)[0];
+    // 135: the same ships, the hot ones sent cold, when that is less likely to strand one. Still a risk (a trip with none is the safe step's), and never
+    // a ship put in ZPME, which hardly moves the hole
+    const zp = (x) => x.mo.k === 'zpme', same = (c) => c.g.length === f0.g.length && c.g.every((x, k) => x.i === f0.g[k].i && zp(x) === zp(f0.g[k]));
+    const f = f0 && fp.filter(c => c.risk > 0 && c.stuck < f0.stuck && same(c)).sort((a, b) => a.stuck - b.stuck || a.risk - b.risk || b.m - a.m)[0] || f0;
+    if(f){ st.fast = out(f, away, safeOut, true); st.fast.isFast = true; st.fast.coldFirst = f !== f0 && !f.g.some(x => x.mo.k === 'hot'); st.fast.slow = {...st}; }
   }
   if(o && o.alts) st.alts = pool.map(c => out(c, away, safeOut, true));
   return st;
@@ -39524,7 +39528,8 @@ function hmWayHtml(w){
     + `<span class="hm-do">${hmDoHtml(w.pl, x)}</span><span class="hm-sub">${escapeHtml(hmSubTxt(w.pl, x))}</span>${hmOrderHtml(w.pl, x, true)}`
     + (x.wait ? `<span class="hm-wt">${escapeHtml(`Wait until ${new Date(x.wait).toTimeString().slice(0, 5)}`)}</span>` : '')
     + (w.pv ? `<span class="hm-pl">${escapeHtml(`About ${hmPvTxt(w.pv)} jump${w.pv.hi === 1 ? '' : 's'} · ${hmPvTimeTxt(w.pv).replace(' with polarization', '')}`)}</span>` : '')
-    + (x.isFast || x.risk > 0 ? `<span class="hm-why">${escapeHtml(hmRiskShort(x).replace(/^./, c => c.toUpperCase()))}</span>` : '') + '</button>';
+    + (x.isFast || x.risk > 0 ? `<span class="hm-why">${escapeHtml(hmRiskShort(x).replace(/^./, c => c.toUpperCase()))}</span>` : '')
+    + (x.coldFirst ? '<span class="hm-sub">Out cold first: going out hot is likelier to strand a ship.</span>' : '') + '</button>';
 }
 function hmWayAttrHtml(w){ return !w.pick ? ' data-hm="on"' : ` data-hm="${escapeHtml(w.pick.hm)}"`; }
 function hmWayCardsHtml(ws){ return ws.map(hmWayHtml).join(''); }

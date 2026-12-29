@@ -420,6 +420,41 @@ def calc103(pg, out):
     r = pg.evaluate(SWEEP081, ['U210', 'crit', [mega] * 3 + [SHIPS['phobos']], 20])['res']['pick']
     if r['risky'] or r['fail']: out.append(f'081: the look-ahead takes a faster way that meets a risky step ({r})')
 
+# ---- 135 (roadmap/mass-faster-cold-plan.md): the faster way sends its hot ships cold when that is less likely to strand one. Every faster way met
+# while following the steps shown is worked out again here from every group hmNext weighed (st.alts): the group picked by odds and mass as before 135,
+# then its own ships, each hot or cold (never put in ZPME), the least stuck that still has a risk
+COLD135 = """([sets]) => { const res = {bad: [], n: 0, cold: 0, mixed: 0, noRisk: 0, zpme: 0}, by = (a, b) => a.stuck - b.stuck || a.risk - b.risk, key = (g) => g.map(x => x.i).sort().join();
+  for(const ships of sets) for(const code of ['D364', 'D382', 'N062', 'H296']) for(const st0 of ['fresh', 'reduced', 'critical']) for(const goal of ['roll', 'crit']) for(const f of [0.95, 1.05]){
+    const h = hmHole(code), M = h.M0 * f, pl = {H: h, M0: h.M0, goal, fin: 'this', here: 'A', there: 'B', ships: ships.map(s => ({...s, modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})),
+      P: hmPoss(h.M0, st0), obs: st0, hist: [], done: '', reset: false, free: [], part: null};
+    let R = st0 === 'fresh' ? M : st0 === 'reduced' ? M * 0.33 : M * 0.08, now = Date.now();
+    for(let k = 0; k < 12; k++){
+      const s = hmNext(pl, now, {alts: true}); if(!s || s.none || s.risk >= 0.99) break;
+      if(s.fast){ res.n++; const q = s.fast, kept = (c) => c.g.some(x => pl.ships[x.i].fin), where = `${ships.map(x => x.name).join('+')} ${code} ${st0} ${goal} step ${k + 1}: ${hmShortTxt(pl, q)}`;
+        const A = s.alts.filter(c => !(kept(c) && kept(s))), was = A.filter(c => c.risk > 0 && c.risk < 0.99 && c.m >= 2 * s.m).sort((a, b) => by(a, b) || (a.wait > 0) - (b.wait > 0) || b.m - a.m)[0];
+        if(!was){ res.bad.push(`${where}: no such group without the kept finisher`); break; }
+        const inZ = (c) => c.g.filter(x => x.mo.k === 'zpme').map(x => x.i).sort().join(), same = A.filter(c => key(c.g) === key(was.g)), cool = same.filter(c => c.risk > 0 && inZ(c) === inZ(was)).sort(by)[0];
+        if(key(q.g) !== key(was.g)) res.bad.push(`${where}: other ships than before 135`);
+        if(!(q.risk > 0)) res.bad.push(`${where}: no risk at all, so not a faster way`);
+        if(inZ(q) !== inZ(was)) res.bad.push(`${where}: a ship put in ZPME`);
+        if(q.stuck > cool.stuck + 1e-12) res.bad.push(`${where}: ${q.stuck.toFixed(3)} stuck, ${cool.stuck.toFixed(3)} with the same ships colder`);
+        const ch = q.stuck < was.stuck, hot = q.g.some(x => x.mo.k === 'hot'); if(!!q.coldFirst !== (ch && !hot)) res.bad.push(`${where}: "Out cold first" ${q.coldFirst ? 'said' : 'not said'}`);
+        if(ch) res[hot ? 'mixed' : 'cold']++; if(same.some(c => c.risk === 0)) res.noRisk++; if(same.some(c => c.risk > 0 && c.stuck < cool.stuck && inZ(c) !== inZ(was))) res.zpme++; }
+      const at = Math.max(now, s.wait); R -= s.m; if(R <= 0) break; now = at + 60e3; hmApply(pl, s, hmSt(M, R), at); if(pl.done) break;
+    } }
+  return res; }"""
+# the owner's example: a D382 at less than 50%, Roll, a Megathron and an Onyx finisher: out cold, about 1 in 131 stuck (hot: about 1 in 8)
+EX135 = """([mega, onyx]) => { const h = hmHole('D382'), pl = {H: h, M0: h.M0, goal: 'roll', fin: 'this', here: 'A', there: 'B', ships: [mega, {...onyx, fin: true}].map(s => ({...s, modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})),
+    P: hmPoss(h.M0, 'reduced'), obs: 'reduced', hist: [], done: '', reset: false, free: [], part: null}, s = hmNext(pl, Date.now()); return s.fast ? [s.fast.g.map(x => [x.i, x.mo.k]), s.fast.stuck, s.g.map(x => x.i)] : null; }"""
+
+def calc135(pg, out):
+    m, o, b = SHIPS['mega'], SHIPS['onyx'], SHIPS['bs']; fin = dict(o, fin=True)
+    r = pg.evaluate(COLD135, [[[m, fin], [m, m, fin], [m, m, m, fin], [m, o], [m, m, o], [b, o], [m, SHIPS['heron']], [o]]])
+    if r['bad']: out.append(f'135: {r["bad"][0]} ({len(r["bad"])} of {r["n"]})')
+    if not all(r[k] for k in ('cold', 'mixed', 'noRisk', 'zpme')): out.append(f'135: the sweep misses a kind of faster way: {({k: v for k, v in r.items() if k != "bad"})}')
+    e = pg.evaluate(EX135, [m, o])
+    if not e or e[0] != [[0, 'cold']] or not 0.007 < e[1] < 0.0085 or e[2] != [1]: out.append(f'135: D382 at less than 50%, a Megathron and an Onyx finisher: the faster way isn\'t the Megathron out cold ({e})')
+
 def calc_cases(pg, out, parts):
     if parts is None or 'calc' in parts:
         calc103(pg, out)
@@ -498,6 +533,7 @@ def calc_cases(pg, out, parts):
         if sl['dur'] != ['3 min', '25 min', '3 h 20 min', '1 h']: out.append(f'durations: {sl["dur"]}')
         calc072(pg, out)
         calc080(pg, out)
+        calc135(pg, out)
         calc081(pg, out)
 
 def ui_cases(b, html, out, errs, parts):
@@ -619,6 +655,8 @@ def phone_cases(b, html, out, errs, parts):
     if inside(pg): out.append('a phone: a pinned-line button runs past the panel')
     ctx.close()
 
+COLD_LINE = 'Out cold first: going out hot is likelier to strand a ship.'
+ONYX_FIT = {'v': 1, 'id': 'mf4', 'shipName': 'Onyx', 'fitName': 'Finisher', 'savedAt': '2026-11-20T00:00:00Z', 'eft': '[Onyx, Finisher]\nDamage Control II\n\n500MN Microwarpdrive II\n\nZero-Point Mass Entangler\n\nMedium Higgs Anchor I\n'}
 def fast_cases(b, html, out, errs, parts):
     if parts is not None and 'fast' not in parts: return
     ctx, pg = start(b, html, 1440, errs)
@@ -655,6 +693,18 @@ def fast_cases(b, html, out, errs, parts):
     d16 = pg.evaluate("""() => { const H = hmState(), st = H.step, now = Date.now(); if(!st || !st.fast) return null;
       return [!!hmWaysOf(H.pl, st, H, now), !!hmWaysOf(H.pl, st, {pv: {lo: 1, hi: 1, tlo: 60e3, thi: 60e3, cap: false}}, now), hmFaster({lo: 3, hi: 5, thi: 9e5, cap: false}, {lo: 3, hi: 5, thi: 9e5, cap: false})]; }""")
     if d16 != [True, False, False]: out.append(f'D16: the faster way offered when it isn\'t faster: {d16}')
+    if any(COLD_LINE in w['t'] for w in ws): out.append(f'135: "Out cold first" on a faster way that was already the least stuck: {ws}')
+    ctx.close()
+    # 135: a D382 at less than 50%, Roll, the Megathron and an Onyx finisher: the faster card goes out cold and says why, in use too; the safe one never
+    ctx, pg = start(b, html, 1440, errs)
+    pg.evaluate("(f) => { const s = JSON.parse(localStorage.getItem('dscanMyShips')); s.fits.push(f); localStorage.setItem('dscanMyShips', JSON.stringify(s)); }", ONYX_FIT)
+    pg.reload(); pg.wait_for_timeout(300); pg.evaluate("switchTab('wh')"); pg.wait_for_timeout(200)
+    ids = pg.evaluate(SEED); pg.evaluate("whPaint(true)"); pg.click('[data-wh-pop="mass"]'); pg.wait_for_timeout(200)
+    setup_run(pg, ids, 'd', 'roll', ('mf1', 'mf4'), (1,))
+    for on in (False, True):
+        ws = pg.evaluate(W)
+        if len(ws) != 2 or not re.search(r'Megathron ?OUT ?COLD', ws[1]['t'], re.I) or ws[1]['on'] != on or COLD_LINE not in ws[1]['t'] or COLD_LINE in ws[0]['t']: out.append(f'135: the faster card, {"in use" if on else "offered"}: {ws}'); break
+        if not on: pg.click('.hm-pop .hm-way[data-hm="fast"]'); pg.wait_for_timeout(300)
     ctx.close()
 
 CLICK = "(s) => { const e = document.querySelector(s); if(!e) return 'missing'; if(e.disabled) return 'disabled'; e.click(); return 'ok'; }"
@@ -1296,7 +1346,14 @@ MUTANTS = [
     # 080
     ('the finisher not sent when it is the only safe step (080, D1)', "pool = pl.obs === 'critical' || !nf.length || finSafe || hmFinLess(C, nf, 0.5) ? C : nf;", "pool = pl.obs === 'critical' || !nf.length || hmFinLess(C, nf, 0.5) ? C : nf;", ('calc',)),
     ('two finishers sent together, heaviest first (080, D2)', "const fk = finSafe ? 'fn' : 'fin';", "const fk = 'fin';", ('calc',)),
-    ('the faster way sending the finisher (080, D6)', "const f = (finSafe ? nf : pool).filter(", "const f = pool.filter(", ('calc',)),
+    ('the faster way sending the finisher (080, D6)', "const fp = finSafe ? nf : pool, f0 =", "const fp = pool, f0 =", ('calc',)),
+    # 135
+    ('the faster way kept hot (135)', "same(c)).sort((a, b) => a.stuck - b.stuck || a.risk - b.risk || b.m - a.m)[0] || f0;", "false)[0] || f0;", ('calc',)),
+    ('a faster way with no risk at all (135)', "fp.filter(c => c.risk > 0 && c.stuck < f0.stuck && same(c))", "fp.filter(c => c.stuck < f0.stuck && same(c))", ('calc',)),
+    ('a ship put in ZPME for the faster way (135)', "x.i === f0.g[k].i && zp(x) === zp(f0.g[k]));", "x.i === f0.g[k].i);", ('calc',)),
+    ('"Out cold first" with a ship still going hot (135)', "st.fast.coldFirst = f !== f0 && !f.g.some(x => x.mo.k === 'hot');", "st.fast.coldFirst = f !== f0;", ('calc',)),
+    ('"Out cold first" on every faster way (135)', "    + (x.coldFirst ? '<span", "    + (x.isFast ? '<span", ('fast',)),
+    ('no reason on the faster card (135)', "    + (x.coldFirst ? '<span", "    + (false ? '<span", ('fast',)),
     ('no polarization', "return t && now - t < WH_MASS_POL_MS ? t + WH_MASS_POL_MS : 0;", "return 0;", ('calc',)),
     ('an impossible answer kept', "  if(!P.length && obs !== 'gone'){ P = hmPoss(pl.M0, obs); pl.reset = true; }", "", ('calc',)),
     ('the risk by the smallest left only', "function hmShare(P, m){ return P.length ? hmLe(P, m) / P.length : 0; }", "function hmShare(P, m){ return P.length && P[0][1] <= m ? 1 : 0; }", ('calc',)),
@@ -1308,7 +1365,7 @@ MUTANTS = [
     ('a K162\'s far side with K162 in its list', "(noK162 ? '' : o('K162',", "(false ? '' : o('K162',", ('ui',)),
     ('Start over without its question', "else if(d.hm === 'reset'){ if(H.pl && H.pl.hist.length && !H.pl.done){ H.rs = true; H.delAsk = null; } else hmReset(); }", "else if(d.hm === 'reset') hmReset();", ('ui',)),
     ('the rows not kept', "function hmSave(){ try{ localStorage.setItem(WH_MASS_KEY,", "function hmSave(){ try{ if(0) localStorage.setItem(WH_MASS_KEY,", ('ui',)),
-    ('the faster jump chosen for you', "if(f){ st.fast = out(f, away, safeOut, true); st.fast.isFast = true; st.fast.slow = {...st}; }", "if(f) return out(f, away, safeOut, true);", ('calc',)),
+    ('the faster jump chosen for you', "if(f){ st.fast = out(f, away, safeOut, true); st.fast.isFast = true; st.fast.coldFirst = f !== f0 && !f.g.some(x => x.mo.k === 'hot'); st.fast.slow = {...st}; }", "if(f) return out(f, away, safeOut, true);", ('calc',)),
     ('the time without polarization', "const at = Math.max(now, st.wait);", "const at = now;", ('calc',)),
     ('no faster way beside a safe step (078)', "if(st.fast){ const pf = hmPreview(pl, true);", "if(false){ const pf = hmPreview(pl, true);", ('fast',)),
     ('the faster way offered when it isn\'t faster (078, D16)', "function hmFaster(f, s){ return !!(", "function hmFaster(f, s){ return true || !!(", ('fast',)),
@@ -1393,7 +1450,7 @@ if __name__ == '__main__':
         b = p.chromium.launch()
         out, errs = cases(b, HTML)
         for o in out: check(False, o)
-        check(not out, 'the steps (crit, roll, both sides, the risk, the finisher, polarization, words, a slow plan\'s faster jump, the time), fits\' and hulls\' masses, the panel, + Add\'s Linked to, a phone; 072: the odds split, stuck first, the safe mass, + Finisher, saved runs, WH-01, a ship lost; 078: the gauge, the ways, the answers, More…; 080: the finisher sent when it\'s the only safe step')
+        check(not out, 'the steps (crit, roll, both sides, the risk, the finisher, polarization, words, a slow plan\'s faster jump, the time), fits\' and hulls\' masses, the panel, + Add\'s Linked to, a phone; 072: the odds split, stuck first, the safe mass, + Finisher, saved runs, WH-01, a ship lost; 078: the gauge, the ways, the answers, More…; 080: the finisher sent when it\'s the only safe step; 135: the faster way out cold first')
         check(not errs, f'no page errors {errs[:3]}')
         for name, old, new, parts in MUTANTS:
             if PAGE.count(old) != 1: check(False, f'mutant "{name}": its line isn\'t in the page once'); continue
