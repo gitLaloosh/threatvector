@@ -11,7 +11,7 @@
   * New Run's setup and an open run unchanged by the sheet; its button (Fresh; the connection kept only when it has that type; an open run only shown);
     the sheet follows New Run's type when that changes; Mass in a connection's menu always opens New Run; the arrow keys go through the three tabs;
   * the types list for a C2, a highsec system, with a connection picked (a K162; no type) and with nothing mapped, worked out here from the data blocks;
-    it follows the system in focus; All types on at first, off on a phone; mutants; no page errors.
+    it follows the system in focus; Show all is off at first in both tabs and one switch for both: off, only the possible types and none faded; mutants; no page errors.
 """
 import sys, os, re, json, random, tempfile
 from playwright.sync_api import sync_playwright
@@ -140,7 +140,7 @@ def want_types(D, r, mine, fr='', theirs=(), k162=False, need=305000, all_on=Fal
     for c in fit:
         if r and not k162 and has(c, r) and (not fr or D['type'][c] == fr): o[c] = how(c, r, mine)
         if r and D['type'][c] == r and (not fr or has(c, fr)): i[c] = how(c, fr, theirs)
-    if not all_on: return sorted([(c, 'out', *v) for c, v in o.items()] + [(c, 'in', *v) for c, v in i.items()])
+    if not all_on: return sorted([(c, 'out', *v) for c, v in o.items() if not v[1]] + [(c, 'in', *v) for c, v in i.items() if not v[1]])
     L = []   # each code once: a type that can be both (from a class to the same class) by the likelier way: a static, then a wandering one, then "not this one"
     for c in fit:
         ways = sorted([(0 if v[0] else 2 if v[1] else 1, n, w, *v) for n, (w, d) in enumerate((('out', o), ('in', i))) if c in d for v in [d[c]]])
@@ -153,7 +153,7 @@ SEED = """() => { const T = whTable(), g = itGraphGet(), J = (k, n) => { let s =
   whSeen(p.c2, t0, false); for(const id of [p.hs, p.c5, p.c3, p.y5, p.h5]) whAddSys(id); whAddLink(p.y5, p.h5); const L = {hs: whAddLink(p.c2, p.hs), c5: whAddLink(p.c2, p.c5), c3: whAddLink(p.c2, p.c3)};
   whEndSet(L.hs, p.c2, 'ABC-123', 'B274'); whEndSet(L.c3, p.c2, 'KKK-162', 'K162'); whEndSet(L.c5, p.c2, 'DEF-456', ''); whSave(); whEndSave(); whState().drawKey = ''; whSelect(p.c2); whPaint(true); return p; }"""
 BODY = "() => { const p = document.querySelector('.hm-pop'); return p.innerText.replace(/\\s+/g, ' '); }"
-SMALL = """() => [...document.querySelectorAll('.hm-pop button, .hm-pop input:not([role=switch]), .hm-pop .hm-q1 label')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height < 43.5; }).map(e => e.textContent.trim().slice(0, 20) || e.className)"""
+SMALL = """() => [...document.querySelectorAll('.hm-pop button, .hm-pop input:not([role=switch]), .hm-pop .hm-q1 label, .hm-pop .hm-tph label')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height < 43.5; }).map(e => e.textContent.trim().slice(0, 20) || e.className)"""
 WIDE = "() => { const p = document.querySelector('.hm-pop'); return Math.max(document.documentElement.scrollWidth - innerWidth, p.scrollWidth - p.clientWidth, ...[...p.querySelectorAll('.hm-qs *, .hm-tp *')].map(e => Math.round(e.getBoundingClientRect().right - p.getBoundingClientRect().right))); }"
 RUN = "() => { const H = hmState(); return JSON.stringify([H.ty, H.st, H.goal, H.ships, H.link && whLinkKey(H.link.a, H.link.b), !!H.pl, H.run && H.run.log.length]); }"
 def start(b, html, w, errs, h=900):
@@ -194,6 +194,8 @@ def cases(b, html, parts=('numbers', 'scenes', 'pass', 'keep', 'types', 'phone')
     if 'types' in parts:   # nothing mapped yet: no class to go by
         opened(pg)
         if 'isn’t known, so no types can be picked out' not in ev(BODY): out.append('nothing mapped: the types list should say the class isn\'t known')
+        if ev(LIST): out.append('nothing mapped, Show all off: no types')
+        pg.click('.hm-pop [data-hm-tpa]'); pg.wait_for_timeout(80)
         if [tuple(x) for x in ev(LIST)] != want_types(D, '', [], all_on=True): out.append('nothing mapped: every type a battleship fits, none faded')
         ev("() => whPopClose()")
     ids = ev(SEED); pg.wait_for_timeout(150)
@@ -275,8 +277,15 @@ def cases(b, html, parts=('numbers', 'scenes', 'pass', 'keep', 'types', 'phone')
             g = got()
             if g != want: out.append(f'{t}: {len(g)} types shown, {len(want)} expected, e.g. {[x for x in set(g) ^ set(want)][:4]}')
         opened(pg); clear = "() => { const H = hmState(); H.link = null; H.ty = ''; H.tpAll = undefined; H.tpOpen = undefined; hmPaint(); }"; ev(clear)   # opening picks a connection
-        if ev("() => document.querySelector('[data-hm-tpa]').getAttribute('aria-pressed')") != 'true': out.append('All types should be on at first at 1440 px')
-        same('a C2, all types', want_types(D, 'c2', mine, all_on=True)); pg.click('[data-hm-tpa]'); pg.wait_for_timeout(80); same('a C2', want_types(D, 'c2', mine))
+        tpa = pg.locator('.hm-pop [data-hm-tpa]')
+        if tpa.is_checked(): out.append('Show all should be off at first at 1440 px')
+        same('a C2', want_types(D, 'c2', mine)); tpa.click(); pg.wait_for_timeout(80); same('a C2, Show all', want_types(D, 'c2', mine, all_on=True))
+        if not tpa.is_checked() or not ev("() => document.activeElement.matches('[data-hm-tpa]')"): out.append('Show all: a press turns it on and keeps the focus')
+        pg.click('[data-hm-tab="run"]'); pg.wait_for_timeout(80)
+        if not tpa.is_checked(): out.append('Show all should be one switch for both tabs')
+        tpa.click(); pg.click('[data-hm-tab="sheet"]'); pg.wait_for_timeout(80); same('a C2, Show all off again from New Run', want_types(D, 'c2', mine))
+        y = ev("() => ['.hm-tph label', '.hm-tpr'].map(q => document.querySelector('.hm-pop ' + q).getBoundingClientRect().top)")
+        if y[0] >= y[1]: out.append('Show all should be above the list')
         if not any(x[2] for x in want_types(D, 'c2', mine)): out.append('the C2 of this check has no static a battleship fits: pick another')
         nm = [ev("(i) => whName(i)", ids[k]) for k in ('c2', 'hs')]
         if f'Types possible in {nm[0]} (C2)' not in ev(BODY): out.append('the types list should name the system in focus')
@@ -289,8 +298,8 @@ def cases(b, html, parts=('numbers', 'scenes', 'pass', 'keep', 'types', 'phone')
         pg.click('[data-hm-tab="run"]'); pg.wait_for_timeout(80); pick_link(pg, ids['y5'], ids['h5']); same('New Run, a hole to a C5 with the static H296', want_types(D, 'c5', D['by'][ids['y5']], 'c5', D['by'][ids['h5']], False, 0, True))
         if [x[1:] for x in got() if x[0] == 'H296'] != [('in', True, False)]: out.append(f'H296 toward a C5 that has it: {[x for x in got() if x[0] == "H296"]}')
         # New Run drawn again with a system in focus that isn't on the picked connection: nothing is said about that connection
-        ev("(i) => { whSelect(i); hmPaint(); }", ids['hs']); pg.wait_for_timeout(100); same('New Run, the focus not on the connection', want_types(D, 'hs', [], need=0, all_on=True)); ev("(i) => whSelect(i)", A)
-        ev(clear); pg.click('[data-hm-tpa]'); pg.click('[data-hm-tab="sheet"]'); pg.wait_for_timeout(80)
+        ev("(i) => { hmState().tpAll = true; whSelect(i); hmPaint(); }", ids['hs']); pg.wait_for_timeout(100); same('New Run, the focus not on the connection', want_types(D, 'hs', [], need=0, all_on=True)); ev("(i) => whSelect(i)", A)
+        ev(clear); pg.click('[data-hm-tab="sheet"]'); pg.wait_for_timeout(80)
         c = want_types(D, 'c2', mine)[0][0]; pg.click(f'.hm-pop [data-hm-tp="{c}"]'); pg.wait_for_timeout(80); s = ev("() => [hmState().qt, hmState().ty, document.querySelector('[data-hm-tpx]').getAttribute('aria-expanded'), !!document.querySelector('[data-hm-tp]')]")
         if s != [c, '', 'false', False]: out.append(f'a code pressed on the sheet: {s}')
         pg.click('[data-hm-tpx]'); pg.wait_for_timeout(80)
@@ -300,13 +309,13 @@ def cases(b, html, parts=('numbers', 'scenes', 'pass', 'keep', 'types', 'phone')
         for k, kc, k162 in (('c3', 'c3', True), ('c5', 'c5', False)):
             pick_link(pg, A, ids[k])
             for al in (True, False): ev("(v) => { hmState().tpAll = v; hmPaint(); }", al); same(f'New Run, a hole to a {kc} showing {"K162" if k162 else "no type"}{", all types" if al else ""}', want_types(D, 'c2', mine, kc, D['by'][ids[k]], k162, 0, al))
-        ev("() => { const S = hmRowShips; window.__rs = S; hmRowShips = () => [{r: {}, i: 0, s: {fin: false, modes: [{k: 'cold', m: 200000}, {k: 'hot', m: 300000}]}}]; hmPaint(); }"); same('New Run, a ship of 200,000 t at its lightest', want_types(D, 'c2', mine, 'c5', D['by'][ids['c5']], False, 200000)); ev("() => { hmRowShips = window.__rs; hmPaint(); }")
+        ev("() => { const S = hmRowShips; window.__rs = S; hmState().tpAll = true; hmRowShips = () => [{r: {}, i: 0, s: {fin: false, modes: [{k: 'cold', m: 200000}, {k: 'hot', m: 300000}]}}]; hmPaint(); }"); same('New Run, a ship of 200,000 t at its lightest', want_types(D, 'c2', mine, 'c5', D['by'][ids['c5']], False, 200000, True)); ev("() => { hmRowShips = window.__rs; hmPaint(); }")
         c = got()[0][0] if got() else ''; pg.click(f'.hm-pop [data-hm-tp="{c}"]'); pg.wait_for_timeout(80)
         if ev("() => hmState().ty") != c: out.append(f'a code pressed on New Run should be its type: {ev("() => hmState().ty")!r}')
     ctx.close()
     for w, h in ((390, 844), (360, 740)) if 'phone' in parts else ():
         ctx, pg = start(b, html, w, errs, h); ev = pg.evaluate; ids = ev(SEED); pg.wait_for_timeout(150); opened(pg); ev("() => { const H = hmState(); H.link = null; H.ty = ''; H.tpOpen = undefined; hmPaint(); }"); pg.mouse.move(2, 2)   # a code under the pointer has its hover fill
-        if ev("() => document.querySelector('[data-hm-tpa]').getAttribute('aria-pressed')") != 'false': out.append(f'{w} px: All types should be off at first')
+        if pg.locator('.hm-pop [data-hm-tpa]').is_checked(): out.append(f'{w} px: Show all should be off at first')
         g = [tuple(x) for x in ev(LIST)]
         if g != want_types(D, 'c2', D['by'][ids['c2']]): out.append(f'{w} px: the C2\'s types: {len(g)} shown, e.g. {[x for x in set(g) ^ set(want_types(D, "c2", D["by"][ids["c2"]]))][:4]}')
         if ev(SMALL) or ev(WIDE) > 0: out.append(f'{w} px, the types list: under 44 px {ev(SMALL)[:3]}, past the edge by {ev(WIDE)} px')
@@ -352,7 +361,10 @@ MUTANTS = [
     ('a K162 also listing what leads out', "    if(!k162 && whTyHas(c, f.r)", "    if(whTyHas(c, f.r)", ('types',)),
     ('the list not following the focus', "function whTyFollow(){ hmFollow(); const p", "function whTyFollow(){ const p", ('types',)),
     ('types too small for the ships listed', "return (c) => IT_WH_LIFE[c][2] >= need && !IT_WH_LIFE[c][3];", "return (c) => !IT_WH_LIFE[c][3];", ('types',)),
-    ('All types on at first on a phone', "H.tpAll === undefined ? innerWidth >= 600 : H.tpAll", "H.tpAll === undefined ? true : H.tpAll", ('phone',)),
+    ('Show all on at first', "return hmState().tpAll === true;", "return hmState().tpAll !== false;", ('types', 'phone')),
+    ('types not expected here in the short list', "[...M].filter(x => !x[1].less).map(", "[...M].map(", ('types',)),
+    ('Show all not turning on', "H.tpAll = t.checked; keep('hmTpa');", "keep('hmTpa');", ('types',)),
+    ('Show all under 44 px on a phone', ".hm-tph label, .hm-q1 label{min-height:44px;}", ".hm-q1 label{min-height:44px;}", ('phone',)),
     ('codes under 44 px on a phone', ".hm-tp button.wh-sc{min-height:44px; padding:0 6px;}", ".hm-tp button.wh-sc{padding:0 6px;}", ('phone',)),
 ]
 

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-29 — Mass: Show all, a switch for the hole types list</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Mass: Show all, a switch for the hole types list</h1>
+<p><span class="tag">Wormholes</span> 2026-12-29 (UTC) &middot; <code>v2026.12.29.4</code> &middot; a follow-up to build queue 136 (<code>roadmap/mass-cheat-sheet-plan.md</code>, section 3d; mockup <code>Claude outputs/show_all_mockup.html</code>)</p>
+<h2>Why</h2>
+<p>On New Run with a hole picked, the list of every type with one of them lit read as a fault: the owner's C4 has a C5 static, and H900 was faded because the hole picked led to a C2. The owner: "let's add a switch at the top that toggles between ONLY possible types and all types for both views. just call it show all. defaults to off."</p>
+<h2>What changed</h2>
+<ul>
+<li><strong>Show all</strong> at the top of the hole types list, on New Run and the Cheat Sheet, off at first. Off: only the types possible here, none faded. On: every type, the rest faded.</li>
+<li>The All types button under the list is gone. Another system's static no longer shows, faded, in the short list.</li>
+<li>One switch for both tabs, kept while the page is open. Nothing is saved.</li>
+</ul>
+<h2>Checks</h2>
+<p><code>mass_sheet_check.py</code>: off at first in both tabs and on a phone, one switch for both, the short list and the whole one against the data blocks, 44 px on a phone; 3 more mutants.</p>
+<h2>Lesson for future models</h2>
+<p>None new.</p>
+</body>
+</html>
