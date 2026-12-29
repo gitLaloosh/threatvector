@@ -21,7 +21,7 @@ All [stated] 2026-12-28:
 - **D1 Tabs** (`HM_TABS`): New Run (This Run while a run is open), Cheat Sheet, Saved Runs; the arrow keys step through them. `H.tab` memory only.
 - **D2 The sheet** (`hmSheetHtml`, `hmSheetBodyHtml`): a type box and the types list, then the type, where it leads and its total mass; the One pass row; "Fresh hole: start with"; the two Show Info columns, each with To roll and To crit; the red-edged rules; "Different ships or a used hole: New Run". The counts are `HM_SHEET` by total mass: `[hot, cold, percent, closes percent]`. Its own type (`H.qt`) never changes New Run's setup or a run. Other answers: K162, an unknown code, a hole that regains mass, 750,000 t, a hole a battleship doesn't fit (under `HM_SHEET_J`, 305,000 t a jump).
 - **D3 The types list** (`hmTypesHtml`, `hmTypeSets`), in both tabs under the type: every type by total mass, lit if it can be in the system in focus, faded if not; filled: a static of the system it leads from. A press uses it. Folded once a type is known. New Run's also uses the connection picked (its far side's class; a K162 lists only what can come from there) and leaves out types the ships are too heavy for.
-- **D4 One pass** (`HM_PASS`): a row with the page's switch, ship-count chips when a mass has two plans; shown only for a mass in `HM_PASS`; off at first, kept while the page is open.
+- **D4 One pass** (`HM_PASS`): a row with the page's switch, shown only for a mass in `HM_PASS`; off at first, kept while the page is open.
 - **D5 Phone:** the sheet fills the screen below the page's top line, which is measured (`--hmTop`); hot and cold on one line; the columns stacked; the list starts with only the possible types.
 
 ## 3a. Changed at the build review (2026-12-28; the owner: "yes")
@@ -39,6 +39,9 @@ The counts were played again with separate code at the worst allowed masses, eac
 - Mass in a connection's menu gives the sheet that hole's type too.
 - In All types a code that can both lead out and come in is lit by the likelier way.
 
+## 3c. One pass only where it gains something (2026-12-29, v2026.12.29.3)
+The owner, 2026-12-28, on an X877: "the "one pass" path is the same number of jumps but less efficient/reliable than the normal path." Nothing had compared One pass with the normal list, only its safety. Kept: 5 ships on 3,000,000 t (nobody goes twice; crits in 10 jumps instead of 12 at more than 50%; to roll it takes about as many jumps as the normal list once the HIC's are counted, 12.6 against 12.7 with a HIC moving about 131,000 t a trip, and closes less often by itself; the page says so) and 9 ships on 5,000,000 t (it can roll; the normal list only crits). Dropped: 4 ships on 2,000,000 t, 6 on 3,000,000 t, 6 on 3,300,000 t: no fewer jumps, no more often closed. The ship-count chips went with them. `mass_sheet_check.py` now refuses a One pass that gains nothing.
+
 ## 5. The numbers
 Ships of about 200,000 t cold and 300,000 t hot. Normal sheet, any number of ships:
 
@@ -50,7 +53,7 @@ Ships of about 200,000 t cold and 300,000 t hot. Normal sheet, any number of shi
 | 3,300,000 | 4 hot 2 cold | 3 hot 3 cold (56%) | 2 hot 4 cold (100%) | 6 hot (47%) | 5 hot 1 cold (99%) |
 | 5,000,000 | 14 hot, then one ship out and in cold until less than 10% | | | | |
 
-One pass:
+One pass (every plan that passed the safety check; the page has rows 2 and 5, section 3c):
 
 | Total | Ships | Out | <50% roll | <50% crit | >50% roll | >50% crit | Spare, roll |
 |---|---|---|---|---|---|---|---|

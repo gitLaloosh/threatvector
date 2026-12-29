@@ -16,5 +16,5 @@ Plan: `roadmap/mass-cheat-sheet-plan.md` (build queue 136). Mockup built 2026-12
 - 750,000 t types stay with New Run: a hole used before you came could strand you up to 38% of the time.
 
 ## One pass
-Every ship out once, then in once, cold first both ways; shown only where nobody is stuck on a fresh hole, with at least 45,000 t spare in the exact worst case and at most 0.6% stuck on a used hole. Left out: 1,000,000 t (all out at once can strand on a used hole) and 750,000 t.
+Since v2026.12.29.3 only where it also crits in fewer jumps or closes more often (the plan, section 3c). Every ship out once, then in once, cold first both ways; shown only where nobody is stuck on a fresh hole, with at least 45,000 t spare in the exact worst case and at most 0.6% stuck on a used hole. Left out: 1,000,000 t (all out at once can strand on a used hole) and 750,000 t.
 The owner's own way on a 3,000,000 t hole, 5 hot out and 5 hot in: 0.8% stuck on a fresh hole, 49% closes, about 6% at worst on a used one. Not on the sheet: the safer 5-ship plan is, though it closes less often (the owner: "yes").
