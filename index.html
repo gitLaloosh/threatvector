@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p9fs07HqhQbU2c6DfZLOJLelcPGxyjGTRNW1CHSXEIw='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aJS1tBLRRMPre8D2me702EJCwsLQuxB+k3DrN+2VKLw='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3391,6 +3391,15 @@
   .hm-runs{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:4px; font:12px/1.45 var(--sans); color:var(--text);} .hm-runs[hidden]{display:none;}
   /* 088 (roadmap/mass-saved-runs-plan.md): the panel's two tabs (the losses tabs' look, D1); Saved runs as a list like Signatures (D2-D7): its bar sticks
      at the top, a row's layout (its look is .wh-lr's, below), the chevron borderless; a finished run's pin at its end card's top right (D14) */
+  /* 136 (roadmap/mass-cheat-sheet-plan.md): the Cheat Sheet tab (cards are .hm-x) and the hole types list, codes by total mass */
+  .hm-qs{display:flex; flex-direction:column; gap:10px; font:13px/1.45 var(--sans); color:var(--text);} .hm-qs :is(h4, h5, p){margin:0;} .hm-qs h5{font:600 12px var(--sans); color:var(--text-dim);} .hm-qs p{font-size:12px; color:var(--text-dim); margin-top:4px;}
+  .hm-qh{display:flex; gap:8px; align-items:baseline; font-size:18px; color:var(--heading);} .hm-qh span{margin-left:auto; font:13px var(--mono); color:var(--text-dim);}
+  .hm-q1{display:flex; flex-direction:column; gap:8px;} .hm-pop .hm-q1.on{border-color:var(--cyan);} .hm-q1 label{display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer;} .hm-q1 b{display:block; font-size:15px; color:var(--heading);} .hm-q1 small{font-size:12px; color:var(--text-dim);}
+  .hm-qn{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px;} .hm-qg{display:grid; grid-template-columns:1fr 1fr; gap:8px;} .hm-pop .hm-qc{border-top:3px solid var(--lc);} .hm-qc h4{font:600 15px var(--sans); color:var(--lc);} .hm-qc h5{margin-top:12px;}
+  .hm-qj{display:flex; flex-direction:column; margin-top:4px; font-size:17px; line-height:1.4;} .hm-qj b{display:inline-block; min-width:26px; color:var(--heading);} .hm-qj i{font-style:normal; font-weight:600; color:var(--cyan);} .hm-qj i.h{color:var(--cap-warn);}
+  .hm-qr{border-left:3px solid var(--danger); padding:2px 0 2px 10px;} .hm-qr b{color:var(--heading);}
+  .hm-tp{display:flex; flex-direction:column; gap:8px;} .hm-tpg{display:flex; flex-direction:column; gap:5px;} .hm-tpg > b{font:600 12px var(--sans); color:var(--text);} .hm-tpr{display:grid; grid-template-columns:84px minmax(0, 1fr); gap:8px; font:12px/1.7 var(--mono); color:var(--text-dim);}
+  .hm-tp .wh-sc b{font-weight:400; font-size:11px;} .hm-tp .dim{opacity:.5;} .hm-tp .dim:hover, .hm-tp .dim:focus-visible{opacity:1;} .hm-tpf{display:flex; align-items:center; gap:8px;} .hm-tpf .dmg-chip{flex:none; min-height:32px;}
   .hm-tabs{border-bottom:1px solid var(--line); margin:-2px 0 2px;} .hm-tabs .subtab-btn{font-size:13px; margin-bottom:-1px;} .hm-tabs .it-gtag{margin-left:6px;}
   .hm-lb{position:sticky; top:-10px; z-index:1; background:var(--panel); padding:2px 0;} .hm-lb .wh-ask{flex-basis:100%;} .hm-lb input{margin:0 6px;}
   .hm-rr{display:flex; align-items:center; gap:6px; padding:4px 8px 4px 2px;} .hm-rr.cur{box-shadow:inset 0 0 0 1px var(--accent-edge);}
@@ -3554,6 +3563,10 @@
     .hm-pop .hm-f{grid-template-columns:minmax(0, 1fr);} .hm-sum button, .hm-pop .wh-acts button, .hm-pop .wh-note button, .hm-pop button.it-whp-xb, .hm-pop button.hm-way, .hm-seg button, .hm-ship .dmg-chip{min-height:44px;} .hm-ans button{min-height:48px;}
     .wh-pop.hm-pop.hm-run{max-height:90%;} .hm-wg{gap:6px;} .hm-pop button.hm-way{padding:8px;} .hm-way .hm-sub{display:none;} .hm-way .hm-do{font-size:15px;} .hm-way .hm-top{flex-wrap:wrap;} .hm-way .it-gtag{white-space:normal; max-width:100%;}   /* 078: the taller sheet during a run (D4); two ways side by side without the mass and route line */
     .hm-do{font-size:17px;}
+    /* 136: a phone's Cheat Sheet fills the screen (--hmTop: hmPaint); the type box and the types button share a row; hot and cold on one line */
+    .wh-pop.hm-pop.hm-sheet{position:fixed; inset:var(--hmTop, 8px) 0 0 0; max-height:none; z-index:60; overscroll-behavior:contain;} .hm-tpr{grid-template-columns:76px minmax(0, 1fr); gap:4px;} .hm-tpr > span:first-child{line-height:44px; font-size:11px; white-space:nowrap;} .hm-tpg{gap:0;} .hm-tpg + .hm-tpg{margin-top:6px;}
+    .hm-tpr .wh-stc{gap:0 4px;} .hm-tp button.wh-sc{min-height:44px; padding:0 6px;} .hm-tpf .dmg-chip, .hm-qn .dmg-chip, .hm-q1 label{min-height:44px;} .hm-sheet .hm-f{grid-template-columns:104px minmax(0, 1fr); gap:4px 12px; align-items:center;} .hm-sheet .hm-f .hm-qt{grid-column:1;} .hm-qt span{display:none;} .hm-qt input{font-size:16px; min-height:44px; width:100%; min-width:0; box-sizing:border-box;}
+    .hm-sheet .hm-tp{display:contents;} .hm-sheet .hm-tp > *{grid-column:1/-1;} .hm-sheet .hm-tp > button{grid-column:2; text-align:left;} .hm-qs{gap:8px;} .hm-qj{flex-direction:row; gap:16px; margin-top:2px;} .hm-qj b{min-width:0; margin-right:2px;} .hm-qs p{margin-top:2px;} .hm-qg{grid-template-columns:minmax(0, 1fr);} .hm-qc{display:grid; grid-template-columns:1fr 1fr; gap:0 12px;} .hm-qc h4{grid-column:1/-1;} .hm-qc h5{margin-top:4px;}
     .wh-ctl .wh-zoom [data-wh-z="in"], .wh-ctl .wh-zoom [data-wh-z="out"]{display:none;}   /* a phone zooms by pinching, as the Intel map */
     .wh-ctl button.wh-tb{width:44px; height:44px; min-height:44px; padding:0; justify-content:center;} .wh-ctl button.wh-tb span{display:none;} .wh-ctl button.it-gear, .wh-ctl summary.info-btn{width:44px; height:44px;}
     .wh-pop{top:auto; bottom:0; right:0; left:0; width:auto; max-height:72%; border-radius:12px 12px 0 0;}
@@ -3587,7 +3600,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.29.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.29.2</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4086,7 +4099,9 @@ const CARD_INFO = {
   "[In, out, hot, cold] Out is toward the side you don’t finish on; in, toward the side you do. Hot: the MWD (or AB) on as you press jump; cold: off. Ships jumping together are one jump. + Finisher adds a light ship, kept until it’s needed.",
   "[Safety] Only a jump that leaves everyone on your side may close the hole; otherwise you see the odds of a ship stuck or, for a crit, of closing on the way home. No ship jumps the same way twice within 5 minutes.",
   "[Ship lost] If it jumped, answer first; its pod can get a jump home.",
-  "[Saved runs] Kept in this browser until deleted; pinned first, by type.",
+  "[Cheat Sheet] Jump counts for fresh holes and battleships of about 200,000 t cold, 300,000 t hot. Percentages cover a hole within ±10% and ships within 5,000 t. One pass shows only where nobody gets stuck on a fresh hole.",
+  "[Hole types] Filled: a static of the system it leads from. Faded: not expected here.",
+  "[Saved Runs] Kept in this browser until deleted; pinned first, by type.",
   "[For reference] Nothing is sent to EVE. Answers set the connection’s Mass."
  ]
 };
@@ -4493,7 +4508,7 @@ const ERROR_CODES = {
   "title": "A Mass run couldn't be saved",
   "where": "{card:whmap} tab, the Mass panel (Crit or roll a hole)",
   "trigger": "An answer, Undo, an added finisher or another change to a run, when the browser refused to keep it (its storage for this site is full). The run works until the page is closed.",
-  "check": "Delete a saved run you don't need in Saved runs (the open run is then saved again), or free some of this site's storage.",
+  "check": "Delete a saved run you don't need in Saved Runs (the open run is then saved again), or free some of this site's storage.",
   "why": "The owner lost a run to the browser's Back button, so runs are saved, and asked for a warning that stands out when storage is full. INTEL-11 is the same kind of error shown as amber text; this one is a red box inside the run's pinned line, since losing a run mid-roll costs more.",
   "since": "2026-11-25 (v2026.11.25.1)",
   "doc": "2026-11-25_hole-mass-runs.html"
@@ -39288,7 +39303,7 @@ function hmIconsHtml(pl){
       + hmIconHtml('Ship lost', 'the steps carry on with the rest', 'lost', {hm: 'lf'}, pl.ships.some(x => !x.lost), !!H.lostF) : '')
     + hmIconHtml('Change ships or goal', '', 'edit', {hm: 'edit'}, true)
     + (live ? hmIconHtml('Start over', 'the steps so far are forgotten', 'reset', {hm: 'reset'}, !!pl.hist.length)
-      + (r ? hmIconHtml(r.pin ? 'Unpin this run' : 'Pin this run', r.pin ? '' : 'keep it at the top of Saved runs', 'pin', {'hm-pin': r.id, 'aria-pressed': String(!!r.pin)}, true, !!r.pin) : '') : '');   // D15: a finished run's pin is on its end card
+      + (r ? hmIconHtml(r.pin ? 'Unpin this run' : 'Pin this run', r.pin ? '' : 'keep it at the top of Saved Runs', 'pin', {'hm-pin': r.id, 'aria-pressed': String(!!r.pin)}, true, !!r.pin) : '') : '');   // D15: a finished run's pin is on its end card
 }
 // one of the run's icons: its name is its label (the checks press it by name), the hover adds what it does; on: cyan while its form is open or pinned
 function hmIconHtml(name, what, ic, at, ok, on){
@@ -39300,7 +39315,7 @@ function hmAttrsHtml(at){ return Object.entries(at).map(([k, v]) => ` ${escapeHt
 function hmTypeBoxHtml(n, l, lt, o){
   if(hmPicking()) return '';   // 085 (D4)
   const lab = l && !lt.code ? `K162: what’s the type on the other side (${whName(o)})?` : 'Type';
-  return `<span class="wh-ty wide"><input type="text" data-hm="ty" value="${escapeHtml(hmState().ty)}" placeholder="${escapeHtml(lab)}" aria-label="${escapeHtml(lab)}" maxlength="4" spellcheck="false" autocapitalize="characters" list="whMassTyDl"><datalist id="whMassTyDl">${whTyOptsHtml(n, !!(l && !lt.code))}</datalist></span>`;
+  return `<span class="wh-ty wide"><input type="text" data-hm="ty" value="${escapeHtml(hmState().ty)}" placeholder="${escapeHtml(lab)}" aria-label="${escapeHtml(lab)}" maxlength="4" spellcheck="false" autocapitalize="characters" list="whMassTyDl"><datalist id="whMassTyDl">${whTyOptsHtml(n, !!(l && !lt.code))}</datalist></span>` + hmTypesHtml();
 }
 function hmActsHtml(h){
   const H = hmState(), ready = H.ships.map(hmShipOf), ok = ready.some(s => s && !s.bad), wait = H.ships.some((r, i) => !ready[i] && (r.fit || String(r.hull || '').trim()));
@@ -39310,7 +39325,8 @@ function hmActsHtml(h){
 function hmAddBtnHtml(){ return hmState().ships.length < WH_MASS_MAX ? '<button type="button" data-hm="add">+ Ship</button>' : ''; }   // while there's room for one more
 function hmPanelHtml(){
   const H = hmState(), n = whFocus(), l = H.link, lt = l ? hmLinkType(l, n) : null, o = l ? (l.a === n ? l.b : l.a) : null, h = hmHole(H.ty);
-  if(H.tab === 'saved') return hmHeadHtml() + hmTabsHtml() + hmSavedHtml();   // 088 (D1): the second tab is only the saved runs
+  if(H.tab === 'saved') return hmHeadHtml() + hmTabsHtml() + hmSavedHtml();   // 088 (D1): that tab is only the saved runs
+  if(H.tab === 'sheet') return hmHeadHtml() + hmTabsHtml() + hmSheetHtml();   // 136
   if(H.pl) return hmHeadHtml() + hmTabsHtml() + hmSumHtml(H.pl) + hmAddFHtml() + hmLostHtml() + `<div class="hm-steps" aria-live="polite">${hmStepsHtml()}</div>` + (H.pl.done ? '' : hmBotHtml());   // steps under way: the setup folds to one line pinned at the top
   return hmHeadHtml() + hmTabsHtml() + hmErrHtml() + `<div class="wh-addf hm-f"><label class="wh-lnk wide">Hole <select data-hm="link" aria-label="Hole">${hmLinksHtml(n)}</select></label>`
     + (!l || !lt.code ? hmTypeBoxHtml(n, l, lt, o) : '')
@@ -39358,9 +39374,10 @@ function hmLostHtml(){
 // 088 (D1, the owner): the page's underline tabs (the
 // Fit Analyzer's losses tabs) under the heading; the first reads This run while a run is open or being changed (the build review, R4); kept in
 // memory only (D10). ←/→ move between them (whWire's keydown), as the profile's tablist
+const HM_TABS = ['run', 'sheet', 'saved'];   // 136: in order; each word of a tab's name starts with a capital (the owner)
 function hmTabsHtml(){
-  const H = hmState(), n = hmRunsRead().length, t = H.tab === 'saved' ? 'saved' : 'run';
-  return '<div class="subtabs-list hm-tabs" role="tablist" aria-label="Crit or roll a hole">' + hmTabHtml('run', H.pl || H.prev ? 'This run' : 'New run', 0, t) + hmTabHtml('saved', 'Saved runs', n, t) + '</div>';
+  const H = hmState(), n = hmRunsRead().length, t = HM_TABS.includes(H.tab) ? H.tab : 'run';
+  return '<div class="subtabs-list hm-tabs" role="tablist" aria-label="Crit or roll a hole">' + hmTabHtml('run', H.pl || H.prev ? 'This Run' : 'New Run', 0, t) + hmTabHtml('sheet', 'Cheat Sheet', 0, t) + hmTabHtml('saved', 'Saved Runs', n, t) + '</div>';
 }
 function hmTabHtml(k, lab, cnt, t){
   return `<button type="button" class="${escapeHtml(t === k ? 'subtab-btn active' : 'subtab-btn')}" role="tab" id="${escapeHtml('hmTab-' + k)}" aria-selected="${escapeHtml(String(t === k))}" tabindex="${escapeHtml(t === k ? '0' : '-1')}" data-hm-tab="${escapeHtml(k)}">${escapeHtml(lab)}`
@@ -39368,7 +39385,7 @@ function hmTabHtml(k, lab, cnt, t){
 }
 // 088 (D13, the owner: Done and Delete at the bottom of an incomplete run too): Done closes a run under way without
 // erasing it (D17: marked closed, so the panel doesn't open it again by itself); Delete asks in the pinned line (082)
-const HM_CLOSE_TIP = 'Close this run (it stays in Saved runs; open it there to carry on) and pick the next hole';
+const HM_CLOSE_TIP = 'Close this run (it stays in Saved Runs; open it there to carry on) and pick the next hole';
 function hmBotHtml(){ return `<div class="wh-acts"><button type="button" class="mys-primary" data-hm="close" title="${escapeHtml(HM_CLOSE_TIP)}">Done</button><button type="button" data-hm="delcur">Delete this run</button></div>`; }
 function hmClose(){
   const H = hmState(), r = H.run; if(!r || !H.pl || H.pl.done) return;
@@ -39577,11 +39594,11 @@ function hmEndHtml(pl){
 // filled on; the page's own data-hm-pin
 function hmEndPinHtml(r){
   if(!r) return ''; const t = r.pin ? 'Unpin this run' : 'Pin this run';
-  return `<button type="button" class="${escapeHtml(r.pin ? 'mys-x hm-epin on' : 'mys-x hm-epin')}" data-hm-pin="${escapeHtml(r.id)}" aria-pressed="${escapeHtml(String(!!r.pin))}" title="${escapeHtml(r.pin ? 'Pinned: press to unpin' : 'Pin this run to the top of Saved runs')}" aria-label="${escapeHtml(t)}">${whLIconHtml('pin')}</button>`;
+  return `<button type="button" class="${escapeHtml(r.pin ? 'mys-x hm-epin on' : 'mys-x hm-epin')}" data-hm-pin="${escapeHtml(r.id)}" aria-pressed="${escapeHtml(String(!!r.pin))}" title="${escapeHtml(r.pin ? 'Pinned: press to unpin' : 'Pin this run to the top of Saved Runs')}" aria-label="${escapeHtml(t)}">${whLIconHtml('pin')}</button>`;
 }
 // 085 (D1, the owner; D4): the finished run closes (hmReset keeps it saved), the ships stay, no hole is picked; 088 (D10):
 // the first tab
-const HM_DONE_TIP = 'Close this run (it stays in Saved runs) and pick the next hole';
+const HM_DONE_TIP = 'Close this run (it stays in Saved Runs) and pick the next hole';
 function hmDone(){
   const H = hmState(); if(!H.pl || !H.pl.done) return;
   hmReset(); H.link = null; hmFromLink(whFocus()); H.pick = true; H.tab = 'run'; H.rx = null;
@@ -39608,11 +39625,13 @@ function hmStepsHtml(){
 }
 function hmPop(){ return whS.el ? whS.el.querySelector('.wh-pop[data-pop="mass"]') : null; }
 function hmPaint(){
-  const p = hmPop(); if(!p || p.hidden) return; const H = hmState(), y = p.scrollTop;
-  H.ansJobs = []; p.classList.toggle('hm-run', !!H.pl); p.innerHTML = hmPanelHtml(); p.scrollTop = y; hmAnsFill();   // 078: the taller phone sheet while steps show (D4); 081: the "then" lines
+  const p = hmPop(); if(!p || p.hidden) return; const H = hmState(), y = p.scrollTop, a = document.activeElement;
+  if(a && a.dataset.hmQt !== undefined && p.contains(a) && a.value.trim().toUpperCase() !== (H.qt || '')) return;   // 136: a type is being typed on the sheet; what it changes to draws
+  const sheet = H.tab === 'sheet'; p.classList.toggle('hm-sheet', sheet); if(sheet) hmSheetSync(p);   // 136
+  H.ansJobs = []; p.innerHTML = hmPanelHtml(); p.classList.toggle('hm-run', !!H.pl || !!p.querySelector('.hm-tpg')); p.scrollTop = y; hmAnsFill();   // 078: the taller phone sheet while steps show (D4), 136: or an open types list; 081: the "then" lines
   const nw = p.querySelector('.hm-now, .hm-ways'); if(nw){ const top = nw.offsetTop - 120; if(nw.offsetTop + 160 > p.scrollTop + p.clientHeight || top < p.scrollTop) p.scrollTop = Math.max(0, top); }
   clearTimeout(H.timer); H.timer = 0;   // a polarization wait: drawn again once when it's over (only while the panel is open)
-  if(H.step && !H.step.none && H.step.wait > Date.now()) H.timer = setTimeout(() => { H.timer = 0; hmPaint(); }, Math.min(H.step.wait - Date.now() + 500, 6e5));
+  if(H.tab !== 'sheet' && H.step && !H.step.none && H.step.wait > Date.now()) H.timer = setTimeout(() => { H.timer = 0; hmPaint(); }, Math.min(H.step.wait - Date.now() + 500, 6e5));
 }
 // opened on the system in focus: an unfinished saved run on one of its connections, the newest (072 decision 11); else its first connection
 // with a type, and that connection's Mass. A run on another connection isn't dropped any more: it's in Saved runs
@@ -39620,6 +39639,7 @@ function hmOpen(){
   const H = hmState(), n = whFocus(), ls = n === null ? [] : whLinksOf(n), keys = ls.map(l => whLinkKey(l.a, l.b));
   H.pick = false;   // 085: "Pick a hole" lasts while the panel stays open (the build review)
   const want = whS.hmWant && ls.includes(whS.hmWant) ? whS.hmWant : null, wk = want ? whLinkKey(want.a, want.b) : null; whS.hmWant = null;   // 095 (D4): the Mass icon in a line's menu
+  if(want){ H.tab = 'run'; H.qf = undefined; }   // 136: always that hole, whatever tab was left open, and the sheet's type too
   if(H.pl && H.run && (wk ? H.run.link === wk : !H.run.link || keys.includes(H.run.link))){ hmPaint(); return; }   // the run shown stays (a typed hole's too)
   const r = hmRunsRead().filter(x => !x.done && !x.shut && (wk ? x.link === wk : keys.includes(x.link))).sort((a, b) => (b.upd || b.made) - (a.upd || a.made))[0];
   if(r) hmRunLoad(r);
@@ -39748,7 +39768,12 @@ function hmClick(b){   // from whWire's click handler, for buttons inside the pa
   else if(d.hm === 'lf'){ H.lostF = H.lostF ? null : {i: null, pod: 'home', others: 'keep'}; H.addF = null; }   // Ship lost: "jumped" and "comes home" picked
   else if(d.hm === 'lfgo') hmLost();
   else if(d.hm === 'lfno') H.lostF = null;
-  else if(d.hmTab){ H.tab = d.hmTab === 'saved' ? 'saved' : 'run'; H.sAsk = false; }   // 088 (D1)
+  else if(d.hmTab){ H.tab = HM_TABS.includes(d.hmTab) ? d.hmTab : 'run'; H.sAsk = false; H.tpOpen = undefined; hmPop().scrollTop = 0; }   // 088 (D1)
+  else if(d.hmTp){ if(H.tab === 'sheet') H.qt = d.hmTp; else { H.ty = d.hmTp; H.prev = null; H.pl = null; H.ask = null; } H.tpOpen = false; }   // 136: a code in the types list
+  else if(d.hmTpx !== undefined) H.tpOpen = b.getAttribute('aria-expanded') !== 'true';
+  else if(d.hmTpa !== undefined) H.tpAll = !hmTypesAll();
+  else if(d.hmQn) H.qn = d.hmQn;
+  else if(d.hm === 'sheetgo') hmSheetGo();
   else if(d.hmLa) hmListAct(d.hmLa);   // 088 (D2, D5): the Saved runs bar
   else if(d.whAsk === 'hm-sdel'){ for(const id of [...H.sel]) hmRunDel(id); H.sel.clear(); H.sAsk = false; H.rs = false; H.delAsk = null; }
   else if(d.whAsk === 'hm-sdel-no') H.sAsk = false;
@@ -39764,7 +39789,7 @@ function hmClick(b){   // from whWire's click handler, for buttons inside the pa
   // 085: after Done the Hole picker; a Pin or a row's toggle keeps its own button. 088: a tab, a section heading or the bar's icon keeps its own (once
   // disabled, select-all, which comes first in the bar); the bar's question: Cancel back to Delete, Delete to select-all (none left: the tab)
   const own = d.hm === 'done' || d.hm === 'close' ? 'select[data-hm="link"]' : d.hmPin ? '[data-hm-pin="' + CSS.escape(d.hmPin) + '"]' : d.hmRx ? '[data-hm-rx="' + CSS.escape(d.hmRx) + '"]'
-    : d.hmTab ? '[data-hm-tab="' + CSS.escape(d.hmTab) + '"]' : d.hmSec ? '[data-hm-sec="' + CSS.escape(d.hmSec) + '"]' : d.hmLa ? (d.hmLa === 'del' && H.sAsk ? '[data-wh-ask="hm-sdel-no"]' : '[data-hm-la="' + CSS.escape(d.hmLa) + '"]:not(:disabled), [data-hm-lall]')
+    : d.hmTab ? '[data-hm-tab="' + CSS.escape(d.hmTab) + '"]' : d.hmTp || d.hmTpx !== undefined ? '[data-hm-tpx]' : d.hmTpa !== undefined ? '[data-hm-tpa]' : d.hmQn ? '[data-hm-qn="' + CSS.escape(d.hmQn) + '"]' : d.hm === 'sheetgo' ? '[data-hm-tab="run"]' : d.hmSec ? '[data-hm-sec="' + CSS.escape(d.hmSec) + '"]' : d.hmLa ? (d.hmLa === 'del' && H.sAsk ? '[data-wh-ask="hm-sdel-no"]' : '[data-hm-la="' + CSS.escape(d.hmLa) + '"]:not(:disabled), [data-hm-lall]')
     : d.whAsk === 'hm-sdel-no' ? '[data-hm-la="del"]' : d.whAsk === 'hm-sdel' ? (hmRunsRead().length ? '[data-hm-lall]' : '[data-hm-tab="saved"]') : '';
   const p0 = hmPop(), oi = own && p0 ? [...p0.querySelectorAll(own)].indexOf(b) : -1;
   const key = (x) => [x.dataset.hm, x.dataset.hmSet, x.dataset.v, x.dataset.hmFin].join('|'), k0 = key(b); hmPaint();
@@ -39782,6 +39807,113 @@ function hmListAct(a){
   else if(a === 'pin'){ const all = ids.every(id => runs.find(r => r.id === id).pin); for(const id of ids) if(!!runs.find(r => r.id === id).pin === all) hmRunPin(id); }
   else if(a === 'del'){ if(ids.length) H.sAsk = !H.sAsk; }
 }
+// ==== 136 (roadmap/mass-cheat-sheet-plan.md): the Cheat Sheet tab: jump counts for a fresh hole, and the hole types that can be in the system in focus.
+// Counts by the type's total mass, for any number of battleships of about 200,000 t cold and 300,000 t hot (mass_sheet_check.py plays them): [hot jumps,
+// cold jumps, % that closes (roll) or ends critical (crit), % that closes (crit)]. Never change a count or a percentage by hand: change it, then run that
+// check and roadmap/mass-cheat-sheet-mockup/one_pass_check.py, and take the percentages from them. start: a fresh hole; yes / no: Show Info then says
+// less / more than 50%
+const HM_SHEET = {"1000000": {"start": [1, 1], "roll": {"yes": [1, 1, 100], "no": [2, 0, 95]}, "crit": {"yes": [0, 2, 93, 5], "no": [1, 1, 99, 0]}}, "2000000": {"start": [2, 2], "roll": {"yes": [2, 2, 100], "no": [4, 0, 95]}, "crit": {"yes": [0, 4, 93, 5], "no": [2, 2, 99, 0]}}, "3000000": {"start": [3, 3], "roll": {"yes": [2, 4, 66], "no": [5, 1, 66]}, "crit": {"yes": [4, 0, 95, 3], "no": [4, 2, 100, 0]}}, "3300000": {"start": [4, 2], "roll": {"yes": [3, 3, 56], "no": [6, 0, 47]}, "crit": {"yes": [2, 4, 100, 0], "no": [5, 1, 99, 0]}}, "5000000": {"start": [14, 0]}};
+// One pass: every ship out once, then in once, by total mass and number of ships; only where nobody gets stuck on a fresh hole. Cold first both ways
+const HM_PASS = {"2000000": {"4": {"start": [2, 2], "roll": {"yes": [1, 3, 50], "no": [4, 0, 96]}, "crit": {"yes": [0, 4, 94, 4], "no": [2, 2, 99, 0]}}}, "3000000": {"5": {"start": [5, 0], "roll": {"yes": [3, 2, 33], "no": [5, 0, 0]}, "crit": {"yes": [2, 3, 96, 3], "no": [5, 0, 99, 0]}}, "6": {"start": [3, 3], "roll": {"yes": [1, 5, 34], "no": [5, 1, 67]}, "crit": {"yes": [0, 6, 94, 4], "no": [4, 2, 100, 0]}}}, "3300000": {"6": {"start": [4, 2], "roll": {"yes": [3, 3, 57], "no": [6, 0, 47]}, "crit": {"yes": [1, 5, 100, 0], "no": [5, 1, 99, 0]}}}, "5000000": {"9": {"start": [6, 3], "roll": {"yes": [5, 4, 66], "no": [9, 0, 43]}, "crit": {"yes": [2, 7, 100, 0], "no": [8, 1, 97, 2]}}}};
+const HM_SHEET_J = 305000;   // the mass a jump must allow: a battleship out hot, with the sheet's 5,000 t to spare
+const HM_HIC_TIP = 'the HIC finishes: out with ZPMEs on, in hot, again until it’s gone.';
+// the sheet takes New Run's type (an open run's hole) whenever that has changed since it last did; a type picked on the sheet stays until then. A phone's
+// sheet starts under the page's top line while that is on the screen
+function hmSheetSync(p){
+  const H = hmState(), c = H.pl ? H.pl.H.code : H.ty || '', g = document.getElementById('bgGauge');
+  if(H.qf !== c){ H.qf = c; H.qt = c; H.tpOpen = undefined; }
+  p.style.setProperty('--hmTop', Math.round(Math.max(8, Math.min(96, g ? g.getBoundingClientRect().bottom + 6 : 8))) + 'px');
+}
+function hmSheetGo(){   // to New Run with the sheet's type, fresh. New Run already on that type is left as it is: its connection, and what Show Info said. A run open or being changed is only shown
+  const H = hmState();
+  if(!H.pl && !H.prev){ if(H.ty !== H.qt){ H.link = null; H.ty = H.qt; H.st = 'fresh'; } H.pick = false; H.ask = null; }
+  H.tab = 'run'; H.tpOpen = undefined; hmPop().scrollTop = 0;
+}
+function hmFollow(){   // the system in focus changed while the sheet shows: its types list follows (not while its type box is in use). New Run's comes along at its next redraw
+  const p = hmPop(), H = whS.hm; if(!p || p.hidden || !H || H.tab !== 'sheet') return;
+  const f = whTyFocus(), a = document.activeElement; if(H.tpKey === f.r + '|' + f.name || (a && a.dataset.hmQt !== undefined && p.contains(a))) return;
+  hmPaint();
+}
+// ---- the types list
+function hmTypesAll(){ const H = hmState(); return H.tpAll === undefined ? innerWidth >= 600 : H.tpAll; }   // a phone starts with only the possible ones
+// the types possible in the system in focus: out (it shows the code: leads out of here) and inn (it shows K162: what it is on the far side), code -> {st: a
+// static of the system it leads from, less: a static of other systems of that class, not this one}. New Run's connection narrows both by its far side
+function hmTypeSets(){
+  const H = hmState(), n = whFocus(), f = whTyFocus(), l = H.tab !== 'sheet' && H.link && (H.link.a === n || H.link.b === n) ? H.link : null, far = l ? (l.a === n ? l.b : l.a) : null, fr = far === null ? '' : whTyRowOf(far), k162 = !!(l && hmLinkType(l, n).k162);
+  const codes = (id) => id === null || id === undefined ? [] : whStcOf(id).codes.split(' ').filter(Boolean), mine = codes(n), theirs = codes(far), out = new Map(), inn = new Map();
+  const how = (c, r, own) => ({st: own.includes(c), less: own.length > 0 && !own.includes(c) && whTyIsStat(c, r)});
+  if(f.r) for(const c of Object.keys(IT_WH_LIFE)){
+    if(!k162 && whTyHas(c, f.r) && (!fr || IT_WH_TYPE[c] === fr)) out.set(c, how(c, f.r, mine));
+    if(IT_WH_TYPE[c] === f.r && (!fr || whTyHas(c, fr))) inn.set(c, how(c, fr, theirs));
+  }
+  return {f, far, fr, k162, out, inn, me: f.name, them: far === null ? '' : whName(far)};
+}
+// one code: dir 'out' names where it leads, 'in' where it comes from
+function hmTypeChipHtml(c, dir, o, S){
+  const H = hmState(), src = whTySrc(c).map(x => x.replace(/^(c\d)s$/, '$1')).filter((x, i, a) => a.indexOf(x) === i), any = whTyAny(c), from = S.fr && dir === 'in' ? [S.fr] : src, lab = (xs) => xs.map(x => whTyLab(x)[0]).join('/') || '?';
+  const k = dir === 'out' ? IT_WH_TYPE[c] : from.length === 1 ? from[0] : 'x', to = dir === 'out' ? '→ ' + itWhDestTxt(c)[0] : '← ' + (any && !(S.fr && dir === 'in') ? 'any' : lab(from));
+  const t = `${c}: ${any ? 'any class' : lab(src)} → ${itWhDestTxt(c)[0]}${o.st ? ` · a static of ${dir === 'out' ? S.me : S.them}` : ''}${o.less ? ' · a static of other systems of this class, not this one' : ''}${whStcLifeTxt(c)}`;
+  return `<button type="button" class="${escapeHtml(['wh-sc', o.st ? '' : 'wh-ty-wd', whTyKind(k), o.dim ? 'dim' : ''].filter(Boolean).join(' '))}" data-hm-tp="${escapeHtml(c)}" aria-pressed="${escapeHtml(String((H.tab === 'sheet' ? H.qt : H.ty) === c))}" title="${escapeHtml(t)}">${escapeHtml(c)} <b>${escapeHtml(to)}</b></button>`;
+}
+function hmTypeRowsHtml(L, S){   // [code, dir, how]: a row for each total mass; a static first, the faded last
+  const by = new Map(), rk = (o) => o.no ? 3 : o.st ? 0 : o.less ? 2 : 1; for(const x of L){ const m = IT_WH_LIFE[x[0]][1]; if(!by.has(m)) by.set(m, []); by.get(m).push(x); }
+  return [...by].sort((a, b) => a[0] - b[0]).map(([m, xs]) => `<div class="hm-tpr"><span>${escapeHtml(hmT(m))}</span><span class="wh-stc">${hmTypeChipsHtml(xs.sort((a, b) => rk(a[2]) - rk(b[2]) || a[0].localeCompare(b[0])), S)}</span></div>`).join('');
+}
+function hmTypeChipsHtml(xs, S){ return xs.map(([c, dir, o]) => hmTypeChipHtml(c, dir, o, S)).join(''); }
+// a type the ships fit through: the sheet's battleship, or New Run's heaviest ship at its lightest (a finisher aside); one that regains mass is left out
+function hmTypeFits(){
+  const A = hmState().tab === 'sheet' ? [] : hmRowShips().map(x => x.s), B = A.filter(x => !x.fin), need = hmState().tab === 'sheet' ? HM_SHEET_J : (B.length ? B : A).reduce((a, x) => Math.max(a, Math.min(...x.modes.map(m => m.m))), 0);
+  return (c) => IT_WH_LIFE[c][2] >= need && !IT_WH_LIFE[c][3];
+}
+function hmTypeGroupHtml(title, M, dir, S){
+  const fit = hmTypeFits(), L = [...M].map(([c, o]) => [c, dir, {...o, dim: o.less}]), ok = L.filter(x => fit(x[0])), n = L.length - ok.length, who = hmState().tab === 'sheet' ? 'a battleship' : 'these ships';
+  return `<div class="hm-tpg"><b>${escapeHtml(title)}</b>` + (ok.length ? hmTypeRowsHtml(ok, S) : `<span class="wh-note">${escapeHtml(`None ${who} can jump through.`)}</span>`) + (n ? `<span class="wh-note">${escapeHtml(`${n}${ok.length ? ' more' : ''} too small for ${who}, or regaining mass.`)}</span>` : '') + '</div>';
+}
+function hmTypesHtml(){
+  const H = hmState(), S = hmTypeSets(), all = hmTypesAll(), op = H.tpOpen === undefined ? !hmHole(H.tab === 'sheet' ? H.qt : H.ty) : H.tpOpen; H.tpKey = S.f.r + '|' + S.f.name;
+  return `<div class="hm-tp wide"><button type="button" class="it-whp-xb wh-sect" data-hm-tpx aria-expanded="${escapeHtml(String(op))}">${IT_CHEV}${escapeHtml(S.f.r ? `${all ? 'Hole types, lit if possible in' : 'Types possible in'} ${S.me} (${whTyLab(S.f.r)[0]})` : 'Hole types')}</button>` + (op ? hmTypeListHtml(S, all) : '') + '</div>';
+}
+function hmTypeListHtml(S, all){   // all: each code once, by the likelier of its two ways (a type from a class to the same class has both)
+  const r = S.f.r, them = S.them + (S.fr ? ` (${whTyLab(S.fr)[0]})` : ''), fit = hmTypeFits();
+  return (r ? '' : '<span class="wh-note">The class of the system in focus isn’t known, so no types can be picked out.</span>')
+    + (all ? `<div class="hm-tpg">${hmTypeRowsHtml(Object.keys(IT_WH_LIFE).filter(fit).map(c => { const a = S.out.get(c), b = S.inn.get(c), rk = (o) => o.st ? 0 : o.less ? 2 : 1, inn = !!b && (!a || rk(b) < rk(a)), o = inn ? b : a; return [c, inn ? 'in' : 'out', o ? {...o, dim: o.less} : {dim: !!r, no: true}]; }), S)}</div>`
+      : r ? (S.k162 ? '' : hmTypeGroupHtml(them ? `It shows a code: ${S.me} → ${them}` : 'It shows a code: leads out of here', S.out, 'out', S)) + hmTypeGroupHtml(them ? `It shows K162: comes from ${them}` : 'It shows K162: what it is on the far side', S.inn, 'in', S) : '')
+    + `<div class="hm-tpf"><button type="button" class="dmg-chip" data-hm-tpa aria-pressed="${escapeHtml(String(all))}">All types</button>` + (r ? `<span class="wh-note">${escapeHtml(`Filled: a static of the system it leads from · faded: ${all ? 'not expected here' : 'a static of other systems of that class'}`)}</span>` : '') + '</div>';
+}
+// ---- the sheet
+function hmQjHtml(q){ return '<div class="hm-qj">' + (q[0] ? `<span><b>${Number(q[0])}</b> <i class="h">hot</i></span>` : '') + (q[1] ? `<span><b>${Number(q[1])}</b> <i>cold</i></span>` : '') + '</div>'; }
+function hmQGoalHtml(e, goal, k){
+  const q = e[goal][k], pc = (v) => v === 100 ? 'every time' : v + '%';
+  const t = goal === 'crit' ? `Crits ${pc(q[2])}${q[3] ? `, closes ${q[3]}%` : ''}` : !q[2] ? 'Crits, then HIC' : `Closes ${pc(q[2])}${q[2] < 100 ? ', else HIC' : ''}`;
+  return `<div><h5>${escapeHtml(goal === 'roll' ? 'To roll' : 'To crit')}</h5>${hmQjHtml(q)}<p>${escapeHtml(t)}</p></div>`;
+}
+function hmQColHtml(e, k, st){ return `<div class="${escapeHtml('hm-x hm-qc hm-c ' + WH_MASS_CM[st])}"><h4>${escapeHtml(WH_MASS_SAYS[st])}</h4>${hmQGoalHtml(e, 'roll', k)}${hmQGoalHtml(e, 'crit', k)}</div>`; }
+function hmQColsHtml(e, head){ return `<h5>${escapeHtml(head)}</h5><div class="hm-qg">${hmQColHtml(e, 'yes', 'reduced')}${hmQColHtml(e, 'no', 'stable')}</div><div class="wh-note">Still less than 50%? Use New Run.</div>`; }
+function hmQPassHtml(ns, on, op){
+  return `<div class="${escapeHtml(op ? 'hm-x hm-q1 on' : 'hm-x hm-q1')}"><label><span><b>One pass</b><small>${escapeHtml(`${ns.join(' or ')} ships, each out once, then in once`)}</small></span><input type="checkbox" class="dmg-sw" role="switch" data-hm-qo${escapeHtml(op ? ' checked' : '')}></label>`
+    + (op && ns.length > 1 ? `<div class="hm-qn">${hmQShipsHtml(ns, on)}</div>` : '') + '</div>';
+}
+function hmQShipsHtml(ns, on){ return ns.map(x => `<button type="button" class="dmg-chip" data-hm-qn="${escapeHtml(x)}" aria-pressed="${escapeHtml(String(x === on))}">${escapeHtml(x)} ships</button>`).join(''); }
+function hmQStartHtml(e, n){   // n: One pass, that many ships
+  return n ? `<div class="hm-x"><h5>Fresh hole: all ${Number(n)} out</h5>${hmQjHtml(e.start)}<p>${escapeHtml(`${e.start[1] ? 'Cold first. ' : ''}Less than 50% before the last one is out? It wasn’t fresh: nobody else goes. Come in cold; to roll, the last one in goes hot.`)}</p></div>`
+    : `<div class="hm-x"><h5>Fresh hole: start with</h5>${hmQjHtml(e.start)}<p>${escapeHtml(`${e.roll ? 'Last one in goes cold. Less than 50% before these are done?' : 'Then one ship out and in cold, until it says less than 10%. Less than 50% in the first 6 jumps?'} It wasn’t fresh: use New Run.`)}</p></div>`;
+}
+function hmQGoHtml(t){ return `<div class="wh-acts"><button type="button" data-hm="sheetgo">${escapeHtml(t)}</button></div>`; }
+function hmSheetHtml(){
+  const c = hmState().qt || '';
+  return `<div class="wh-addf hm-f"><label class="wh-lnk wide hm-qt"><span>Type</span><input type="text" data-hm-qt value="${escapeHtml(c)}" placeholder="e.g. B274" aria-label="Type" maxlength="4" spellcheck="false" autocapitalize="characters"></label>${hmTypesHtml()}</div>` + hmSheetBodyHtml(c);
+}
+function hmSheetBodyHtml(c){
+  const H = hmState(), h = hmHole(c), fits = h && !h.regen && h.J >= HM_SHEET_J, e = fits ? HM_SHEET[h.M0] : null, P = e && HM_PASS[h.M0], ns = Object.keys(P || {}), op = !!(P && H.qo), on = ns.includes(H.qn) ? H.qn : ns[0], p = op ? P[on] : e;
+  if(!c) return '';
+  if(!h) return `<div class="wh-note">${escapeHtml(c === 'K162' ? 'K162 is the exit side. Pick what it is on the far side.' : `“${c}” isn’t a wormhole type the page knows.`)}</div>`;
+  if(!e) return `<div class="wh-note">${escapeHtml(h.regen ? `${c} regains its mass, so rolling it isn’t practical.` : fits ? `${c} is too small to do safely by a fixed list. Use New Run.` : `A battleship doesn’t fit through ${c}. Use New Run with smaller ships.`)}</div>` + (h.regen ? '' : hmQGoHtml('New Run'));
+  const ten = `<div class="hm-qr"><b>Less than 10%:</b> ${escapeHtml(`${op ? 'the rest come in cold' : 'nobody else goes out. Ships still out come in cold'}; to roll, the last one comes in hot. If it’s still there, ${HM_HIC_TIP}`)}</div>`;
+  return `<div class="hm-qs"><div class="hm-qh"><b>${escapeHtml(c)}</b> → ${escapeHtml(h.to)}<span>${escapeHtml(hmT(h.M0))}</span></div>` + (P ? hmQPassHtml(ns, on, op) : '') + hmQStartHtml(p, op ? on : 0)
+    + (p.roll ? hmQColsHtml(p, op ? `All ${on} out, Show Info says` : 'Everyone home, Show Info says') : '<div>Crits every time. To roll, the HIC finishes it, usually in 2 to 4 trips.</div>')
+    + (op ? '<div class="hm-qr"><b>Coming in: cold first, hot last.</b></div>' : '<div class="hm-qr"><b>To roll, the last one in always goes hot.</b> Otherwise any order, any number of ships.</div>') + ten
+    + `<div class="wh-note">${escapeHtml(`${op ? '' : 'Jumps, not trips: out is one, in is one. '}For battleships of about 200,000 t cold, 300,000 t hot.`)}</div>${hmQGoHtml('Different ships or a used hole: New Run')}</div>`;
+}
 function hmChange(t){   // from whWire's change handler, for the panel's fields
   const H = hmState(), n = whFocus(), d = t.dataset;
   if(d.hmLall !== undefined){ H.sel = new Set(t.checked ? hmRunsRead().map(r => r.id) : []); H.sAsk = false; hmPaint(); const e = hmPop() && hmPop().querySelector('[data-hm-lall]'); if(e) e.focus({preventScroll: true}); return; }   // 088: select-all
@@ -39793,6 +39925,9 @@ function hmChange(t){   // from whWire's change handler, for the panel's fields
     else if(d.hmAf === 'hull'){ const s = hmShipId(t.value); a.row = {hull: s ? s[1] : t.value.trim().slice(0, 40)}; }
     else if(d.hmAf === 'at') a.at = t.value;
     keep('hmAf'); return; }
+  if(d.hmQt !== undefined){ H.qt = t.value.trim().toUpperCase(); H.tpOpen = undefined; if(hmPop().matches(':active')) document.addEventListener('mouseup', () => setTimeout(() => { const f = hmPop().querySelector('[data-hm-qt]'); if(f && f.defaultValue !== H.qt) hmPaint(); }, 0), {once: true, capture: true}); else keep('hmQt'); return; }   // a press elsewhere in the panel ended the typing: drawn after its click, or the click would miss, and only if the click didn't draw it   // 136: the sheet's own type and its One pass switch
+  if(d.hmQo !== undefined){ H.qo = t.checked; keep('hmQo'); return; }
+  if(d.hm === 'link' || d.hm === 'ty') H.tpOpen = undefined;
   if(['link', 'ty', 'st'].includes(d.hm)) H.prev = null;   // another hole, or what it says now: a fresh start
   if(d.hm === 'link') H.pick = false;   // 085 (D4): any pick ends "Pick a hole"
   if(d.hm === 'link'){ H.link = t.value ? whS.st.links.find(l => whLinkKey(l.a, l.b) === t.value) || null : null; hmFromLink(n); }
@@ -39825,9 +39960,10 @@ function whTyStat(){   // D8: code -> the classes where some system has it among
   const st = {}; T.stc.forEach((codes, i) => { const k = WH_CLS_KEY[T.cls[i]]; if(k) String(codes || '').split(' ').filter(Boolean).forEach(c => (st[c] = st[c] || new Set()).add(k)); });
   whTy.stT = T; return (whTy.st = st);
 }
+function whTyHas(c, r){ const s = whTySrc(c); return s.includes(r) || s.includes(r + 's'); }   // found in that class, its shattered systems included
 function whTyIn(c, r){
   if(r === 'any') return whTyAny(c);
-  const s = whTySrc(c); if(!(s.includes(r) || s.includes(r + 's'))) return false;
+  if(!whTyHas(c, r)) return false;
   return !(whTyAny(c) && WH_TY_J6.includes(r));   // D7: the holes found in every class C1-C6 sit on their own row; Thera, C13 and NS keep theirs
 }
 function whTyShOnly(c, r){ const s = whTySrc(c); return !s.includes(r) && s.includes(r + 's'); }   // D9: only in shattered systems of that class
@@ -39840,13 +39976,13 @@ function whTyChipHtml(c, r, other){
 }
 function whTyMarkHtml(c, other, shatt){ return (other ? ` <b>${escapeHtml(itWhDestTxt(c)[0])}</b>` : '') + (shatt ? '<sup>sh</sup>' : ''); }   // D10: Other's chips name their place; D9: sh
 function whTyCellHtml(r, k){ return whTyCodes(r, k).map(c => whTyChipHtml(c, r, k === 'oth')).join(''); }
-function whTyFocus(){   // the row of the system in focus: a J-space system by its class, k-space by its security, Pochven by its region (D16)
-  const id = whFocus(); if(id === null || id === undefined) return {r: '', name: ''};
-  if(whIsJ(id)){ const c = whCls(id); return {r: WH_TY_ROWS.includes(c) ? c : '', name: whName(id)}; }
-  const i = whSec(id); if(i === null) return {r: '', name: whName(id)};
-  if(itMapPochven(i)) return {r: 'po', name: whName(id)};
-  const k = itMapSecClass(i); return {r: k >= 5 ? 'hs' : k > 0 ? 'ls' : 'ns', name: whName(id)};
+function whTyRowOf(id){   // a system's row: a J-space system by its class, k-space by its security, Pochven by its region (D16); '' when not known
+  if(whIsJ(id)){ const c = whCls(id); return WH_TY_ROWS.includes(c) ? c : ''; }
+  const i = whSec(id); if(i === null) return '';
+  if(itMapPochven(i)) return 'po';
+  const k = itMapSecClass(i); return k >= 5 ? 'hs' : k > 0 ? 'ls' : 'ns';
 }
+function whTyFocus(){ const id = whFocus(); return id === null || id === undefined ? {r: '', name: ''} : {r: whTyRowOf(id), name: whName(id)}; }   // the row of the system in focus
 function whTyDetHtml(){
   if(!whTy.det) return '<span class="wh-note" data-wh-ty-det>Tap a code for its lifetime and masses.</span>';
   const [c, r] = whTy.det.split('|'), also = whTySrc(c).map(x => x.replace(/s$/, '')).filter((x, i, a) => a.indexOf(x) === i && x !== r && !(r === 'any' && WH_TY_J6.includes(x))).map(x => whTyLab(x)[0]);
@@ -39880,7 +40016,7 @@ function whTyPaint(scroll){
   const on = body.querySelector('.wh-ty-grid tr.on');   // the lit row in view (the grid scrolls inside the pop-up)
   if(scroll && on && on.offsetParent) p.scrollTop = Math.max(0, on.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop - top.offsetHeight - 40);
 }
-function whTyFollow(){ const p = whTyPop(); if(!p || p.hidden) return; const f = whTyFocus(); if(f.r + '|' + f.name !== whTy.key){ whTy.pick = null; whTyPaint(true); } }
+function whTyFollow(){ hmFollow(); const p = whTyPop(); if(!p || p.hidden) return; const f = whTyFocus(); if(f.r + '|' + f.name !== whTy.key){ whTy.pick = null; whTyPaint(true); } }
 function whTyTap(b){   // D4: the details in the sticky top, so they show wherever you tapped; again: cleared
   const p = whTyPop(), k = `${b.dataset.whTy}|${b.dataset.whTyR}`; whTy.det = whTy.det === k ? '' : k;
   const d = p.querySelector('[data-wh-ty-det]'); if(d) d.outerHTML = whTyDetHtml();
@@ -42001,7 +42137,7 @@ function whWire(el){
   });
   el.addEventListener('keydown', (ev) => {   // 088 (D1): ←/→ between the Mass panel's tabs (the profile's tablist does the same)
     const t = ev.target.closest && ev.target.closest('[data-hm-tab]'); if(!t || (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight')) return;
-    ev.preventDefault(); const f = document.createElement('button'); f.dataset.hmTab = t.dataset.hmTab === 'saved' ? 'run' : 'saved'; hmClick(f);
+    ev.preventDefault(); const f = document.createElement('button'); f.dataset.hmTab = HM_TABS[(HM_TABS.indexOf(t.dataset.hmTab) + (ev.key === 'ArrowLeft' ? HM_TABS.length - 1 : 1)) % HM_TABS.length]; hmClick(f);
   });
   el.querySelector('.wh-smenu').addEventListener('keydown', whMenuKey);
   el.addEventListener('input', (ev) => {

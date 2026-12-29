@@ -161,11 +161,11 @@ def cases(b, html, parts=('open', 'cells', 'lit', 'tap', 'phone')):
 
 MUTANTS = [
     ('the any-row holes repeated on C1-C6 (D7)', "  return !(whTyAny(c) && WH_TY_J6.includes(r));", "  return true;", ('cells',)),
-    ('the wrong row lit', "if(itMapPochven(i)) return {r: 'po', name: whName(id)};", "if(itMapPochven(i)) return {r: 'ns', name: whName(id)};", ('lit',)),
+    ('the wrong row lit', "if(itMapPochven(i)) return 'po';", "if(itMapPochven(i)) return 'ns';", ('lit',)),
     ('a code in another column', "function whTyCol(c){ return WH_TY_COLS.includes(IT_WH_TYPE[c]) ? IT_WH_TYPE[c] : 'oth'; }", "function whTyCol(c){ return WH_TY_COLS.includes(IT_WH_TYPE[c]) && IT_WH_TYPE[c] !== 'ls' ? IT_WH_TYPE[c] : 'oth'; }", ('cells',)),
     ('every hole filled', "function whTyIsStat(c, r){ const st = whTyStat()[c]; return r !== 'any' && !!(st && st.has(r)); }", "function whTyIsStat(c, r){ return true; }", ('cells',)),
-    ('no shattered rows (D9)', "  const s = whTySrc(c); if(!(s.includes(r) || s.includes(r + 's'))) return false;", "  const s = whTySrc(c); if(!s.includes(r)) return false;", ('cells',)),
-    ('the lit row not following the focus', "function whTyFollow(){ const p = whTyPop(); if(!p || p.hidden) return;", "function whTyFollow(){ return;", ('lit',)),
+    ('no shattered rows (D9)', "const s = whTySrc(c); return s.includes(r) || s.includes(r + 's'); }", "const s = whTySrc(c); return s.includes(r); }", ('cells',)),
+    ('the lit row not following the focus', "function whTyFollow(){ hmFollow(); const p = whTyPop(); if(!p || p.hidden) return;", "function whTyFollow(){ return;", ('lit',)),
     ('no lifetime in the details', "  return `<span class=\"wh-note\" data-wh-ty-det><b>${escapeHtml(c)}</b> ${escapeHtml(whTyLab(r)[0])} → ${escapeHtml(itWhDestTxt(c)[0])} · ${escapeHtml(t + whStcLifeTxt(c)",
      "  return `<span class=\"wh-note\" data-wh-ty-det><b>${escapeHtml(c)}</b> ${escapeHtml(whTyLab(r)[0])} → ${escapeHtml(itWhDestTxt(c)[0])} · ${escapeHtml(t + ''", ('tap',)),
     ('From not starting at the focus', "  const r = whTy.pick || fr || 'c1',", "  const r = whTy.pick || 'c1',", ('phone',)),

@@ -76,6 +76,7 @@ AREAS = {
     'npc_view_check': ['wh', 'fit', 'pilot', 'group', 'system', 'layout'],   # 120: an NPC's name opens its details, every NPC against CCP's data; its mutants
     'admin_page_check': ['wh', 'layout'],   # 096: admin.html and the site's side of it (the Maps icon, the tab's answer, the caps), against the real map server; its mutants
     'shared_map_check': ['intel', 'wh', 'layout'],   # 090: shared wormhole maps against the real map server (node); its mutants
+    'mass_sheet_check': ['intel', 'layout'],   # 136: the Mass panel's Cheat Sheet (its counts played) and the hole types lit by your location
     'wormhole_mass_check': ['intel', 'layout'],   # 070: the Mass panel (crit or roll a hole), the steps replayed, + Add's Linked to
     'dashless_search_check': ['intel', 'system', 'layout'],   # 064: system names without their "-" in every box; the J-space lines; no map, only its message
     'map_kill_counts_check': ['intel', 'layout'],   # 066: the map labels' kill counts by who died, the hover, the legend, the map key
