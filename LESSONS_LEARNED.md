@@ -228,7 +228,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #175 A stored field read at start-up runs before the rest of the script: a helper further down (a const not yet set) throws only once that field is saved, so check a reload with every new stored field present. See also #12.
 - #171 A reference built for one job carries that job's stubs: pyfa_effects runs every handler with calculateRangeFactor = 1, so projected handlers ran at full strength until the check put pyfa's own back.
 - #177 Points standing in for a continuous range can't back a "safe" claim: the real value falls between them. Track boxes that cover the range (kept while any part fits) and test the claim against the exact range; check that a made-up fit's modules all arrived.
-- #178 A plan ranked only by risk can be safe and useless: count what each choice costs, and show the trade-off. Cost it in the user's units (time) and offer the cheaper one beside it with its odds, never picked for the user. See also #190.
+- #178 A plan ranked only by risk can be safe and useless: count what each choice costs, and show the trade-off. Cost it in the user's units (time) and offer the cheaper one beside it with its odds, never picked for the user (a held-back finisher: #190).
 - #180 A planned mutant can be equivalent to the code: work out whether it changes any result before relying on it (rounding up then comparing with a whole step is the same as comparing the raw value), and mutate what can differ instead.
 - #190 "Offered, never picked" is for the riskier choice: a held-back safe step offered beside a risky one closes the hole. The finisher's safe trip was a card beside a risky step, so following the steps closed it; follow a planner's own recommended step to the end, over the whole range, in a check. See also #178.
 - #191 A time fixed so a result repeats must not cross a boundary the result depends on: cap it below the next change of state (a polarization ending), so what is shown matches what the game does.
@@ -2110,7 +2110,9 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   a second and stopped a healthy reader within seconds. `intel_kills_check.py`, run unchanged, caught it.
 - **Do this instead:** send every request to a rate-limited service through one function that (1) waits its turn, (2) checks a stop
   that is kept where every copy of the page sees it (here localStorage), (3) counts the start the gate granted and stops itself
-  before the service has to, and (4) on the first "too many" answer stops for the service's full ban and drops what is queued.
+  before the service has to, and (4) on the first "too many" answer stops everything and drops what is queued, for a long
+  stop of our own (the page: an hour, `IT_R2_STOP_MS`). A block has no fixed length (zKillboard, 2026-12-14), so never tell users when it
+  ends. The service also says to honor `Retry-After` when it sends one; the page doesn't read it yet (logged in open-items).
   Treat an answer you can't read in the middle of a burst as a reason to stop the burst. Keep the pace well under the published
   limit (here a third), from one constant. Test all of it against a stand-in that answers 429 on cue; never provoke the real one.
 
@@ -2296,7 +2298,8 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 > **Partly superseded by #102, #140 and #202.** The feed's "missing numbers" were a cache, not holes: don't skip a number on a guess. Past
 > `sequence.json`'s number only a 404 reads past one, and only once a later one is known to be published (`sequence.json` past it, or the one
 > look `IT_KILL_PEEK` ahead after a minute on it); a failed read never does. Below it every number is published: a 404 there is a gap, and a
-> read that still fails after one retry while the feed reads is read past too (`kf.skipped`, #140). The pacing advice stands.
+> read that still fails after one retry while the feed reads is read past too (`kf.skipped`, #140); that read-past is the page's
+> own choice (019), not zKillboard's rule. The pacing advice stands.
 
 - **What happened (v2026.10.14.103, the owner: "the intel feed is still not showing any kills"):** v.100 read back
   zKillboard's live feed in batches, starting 28 requests with timers 80 ms apart. In a hidden tab (the owner plays with
@@ -3160,7 +3163,8 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
   recommended step, for the owner's fleet.
 - **Do this instead:** "offered beside, never picked" (#178) protects the user from a risk they didn't choose; a rule that holds something
   back must give way when holding it forces a risky step and the held-back choice is safe (`finSafe` in `hmNext`; the finisher stays a
-  finisher afterwards). Test a planner by following its own recommended step to the end, over the whole range of what it can't know, with
+  finisher afterwards). Since build queue 103 (D3, the owner's choice), when nothing is safe the finisher's step is also shown if it is at most
+  half as stuck and as risky as the best step without it (`hmFinLess`). Test a planner by following its own recommended step to the end, over the whole range of what it can't know, with
   every option it has turned on (`calc080` in `wormhole_mass_check.py`: every Crit run with a finisher ends crit).
 
 ## 191. A time fixed so a result repeats must not cross a boundary the result depends on

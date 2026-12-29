@@ -40,7 +40,7 @@ served only while `publish.py`'s `admin_problems` finds nothing: one inline scri
 never names the browser's saved data or turns text into HTML or code. After any edit: `python3 -I tools/csp_hash.py --write admin.html`.
 
 **Never get the user's address blocked (LESSON #93).** zKillboard blocks an address that asks too fast
-(its live feed: over 15 requests a second, for an hour). Every request to zKillboard goes through one
+(its live feed: over 15 requests a second; a block of no set length). Every request to zKillboard goes through one
 of two gates: `zkbFetch` (the API: starts 1 s apart, at most 3 in the air since v2026.11.06.4; a list zKillboard couldn't finish
 is slow (ZKB-06), not down: asked once more 30 s later, `dscanZkbSlow`, LESSON #140; a lookup that is an extra fails alone,
 `o.alone`, build queue 079, LESSON #189: zKillboard's stats, asked at `…/kills/` since the redirect reaches the browser without the
