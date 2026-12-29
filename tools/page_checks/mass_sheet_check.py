@@ -6,7 +6,8 @@
     D845 crits every time. Change a count there and this says what the percentages are (roadmap/mass-cheat-sheet-mockup/one_pass_check.py: the exact proof);
   * at 1440, 390 and 360 px: the sheet of every total mass, its counts and words, 44 px and no sideways scroll on a phone, the phone's sheet over the
     page under its top line; K162, an unknown code, a hole that regains mass, 750,000 t and a hole no battleship fits;
-  * One pass shown for exactly the masses in HM_PASS, off at first, its ship chips, kept when another type is picked;
+  * One pass shown for exactly the masses in HM_PASS, off at first, kept when another type is picked; offered only where it
+    saves jumps or closes more often than the normal list (the owner, on an X877: "the same number of jumps but less efficient/reliable");
   * New Run's setup and an open run unchanged by the sheet; its button (Fresh; the connection kept only when it has that type; an open run only shown);
     the sheet follows New Run's type when that changes; Mass in a connection's menu always opens New Run; the arrow keys go through the three tabs;
   * the types list for a C2, a highsec system, with a connection picked (a K162; no type) and with nothing mapped, worked out here from the data blocks;
@@ -88,6 +89,9 @@ def numbers(sheet, passes, n=16000):
             if goal == 'roll' and pc('open') > 2: out.append(f'{name} roll {side}: {pc("open"):.1f}% end above 10%, where "else HIC" isn\'t enough')
     lines = [(m, None, e) for m, e in sheet.items() if 'roll' in e] + [(m, k, e) for m, L in passes.items() for k, e in L.items()]
     for m, k, e in lines:
+        n0 = sheet[m]   # One pass must gain something to roll: fewer jumps than the normal list, or closing more often (the normal D845 list has no roll)
+        if k and 'roll' in n0 and not any(2 * int(k) < sum(n0['start']) + sum(n0['roll'][s][:2]) or e['roll'][s][2] > n0['roll'][s][2] + 2 for s in ('yes', 'no')):
+            out.append(f'{int(m):,} t, one pass, {k} ships: no fewer jumps than the normal list and it closes no more often')
         g = int(m) // 1000; name = f'{int(m):,} t' + (f', one pass, {k} ships' if k else ''); s = e['start']
         if (sum(s) % 2 and not k) or (k and sum(s) != int(k)): out.append(f'{name}: the start is {s}')
         first = (s[0] - 1 if k else s[0], s[1] if k else s[1] - 1)   # one pass goes cold first, so its last out is hot
@@ -204,21 +208,23 @@ def cases(b, html, parts=('numbers', 'scenes', 'pass', 'keep', 'types', 'phone')
         if heavy != set(Q): out.append(f'the masses a battleship fits are {sorted(heavy)}, the sheet has {sorted(Q)}')
         ev("() => whPopClose()")
     if 'pass' in parts:
-        if sorted(P) != ['2000000', '3000000', '3300000', '5000000']: out.append(f'One pass is for 2, 3, 3.3 and 5 million t (on 1,000,000 t a hole used before you came can strand someone): {sorted(P)}')
+        if sorted((m, *P[m]) for m in P) != [('3000000', '5'), ('5000000', '9')]: out.append(f'One pass is for 5 ships on 3,000,000 t and 9 on 5,000,000 t: {[(m, *P[m]) for m in P]}')
         opened(pg); sw = pg.locator('.hm-pop [data-hm-qo]')
+        typed(pg, 'X877')
+        if pg.locator('.hm-pop [data-hm-qo]').count() or 'X877 →' not in ev(BODY): out.append('an X877 should have no One pass')
         for m in Q:
             typed(pg, code(m))
             if sw.count() != (m in P): out.append(f'{int(m):,} t: One pass {"shown" if sw.count() else "missing"}')
             elif sw.count() and sw.is_checked(): out.append('One pass should be off at first')
-        m = next(x for x in P if len(P[x]) > 1); typed(pg, code(m)); sw.click(); pg.wait_for_timeout(100); ks = list(P[m])
+        m = list(P)[0]; typed(pg, code(m)); sw.click(); pg.wait_for_timeout(100); ks = list(P[m])
         if not sw.is_checked() or not ev("() => document.activeElement.matches('[data-hm-qo]')"): out.append('One pass: a press turns it on and keeps the focus')
         if ev("() => getComputedStyle(document.querySelector('.hm-q1')).borderTopColor") != ev("() => { const e = document.createElement('i'); e.style.color = 'var(--cyan)'; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; }"): out.append('One pass on: a cyan border')
-        for k in ks: pg.click(f'.hm-pop [data-hm-qn="{k}"]'); pg.wait_for_timeout(80); scene(m, 1440, k)
-        if ev("() => [...document.querySelectorAll('[data-hm-qn][aria-pressed=true]')].map(b => b.dataset.hmQn).join()") != ks[-1]: out.append('One pass: one ship count pressed')
+        for k in ks: scene(m, 1440, k)
+        if ev("() => hmState().qo") and '2 fewer jumps, but the HIC finishes more often.' not in ev(BODY): out.append('One pass on 3,000,000 t should say what it costs')
         typed(pg, code(next((x for x in Q if x not in P), list(Q)[0]))); typed(pg, code(m))
         if not sw.is_checked(): out.append('One pass should stay on after another type')
         for x in P:
-            typed(pg, code(x)); k = ks[-1] if ks[-1] in P[x] else list(P[x])[0]; scene(x, 1440, k)
+            typed(pg, code(x)); k = list(P[x])[0]; scene(x, 1440, k)
         ev("() => { hmState().qo = false; whPopClose(); }")
     if 'keep' in parts:
         opened(pg, False); ev("() => { hmState().qf = undefined; }"); pick_link(pg, ids['c2'], ids['hs']); before = ev(RUN); pg.click('[data-hm-tab="sheet"]'); pg.wait_for_timeout(80); val = lambda: ev("() => document.querySelector('.hm-pop [data-hm-qt]').value")
@@ -245,11 +251,11 @@ def cases(b, html, parts=('numbers', 'scenes', 'pass', 'keep', 'types', 'phone')
         if val() != 'D845' or 'D845 → HS' not in ev(BODY): out.append(f'a redraw while a type is typed: the box holds {val()!r}')
         # a press straight after typing, no Enter: the type is taken and the press works
         for what, sel, ok in (('One pass', '.hm-q1 label', "() => hmState().qo === true"), ('the types list', '[data-hm-tpx]', "() => document.querySelector('[data-hm-tpx]').getAttribute('aria-expanded') === 'true'"), ('New Run', '[data-hm-tab="run"]', "() => hmState().tab === 'run'")):
-            typed(pg, 'D845'); f.fill(''); f.press_sequentially('H296'); pg.click(sel); pg.wait_for_timeout(120)
+            typed(pg, 'D845'); f.fill(''); f.press_sequentially('H900'); pg.click(sel); pg.wait_for_timeout(120)
             if ev("() => document.activeElement === document.body"): out.append(f'typing, then a press on {what}: the focus is lost')
-            if not ev(ok) or ev("() => hmState().qt") != 'H296': out.append(f'typing H296, then a press on {what}: the press was lost, or the type ({ev("() => hmState().qt")!r})')
-        typed_ = pg.click('[data-hm-tab="sheet"]'); typed(pg, 'D845'); f.fill('H296'); pg.click('.hm-pop .hm-head, .hm-pop b >> nth=0'); pg.wait_for_timeout(120); ev("() => { hmState().qo = false; }")
-        if 'H296 → C5' not in ev(BODY): out.append('typing H296, then a press beside it: the sheet should show it')
+            if not ev(ok) or ev("() => hmState().qt") != 'H900': out.append(f'typing H900, then a press on {what}: the press was lost, or the type ({ev("() => hmState().qt")!r})')
+        typed_ = pg.click('[data-hm-tab="sheet"]'); typed(pg, 'D845'); f.fill('H900'); pg.click('.hm-pop .hm-head, .hm-pop b >> nth=0'); pg.wait_for_timeout(120); ev("() => { hmState().qo = false; }")
+        if 'H900 → C5' not in ev(BODY): out.append('typing H900, then a press beside it: the sheet should show it')
         pg.click('[data-hm-tab="run"]'); pg.wait_for_timeout(80)
         # the keys: through all three and round
         pg.focus('[data-hm-tab="run"]'); seen = []
@@ -309,7 +315,7 @@ def cases(b, html, parts=('numbers', 'scenes', 'pass', 'keep', 'types', 'phone')
         for m in Q: typed(pg, code(m)); scene(m, w)
         ev("() => { hmState().qo = true; }")
         for m in P:
-            for k in P[m]: ev("(k) => { hmState().qn = k; }", k); typed(pg, code(m)); scene(m, w, k)
+            for k in P[m]: typed(pg, code(m)); scene(m, w, k)
         pg.click('[data-hm-tab="run"]'); pg.wait_for_timeout(100)
         if ev("() => getComputedStyle(document.querySelector('.hm-pop')).position") == 'fixed': out.append(f'{w} px: New Run should be the panel it was')
         ev("() => { const H = hmState(); H.link = null; H.ty = ''; H.tpOpen = undefined; hmPaint(); }"); r = ev("() => [document.querySelector('.hm-pop').getBoundingClientRect().height, document.querySelector('.wh-box').getBoundingClientRect().height]")
@@ -321,8 +327,10 @@ MUTANTS = [
     ('a count raised in the sheet', '"no": [5, 1, 66]}, "crit": {"yes": [4, 0, 95, 3]', '"no": [7, 1, 66]}, "crit": {"yes": [4, 0, 95, 3]', ('numbers',)),
     ('a count raised in One pass', '"9": {"start": [6, 3], "roll": {"yes": [5, 4, 66]', '"9": {"start": [6, 3], "roll": {"yes": [6, 3, 66]', ('numbers',)),
     ('a percentage changed by hand', '"yes": [3, 3, 56]', '"yes": [3, 3, 61]', ('numbers',)),
-    ('One pass for 1,000,000 t', 'const HM_PASS = {"2000000"', 'const HM_PASS = {"1000000": {"2": {"start": [1, 1], "roll": {"yes": [1, 1, 100], "no": [2, 0, 95]}, "crit": {"yes": [0, 2, 93, 5], "no": [1, 1, 99, 0]}}}, "2000000"', ('numbers', 'pass')),
-    ('One pass not shown for a mass that has it', "+ (P ? hmQPassHtml(ns, on, op) : '')", "+ (P && ns.length > 1 ? hmQPassHtml(ns, on, op) : '')", ('pass',)),
+    ('One pass where it gains nothing (2,000,000 t)', 'const HM_PASS = {"3000000"', 'const HM_PASS = {"2000000": {"4": {"start": [2, 2], "roll": {"yes": [1, 3, 50], "no": [4, 0, 96]}, "crit": {"yes": [0, 4, 94, 4], "no": [2, 2, 99, 0]}}}, "3000000"', ('numbers',)),
+    ('One pass for a mass it isn\'t for', 'const HM_PASS = {"3000000"', 'const HM_PASS = {"1000000": {"2": {"start": [1, 1], "roll": {"yes": [1, 1, 100], "no": [2, 0, 95]}, "crit": {"yes": [0, 2, 93, 5], "no": [1, 1, 99, 0]}}}, "3000000"', ('pass',)),
+    ('One pass on 3,000,000 t not saying its cost', "(note ? `<small>${escapeHtml(note)}</small>` : '')", "''", ('pass',)),
+    ('One pass not shown for a mass that has it', "+ (P ? hmQPassHtml(on, op, P[on].note) : '')", "+ (P && on === '5' ? hmQPassHtml(on, op, P[on].note) : '')", ('pass',)),
     ('the arrow keys skipping the middle tab', "(ev.key === 'ArrowLeft' ? HM_TABS.length - 1 : 1)) % HM_TABS.length]", "2) % HM_TABS.length]", ('keep',)),
     ("the sheet's type written to New Run", "H.qt = t.value.trim().toUpperCase(); H.tpOpen = undefined;", "H.qt = H.ty = t.value.trim().toUpperCase(); H.tpOpen = undefined;", ('keep',)),
     ("the sheet not following New Run's type", "if(H.qf !== c){ H.qf = c; H.qt = c; H.tpOpen = undefined; }", "if(H.qf === undefined){ H.qf = c; H.qt = c; H.tpOpen = undefined; }", ('keep',)),

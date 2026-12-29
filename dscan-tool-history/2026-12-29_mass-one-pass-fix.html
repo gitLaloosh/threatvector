@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-29 — Mass: One pass only where it gains something (136, a fix)</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Mass: One pass only where it gains something</h1>
+<p><span class="tag">Wormholes</span> 2026-12-29 (UTC) &middot; <code>v2026.12.29.3</code> &middot; a fix to build queue 136 (<code>roadmap/mass-cheat-sheet-plan.md</code>, section 3c)</p>
+<h2>Why</h2>
+<p>The owner, on an X877 (2,000,000 t): "the "one pass" path is the same number of jumps but less efficient/reliable than the normal path." With 4 ships the normal list is one trip each as well: 8 jumps both ways, and One pass closed 50% against 100% at less than 50%.</p>
+<h2>What changed</h2>
+<ul>
+<li>One pass stays for 5 ships on 3,000,000 t (10 jumps instead of 12; the page says the HIC finishes more often) and 9 ships on 5,000,000 t (the normal list only crits). It went for 2,000,000 t, 3,300,000 t and 6 ships on 3,000,000 t. The ship-count chips went too.</li>
+<li>The info panel says One pass shows where it's safe and saves jumps or closes more.</li>
+</ul>
+<h2>Checks</h2>
+<p><code>mass_sheet_check.py</code>: a One pass that saves no jumps and closes no more often than the normal list fails; an X877 has none; 2 more mutants.</p>
+<h2>Lesson for future models</h2>
+<p>A second way of doing something is checked against the first, not only on its own: every plan here was proved safe and nobody asked if it was better.</p>
+</body>
+</html>

@@ -39,6 +39,9 @@ The counts were played again with separate code at the worst allowed masses, eac
 - Mass in a connection's menu gives the sheet that hole's type too.
 - In All types a code that can both lead out and come in is lit by the likelier way.
 
+## 3c. One pass only where it gains something (2026-12-29, v2026.12.29.3)
+The owner, 2026-12-28, on an X877: "the "one pass" path is the same number of jumps but less efficient/reliable than the normal path." Nothing had compared One pass with the normal list, only its safety. Kept: 5 ships on 3,000,000 t (10 jumps instead of 12, closes less often, said on the page) and 9 ships on 5,000,000 t (it can roll; the normal list only crits). Dropped: 4 ships on 2,000,000 t, 6 on 3,000,000 t, 6 on 3,300,000 t: no fewer jumps, no more often closed. The ship-count chips went with them. `mass_sheet_check.py` now refuses a One pass that gains nothing.
+
 ## 5. The numbers
 Ships of about 200,000 t cold and 300,000 t hot. Normal sheet, any number of ships:
 
@@ -50,7 +53,7 @@ Ships of about 200,000 t cold and 300,000 t hot. Normal sheet, any number of shi
 | 3,300,000 | 4 hot 2 cold | 3 hot 3 cold (56%) | 2 hot 4 cold (100%) | 6 hot (47%) | 5 hot 1 cold (99%) |
 | 5,000,000 | 14 hot, then one ship out and in cold until less than 10% | | | | |
 
-One pass:
+One pass (every plan that passed the safety check; the page has rows 2 and 5, section 3c):
 
 | Total | Ships | Out | <50% roll | <50% crit | >50% roll | >50% crit | Spare, roll |
 |---|---|---|---|---|---|---|---|
