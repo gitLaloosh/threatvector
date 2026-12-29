@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-29 — Wormholes: send a destination through your chain</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Wormholes: send a destination through your chain</h1>
+<p><span class="tag">Wormholes</span> <span class="tag">Intel map</span> 2026-12-29 (UTC) &middot; <code>v2026.12.29.5</code> &middot; build queue 137 (<code>roadmap/wh-route-send-plan.md</code>, <code>roadmap/wh-panels-manual-plan.md</code>; mockup <code>Claude outputs/routes_from_wormhole_mockup.html</code>)</p>
+<h2>Why</h2>
+<p>The owner: "i'd like to be able to right click a system in the wormholes tab OR in k-space and set route with all of the same options that exist today", "i'd like it to just update the route drawn based on your new location to show progress", "let the user open/close them manually", and at the build review "we should always identify connections that are EOL or likely gone."</p>
+<h2>What changed</h2>
+<ul>
+<li><strong>A click on a system opens no panel.</strong> It moves the focus; Routes stays open, with what is typed in it.</li>
+<li><strong>Send destination to EVE</strong> from the Wormholes system menu, each Routes row (an arrow, or a right-click) and, in a wormhole, Intel's menu. EVE gets the way's next stretch of gates: from a wormhole from the best exit on, from k-space to the chain's entrance. Send to, both kinds of route and every refusal are the Intel map's own.</li>
+<li><strong>Drawn routes on Intel's map</strong> last through a move, get shorter as you go and leave on arrival, whatever tab is in front. The destination has a double ring and a tag with the jumps left; ENTRANCE, dots across the chain, EXIT.</li>
+<li><strong>EOL and probably gone</strong> said in Routes, the Connections list, over the send items, in the note after a send and on the drawn route. A hole past its time used to read "under 1 h".</li>
+<li>In a wormhole Intel's hover names the system its jumps count from and gives the real way.</li>
+</ul>
+<h2>How</h2>
+<p><code>whRtFind</code> is the one search Routes, a send and the drawn routes read; <code>whWay</code> cuts its way into stretches of gates; <code>itRpClick</code> answers the send items wherever they are; <code>whHoleMark</code> is the one test for a hole at its end. Nothing new is stored.</p>
+<h2>Checks</h2>
+<p>New <code>wormhole_route_send_check.py</code> (25 mutants). Turned round on purpose: <code>wormhole_layout_check.py</code> (a click opened System), <code>intel_home_check.py</code> (a move cleared the kept routes).</p>
+<h2>Lesson for future models</h2>
+<p>None new. LESSON #175 again, caught by the first run of the new check: Intel's map draws at start-up, before the Wormholes part of the script has run, so it asks <code>itInJ()</code>.</p>
+</body>
+</html>

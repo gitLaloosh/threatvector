@@ -359,7 +359,7 @@ CASES = [
     ('8 Remove', c8, [("  if(rec) ssoRevoke(rec.rt);\n  await chDel(id);", "  await chDel(id);")]),
     ('9 Revoke all', c9, [("const r = indexedDB.deleteDatabase(CH_DB); r.onsuccess = r.onerror = () => res();", "res();")]),
     ('10 the switcher', c10, [("function ctxMenuOnHtml(it){ return 'on' in it ?", "function ctxMenuOnHtml(it){ return false ?"),
-                              ("  const b = m.querySelector('.it-rp-btns button') || m.querySelector('button'); if(b)", "  const b = m.querySelector('button'); if(b)"),
+                              ("  const b = m.querySelector('.it-rp-btns button:not([disabled])') || m.querySelector('button'); if(b)", "  const b = m.querySelector('button'); if(b)"),
                               ("  const tools = [{label: 'Add character…', ico: 'addm', act: () => { ch.ask = 'add'; openProfile('eve'); }}, {label: 'Manage characters…', ico: 'list', act: () => { ch.ask = ''; ch.for = 0; openProfile('eve'); }}];   // Manage: the tab with no Add box left open",
                                "  const tools = [{label: 'Add character…', ico: 'addm', act: () => openProfile('eve')}, {label: 'Manage characters…', ico: 'list', act: () => { ch.ask = ''; ch.for = 0; openProfile('eve'); }}];   // Manage: the tab with no Add box left open"),
                               ("act: () => { ch.ask = ''; ch.for = 0; openProfile('eve'); }}];   // Manage", "act: () => openProfile('eve')}];   // Manage")]),

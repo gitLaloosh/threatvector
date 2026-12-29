@@ -14,7 +14,7 @@ in 1DQ1-A); real systems and gates, made-up pilots. Checks:
     route from Home" where there is none, "Your Home" on Home; the house centers Home in the free part at the same zoom, Center on your
     system still centers you; the legend's Home entry, no route line while it's off; Home's menu: Show the route / Remove Home, another
     system's "Set as Home (instead of X)"; the route shown: stored, drawn in the house colour even with hostiles reported at Home, kept
-    when you move (the map's own kept routes cleared), Hide turns it off; in Home the route item is off "(you are here)"; Hide all routes
+    when you move (the map's own kept routes stay too, 137), Hide turns it off; in Home the route item is off "(you are here)"; Hide all routes
     clear of the top row with the house shown, and with the bridge lines button too; Remove Home clears storage, the house, the hover line,
     the legend entry and the button;
   * storage: an unknown version and bad JSON ignored, a route read back, another tab's change picked up;
@@ -148,9 +148,8 @@ def cases(b, html, parts=('wide', 'phone')):
         W(pg, F_LOCAL_MAIN, line(time.time(), 'EVE System', f'Channel changed to Local : {nm(NEXT)}*')); tick(pg, 3500)
         pg.evaluate("() => { itMapTip(-1); itMapFitView(); itMapDraw(); }")
         px = pg.evaluate(ROUTE_PX); kept = pg.evaluate("() => [itSysName(itMySys()), itm.pinned.size]")
-        if kept != [nm(NEXT), 0] or px[0] < 3 or px[1] < 20: out.append(f'a move: the map\'s kept routes cleared, the route to Home kept ({kept}, sampled {px})')
+        if kept != [nm(NEXT), 1] or px[0] < 3 or px[1] < 20: out.append(f'a move: the map\'s kept route stays (137), the route to Home kept ({kept}, sampled {px})')
         # Hide all routes clear of the top row: the house shown, then the bridge lines button too
-        pg.evaluate("(id) => itMapPin(id)", OTHER); pg.wait_for_timeout(100)
         R = pg.evaluate(RECTS)
         if not R['clr'] or any(over(R['clr'], t) for t in R['top']): out.append(f'Hide all routes clear of the top row with the house shown ({R})')
         if not pg.evaluate(BRIDGES_ON, [at(1, 1), at(9, 1)]): out.append('the bridges could not be turned on for the layout check')

@@ -1,7 +1,8 @@
 """The Wormholes tab's panels behind icons (build queue 056; Project doc roadmap/wormholes-panels-plan.md, mockup Claude outputs/
-wormholes_panels_mockup.html). The owner: "Top left, where panels are now", "Only working panels", "Yes, a click opens it", "As you left it",
+wormholes_panels_mockup.html). The owner: "Top left, where panels are now", "Only working panels", "As you left it",
 "Sheet beside the rail", "nevermind, i see you just click on the icon again" (no close button), the ringed planet ("A"), and at the build review
-"A" (no button until the map has a system).
+"A" (no button until the map has a system). Since build queue 137 a click on a system opens nothing (the owner: "let the user open/close them
+manually").
 
     PYFA_SRC=/path/to/pyfa python3 -I tools/page_checks/wormhole_layout_check.py [index.html]   -> 'FAILURES: N' (must be 0)
 
@@ -16,9 +17,10 @@ intel_check.py's stand-ins answer ESI. At 1440, 760 and 390 px, a fresh page eac
   * remembered across a reload (tvWhPanels {v: 1, open: 'sum'}); pressed again it shuts, kept; a bad tvWhPanels reads as shut;
   * the overview back at the bottom right (a phone too, with the tab bar gone);
   * while shut, its body isn't written (LESSON #120); opened, it shows the system in focus;
-  * a drag on a system, Select mode, the system menu and + Add leave it shut; a click on a system focuses it and opens System;
+  * a drag on a system, Select mode, the system menu, + Add and a click on a system leave it shut; the click focuses the system; with System open it
+    shows the new one; (wide) with Routes open two clicks leave Routes open, kept, and a name half typed in Pin a system stays;
   * no sideways scroll; no page errors.
-Mutants, each must fail: open by default; whFree ignoring the panel; not remembered; a click not opening it; the menu opening it; the phone
+Mutants, each must fail: open by default; whFree ignoring the panel; not remembered; a click opening it; a click wiping what is typed in Routes; System not following a click; the menu opening it; the phone
 sheet over the rail; a phone shutting what was remembered open; the rail on an empty map.
 """
 import sys, os, json, tempfile
@@ -166,7 +168,15 @@ def run(b, html, w):
     else:
         press(pg, p, phone)
         st = pg.evaluate("() => [whS.sel, !!document.getElementById('whPnSum').offsetParent, document.querySelector('.wh-rail button').getAttribute('aria-pressed')]")
-        if st != [p[0], True, 'true']: out.append(f'{tag} a click on a system focuses it and opens System (the owner: "Yes, a click opens it"): {st}, want {p[0]}')
+        if st != [p[0], False, 'false']: out.append(f'{tag} a click on a system focuses it and opens nothing (137): {st}, want {p[0]}')
+        if w >= 1000:   # 137: the open panel stays (narrower, the panel covers the systems)
+            pg.click('[data-wh-rp="rt"]'); pg.wait_for_timeout(150); pg.fill('#whPnRt [data-wh-rt-pin] input', 'Jit'); q = [sys_pt(pg, 0), sys_pt(pg, 1)]
+            for x in q: press(pg, x, False) if x else None
+            st = pg.evaluate("() => [whS.sel, whS.open, JSON.parse(localStorage.getItem('tvWhPanels')).open, document.querySelector('#whPnRt [data-wh-rt-pin] input').value]")
+            if not all(q) or st != [q[1][0], 'rt', 'rt', 'Jit']: out.append(f'{tag} Routes stays open through two clicks, the half-typed name too (137): {st}, clicked {q}')
+            pg.click('[data-wh-rp="sum"]'); pg.wait_for_timeout(150); x = sys_pt(pg, 0) or [None, 0, 0]; press(pg, x, False)
+            st = pg.evaluate("() => [whS.sel, whS.open, document.querySelector('#whPnSum').textContent.includes(whName(whS.sel))]")
+            if st != [x[0], 'sum', True]: out.append(f'{tag} System open: a click shows the new system (137): {st}, clicked {x[0]}')
     pg.evaluate("() => { localStorage.setItem('tvWhPanels', '{bad'); }"); pg.reload(); pg.wait_for_timeout(300); go(pg)
     if pg.evaluate(OPEN): out.append(f'{tag} a bad tvWhPanels reads as shut')
     pg.evaluate("() => { localStorage.setItem('tvWhPanels', JSON.stringify({v: 2, open: 'sum'})); }"); pg.reload(); pg.wait_for_timeout(300); go(pg)
@@ -185,8 +195,10 @@ MUTANTS = [
     ('open by default', "return o && o.v === 1 && (o.open === 'sum' || o.open === 'rt') ? o.open : ''; }catch(e){ return ''; } }", "return o && o.v === 1 && o.open === '' ? '' : 'sum'; }catch(e){ return 'sum'; } }", (1440,)),
     ('whFree ignoring the panel', "if(q.width && v.w - l >= 96) r.l = l; }", "if(false) r.l = l; }", (1440,)),
     ('not remembered', "S.open = open; try{ localStorage.setItem(WH_PN_KEY, JSON.stringify({v: 1, open})); }catch(e){ }", "S.open = open;", (1440,)),
-    ('a click not opening it', "else{ if(!M.selMode && whS.open !== 'sum') whPnSet('sum', true); whSelect(d.hit); }", "else{ whSelect(d.hit); }", (1440,)),
-    ('the menu opening it', "  if(S.sel !== n) whSelect(n);\n  const m = S.el.querySelector('.wh-smenu');", "  if(S.sel !== n){ whPnSet('sum', true); whSelect(n); }\n  const m = S.el.querySelector('.wh-smenu');", (1440, 390)),
+    ('a click opening it (056)', "      else whSelect(d.hit);", "      else{ if(!M.selMode && whS.open !== 'sum') whPnSet('sum'); whSelect(d.hit); }", (1440,)),
+    ('a click wiping what is typed in Routes', "S.M.last = id; S.pn.sum = null; whPaint(true); }", "S.M.last = id; S.pn = {}; whPaint(true); }", (1440,)),
+    ('System not following a click', "const S = whS, n = whFocus(); if(!S.el) return;", "const S = whS, n = whS.keepN || (whS.keepN = whFocus()); if(!S.el) return;", (1440,)),
+    ('the menu opening it', "  if(S.sel !== n) whSelect(n);\n  const m = S.el.querySelector('.wh-smenu');", "  if(S.sel !== n){ whPnSet('sum'); whSelect(n); }\n  const m = S.el.querySelector('.wh-smenu');", (1440, 390)),
     ('the phone sheet over the rail', ".wh-pnl{top:var(--whCtlB, 60px); left:60px; right:8px;", ".wh-pnl{top:var(--whCtlB, 60px); left:0px; right:8px;", (390,)),   # 070: the sheet starts below the wrapped toolbar
     ('the phone sheet over the toolbar\'s second row (070)', ".wh-pnl{top:var(--whCtlB, 60px); left:60px;", ".wh-pnl{top:60px; left:60px;", (390,)),
     ('a phone shutting what was remembered open', "  S.drawKey = key; M.phone = phone;", "  S.drawKey = key; M.phone = phone; if(phone && !M.pi){ M.pi = 1; whS.open = ''; }", (390,)),

@@ -429,7 +429,7 @@ MUTANTS = [
     ('a removed system\'s signatures kept', "delete whS.mk[id]; delete whS.sg.sys[id];", "delete whS.mk[id];", ('store',)),
     # 091
     ('a paste read only from the page, not a row (091, 1)', "    const text = ev.clipboardData ? ev.clipboardData.getData('text/plain') : '';", "    if(t !== document.body) return; const text = ev.clipboardData ? ev.clipboardData.getData('text/plain') : '';", ('keys',)),
-    ('the System panel left shut (091, 2)', "  if(S.open !== 'sum') whPnSet('sum', true);", "", ('keys',)),
+    ('the System panel left shut (091, 2)', "  if(S.open !== 'sum') whPnSet('sum');", "", ('keys',)),
     ('a text field\'s paste read (091, 3)', "(t.matches(WH_KEY_FIELD) || t.closest(", "(t.closest(", ('keys',)),
     ('non-scan text never left alone (091, 4)', "if(whSgPaste(text, !!(t && t.closest && t.closest('#whPnSum .wh-sec'))))", "if(whSgPaste(text, true))", ('keys',)),
     ('a folded section left folded (091, 5)', "  if(!S.secs.sigs){ S.secs.sigs = true; whSecSave(); }\n  whScanApply(n, text); P.fb = false;", "  whScanApply(n, text); P.fb = false;", ('keys',)),
