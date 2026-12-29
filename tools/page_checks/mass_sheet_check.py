@@ -297,8 +297,10 @@ def cases(b, html, parts=('numbers', 'scenes', 'pass', 'keep', 'types', 'phone')
         if [x[1:] for x in got() if x[0] == 'H296'] != [('in', False, False)]: out.append(f'H296 in a C5 without it: {[x for x in got() if x[0] == "H296"]}')
         pg.click('[data-hm-tab="run"]'); pg.wait_for_timeout(80); pick_link(pg, ids['y5'], ids['h5']); same('New Run, a hole to a C5 with the static H296', want_types(D, 'c5', D['by'][ids['y5']], 'c5', D['by'][ids['h5']], False, 0, True))
         if [x[1:] for x in got() if x[0] == 'H296'] != [('in', True, False)]: out.append(f'H296 toward a C5 that has it: {[x for x in got() if x[0] == "H296"]}')
-        pg.locator('.hm-pop [data-hm-tpa]').click(); pg.wait_for_timeout(80)   # nothing leads out: H296 is the only type from a C5 to a C5, and it isn't this one's static
-        if [x for x in got() if x[1] == 'out'] or ev(BODY).count('None expected here.') != 1: out.append(f'a C5 with nothing leading out to that C5 should say "None expected here.": {got()[:3]}')
+        # a C3 with a lowsec static and a hole to highsec: no code of this C3 leads there
+        ev("([a, o]) => { whAddLink(a, o); hmState().tpAll = false; whSelect(a); hmPaint(); }", [ids['c3'], ids['hs']]); pg.wait_for_timeout(100); pick_link(pg, ids['c3'], ids['hs']); same('New Run, a C3 to highsec', want_types(D, 'c3', D['by'][ids['c3']], 'hs', [], False, 0))
+        if 'None expected here.' not in ev(BODY): out.append(f'an empty part of the list should say so: {ev(BODY)[:400]!r}')
+        ev("(i) => { whSelect(i); hmPaint(); }", ids['y5']); pg.wait_for_timeout(80); pick_link(pg, ids['y5'], ids['h5'])
         # New Run drawn again with a system in focus that isn't on the picked connection: nothing is said about that connection
         ev("(i) => { hmState().tpAll = true; whSelect(i); hmPaint(); }", ids['hs']); pg.wait_for_timeout(100); same('New Run, the focus not on the connection', want_types(D, 'hs', [], need=0, all_on=True)); ev("(i) => whSelect(i)", A)
         ev(clear); pg.click('[data-hm-tab="sheet"]'); pg.wait_for_timeout(80)
