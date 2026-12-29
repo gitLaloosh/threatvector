@@ -48,6 +48,7 @@
   "wormhole_layout_check": 900,
   "wormhole_lines_check": 900,
   "wormhole_look_check": 900,
+  "mass_sheet_check": 900,
   "wormhole_mass_check": 3600,
   "wormhole_menu_check": 900,
   "wormhole_remove_check": 900,

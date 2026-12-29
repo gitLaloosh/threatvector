@@ -720,7 +720,7 @@ STATE = "() => { const H = hmState(); return {log: H.run ? H.run.log.map(e => e.
 NOW = "() => { const H = hmState(); return H.step && H.step.g ? hmShortTxt(H.pl, H.step) : null; }"
 # 088 (D11, D12): More… went. What it held is on screen: the pinned line's icons (by name), the Saved runs tab, Done and Delete this run at the bottom
 def more(pg, label, t=250, real=False):
-    sel = ('.hm-pop [data-hm-tab="saved"]' if label.startswith('Saved runs') else '.hm-pop [data-hm="delcur"]' if label == 'Delete this run'
+    sel = ('.hm-pop [data-hm-tab="saved"]' if label.startswith('Saved Runs') else '.hm-pop [data-hm="delcur"]' if label == 'Delete this run'
            else '.hm-pop [data-hm="done"]' if label == 'Done' else f'.hm-pop .hm-sb button[aria-label="{label}"]')
     if not pg.locator(sel).count(): return 'missing'
     if pg.evaluate("(s) => document.querySelector(s).disabled", sel): return 'disabled'
@@ -729,7 +729,7 @@ def more(pg, label, t=250, real=False):
     pg.wait_for_timeout(t); return 'ok'
 def more_items(pg):   # what More… listed: the icons that can act, Saved runs (n), Done, Delete this run
     return pg.evaluate("""() => { const p = document.querySelector('.hm-pop'), n = hmRunsRead().length;
-      return [...p.querySelectorAll('.hm-sb button:not(:disabled)')].map(b => b.getAttribute('aria-label')).concat(n ? [`Saved runs (${n})`] : [],
+      return [...p.querySelectorAll('.hm-sb button:not(:disabled)')].map(b => b.getAttribute('aria-label')).concat(n ? [`Saved Runs (${n})`] : [],
         p.querySelector('[data-hm="done"]') ? ['Done'] : [], p.querySelector('[data-hm="delcur"]') ? ['Delete this run'] : []); }""")
 def tab(pg, k, t=200): return clk(pg, f'.hm-pop [data-hm-tab="{k}"]', t)
 def pick(pg, rids, t=200):   # 088 (D4): the Saved runs tab, these runs picked (the first alone, the rest Ctrl-clicked)
@@ -813,7 +813,7 @@ def runs_cases(b, html, out, errs, parts):
     more(pg, 'Change ships or goal'); pg.select_option('.hm-pop [data-hm="link"]', pg.evaluate("([a, o]) => whLinkKey(a, o)", [ids['a'], ids['rens']])); pg.wait_for_timeout(150)
     clk(pg, '.hm-pop [data-hm="go"]', 400); answer(pg)
     r2 = pg.evaluate("() => [hmRunsRead().map(r => r.id), hmState().run.id]") + [more_items(pg)]
-    if len(r2[0]) != 2 or first not in r2[0] or 'Saved runs (2)' not in r2[2]: out.append(f'two saved runs at once: {r2}')
+    if len(r2[0]) != 2 or first not in r2[0] or 'Saved Runs (2)' not in r2[2]: out.append(f'two saved runs at once: {r2}')
     second = r2[1]
     pick(pg, [first]); bar(pg, 'open', 400)
     if pg.evaluate("() => hmState().run.id") != first: out.append('Open doesn\'t open the saved run')
@@ -926,7 +926,7 @@ def done_cases(b, html, out, errs, parts):
     pg.evaluate("() => document.querySelector('.hm-pop [data-hm-say=\"gone\"]').click()"); pg.wait_for_timeout(300)
     # D1, D4: Done: the run closed and kept, the ships kept, "Pick a hole", no Type box, Show the steps off, the focus on the picker; 088 (D10) New run
     pg.click('.hm-pop [data-hm="done"]'); pg.wait_for_timeout(300); st = pg.evaluate(DONE_ST)
-    want = {'pl': False, 'run': False, 'ships': 2, 'sel': '-', 'selTxt': 'Pick a hole', 'ty': False, 'go': True, 'focus': True, 'tab': 'run:New run'}
+    want = {'pl': False, 'run': False, 'ships': 2, 'sel': '-', 'selTxt': 'Pick a hole', 'ty': False, 'go': True, 'focus': True, 'tab': 'run:New Run'}
     if any(st[k] != v for k, v in want.items()) or not any(r[0] == rid and r[1] for r in st['runs']): out.append(f'085 D1/D4, 088 D10: after Done: {st}')
     # any pick ends it: a connection turns Show the steps on; "Another hole (type it)" shows the Type box
     pg.select_option('.hm-pop [data-hm="link"]', pg.evaluate("([a, o]) => whLinkKey(a, o)", [ids['a'], ids['rens']])); pg.wait_for_timeout(150)
@@ -1165,20 +1165,21 @@ def saved_cases(b, html, out, errs, parts):
     ids = pg.evaluate(SEED); pg.evaluate("whPaint(true)"); pg.click('[data-wh-pop="mass"]'); pg.wait_for_timeout(200)
     # 1: the tabs (D1): New run with nothing saved; This run while a run is open, Saved runs with its count; ←/→; nothing of Saved runs in the first
     t0 = pg.evaluate(TABS)
-    if t0 != [['run', 'New run', 'true'], ['saved', 'Saved runs', 'false']]: out.append(f'088 D1: the tabs with nothing saved: {t0}')
+    if t0 != [['run', 'New Run', 'true'], ['sheet', 'Cheat Sheet', 'false'], ['saved', 'Saved Runs', 'false']]: out.append(f'088 D1: the tabs with nothing saved: {t0}')
     if setup_run(pg, ids, 'd', 'crit', ['mf1', 'mf3'], fins=(1,)) != 'ok': out.append('088: Show the steps is off'); ctx.close(); return
     for _ in range(2): answer(pg)
     rid = pg.evaluate("() => hmState().run.id")
     t1 = pg.evaluate(TABS)
-    if t1 != [['run', 'This run', 'true'], ['saved', 'Saved runs1', 'false']] or pg.locator('.hm-pop [data-hm-row], .hm-pop .hm-lb').count(): out.append(f'088 D1: the tabs during a run: {t1}')
-    pg.focus('.hm-pop [data-hm-tab="run"]'); pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(200)
+    if t1 != [['run', 'This Run', 'true'], ['sheet', 'Cheat Sheet', 'false'], ['saved', 'Saved Runs1', 'false']] or pg.locator('.hm-pop [data-hm-row], .hm-pop .hm-lb').count(): out.append(f'088 D1: the tabs during a run: {t1}')
+    pg.focus('.hm-pop [data-hm-tab="run"]'); pg.keyboard.press('ArrowLeft'); pg.wait_for_timeout(200)
+    # 136: the Cheat Sheet is between them, so ← goes round to Saved Runs (mass_sheet_check goes through all three)
     k1 = pg.evaluate("() => [document.activeElement && document.activeElement.dataset.hmTab, hmState().tab, !!document.querySelector('.hm-pop [data-hm-row]')]")
-    pg.keyboard.press('ArrowLeft'); pg.wait_for_timeout(200)
+    pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(200)
     k2 = pg.evaluate("() => [document.activeElement && document.activeElement.dataset.hmTab, hmState().tab]")
     if k1 != ['saved', 'saved', True] or k2 != ['run', 'run']: out.append(f'088 D1: ←/→ between the tabs: {k1} {k2}')
     # R4: while the run is changed (Carry on) the first tab still reads This run
     more(pg, 'Change ships or goal'); r4 = pg.evaluate(TABS)[0][1]; clk(pg, '.hm-pop [data-hm="goon"]', 400)
-    if r4 != 'This run': out.append(f'088 R4: the first tab while a run is changed: {r4!r}')
+    if r4 != 'This Run': out.append(f'088 R4: the first tab while a run is changed: {r4!r}')
     # 8: the run's icons (D11, D12): names, Redo off before an Undo, the forms' icons cyan while open; no More…
     ic = pg.evaluate(ICONS)
     if [x[0] for x in ic] != ['Undo', 'Redo', '+ Finisher', 'Ship lost', 'Change ships or goal', 'Start over', 'Pin this run'] or ic[1][1] is not True or ic[0][1] or pg.locator('.hm-pop [data-hm="more"]').count():
@@ -1230,7 +1231,7 @@ def saved_cases(b, html, out, errs, parts):
     if q != ['delete'] or not pin_q: out.append(f'088 D13: Delete under a run under way asks in the pinned line: {q} {pin_q}')
     clk(pg, '.hm-pop [data-hm="close"]', 300)
     st = pg.evaluate(DONE_ST)
-    if st['pl'] or st['run'] or st['sel'] != '-' or st['tab'] != 'run:New run' or not st['focus'] or pg.evaluate(RUNLOG, rid) != [lg, True]: out.append(f'088 D13/D17: after Done under way: {st}, stored {pg.evaluate(RUNLOG, rid)} (was {lg})')
+    if st['pl'] or st['run'] or st['sel'] != '-' or st['tab'] != 'run:New Run' or not st['focus'] or pg.evaluate(RUNLOG, rid) != [lg, True]: out.append(f'088 D13/D17: after Done under way: {st}, stored {pg.evaluate(RUNLOG, rid)} (was {lg})')
     pg.evaluate("() => whPopClose()"); pg.wait_for_timeout(150); pg.click('[data-wh-pop="mass"]'); pg.wait_for_timeout(300)
     if pg.evaluate("(id) => !!(hmState().run && hmState().run.id === id)", rid): out.append('088 D17: a run closed with Done opens again by itself')
     pick(pg, [rid]); bar(pg, 'open', 400)
@@ -1423,8 +1424,8 @@ MUTANTS = [
     ('a finished run still offering Start over (085, D2; 088, D11)', "    + (live ? hmIconHtml('Start over'", "    + (true ? hmIconHtml('Start over'", ('done',)),
     ('"Pick a hole" kept when the panel opens again (085)', "  H.pick = false;   // 085", "  // 085", ('done',)),
     # 088 (Saved runs as a tab and a list, the run's icons, Done under way, the end card's pin, Redo)
-    ('the first tab always New run (088, D1)', "H.pl || H.prev ? 'This run' : 'New run'", "'New run'", ('saved',)),
-    ('the first tab New run while a run is changed (088, R4)', "H.pl || H.prev ? 'This run' : 'New run'", "H.pl ? 'This run' : 'New run'", ('saved',)),
+    ('the first tab always New run (088, D1)', "H.pl || H.prev ? 'This Run' : 'New Run'", "'New Run'", ('saved',)),
+    ('the first tab New run while a run is changed (088, R4)', "H.pl || H.prev ? 'This Run' : 'New Run'", "H.pl ? 'This Run' : 'New Run'", ('saved',)),
     ('no ←/→ between the tabs (088, D1)', "t = ev.target.closest && ev.target.closest('[data-hm-tab]'); if(!t ||", "t = null; if(!t ||", ('saved',)),
     ('Open staying on Saved runs (088, D9)', "hmRunLoad(r); H.sel.clear(); H.sAsk = false; H.tab = 'run'; }", "hmRunLoad(r); H.sel.clear(); H.sAsk = false; }", ('saved',)),
     ('a click adding to the pick (088, D4)', "  if(ev.ctrlKey || ev.metaKey || ev.shiftKey || touch || kb){ if(sel.has(key))", "  if(true){ if(sel.has(key))", ('saved',)),   # 091: the rule is whPickRule

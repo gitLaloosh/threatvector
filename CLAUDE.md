@@ -814,7 +814,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   `whAddLinkList`, on opening and after every Add (070's bug). `wormhole_mass_check.py` (the steps replayed against holes, the exact range).
   Build queue 078 (v2026.12.03.4; roadmap/mass-redesign-plan.md, mockup `Claude outputs/mass_redesign_mockup.html`, layout F; the owner: "really focus
   on making the UI clean"): only the drawing changed (`hmNext`, `hmApply`, `hmPreview`, `tvWhMass`, `tvWhMassRuns` as they were). A run: the pinned
-  line with Undo and More… (the shared `ctxMenuOpen`: + Finisher, Ship lost, Change, Start over, Saved runs, Delete this run; the popovers' outside
+  line with Undo and More… (the shared `ctxMenuOpen`: + Finisher, Ship lost, Change, Start over, Saved Runs, Delete this run; the popovers' outside
   press skips `.ctx-menu`, LESSON #188); the gauge (`hmGaugeHtml`: Gone left, Fresh right, < 10% / < 50% / > 50% at 10 / 40 / 50% of the width,
   rows Now, After, Return as markers, by each possible hole's own total); the status line; one step card (`.hm-now`, its edge in the verdict's
   colour) or two way cards side by side (`hmWaysOf`: the faster step in use, a faster step whose plan is faster (`hmFaster`, D16), or a finisher
@@ -823,18 +823,25 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   before you start (`hmPreHtml`). "> 50%" is cyan in the panel and the connection list (D17). A phone's sheet is 90% during a run (`hm-run`).
   Build queue 085 (v2026.12.08.1; roadmap/mass-done-plan.md, mockup `Claude outputs/mass_done_mockup.html`; the owner: "Done", "back to empty",
   "add the ability to pin runs"): a finished run's end card is Done (`hmDone`, `.mys-primary`) · Pin · Delete this run; Done closes it (kept in
-  Saved runs), keeps the ships, the Hole picker on "Pick a hole" (`hmPicking`: no Type box; ended by a pick, `hmOpen` or `hmRunLoad`), Saved runs
+  Saved Runs), keeps the ships, the Hole picker on "Pick a hole" (`hmPicking`: no Type box; ended by a pick, `hmOpen` or `hmRunLoad`), Saved Runs
   folded; More… on a finished run says Done for Start over. A pin is `pin` on the run in `tvWhMassRuns` (`hmRunPin`; `hmRunSave` takes it from the
-  stored copy). Saved runs: Pinned (n) by type A to Z then newest, then Other runs; each row's text a toggle unfolding its result and steps
+  stored copy). Saved Runs: Pinned (n) by type A to Z then newest, then Other runs; each row's text a toggle unfolding its result and steps
   (`hmRunRxHtml`, `H.rx`, panel state only). `wormhole_mass_check.py` (`done_cases`).
   Build queue 088 (v2026.12.11.1; roadmap/mass-saved-runs-plan.md, mockup `Claude outputs/saved_runs_mockup.html`; the owner: "what if we treated the
-  panel like two tabs? new run vs saved runs?"): two tabs under the heading (`hmTabsHtml`, the losses tabs' `.subtab-btn`; New run, This run while a run
-  is open or changed; Saved runs with its count; `H.tab`, memory only, ←/→). Saved runs is a list like Signatures (`hmSavedHtml`: `hmBarHtml` with
+  panel like two tabs? new run vs saved runs?"): two tabs under the heading (`hmTabsHtml`, the losses tabs' `.subtab-btn`; New Run, This Run while a run
+  is open or changed; Saved Runs with its count; `H.tab`, memory only, ←/→). Saved Runs is a list like Signatures (`hmSavedHtml`: `hmBarHtml` with
   select-all and Open / Pin·Unpin / Delete as `button.wh-lib`, the delete question in the bar; sections Pinned and Other runs by `whSecHeadHtml(…, hm)`;
   rows `.hm-rr` picked by whLPick's rule, `hmRowPick`, `H.sel`). The pinned line's actions are icons (`hmIconsHtml`, named by `aria-label`; More… went);
   Done and Delete this run also under a run under way (`hmClose`: kept, marked `shut` in `tvWhMassRuns` so `hmOpen` doesn't reopen it; Open clears it,
   D17); a finished run's pin at its end card's top right (`hmEndPinHtml`). Redo (`hmRedo`, `H.redo`, memory only) holds only while the run and its log
   array are the ones Undo left (`hmRedoOk`). `wormhole_mass_check.py` (`saved_cases`; `more()` presses what More… held, by name).
+  Build queue 136 (v2026.12.29.2; roadmap/mass-cheat-sheet-plan.md, mockup `Claude outputs/mass_plan_mockup.html`; the owner: "just present the user w/
+  the cheat sheet for the connection type they choose"): a Cheat Sheet tab between the two (`HM_TABS`; "tab titles should capitalize each word"): jump
+  counts for a fresh hole by total mass (`HM_SHEET`; One pass, `HM_PASS`), battleships only. Its own type (`H.qt`) never changes New Run or a run; it
+  follows New Run's type when that changes (`hmSheetSync`); its button goes to New Run (`hmSheetGo`). **Never change a count or a percentage by hand:**
+  change it, run `mass_sheet_check.py` (it plays them) and `roadmap/mass-cheat-sheet-mockup/one_pass_check.py`, take the percentages from them. Under
+  the type on both tabs, the hole types by total mass, lit if they can be in the system in focus (`hmTypesHtml`; New Run's also by the connection's far
+  side and the ships' mass; `whTyRowOf` is any system's row). Under 600 px the sheet fills the screen (`.hm-sheet`, `--hmTop`).
   Build queue 091 (v2026.12.11.2; roadmap/sig-paste-plan.md, mockup `Claude outputs/sig_paste_mockup.html`; the owner: "can we get rid of the input box
   and treat the list area like it's the input itself?", "support ctrl+a, ctrl+c, ctrl+v"): Signatures has no paste box. Ctrl+V anywhere on the tab outside
   a text field, a menu or a dialog (`whKeyOff`) reads a Probe Scanner list into the system in focus (`whSgPaste`: the System panel opens, a folded section
