@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qnQRpsPxHymcLscYUzb5yKxm07n2cH82N58rm29Ig6E='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p9fs07HqhQbU2c6DfZLOJLelcPGxyjGTRNW1CHSXEIw='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -39056,7 +39056,7 @@ function hmNext(pl, now, o){
   const best = pool[0], fr = best.wait ? pool.find(c => c.risk === best.risk && c[fk] <= best[fk] && !c.wait && c.m >= best.m * 0.75) : null;   // a free group nearly as heavy beats a wait
   const safeOut = crit ? Rmin / 2 : Rmin;   // 072: a lone ship; Crit, out and back cold must both fit; Roll, its way back may close it
   const st = out(fr || best, away, safeOut, true);
-  if(st.risk === 0){   // safe: the least risky group at least twice as heavy, offered when the safe way is slow (hmSlow, hmWaysOf), never chosen here;
+  if(st.risk === 0){   // safe: the least risky group at least twice as heavy (135: then its ships colder), offered when the safe way is slow (hmSlow, hmWaysOf), never chosen here;
     // 080 D6 (the owner): when the finisher is sent because it's the only safe step, the faster way never sends it
     const fp = finSafe ? nf : pool, f0 = fp.filter(c => c.risk > 0 && c.risk < 0.99 && c.m >= 2 * st.m).sort((a, b) => a.stuck - b.stuck || a.risk - b.risk || (a.wait > 0) - (b.wait > 0) || b.m - a.m)[0];
     // 135: the same ships, the hot ones sent cold, when that is less likely to strand one. Still a risk (a trip with none is the safe step's), and never

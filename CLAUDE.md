@@ -910,7 +910,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   beside the lock. `wormhole_bookmarks_check.py`. Rode along, build queue 103 (roadmap/mass-fixes-plan.md): `hmNext` counts a way home that closes the hole
   (no ZPME round trips at the end of a roll), and `hmFinLess` sends a finisher when nothing is safe and it is at most half as risky.
   Build queue 135 (roadmap/mass-faster-cold-plan.md): the faster way (`st.fast`) sends its hot ships cold when that is less likely to strand one, still with a
-  risk and never into ZPME (`coldFirst`, "Out cold first" on its card): no offer may be likelier to strand a ship than the same ships sent colder.
+  risk and never into ZPME (`coldFirst`, "Out cold first" on its card): no offer may be likelier to strand a ship than the same ships sent
+  colder, unless the colder trip has no risk at all (that is the safe step's) or needs a ZPME.
   Build queue 073 (v2026.11.26.2; roadmap/wh-tree-layout-plan.md, mockup `Claude outputs/wh_tree_mockup.html`; the owner: "ideally, i'd like to be
   able to move a system w/out it automatically moving any others"): a tree per chain from Home (else your first k-space entry; `whLayout`, Home first,
   a parent centred on its children); placed systems (moved, locked or pinned) never move, every other one grows from the nearest placed system above

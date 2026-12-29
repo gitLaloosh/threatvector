@@ -445,7 +445,9 @@ COLD135 = """([sets]) => { const res = {bad: [], n: 0, cold: 0, mixed: 0, noRisk
   return res; }"""
 # the owner's example: a D382 at less than 50%, Roll, a Megathron and an Onyx finisher: out cold, about 1 in 131 stuck (hot: about 1 in 8)
 EX135 = """([mega, onyx]) => { const h = hmHole('D382'), pl = {H: h, M0: h.M0, goal: 'roll', fin: 'this', here: 'A', there: 'B', ships: [mega, {...onyx, fin: true}].map(s => ({...s, modes: s.modes.filter(m => m.m <= h.J), at: 'this', last: {out: 0, back: 0}})),
-    P: hmPoss(h.M0, 'reduced'), obs: 'reduced', hist: [], done: '', reset: false, free: [], part: null}, s = hmNext(pl, Date.now()); return s.fast ? [s.fast.g.map(x => [x.i, x.mo.k]), s.fast.stuck, s.g.map(x => x.i)] : null; }"""
+    P: hmPoss(h.M0, 'reduced'), obs: 'reduced', hist: [], done: '', reset: false, free: [], part: null}, now = Date.now(), s = hmNext(pl, now);
+  hmPickMem.set(hmPickKey(pl, hmPickT(pl, now)), [[1, 'cold']]); const p = hmPick(pl, now); hmPickMem.clear();   // as if the look-ahead had picked the Onyx out cold
+  return s.fast ? [s.fast.g.map(x => [x.i, x.mo.k]), s.fast.stuck, s.g.map(x => x.i), [p.g.map(x => [x.i, x.mo.k]), p.fast && p.fast.g.map(x => [x.i, x.mo.k]), !!(p.fast && p.fast.coldFirst)]] : null; }"""
 
 def calc135(pg, out):
     m, o, b = SHIPS['mega'], SHIPS['onyx'], SHIPS['bs']; fin = dict(o, fin=True)
@@ -454,6 +456,7 @@ def calc135(pg, out):
     if not all(r[k] for k in ('cold', 'mixed', 'noRisk', 'zpme')): out.append(f'135: the sweep misses a kind of faster way: {({k: v for k, v in r.items() if k != "bad"})}')
     e = pg.evaluate(EX135, [m, o])
     if not e or e[0] != [[0, 'cold']] or not 0.007 < e[1] < 0.0085 or e[2] != [1]: out.append(f'135: D382 at less than 50%, a Megathron and an Onyx finisher: the faster way isn\'t the Megathron out cold ({e})')
+    elif e[3] != [[[1, 'cold']], [[0, 'cold']], True]: out.append(f'135: beside the look-ahead\'s own safe step the faster way loses its cold trip or its reason ({e[3]})')
 
 def calc_cases(pg, out, parts):
     if parts is None or 'calc' in parts:
@@ -1353,6 +1356,7 @@ MUTANTS = [
     ('a ship put in ZPME for the faster way (135)', "x.i === f0.g[k].i && zp(x) === zp(f0.g[k]));", "x.i === f0.g[k].i);", ('calc',)),
     ('"Out cold first" with a ship still going hot (135)', "st.fast.coldFirst = f !== f0 && !f.g.some(x => x.mo.k === 'hot');", "st.fast.coldFirst = f !== f0;", ('calc',)),
     ('"Out cold first" on every faster way (135)', "    + (x.coldFirst ? '<span", "    + (x.isFast ? '<span", ('fast',)),
+    ('the reason lost beside the look-ahead\'s step (135)', "c.fast = {...st.fast, isFast: true,", "c.fast = {...st.fast, coldFirst: false, isFast: true,", ('calc',)),
     ('no reason on the faster card (135)', "    + (x.coldFirst ? '<span", "    + (false ? '<span", ('fast',)),
     ('no polarization', "return t && now - t < WH_MASS_POL_MS ? t + WH_MASS_POL_MS : 0;", "return 0;", ('calc',)),
     ('an impossible answer kept', "  if(!P.length && obs !== 'gone'){ P = hmPoss(pl.M0, obs); pl.reset = true; }", "", ('calc',)),

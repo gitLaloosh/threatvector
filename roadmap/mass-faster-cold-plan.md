@@ -36,7 +36,7 @@ None. `whmap#mass` [Safety] stays true.
 ## 7. Checks (`tools/page_checks/wormhole_mass_check.py`)
 - `calc135`: 8 fleets (finishers, and HICs that aren't), D364, D382, N062 and H296, roll and crit, fresh, under 50% and under 10%: every faster way met on the steps shown is worked out again from every group weighed; the D382 example goes out cold.
 - `fast`: the line on the D382 card, offered and in use, never on the safe card, nor where the picked group was already the least stuck.
-- Mutants: kept hot; a trip with no risk; a ship put in ZPME; the line with a ship still hot; the line on every faster way; no line. Two older ones follow the lines they break.
+- Mutants: kept hot; a trip with no risk; a ship put in ZPME; the line with a ship still hot; the line on every faster way; no line; the reason lost beside the look-ahead's step. Two older ones follow the lines they break.
 
 ## 8. Hand test (the owner)
 In Command Prompt, in your clone's folder:
@@ -68,10 +68,10 @@ It switches to the branch and opens Chrome on http://localhost:8000 (the version
    ```
    Press Escape to close the panel.
 2. **Set up the hole.** Open the **Wormholes** tab and press **Mass** above the map. Under Hole pick **Another hole (type it)** if it isn't picked, and type `D382` in the Type box. Show Info says now: **< 50%**. Goal: **Roll it**.
-3. **Pick the ships.** In the first ship row pick **Megathron · Hand test**; press **+ Ship** if there is no second row, and pick **Onyx · Hand test** there. Press **Finisher** on the Onyx's row. The Megathron should read 296,800 t hot and 196,800 t cold, the Onyx 130,800 t hot. Press **Show the steps**.
+3. **Pick the ships.** If ship rows are listed from an earlier test, remove them with the button at the end of each row, so only these two are in the list. Press **+ Ship** and pick **Megathron · Hand test** in the new row; press **+ Ship** again and pick **Onyx · Hand test**. Press **Finisher** on the Onyx's row. The Megathron should read 296,800 t hot and 196,800 t cold, the Onyx 130,800 t hot. Press **Show the steps**.
    - Pass: two cards. The left one says Safe, Onyx OUT HOT. The right one says Risky, **Megathron OUT COLD**, "About 1 in 131 stuck" and "Out cold first: going out hot is likelier to strand a ship." (On the live site today it says OUT HOT, about 1 in 8.)
 4. **Use it.** Press the right card. Pass: it says ✓ In use and keeps the line; the left card doesn't have the line.
-5. **The HIC as an ordinary ship.** Press the pencil icon (its hover says Change ships or goal), press **Finisher** on the Onyx's row to turn it off, then **Show the steps** (or **Start over**, if that shows instead). Pass: the same two cards; the right one never says ZPME.
+5. **When cold is already the safe way, hot stays on offer.** Press the pencil icon (its hover says Change ships or goal). Type `D364` in the Type box, keep < 50% and Roll it, remove the Megathron's row and press **Finisher** on the Onyx's row to turn it off. Press **Show the steps** (or **Start over**, if that shows instead). Pass: the left card says Safe, Onyx OUT COLD; the right one still offers Onyx OUT HOT, about 1 in 12 stuck, without the "Out cold first" line.
 
 Afterwards, close the page's server window, then in Command Prompt, in your clone's folder:
 
@@ -98,7 +98,7 @@ git pull
 
 ## 9. Carrying cost (estimates; the real figures are in the pull request)
 1. Check minutes: under 1. 2. Served page: about 0.2 KB. 3. Rule files: 0 to 6 lines.
-4. What later features must follow: a faster or riskier offer must not be likelier to strand a ship than the same ships sent colder.
+4. What later features must follow: a faster or riskier offer must not be likelier to strand a ship than the same ships sent colder, unless the colder trip has no risk at all (that is the safe step's) or needs a ZPME.
 
 ## 10. Reuse, don't add
 The line uses `.hm-sub`. No new CSS class, no new top-level function.
