@@ -37,7 +37,7 @@ The counts were played again with separate code at the worst allowed masses, eac
 - A redraw from elsewhere leaves a type being typed alone, and the first click after typing works.
 - New Run's types list follows the system in focus at its next redraw, not at once: the rest of that panel does the same.
 - Mass in a connection's menu gives the sheet that hole's type too.
-- In All types a code that can both lead out and come in is lit by the likelier way.
+- With every type shown (Show all, section 3d) a code that can both lead out and come in is lit by the likelier way.
 
 ## 3c. One pass only where it gains something (2026-12-29, v2026.12.29.3)
 The owner, 2026-12-28, on an X877: "the "one pass" path is the same number of jumps but less efficient/reliable than the normal path." Nothing had compared One pass with the normal list, only its safety. Kept: 5 ships on 3,000,000 t (nobody goes twice; crits in 10 jumps instead of 12 at more than 50%; to roll it takes about as many jumps as the normal list once the HIC's are counted, 12.6 against 12.7 with a HIC moving about 131,000 t a trip, and closes less often by itself; the page says so) and 9 ships on 5,000,000 t (it can roll; the normal list only crits). Dropped: 4 ships on 2,000,000 t, 6 on 3,000,000 t, 6 on 3,300,000 t: no fewer jumps, no more often closed. The ship-count chips went with them. `mass_sheet_check.py` now refuses a One pass that gains nothing.
@@ -45,7 +45,7 @@ The owner, 2026-12-28, on an X877: "the "one pass" path is the same number of ju
 ## 3d. Show all (2026-12-29, v2026.12.29.4)
 The owner, 2026-12-29: "let's add a switch at the top that toggles between ONLY possible types and all types for both views. just call it show all. defaults to off. i'll need a mockup for this one.", then "looks good, build it." Mockup `Claude outputs/show_all_mockup.html` (scripts `roadmap/mass-show-all-mockup/`).
 - The page's switch at the top of the hole types list, in both tabs, off at first at every width; one switch for both, in memory only. It replaces the All types button under the list (on at first on a PC until now).
-- Off: only the types possible here. A static of other systems of the class, not this one, was faded in the short list; it is left out now, so nothing there is faded. On: every type, the rest faded, as before.
+- Off: only the types possible here. A static of other systems of the class, not this one, was faded in the short list; it is left out now, so nothing there is faded; a part left empty says "None expected here." On: every type, the rest faded, as before.
 
 ## 5. The numbers
 Ships of about 200,000 t cold and 300,000 t hot. Normal sheet, any number of ships:
