@@ -837,7 +837,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   array are the ones Undo left (`hmRedoOk`). `wormhole_mass_check.py` (`saved_cases`; `more()` presses what More… held, by name).
   Build queue 136 (v2026.12.29.2; roadmap/mass-cheat-sheet-plan.md, mockup `Claude outputs/mass_plan_mockup.html`; the owner: "just present the user w/
   the cheat sheet for the connection type they choose"): a Cheat Sheet tab between the two (`HM_TABS`; "tab titles should capitalize each word"): jump
-  counts for a fresh hole by total mass (`HM_SHEET`; One pass, `HM_PASS`, only where it saves jumps or closes more often), battleships only. Its own type (`H.qt`) never changes New Run or a run; it
+  counts for a fresh hole by total mass (`HM_SHEET`; One pass, `HM_PASS`, only where it crits in fewer jumps or closes more often), battleships only. Its own type (`H.qt`) never changes New Run or a run; it
   follows New Run's type when that changes (`hmSheetSync`); its button goes to New Run (`hmSheetGo`). **Never change a count or a percentage by hand:**
   change it, run `mass_sheet_check.py` (it plays them) and `roadmap/mass-cheat-sheet-mockup/one_pass_check.py`, take the percentages from them. Under
   the type on both tabs, the hole types by total mass, lit if they can be in the system in focus (`hmTypesHtml`; New Run's also by the connection's far

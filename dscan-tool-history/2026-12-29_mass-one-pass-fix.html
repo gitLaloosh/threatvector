@@ -14,11 +14,13 @@ code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
 <p>The owner, on an X877 (2,000,000 t): "the "one pass" path is the same number of jumps but less efficient/reliable than the normal path." With 4 ships the normal list is one trip each as well: 8 jumps both ways, and One pass closed 50% against 100% at less than 50%.</p>
 <h2>What changed</h2>
 <ul>
-<li>One pass stays for 5 ships on 3,000,000 t (10 jumps instead of 12; the page says the HIC finishes more often) and 9 ships on 5,000,000 t (the normal list only crits). It went for 2,000,000 t, 3,300,000 t and 6 ships on 3,000,000 t. The ship-count chips went too.</li>
+<li>One pass stays for 5 ships on 3,000,000 t (nobody goes twice, and 2 fewer jumps to crit at more than 50%; to roll, the HIC's trips use up the 2 jumps saved, and the page says so) and 9 ships on 5,000,000 t (the normal list only crits). It went for 2,000,000 t, 3,300,000 t and 6 ships on 3,000,000 t. The ship-count chips went too.</li>
 <li>The info panel says One pass shows where it's safe and saves jumps or closes more.</li>
 </ul>
 <h2>Checks</h2>
-<p><code>mass_sheet_check.py</code>: a One pass that saves no jumps and closes no more often than the normal list fails; an X877 has none; 2 more mutants.</p>
+<p><code>mass_sheet_check.py</code>: a One pass that crits in no fewer jumps and closes no more often than the normal list fails; an X877 has none; 2 more mutants.</p>
+<h2>Found by the fresh review</h2>
+<p>The first wording, "2 fewer jumps" to roll, left out the HIC's own trips: with them both ways take about 12.6 jumps.</p>
 <h2>Lesson for future models</h2>
 <p>A second way of doing something is checked against the first, not only on its own: every plan here was proved safe and nobody asked if it was better.</p>
 </body>

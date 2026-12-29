@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-POHWpfd5NvhN1bH6buhffDu1UO5Xd3Hx92TWJ553etY='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RDuY8VF4bjspKMOVpkjmGxkx0qVK9djKQph+hLKrGlE='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -39813,8 +39813,8 @@ function hmListAct(a){
 // less / more than 50%
 const HM_SHEET = {"1000000": {"start": [1, 1], "roll": {"yes": [1, 1, 100], "no": [2, 0, 95]}, "crit": {"yes": [0, 2, 93, 5], "no": [1, 1, 99, 0]}}, "2000000": {"start": [2, 2], "roll": {"yes": [2, 2, 100], "no": [4, 0, 95]}, "crit": {"yes": [0, 4, 93, 5], "no": [2, 2, 99, 0]}}, "3000000": {"start": [3, 3], "roll": {"yes": [2, 4, 66], "no": [5, 1, 66]}, "crit": {"yes": [4, 0, 95, 3], "no": [4, 2, 100, 0]}}, "3300000": {"start": [4, 2], "roll": {"yes": [3, 3, 56], "no": [6, 0, 47]}, "crit": {"yes": [2, 4, 100, 0], "no": [5, 1, 99, 0]}}, "5000000": {"start": [14, 0]}};
 // One pass: every ship out once, then in once, by total mass and number of ships; only where nobody gets stuck on a fresh
-// hole and it saves jumps or closes more often than the normal list (136's fix: 2,000,000 t, 3,300,000 t and 6 ships on 3,000,000 t went). Cold first both ways
-const HM_PASS = {"3000000": {"5": {"start": [5, 0], "roll": {"yes": [3, 2, 33], "no": [5, 0, 0]}, "crit": {"yes": [2, 3, 96, 3], "no": [5, 0, 99, 0]}, "note": "To roll: 2 fewer jumps, but the HIC finishes more often."}}, "5000000": {"9": {"start": [6, 3], "roll": {"yes": [5, 4, 66], "no": [9, 0, 43]}, "crit": {"yes": [2, 7, 100, 0], "no": [8, 1, 97, 2]}}}};
+// hole and it closes more often than the normal list, or crits in fewer jumps (136's fix: 2,000,000 t, 3,300,000 t and 6 ships on 3,000,000 t went). Cold first both ways
+const HM_PASS = {"3000000": {"5": {"start": [5, 0], "roll": {"yes": [3, 2, 33], "no": [5, 0, 0]}, "crit": {"yes": [2, 3, 96, 3], "no": [5, 0, 99, 0]}, "note": "Everyone goes once. Rolling takes about as many jumps as the normal list, counting the HIC’s."}}, "5000000": {"9": {"start": [6, 3], "roll": {"yes": [5, 4, 66], "no": [9, 0, 43]}, "crit": {"yes": [2, 7, 100, 0], "no": [8, 1, 97, 2]}}}};
 const HM_SHEET_J = 305000;   // the mass a jump must allow: a battleship out hot, with the sheet's 5,000 t to spare
 const HM_HIC_TIP = 'the HIC finishes: out with ZPMEs on, in hot, again until it’s gone.';
 // the sheet takes New Run's type (an open run's hole) whenever that has changed since it last did; a type picked on the sheet stays until then. A phone's

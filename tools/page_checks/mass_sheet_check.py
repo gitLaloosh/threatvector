@@ -7,7 +7,7 @@
   * at 1440, 390 and 360 px: the sheet of every total mass, its counts and words, 44 px and no sideways scroll on a phone, the phone's sheet over the
     page under its top line; K162, an unknown code, a hole that regains mass, 750,000 t and a hole no battleship fits;
   * One pass shown for exactly the masses in HM_PASS, off at first, kept when another type is picked; offered only where it
-    saves jumps or closes more often than the normal list (the owner, on an X877: "the same number of jumps but less efficient/reliable");
+    crits in fewer jumps or closes more often than the normal list (the owner, on an X877: "the same number of jumps but less efficient/reliable");
   * New Run's setup and an open run unchanged by the sheet; its button (Fresh; the connection kept only when it has that type; an open run only shown);
     the sheet follows New Run's type when that changes; Mass in a connection's menu always opens New Run; the arrow keys go through the three tabs;
   * the types list for a C2, a highsec system, with a connection picked (a K162; no type) and with nothing mapped, worked out here from the data blocks;
@@ -89,9 +89,9 @@ def numbers(sheet, passes, n=16000):
             if goal == 'roll' and pc('open') > 2: out.append(f'{name} roll {side}: {pc("open"):.1f}% end above 10%, where "else HIC" isn\'t enough')
     lines = [(m, None, e) for m, e in sheet.items() if 'roll' in e] + [(m, k, e) for m, L in passes.items() for k, e in L.items()]
     for m, k, e in lines:
-        n0 = sheet[m]   # One pass must gain something to roll: fewer jumps than the normal list, or closing more often (the normal D845 list has no roll)
-        if k and 'roll' in n0 and not any(2 * int(k) < sum(n0['start']) + sum(n0['roll'][s][:2]) or e['roll'][s][2] > n0['roll'][s][2] + 2 for s in ('yes', 'no')):
-            out.append(f'{int(m):,} t, one pass, {k} ships: no fewer jumps than the normal list and it closes no more often')
+        n0 = sheet[m]   # One pass must gain something: closing more often to roll (fewer battleship jumps there only means more for the HIC), or fewer jumps to crit; the normal D845 list has no roll
+        if k and 'roll' in n0 and not any(2 * int(k) < sum(n0['start']) + sum(n0['crit'][s][:2]) or e['roll'][s][2] > n0['roll'][s][2] + 2 for s in ('yes', 'no')):
+            out.append(f'{int(m):,} t, one pass, {k} ships: no fewer jumps to crit than the normal list, and it closes no more often')
         g = int(m) // 1000; name = f'{int(m):,} t' + (f', one pass, {k} ships' if k else ''); s = e['start']
         if (sum(s) % 2 and not k) or (k and sum(s) != int(k)): out.append(f'{name}: the start is {s}')
         first = (s[0] - 1 if k else s[0], s[1] if k else s[1] - 1)   # one pass goes cold first, so its last out is hot
@@ -220,7 +220,7 @@ def cases(b, html, parts=('numbers', 'scenes', 'pass', 'keep', 'types', 'phone')
         if not sw.is_checked() or not ev("() => document.activeElement.matches('[data-hm-qo]')"): out.append('One pass: a press turns it on and keeps the focus')
         if ev("() => getComputedStyle(document.querySelector('.hm-q1')).borderTopColor") != ev("() => { const e = document.createElement('i'); e.style.color = 'var(--cyan)'; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; }"): out.append('One pass on: a cyan border')
         for k in ks: scene(m, 1440, k)
-        if ev("() => hmState().qo") and '2 fewer jumps, but the HIC finishes more often.' not in ev(BODY): out.append('One pass on 3,000,000 t should say what it costs')
+        if ev("() => hmState().qo") and 'Everyone goes once. Rolling takes about as many jumps as the normal list, counting the HIC’s.' not in ev(BODY): out.append('One pass on 3,000,000 t should say what it costs')
         typed(pg, code(next((x for x in Q if x not in P), list(Q)[0]))); typed(pg, code(m))
         if not sw.is_checked(): out.append('One pass should stay on after another type')
         for x in P:
