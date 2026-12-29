@@ -86,7 +86,7 @@ def cases(b, html, parts=('rows', 'strip', 'hover', 'again', 'pin', 'from', 'esi
         pg.hover(f'{sel}[data-wh-rt-q="1"]'); pg.wait_for_timeout(80)
         tip = ev("() => { const t = document.querySelector('#whPnRt [data-wh-rt-tip]'); return t.hidden ? null : t.textContent; }")
         names = ev("([a, b]) => [whName(a), whName(b)]", [S['j3'], S['k']])
-        if not tip or not tip.startswith(f'{names[0]} → {names[1]} · ABC-123 (K162) · end of life · '): out.append(f'a hole\'s line with its recorded ID, type and life: {tip!r}')
+        if not tip or not tip.startswith(f'{names[0]} → {names[1]} · ABC-123 (K162) · EOL · '): out.append(f'a hole\'s line with its recorded ID, type and life: {tip!r}')
         dim = ev(f"() => [...document.querySelectorAll('{sel}')].map(e => +getComputedStyle(e).opacity)")
         if dim[1] != 1 or any(x > 0.5 for i, x in enumerate(dim) if i != 1): out.append(f'the other squares dimmed: {dim}')
         if ev("() => !!whRtHovRow()") is not True: out.append('the route on the chain map while hovered')
@@ -178,7 +178,7 @@ def cases(b, html, parts=('rows', 'strip', 'hover', 'again', 'pin', 'from', 'esi
 MUTANTS = [
     ('hole edges one way only', "put(a, b, l); put(b, a, l); }", "put(a, b, l); }", ('rows',)),
     ('the hole jumps not counted', "${escapeHtml(r.here ? 'here' : String(r.hops.length))}", "${escapeHtml(r.here ? 'here' : String(r.hops.length - r.holes))}", ('strip',)),
-    ('worked out again on every repaint', "  if(key === R.key && R.res) return R.res;\n", "", ('again',)),
+    ('worked out again on every repaint', "const was = R.finds.get(from); if(was && was.key === key) return was;", "", ('again',)),
     ('an "ID not known" text', "const e = whEnd(h.l, h.a), id = e && e.sig ? ` · ${e.sig}${e.type ? ` (${e.type})` : ''}` : '', l = h.l;", "const e = whEnd(h.l, h.a), id = e && e.sig ? ` · ${e.sig}${e.type ? ` (${e.type})` : ''}` : ' · ID not known', l = h.l;", ('hover',)),
     ('a quick row for where you are', "const b = best(band); if(b !== src) out.push(", "const b = best(band); if(true) out.push(", ('from',)),
     ('Shortest not kept', "whPut(WH_RT_KEY, {v: 1, pins: R.pins, short: R.short});", "whPut(WH_RT_KEY, {v: 1, pins: R.pins});", ('pin',)),

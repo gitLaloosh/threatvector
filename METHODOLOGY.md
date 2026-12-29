@@ -779,7 +779,7 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
 - **The system menu** (v2026.11.15.2, build queue 051): a status (Home, Friendly, Looking for, Warning, Target, Dangerous) drawn as the box's
   border, a tag of up to 8 characters, and Lock: a locked system keeps its place (a drag, alone or in a group, and Rearrange leave it) and can't be
   removed until it's unlocked; its connections can still be deleted. Kept in this browser only (tvWhMarks), beside the chain.
-- **The System panel** (v2026.11.17.1, build queue 056): behind its button at the map's top left; a click on a system opens it. Open or shut as
+- **The System panel** (v2026.11.17.1, build queue 056): behind its button at the map's top left; a click on a system only puts it in focus (137). Open or shut as
   you left it, in this browser only (tvWhPanels).
 - **Signatures** (v2026.11.17.2, build queue 059): the Probe Scanner's list pasted into the System panel for the system in focus, one row per
   line split by tabs (ID, scan group, group, name, signal, distance; distance isn't kept), every row with an ID kept (signatures, anomalies,
@@ -796,6 +796,11 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
   tag only fill empty ones, signatures per ID the later scan, and nothing of yours is removed or moved.
 - **Remove all** (059): every system not locked, with its connections, marks, signatures and end IDs, after a question; Select all puts every
   system in the group.
+- **Sending a destination through the chain** (v2026.12.29.5, build queue 137): the way is the one Routes shows from where you are. EVE can only route by
+  gates, so it gets the next stretch: from a wormhole, from the exit to the system; from k-space, the way to the chain's entrance. EVE's route sends that
+  stretch's last system, Threat Vector's one waypoint a jump. Threat Vector's is drawn on Intel's map, follows you jump by jump and goes when you arrive (memory only).
+- **EOL and probably gone** (137): a hole with 4 hours or less left is EOL; one past its time, or found over a day ago with no life set, is probably gone. A life worked
+  out from the hole's type counts too. Routes still go through such holes, and say so.
 - **Signatures by type** (v2026.11.20.2, build queue 062): the Type heading sorts as the game's Probe Scanner does: rows with no group yet first,
   then Wormhole, Gas Site, Data Site, Relic Site, Ore Site, Combat Site (the owner's look in the game; "asteroid belt" read as Ore Site), then
   any other group A to Z, and inside a group the latest paste's order (a row not in it after, in its old order). Type became everyone's sort once
@@ -809,7 +814,7 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
   settings → Routes' avoid options), then CCP's route cost by security band (a jump into J-space costs as one into nullsec), then the fewest
   jumps; Shortest counts jumps only. The quick rows are Home (a system with the Home status), the nearest highsec and the nearest lowsec by that
   same order; then the systems you pin (tvWhRoutes, in this browser). Worked out again only when where you are, the chain, the pins, the
-  settings or the flags change. Your statuses never change a route. Nothing is sent to EVE: the game can't plot a route from wormhole space.
+  settings or the flags change. Your statuses never change a route. A row's arrow sends its system to EVE (Sending a destination through the chain, below).
 - **Holes you jump through, in Intel's list** (062): a change of system between k-space and J-space (not docked) puts that k-space system's
   hole in Intel's Wormholes list with the J-space system it leads to and its class, merged into a report already there (its IDs and lines
   kept); leaving a chain adds the exit the same way. A setting in Intel settings, on unless you turn it off (kept in tvWormholes). The k-space

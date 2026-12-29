@@ -752,8 +752,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   owner: "A"), one per working panel (System now, the ringed planet `WH_SYS_ICON`; Signatures, Routes and Local add theirs in their parts, one open
   at a time). System is `section.wh-pnl#whPnSum` (rule B) right of the rail; a phone: a sheet beside it, the overview and the "you're in" line hidden
   while it's open. A view, not a dialog: no close button, no Escape, only its button shuts it. Kept in `tvWhPanels` `{v: 1, open}` (`whPnRead` /
-  `whPnSet`; shut the first time and on anything unreadable). Only the map's own click on a system opens it (not a drag, Shift, Select mode, the menu,
-  + Add); opening moves nothing; `whFree` starts right of it (the whole map under 96 px). Its body is written only while it shows (LESSON #120).
+  `whPnSet`; shut the first time and on anything unreadable). A click on the map never opens a panel (137, the owner: "let the user
+  open/close them manually"): only its button, a paste, and for Routes the menu's Pin route / Routes from here; opening moves nothing; `whFree` starts right of it (the whole map under 96 px). Its body is written only while it shows (LESSON #120).
   `wormhole_layout_check.py`.
   Build queue 059 (v2026.11.17.2; roadmap/wormholes-part3-plan.md, mockup `Claude outputs/wormholes_part3_mockup.html`): System's body is Class and
   Statics, Connections, then Signatures. One list builder (`whListHtml`: the bar with "Selected: N of M" and its actions, sort headings with
@@ -790,11 +790,20 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   two never drift) over the map table plus your chain's J-space systems (`whRtGraph`; holes both ways, J-space as nullsec in Safer), again only when its key
   changes. A strip of squares a jump (`whRtStripHtml`: holes round, J-space `--it-wh`, flagged underlined); hover, focus or a finger along it shows one
   line (`whRtTip`: a hole's ID and type only when recorded, never "ID not known") and glows the route on the chain map (`whRtGlow`, `whRtOver`, the EXIT
-  pill). No Set destination: nothing goes to EVE (the owner). Signatures' Type sort (`WH_SG_TY_ORDER`, `o`, `sv: 2`); effects with CCP's numbers
+  pill). A row's arrow sends its system to EVE (137, below). Signatures' Type sort (`WH_SG_TY_ORDER`, `o`, `sv: 2`); effects with CCP's numbers
   (`IT_WH_EFF_MOD` from `tools/gen_wh_table.py`, the beacon's class `INTEL_WH.effc` from `tools/jump_table_update.py`; `whEffLines`, none guessed for
   shattered and Drifter systems; build queue 093, roadmap/wh-effect-colours-plan.md, the owner: "effect values should be green for bufffs and red for debuffs": each
   number green when it helps your own ship, red when it hurts, the sign kept, `WH_EFF_LOW` the seven smaller-is-better lines, `whEffGood`); k ↔ J jumps add Intel's hole (`itWhJumpAdd`, `jw`, `tvWormholes.auto`; LESSON #175); the chain's k-space ends no
   longer go on Intel's map (build queue 066, the owner: "B: chains off Intel's map (Recommended)"; `itMapWh` draws Intel's own entries only). `wormhole_routes_check.py`, `wormhole_effects_check.py`, `wormhole_autoadd_check.py`.
+  Build queue 137 (v2026.12.29.5; roadmap/wh-route-send-plan.md, mockup `Claude outputs/routes_from_wormhole_mockup.html`; the owner: "if there are multiple, it
+  would use the shortest route."): anything that sends a destination or draws a route through the chain uses one rule. `whRtFind(from)` is the one search
+  (gates, bridges in use, the holes of the map in front; kept until its key changes, `n` names it), `whWay(id)` the way from where you are, cut into stretches
+  of gates (`parts`; `send`'s `legs` are what EVE gets: from a wormhole from the exit on, from k-space to the entrance). `itRpSecHtml` draws the send items in the
+  system menu, a Routes row's menu (`ctxMenuOpen`'s `o.way`) and, in a wormhole, Intel's; `itRpClick` answers them anywhere; `itRpGo(mode, i, id)` with an id sends by the
+  way; the note shows on the map it was sent from (`itRp.at`). Intel's kept routes last through a move and go on arrival (`itMapDrop`, from `whSeen`); `itm.via` holds those
+  sent through the chain; `itMapEnds` draws the destination, ENTRANCE and EXIT, `itMapHoles` the dots. Intel draws before the Wormholes part of the script has run: ask `itInJ()`, not `whInJ()`.
+  **Holes at their end are always said** (the owner: "we should always identify connections that are EOL or likely gone."): `whHoleMark(l)` ('eol': 4 hours or less, 'gone') is the
+  one test; anything new that shows or crosses a connection says it. `wormhole_route_send_check.py`.
   Build queue 063 (the owner: "Only one Home: setting Home on a system clears it from the other, with a line saying so."): one Home (`whHomes`). Setting
   it clears the rest (`whHomeOthersOff`, `whHomeLine`); an import never replaces yours (`whChainMerge`: "do not overwrite the existing home."); two or
   more (saved by an older page, or a shared chain's taken while you had none) are settled by `whHomeOne`: the fewest jumps from where you are by the

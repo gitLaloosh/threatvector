@@ -52,6 +52,7 @@
   "wormhole_mass_check": 3600,
   "wormhole_menu_check": 900,
   "wormhole_remove_check": 900,
+  "wormhole_route_send_check": 600,
   "wormhole_share_check": 900,
   "wormhole_sig_check": 900,
   "wormhole_sigs_check": 900,
