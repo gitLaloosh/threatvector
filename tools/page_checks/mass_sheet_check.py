@@ -137,12 +137,16 @@ def want_types(D, r, mine, fr='', theirs=(), k162=False, need=305000, all_on=Fal
         if r and not k162 and has(c, r) and (not fr or D['type'][c] == fr): o[c] = how(c, r, mine)
         if r and D['type'][c] == r and (not fr or has(c, fr)): i[c] = how(c, fr, theirs)
     if not all_on: return sorted([(c, 'out', *v) for c, v in o.items()] + [(c, 'in', *v) for c, v in i.items()])
-    return sorted((c, 'in' if c in i and c not in o else 'out', (o.get(c) or i.get(c) or (0, 0))[0] is True, (o.get(c) or i.get(c) or (0, bool(r)))[1]) for c in fit)
+    L = []   # each code once: a type that can be both (from a class to the same class) by the likelier way: a static, then a wandering one, then "not this one"
+    for c in fit:
+        ways = sorted([(0 if v[0] else 2 if v[1] else 1, n, w, *v) for n, (w, d) in enumerate((('out', o), ('in', i))) if c in d for v in [d[c]]])
+        L.append((c, *ways[0][2:]) if ways else (c, 'out', False, bool(r)))
+    return sorted(L)
 LIST = """() => [...document.querySelectorAll('.hm-pop [data-hm-tp]')].map(b => { const s = getComputedStyle(b).backgroundColor;
   return [b.dataset.hmTp, b.textContent.includes('←') ? 'in' : 'out', !(s === 'transparent' || s === 'rgba(0, 0, 0, 0)'), +getComputedStyle(b).opacity < 1]; }).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : 1)"""
 SEED = """() => { const T = whTable(), g = itGraphGet(), J = (k, n) => { let s = 0; for(let i = 0; i < T.ids.length; i++) if(WH_CLS_KEY[T.cls[i]] === k && /^J\\d{6}$/.test(T.names[i]) && s++ === n) return T.ids[i]; };
-  const p = {c2: J('c2', 60), c5: J('c5', 90), c3: J('c3', 30), hs: g.ids.find((id, i) => !itMapPochven(i) && itMapSecT(i) >= 5)}, t0 = Date.now() - 3600e3;
-  whSeen(p.c2, t0, false); for(const id of [p.hs, p.c5, p.c3]) whAddSys(id); const L = {hs: whAddLink(p.c2, p.hs), c5: whAddLink(p.c2, p.c5), c3: whAddLink(p.c2, p.c3)};
+  const p = {c2: J('c2', 60), c5: J('c5', 90), y5: T.ids.find((i, n) => WH_CLS_KEY[T.cls[n]] === 'c5' && !whStcOf(i).codes.includes('H296')), h5: T.ids.find((i, n) => WH_CLS_KEY[T.cls[n]] === 'c5' && whStcOf(i).codes.includes('H296')), c3: J('c3', 30), hs: g.ids.find((id, i) => !itMapPochven(i) && itMapSecT(i) >= 5)}, t0 = Date.now() - 3600e3;
+  whSeen(p.c2, t0, false); for(const id of [p.hs, p.c5, p.c3, p.y5, p.h5]) whAddSys(id); whAddLink(p.y5, p.h5); const L = {hs: whAddLink(p.c2, p.hs), c5: whAddLink(p.c2, p.c5), c3: whAddLink(p.c2, p.c3)};
   whEndSet(L.hs, p.c2, 'ABC-123', 'B274'); whEndSet(L.c3, p.c2, 'KKK-162', 'K162'); whEndSet(L.c5, p.c2, 'DEF-456', ''); whSave(); whEndSave(); whState().drawKey = ''; whSelect(p.c2); whPaint(true); return p; }"""
 BODY = "() => { const p = document.querySelector('.hm-pop'); return p.innerText.replace(/\\s+/g, ' '); }"
 SMALL = """() => [...document.querySelectorAll('.hm-pop button, .hm-pop input:not([role=switch]), .hm-pop .hm-q1 label')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height < 43.5; }).map(e => e.textContent.trim().slice(0, 20) || e.className)"""
@@ -231,17 +235,30 @@ def cases(b, html, parts=('numbers', 'scenes', 'pass', 'keep', 'types', 'phone')
         if s != ['run', 'H900', 'fresh', False, 'H900']: out.append(f'the New Run button with another type: {s}')
         pick_link(pg, ids['c2'], ids['hs']); ev("() => { hmState().st = 'stable'; hmPaint(); }"); pg.click('[data-hm-tab="sheet"]'); pg.wait_for_timeout(80); pg.click('.hm-pop [data-hm="sheetgo"]'); pg.wait_for_timeout(120); s = ev("() => { const H = hmState(); return [H.tab, H.ty, H.st, !!H.link]; }")
         if s != ['run', 'B274', 'fresh', True]: out.append(f'the New Run button with the connection\'s own type should keep it: {s}')
+        # ... with the mass recorded for it: a used hole is never called fresh
+        for ms in ('critical', 'reduced'):
+            ev("(m) => { const H = hmState(); H.link.mass = m; H.st = 'fresh'; hmPaint(); }", ms); pg.click('[data-hm-tab="sheet"]'); pg.wait_for_timeout(80); pg.click('.hm-pop [data-hm="sheetgo"]'); pg.wait_for_timeout(120)
+            if ev("() => hmState().st") != ms: out.append(f'the New Run button on a connection recorded as {ms}: {ev("() => hmState().st")!r}')
+        ev("() => { hmState().link.mass = ''; }")
         # an open run: shown, nothing changed
         ev("""() => { const H = hmState(), S = [{n: 0, i: 0, name: 'Made-up', lab: 'Made-up', fin: false, modes: [{k: 'hot', lab: 'MWD on', m: 300000}, {k: 'cold', lab: 'prop off', m: 200000}]}]; H.pl = hmNew(H, S); hmPaint(); }"""); r0 = ev(RUN)
         pg.click('[data-hm-tab="sheet"]'); pg.wait_for_timeout(80); typed(pg, 'H296'); pg.click('.hm-pop [data-hm="sheetgo"]'); pg.wait_for_timeout(120)
         if ev(RUN) != r0 or ev("() => hmState().tab") != 'run' or ev("() => document.querySelector('[data-hm-tab=run]').textContent") != 'This Run': out.append(f'the New Run button with a run open should only show it: {r0} -> {ev(RUN)}')
         ev("() => { hmState().pl = null; hmPaint(); }")
+        # a redraw from elsewhere (a wait over, a ship's mass in) leaves a type being typed alone; Enter then takes it
+        pg.click('[data-hm-tab="sheet"]'); pg.wait_for_timeout(80); f = pg.locator('.hm-pop [data-hm-qt]'); f.fill('D8'); ev("() => hmPaint()"); pg.keyboard.press('End'); pg.keyboard.type('45'); ev("() => hmPaint()"); pg.keyboard.press('Enter'); pg.wait_for_timeout(120)
+        if val() != 'D845' or 'D845 → HS' not in ev(BODY): out.append(f'a redraw while a type is typed: the box holds {val()!r}')
+        pg.click('[data-hm-tab="run"]'); pg.wait_for_timeout(80)
         # the keys: through all three and round
         pg.focus('[data-hm-tab="run"]'); seen = []
         for k in ('ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft'): pg.keyboard.press(k); pg.wait_for_timeout(80); seen.append(ev("() => [hmState().tab, document.activeElement.dataset.hmTab]"))
         if seen != [[x, x] for x in ('sheet', 'saved', 'run', 'saved', 'sheet')]: out.append(f'the arrow keys through the tabs: {seen}')
         # Mass in a connection's menu, the sheet left open: New Run on that hole
         ev("(o) => { whPopClose(); whS.hmWant = whLinkOf(whFocus(), o); whPop('mass'); }", ids['c5']); pg.wait_for_timeout(120); s = ev("(o) => { const H = hmState(); return [H.tab, !!H.link && whLinkKey(H.link.a, H.link.b) === whLinkKey(whFocus(), o)]; }", ids['c5'])
+        if s == ['run', True]:   # and the sheet leaves the type picked before for that hole's
+            ev("(o) => { whPopClose(); whS.hmWant = whLinkOf(whFocus(), o); whPop('mass'); }", ids['hs']); typed_ = ev("() => { hmState().tab = 'sheet'; hmPaint(); const v = document.querySelector('.hm-pop [data-hm-qt]').value; hmState().qt = 'H900'; return v; }")
+            ev("(o) => { whPopClose(); whS.hmWant = whLinkOf(whFocus(), o); whPop('mass'); hmState().tab = 'sheet'; hmPaint(); }", ids['hs'])
+            if [typed_, val()] != ['B274', 'B274']: out.append(f'after a connection\'s menu › Mass the sheet should show that hole\'s type: {typed_!r}, {val()!r}')
         if s != ['run', True]: out.append(f'a connection\'s menu › Mass should open New Run on it: {s}')
         ev("() => { hmState().link = null; hmState().ty = ''; whPopClose(); }")
     if 'types' in parts:
@@ -258,6 +275,15 @@ def cases(b, html, parts=('numbers', 'scenes', 'pass', 'keep', 'types', 'phone')
         ev("(i) => whSelect(i)", ids['hs']); pg.wait_for_timeout(150); same('a highsec system put in focus while the sheet shows', want_types(D, 'hs', []))
         if '(HS)' not in ev(BODY): out.append('the types list should follow the focus by name')
         ev("(i) => whSelect(i)", A); pg.wait_for_timeout(150)
+        # a type from a class to the same class: a C5 without H296 may still have one coming in (never faded); with a hole to a C5 whose static it is: filled
+        ev("(i) => { hmState().tpAll = true; whSelect(i); }", ids['y5']); pg.wait_for_timeout(150); same('a C5 without the static H296, all types', want_types(D, 'c5', D['by'][ids['y5']], all_on=True))
+        if [x[1:] for x in got() if x[0] == 'H296'] != [('in', False, False)]: out.append(f'H296 in a C5 without it: {[x for x in got() if x[0] == "H296"]}')
+        pg.click('[data-hm-tab="run"]'); pg.wait_for_timeout(80); pick_link(pg, ids['y5'], ids['h5']); same('New Run, a hole to a C5 with the static H296', want_types(D, 'c5', D['by'][ids['y5']], 'c5', D['by'][ids['h5']], False, 0, True))
+        if [x[1:] for x in got() if x[0] == 'H296'] != [('in', True, False)]: out.append(f'H296 toward a C5 that has it: {[x for x in got() if x[0] == "H296"]}')
+        # New Run's list follows the focus too
+        ev("(i) => { document.activeElement.blur(); whSelect(i); }", A); pg.wait_for_timeout(150)
+        if f'{nm[0]} (C2)' not in ev(BODY): out.append('New Run\'s types list should follow the focus')
+        ev(clear); pg.click('[data-hm-tpa]'); pg.click('[data-hm-tab="sheet"]'); pg.wait_for_timeout(80)
         c = want_types(D, 'c2', mine)[0][0]; pg.click(f'.hm-pop [data-hm-tp="{c}"]'); pg.wait_for_timeout(80); s = ev("() => [hmState().qt, hmState().ty, document.querySelector('[data-hm-tpx]').getAttribute('aria-expanded'), !!document.querySelector('[data-hm-tp]')]")
         if s != [c, '', 'false', False]: out.append(f'a code pressed on the sheet: {s}')
         pg.click('[data-hm-tpx]'); pg.wait_for_timeout(80)
@@ -301,7 +327,16 @@ MUTANTS = [
     ("the sheet not following New Run's type", "if(H.qf !== c){ H.qf = c; H.qt = c; H.tpOpen = undefined; }", "if(H.qf === undefined){ H.qf = c; H.qt = c; H.tpOpen = undefined; }", ('keep',)),
     ('the New Run button dropping the connection', "if(H.ty !== H.qt) H.link = null; H.pick", "H.link = null; H.pick", ('keep',)),
     ('the New Run button changing an open run', "  if(!H.pl && !H.prev){ if(H.ty", "  if(true){ H.pl = null; if(H.ty", ('keep',)),
-    ("a line's Mass left on the sheet", "  if(want) H.tab = 'run';", "", ('keep',)),
+    ("a line's Mass left on the sheet", "if(want){ H.tab = 'run'; H.qf", "if(want){ H.qf", ('keep',)),
+    ('a used hole called fresh', "H.st = (H.link && H.link.mass) || 'fresh';", "H.st = 'fresh';", ('keep',)),
+    ('a redraw wiping a type being typed', "a.value.trim().toUpperCase() !== (H.qt || '')) return;", "false) return;", ('keep',)),
+    ("the sheet keeping another hole's type after a line's Mass", "H.tab = 'run'; H.qf = undefined; }", "H.tab = 'run'; }", ('keep',)),
+    ('a type that could come in faded', "inn = !!b && (!a || rk(b) < rk(a))", "inn = !!b && !a", ('types',)),
+    ("another system's static not faded", "less: own.length > 0 && !own.includes(c) && whTyIsStat(c, r)", "less: false", ('types',)),
+    ('not narrowed by the far side', "fr = far === null ? '' : whTyRowOf(far)", "fr = ''", ('types',)),
+    ("New Run's list not following the focus", "|| !p.querySelector('.hm-tp')) return;", "|| H.tab !== 'sheet') return;", ('types',)),
+    ('750,000 t called too tight for a battleship', "fits ? `${c} is too small to do safely", "!fits ? `${c} is too small to do safely", ('scenes',)),
+    ("a phone's sheet not filling the screen", ".hm-pop.hm-sheet{position:fixed;", ".hm-pop.hm-sheet{", ('phone',)),
     ('a static drawn plain', "['wh-sc', o.st ? '' : 'wh-ty-wd',", "['wh-sc', 'wh-ty-wd',", ('types',)),
     ('a K162 also listing what leads out', "    if(!k162 && whTyHas(c, f.r)", "    if(whTyHas(c, f.r)", ('types',)),
     ('the list not following the focus', "function whTyFollow(){ hmFollow(); const p", "function whTyFollow(){ const p", ('types',)),

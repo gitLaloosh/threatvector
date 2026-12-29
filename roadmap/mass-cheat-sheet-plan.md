@@ -32,6 +32,11 @@ The counts were played again with separate code at the worst allowed masses, eac
 4. The New Run button (`hmSheetGo`) keeps the connection picked when its type is the sheet's.
 5. The phone layout starts under 600 px, as the rest of the panel's does (the plan said 700).
 
+## 3b. Changed after the fresh review (2026-12-28)
+- The New Run button keeps the connection's recorded mass; it says Fresh only where none is recorded.
+- Mass in a connection's menu gives the sheet that hole's type too.
+- In All types a code that can both lead out and come in is lit by the likelier way.
+
 ## 5. The numbers
 Ships of about 200,000 t cold and 300,000 t hot. Normal sheet, any number of ships:
 
