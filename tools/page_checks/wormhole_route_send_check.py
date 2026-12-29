@@ -133,6 +133,9 @@ def cases(b, html, parts=ALL, phone=False):
         n0 = ev("() => document.querySelectorAll('#whPnRt [data-wh-rt-send]').length"); ev("() => { whRtState().from = S.B; whS.pn = {}; whPanels(); }"); n1 = ev("() => document.querySelectorAll('#whPnRt [data-wh-rt-send]').length")
         pg.click('#whPnRt [data-wh-rt-me]'); pg.wait_for_timeout(80); n2 = ev("() => document.querySelectorAll('#whPnRt [data-wh-rt-send]').length")
         if not n0 or n1 or n2 != n0: bad(f'Routes from here: no arrows until From where you are (S11): {[n0, n1, n2]}')
+        # a map in front that doesn't hold the wormhole you're in (a shared one): said so, nothing sent, the kept routes stay kept
+        r = ev("async () => { const st = whS.st; itm.pinned.add(S.T); itm.via.add(S.T); whS.st = {...st, sys: {}, links: []}; itMapRefresh(true); await itRpGo('eve', -1, S.T); const o = [whWayTxt(S.T, whWay(S.T)), SENT.length, itm.pinned.has(S.T)]; whS.st = st; itMapRefresh(true); o.push(whWay(S.T).legs.length); itm.pinned.clear(); itm.via.clear(); return o; }")
+        if 'isn’t on the wormhole map you have open.' not in r[0] or r[1:] != [0, True, 4]: bad(f'a map in front without your wormhole: {r}')
     if 'to' in parts:
         ev("() => whMenuOpen(S.X, 40, 40)"); pg.fill('.wh-smenu [data-wh-mtag]', 'half'); pg.evaluate("() => { whAddSys(S.T, Date.now()); }"); ev("() => { whMenuClose(false); whMenuOpen(S.T, 40, 40); }"); pg.fill('.wh-smenu [data-wh-mtag]', 'half')
         pg.click('.wh-smenu [data-it-rp-to="open"]'); pg.wait_for_timeout(80)
@@ -170,6 +173,20 @@ def cases(b, html, parts=ALL, phone=False):
         if r != [7, True]: bad(f'both parts drawn, gates only: {r}')
         r = ev("() => { const f0 = itRpSearch; let n = 0; itRpSearch = (...a) => { n++; return f0(...a); }; itMapRefresh(true); itMapDraw(); itMapRefresh(true); itRpSearch = f0; return n; }")
         if r: bad(f'an unchanged redraw searches nothing: {r} searches')
+        # standing at the entrance in k-space: the hole you take next is still dotted, ENTRANCE under your pin
+        ev("() => { go(S.E); }"); t = ev(TAGS); L = ev(STROKES)
+        if L != [hole] or ['ENTRANCE', 'ENTRANCE'] not in t or ['EXIT', 'EXIT'] not in t: bad(f'at the entrance: still the dots, ENTRANCE and EXIT: {L} {t}')
+        ev("() => { itm.pinned.clear(); itm.via.clear(); itm.pinned.add(S.X); itm.via.add(S.X); itMapRefresh(true); }"); L = ev(STROKES)
+        if L != [hole]: bad(f'at the entrance, the exit itself the destination: dots: {L}')
+        ev("() => { itm.pinned.clear(); itm.via.clear(); itm.pinned.add(S.T); itm.via.add(S.T); go(S.P); }")
+        # the tag names the destination: its name isn't written a second time (zoomed in to the names)
+        n = ev("""() => { const v = {...itm.view}, i = itGraphGet().at.get(S.T), T = itMapTable(); itm.view.k = itm.kMax; itm.view.tx = itm.W / 2 - itm.P[2 * i] * itm.kMax; itm.view.ty = itm.H / 2 - itm.P[2 * i + 1] * itm.kMax;
+          const P = CanvasRenderingContext2D.prototype, f0 = P.fillText, A = []; P.fillText = function(t){ A.push(String(t)); return f0.apply(this, arguments); }; try{ itMapDraw(); }finally{ P.fillText = f0; } Object.assign(itm.view, v); itMapDraw(); return [A.filter(t => t.startsWith('Mk Target ·')).length, A.filter(t => t === 'Mk Target').length]; }""")
+        if n != [1, 0]: bad(f'the destination named once, by its tag: {n}')
+        # a wormhole as the target: drawn to the entrance only
+        ev("async () => { itm.pinned.clear(); itm.via.clear(); switchTab('wh'); await itRpGo('tv', -1, S.C); itRpNote(null); switchTab('intel'); }"); r = sent(pg)
+        if [x[0] for x in r][-1:] != [S['E']] or ev("() => [...itm.pinned]") != [S['E']] or ev(STROKES): bad(f'a wormhole as the target: only the way to the entrance, no dots: {r}, {ev("() => [...itm.pinned].map(itSysName)")}')
+        ev("() => { itm.pinned.clear(); itm.via.clear(); itm.pinned.add(S.T); itm.via.add(S.T); itMapRefresh(true); }")
         got = []
         for k in range(12):
             step = ev("() => { const W = whWay(S.T); if(W.here || !W.hops.length) return null; const last = W.hops.length === 1; if(last) switchTab('wh'); go(W.hops[0].b); const t = (itm.tags || []).find(x => x.kind === 'dest'); return [itm.pinned.has(S.T), last ? 0 : Number((t || {t: '· -1'}).t.split('· ')[1].split(' ')[0]), document.querySelector('.it-map-clr').hidden, whInJ()]; }")
@@ -178,7 +195,7 @@ def cases(b, html, parts=ALL, phone=False):
         if [x[1] for x in got] != list(range(9, -1, -1)) or not all(x[0] and not x[2] for x in got[:-1]): bad(f'one jump shorter after each jump, inside the chain too: {got}')
         if not got or got[-1][0] or not got[-1][2]: bad(f'gone on arrival with Wormholes in front, Hide all routes with it: {got[-1:]}')
         # a route kept on Intel's map in k-space goes on after a move too, and Hide all routes clears every one
-        intel(pg); r = ev("() => { const id = S.P; itMapPin(id); const a = itMapRoute(itGraphGet().at.get(id)).length; const p = itMapRoute(itGraphGet().at.get(id)); go(itGraphGet().ids[p[p.length - 1][0]]); const b = itMapRoute(itGraphGet().at.get(id)).length; const kept = itm.pinned.has(id); document.querySelector('.it-map-clr').click(); return [a - b, kept, itm.pinned.size, itm.via.size, document.querySelector('.it-map-clr').hidden]; }")
+        intel(pg); r = ev("() => { const id = S.P; itMapPin(id); const a = itMapRoute(itGraphGet().at.get(id)).length; const p = itMapRoute(itGraphGet().at.get(id)); go(itGraphGet().ids[p[p.length - 1][0]]); const b = itMapRoute(itGraphGet().at.get(id)).length; const kept = itm.pinned.has(id); itm.pinned.add(S.T); itm.via.add(S.T); document.querySelector('.it-map-clr').click(); return [a - b, kept, itm.pinned.size, itm.via.size, document.querySelector('.it-map-clr').hidden]; }")
         if r != [1, True, 0, 0, True]: bad(f'an Intel route follows a gate jump; Hide all routes: {r}')
         ev("() => { whS.lastT = 0; whS.last = S.A; live(); itMapRefresh(true); }"); wh(pg)
     if 'hover' in parts:
@@ -187,11 +204,15 @@ def cases(b, html, parts=ALL, phone=False):
         if f'{n} jumps from Mk Entry' not in t or 'from you: 2 holes, out at Mk Exit, then 4 jumps by gate' not in t or 'press to keep this route' not in t: bad(f'the hover in a wormhole: {t!r}')
         ev("() => itMapTip(itGraphGet().at.get(S.E), 50, 50)"); t = ev("() => itm.tip.innerText.replace(/\\s+/g, ' ')")
         if 'your way into the wormhole' not in t or 'you are here' in t: bad(f'the hover over the way in: {t!r}')
+        ev("() => itMapTip(itGraphGet().at.get(S.X), 50, 50)"); t = ev("() => itm.tip.innerText.replace(/\\s+/g, ' ')")
+        if 'right-click: send' in t or 'By wormhole only' not in t and 'by wormhole only' not in t: bad(f'the hover offers no send by wormhole only: {t!r}')
         ev("() => itMapTip(-1)"); wh(pg)
     if 'old' in parts:
         look = "() => { whPnSet('rt'); const row = document.querySelector(`#whPnRt [data-wh-rt-send=\"${S.T}\"]`).closest('.wh-rt-row'), o = row.querySelector('.wh-rt-old'), q = [...row.querySelectorAll('.wh-rt-q')].map(e => e.classList.contains('fl')); const W = whWay(S.T), h = W.hops[1]; const r = [o ? o.textContent : '', o ? o.title : '', q.slice(0, 3), whRtTip(h).split(' · ')[1]]; whS.sel = S.B; whPnSet('sum'); const c = [...document.querySelectorAll('#whPnSum .wh-lt.cn .wh-llf')].map(e => e.textContent).filter(Boolean); whPnSet('rt'); return [...r, c]; }"
         set_ = "([life, ago]) => { const l = whLinkOf(S.B, S.X); whLifeSet(l, life, Date.now() - ago * 3600e3); whSave(); whS.drawKey = ''; whPaint(true); }"
         nm = ev("() => `${whName(S.B)} → Mk Exit`")
+        r = ev("() => { const f = (life, h) => { const l = {...whLinkOf(S.A, S.B)}; whLifeSet(l, life, Date.now() - h * 3600e3); return whLfRank(l); }; return [f('lt1h', 5), f('lt1h', 0), f('eol', 0), f('lt2d', 0)]; }")
+        if r != sorted(set(r)): bad(f'Connections by Life: probably gone, under an hour, EOL, fresh: {r}')
         ev(set_, ['lt2d', 0]); r = ev(look)
         if r[0] or r[2] != [False, False, False] or r[4]: bad(f'a fresh hole: no mark: {r}')
         for life, ago, short, words in (('eol', 0, 'EOL', 'EOL'), ('lt12h', 9, 'EOL', 'EOL'), ('lt1h', 5, 'Gone?', 'probably gone')):
@@ -240,6 +261,14 @@ MUTANTS = [
     ('only a stored EOL marked', "L.hrs !== null && L.hrs <= WH_LIFE_H.eol ? 'eol' : '';", "l.life === 'eol' ? 'eol' : '';", ('old',)),
     ('no warning over the items', "${itRpOldHtml(old)}<div class=\"it-rp-btns", "<div class=\"it-rp-btns", ('old',)),
     ('no warning in the note', "const old = W ? whOldTxt(W.hops) : '',", "const old = '',", ('old',)),
+    ('a right-click on a row does nothing', "ev.preventDefault(); whRtSendMenu(b, ev.clientX, ev.clientY);", "ev.preventDefault();", ('send',)),
+    ('a stale search kept', "if(was && was.key === key) return was;", "if(was) return was;", ('way',)),
+    ('no dots from the entrance', "W.parts[k].holes.length && !itInJ() ? whS.last : 0;", "0;", ('drawn',)),
+    ('the destination named twice', "if(t.kind === 'dest') dst.add(t.i);", "", ('drawn',)),
+    ('Hide all routes keeps the ways through the chain', "itm.pinned.clear(); itm.via.clear(); itMapClrPaint();", "itm.pinned.clear(); itMapClrPaint();", ('drawn',)),
+    ('the hover offers a send that is off', "else if(!itRpTouch() && W.legs.length) h +=", "else if(!itRpTouch()) h +=", ('hover',)),
+    ('Connections by the stored life only', "return m === 'gone' ? -1 : m === 'eol' ? Math.min(n, 1) : n; }", "return n; }", ('old',)),
+    ('the arrow small on a phone', ".wh-rt-l1 button.sh-ico{width:44px; height:44px;}", "", (), True),
     ('dots never amber', "c.strokeStyle = whOldHoles(p.holes).length ?", "c.strokeStyle = false ?", ('old',)),
 ]
 
@@ -251,12 +280,12 @@ if __name__ == '__main__':
             for o in out: check(False, o)
             check(not out, f'{"390 px" if phone else "1440 px"}: the way, sending, off, Send to, the notes, drawn routes, the hover, holes at their end')
             check(not errs, f'no page errors {errs[:3]}')
-        for name, old, new, parts in ([] if os.environ.get('WS_FAST') else MUTANTS):
+        for name, old, new, parts, *ph in ([] if os.environ.get('WS_FAST') else MUTANTS):
             if PAGE.count(old) != 1: check(False, f'mutant "{name}": its line isn\'t in the page once'); continue
             with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', dir=os.path.dirname(HTML)) as f:
                 f.write(PAGE.replace(old, new)); mp = f.name
             try:
-                mo, me = cases(b, mp, parts)
+                mo, me = cases(b, mp, parts, bool(ph))
                 check(bool(mo), f'mutant "{name}" fails ({(mo or me or ["nothing"])[0][:110]})')
             except Exception as e: check(False, f'mutant "{name}": the check itself stopped: {str(e).splitlines()[0][:120]}')
             finally: os.unlink(mp)

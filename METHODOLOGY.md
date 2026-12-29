@@ -814,7 +814,7 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
   settings → Routes' avoid options), then CCP's route cost by security band (a jump into J-space costs as one into nullsec), then the fewest
   jumps; Shortest counts jumps only. The quick rows are Home (a system with the Home status), the nearest highsec and the nearest lowsec by that
   same order; then the systems you pin (tvWhRoutes, in this browser). Worked out again only when where you are, the chain, the pins, the
-  settings or the flags change. Your statuses never change a route. A row's arrow sends its system to EVE (Sending a destination through the chain, below).
+  settings or the flags change. Your statuses never change a route. A row's arrow sends its system to EVE (Sending a destination through the chain, above).
 - **Holes you jump through, in Intel's list** (062): a change of system between k-space and J-space (not docked) puts that k-space system's
   hole in Intel's Wormholes list with the J-space system it leads to and its class, merged into a report already there (its IDs and lines
   kept); leaving a chain adds the exit the same way. A setting in Intel settings, on unless you turn it off (kept in tvWormholes). The k-space

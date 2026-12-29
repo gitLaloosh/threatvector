@@ -8,6 +8,8 @@ Mockup, approved by the owner ([stated] 2026-12-29 "looks right to me"): `Claude
 - S10 to S13 were added at the build review. In narrow places "probably gone" is written "Gone?" (a Routes row, the Connections list), with the full words in the hover. The Connections list says EOL where it said "<1h"; its hover has the time left. EXIT turns amber too when the holes to it are at their end: inside a wormhole no dots are drawn before it.
 - A k-space system reached by a hole with no gates after it keeps its double ring and count when it is drawn (the mockup drew nothing).
 - The phone's tooltip scrolls when it is taller than the map.
+- Standing at the entrance in k-space, the dots and ENTRANCE stay (the fresh review found them missing).
+- With a shared map in front that doesn't hold the wormhole you're in, nothing can be sent and the kept routes aren't drawn until your own map is in front again (S13); the line says so.
 
 ## 1. What was asked
 - [stated] 2026-12-29 "also would like to be able to set routes to a k-space system FROM the wormholes tab if the current chain has a k-space exit. if there are multiple, it would use the shortest route."
@@ -51,7 +53,7 @@ Mockup, approved by the owner ([stated] 2026-12-29 "looks right to me"): `Claude
 - **Meets DLA:** nothing new. The same request, on a press, to your own characters.
 
 ## 4. A destination set inside a wormhole
-[stated] 2026-12-29 "i think we've tested this before. i know i can set a route to k-space from j-space using the in-game map. it just wont show any waypoints until i exit j-space and it has a point of origin." That ESI's behaves the same is hand test step 7.
+[stated] 2026-12-29 "i think we've tested this before. i know i can set a route to k-space from j-space using the in-game map. it just wont show any waypoints until i exit j-space and it has a point of origin." That ESI's behaves the same is hand test step 8.
 
 ## 5. UI rules it touches
 - Menus: the page's two menu looks, no close button; Esc, a press outside or a pick shut them; arrows reach the new items. One close button on the note (`.x-close`).
@@ -96,21 +98,21 @@ New `tools/page_checks/wormhole_route_send_check.py`, 1440 and 390 px, made-up l
 (1) 2 to 3 minutes on a full run (ESTIMATE). (2) About 3 KB served (ESTIMATE; 741,715 of 800,000 at the plan). (3) About 8 lines in CLAUDE.md, a row in tools/README.md. (4) Later features: anything that sends a destination uses the one rule in S1; drawn routes no longer vanish on a move.
 
 ## 9. Hand test
-In Command Prompt, in the clone's folder: `tools\handtest\handtest.cmd 137-wh-route-send` (it opens http://localhost:8000 in Chrome); to go back, `tools\handtest\handtest.cmd main`. Log in with the character you'll fly, with Waypoints allowed. The Wormholes tab needs a map with a few systems.
+In Command Prompt, in the clone's folder: `tools\handtest\handtest.cmd 137-wh-route-send` (it opens http://localhost:8000 in Chrome); to go back, `tools\handtest\handtest.cmd main`. Log in with the character you'll fly, with Waypoints allowed, and turn on Use my game location (your profile, Characters), so the page sees your jumps. The Wormholes tab needs a map with a few systems.
 1. Wormholes tab: press the Routes button (top left of the map, the lower of the two). Click two different systems: Routes stays open, and the corner brackets move to the system you clicked.
 2. Type "Jit" in "Pin a system" without pressing Enter, then click a system: "Jit" is still there.
 3. Press the System button (the ringed planet, above Routes): it shows the system you clicked last. Click another: it changes to that one.
 4. Press the System button again to shut it. Click a system: nothing opens.
 5. In the game, clear your route and jump from k-space into a wormhole. On the page, open the Wormholes tab and press the Routes button. In "Pin a system" type a k-space system a few jumps from where you entered, and press Pin.
 6. On that system's row, press the arrow, then "Send destination to EVE (EVE's route)". In the game, check it is your destination.
-7. Press the arrow again and choose "(Threat Vector's route)". Jump back out: the game shows the waypoints.
-8. Open the Intel tab. The route is drawn, with the destination's name and jumps on it. Jump one system along it: the line and the number are one shorter.
-9. On the Wormholes tab, right-click a wormhole you're not in: the menu offers the way to your chain's entrance.
-10. Right-click a connection on the way and press "EOL": the row in Routes says EOL in amber, and the row's arrow menu names the hole.
+7. On the map, right-click the line of the hole you came in by and press "EOL <4h". Pin a system on the side you came from (its row goes back through that hole): the row says EOL in amber, and its arrow's menu names the hole.
+8. On the first pin's row, press the arrow again and choose "(Threat Vector's route)". Jump back out: the game shows the waypoints.
+9. Open the Intel tab. The route is drawn, with the destination's name and jumps on it. Jump one system along it: the line and the number are one shorter.
+10. In k-space near your entrance, on the Wormholes tab, right-click a wormhole of your chain: the menu offers the way to the chain's entrance.
 
 ## Sources
 | Fact | Source | Checked | State |
 |---|---|---|---|
 | The autopilot can't plot a route while in wormhole space | CCP support, https://support.eveonline.com/hc/en-us/articles/203273861-Can-t-set-route-to-destination | 2026-12-29 | verified |
 | A destination set on the in-game map inside a wormhole is kept; its waypoints show once out | the owner, in the game (his report) | 2026-12-29 | verified by the owner |
-| A destination, or a list of waypoints, sent through ESI from a wormhole behaves the same | none found | 2026-12-29 | UNVERIFIED: hand test step 7 |
+| A destination, or a list of waypoints, sent through ESI from a wormhole behaves the same | none found | 2026-12-29 | UNVERIFIED: hand test step 8 |
