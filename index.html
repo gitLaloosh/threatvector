@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wSvzEM0R6aIpU6AedNVTjBP2P2S9BRpBh77/x6vWUeI='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7M1v9P+1b351HZ11jzldN5LQI0Rl1fCxsk0sMXU0nRg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -36952,7 +36952,7 @@ async function saSetChange(t){
 // Part 1 only: the tab, the auto switch and the mark, tracking (the Local log; EVE location, also with Intel off while this tab is in front, D19),
 // the map (pan, zoom, drag, group select, the overview, the grid), its controls in the Intel map's own styles (D33), focus and the System panel
 // (the other three panels are their headers, the owner at the review), + Add (D20) and "Add a system here" (D31), and Intel
-// Intel paused in J-space (113). The system menu, lock, Signatures, Share and Routes are parts 2-4.
+// paused in J-space (113). The system menu, lock, Signatures, Share and Routes are parts 2-4.
 const WH_KEY = 'tvWhChain', WH_SYS_MAX = 1000, WH_LINK_MAX = 2000, WH_LO = 31000000, WH_HI = 32000000;
 const WH_DR_SHORT = {31000001: 'Sentinel', 31000002: 'Barbican', 31000003: 'Vidette', 31000004: 'Conflux', 31000006: 'Redoubt'};   // 099 (D13, the owner): Drifter systems by CCP's ID
 const WH_CLS_KEY = {1: 'c1', 2: 'c2', 3: 'c3', 4: 'c4', 5: 'c5', 6: 'c6', s: 'c13', t: 'th', d: 'dr'};   // INTEL_WH.cls → IT_WH_DEST's keys
