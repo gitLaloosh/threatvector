@@ -15,11 +15,10 @@ Six of CCP's J-code systems from the page's own table (INTEL_WH), five connectio
   * the count-down (whLifeNow) and its tick: the tab's 2 s tick repaints only when a line's value now changes (LESSON #120);
   * drawing: each life value's dash group (D5), the Drifter diamond in the site's Drifter colour (D15), the glow under the open menu's line (D6);
   * a read-only shared map: the edit buttons aria-disabled, pressing one changes nothing and says why;
-  * life everywhere (D9-D11): Intel's chat words, the Intel tags' colours and count-down, the Connections list (seven choices, a new one sets when,
-    the one shown kept), its sort, the routes' words, Share's export and import keep when (and a newer life without one drops it, D16);
-  * snapping (section 13, D17-D24): off by default; on: the grabbed box's top-left on the 24 grid while dragging and after the drop, a group keeps
+  * life everywhere (D9-D11): Intel's chat words, the Intel tags' colours and count-down, the Connections list's sort, the routes' words, Share's export and import keep when (and a newer life without one drops it, D16);
+  * snapping (section 13, D17-D24): on until turned off (141); on: the grabbed box's top-left on the 24 grid while dragging and after the drop, a group keeps
     its shape, Alt moves freely; the laid-out systems on the grid with the switch on and at today's spacing with it off; a placed off-grid
-    system stays put; kept in tvWhSnap, a bad value reads as off;
+    system stays put; kept in tvWhSnap, a bad value reads as on;
   * mutants; no page errors.
 """
 import sys, os, json, tempfile
@@ -46,7 +45,7 @@ SEED = """(() => {
 MID = """([a, b, t]) => { const M = whS.M, ctr = (n) => { const p = M.P.get(n); return {x: p.x + WH_NW / 2, y: p.y + WH_NH / 2}; };
   const q = whCurve(ctr(a), ctr(b))(t), r = whCv().getBoundingClientRect(); return {x: r.left + (q.x - M.cam.x) * M.cam.s, y: r.top + (q.y - M.cam.y) * M.cam.s}; }"""
 LN = "([a, b]) => { const l = whLinkOf(a, b); return l ? {life: l.life || '', mass: l.mass || '', size: l.size || '', dr: !!l.dr} : null; }"
-PRESSED = "[...whS.el.querySelectorAll('.wh-smenu [aria-pressed=\"true\"]')].map(b => b.dataset.whLn).join(',')"
+PRESSED = "[...whS.el.querySelectorAll('.wh-smenu .dmg-seg [aria-pressed=\"true\"]')].map(b => b.dataset.whLn).join(',')"
 # what the map's canvas is asked to do while it paints: dashes, fills with their colour, strokes with their alpha and width
 SPY = """(() => { const P = CanvasRenderingContext2D.prototype, L = window.__cv = {dash: [], fill: [], stroke: [], clear: 0};
   const sd = P.setLineDash, fi = P.fill, st = P.stroke, cr = P.clearRect;
@@ -86,11 +85,11 @@ def menu_cases(pg, S, w, touch, out):
     ok(ev("whS.el.querySelectorAll('.wh-smenu .dmg-seg').length") == 4, 'four rows: life (two), mass, size')
     ok('set 8 h ago as <16h' in ev("whS.el.querySelector('.wh-smenu .wh-lnk').textContent"), 'the life label says when and as what it was set')
     ok(ev(PRESSED) == 'life:lt12h,mass:reduced,size:large', f'the pressed buttons are the values now (< 16 h set 8 h ago shows < 12 h): {ev(PRESSED)}')
-    ok('ABC-123' in ev("whS.el.querySelector('.wh-smenu .wh-mh').textContent"), 'the heading names both ends and their IDs')
+    ok(ev("[...whS.el.querySelectorAll('.wh-smenu [data-wh-sig]')].map(i => i.value).join()") == 'ABC-123,XYZ-789', 'each side has its own ID box (141)')
     r = ev("(() => { const m = whS.el.querySelector('.wh-smenu').getBoundingClientRect(); return [m.left, m.right, m.top, m.bottom, innerWidth, innerHeight]; })()")
     ok(r[0] >= 0 and r[1] <= r[4] and r[2] >= 0 and r[3] <= r[5] + 1, f'the menu on screen {r}')
     if touch:
-        hs = ev("[...whS.el.querySelectorAll('.wh-smenu .dmg-seg button, .wh-smenu button.wh-mi, .wh-smenu .wh-mh button')].map(b => Math.round(b.getBoundingClientRect().height))")
+        hs = ev("[...whS.el.querySelectorAll('.wh-smenu .dmg-seg button, .wh-smenu button.wh-mi, .wh-smenu .wh-mh button, .wh-smenu button.wh-sc, .wh-smenu input')].map(b => Math.round(b.getBoundingClientRect().height))")
         ok(min(hs) >= 44, f'every target 44 px or more {hs}')
     for sel in ('life:eol', 'mass:critical', 'size:xl'):
         pg.click(f'.wh-smenu [data-wh-ln="{sel}"]'); pg.wait_for_timeout(120)
@@ -166,14 +165,6 @@ def life_cases(pg, S, out):
     if 'warn' in tags[1] or 'bad' in tags[1]: out.append(f'Intel tag < 48 h has no colour: {tags[1]}')
     if 'bad' not in tags[2]: out.append(f'Intel tag EOL is bad: {tags[2]}')
     if '&lt;4.5h' not in tags[3]: out.append(f'an Intel report of < 16 h from 11.6 h ago shows < 4.5 h: {tags[3]}')
-    n = ev("(new DOMParser().parseFromString('<select>' + whInfoOptHtml('life', '') + '</select>', 'text/html')).querySelectorAll('option').length")
-    if n != 8: out.append(f'the Connections list offers seven life values and Life ({n})')
-    # the list's edit: a new choice sets when; the one shown kept as it was
-    r = ev("""([a, b]) => { const l = whLinkOf(a, b); whLifeSet(l, 'lt16h', Date.now() - 8 * 3600e3); const t0 = l.lt, k = whLinkKey(a, b), P = whP3(a); P.sel.cn = new Set([k]); P.edit.cn = k;
-      const box = document.createElement('div'); box.innerHTML = '<select data-wh-le="life">' + whInfoOptHtml('life', 'lt12h') + '</select><input data-wh-le="sig"><input data-wh-le="type"><select data-wh-le="mass"></select><select data-wh-le="size"></select>';
-      box.querySelector('select').value = 'lt12h'; whLSave('cn', a, box); const kept = l.lt === t0 && l.life === 'lt16h';
-      box.querySelector('select').value = 'eol'; whLSave('cn', a, box); return [kept, l.life === 'eol' && Math.abs(Date.now() - l.lt) < 60e3]; }""", [S[0], S[1]])
-    if r != [True, True]: out.append(f'the Connections list: the value shown keeps its time, a new one is set now {r}')
     srt = ev("""() => { const mk = (life, lt) => ({l: {life, lt}, name: 'x'}); const L = [mk('lt2d'), mk('eol'), mk('lt16h', Date.now() - 13 * 3600e3), mk('lt1d'), mk('lt12h')];
       return L.sort(WH_CN_SORT.lf).map(r => r.l.life + (r.l.lt ? '*' : '')).join(','); }""")
     if srt != 'eol,lt16h*,lt12h,lt1d,lt2d': out.append(f'the Life sort by the value now: {srt}')
@@ -188,7 +179,8 @@ def life_cases(pg, S, out):
 
 def snap_cases(pg, S, out):
     ev = pg.evaluate
-    if ev("whSnapOn()"): out.append('snapping is off by default')
+    if not ev("whSnapOn() && localStorage.getItem('tvWhSnap') === null"): out.append('snapping is on by default (141)')
+    ev("whSnapSet(false)")
     # a drag: the grabbed box's top-left steps on the grid; the group keeps its shape; Alt moves freely
     DRAG = """([ids, grab, dx, dy, alt]) => { const M = whS.M, cv = whCv(), r = cv.getBoundingClientRect(); M.group = new Set(ids);
       const p = M.P.get(grab), x0 = r.left + (p.x + 30 - M.cam.x) * M.cam.s, y0 = r.top + (p.y + 20 - M.cam.y) * M.cam.s, o = {pointerId: 3, pointerType: 'mouse', button: 0, isPrimary: true, bubbles: true};
@@ -205,8 +197,8 @@ def snap_cases(pg, S, out):
     off = ev("(() => { whS.st.pos = {}; whS.drawKey = ''; whPaint(true); return [...whPlaces(whS.M.phone)].map(([n, p]) => [n, p.x, p.y]); })()")
     if all(x % 24 == 0 and y % 24 == 0 for _, x, y in off): out.append(f'with snapping off the tree keeps today\'s spacing (not all on the grid): {off[:3]}')
     xs = sorted({x for _, x, _ in off})
-    if ev("JSON.stringify([whSp('lr'), whSp('tb')])") != '[{"c":150,"r":64},{"c":130,"r":84}]' or not any(b - a in (150, 130) for a, b in zip(xs, xs[1:])):
-        out.append(f'with snapping off the tree uses today\'s spacing (150 x 64 / 130 x 84): {xs[:5]}')
+    if ev("JSON.stringify([whSp('lr'), whSp('tb')])") != '[{"c":225,"r":64},{"c":130,"r":84}]' or not any(b - a in (225, 130) for a, b in zip(xs, xs[1:])):
+        out.append(f'with snapping off the tree uses its own spacing (225 x 64 / 130 x 84): {xs[:5]}')
     ev("(() => { const b = whS.el.querySelector('[data-wh-pop=\"set\"]'); b.click(); })()"); pg.wait_for_timeout(150)
     sw = ev("(() => { const s = whS.el.querySelector('[data-wh-sw=\"snap\"]'); return s ? [s.getAttribute('role'), s.checked] : null; })()")
     if sw != ['switch', False]: out.append(f'a "Snap to the grid" switch in Wormholes settings, off: {sw}')
@@ -215,7 +207,7 @@ def snap_cases(pg, S, out):
     ev("whPop('set')")
     on = ev("(() => [...whPlaces(whS.M.phone)].map(([n, p]) => [n, p.x, p.y]))()")
     if not all(x % 24 == 0 and y % 24 == 0 for _, x, y in on): out.append(f'laid-out systems on the 24 grid with snapping on: {on[:3]}')
-    if ev("JSON.stringify(Object.values(WH_SP_GRID))") != '[{"c":144,"r":72},{"c":144,"r":96}]': out.append('the tree\'s grid spacing 144 x 72 / 144 x 96')
+    if ev("JSON.stringify(Object.values(WH_SP_GRID))") != '[{"c":216,"r":72},{"c":144,"r":96}]': out.append('the tree\'s grid spacing 216 x 72 / 144 x 96')
     d = ev(DRAG, [[S[0]], S[0], 37, 53, False])
     if not (d['mid'][0] % 24 == 0 and d['mid'][1] % 24 == 0 and d['pos'] and d['pos'][0] % 24 == 0 and d['pos'][1] % 24 == 0):
         out.append(f'the grabbed box on the grid while dragging and after the drop {d["mid"]} {d["pos"]}')
@@ -230,7 +222,7 @@ def snap_cases(pg, S, out):
     if st != [101, 37]: out.append(f'a placed off-grid system stays put when snapping goes on {st}')
     back = ev("(() => { whSnapSet(false); whS.st.pos = {}; whS.drawKey = ''; whPaint(true); return [...whPlaces(whS.M.phone)].map(([n, p]) => [n, p.x, p.y]); })()")
     if back != off: out.append('with snapping off the tree is exactly as before')
-    if ev("(() => { localStorage.setItem('tvWhSnap', '\"yes\"'); whSnapV = undefined; return whSnapOn(); })()"): out.append('a bad tvWhSnap value reads as off')
+    if ev("['\"yes\"', '{', 'true', 'false'].map(v => { localStorage.setItem('tvWhSnap', v); whSnapV = undefined; return whSnapOn(); }).join()") != 'true,true,true,false': out.append('only a stored false keeps snapping off (141)')
 
 def cases(b, html, parts=('menu', 'phone', 'draw', 'ro', 'life', 'snap')):
     out, errs = [], []
@@ -248,8 +240,7 @@ def cases(b, html, parts=('menu', 'phone', 'draw', 'ro', 'life', 'snap')):
 MUTANTS = [
     ('whLinkAt finds nothing', "const S = whS, M = S.M; if(!M || !M.cam) return null; let best", "const S = whS, M = S.M; if(!M || !M.cam || true) return null; let best", ('menu',)),
     ('EOL drawn as < 1 h', "eol: [6, 5], lt1h: [0.1, 6]};", "eol: [0.1, 6], lt1h: [0.1, 6]};", ('draw',)),
-    ('the line menu doesn\'t save', "  l.u = Date.now(); whSave(); whEndSave(); S.drawKey = ''; whPaint(true); if(typeof itMapRefresh === 'function') itMapRefresh(true);\n  const fk",
-     "  l.u = Date.now(); whEndSave(); S.drawKey = ''; whPaint(true); if(typeof itMapRefresh === 'function') itMapRefresh(true);\n  const fk", ('menu',)),
+    ('the line menu doesn\'t save', "function whLnSaved(l){ l.u = Date.now(); whSave(); whEndSave();", "function whLnSaved(l){ l.u = Date.now(); whEndSave();", ('menu',)),
     ('the highlight not cleared on close', "if(whS.lnMenu){ whS.lnMenu = null; whS.drawKey = ''; whPaint(true); }", "if(whS.lnMenu){ whS.drawKey = ''; whPaint(true); }", ('menu',)),
     ('whLifeNow not counting', "  const left = H - (now - lt) / 3.6e6; return WH_LIFE_UP", "  return life; const left = H - (now - lt) / 3.6e6; return WH_LIFE_UP", ('menu',)),
     ('lt dropped by whRead', "lt: inf('life', l.life) && Number.isInteger(l.lt) && l.lt > 0 ? l.lt : undefined,", "lt: undefined,", ('menu',)),

@@ -179,7 +179,7 @@ MUTANTS = [
     ('hole edges one way only', "put(a, b, l); put(b, a, l); }", "put(a, b, l); }", ('rows',)),
     ('the hole jumps not counted', "${escapeHtml(r.here ? 'here' : String(r.hops.length))}", "${escapeHtml(r.here ? 'here' : String(r.hops.length - r.holes))}", ('strip',)),
     ('worked out again on every repaint', "const was = R.finds.get(from); if(was && was.key === key) return was;", "", ('again',)),
-    ('an "ID not known" text', "const e = whEnd(h.l, h.a), id = e && e.sig ? ` · ${e.sig}${e.type ? ` (${e.type})` : ''}` : '', l = h.l;", "const e = whEnd(h.l, h.a), id = e && e.sig ? ` · ${e.sig}${e.type ? ` (${e.type})` : ''}` : ' · ID not known', l = h.l;", ('hover',)),
+    ('an "ID not known" text', "e.type ? ` · ${e.type}` : '', l = h.l;", "e.type ? ` · ${e.type}` : ' · ID not known', l = h.l;", ('hover',)),
     ('a quick row for where you are', "const b = best(band); if(b !== src) out.push(", "const b = best(band); if(true) out.push(", ('from',)),
     ('Shortest not kept', "whPut(WH_RT_KEY, {v: 1, pins: R.pins, short: R.short});", "whPut(WH_RT_KEY, {v: 1, pins: R.pins});", ('pin',)),
     ('the shared search drifts (the destination counted)', "const fx = f[x] + (x !== src && flag(x) ? 1 : 0);", "const fx = f[x] + (flag(x) ? 1 : 0);", ('same',)),

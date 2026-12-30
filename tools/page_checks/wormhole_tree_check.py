@@ -80,9 +80,9 @@ GEO = """() => { const M = whS.M, P = [...M.P.entries()], o = [], lk = [];
   return {over: o, maxLink: Math.max(0, ...lk), n: P.length}; }"""
 AT = "(id) => { const p = whS.M.P.get(id); return p && [Math.round(p.x), Math.round(p.y)]; }"
 ALL = "() => Object.fromEntries([...whS.M.P].map(([n, p]) => [n, [Math.round(p.x), Math.round(p.y)]]))"
-STEP = """(slack) => { const T = whLayout(whS.M.phone), M = whS.M, bad = [], sp = WH_SP[T.dir];
+STEP = """(slack) => { const T = whLayout(whS.M.phone), M = whS.M, bad = [], sp = whSp(T.dir), g = whSnapOn() ? WH_GRID / 2 : 0;   // 141: snapping is on by default, so a place is rounded to the grid
   for(const [n, u] of T.up) if(!whAt(n)){ const a = M.P.get(n), b = M.P.get(u), dd = Math.abs(T.dr.get(n).r - T.dr.get(u).r);
-    const lim = T.dir === 'lr' ? {x: sp.c + 1, y: (dd + slack) * sp.r + 1} : {x: (dd + slack) * sp.c + 1, y: sp.r + 1}; if(Math.abs(a.x - b.x) > lim.x || Math.abs(a.y - b.y) > lim.y) bad.push(whName(n)); } return bad; }"""
+    const lim = T.dir === 'lr' ? {x: sp.c + 1 + g, y: (dd + slack) * sp.r + 1 + g} : {x: (dd + slack) * sp.c + 1 + g, y: sp.r + 1 + g}; if(Math.abs(a.x - b.x) > lim.x || Math.abs(a.y - b.y) > lim.y) bad.push(whName(n)); } return bad; }"""
 
 def start(b, html, w, errs):
     phone = w < 600
@@ -117,7 +117,7 @@ def run(b, html, w):
     seed(pg, 'seven'); g = pg.evaluate(GEO); h = pg.evaluate('TJ.H')
     ck(not g['over'], f"7: no system on another: {g['over']}")
     ck(pg.evaluate(AT, h) == [420, 260], f"7: Home stays where it's locked: {pg.evaluate(AT, h)}")
-    ck(g['maxLink'] <= 160, f"7: every connection one step of the tree (before 073 one ran far): {g['maxLink']:.0f}")
+    ck(g['maxLink'] <= 240, f"7: every connection one step of the tree (before 073 one ran far): {g['maxLink']:.0f}")
     ps = pg.evaluate("() => [...whS.M.P.entries()].map(([n, p]) => [n, p.x, p.y])")
     ck(all(p[k] >= [q for q in ps if q[0] == h][0][k] for p in ps), f"7: the tree starts at Home ({'top' if ph else 'left'})")
     pg.evaluate("() => { delete whS.mk[TJ.H].st; whMkSave(); whS.drawKey = ''; whPaint(true); }"); pg.wait_for_timeout(150)
@@ -133,7 +133,7 @@ def run(b, html, w):
     bad = pg.evaluate(STEP, 2)
     ck(len(bad) <= 2, f"25: each tree system one step from the one above it (at most 2 pushed further by free rows): {bad}")
     s1 = pg.evaluate(AT, pg.evaluate('TJ.s1'))
-    ck(abs(s1[0] + 260) <= 150 and abs(s1[1] - 40) <= 84, f"25: the chain scanned out of the k-space home grows from it: {s1}")
+    ck(abs(s1[0] + 260) <= 228 and abs(s1[1] - 40) <= 108, f"25: the chain scanned out of the k-space home grows from it: {s1}")
     seed(pg, 'twentyFive'); before = pg.evaluate(ALL); a2 = str(pg.evaluate('TJ.a2')); pos0 = pg.evaluate("Object.keys(whS.st.pos).length")
     mid = drag(pg, 'TJ.a2', 60, -200, lambda: pg.evaluate(ALL)); after = pg.evaluate(ALL)
     ck(mid[a2] != before[a2] and after[a2] != before[a2], 'drag: the dragged system moves')

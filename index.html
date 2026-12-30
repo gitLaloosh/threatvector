@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d8ZO8SEx5PKEnX1nEbiJ3jMWkHPoklfVgjD0P0q0uq0='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jXkX02F/kjBB53HJujgZpk1m3hQ2/2kTn1rMsIxABOg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3405,7 +3405,8 @@
   .hm-qj{display:flex; flex-direction:column; margin-top:4px; font-size:17px; line-height:1.4;} .hm-qj b{display:inline-block; min-width:26px; color:var(--heading);} .hm-qj i{font-style:normal; font-weight:600; color:var(--cyan);} .hm-qj i.h{color:var(--cap-warn);}
   .hm-qr{border-left:3px solid var(--danger); padding:2px 0 2px 10px;} .hm-qr b{color:var(--heading);}
   .hm-tp{display:flex; flex-direction:column; gap:8px;} .hm-tpg{display:flex; flex-direction:column; gap:5px;} .hm-tpg > b{font:600 12px var(--sans); color:var(--text);} .hm-tpr{display:grid; grid-template-columns:84px minmax(0, 1fr); gap:8px; font:12px/1.7 var(--mono); color:var(--text-dim);}
-  .hm-tp .wh-sc b{font-weight:400; font-size:11px;} .hm-tp .dim{opacity:.5;} .hm-tp .dim:hover, .hm-tp .dim:focus-visible{opacity:1;} .hm-tph{display:flex; align-items:center; justify-content:space-between; gap:4px 12px;} .hm-tph > button{text-align:left;} .hm-tph label{display:flex; align-items:center; gap:8px; flex:none; font:12.5px var(--sans); color:var(--text); cursor:pointer;}
+  .hm-tp .wh-sc b{font-weight:400; font-size:11px;} .hm-tp .wh-sc i{font:400 11px var(--sans); color:var(--text-dim); margin-left:5px;} .hm-tp button.wh-sc[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--cyan); opacity:1;}   /* 141 (D4, D5): filled and outlined: picked; a static says so */
+  .hm-tp .dim{opacity:.5;} .hm-tp .dim:hover, .hm-tp .dim:focus-visible{opacity:1;} .hm-tph{display:flex; align-items:center; justify-content:space-between; gap:4px 12px;} .hm-tph > button{text-align:left;} .hm-tph label{display:flex; align-items:center; gap:8px; flex:none; font:12.5px var(--sans); color:var(--text); cursor:pointer;}
   .hm-tabs{border-bottom:1px solid var(--line); margin:-2px 0 2px;} .hm-tabs .subtab-btn{font-size:13px; margin-bottom:-1px;} .hm-tabs .it-gtag{margin-left:6px;}
   .hm-lb{position:sticky; top:-10px; z-index:1; background:var(--panel); padding:2px 0;} .hm-lb .wh-ask{flex-basis:100%;} .hm-lb input{margin:0 6px;}
   .hm-rr{display:flex; align-items:center; gap:6px; padding:4px 8px 4px 2px;} .hm-rr.cur{box-shadow:inset 0 0 0 1px var(--accent-edge);}
@@ -3461,6 +3462,10 @@
   .wh-smenu input.wh-mcopy{width:100%; box-sizing:border-box;}
   /* 059 (part 3): the System panel's sections and lists (P1, P7, P21, P22), the question piece (P20), the empty-space menu's Select all / Remove all */
   .wh-lnm .wh-lnk{padding:2px 2px 6px;} .wh-lnm .wh-lnk:not(:has(> span:not(.dmg-seg))){margin-top:-4px;} .wh-lnm .wh-lnk .dmg-seg{margin-top:0;} .wh-lnm .dmg-seg button{min-width:0; padding:0 4px;} .wh-lnm .wh-mh{display:flex; align-items:flex-start; gap:4px;} .wh-lnm .wh-mh > span{flex:1 1 auto; min-width:0;} .wh-lnm .wh-mh .x-close{margin:-4px -6px 0 0;} .wh-lnm .wh-mh small{display:block; font:400 11px var(--sans); color:var(--text-dim);} .wh-lnm [data-wh-ln="dr"]{--wh-st:var(--it-wh-drifter);}   /* 095 (D3): the line menu's rows; D15: Drifter in the site's Drifter colour */
+  /* 141: the connection's menu: each side's types (Mass's rows and chips) with its ID box; the size its type gives, underlined; the system menu's copy icon */
+  .wh-smenu.wh-lnm{width:min(330px, calc(100% - 8px));} .wh-lnm .hm-tp{gap:3px; padding:2px 2px 8px;} .wh-lnm .hm-tp + .wh-lnk{padding-top:8px; border-top:1px solid var(--line);} .wh-lnm .hm-tph > b{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:600 12px var(--sans); color:var(--text);}
+  .wh-lnm .hm-tph input{flex:none; width:92px; min-width:0; min-height:26px; padding:2px 8px; box-sizing:border-box; font:12px var(--mono);} .wh-lnm .wh-sc[aria-disabled="true"]{cursor:not-allowed;} .wh-lnm [data-df]{box-shadow:inset 0 -2px 0 color-mix(in srgb, var(--cyan) 50%, transparent);}
+  .wh-mh:has(> .sh-ico){display:flex; align-items:center; gap:4px;} .wh-mh button.sh-ico{width:24px; height:24px; border-color:transparent; color:var(--text-dim);} .wh-mh button.sh-ico:hover, .wh-mh button.sh-ico:focus-visible{color:var(--cyan);}
   .wh-mg1{display:flex; flex-direction:column; gap:2px; padding-bottom:4px; margin-bottom:4px; border-bottom:1px solid var(--line);}
   .wh-ask{display:flex; flex-wrap:wrap; align-items:center; gap:6px; flex:1 1 100%; font:12px var(--sans); color:var(--amber);} .wh-menu .wh-ask{padding:4px 6px 6px;} .wh-askb{display:inline-flex; gap:6px;}
   .wh-sec, .wh-secbd, .wh-paste, .wh-cnw{display:flex; flex-direction:column; gap:6px;} .wh-sec{padding-top:8px; border-top:1px solid var(--line);}
@@ -3491,8 +3496,8 @@
   button.wh-lgo{min-height:22px; min-width:24px; padding:0 4px; border:0; background:none; color:var(--cyan); font:13px var(--sans);}
   .wh-gwait{display:block; width:9px; height:9px; border:1px dotted var(--text-faint); border-radius:2px;}   /* a kind with no shape drawn yet */
   .wh-le{display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px; background:var(--panel-2); border-radius:3px; box-shadow:inset 2px 0 0 var(--cyan); font:12px var(--sans);}
-  .wh-le input, .wh-le select{min-width:0;} input.wh-lei{width:76px; font-family:var(--mono, monospace);} input.wh-lei.sh{width:58px;} input.wh-lem{flex:1 1 140px;}
-  .wh-leb{display:flex; gap:6px; flex:1 1 100%;} .wh-leo{flex:1 1 100%; color:var(--text-dim);}
+  .wh-le input, .wh-le select{min-width:0;} input.wh-lei{width:76px; font-family:var(--mono, monospace);} input.wh-lem{flex:1 1 140px;}
+  .wh-leb{display:flex; gap:6px; flex:1 1 100%;}
   .wh-here{display:flex; gap:4px; padding:2px 2px 4px;} .wh-here input{flex:1 1 auto; min-width:0;} .wh-here button{font-size:12px; padding:2px 10px;} .wh-hn{padding:2px 4px; line-height:1.4;}
   /* ==== shared maps (build queue 090): the map button, who's on, Maps, the map's panel, its access list, Your characters, pilots in a system ==== */
   .wh-topl .wh-mapb, .wh-topl .wh-whob, .wh-cs-you .wh-mapb{pointer-events:auto; display:inline-flex; align-items:center; gap:7px; width:auto; min-height:32px; height:32px; padding:0 10px; border:1px solid var(--line); border-radius:6px;
@@ -3578,7 +3583,7 @@
     .wh-ctl .wh-zoom [data-wh-z="in"], .wh-ctl .wh-zoom [data-wh-z="out"]{display:none;}   /* a phone zooms by pinching, as the Intel map */
     .wh-ctl button.wh-tb{width:44px; height:44px; min-height:44px; padding:0; justify-content:center;} .wh-ctl button.wh-tb span{display:none;} .wh-ctl button.it-gear, .wh-ctl summary.info-btn{width:44px; height:44px;}
     .wh-pop{top:auto; bottom:0; right:0; left:0; width:auto; max-height:72%; border-radius:12px 12px 0 0;}
-    .wh-menu{width:min(260px, calc(100% - 16px));} .wh-smenu button.wh-mi, .wh-smenu .wh-mtag input{min-height:44px;}
+    .wh-menu{width:min(260px, calc(100% - 16px));} .wh-lnm .hm-tph input{width:112px; min-height:44px; font-size:16px;} .wh-mh button.sh-ico{width:44px; height:44px; margin:-8px 0;}   /* 141 */ .wh-smenu button.wh-mi, .wh-smenu .wh-mtag input{min-height:44px;}
     .wh-msg, .wh-gsel, .wh-box:has(.wh-pnl:not([hidden])) .wh-gsel{bottom:auto; top:var(--whCtlB, 60px); left:60px; transform:none; max-width:calc(100% - 128px);}
     .wh-acts button{min-height:44px;} button.wh-n{min-height:44px;}
     .wh-menu button.wh-mi, .wh-ask button, .wh-sec button, .wh-cnw button, .wh-lz, button.wh-lib, button.it-whp-xb.wh-sect{min-height:44px;} button.wh-lib{width:44px;}   /* 059 */
@@ -4065,9 +4070,9 @@ const CARD_INFO = {
  ],
  "whmap": [
   "Your chain, drawn as you jump: each wormhole system you enter is added with the connection you came through, from your Local log, or EVE with Use my game location on. Landing docked (jump clone, pod death), a gap in EVE's readings or a pilot switch adds none.",
-  "[Moving around] Drag to pan, wheel or pinch to zoom, drag a system to move it alone. Select (or Shift) drags a box around a group to move or remove together (Delete); right-click empty space for Select all. ⚙ → Rearrange as a tree starts over from Home; locked ones stay. ⚙ → Snap to the grid lines boxes up; hold Alt to place one freely.",
+  "[Moving around] Drag to pan, wheel or pinch to zoom, drag a system to move it alone. Select (or Shift) drags a box around a group to move or remove together (Delete); right-click empty space for Select all. ⚙ → Rearrange as a tree starts over from Home; locked ones stay. Boxes snap to the grid (⚙); hold Alt to place one freely.",
   "[Focus and adding] Click a system to focus it. System (button, top left) shows class, effect and its numbers, statics (a community list's until you type your own; hover one for its lifetime and mass), notes, connections, signatures. Right-click it (hold on a phone) for its menu: status, tag, Lock, Remove. + Add adds a system or connection by hand; Mass works out how to crit or roll a hole; Types lists which holes appear where and where they lead; Sites guides each class’s combat, data, relic and gas sites; right-click empty space adds one there.",
-  "[Connections] The gauge on each line: its ring is the life left (full: a day or more, glowing past it; faint: a default from the hole's type), its letter the biggest ship, its face amber, then red, as mass drops. Hover it (tap on a phone) for life, mass and each side's ID. Right-click a line (hold on a phone) to set life, mass, size or Drifter, open Mass or remove it; life counts down from when set.",
+  "[Connections] The gauge on each line: its ring is the life left (full: a day or more, glowing past it; faint: a default from the hole's type), its letter the biggest ship, its face amber, then red, as mass drops. Hover it (tap on a phone) for life, mass and each side's ID. Right-click a line (hold on a phone) to set type, ID, life, mass, size or Drifter, open Mass or remove it; life counts down from when set.",
   "[Signatures] Copy the game's Probe Scanner list (Ctrl+A, Ctrl+C), then Ctrl+V on this tab (phone: the paste icon) for the system in focus. Colours follow the game's signal. In the list: Ctrl-click adds, Shift-click a range, Ctrl+A all, Ctrl+C copies, Ctrl+Z undoes a paste. Lazy update on: a paste is the whole list; missing signatures go after you confirm.",
   "[Bookmarks] Copy a system's bookmarks in the game, select it here, Ctrl+V: bookmarked statics are outlined, +N counts the holes not mapped.",
   "[Routes] Its panel (the button under System's) shows the way to Home, the nearest highsec and lowsec and the systems you pin (type one, or right-click → Pin route or Routes from here), again each time you move. One square a jump, round through a hole; hover one for its system. The arrow sends it to EVE (right-click too).",
@@ -4108,7 +4113,7 @@ const CARD_INFO = {
   "[Safety] Only a jump that leaves everyone on your side may close the hole; otherwise you see the odds of a ship stuck or, for a crit, of closing on the way home. No ship jumps the same way twice within 5 minutes.",
   "[Ship lost] If it jumped, answer first; its pod can get a jump home.",
   "[Cheat Sheet] Jump counts for fresh holes and battleships of about 200,000 t cold, 300,000 t hot. Percentages cover a hole within ±10% and ships within 5,000 t. One pass shows where it's safe and saves jumps or closes more.",
-  "[Hole types] Filled: a static of the system it leads from. Faded: not expected here.",
+  "[Hole types] Static: of the system it leads from. Faded: not expected here.",
   "[Saved Runs] Kept in this browser until deleted; pinned first, by type.",
   "[For reference] Nothing is sent to EVE. Answers set the connection’s Mass."
  ]
@@ -37169,6 +37174,12 @@ function whSecSave(){ whPut(WH_SEC_KEY, {v: 1, sigs: whS.secs.sigs, cn: whS.secs
 // a side of a connection (P10, P11): this end's own ID, else the link's old single ID as "side not known", else nothing
 function whEnd(l, n){ const e = whS.ends[whLinkKey(l.a, l.b)]; return e && e[n] ? e[n] : null; }
 function whSide(l, n){ const e = whEnd(l, n); return e && e.sig ? {sig: e.sig, type: e.type || '', own: true, gone: e.gone || 0} : l.sig ? {sig: l.sig, type: l.type || '', own: false, gone: 0} : null; }
+// build queue 141 (B1): a side as it is shown: whSide's ID, and a type saved with no ID too. whSide stays the reader of IDs: with ID-less ends in it,
+// whLinkBySig would match every scanned ID
+function whSideAt(l, n){ const s = whSide(l, n), e = whEnd(l, n); return !(e && e.type) || (s && s.own) ? s : s ? {...s, type: e.type} : {sig: '', type: e.type, own: true, gone: e.gone || 0}; }
+function whTyAt(l, n){ const s = whSideAt(l, n); return (s && s.type) || l.type || ''; }   // this side's type, else the old single one (its side not known)
+function whLnCode(l){ return [whTyAt(l, l.a), whTyAt(l, l.b)].find(t => t && t !== 'K162') || ''; }   // the hole's own type, whichever side shows it
+function whEndTy(l, n, type){ const e = whEnd(l, n), g = e && e.gone; whEndSet(l, n, e ? e.sig : '', type); if(g && whEnd(l, n)) whEnd(l, n).gone = g; }   // the type alone: the ID and its gone mark stay
 function whEndSet(l, n, sig, type){
   const k = whLinkKey(l.a, l.b), e = whS.ends[k] || (whS.ends[k] = {});
   if(sig || type) e[n] = {sig, type}; else delete e[n];
@@ -37474,16 +37485,17 @@ function whMsg(t, keep){
 // ---- the map (build queue 073; roadmap/wh-tree-layout-plan.md): a tree per chain, from Home (else your first k-space entry), left to right or top to
 // bottom (whTreeDir). Two kinds of system (D2): placed ones (moved, locked, or pinned by a drag; tvWhChain.pos / tvWhMarks) the page never moves; every
 // other one grows from the nearest placed system above it in the tree (the owner), the tree tidying itself as holes come and go (D5)
-const WH_SP = {lr: {c: 150, r: 64}, tb: {c: 130, r: 84}}, WH_GAP = 8, WH_FLOOR = 0.7, WH_FLIP = 1.25;   // WH_FLOOR: the zoom whPaint already reads as readable
+const WH_SP = {lr: {c: 225, r: 64}, tb: {c: 130, r: 84}}, WH_GAP = 8, WH_FLOOR = 0.7, WH_FLIP = 1.25;   // WH_FLOOR: the zoom whPaint already reads as readable
 // build queue 095 (section 13; the owner): the grid a box's top-left corner snaps to (D17, D19: the fine dots
 // whPaint draws, whatever the zoom) and, while snapping is on, the tree's spacing in grid steps (D22, the owner)
 // 113: "Record jumps on my own map too" (tvWhRecOwn, this browser only; off until turned on, the owner): with a shared map in front your own map gets nothing
 function whRecOwn(){ return (whJson('tvWhRecOwn') || {}).on === true; }   // read each time: another tab may have changed it
 function whRecSet(v){ whPut('tvWhRecOwn', {v: 1, on: !!v}); }
 function shOwnOff(){ return !!(sh && sh.front && !sh.swap && !whRecOwn()); }
-const WH_GRID = 24, WH_SP_GRID = {lr: {c: 144, r: 72}, tb: {c: 144, r: 96}}, WH_SNAP_KEY = 'tvWhSnap';
-let whSnapV;   // D20: off until turned on, in this browser only (tvWhSnap true / false; anything else off); never sent to a shared map
-function whSnapOn(){ if(whSnapV === undefined){ try{ whSnapV = JSON.parse(localStorage.getItem(WH_SNAP_KEY) || 'false') === true; }catch(e){ whSnapV = false; } } return whSnapV; }
+const WH_SP_FIT = {lr: {c: 150, r: 64}, tb: WH_SP.tb};   // 141 (D17): the direction is judged on the spacing from before 141, snapping on or off: the wider one, and the grid's taller rows, would turn maps top to bottom
+const WH_GRID = 24, WH_SP_GRID = {lr: {c: 216, r: 72}, tb: {c: 144, r: 96}}, WH_SNAP_KEY = 'tvWhSnap';
+let whSnapV;   // D20: in this browser only (tvWhSnap true / false); 141 (D18, the owner): on until turned off; never sent to a shared map
+function whSnapOn(){ if(whSnapV === undefined){ try{ whSnapV = JSON.parse(localStorage.getItem(WH_SNAP_KEY) || 'true') !== false; }catch(e){ whSnapV = true; } } return whSnapV; }
 function whSnapSet(v){ whSnapV = !!v; try{ localStorage.setItem(WH_SNAP_KEY, JSON.stringify(!!v)); }catch(e){ /* this visit only */ } }
 function whSp(d){ return (whSnapOn() ? WH_SP_GRID : WH_SP)[d]; }
 function whGridPt(p){ return {x: Math.round(p.x / WH_GRID) * WH_GRID, y: Math.round(p.y / WH_GRID) * WH_GRID}; }
@@ -37517,7 +37529,7 @@ function whLayout(phone){
 // In memory only (M.dir): the first draw starts from left to right, top to bottom on a phone
 function whTreeDir(T, phone){
   const M = whS.M, v = whS.el && whS.el.isConnected && whCv().clientWidth ? whFree() : {w: phone ? 390 : 1400, h: 700}, cur = M.dir || (phone ? 'tb' : 'lr'), oth = cur === 'lr' ? 'tb' : 'lr';
-  const fit = (d) => { const sp = whSp(d), w = (d === 'lr' ? T.maxd * sp.c : (T.rows - 1) * sp.c) + WH_NW, h = (d === 'lr' ? (T.rows - 1) * sp.r : T.maxd * sp.r) + WH_NH; return Math.min((v.w - 40) / w, (v.h - 40) / h); };
+  const fit = (d) => { const sp = WH_SP_FIT[d], w = (d === 'lr' ? T.maxd * sp.c : (T.rows - 1) * sp.c) + WH_NW, h = (d === 'lr' ? (T.rows - 1) * sp.r : T.maxd * sp.r) + WH_NH; return Math.min((v.w - 40) / w, (v.h - 40) / h); };
   const fc = fit(cur), fo = fit(oth), d = M.dirNew ? (fo > fc ? oth : cur) : (fo >= fc * WH_FLIP ? oth : cur);
   M.dirNew = false; M.dir = d; return d;
 }
@@ -37651,8 +37663,9 @@ function whClsInk(cl, C, d){ return ['c13', 'th', 'dr'].includes(cl) ? C.sp : C.
 function whShattered(id){ const k = whClsData(Number(id)); if(k === 'c13') return true; const T = whTable(), i = T.at.get(Number(id)); return !!(T.sh && i !== undefined && T.sh[i] === '1' && /^c[1-6]$/.test(k || '')); }
 function whShLine(id){ return !whShattered(id) ? '' : whClsData(Number(id)) === 'c13' ? 'frigates and destroyers only · no structures' : 'no structures · extra k-space static · ice and rich ore'; }   // D16
 function whShRowHtml(n){ const t = whIsJ(n) ? whShLine(n) : ''; return t ? `<div class="wh-kv"><span>Shattered</span><b>${escapeHtml(t)}</b></div>` : ''; }   // D16: the System panel (a phone has no hover card)
-// D15 (the owner): a connection to a C13 with no size set is small-ship; worked out when drawn, never stored
-function whSizeOf(l){ return l.size ? {size: l.size, dflt: false} : whClsData(l.a) === 'c13' || whClsData(l.b) === 'c13' ? {size: 'small', dflt: true} : {size: '', dflt: false}; }
+// D15 (the owner): a connection to a C13 with no size set is small-ship; 141 (D11): its type's mass per jump first (ty); worked out when drawn, never stored
+function whTySize(c){ const j = IT_WH_LIFE[c] ? IT_WH_LIFE[c][2] : 0; return !j ? '' : j <= 5000 ? 'small' : j <= 62000 ? 'medium' : j < 1e6 ? 'large' : 'xl'; }
+function whSizeOf(l){ const t = l.size ? '' : whLnCode(l), z = whTySize(t); return l.size ? {size: l.size, dflt: false} : z ? {size: z, dflt: true, ty: t} : whClsData(l.a) === 'c13' || whClsData(l.b) === 'c13' ? {size: 'small', dflt: true} : {size: '', dflt: false}; }
 // D8 (the owner: a default for some connections, without having to set it): with no life set, a type at
 // either end (not K162) gives CCP's lifetime (IT_WH_LIFE), else the two kinds of space when every type joining them lives the same (IT_WH_TYPE + IT_WH_FROM)
 function whKindOf(n){ if(whIsJ(n)) return whCls(n) || ''; const k = whSecKey(n); return k === null ? '' : k >= 5 ? 'hs' : k > 0 ? 'ls' : 'ns'; }
@@ -37664,8 +37677,7 @@ function whLifePair(a, b){
   if(!a || !b) return null; const S = whLfPair.get([a, b].sort().join('|')); return S && S.size === 1 ? [...S][0] : null;
 }
 function whLifeDflt(l){
-  for(const t of [whSide(l, l.a), whSide(l, l.b)].map(sd => sd && sd.type).concat([l.type])){
-    if(!t || t === 'K162' || !IT_WH_LIFE[t]) continue; const h = IT_WH_LIFE[t][0] / 60; return WH_LIFE_CODE[h] ? {code: WH_LIFE_CODE[h], why: `${t} lives ${h} h`} : null; }   // a type settles it
+  const t = whLnCode(l); if(t && IT_WH_LIFE[t]){ const h = IT_WH_LIFE[t][0] / 60; return WH_LIFE_CODE[h] ? {code: WH_LIFE_CODE[h], why: `${t} lives ${h} h`, ty: t} : null; }   // a type settles it
   const A = whKindOf(l.a), B = whKindOf(l.b), h = whLifePair(A, B), nm = (k) => k === 'hs' ? 'highsec' : k === 'ls' ? 'lowsec' : k === 'ns' ? 'nullsec' : whClsName(k);
   return h && WH_LIFE_CODE[h] ? {code: WH_LIFE_CODE[h], why: `every hole between ${nm(A)} and ${nm(B)} lives ${h} h`} : null;
 }
@@ -37867,7 +37879,7 @@ function whGaugeAt(q, tol){   // the gauge under a screen point; none far out
 function whKvHtml(k, v, sub){ return v ? `<span>${escapeHtml(k)}</span><b>${escapeHtml(v)}${whSubHtml(sub)}</b>` : ''; }
 function whSubHtml(t){ return t ? `<br><span class="wh-note">${escapeHtml(t)}</span>` : ''; }
 function whPilsHtml(L){ return L.length ? `<div class="sh-pils">${shPilRowsHtml(L)}</div>` : ''; }
-function whSideTxt(l, n){ const sd = whSide(l, n); return sd ? [sd.sig, sd.type].filter(Boolean).join(' ') + (sd.own ? '' : ' (side not known)') : ''; }
+function whSideTxt(l, n){ const sd = whSideAt(l, n); return sd ? [sd.sig, sd.type].filter(Boolean).join(' ') + (sd.own ? '' : ' (side not known)') : ''; }
 function whSysCardHtml(n){
   const mk = whMk(n), k = !whIsJ(n), L = shPilotsAt(Number(n)), hm = whHomes()[0], D = hm === undefined ? null : whChainBfs(hm).D, cl = whCls(n);
   const LL = whLinksOf(n).map(l => whLifeOf(l)), gone = LL.filter(x => x.over || x.stale).length, live = LL.filter(x => !x.over && x.hrs !== null), soon = live.length ? live.reduce((a, b) => a.hrs < b.hrs ? a : b) : null;
@@ -37881,7 +37893,7 @@ function whSysCardHtml(n){
 function whLnCardHtml(m){
   const l = m.l, L = m.L, sz = m.sz, how = L.dflt ? `default: ${L.dflt}, counted from when the connection was made ${whAgo(l.t)} ago` : l.life && l.lt ? `set ${whAgo(l.lt)} ago` : '';
   return `<div class="sh-pilh">${escapeHtml(whName(l.a) + ' ↔ ' + whName(l.b))}</div><div class="wh-kv">${whKvHtml('Life', whLifeWord(L), how)}`
-    + `${whKvHtml('Mass', l.mass ? IT_WH_INFO_TXT.mass[l.mass][1] : 'not set')}${whKvHtml('Size', sz.size ? IT_WH_INFO_TXT.size[sz.size][1] : 'not set', sz.dflt ? 'default: every hole in or out of a C13 is small-ship' : '')}`
+    + `${whKvHtml('Mass', l.mass ? IT_WH_INFO_TXT.mass[l.mass][1] : 'not set')}${whKvHtml('Size', sz.size ? IT_WH_INFO_TXT.size[sz.size][1] : 'not set', sz.dflt ? (sz.ty ? `default: from ${sz.ty}` : 'default: every hole in or out of a C13 is small-ship') : '')}`
     + `${whKvHtml('Drifter', l.dr ? 'a Drifter hole' : '')}${whKvHtml('In ' + whName(l.a), whSideTxt(l, l.a))}${whKvHtml('In ' + whName(l.b), whSideTxt(l, l.b))}</div>`
     + `<div class="sh-pilf">Right-click the line (hold on a phone) to edit it</div>`;
 }
@@ -37966,7 +37978,6 @@ function whRmHtml(n){
 }
 function whSharedHtml(s){ return s.src === 'shared' ? '<span class="it-gtag" title="Added from someone’s shared chain">shared</span>' : ''; }   // 059 (P17)
 function whYouHtml(on){ return on ? '<span class="it-here">You</span>' : ''; }
-function whInfoOptHtml(k, v, none){ return `<option value="">${escapeHtml(none || {life: 'Life', mass: 'Mass', size: 'Size'}[k])}</option>` + Object.entries(IT_WH_INFO_TXT[k]).map(([x, [a, b]]) => `<option value="${escapeHtml(x)}" title="${escapeHtml(b)}"${escapeHtml(x === v ? ' selected' : '')}>${escapeHtml(a)}</option>`).join(''); }
 // ---- 059: what the panel's lists hold for the system in focus (P6, P7, P20, P22): the selections, an edit in place, a question, the paste box, the
 // last paste's Undo. One step, in memory only, gone when the focus moves to another system (P6)
 function whP3Blank(n){ return {n, sel: {sg: new Set(), cn: new Set()}, edit: {sg: null, cn: null}, ask: null, open: false, text: '', res: null, undo: null, lazyAsk: null, fb: false, anc: null}; }   // 091: fb the fallback box (D4), anc the Shift+click anchor (D11)
@@ -38020,7 +38031,7 @@ function whListHtml(c){
   return `<div class="wh-lb"><span class="wh-ln" title="Selected"><span class="wh-lnw">Selected: </span><b>${Number(c.sel.size)}</b> of ${Number(c.rows.length)}</span>${whLActsHtml(c)}${whLAskHtml(c)}</div>${whLMultiHtml(c)}`
     + `<div class="wh-lt ${escapeHtml(c.k)}" role="grid" aria-label="${escapeHtml(c.aria)}" aria-multiselectable="true">${whLHeadHtml(c)}${whLRowsHtml(c)}</div>`;
 }
-function whLActsHtml(c){ return c.acts.map(([a, t, on]) => `<button type="button" class="wh-lib${escapeHtml(a === 'del' ? ' dl' : '')}" data-wh-la="${escapeHtml(a)}" data-wh-l="${escapeHtml(c.k)}"${escapeHtml(on || c.sel.size ? '' : ' disabled')} title="${escapeHtml(t)}" aria-label="${escapeHtml(t)}">${whLIconHtml(a)}</button>`).join(''); }
+function whLActsHtml(c){ return c.acts.map(([a, t, on, one]) => `<button type="button" class="wh-lib${escapeHtml(a === 'del' ? ' dl' : '')}" data-wh-la="${escapeHtml(a)}" data-wh-l="${escapeHtml(c.k)}"${escapeHtml(on || (one ? c.sel.size === 1 : c.sel.size) ? '' : ' disabled')} title="${escapeHtml(t)}" aria-label="${escapeHtml(t)}">${whLIconHtml(a)}</button>`).join(''); }
 function whLIconHtml(a){ return WH_LI[a] || ''; }
 function whLAskHtml(c){ const k = c.sel.size, P = whP3(c.n); return P.ask && P.ask.k === c.k ? whAskHtml(`Delete ${k} ${c.k === 'sg' ? 'signature' : 'connection'}${k === 1 ? '' : 's'}?`, [[c.k + '-yes', 'Delete'], [c.k + '-no', 'Cancel']]) : ''; }
 function whLHeadHtml(c){
@@ -38034,15 +38045,13 @@ function whLThsHtml(c){
 }
 function whLRowsHtml(c){
   const P = whP3(c.n), ed = P.edit[c.k];
-  return c.rows.map(r => ed === r.key && c.sel.size === 1 ? whLEditHtml(c, r)
+  return c.rows.map(r => ed === r.key && c.sel.size === 1 ? whSgEditHtml(c, r)
     : `<div class="wh-lr ${escapeHtml(r.cls)}" role="row" tabindex="0" aria-selected="${escapeHtml(String(c.sel.has(r.key)))}" data-wh-lr="${escapeHtml(r.key)}" data-wh-l="${escapeHtml(c.k)}" title="${escapeHtml(r.tip)}">${whLCellsHtml(c, r)}</div>`).join('');
 }
 function whLCellsHtml(c, r){ return c.k === 'sg' ? whSgCellsHtml(c, r) : whCnCellsHtml(c, r); }
-function whLEditHtml(c, r){ return c.k === 'sg' ? whSgEditHtml(c, r) : whCnEditHtml(c, r); }
 function whLMultiHtml(c){
   const P = whP3(c.n), k = c.sel.size; if(P.edit[c.k] !== '*' || k < 2) return '';
-  return c.k === 'sg' ? `<div class="wh-le" role="group" aria-label="${escapeHtml(`Edit ${k} signatures`)}">Type of the ${Number(k)} selected: <select data-wh-le="grp" aria-label="Type">${whSgGrpOptHtml('')}</select>${whLSaveHtml(c)}</div>`
-    : `<div class="wh-le" role="group" aria-label="${escapeHtml(`Edit ${k} connections`)}">For the ${Number(k)} selected: <select data-wh-le="life" aria-label="Life">${whInfoOptHtml('life', '', 'Life: keep')}</select><select data-wh-le="mass" aria-label="Mass">${whInfoOptHtml('mass', '', 'Mass: keep')}</select>${whLSaveHtml(c)}</div>`;
+  return `<div class="wh-le" role="group" aria-label="${escapeHtml(`Edit ${k} signatures`)}">Type of the ${Number(k)} selected: <select data-wh-le="grp" aria-label="Type">${whSgGrpOptHtml('')}</select>${whLSaveHtml(c)}</div>`;
 }
 function whLSaveHtml(c){ return `<span class="wh-leb"><button type="button" data-wh-la="save" data-wh-l="${escapeHtml(c.k)}">Save</button><button type="button" data-wh-la="cancel" data-wh-l="${escapeHtml(c.k)}">Cancel</button></span>`; }
 function whSgGrpOptHtml(v){ return `<option value=""${escapeHtml(v ? '' : ' selected')}>(not known)</option>` + WH_SG_GROUPS.map(g => `<option${escapeHtml(g === v ? ' selected' : '')}>${escapeHtml(g)}</option>`).join(''); }
@@ -38119,14 +38128,14 @@ function whCnListHtml(n){
   const S = whS, P = whP3(n), ls = whLinksOf(n); if(!ls.length) return '<div class="wh-note">No connections.</div>';
   const so = S.secs.cn, keys = new Set(ls.map(l => whLinkKey(l.a, l.b)));
   for(const k of [...P.sel.cn]) if(!keys.has(k)) P.sel.cn.delete(k);
-  const I = IT_WH_INFO_TXT, rows = ls.map(l => { const o = l.a === n ? l.b : l.a; return {l, o, key: whLinkKey(l.a, l.b), me: whSide(l, n), ot: whSide(l, o), name: whName(o)}; })
+  const I = IT_WH_INFO_TXT, rows = ls.map(l => { const o = l.a === n ? l.b : l.a; return {l, o, key: whLinkKey(l.a, l.b), me: whSideAt(l, n), ot: whSideAt(l, o), name: whName(o)}; })
     .sort((a, b) => so.d * WH_CN_SORT[so.k](a, b)).map(r => { const l = r.l, m = l.mass === 'critical' ? 2 : l.mass === 'reduced' ? 1 : 0, gone = !!(r.me && r.me.gone);
       r.cls = `cm${m}${gone ? ' old' : ''}`;
-      r.tip = [`To ${r.name}`, r.me ? `this side ${[r.me.sig, r.me.type].filter(Boolean).join(' ')}${r.me.own ? '' : ' (side not known)'}` : 'no ID this side', r.ot && r.ot.own ? `other side ${[r.ot.sig, r.ot.type].filter(Boolean).join(' ')}` : '',
+      r.tip = [`To ${r.name}`, r.me ? `this side ${[r.me.sig, r.me.type].filter(Boolean).join(' ')}${r.me.own ? '' : ' (side not known)'}` : '', r.me && r.me.sig ? '' : 'no ID this side', r.ot && r.ot.own ? `other side ${[r.ot.sig, r.ot.type].filter(Boolean).join(' ')}` : '',
         WH_MARK_TXT[whHoleMark(l)] || '', whHoleMark(l) !== 'gone' && l.life && I.life[l.life] ? I.life[whLifeNow(l.life, l.lt)][1] : '', l.mass && I.mass[l.mass] ? I.mass[l.mass][1] : '', l.size && I.size[l.size] ? I.size[l.size][1] : '', l.dr ? 'Drifter hole' : '', `found ${whAge(l.t)} ago`, gone ? 'its ID wasn’t in your last scan here' : ''].filter(Boolean).join(' · ');
       return r; });
   return whListHtml({k: 'cn', n, label: 'connections', aria: `Connections of ${whName(n)}`, sel: P.sel.cn, sort: so, rows,
-    cols: [['id', 'ID', ''], ['to', 'To', ''], ['lf', 'Life', 'r'], ['f', 'Age', 'r ag'], ['', 'Go', '']], acts: [['edit', 'Edit selected'], ['del', 'Delete selected']]});
+    cols: [['id', 'ID', ''], ['to', 'To', ''], ['lf', 'Life', 'r'], ['f', 'Age', 'r ag'], ['', 'Go', '']], acts: [['edit', 'Edit the connection', false, true], ['del', 'Delete selected']]});   // 141 (D13): one at a time, in its own menu
 }
 function whCnCellsHtml(c, r){
   const l = r.l, lf = {gone: 'Gone?', eol: 'EOL'}[whHoleMark(l)] || (whLifeNow(l.life, l.lt) === 'lt4h5' ? '<4.5h' : '');   // 095: the short ones, as they are now; 137 (S10): the row's hover says how long
@@ -38134,14 +38143,6 @@ function whCnCellsHtml(c, r){
     + `<span class="nm" role="gridcell"><span class="wh-lnnm">${whNameHtml(r.o)}</span>` + (r.me && r.me.type ? `<span class="wh-lty">${escapeHtml(r.me.type)}</span>` : '') + (l.dr ? '<span class="wh-lty">Drifter</span>' : '') + '</span>'
     + `<span class="r wh-llf" role="gridcell">${escapeHtml(lf)}</span><span class="r ag" role="gridcell">${escapeHtml(whAge(l.t))}</span>`
     + `<span class="r" role="gridcell"><button type="button" class="wh-lgo" data-wh-sel="${Number(r.o)}" aria-label="${escapeHtml('Go to ' + r.name)}" title="${escapeHtml('Go to ' + r.name)}">→</button></span>`;
-}
-function whCnEditHtml(c, r){
-  const l = r.l, me = r.me && r.me.own ? r.me : null, ot = r.ot && r.ot.own ? r.ot : null;
-  return `<div class="wh-le" role="row" aria-label="${escapeHtml('Edit the connection to ' + r.name)}"><input type="text" class="wh-lei" data-wh-le="sig" value="${escapeHtml(me ? me.sig : '')}" placeholder="Sig ID here" aria-label="${escapeHtml('Signature ID in ' + whName(c.n))}" maxlength="7" spellcheck="false" autocapitalize="characters">`
-    + `<input type="text" class="wh-lei sh" data-wh-le="type" value="${escapeHtml(me ? me.type : '')}" placeholder="Type here" aria-label="${escapeHtml('Wormhole type in ' + whName(c.n))}" maxlength="4" spellcheck="false" autocapitalize="characters" list="whTyDl"><datalist id="whTyDl">${whTyOptsHtml(c.n)}</datalist>`
-    + `<select data-wh-le="life" aria-label="Life">${whInfoOptHtml('life', whLifeNow(l.life, l.lt))}</select><select data-wh-le="mass" aria-label="Mass">${whInfoOptHtml('mass', l.mass)}</select><select data-wh-le="size" aria-label="Size">${whInfoOptHtml('size', l.size)}</select>`
-    + `<label class="wh-dr"><input type="checkbox" data-wh-le="dr"${escapeHtml(l.dr ? ' checked' : '')}> Drifter</label>`
-    + `<span class="wh-leo">Other side: <button type="button" class="wh-n sm" data-wh-sel="${Number(r.o)}">${whNameHtml(r.o)}</button>${escapeHtml(ot ? ' · ' + [ot.sig, ot.type].filter(Boolean).join(' ') : '')}</span>${whLSaveHtml(c)}</div>`;
 }
 // ---- 059: what the panel's lists do (P5-P7, P20, P22)
 function whLRowKeys(k, n){ return k === 'sg' ? (whS.sg.sys[n] ? whS.sg.sys[n].rows.map(x => x.id) : []) : whLinksOf(n).map(l => whLinkKey(l.a, l.b)); }
@@ -38178,6 +38179,7 @@ function whLSort(k, key){
 function whLAct(k, a, btn){
   const n = whFocus(), P = whP3(n), sel = P.sel[k]; if(n === null) return;
   if(k === 'bm'){ P.ask = {k}; whPnRedraw('[data-wh-ask="bm-no"]'); return; }   // 111: the bookmarks' trash button asks first, as every deletion
+  if(a === 'edit' && k === 'cn'){ const l = sel.size === 1 && whLnOf([...sel][0]); if(l) whLnMenuBy(l, btn); return; }   // 141 (D13)
   if(a === 'edit'){ if(!sel.size) return; P.edit[k] = sel.size === 1 ? [...sel][0] : '*'; P.ask = null; whPnRedraw('[data-wh-le]'); return; }
   if(a === 'del'){ if(!sel.size) return; P.ask = {k}; P.edit[k] = null; whPnRedraw('[data-wh-ask="' + k + '-no"]'); return; }
   if(a === 'cancel'){ P.edit[k] = null; whPnRedraw(); return; }
@@ -38193,34 +38195,22 @@ function whLAct(k, a, btn){
     const no = () => whMsg('Couldn’t copy: this browser didn’t allow it.');
     if(!pr){ no(); return; } pr.then(() => whMsg(`Copied ${rows.length} signature${rows.length === 1 ? '' : 's'} (the game’s own format).`), no); return;
   }
-  if(a === 'save'){ if(whLSave(k, n, btn.closest('.wh-le'))){ P.edit[k] = null; whPnRedraw(); } }
+  if(a === 'save'){ if(whLSave(n, btn.closest('.wh-le'))){ P.edit[k] = null; whPnRedraw(); } }
 }
-function whLSave(k, n, box){
-  const P = whP3(n), sel = P.sel[k], v = (f) => { const x = box && box.querySelector('[data-wh-le="' + f + '"]'); return x ? (x.type === 'checkbox' ? x.checked : String(x.value)) : undefined; };
+function whSigIn(v){ return String(v).trim().toUpperCase().replace(/^([A-Z]{3})(\d)/, '$1-$2'); }   // a typed signature ID, its dash put in
+function whLSave(n, box){   // the signatures' editor (a connection is edited in its own menu since 141)
+  const P = whP3(n), sel = P.sel.sg, v = (f) => { const x = box && box.querySelector('[data-wh-le="' + f + '"]'); return x ? String(x.value) : undefined; };
   if(!box) return false;
-  if(k === 'sg'){
-    const s = whS.sg.sys[n]; if(!s) return true; const g = WH_SG_GROUPS.includes(v('grp')) ? v('grp') : '';
-    if(P.edit.sg === '*'){ for(const x of s.rows) if(sel.has(x.id)){ if(g !== x.grp) x.nm = ''; x.grp = g; } }
-    else {
-      const x = s.rows.find(r => r.id === P.edit.sg); if(!x) return true;
-      const id = v('id').trim().toUpperCase().replace(/^([A-Z]{3})(\d)/, '$1-$2');
-      if(!WH_SIG_RX.test(id)){ whMsg('A signature ID is three letters and three digits (RZL-429).'); return false; }
-      if(id !== x.id && s.rows.some(r => r.id === id)){ whMsg(`${id} is already in the list.`); return false; }
-      sel.delete(x.id); x.id = id; sel.add(id); x.grp = g; x.nm = whTxt(v('nm'), 48);
-    }
-    whSgSave(); return true;
-  }
-  const ls = whLinksOf(n).filter(l => sel.has(whLinkKey(l.a, l.b))), I = IT_WH_INFO_TXT, ok = (f, x) => I[f][x] ? x : '';
-  const lifeTo = (l, x) => { if(x !== whLifeNow(l.life, l.lt)) whLifeSet(l, x, Date.now()); };   // 095 (D10): a new choice is counted from now; the one shown kept as it was
-  if(P.edit.cn === '*'){ for(const l of ls){ if(v('life')) lifeTo(l, ok('life', v('life'))); if(v('mass')) l.mass = ok('mass', v('mass')); l.u = Date.now(); } }   // Q21: several at once, life and mass ("keep" by default)
+  const s = whS.sg.sys[n]; if(!s) return true; const g = WH_SG_GROUPS.includes(v('grp')) ? v('grp') : '';
+  if(P.edit.sg === '*'){ for(const x of s.rows) if(sel.has(x.id)){ if(g !== x.grp) x.nm = ''; x.grp = g; } }
   else {
-    const l = ls.find(x => whLinkKey(x.a, x.b) === P.edit.cn); if(!l) return true;
-    const sig = v('sig').trim().toUpperCase().replace(/^([A-Z]{3})(\d)/, '$1-$2'), ty = v('type').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
-    if(sig && !WH_SIGP_RX.test(sig)){ whMsg('A signature ID is three letters and three digits (RZL-429), or its start.'); return false; }
-    if(ty && !(IT_WH_TYPE[ty] || ty === 'K162')){ whMsg(`“${ty}” isn’t a wormhole type the page knows.`); return false; }
-    whEndSet(l, n, sig, ty); lifeTo(l, ok('life', v('life'))); l.mass = ok('mass', v('mass')); l.size = ok('size', v('size')); if(v('dr')) l.dr = true; else delete l.dr; l.u = Date.now();   // P11: this side's ID; life, mass, size, Drifter belong to the hole
+    const x = s.rows.find(r => r.id === P.edit.sg); if(!x) return true;
+    const id = whSigIn(v('id'));
+    if(!WH_SIG_RX.test(id)){ whMsg('A signature ID is three letters and three digits (RZL-429).'); return false; }
+    if(id !== x.id && s.rows.some(r => r.id === id)){ whMsg(`${id} is already in the list.`); return false; }
+    sel.delete(x.id); x.id = id; sel.add(id); x.grp = g; x.nm = whTxt(v('nm'), 48);
   }
-  whSave(); whEndSave(); whS.drawKey = ''; whPaint(true); if(typeof itMapRefresh === 'function') itMapRefresh(true); return true;
+  whSgSave(); return true;
 }
 function whAskAct(a){
   const S = whS, n = whFocus(), P = n === null ? null : whP3(n);
@@ -38405,7 +38395,7 @@ function whChainMerge(rd, apply){
       l = {a: x.a, b: x.b, t: x.t, u: x.u, seen: x.seen, sig: x.sig, type: x.type, life: x.life, mass: x.mass, size: x.size}; if(x.lt) l.lt = x.lt; if(x.dr) l.dr = true; st.links.push(l); newer = true; }
     else if(x.u > l.u){ newer = true; if(apply){ whLifeSet(l, x.life, x.lt); for(const f of ['mass', 'size']) l[f] = x[f]; if(x.dr) l.dr = true; else delete l.dr; l.u = x.u; } }   // 095 (D16): life with its time, or none
     if(!apply) continue;
-    for(const [n, e] of Object.entries(x.ends)){ const cur = whEnd(l, Number(n)); if(!cur || !cur.sig || newer) whEndSet(l, Number(n), e.sig, e.type); }
+    for(const [n, e] of Object.entries(x.ends)){ const cur = whEnd(l, Number(n)); if(!cur || !(cur.sig || cur.type) || newer) whEndSet(l, Number(n), e.sig, e.type); }
   }
   for(const [k, g] of Object.entries(rd.sigs)){
     const id = Number(k); if(!has(id)) continue;
@@ -38561,7 +38551,7 @@ function whNameMiss(raw){ const r = sysFind(raw, 'all'); return Array.isArray(r)
 function whAddForm(f){
   const raw = f.sys.value.trim(), id = whNameIn(raw);
   if(!id){ whMsg(whNameMiss(raw)); f.sys.setAttribute('aria-invalid', 'true'); f.sys.focus(); return; }
-  const sig = f.sig.value.trim().toUpperCase().replace(/^([A-Z]{3})(\d)/, '$1-$2');
+  const sig = whSigIn(f.sig.value);
   if(sig && !/^[A-Z]{3}(-\d{0,3})?$/.test(sig)){ whMsg('A signature ID is three letters and three digits (RZL-429), or its start.'); f.sig.setAttribute('aria-invalid', 'true'); f.sig.focus(); return; }
   const tc = itWhTyOrCls(f.ty.value);
   if(tc.bad){ whMsg(`“${f.ty.value.trim()}” isn’t a type or class the page knows: a type (Z971, K162), a class (C3, C13), or HS, LS, NS, Thera.`); f.ty.setAttribute('aria-invalid', 'true'); f.ty.focus(); return; }
@@ -38606,7 +38596,7 @@ function whHereAdd(f){
   whS.st.pos[id] = whS.here; whSave(); whMsg(`Added ${whName(id)} here, not linked to anything.`); whSelect(id);
 }
 // ---- the system menu (051, D25): right-click a system, or press and hold on a phone. A menu, so no close button: Esc, a press outside or a pick
-// closes it; focus on its first item, the arrows move. Status (D26), a tag, Lock / Unlock (D34), Copy the name, Remove (refused while locked).
+// closes it; focus on its first status, the arrows move. A copy icon after the name (141), Status (D26), a tag, Lock / Unlock (D34), Remove (refused while locked).
 // "Routes from here" and "Pin route" came with the Routes panel (062).
 function whStLabel(k){ const x = WH_ST.find(e => e[0] === k); return x ? x[1] : ''; }
 function whMenuStHtml(m){
@@ -38628,11 +38618,11 @@ function whMenuRmHtml(n, m){
 }
 function whMenuHtml(n){
   const m = whMk(n);
-  return `<div class="wh-mh" role="none">${whNameHtml(n)}</div><div class="wh-mg" role="group" aria-label="Status">${whMenuStHtml(m)}</div>`
+  return `<div class="wh-mh" role="none">${whNameHtml(n)}<button type="button" class="sh-ico" role="menuitem" data-wh-m="copy" title="Copy the name" aria-label="Copy the name">${whLIconHtml('copy')}</button></div><div class="wh-mg" role="group" aria-label="Status">${whMenuStHtml(m)}</div>`
     + `<div class="wh-mtag" role="none"><input type="text" maxlength="${WH_TAG_MAX}" value="${escapeHtml(m.tag || '')}" placeholder="Tag, e.g. A1" aria-label="Tag, up to 8 letters" spellcheck="false" autocomplete="off" data-wh-mtag><button type="button" class="wh-mi" role="menuitem" data-wh-m="tag">Set tag</button></div>${itRpSecHtml(Number(n), false)}`
     + `<button type="button" class="wh-mi" role="menuitem" data-wh-m="lock">${escapeHtml(m.lock ? 'Unlock' : 'Lock (can’t be moved or removed)')}</button>`
     + `<button type="button" class="wh-mi" role="menuitem" data-wh-m="pin">${escapeHtml(whRtState().pins.includes(Number(n)) ? 'Unpin route' : 'Pin route')}</button><button type="button" class="wh-mi" role="menuitem" data-wh-m="route">Routes from here</button>`   // 062 (R3, R4)
-    + `<button type="button" class="wh-mi" role="menuitem" data-wh-m="sysd">${escapeHtml(`Open in the ${cardName('sysan')}`)}</button><button type="button" class="wh-mi" role="menuitem" data-wh-m="copy">Copy the name</button>${whMenuRmHtml(n, m)}`;
+    + `<button type="button" class="wh-mi" role="menuitem" data-wh-m="sysd">${escapeHtml(`Open in the ${cardName('sysan')}`)}</button>${whMenuRmHtml(n, m)}`;
 }
 function whMenuOpen(n, x, y){
   const S = whS; if(!S.st.sys[n]) return;
@@ -38641,7 +38631,7 @@ function whMenuOpen(n, x, y){
   const m = S.el.querySelector('.wh-smenu'); S.menu = n; itRp.toOpen = false;
   m.innerHTML = whMenuHtml(n); m.setAttribute('aria-label', `${whName(n)}: status, tag, lock`); m.hidden = false; m.scrollTop = 0; S.menuIds = null;
   whMenuPlace(m, x, y);
-  const f = m.querySelector('[data-wh-m]'); if(f) f.focus({preventScroll: true});
+  const f = m.querySelector('.wh-mg [data-wh-m]'); if(f) f.focus({preventScroll: true});   // 141 (D15): the first status, not the copy icon
 }
 // both menus inside the map and on the screen (LESSON #46): no taller than the room there (it scrolls), moved up to fit. 065a (the owner): placed again whenever its content changes (whMenuReplace), from where it was opened, and the question scrolled into view
 function whMenuPlace(m, x, y){
@@ -38681,31 +38671,88 @@ function whLinkAt(q, tol){   // the connection whose drawn curve passes nearest 
 }
 function whLnOf(k){ return whS.st.links.find(l => whLinkKey(l.a, l.b) === k) || null; }
 function whLnLabHtml(t){ return t ? `<span>${escapeHtml(t)}</span>` : ''; }   // a row's label (the second life row has none)
-function whLnSegHtml(k, lab, opts, cur, ro, aria){   // one row of one-tap choices: the Mass panel's look and builder (.wh-lnk, .dmg-seg.hm-seg, hmSegBtnsHtml)
-  return `<div class="wh-lnk" role="group" aria-label="${escapeHtml(aria || lab)}">${whLnLabHtml(lab)}<span class="dmg-seg hm-seg">${hmSegBtnsHtml(k, opts, cur, {ro})}</span></div>`;
+function whLnSegHtml(k, lab, opts, cur, ro, aria, df){   // one row of one-tap choices: the Mass panel's look and builder (.wh-lnk, .dmg-seg.hm-seg, hmSegBtnsHtml)
+  return `<div class="wh-lnk" role="group" aria-label="${escapeHtml(aria || lab)}">${whLnLabHtml(lab)}<span class="dmg-seg hm-seg">${hmSegBtnsHtml(k, opts, cur, {ro, df})}</span></div>`;
 }
 function whLnLifeHtml(l, ro){   // D9: two rows of four, longest first; what's pressed is the value now; the label says when it was set if it has moved down
   const I = IT_WH_INFO_TXT.life, now = whLifeNow(l.life, l.lt), left = whLifeLeft(l.life, l.lt), b = ([v, t]) => [v, t, '', v ? I[v][1] : 'Not set: fresh, or not known'];
-  const note = l.lt && l.life && now !== l.life ? ` · set ${whAge(l.lt)} ago as ${I[l.life][0]}${left <= 0 ? ', likely gone' : ''}` : '';
+  const df = l.life ? null : whLifeDflt(l), note = df && df.ty ? ` · ${I[df.code][0].replace('<', '< ').replace('h', ' h')} from ${df.ty}` : l.lt && l.life && now !== l.life ? ` · set ${whAge(l.lt)} ago as ${I[l.life][0]}${left <= 0 ? ', likely gone' : ''}` : '';
   return whLnSegHtml('life', 'Life' + note, [['', 'Not set'], ['lt2d', '< 48 h'], ['lt1d', '< 24 h'], ['lt16h', '< 16 h']].map(b), now, ro, 'Life')
     + whLnSegHtml('life', '', [['lt12h', '< 12 h'], ['lt4h5', '< 4.5 h'], ['eol', 'EOL'], ['lt1h', '< 1 h']].map(b), now, ro, 'Life, shorter');
 }
+// ---- 141 (roadmap/conn-type-picker-plan.md, the owner): a hole's type with one press, in its menu: each side's codes that lead to the other side as
+// Mass's own chips and rows, K162, and that side's ID box
+function whTyOut(l, n){   // [code, 'out', how] found in n and leading to the other side's kind of system; a Pochven code with one end not in the data: faded
+  const f = whTyRowOf(n), t = whTyRowOf(l.a === n ? l.b : l.a), own = whStcOf(n).codes.split(' ').filter(Boolean), out = []; if(!f || !t) return out;
+  for(const c of Object.keys(IT_WH_LIFE)){
+    const to = IT_WH_TYPE[c], has = whTyHas(c, f);
+    if(has && to === t){ const h = whTyHow(c, f, own); out.push([c, 'out', {...h, dim: h.less}]); }
+    else if((has && to === '?') || (to === t && f !== t && !whTySrc(c).length)) out.push([c, 'out', {less: true, dim: true}]);
+  }
+  return out;
+}
+function whTyPick(l, n){   // what's picked on this side: its own, else an old single type (its side not known) where only this side can show it
+  const e = whEnd(l, n), t = l.type, o = l.a === n ? l.b : l.a, fits = (x, y) => whTyHas(t, whTyRowOf(x)) && IT_WH_TYPE[t] === whTyRowOf(y);
+  return e && e.type ? e.type : t && t !== 'K162' && fits(n, o) && !fits(o, n) ? t : '';
+}
+function whLnTyHtml(l, n, L, ro){   // one side: its ID box, its codes by total mass, K162; a type already set that isn't among them still shows, so it can be cleared
+  const e = whEnd(l, n), pick = whTyPick(l, n), nm = whName(n), S = {at: n, pick, ro, me: nm}, all = pick && pick !== 'K162' && IT_WH_LIFE[pick] && !L.some(x => x[0] === pick) ? L.concat([[pick, 'out', {less: true}]]) : L;
+  return `<div class="hm-tph"><b>In ${whNameHtml(n)} it shows</b><input type="text" data-wh-sig="${Number(n)}" value="${escapeHtml(e && e.sig ? e.sig : '')}" placeholder="Sig ID" aria-label="${escapeHtml('Signature ID in ' + nm)}" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters"${escapeHtml(ro ? ' disabled' : '')}></div>`
+    + hmTypeRowsHtml(all, S) + `<div class="hm-tpr"><span>${escapeHtml(all.length ? 'or' : '')}</span><span class="wh-stc"><button type="button" class="${escapeHtml('wh-sc wh-ty-wd ' + whTyKind('x'))}"${hmAttrsHtml({'wh-ct': n + ':K162', 'aria-disabled': !!ro})} aria-pressed="${escapeHtml(String(pick === 'K162'))}" title="K162: the exit side; the type shows on the other side">K162 <b>exit</b></button></span></div>`;
+}
+function whLnTysHtml(l, ro){
+  const A = whTyOut(l, l.a), B = whTyOut(l, l.b), no = A.length || B.length ? '' : whTyRowOf(l.a) && whTyRowOf(l.b) ? 'No known type joins these two.' : 'The class of one side isn’t known, so no types can be picked out.';
+  const side = (n, L, t) => `<div class="hm-tp" role="group" aria-label="${escapeHtml('Type in ' + whName(n))}">${whLnTyHtml(l, n, L, ro)}${whLnNoteHtml(t)}</div>`;
+  return side(l.a, A, '') + side(l.b, B, no);
+}
+function whLnOldHtml(t){ return t ? `<small>${escapeHtml(t)}</small>` : ''; }
+function whLnNoteHtml(t){ return t ? `<span class="wh-note">${escapeHtml(t)}</span>` : ''; }
+function whLnOldTxt(l){   // an old single ID or type (its side not known): said under the heading, never put in a box, until a side has its own
+  const ea = whEnd(l, l.a) || {}, eb = whEnd(l, l.b) || {}, t = [ea.sig || eb.sig ? '' : l.sig, ea.type || eb.type ? '' : l.type].filter(Boolean).join(' ');
+  return t ? `${t}: side not known` : '';
+}
+function whLnTy(b){   // D3: one press sets both sides: a code makes the other side K162; K162 keeps the other side's code; the picked one again clears both
+  const S = whS, l = S.lnMenu && whLnOf(S.lnMenu), [ns, c] = b.dataset.whCt.split(':'), n = Number(ns); if(!l || (l.a !== n && l.b !== n)) return;
+  if(b.getAttribute('aria-disabled') === 'true'){ whMsg(shRoText(shFront()), true); return; }
+  whLnSigs(); const o = l.a === n ? l.b : l.a, on = whTyPick(l, n) === c, ot = whTyPick(l, o);
+  whEndTy(l, n, on ? '' : c); whEndTy(l, o, on ? '' : c !== 'K162' ? 'K162' : ot === 'K162' ? '' : ot); l.type = '';
+  whLnSaved(l); whLnRedraw('[data-wh-ct="' + CSS.escape(b.dataset.whCt) + '"]');
+  whMsg(on || c !== 'K162' || whLnCode(l) ? `${whName(l.a)} ↔ ${whName(l.b)}: ${whLnCode(l) || 'type not set'}.` : `${whName(n)}: K162. Pick what it is in ${whName(o)}.`);
+}
+function whLnSig(i){   // D8: a side's ID, on Enter, on leaving the box, on a press of a type and when the menu closes. Only a changed box is written: another member's newer ID stays
+  const l = whS.lnMenu && whLnOf(whS.lnMenu), n = Number(i.dataset.whSig), v = whSigIn(i.value); if(!l || i.disabled) return;
+  if(v !== i.defaultValue && v && !WH_SIGP_RX.test(v)){ i.setAttribute('aria-invalid', 'true'); whMsg('A signature ID is three letters and three digits (RZL-429), or its start.'); return; }
+  i.removeAttribute('aria-invalid'); i.value = v; if(v === i.defaultValue) return;
+  i.defaultValue = v; whEndSet(l, n, v, (whEnd(l, n) || {}).type || ''); whLnSaved(l); whMsg(v ? `${whName(n)}: ID ${v}.` : `${whName(n)}: no ID.`);
+}
+function whLnSigs(){ const m = whS.el.querySelector('.wh-smenu'); for(const i of m.querySelectorAll('[data-wh-sig]')) whLnSig(i); }
+function whLnSaved(l){ l.u = Date.now(); whSave(); whEndSave(); whS.drawKey = ''; whPaint(true); if(typeof itMapRefresh === 'function') itMapRefresh(true); }
+function whLnRedraw(sel){   // D9: drawn again where it is: the scroll, a half-typed ID, the focus (sel: what had it)
+  const S = whS, l = S.lnMenu && whLnOf(S.lnMenu), m = S.el.querySelector('.wh-smenu'); if(!l) return;
+  const y = m.scrollTop, typed = [...m.querySelectorAll('[data-wh-sig]')].filter(i => i.value !== i.defaultValue).map(i => [i.dataset.whSig, i.value]);
+  m.innerHTML = whLnMenuHtml(l); for(const [n, v] of typed){ const i = m.querySelector('[data-wh-sig="' + CSS.escape(n) + '"]'); if(i) i.value = v; }
+  whMenuPlace(m, Number(m.dataset.ax) || 0, Number(m.dataset.ay) || 0); m.scrollTop = y; const f = sel && m.querySelector(sel); if(f) f.focus({preventScroll: true});
+}
+function whLnMenuBy(l, btn){   // D13: from the Connections list's pencil: beside the list, at the map's left edge on a phone; closing it goes back to the pencil
+  const b = whS.el.querySelector('.wh-box').getBoundingClientRect(), r = btn.closest('.wh-pnl').getBoundingClientRect(), q = btn.getBoundingClientRect(), wide = b.width >= 600;
+  whLnMenuOpen(l, wide ? r.right - b.left + 8 : 4, wide ? q.top - b.top - 40 : 4); whS.lnBack = true;
+}
 function whLnMenuHtml(l){
-  const I = IT_WH_INFO_TXT, fm = shFront(), ro = !!(fm && shRo(fm)), ea = whEnd(l, l.a), eb = whEnd(l, l.b), id = (e) => e && e.sig ? ` ${e.sig}${e.type ? ' ' + e.type : ''}` : '';
-  return `<div class="wh-mh" role="none"><span>${escapeHtml(`${whName(l.a)} ↔ ${whName(l.b)}`)}<small>${escapeHtml(`${whName(l.a)}:${id(ea) || ' no ID'} · ${whName(l.b)}:${id(eb) || ' no ID'}`)}</small></span>`
+  const I = IT_WH_INFO_TXT, fm = shFront(), ro = !!(fm && shRo(fm)), old = whLnOldTxt(l), sz = whSizeOf(l);
+  return `<div class="wh-mh" role="none"><span>${escapeHtml(`${whName(l.a)} ↔ ${whName(l.b)}`)}${whLnOldHtml(old)}</span>`
     + `<button type="button" class="wh-lib" data-wh-ln="mass-panel" title="Crit or roll this hole (the Mass panel)" aria-label="Crit or roll this hole">${WH_MASS_SVG}</button>`
     + `<button type="button" class="x-close" data-wh-ln="close" aria-label="Close" title="Close (Esc)">×</button></div>`
     + (ro ? `<div class="wh-mnote" role="none">${escapeHtml(shRoText(fm))}</div>` : '')
-    + whLnLifeHtml(l, ro)
+    + whLnTysHtml(l, ro) + whLnLifeHtml(l, ro)
     + whLnSegHtml('mass', 'Mass', [['stable', '> 50%', 'cm0', I.mass.stable[1]], ['reduced', '< 50%', 'cm1', I.mass.reduced[1]], ['critical', '< 10%', 'cm2', I.mass.critical[1]]], l.mass, ro)
-    + whLnSegHtml('size', 'Ship size', [['small', 'S', '', I.size.small[1]], ['medium', 'M', '', I.size.medium[1]], ['large', 'L', '', I.size.large[1]], ['xl', 'XL', '', I.size.xl[1]]], l.size, ro)
+    + whLnSegHtml('size', sz.ty ? `Ship size · ${WH_SIZE_T[sz.size]} from ${sz.ty}` : 'Ship size', [['small', 'S', '', I.size.small[1]], ['medium', 'M', '', I.size.medium[1]], ['large', 'L', '', I.size.large[1]], ['xl', 'XL', '', I.size.xl[1]]], l.size, ro, 'Ship size', sz.ty ? sz.size : '')
     + `<button type="button" class="wh-mi" role="menuitemcheckbox" aria-checked="${escapeHtml(String(!!l.dr))}" data-wh-ln="dr" aria-disabled="${escapeHtml(String(ro))}"><i class="wh-sw" aria-hidden="true"></i>Drifter hole</button>`
     + `<button type="button" class="wh-mi wh-mdel" role="menuitem" data-wh-ln="rm" aria-disabled="${escapeHtml(String(ro))}">Remove the connection</button>`;
 }
 function whLnMenuOpen(l, x, y){
   const S = whS; whHereClose(); whPopClose(); whMenuClose(false);
   const m = S.el.querySelector('.wh-smenu'); S.lnMenu = whLinkKey(l.a, l.b);
-  m.innerHTML = whLnMenuHtml(l); m.classList.add('wh-lnm'); m.setAttribute('aria-label', `Connection ${whName(l.a)} to ${whName(l.b)}: life, mass, size`); m.hidden = false; m.scrollTop = 0;
+  m.innerHTML = whLnMenuHtml(l); m.classList.add('wh-lnm'); m.setAttribute('aria-label', `Connection ${whName(l.a)} to ${whName(l.b)}: type, life, mass, size`); m.hidden = false; m.scrollTop = 0;
   whMenuPlace(m, x, y); S.drawKey = ''; whPaint(true);
   const f = m.querySelector('.dmg-seg [aria-pressed="true"]') || m.querySelector('.dmg-seg button'); if(f) f.focus({preventScroll: true});
 }
@@ -38719,22 +38766,24 @@ function whLnAct(act, btn){
   if(k === 'dr'){ if(l.dr) delete l.dr; else l.dr = true; }
   else if(k === 'life'){ const was = whLifeNow(l.life, l.lt); if(v && v !== was) whLifeSet(l, v, Date.now()); else whLifeSet(l, '', 0); }   // D10: set now, counted down from here; pressing the one shown again clears it
   else if(k === 'mass' || k === 'size'){ const was = l[k] || ''; l[k] = v && v !== was ? v : ''; }   // pressing the chosen one again clears it (unknown)
-  l.u = Date.now(); whSave(); whEndSave(); S.drawKey = ''; whPaint(true); if(typeof itMapRefresh === 'function') itMapRefresh(true);
-  const fk = btn && btn.dataset.whLn; m.innerHTML = whLnMenuHtml(l); const f = fk && [...m.querySelectorAll('[data-wh-ln]')].find(e => e.dataset.whLn === fk); if(f) f.focus({preventScroll: true});
+  whLnSaved(l); whLnRedraw(btn ? '[data-wh-ln="' + CSS.escape(btn.dataset.whLn) + '"]' : '');
   const I = IT_WH_INFO_TXT; whMsg(k === 'dr' ? `${nm}: ${l.dr ? 'Drifter hole' : 'not a Drifter hole'}.` : `${nm}: ${k} ${l[k] && I[k][l[k]] ? I[k][l[k]][0] : 'not set'}.`);
 }
 // D10, D16: the one way a connection's life is written: a value with when (ms), or none; a life with no time drops any older time
 function whLifeSet(l, v, at){ l.life = v || ''; if(v && Number.isInteger(at) && at > 0) l.lt = at; else delete l.lt; }
 function whMenuClose(back){
   const m = whS && whS.el && whS.el.querySelector('.wh-smenu'); if(!m || m.hidden) return false;
+  if(whS.lnMenu) whLnSigs();   // 141 (D8): before it goes
+  const pen = whS.lnBack; whS.lnBack = false;
   m.hidden = true; whS.menu = null; m.classList.remove('wh-lnm'); if(whS.lnMenu){ whS.lnMenu = null; whS.drawKey = ''; whPaint(true); }
-  if(back){ const b = whS.el.querySelector('.wh-box'); if(b) b.focus({preventScroll: true}); }
+  if(back){ const b = (pen && whS.el.querySelector('#whPnSum [data-wh-la="edit"][data-wh-l="cn"]:not([disabled])')) || whS.el.querySelector('.wh-box'); if(b) b.focus({preventScroll: true}); }
   return true;
 }
 function whMenuKey(ev){   // arrows move through the items (in the tag field only Up and Down leave it), Enter in the field sets the tag
-  const m = ev.currentTarget, a = document.activeElement, items = [...m.querySelectorAll('button.wh-mi, input, .dmg-seg button, .it-rp-sec button:not([disabled])')].filter(e => e.offsetParent), i = items.indexOf(a), inF = !!(a && a.matches('input'));
+  const m = ev.currentTarget, a = document.activeElement, items = [...m.querySelectorAll('button.wh-mi, button.sh-ico, button.wh-sc, input:not([disabled]), .dmg-seg button, .it-rp-sec button:not([disabled])')].filter(e => e.offsetParent), i = items.indexOf(a), inF = !!(a && a.matches('input'));
   if(ev.key === 'ArrowDown' || ev.key === 'ArrowUp'){ ev.preventDefault(); if(items.length) items[(i < 0 ? 0 : i + (ev.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
   else if(!inF && (ev.key === 'Home' || ev.key === 'End')){ ev.preventDefault(); if(items.length) items[ev.key === 'Home' ? 0 : items.length - 1].focus(); }
+  else if(ev.key === 'Enter' && a && a.matches('[data-wh-sig]')){ ev.preventDefault(); whLnSig(a); }   // 141
   else if(ev.key === 'Enter' && a && a.matches('[data-wh-mtag]')){ ev.preventDefault(); whMenuAct('tag'); }
 }
 function whMenuAct(act){
@@ -38775,7 +38824,7 @@ function whCopyName(n){   // to the clipboard; when the browser refuses, the nam
   const hand = () => {
     const r = m.querySelector('[data-wh-m="copy"]'); if(!r || m.hidden) return;
     const f = document.createElement('input'); f.type = 'text'; f.readOnly = true; f.value = nm; f.className = 'wh-mcopy'; f.setAttribute('aria-label', `${nm}, selected: press Ctrl+C to copy it`);
-    r.replaceWith(f); f.focus({preventScroll: true}); f.select(); whMenuReplace(m); whMsg('The browser didn’t let the page copy: the name is selected, press Ctrl+C (Cmd+C on a Mac).');
+    r.parentNode.replaceChildren(f); f.focus({preventScroll: true}); f.select(); whMenuReplace(m); whMsg('The browser didn’t let the page copy: the name is selected, press Ctrl+C (Cmd+C on a Mac).');
   };
   let p = null; try{ p = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(nm) : null; }catch(e){ p = null; }
   if(!p){ hand(); return; }
@@ -38928,7 +38977,7 @@ function whRtLifeTxt(l){ const m = whHoleMark(l), w = WH_RT_LIFE[whLifeNow(l.lif
 function whRtTip(h){   // R5: one line; an ID and its type only when they were recorded (the owner)
   const where = `${whRtSecTxt(h.b)} ${whName(h.b)}${whPlace(h.b) ? ' · ' + whPlace(h.b) : ''}${whIsJ(h.b) && whEff(h.b) ? ' · ' + whEff(h.b) : ''}`;
   if(h.kind !== 'hole') return `${h.kind === 'bridge' ? 'jump bridge → ' : ''}${where}${h.flag ? ' · ⚠ ' + h.flag.join(', ') : ''}`;
-  const e = whEnd(h.l, h.a), id = e && e.sig ? ` · ${e.sig}${e.type ? ` (${e.type})` : ''}` : '', l = h.l;
+  const e = whEnd(h.l, h.a) || {}, id = e.sig ? ` · ${e.sig}${e.type ? ` (${e.type})` : ''}` : e.type ? ` · ${e.type}` : '', l = h.l;
   return `${whName(h.a)} → ${whName(h.b)}${id}${[whRtLifeTxt(l), WH_RT_MASS[l.mass], WH_RT_SIZE[l.size]].filter(Boolean).map(w => ' · ' + w).join('')} · ${where}`;
 }
 function whRtStripHtml(r, k){   // one square a jump in the arriving system's colour; through a hole round (not colour alone); J-space the wormhole colour
@@ -39141,7 +39190,7 @@ function hmBoxSays(c, m, k){
 }
 function hmHole(code){ const L = IT_WH_LIFE[code]; return L ? {code, M0: L[1], J: L[2], regen: L[3], to: itWhDestTxt(code)[0]} : null; }
 // a connection's hole, seen from system n: either side's own type that isn't K162
-function hmLinkType(l, n){ const o = l.a === n ? l.b : l.a, me = whSide(l, n), ot = whSide(l, o), t = [me && me.type, ot && ot.type].find(x => x && x !== 'K162'); return {code: t || '', k162: !t && !!((me && me.type === 'K162') || (ot && ot.type === 'K162'))}; }
+function hmLinkType(l){ const t = whLnCode(l); return {code: t, k162: !t && [l.a, l.b].some(x => whTyAt(l, x) === 'K162')}; }
 // ---- the ships' masses (t): a saved fit's from the page's fit maths (the fit's mass field; the ZPME mode by recomputing with it running), a
 // typed hull's from CCP's data through getType (its mass, plus a MWD of its rig size: an estimate, said so on its row)
 function hmKey(r){ if(r.fit){ const rec = myShipById(r.fit); return rec ? `f:${r.fit}:${rec.eft}` : `f:${r.fit}:gone`; } return `h:${(r.hull || '').toLowerCase()}`; }   // a saved fit edited is worked out again
@@ -39428,7 +39477,7 @@ function hmPvAllTxt(pv){ return `about ${hmPvTxt(pv)} jump${pv.hi === 1 ? '' : '
 // ---- the panel
 function hmLinksHtml(n){
   const H = hmState(), cur = H.link ? whLinkKey(H.link.a, H.link.b) : '';
-  const opts = (n === null ? [] : whLinksOf(n)).map(l => { const o = l.a === n ? l.b : l.a, t = hmLinkType(l, n), k = whLinkKey(l.a, l.b), m = l.mass && IT_WH_INFO_TXT.mass[l.mass] ? ` · ${IT_WH_INFO_TXT.mass[l.mass][0]}` : '';   // 072: the short words start with "mass" / "crit" ("mass mass <50%" before)
+  const opts = (n === null ? [] : whLinksOf(n)).map(l => { const o = l.a === n ? l.b : l.a, t = hmLinkType(l), k = whLinkKey(l.a, l.b), m = l.mass && IT_WH_INFO_TXT.mass[l.mass] ? ` · ${IT_WH_INFO_TXT.mass[l.mass][0]}` : '';   // 072: the short words start with "mass" / "crit" ("mass mass <50%" before)
     return `<option value="${escapeHtml(k)}"${escapeHtml(k === cur ? ' selected' : '')}>${escapeHtml(`to ${whName(o)} · ${t.code || (t.k162 ? 'K162' : 'type not known')}${m}`)}</option>`; }).join('')
     + `<option value=""${escapeHtml(cur || hmPicking() ? '' : ' selected')}>Another hole (type it)</option>`;
   return (hmPicking() ? '<option value="-" selected disabled>Pick a hole</option>' : '') + opts;
@@ -39471,7 +39520,7 @@ function hmSegHtml(k, lab, opts, wide){   // 078: one-tap choices (D7); Show Inf
 }
 // 095: also the line menu's rows (o: {ro}): data-wh-ln="k:v", a hover with the long words, aria-disabled on a read-only map
 function hmSegBtnsHtml(k, opts, cur, o){ return opts.map(([v, t, cm, tip]) => `<button type="button" class="${escapeHtml(cm ? 'hm-c ' + cm : '')}" ${hmSegAttrHtml(k, v, tip, o)} aria-pressed="${escapeHtml(String((cur || '') === v))}">${hmDotHtml(cm)}${escapeHtml(t)}</button>`).join(''); }
-function hmSegAttrHtml(k, v, tip, o){ return o ? `data-wh-ln="${escapeHtml(k + ':' + v)}" title="${escapeHtml(tip || '')}" aria-disabled="${escapeHtml(String(!!o.ro))}"` : `data-hm-set="${escapeHtml(k)}" data-v="${escapeHtml(v)}"`; }
+function hmSegAttrHtml(k, v, tip, o){ return o ? `data-wh-ln="${escapeHtml(k + ':' + v)}" title="${escapeHtml(tip || '')}" aria-disabled="${escapeHtml(String(!!o.ro))}"${escapeHtml(o.df && o.df === v ? ' data-df' : '')}` : `data-hm-set="${escapeHtml(k)}" data-v="${escapeHtml(v)}"`; }
 function hmDotHtml(cm){ return cm ? '<i></i>' : ''; }
 function hmHeadHtml(){ return `<div class="wh-poph">Crit or roll a hole<span class="hm-hr">${infoBtnHtml('whmap#mass')}<button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></span></div>`; }
 // the run's pinned line (072): the run, its actions and WH-01 inside it, so it stays in view while the steps scroll. 088 (D11, D12, the owner): the actions are small
@@ -39512,7 +39561,7 @@ function hmActsHtml(h){
 }
 function hmAddBtnHtml(){ return hmState().ships.length < WH_MASS_MAX ? '<button type="button" data-hm="add">+ Ship</button>' : ''; }   // while there's room for one more
 function hmPanelHtml(){
-  const H = hmState(), n = whFocus(), l = H.link, lt = l ? hmLinkType(l, n) : null, o = l ? (l.a === n ? l.b : l.a) : null, h = hmHole(H.ty);
+  const H = hmState(), n = whFocus(), l = H.link, lt = l ? hmLinkType(l) : null, o = l ? (l.a === n ? l.b : l.a) : null, h = hmHole(H.ty);
   if(H.tab === 'saved') return hmHeadHtml() + hmTabsHtml() + hmSavedHtml();   // 088 (D1): that tab is only the saved runs
   if(H.tab === 'sheet') return hmHeadHtml() + hmTabsHtml() + hmSheetHtml();   // 136
   if(H.pl) return hmHeadHtml() + hmTabsHtml() + hmSumHtml(H.pl) + hmAddFHtml() + hmLostHtml() + `<div class="hm-steps" aria-live="polite">${hmStepsHtml()}</div>` + (H.pl.done ? '' : hmBotHtml());   // steps under way: the setup folds to one line pinned at the top
@@ -39831,10 +39880,10 @@ function hmOpen(){
   if(H.pl && H.run && (wk ? H.run.link === wk : !H.run.link || keys.includes(H.run.link))){ hmPaint(); return; }   // the run shown stays (a typed hole's too)
   const r = hmRunsRead().filter(x => !x.done && !x.shut && (wk ? x.link === wk : keys.includes(x.link))).sort((a, b) => (b.upd || b.made) - (a.upd || a.made))[0];
   if(r) hmRunLoad(r);
-  else if(!H.pl || !ls.includes(H.link) || (want && H.link !== want)){ H.link = want || ls.find(l => hmLinkType(l, n).code) || ls[0] || null; H.pl = null; H.run = null; H.prev = null; H.ask = null; H.rs = false; H.addF = null; H.lostF = null; H.redo = []; hmFromLink(n); }
+  else if(!H.pl || !ls.includes(H.link) || (want && H.link !== want)){ H.link = want || ls.find(l => hmLinkType(l).code) || ls[0] || null; H.pl = null; H.run = null; H.prev = null; H.ask = null; H.rs = false; H.addF = null; H.lostF = null; H.redo = []; hmFromLink(n); }
   hmPaint();
 }
-function hmFromLink(n){ const H = hmState(), l = H.link; if(!l){ H.ty = ''; H.st = 'stable'; return; } H.ty = hmLinkType(l, n).code; H.st = l.mass || 'stable'; }
+function hmFromLink(n){ const H = hmState(), l = H.link; if(!l){ H.ty = ''; H.st = 'stable'; return; } H.ty = hmLinkType(l).code; H.st = l.mass || 'stable'; }
 // the setup's rows with their masses (rk: the row's key, so a ship lost takes its row out of the setup)
 function hmRowShips(){ return hmState().ships.map(x => ({x, s: hmShipOf(x)})).filter(o => o.s && !o.s.bad).map(o => ({x: o.x, s: {...o.s, rk: hmKey(o.x), ...(o.x.nw && hmState().prev ? {at0: o.x.at || hmState().prev.fin} : {})}})); }
 // Show the steps (a new run; Start over keeps the same saved run), or Carry on (an entry in the run's log: Undo goes back past it, 072 decision 9)
@@ -40025,23 +40074,24 @@ function hmFollow(){   // the system in focus changed while the sheet shows: its
 function hmTypesAll(){ return hmState().tpAll === true; }   // Show all: off until switched on, one for both tabs, memory only
 // the types possible in the system in focus: out (it shows the code: leads out of here) and inn (it shows K162: what it is on the far side), code -> {st: a
 // static of the system it leads from, less: a static of other systems of that class, not this one}. New Run's connection narrows both by its far side
+function whTyHow(c, r, own){ return {st: own.includes(c), less: own.length > 0 && !own.includes(c) && whTyIsStat(c, r)}; }   // code c in a system of row r whose statics are own
 function hmTypeSets(){
-  const H = hmState(), n = whFocus(), f = whTyFocus(), l = H.tab !== 'sheet' && H.link && (H.link.a === n || H.link.b === n) ? H.link : null, far = l ? (l.a === n ? l.b : l.a) : null, fr = far === null ? '' : whTyRowOf(far), k162 = !!(l && hmLinkType(l, n).k162);
+  const H = hmState(), n = whFocus(), f = whTyFocus(), l = H.tab !== 'sheet' && H.link && (H.link.a === n || H.link.b === n) ? H.link : null, far = l ? (l.a === n ? l.b : l.a) : null, fr = far === null ? '' : whTyRowOf(far), k162 = !!(l && hmLinkType(l).k162);
   const codes = (id) => id === null || id === undefined ? [] : whStcOf(id).codes.split(' ').filter(Boolean), mine = codes(n), theirs = codes(far), out = new Map(), inn = new Map();
-  const how = (c, r, own) => ({st: own.includes(c), less: own.length > 0 && !own.includes(c) && whTyIsStat(c, r)});
   if(f.r) for(const c of Object.keys(IT_WH_LIFE)){
-    if(!k162 && whTyHas(c, f.r) && (!fr || IT_WH_TYPE[c] === fr)) out.set(c, how(c, f.r, mine));
-    if(IT_WH_TYPE[c] === f.r && (!fr || whTyHas(c, fr))) inn.set(c, how(c, fr, theirs));
+    if(!k162 && whTyHas(c, f.r) && (!fr || IT_WH_TYPE[c] === fr)) out.set(c, whTyHow(c, f.r, mine));
+    if(IT_WH_TYPE[c] === f.r && (!fr || whTyHas(c, fr))) inn.set(c, whTyHow(c, fr, theirs));
   }
   return {f, far, fr, k162, out, inn, me: f.name, them: far === null ? '' : whName(far)};
 }
-// one code: dir 'out' names where it leads, 'in' where it comes from
+// one code: dir 'out' names where it leads, 'in' where it comes from. 141: also the connection's menu (S.at: the system; S.pick: its type now; S.ro). Filled: picked, nothing else; a static says so
 function hmTypeChipHtml(c, dir, o, S){
   const H = hmState(), src = whTySrc(c).map(x => x.replace(/^(c\d)s$/, '$1')).filter((x, i, a) => a.indexOf(x) === i), any = whTyAny(c), from = S.fr && dir === 'in' ? [S.fr] : src, lab = (xs) => xs.map(x => whTyLab(x)[0]).join('/') || '?';
   const k = dir === 'out' ? IT_WH_TYPE[c] : from.length === 1 ? from[0] : 'x', to = dir === 'out' ? '→ ' + itWhDestTxt(c)[0] : '← ' + (any && !(S.fr && dir === 'in') ? 'any' : lab(from));
   const t = `${c}: ${any ? 'any class' : lab(src)} → ${itWhDestTxt(c)[0]}${o.st ? ` · a static of ${dir === 'out' ? S.me : S.them}` : ''}${o.less ? ' · a static of other systems of this class, not this one' : ''}${whStcLifeTxt(c)}`;
-  return `<button type="button" class="${escapeHtml(['wh-sc', o.st ? '' : 'wh-ty-wd', whTyKind(k), o.dim ? 'dim' : ''].filter(Boolean).join(' '))}" data-hm-tp="${escapeHtml(c)}" aria-pressed="${escapeHtml(String((H.tab === 'sheet' ? H.qt : H.ty) === c))}" title="${escapeHtml(t)}">${escapeHtml(c)} <b>${escapeHtml(to)}</b></button>`;
+  return `<button type="button" class="${escapeHtml(['wh-sc wh-ty-wd', whTyKind(k), o.dim ? 'dim' : ''].filter(Boolean).join(' '))}"${hmAttrsHtml(S.at ? {'wh-ct': S.at + ':' + c, 'aria-disabled': !!S.ro} : {'hm-tp': c})} aria-pressed="${escapeHtml(String((S.at ? S.pick : H.tab === 'sheet' ? H.qt : H.ty) === c))}" title="${escapeHtml(t)}">${escapeHtml(c)} <b>${escapeHtml(to)}</b>${hmStaticHtml(o.st)}</button>`;
 }
+function hmStaticHtml(st){ return st ? '<i>static</i>' : ''; }
 function hmTypeRowsHtml(L, S){   // [code, dir, how]: a row for each total mass; a static first, the faded last
   const by = new Map(), rk = (o) => o.no ? 3 : o.st ? 0 : o.less ? 2 : 1; for(const x of L){ const m = IT_WH_LIFE[x[0]][1]; if(!by.has(m)) by.set(m, []); by.get(m).push(x); }
   return [...by].sort((a, b) => a[0] - b[0]).map(([m, xs]) => `<div class="hm-tpr"><span>${escapeHtml(hmT(m))}</span><span class="wh-stc">${hmTypeChipsHtml(xs.sort((a, b) => rk(a[2]) - rk(b[2]) || a[0].localeCompare(b[0])), S)}</span></div>`).join('');
@@ -40065,7 +40115,7 @@ function hmTypeListHtml(S, all){   // Show all off: only what is possible here, 
   return (r ? '' : '<span class="wh-note">The class of the system in focus isn’t known, so no types can be picked out.</span>')
     + (all ? `<div class="hm-tpg">${hmTypeRowsHtml(Object.keys(IT_WH_LIFE).filter(fit).map(c => { const a = S.out.get(c), b = S.inn.get(c), rk = (o) => o.st ? 0 : o.less ? 2 : 1, inn = !!b && (!a || rk(b) < rk(a)), o = inn ? b : a; return [c, inn ? 'in' : 'out', o ? {...o, dim: o.less} : {dim: !!r, no: true}]; }), S)}</div>`
       : r ? (S.k162 ? '' : hmTypeGroupHtml(them ? `It shows a code: ${S.me} → ${them}` : 'It shows a code: leads out of here', S.out, 'out', S)) + hmTypeGroupHtml(them ? `It shows K162: comes from ${them}` : 'It shows K162: what it is on the far side', S.inn, 'in', S) : '')
-    + (r ? `<span class="wh-note">${escapeHtml(`Filled: a static of the system it leads from${all ? ' · faded: not expected here' : ''}`)}</span>` : '');
+    + (r ? `<span class="wh-note">${escapeHtml(`Static: of the system it leads from${all ? ' · faded: not expected here' : ''}`)}</span>` : '');
 }
 // ---- the sheet
 function hmQjHtml(q){ return '<div class="hm-qj">' + (q[0] ? `<span><b>${Number(q[0])}</b> <i class="h">hot</i></span>` : '') + (q[1] ? `<span><b>${Number(q[1])}</b> <i>cold</i></span>` : '') + '</div>'; }
@@ -41207,6 +41257,7 @@ function shTake(){ const S = whState(); return {st: S.st, mk: S.mk, sg: S.sg, en
 function shPut(P){ const S = whState(); S.st = P.st; S.mk = P.mk; S.sg = P.sg; S.ends = P.ends; S.bm = P.bm || null; }
 function shSwitch(id){
   const S = whState(); id = id || ''; if(sh.front === id) return;
+  if(S.el) whMenuClose(false);   // 141: a menu's half-typed ID belongs to the map it was opened on
   const cur = shTake();
   if(!sh.front) sh.aside = cur; else { const o = shFront(); if(o){ o.page = cur; shCacheSave(o); shClose(o); } }
   sh.front = id; sh.ask = ''; sh.sel.clear(); sh.q = ''; sh.addOpen = false; sh.addDone = null; sh.addErr = '';
@@ -42317,6 +42368,7 @@ function whWire(el){
     if(b.closest('.wh-pop[data-pop="sites"]') && whCsClick(b)) return;   // 106: the combat sites guide
     if(d.whM){ whMenuAct(d.whM); return; }
     if(d.whLn){ whLnAct(d.whLn, b); return; }
+    if(d.whCt){ whLnTy(b); return; }   // 141
     if(d.whRtRm){ const R = whRtState(); whRtPin(Number(d.whRtRm), false); R.msg = ''; whS.pn = {}; whPanels(); const i = whS.el.querySelector('#whPnRt [data-wh-rt-pin] input'); if(i) i.focus({preventScroll: true}); return; }   // 062
     if(d.whRtSend){ const q = b.getBoundingClientRect(); whRtSendMenu(b, q.left, q.bottom + 4); return; }   // 137
     if('whRtMe' in d){ const R = whRtState(); R.from = null; R.key = ''; whS.pn = {}; whPanels(); return; }
@@ -42331,6 +42383,7 @@ function whWire(el){
     const f = ev.target;
     if(f.closest('.wh-pop[data-pop="mass"]')){ hmChange(f); return; }   // 070
     if(f.dataset.whTyFrom !== undefined){ whTy.pick = f.value; whTy.det = ''; whTyPaint(true); const e = whS.el.querySelector('[data-wh-ty-from]'); if(e) e.focus({preventScroll: true}); return; }   // 083: the phone's From
+    if(f.dataset.whSig){ whLnSig(f); return; }   // 141: a side's ID in the connection's menu
     if(f.closest('[data-wh-ed]')){ whEdit(f); return; }
     if(f.name === 'link' && f.closest('.wh-addf')){ whAddTyList(f.form); return; }   // 061 (D6)
     if(f.dataset.whSw === 'snap'){ whSnapSet(f.checked); whS.drawKey = ''; whPaint(true); return; }   // 095 (D20, D22): the laid-out systems move onto the grid or back; nothing stored changes
