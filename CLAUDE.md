@@ -884,7 +884,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   every scan). Size from the type when none is set (`whTySize`). Left to right 225 / 216 apart; the direction judged by `WH_SP_FIT`. `wormhole_types_set_check.py`.
   Build queue 140 (the same version and mockup; roadmap/roll-check-plan.md; the owner: "automatically show who would be cut off", the word "stranded"): who
   loses their way back if a hole closes, always shown: first in this menu, under Mass's Hole picker, in a run's pinned line, and on the hole's line on the
-  map. `whStrWork` is the answer (gates and live holes, no bridges; k-space counts only at a live hole: **a new kind of way between systems must decide
+  map. `whStrWork` is the answer (stranded: no way home by live holes alone, a way by stargates said with its jumps, v2026.12.30.4; no bridges; k-space counts only at a live hole: **a new kind of way between systems must decide
   whether it counts here**); `whStrRef` your side (Mass: End up in; the menu: the selected system first, then where you are, v2026.12.30.3); `whStrState` its colour and words (red only when it can close now; 0 gray, never green, "known" always said);
   `whStrSync` writes only its own boxes (`data-wh-strb`) after a draw or a tick: anything that redraws the panel or the menu calls it before it puts the
   scroll back. Other members with no place are never named; nothing is asked, stored or sent. `stranded_check.py`.

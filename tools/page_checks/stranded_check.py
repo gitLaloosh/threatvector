@@ -41,7 +41,7 @@ SEED = """() => { localStorage.clear(); localStorage.setItem('tvWhMass', '{}'); 
   window.MASS = (a, b, o = {}) => { whPopClose(); whS.strO = {menu: false, mass: !!o.open}; whPop('mass'); const H = hmState(); Object.assign(H, {run: null, pl: null, prev: null, tab: 'run', pick: false, fin: o.fin || 'this', link: L(a, b)}); hmFromLink(whFocus()); hmPaint(); };
   window.SEE = () => { const S = whS, b = [...S.el.querySelectorAll('button.wh-str')].filter(x => x.offsetParent), q = b[0], l = [...S.el.querySelectorAll('[data-wh-strb="list"] .hm-now')].find(x => x.offsetParent), v = (e) => !e ? '' : e.classList.contains('hm-v-risky') ? 'red' : e.classList.contains('hm-v-slow') ? 'amber' : 'gray';
     return {signs: b.length, v: v(q), n: q ? q.querySelector('i').textContent : '', t: q ? q.querySelector('b').textContent : '', s: q && q.querySelector('small') ? q.querySelector('small').textContent.replace(/\\u00a0/g, ' ') : '', tri: q ? /viewBox="0 0 40 36"/.test(q.innerHTML) : false, lab: q ? q.getAttribute('aria-label') : '', lv: v(l), list: l ? [...l.querySelectorAll('.hm-top span, .sh-pr, .hm-sub, .wh-strm')].map(e => e.innerText === e.innerText.toUpperCase() ? e.textContent : e.innerText).join(' ').replace(/\\s+/g, ' ') : '', tag: S.str ? S.str.v : null}; };
-  window.W = (a, b, ref, ps) => { const r = whStrWork(L(a, b), N[ref], ps); return r && {cut: r.cut.map(p => p.id), far: r.far.map(p => [p.id, p.jumps]), how: r.far.map(p => p.how.join('|')), away: r.away, old: r.old}; };
+  window.W = (a, b, ref, ps) => { const r = whStrWork(L(a, b), N[ref], ps); return r && {cut: r.cut.map(p => p.id), gate: r.cut.filter(p => p.gate).map(p => [p.id, p.jumps]), far: r.far.map(p => [p.id, p.jumps]), how: r.far.concat(r.cut.filter(p => p.gate)).map(p => p.how.join('|')), away: r.away, old: r.old}; };
   whSnapV = true; whMake(); SH([]); C([['H', 'A']]); return N; }"""
 # what the page has asked for, without portraits and the system names (asked again on any map redraw while there's no network, as here)
 REQ = "performance.getEntriesByType('resource').filter(e => !/images\\.evetech|universe\\/names/.test(e.name)).map(e => e.name).join(' ')"
@@ -70,7 +70,14 @@ def cases(b, html, parts=('work', 'side', 'state', 'mine', 'live', 'map', 'fit')
             same('a loop back', "[['H', 'A'], ['A', 'B'], ['B', 'H']]", "'H', 'A', 'H', [P(1, 'A'), P(2, 'B')]", {'cut': [], 'far': [[1, 2]], 'old': ''})
             same('the loop past its time', "[['H', 'A'], ['A', 'B'], ['B', 'H', 'old']]", "'H', 'A', 'H', [P(1, 'A'), P(2, 'B')]", {'cut': [1, 2], 'far': [], 'old': f"{ev('whName(N.B)')} → {ev('whName(N.H)')}"})
             g = ev("itRpSearch(itGraphGet().N, itGraphGet().idx.get(N.M), (x) => itGraphGet().adj[x], () => 1, () => false).len[itGraphGet().idx.get(N.J)]") if ev("!!(itGraphGet().idx && itGraphGet().adj)") else ev("(() => { C([['H', 'J'], ['C', 'M']]); const G = whRtGraph(); return itRpSearch(G.N, G.idx(N.M), (x) => x < G.n ? G.T.adj[x] : [], () => 1, () => false).len[G.idx(N.J)]; })()")
-            same('round by the gates', "[['H', 'A'], ['A', 'J'], ['H', 'M', {mass: 'critical'}]]", "'H', 'A', 'H', [P(1, 'A'), P(2, 'J')]", {'cut': [], 'far': [[1, g + 2], [2, g + 1]]})
+            same('round by the gates', "[['H', 'A'], ['A', 'J'], ['H', 'M', {mass: 'critical'}]]", "'H', 'A', 'H', [P(1, 'A'), P(2, 'J')]", {'cut': [1, 2], 'gate': [[1, g + 2], [2, g + 1]], 'far': []})
+            same('stargates only before too', "[['H', 'A'], ['A', 'J'], ['H', 'M'], ['P', 'B']]", "'H', 'A', 'H', [P(1, 'B')]", {'cut': [], 'gate': []})
+            same('a hole past the gates, its only gates cut', "[['H', 'J'], ['M', 'B']]", "'H', 'J', 'H', [P(1, 'B')]", {'cut': [1], 'gate': []})
+            same('a loop of wormholes beside a way by gates', "[['H', 'A'], ['A', 'J'], ['H', 'M'], ['A', 'B'], ['B', 'H']]", "'H', 'A', 'H', [P(1, 'A')]", {'cut': [], 'far': [[1, 2]]})
+            # the owner's map: home between two chains, each with its own k-space exit; four past the hole
+            ev("() => { C([['H', 'B'], ['B', 'M'], ['H', 'A'], ['A', 'J']]); SH([P(1, 'A'), P(2, 'A'), P(3, 'A'), P(4, 'A'), P(5, 'B'), P(6, 'H')]); MASS('H', 'A', {open: true}); }"); r = see(); ok([r['n'], r['v'], r['t'], r['tag']] == ['4', 'amber', 'Stranded, except through k-space', 'hm-v-slow'] and r['s'].startswith(f'{g + 3} jumps home through k-space · Mk 1') and 'The only way back is through k-space:' in r['list'] and f'{g} by gate' in r['list'] and 'longer way' not in r['list'], f'two chains with k-space exits: {r}')
+            ev("() => { sh.maps.mock.here.push(P(7, 'J')); whPaint(false); }"); r = see(); ok(r['n'] == '5' and r['s'].startswith(f'{g + 2}+ jumps') and 'locked out' not in r['list'], f'the exit counts too, the nearest first in the words: {r["n"]}, {r["s"]!r}, {r["list"][:120]!r}')
+            ev("() => { L('H', 'A').mass = 'critical'; hmFromLink(whFocus()); hmPaint(); }"); r = see(); ok(r['v'] == 'red' and r['t'] == 'Stranded if it closes, and it’s under 10%' and 'through k-space' in r['s'], f'red keeps its words: {r["t"]!r}, {r["s"]!r}'); ev('whPopClose()')
             r = ev("(() => { C([['H', 'A'], ['A', 'J'], ['H', 'M', {mass: 'critical', size: 'small'}]]); return W('H', 'A', 'H', [P(1, 'A')]).how[0]; })()"); ok(f'{g} by gate' in r and ev("WH_RT_MASS.critical") in r and ev("WH_RT_SIZE.small") in r, f'why a longer way may not hold: {r!r}')
             same('an exit and no other', "[['H', 'A'], ['A', 'J']]", "'H', 'A', 'H', [P(1, 'J'), P(2, 'M'), P(3, 'P')]", {'cut': [1], 'away': 2})
             same('the checked one past its time', "[['H', 'A', 'old']]", "'H', 'A', 'H', [P(1, 'A')]", {'cut': [1]})
@@ -173,12 +180,15 @@ def cases(b, html, parts=('work', 'side', 'state', 'mine', 'live', 'map', 'fit')
     return out, errs
 
 MUTANTS = [
-    ('the hole not taken out', "const A = run(null, false), B = run(l, false),", "const A = run(null, false), B = run(null, false),", ('work',)),
+    ('the hole not taken out', "const A = run(null, false), B = run(l, false), WA = run(null, false, true), WB = run(l, false, true),", "const A = run(null, false), B = A, WA = A, WB = A,", ('work',)),
     ('a hole past its time still a way', "whS.st.links.filter(q => q !== l && whHoleMark(q) === 'gone')", "whS.st.links.filter(q => false)", ('work',)),
     ('the checked one left out before', "filter(q => q !== l && whHoleMark(q) === 'gone')), o =", "filter(q => whHoleMark(q) === 'gone')), o =", ('work',)),
     ('anyone in k-space counted', "if(!whIsJ(p.sys) && (x === undefined || !hs(x, null, false).length)){ o.away++; continue; }", "if(x === undefined) continue;", ('work',)),
     ('a wormhole not shown counted as elsewhere', "if(x === undefined && whIsJ(p.sys)) continue;", "if(x === undefined){ o.away++; continue; }", ('work',)),
-    ('the same length listed', "if(a < 0 || b === a) continue;", "if(a < 0) continue;", ('work',)),
+    ('a way by stargates as a way home', "lost = WA.len[x] >= 0 && WB.len[x] < 0;", "lost = false;", ('work',)),
+    ('any longer way by gates as stranded', "lost = WA.len[x] >= 0 && WB.len[x] < 0;", "lost = WB.len[x] < 0;", ('work',)),
+    ('the k-space way not said', "(g.length ? 'Stranded, except through k-space' : 'Stranded if this closes')", "'Stranded if this closes'", ('work',)),
+    ('the same length listed', "if(a < 0 || (b === a && !lost)) continue;", "if(a < 0) continue;", ('work',)),
     ('no word for the way that is probably gone', "o.old = `${whName(G.idOf(y))}", "o.gd = `${whName(G.idOf(y))}", ('work',)),
     ('a longer way without its why', "how: [gates ? `${gates} by gate` : '', ...w].filter(Boolean)", "how: []", ('work',)),
     ('no order', "o.cut.sort(ord); o.far.sort(ord);", "", ('work',)),
