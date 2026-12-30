@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CBy/wZcDYZLPCtJm4ZjpmEqsbDUWG4FEJYXlcn4r8pI='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-81u5W/YCSuLGKn1QwdXMnUQ5fBKuUWdFwN6exNLze1U='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -36339,6 +36339,7 @@ function fvSay(t){ if(whTabNow() === 'wh') whMsg(t); else { itRp.at = itRpAtNow(
 function fvHas(id){ return !fv.gone.has(id) && fv.list.some(f => f.id === id); }
 function fvTxt(id){ return fvHas(id) ? 'Remove from Favorites' : 'Add to Favorites'; }
 function fvToggle(id){   // false: the list is full, or it couldn't be saved
+  fvNoteKeep();
   if(fvHas(id)){ if(fv.box) fv.gone.add(id); else fv.list = fv.list.filter(f => f.id !== id); }
   else if(fvKept().length >= FV_MAX){ fvSay(`Favorites holds ${FV_MAX} systems at most: remove one first.`); return false; }
   else if(fv.gone.has(id)) fv.gone.delete(id);
@@ -36432,7 +36433,7 @@ function fvHtml(){
 }
 function fvPaint(sel){   // written only when it changes, and never under a note being typed; sel: the control that takes the focus
   const B = fv.box; if(!B) return;
-  if(sel === undefined && fv.edit && B.el.contains(document.activeElement)) return;
+  if(sel === undefined && fv.edit) return;
   const h = fvHtml(), a = document.activeElement, q = sel || (B.el.contains(a) ? fvHook(a) : ''), L = B.el.querySelector('.fv-list'), t = L ? L.scrollTop : 0;
   if(h !== fv.key){ fv.key = h; B.el.innerHTML = fvHtml(); B.el.querySelector('.fv-list').scrollTop = t; }
   const f = q && B.el.querySelector(q); if(!f) return;
@@ -36459,9 +36460,8 @@ function fvOpen(k){
   document.addEventListener('pointerdown', fv.box.out, true); document.addEventListener('keydown', fv.box.esc, true); btn.setAttribute('aria-expanded', 'true');
   el.addEventListener('click', (e) => {
     const q = (s) => e.target.closest(s), go = q('[data-fv-go]'), st = q('[data-fv-st]'), ed = q('[data-fv-ed]');
-    if(st || ed || go) fvNoteKeep();
     if(st){ fvToggle(Number(st.dataset.fvSt)); fvPaint(`[data-fv-st="${Number(st.dataset.fvSt)}"]`); }
-    else if(ed){ fv.edit = Number(ed.dataset.fvEd); fvPaint('.fv-f input'); }
+    else if(ed){ fvNoteKeep(); fv.edit = Number(ed.dataset.fvEd); fvPaint('.fv-f input'); }
     else if(go) sysShow(Number(go.dataset.fvGo));
   });
   el.addEventListener('submit', (e) => { e.preventDefault(); const id = fv.edit; fvNoteKeep(); fv.edit = id; fvEditEnd(); });
@@ -39010,7 +39010,7 @@ function whLnMenuHtml(l){
     + `<button type="button" class="wh-mi wh-mdel" role="menuitem" data-wh-ln="rm" aria-disabled="${escapeHtml(String(ro))}">Remove the connection</button>`;
 }
 // 139 (the owner): against the map's right edge, under the toolbar, so the chain and its warnings stay in view; at the left (beside an open panel) when
-// the connection's own gauge would be under it there, over the panel when it would be under it there too. A phone: where it was pressed, as it fills the map
+// the connection's own gauge would be under it there, over the panel when it would be under it there too (a map under about 680 px wide has no clear side for one in its middle). A phone: where it was pressed, as it fills the map
 function whLnSide(l, m){
   const box = whS.el.querySelector('.wh-box'), W = box.clientWidth, w = m.offsetWidth + WH_LN_CLEAR, M = whS.M, g = M && M.cam && M.gauges ? M.gauges.find(q => q.l === l) : null; if(W < 600) return '';
   const x = g ? (g.q.x - M.cam.x) * M.cam.s : 0; return x <= W - w ? 'r' : x > whFree().l + w ? 'l' : 'o';

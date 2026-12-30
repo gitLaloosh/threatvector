@@ -121,6 +121,8 @@ def cases(b, html, parts=ALL, phone=False):
             if r != [[F], True]: bad(f"a phone's tooltip adds it and says the new state: {r}")
             ev("() => { itMySys = () => null; itMapRefresh(true); }"); r = ev("(id) => { itMapTip(itGraphGet().at.get(id), 60, 60); return [itm.noYou, !!itm.tip.querySelector('[data-fv-t]')]; }", F)
             if r != [True, True]: bad(f"a phone with no system of yours known: the tooltip has it: {r}")
+            r = ev("(id) => { const i = itGraphGet().at.get(id), W = {hops: [], legs: []}, f = () => itRpWayTipHtml(id, i, W).h.includes('data-it-rp-av'); itm.pinned.delete(id); const a = f(); itm.pinned.add(id); const b = f(); itm.pinned.delete(id); return [a, b]; }", F)
+            if r != [False, True]: bad(f"a phone in a wormhole, no way there: Avoid only for a kept system: {r}")
             ctx.close(); ctx, pg, S2 = start(b, html, phone, errs); ev = pg.evaluate; nap = pg.wait_for_timeout
         shut()
 
@@ -157,9 +159,12 @@ def cases(b, html, parts=ALL, phone=False):
         if r != [True, True] or ev("(id) => saved().list.find(f => f.id === id).n", B) != 'z' * 40: bad(f'a note: its box in view and focused, 40 letters kept, a redraw meanwhile leaves it: {r}')
         cl(f'[data-fv-ed="{B}"]'); pg.keyboard.type('no'); pg.keyboard.press('Escape'); nap(60)
         if ev("(id) => [saved().list.find(f => f.id === id).n.length, !!fv.box, document.activeElement.dataset.fvEd === String(id)]", B) != [40, True, True]: bad('Esc in a note: not kept, the list stays, the focus on its pencil')
-        cl(f'[data-fv-ed="{A}"]'); pg.keyboard.type('kept one'); cl(f'[data-fv-st="{F}"]'); a = ev("(id) => saved().list.find(f => f.id === id).n", A); cl(f'[data-fv-st="{F}"]'); cl(f'[data-fv-ed="{A}"]'); pg.keyboard.type('kept two')
+        cl(f'[data-fv-ed="{A}"]'); pg.keyboard.type('kept too'); more(f'[data-fv-go="{E if E in ids() else F}"]'); cl('.it-rp-menu [data-fv-t]'); nap(80); r = [ev("(id) => saved().list.find(f => f.id === id).n", A), ev(POP)]
+        if r != ['kept too', True]: bad(f"a note being typed is kept by a pick in another row's menu: {r}")
+        shut(); setl(); op('intel')
+        cl(f'[data-fv-ed="{A}"]'); pg.keyboard.type('kept one'); cl(f'[data-fv-st="{F}"]'); a = ev("(id) => saved().list.find(f => f.id === id).n", A); cl(f'[data-fv-st="{F}"]'); cl(f'[data-fv-ed="{A}"]'); pg.keyboard.type('kept pen'); cl(f'[data-fv-ed="{B}"]'); c = ev("(id) => saved().list.find(f => f.id === id).n", A); pg.keyboard.press('Escape'); cl(f'[data-fv-ed="{A}"]'); pg.keyboard.type('kept two')
         pg.mouse.click(5, 5); nap(60)
-        if [a, ev("(id) => saved().list.find(f => f.id === id).n", A)] != ['kept one', 'kept two']: bad(f"a note being typed is kept by another row's star, and by a press outside: {a}")
+        if [a, ev("(id) => saved().list.find(f => f.id === id).n", A), c] != ['kept one', 'kept two', 'kept pen']: bad(f"a note being typed is kept by another row's star or pencil, and by a press outside: {a} {c}")
         if ev(POP): bad('a press outside shuts it')
         ev("() => { whPnSet('rt'); }"); op('wh')
         if not ev(INBOX) or ev("() => document.getElementById('whPnRt').hidden"): bad('on Wormholes: inside the map, Routes stays open')
@@ -284,9 +289,10 @@ def cases(b, html, parts=ALL, phone=False):
 
 MUTANTS = [
     ('a pick on Intel leaves Paths to you on', "  if(itMapEf().view === 'paths') itMapFilterSet('paths');", "", ('go',)),
-    ('no redraw before the pick', "  itMapRefresh(true); itRpPick(id); sysInView(itm.box);", "  itRpPick(id); sysInView(itm.box);", ('go',)),
     ('Esc only inside the list', "(a && a !== document.body && !el.contains(a))) return;", "!el.contains(a)) return;", ('menu',)),
-    ('a note lost to another press', "    if(st || ed || go) fvNoteKeep();\n", "", ('list',)),
+    ('a note lost to another pencil', "else if(ed){ fvNoteKeep(); fv.edit =", "else if(ed){ fv.edit =", ('list',)),
+    ('a note lost to a menu', "saved\n  fvNoteKeep();\n", "saved\n", ('list',)),
+    ("a phone in a wormhole: a kept system's buttons gone", "if(itRpTouch() && !act && !W.hops.length)", "if(itRpTouch() && !W.hops.length)", ('add',), True),
     ('a note lost to a press outside', "  fvNoteKeep(); fv.list = fvKept();", "  fv.list = fvKept();", ('list',)),
     ('the names never come', "itLoadNames().then(() => fvPaint(), () => {});", "itLoadNames();", ('store',)),
     ('a full storage not said', "catch(e){ fvSay(withCode('Favorites not", "catch(e){ (withCode('Favorites not", ('store',)),

@@ -24,7 +24,8 @@ Found while building:
 - R1 to R4's cases are in `favorites_check.py` (its search part), not `route_planner_check.py`: one page is set up once.
 - A note being typed is kept by a press anywhere else too; only Esc drops it.
 - A full storage is said (INTEL-12), and the list works until the page is closed.
-- A connection's menu goes over an open panel when its gauge would be under it on both sides (a narrow window).
+- A connection's menu goes over an open panel when its gauge would be under it on both sides (a narrow window). A map under about 680 px wide has no
+  clear side for a gauge in its middle.
 - The fresh review found the last three, a kill row's system that wasn't a button under 900 px (N1), and Esc doing nothing after a pick in a row's menu (F4).
 - The mockup's scripts were run again on this main: 84 checks, 0 failed.
 
