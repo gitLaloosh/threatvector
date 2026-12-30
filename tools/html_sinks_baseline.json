@@ -1001,7 +1001,6 @@
   "sh␟sub": 1,
   "sh␟sub ? `<span class=\"pp-sub\">${sub}</span>` : ''": 1,
   "sh␟what": 1,
-  "sharedKillmailRun␟sys ? ` · ${sysNameHtml(km.solar_system_id, sys)}` : ''": 1,
   "shb␟S.length - ns": 1,
   "shb␟itFlHas('ship', x.id)": 1,
   "shb␟x.id": 1,
