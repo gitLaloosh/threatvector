@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jXkX02F/kjBB53HJujgZpk1m3hQ2/2kTn1rMsIxABOg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-u11cnVIwUApivj6NJjpksYGHszYcQK1g775XRHK4gKg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3466,6 +3466,13 @@
   .wh-smenu.wh-lnm{width:min(330px, calc(100% - 8px));} .wh-lnm .hm-tp{gap:3px; padding:2px 2px 8px;} .wh-lnm .hm-tp + .wh-lnk{padding-top:8px; border-top:1px solid var(--line);} .wh-lnm .hm-tph > b{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:600 12px var(--sans); color:var(--text);}
   .wh-lnm .hm-tph input{flex:none; width:92px; min-width:0; min-height:26px; padding:2px 8px; box-sizing:border-box; font:12px var(--mono);} .wh-lnm .wh-sc[aria-disabled="true"]{cursor:not-allowed;} .wh-lnm [data-df]{box-shadow:inset 0 -2px 0 color-mix(in srgb, var(--cyan) 50%, transparent);}
   .wh-mh:has(> .sh-ico){display:flex; align-items:center; gap:4px;} .wh-mh button.sh-ico{width:24px; height:24px; border-color:transparent; color:var(--text-dim);} .wh-mh button.sh-ico:hover, .wh-mh button.sh-ico:focus-visible{color:var(--cyan);}
+  /* 140: who is stranded if a hole closes: the sign (its colour from the Mass panel's hm-v-*), and its open list in the panel's step card */
+  .wh-strs:empty{display:none;} .hm-sum .wh-strs{flex:1 0 100%; min-width:0;} .wh-lnm .wh-strs{flex:none; margin:2px 2px 6px;} .wh-strs .sh-pils{max-height:208px; overflow:auto; margin:0;} .wh-strs .sh-pn{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;} .wh-strs .sh-pst{margin-left:auto; text-align:right; white-space:normal;}
+  button.wh-str{display:flex; align-items:center; gap:10px; width:100%; min-height:0; padding:8px 10px; box-sizing:border-box; border:1px solid color-mix(in srgb, var(--vc, var(--text-dim)) 55%, var(--line)); border-radius:6px; background:color-mix(in srgb, var(--vc, var(--text-dim)) 10%, transparent); color:var(--text); font:13px/1.35 var(--sans); text-align:left;}
+  button.wh-str:hover{border-color:var(--vc, var(--text-dim));} .wh-str > svg{flex:none; color:var(--text-dim); transition:transform .15s;} .wh-str[aria-expanded="true"] > svg{transform:rotate(180deg);}
+  .wh-strn{flex:none; display:inline-flex; align-items:center; gap:6px; color:var(--vc, var(--text-dim));} .wh-strn svg{display:block;} .wh-strn i{font:800 30px/1 var(--sans);} .hm-sum .wh-strn svg{width:33px; height:30px;} .hm-sum .wh-strn i{font-size:24px;} .hm-sum .wh-str{padding:5px 8px;}
+  .wh-strt{flex:1 1 0; min-width:0; display:flex; flex-direction:column;} .wh-strt b{color:var(--heading);} .wh-str.hm-v-risky .wh-strt b{color:color-mix(in srgb, var(--danger) 70%, var(--heading));} .wh-strt small{display:flex; min-width:0; font:12px/1.35 var(--sans); color:var(--text-dim); white-space:nowrap;} .wh-strt small span{flex:none;} .wh-strt small span:first-child:not(:only-child), .wh-strt small span:only-child{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis;}
+  .wh-strm{display:flex; align-items:center; justify-content:space-between; gap:10px;} .wh-strm button{flex:none; min-height:28px; padding:2px 12px;}
   .wh-mg1{display:flex; flex-direction:column; gap:2px; padding-bottom:4px; margin-bottom:4px; border-bottom:1px solid var(--line);}
   .wh-ask{display:flex; flex-wrap:wrap; align-items:center; gap:6px; flex:1 1 100%; font:12px var(--sans); color:var(--amber);} .wh-menu .wh-ask{padding:4px 6px 6px;} .wh-askb{display:inline-flex; gap:6px;}
   .wh-sec, .wh-secbd, .wh-paste, .wh-cnw{display:flex; flex-direction:column; gap:6px;} .wh-sec{padding-top:8px; border-top:1px solid var(--line);}
@@ -3583,7 +3590,7 @@
     .wh-ctl .wh-zoom [data-wh-z="in"], .wh-ctl .wh-zoom [data-wh-z="out"]{display:none;}   /* a phone zooms by pinching, as the Intel map */
     .wh-ctl button.wh-tb{width:44px; height:44px; min-height:44px; padding:0; justify-content:center;} .wh-ctl button.wh-tb span{display:none;} .wh-ctl button.it-gear, .wh-ctl summary.info-btn{width:44px; height:44px;}
     .wh-pop{top:auto; bottom:0; right:0; left:0; width:auto; max-height:72%; border-radius:12px 12px 0 0;}
-    .wh-menu{width:min(260px, calc(100% - 16px));} .wh-lnm .hm-tph input{width:112px; min-height:44px; font-size:16px;} .wh-mh button.sh-ico{width:44px; height:44px; margin:-8px 0;}   /* 141 */ .wh-smenu button.wh-mi, .wh-smenu .wh-mtag input{min-height:44px;}
+    .wh-menu{width:min(260px, calc(100% - 16px));} .wh-lnm .hm-tph input{width:112px; min-height:44px; font-size:16px;} .wh-mh button.sh-ico{width:44px; height:44px; margin:-8px 0;}   /* 141 */ button.wh-str, .wh-strm button{min-height:44px;}   /* 140 */ .wh-smenu button.wh-mi, .wh-smenu .wh-mtag input{min-height:44px;}
     .wh-msg, .wh-gsel, .wh-box:has(.wh-pnl:not([hidden])) .wh-gsel{bottom:auto; top:var(--whCtlB, 60px); left:60px; transform:none; max-width:calc(100% - 128px);}
     .wh-acts button{min-height:44px;} button.wh-n{min-height:44px;}
     .wh-menu button.wh-mi, .wh-ask button, .wh-sec button, .wh-cnw button, .wh-lz, button.wh-lib, button.it-whp-xb.wh-sect{min-height:44px;} button.wh-lib{width:44px;}   /* 059 */
@@ -3613,7 +3620,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.30.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.30.2</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4114,6 +4121,7 @@ const CARD_INFO = {
   "[Ship lost] If it jumped, answer first; its pod can get a jump home.",
   "[Cheat Sheet] Jump counts for fresh holes and battleships of about 200,000 t cold, 300,000 t hot. Percentages cover a hole within ±10% and ships within 5,000 t. One pass shows where it's safe and saves jumps or closes more.",
   "[Hole types] Static: of the system it leads from. Faded: not expected here.",
+  "[Stranded] Pilots in wormhole space, or at a k-space exit, who lose their way back to your side if this hole closes. Red: it can close now. Only pilots sharing their location are known.",
   "[Saved Runs] Kept in this browser until deleted; pinned first, by type.",
   "[For reference] Nothing is sent to EVE. Answers set the connection’s Mass."
  ]
@@ -37618,6 +37626,7 @@ function whPaint(force){
   // 070: on a phone the toolbar can wrap to two rows; what opens under it (the panels' sheet, the message and selection lines) starts below it
   const ctl = box.querySelector('.wh-ctl'), ctlB = ctl && box.clientWidth < 600 ? Math.max(60, Math.round(ctl.getBoundingClientRect().bottom - box.getBoundingClientRect().top + 8)) + 'px' : '';
   if(box.style.getPropertyValue('--whCtlB') !== ctlB){ if(ctlB) box.style.setProperty('--whCtlB', ctlB); else box.style.removeProperty('--whCtlB'); }
+  if(whStrSync()) force = true;   // 140: places, the chain or the step may have moved the count
   whPanels(); whTyFollow();   // 083: the Types lookup's lit row follows the focus while it's open
   // D22: the map is the tab, as tall from where it starts to the bottom of the screen; worked out before the empty map returns, so the empty map is
   // as tall as the full one and the first system resizes nothing (051, the owner)
@@ -37803,11 +37812,18 @@ function whPilTabs(c, C, font, dpr){
   for(const [n, p] of M.P){
     const L = shPilotsAt(Number(n)), here = n === S.last, np = Math.max(L.length, here ? 1 : 0); if(!np) continue;
     const you = here || (me !== null && L.some(x => x.id === me)), x0 = (p.x - M.cam.x) * s, y0 = (p.y - M.cam.y) * s, h = 15 * f, t = String(np);
-    c.font = `800 ${10 * f}px ${font}`; const w = 22 * f + c.measureText(t).width, x = x0 + 6 * f, y = y0 - h + 0.5;
-    c.fillStyle = you ? C.lo : C.on; c.beginPath(); c.roundRect(x, y, w, h, [3 * f, 3 * f, 0, 0]); c.fill();
-    c.fillStyle = C.bg; c.beginPath(); c.arc(x + 8 * f, y + 5.2 * f, 2.3 * f, 0, 6.283); c.fill(); c.beginPath(); c.arc(x + 8 * f, y + 13.4 * f, 4.4 * f, Math.PI * 1.12, Math.PI * 1.88); c.fill();
-    c.fillText(t, x + 15 * f, y + 11.2 * f);
+    c.fillStyle = you ? C.lo : C.on; whTabDraw(c, C, font, f, t, x0 + 6 * f, y0 - h + 0.5, false);
   }
+}
+// a tab: a person and the count on the colour set, 15 px x f high. warn (140): a warning triangle first, centred on x, a dark edge round it
+function whTabDraw(c, C, font, f, t, x, y, warn){
+  const h = 15 * f, z = warn ? 14 * f : 0, ink = c.fillStyle; c.font = `800 ${10 * f}px ${font}`; const w = 22 * f + z + c.measureText(t).width; if(warn) x -= w / 2;
+  if(warn){ c.fillStyle = C.bg; c.beginPath(); c.roundRect(x - 2, y - 2, w + 4, h + 4, 6); c.fill(); c.fillStyle = ink; }
+  c.beginPath(); c.roundRect(x, y, w, h, warn ? 4 : [3 * f, 3 * f, 0, 0]); c.fill(); c.fillStyle = C.bg;
+  if(warn){ const X = x + 9 * f; c.lineJoin = 'round'; c.strokeStyle = C.bg; c.lineWidth = f; c.beginPath(); c.moveTo(X, y + 3.4 * f); c.lineTo(X + 4.6 * f, y + 11.4 * f); c.lineTo(X - 4.6 * f, y + 11.4 * f); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = ink; c.lineWidth = 1.2 * f; c.lineCap = 'round'; c.beginPath(); c.moveTo(X, y + 6 * f); c.lineTo(X, y + 8.4 * f); c.moveTo(X, y + 10.5 * f); c.lineTo(X, y + 10.6 * f); c.stroke(); c.lineCap = 'butt'; }
+  x += z; c.beginPath(); c.arc(x + 8 * f, y + 5.2 * f, 2.3 * f, 0, 6.283); c.fill(); c.beginPath(); c.arc(x + 8 * f, y + 13.4 * f, 4.4 * f, Math.PI * 1.12, Math.PI * 1.88); c.fill();
+  c.fillText(t, x + 15 * f, y + 11.2 * f);
 }
 function whDraw(){
   const S = whS, M = S.M, box = S.el.querySelector('.wh-box'), cv = box.querySelector('canvas'); if(!M.cam || cv.hidden) return;
@@ -37857,7 +37873,7 @@ function whDraw(){
     whCardDraw(c, n, p, C, font, far, s, me, fo);
   }
   whRtOver(c, C, font);   // 062 (R6): its systems outlined and the exit's pill
-  whPilTabs(c, C, font, dpr);
+  whPilTabs(c, C, font, dpr); whStrTab(c, C, font);   // 140
   if(M.band){ const b = M.band, x = Math.min(b.x0, b.x1), y = Math.min(b.y0, b.y1); c.globalAlpha = 0.1; c.fillStyle = C.lo; c.fillRect(x, y, Math.abs(b.x1 - b.x0), Math.abs(b.y1 - b.y0)); c.globalAlpha = 1;
     c.strokeStyle = C.lo; c.lineWidth = 1; c.setLineDash([4, 3]); c.strokeRect(x, y, Math.abs(b.x1 - b.x0), Math.abs(b.y1 - b.y0)); c.setLineDash([]); }
   whMiniDraw(C);
@@ -38533,6 +38549,7 @@ function whPop(k){
   if(k === 'types' && open){ whTy.pick = null; whTy.det = ''; whTyPaint(true); }   // 083
   if(k === 'sites' && open) whCsOpen();   // 106
   if((k === 'maps' || k === 'live') && open){ sh.form = k === 'maps' ? sh.form : ''; shPaintPops(); if(k === 'maps') shMine(); if(fm) shAclNames(fm); }   // 090
+  if(whStrSync()) whDraw();   // 140
 }
 // + Add's Linked to: where you are, then the system in focus, then nothing, the first picked. Built on opening and after every Add (070, the
 // owner's bug: + Add started with no connection: the form stays open after an Add, so from an empty map the second system
@@ -38545,7 +38562,7 @@ function whAddLinkList(f){
   f.link.innerHTML = whOptsHtml(o, o[0][0]); whAddTyList(f);   // (built with escapeHtml)
 }
 function whAddTyList(f){ const dl = f.querySelector('#whAddTyDl'); if(dl) dl.innerHTML = whTyOptsHtml(f.link.value ? Number(f.link.value) : null); }   // 061 (D6): the linked system's statics first
-function whPopClose(){ const el = whS.el; let was = false; if(whS.hm){ clearTimeout(whS.hm.timer); whS.hm.timer = 0; } /* 070: the Mass panel's one wait timer */ el.querySelectorAll('.wh-pop').forEach(p => { if(!p.hidden) was = true; p.hidden = true; }); el.querySelectorAll('[data-wh-pop]').forEach(x => x.setAttribute('aria-expanded', 'false')); return was; }
+function whPopClose(){ const el = whS.el; let was = false; if(whS.hm){ clearTimeout(whS.hm.timer); whS.hm.timer = 0; } /* 070: the Mass panel's one wait timer */ el.querySelectorAll('.wh-pop').forEach(p => { if(!p.hidden) was = true; p.hidden = true; }); el.querySelectorAll('[data-wh-pop]').forEach(x => x.setAttribute('aria-expanded', 'false')); if(whStrSync()) whDraw(); return was; }
 function whNameIn(raw){ const r = sysFind(raw, 'all'), ids = (Array.isArray(r) ? r : r ? [r] : []).filter(whKnown); return ids.length === 1 ? ids[0] : null; }   // 064: with or without its "-"
 function whNameMiss(raw){ const r = sysFind(raw, 'all'); return Array.isArray(r) ? sysManyText(raw, r) : `“${raw}” isn’t a wormhole system or a system with stargates that the page knows.`; }
 function whAddForm(f){
@@ -38714,24 +38731,26 @@ function whLnOldTxt(l){   // an old single ID or type (its side not known): said
 function whLnTy(b){   // D3: one press sets both sides: a code makes the other side K162; K162 keeps the other side's code; the picked one again clears both
   const S = whS, l = S.lnMenu && whLnOf(S.lnMenu), [ns, c] = b.dataset.whCt.split(':'), n = Number(ns); if(!l || (l.a !== n && l.b !== n)) return;
   if(b.getAttribute('aria-disabled') === 'true'){ whMsg(shRoText(shFront()), true); return; }
-  whLnSigs(); const o = l.a === n ? l.b : l.a, on = whTyPick(l, n) === c, ot = whTyPick(l, o);
+  const bad = !whLnSigs(), o = l.a === n ? l.b : l.a, on = whTyPick(l, n) === c, ot = whTyPick(l, o);
   whEndTy(l, n, on ? '' : c); whEndTy(l, o, on ? '' : c !== 'K162' ? 'K162' : ot === 'K162' ? '' : ot); l.type = '';
   whLnSaved(l); whLnRedraw('[data-wh-ct="' + CSS.escape(b.dataset.whCt) + '"]');
   whMsg(on || c !== 'K162' || whLnCode(l) ? `${whName(l.a)} ↔ ${whName(l.b)}: ${whLnCode(l) || 'type not set'}.` : `${whName(n)}: K162. Pick what it is in ${whName(o)}.`);
+  if(bad) whLnSigs();   // an ID it can't read, said again: the redraw took its mark away
 }
 function whLnSig(i){   // D8: a side's ID, on Enter, on leaving the box, on a press of a type and when the menu closes. Only a changed box is written: another member's newer ID stays
-  const l = whS.lnMenu && whLnOf(whS.lnMenu), n = Number(i.dataset.whSig), v = whSigIn(i.value); if(!l || i.disabled) return;
-  if(v !== i.defaultValue && v && !WH_SIGP_RX.test(v)){ i.setAttribute('aria-invalid', 'true'); whMsg('A signature ID is three letters and three digits (RZL-429), or its start.'); return; }
-  i.removeAttribute('aria-invalid'); i.value = v; if(v === i.defaultValue) return;
+  const l = whS.lnMenu && whLnOf(whS.lnMenu), n = Number(i.dataset.whSig), v = whSigIn(i.value); if(!l || i.disabled) return true;
+  if(v !== i.defaultValue && v && !WH_SIGP_RX.test(v)){ i.setAttribute('aria-invalid', 'true'); whMsg('A signature ID is three letters and three digits (RZL-429), or its start.'); return false; }
+  i.removeAttribute('aria-invalid'); i.value = v; if(v === i.defaultValue) return true;
   i.defaultValue = v; whEndSet(l, n, v, (whEnd(l, n) || {}).type || ''); whLnSaved(l); whMsg(v ? `${whName(n)}: ID ${v}.` : `${whName(n)}: no ID.`);
+  const old = whS.el.querySelector('.wh-smenu .wh-mh small'); if(old && !(old.textContent = whLnOldTxt(l))) old.remove(); return true;
 }
-function whLnSigs(){ const m = whS.el.querySelector('.wh-smenu'); for(const i of m.querySelectorAll('[data-wh-sig]')) whLnSig(i); }
+function whLnSigs(){ return [...whS.el.querySelectorAll('.wh-smenu [data-wh-sig]')].map(whLnSig).every(Boolean); }   // false: one was refused
 function whLnSaved(l){ l.u = Date.now(); whSave(); whEndSave(); whS.drawKey = ''; whPaint(true); if(typeof itMapRefresh === 'function') itMapRefresh(true); }
 function whLnRedraw(sel){   // D9: drawn again where it is: the scroll, a half-typed ID, the focus (sel: what had it)
   const S = whS, l = S.lnMenu && whLnOf(S.lnMenu), m = S.el.querySelector('.wh-smenu'); if(!l) return;
   const y = m.scrollTop, typed = [...m.querySelectorAll('[data-wh-sig]')].filter(i => i.value !== i.defaultValue).map(i => [i.dataset.whSig, i.value]);
   m.innerHTML = whLnMenuHtml(l); for(const [n, v] of typed){ const i = m.querySelector('[data-wh-sig="' + CSS.escape(n) + '"]'); if(i) i.value = v; }
-  whMenuPlace(m, Number(m.dataset.ax) || 0, Number(m.dataset.ay) || 0); m.scrollTop = y; const f = sel && m.querySelector(sel); if(f) f.focus({preventScroll: true});
+  whStrSync(); whMenuPlace(m, Number(m.dataset.ax) || 0, Number(m.dataset.ay) || 0); m.scrollTop = y; const f = sel && m.querySelector(sel); if(f) f.focus({preventScroll: true});
 }
 function whLnMenuBy(l, btn){   // D13: from the Connections list's pencil: beside the list, at the map's left edge on a phone; closing it goes back to the pencil
   const b = whS.el.querySelector('.wh-box').getBoundingClientRect(), r = btn.closest('.wh-pnl').getBoundingClientRect(), q = btn.getBoundingClientRect(), wide = b.width >= 600;
@@ -38743,7 +38762,7 @@ function whLnMenuHtml(l){
     + `<button type="button" class="wh-lib" data-wh-ln="mass-panel" title="Crit or roll this hole (the Mass panel)" aria-label="Crit or roll this hole">${WH_MASS_SVG}</button>`
     + `<button type="button" class="x-close" data-wh-ln="close" aria-label="Close" title="Close (Esc)">×</button></div>`
     + (ro ? `<div class="wh-mnote" role="none">${escapeHtml(shRoText(fm))}</div>` : '')
-    + whLnTysHtml(l, ro) + whLnLifeHtml(l, ro)
+    + whStrSlotsHtml('') + whLnTysHtml(l, ro) + whLnLifeHtml(l, ro)
     + whLnSegHtml('mass', 'Mass', [['stable', '> 50%', 'cm0', I.mass.stable[1]], ['reduced', '< 50%', 'cm1', I.mass.reduced[1]], ['critical', '< 10%', 'cm2', I.mass.critical[1]]], l.mass, ro)
     + whLnSegHtml('size', sz.ty ? `Ship size · ${WH_SIZE_T[sz.size]} from ${sz.ty}` : 'Ship size', [['small', 'S', '', I.size.small[1]], ['medium', 'M', '', I.size.medium[1]], ['large', 'L', '', I.size.large[1]], ['xl', 'XL', '', I.size.xl[1]]], l.size, ro, 'Ship size', sz.ty ? sz.size : '')
     + `<button type="button" class="wh-mi" role="menuitemcheckbox" aria-checked="${escapeHtml(String(!!l.dr))}" data-wh-ln="dr" aria-disabled="${escapeHtml(String(ro))}"><i class="wh-sw" aria-hidden="true"></i>Drifter hole</button>`
@@ -38753,7 +38772,7 @@ function whLnMenuOpen(l, x, y){
   const S = whS; whHereClose(); whPopClose(); whMenuClose(false);
   const m = S.el.querySelector('.wh-smenu'); S.lnMenu = whLinkKey(l.a, l.b);
   m.innerHTML = whLnMenuHtml(l); m.classList.add('wh-lnm'); m.setAttribute('aria-label', `Connection ${whName(l.a)} to ${whName(l.b)}: type, life, mass, size`); m.hidden = false; m.scrollTop = 0;
-  whMenuPlace(m, x, y); S.drawKey = ''; whPaint(true);
+  whStrSync(); whMenuPlace(m, x, y); S.drawKey = ''; whPaint(true);
   const f = m.querySelector('.dmg-seg [aria-pressed="true"]') || m.querySelector('.dmg-seg button'); if(f) f.focus({preventScroll: true});
 }
 function whLnAct(act, btn){
@@ -38780,7 +38799,7 @@ function whMenuClose(back){
   return true;
 }
 function whMenuKey(ev){   // arrows move through the items (in the tag field only Up and Down leave it), Enter in the field sets the tag
-  const m = ev.currentTarget, a = document.activeElement, items = [...m.querySelectorAll('button.wh-mi, button.sh-ico, button.wh-sc, input:not([disabled]), .dmg-seg button, .it-rp-sec button:not([disabled])')].filter(e => e.offsetParent), i = items.indexOf(a), inF = !!(a && a.matches('input'));
+  const m = ev.currentTarget, a = document.activeElement, items = [...m.querySelectorAll('button.wh-mi, button.sh-ico, .wh-strs button, button.wh-sc, input:not([disabled]), .dmg-seg button, .it-rp-sec button:not([disabled])')].filter(e => e.offsetParent), i = items.indexOf(a), inF = !!(a && a.matches('input'));
   if(ev.key === 'ArrowDown' || ev.key === 'ArrowUp'){ ev.preventDefault(); if(items.length) items[(i < 0 ? 0 : i + (ev.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
   else if(!inF && (ev.key === 'Home' || ev.key === 'End')){ ev.preventDefault(); if(items.length) items[ev.key === 'Home' ? 0 : items.length - 1].focus(); }
   else if(ev.key === 'Enter' && a && a.matches('[data-wh-sig]')){ ev.preventDefault(); whLnSig(a); }   // 141
@@ -38895,6 +38914,109 @@ function whHomeOne(){
 }
 // 062's neighbours for the Routes search: stargates, the jump bridges in use (jo) and your chain's holes, in that order
 function whRtNb(G, jo){ return (x) => { let a = x < G.n ? G.T.adj[x] : []; const e = jo && x < G.n ? jo.get(x) : null; if(e) a = a.concat(e); const h = G.hole.get(x); return h ? a.concat(h.map(q => q[0])) : a; }; }
+// ==== 140 (roadmap/roll-check-plan.md, the owner; mockup Claude outputs/connection_menu_mockup.html): who is stranded if a hole closes. Always shown, no button: a
+// sign under Mass's Hole picker, in a run's pinned line and first in a connection's menu, and the count on the hole's own line on the map while one of
+// them is open. The page says stranded. Only places members already share, and your own characters', are read; nothing is asked, stored or sent
+// the answer (D2, D3, D5a): connection l taken out of the chain, each pilot's way to system ref before and after, over the gates and the live holes of the
+// map in front (no jump bridges: who may use one isn't known). cut: no way left; far: a longer one, with its jumps and what may not hold on it; away:
+// in k-space with no live hole there, not counted; old: a hole that is probably gone on the only other way. A new kind of way between systems decides whether it counts here
+function whStrWork(l, ref, pilots){
+  const G = whRtGraph(), src = G ? G.idx(ref) : undefined; if(src === undefined) return null;
+  const gone = new Set(whS.st.links.filter(q => q !== l && whHoleMark(q) === 'gone')), o = {cut: [], far: [], away: 0, old: ''};
+  const hs = (x, skip, all) => (G.hole.get(x) || []).filter(q => q[1] !== skip && (all || !gone.has(q[1])));
+  const run = (skip, all) => itRpSearch(G.N, src, (x) => { const a = x < G.n ? G.T.adj[x] : [], h = hs(x, skip, all); return h.length ? a.concat(h.map(q => q[0])) : a; }, () => 1, () => false);
+  const A = run(null, false), B = run(l, false), holeOf = (x, y, all) => (hs(x, l, all).find(q => q[0] === y) || [])[1];
+  for(const p of pilots){
+    const x = G.idx(p.sys); if(x === undefined && whIsJ(p.sys)) continue;   // a wormhole this map doesn't show: not mentioned (the owner)
+    if(!whIsJ(p.sys) && (x === undefined || !hs(x, null, false).length)){ o.away++; continue; }
+    const a = A.len[x], b = B.len[x]; if(a < 0 || b === a) continue;
+    if(b < 0){ o.cut.push(p); continue; }
+    const w = new Set(); let gates = 0;
+    for(let y = x; y !== src; y = B.par[y]){ const h = holeOf(B.par[y], y, false); if(!h) gates++; else for(const t of [whRtLifeTxt(h), WH_RT_MASS[h.mass], WH_RT_SIZE[h.size]]) if(t) w.add(t); }
+    o.far.push({...p, jumps: b, how: [gates ? `${gates} by gate` : '', ...w].filter(Boolean)});
+  }
+  if(o.cut.length && gone.size){   // stranded all the same, but said (the owner): the first hole on the other way that is probably gone
+    const Z = run(l, true), x = o.cut.map(p => G.idx(p.sys)).find(k => Z.len[k] >= 0);
+    if(x !== undefined) for(let y = x; y !== src && !o.old; y = Z.par[y]){ const h = holeOf(Z.par[y], y, true); if(h && gone.has(h)) o.old = `${whName(G.idOf(y))} → ${whName(G.idOf(Z.par[y]))}`; }
+  }
+  const ord = (p, q) => (q.on === true) - (p.on === true) || whIsJ(q.sys) - whIsJ(p.sys) || String(p.name).localeCompare(String(q.name)); o.cut.sort(ord); o.far.sort(ord); return o;
+}
+// D1, your side: in Mass where you finish (mid-roll you may be on the far side yourself); in the menu the end nearer to where you are, else to the system in focus
+function whStrRef(l, menu){
+  const H = hmState(), n = !menu && H.nl === l ? H.n : whFocus();   // the panel's own side: it isn't drawn again when you move
+  if(!menu){ if(H.pl && H.run) return H.pl.fin === 'this' ? H.run.here.id : H.run.there.id; const me = l.a === n ? l.a : l.b, o = l.a === n ? l.b : l.a; return H.fin === 'this' ? me : o; }
+  for(const from of [whS.last, n]) if(from !== null && from !== undefined){ const D = whChainBfs(from).D, a = D.get(l.a), b = D.get(l.b); if(a !== undefined || b !== undefined) return b === undefined || a <= b ? l.a : l.b; }
+  return l.a;
+}
+function whStrPilots(){   // D5: who shares a place on the map in front, and your own tracked characters (the newer place of the two; one not shared there is seen here only)
+  const m = shFront(), L = new Map((m ? m.here : []).map(x => [x.id, {...x, me: !!chOf(x.id)}]));
+  for(const x of shMyPilots()){ const h = L.get(x.id); L.set(x.id, h && (h.at || 0) > (x.at || 0) ? {...h, me: true} : {...x, me: true}); }
+  return [...L.values()];
+}
+function whStrMine(){   // D6: your own characters the answer can't place: Track off (online, or not known to be), or tracked with no location yet; a logged-off one is left out
+  const at = new Set(shMyPilots().map(x => x.id)), o = {on: [], unk: [], wait: []};
+  for(const c of chList()){ const on = shOnNow(c.id); if(on === false) continue; if(!shTrack().has(c.id)) o[on ? 'on' : 'unk'].push(c); else if(!at.has(c.id)) o.wait.push(c); }
+  return o;
+}
+function whStrState(l, menu){   // D7, D8: the sign's colour (v: hm-v-risky, hm-v-slow or none), number and words, and what the open list shows; worked out again only when what it depends on changed
+  const S = whS, H = hmState(), m = shFront(), ref = whStrRef(l, menu), P = whStrPilots(), mine = whStrMine(), off = !!m && m.conn !== 'live', run = !menu && !!H.pl;
+  const hi = run ? !!H.step && !H.step.none && hmShare(H.pl.P, H.step.m) > 0 : (menu ? l.mass : H.st) === 'critical';
+  const key = JSON.stringify([whLinkKey(l.a, l.b), ref, off, run, hi, S.st.links.map(q => [q.a, q.b, whHoleMark(q), whRtLifeTxt(q), q.mass, q.size]), P.map(p => [p.id, p.sys, p.on, p.name, p.ship, p.me]), mine, !!m, !!itMapTable()]);
+  if(S.strC && S.strC.key === key) return S.strC;
+  const r = off ? null : whStrWork(l, ref, P), n = r ? r.cut.length : 0, x = {key, r, ref, mine, n: r ? String(n) : '?', v: '', t: '', s: '', q: mine.on.length && r ? `${mine.on.length} of yours not tracked` : ''};
+  if(!r){ x.t = 'Can’t check'; x.s = off ? 'The map is offline' : 'The map isn’t ready yet'; }
+  else if(!n) x.t = 'Nobody known would be stranded';
+  else { x.v = hi ? 'hm-v-risky' : 'hm-v-slow'; x.t = !hi ? 'Stranded if this closes' : run ? 'Stranded if this jump closes it' : 'Stranded if it closes, and it’s under 10%'; x.s = shNames(r.cut.map(p => ({name: (p.name || 'a pilot') + (p.me ? ' (you)' : '')}))); }
+  return (S.strC = x);
+}
+const WH_STR_PIL = '<svg viewBox="0 0 12 12" width="26" height="26" aria-hidden="true" fill="currentColor"><circle cx="6" cy="3.4" r="2.5"/><path d="M1.2 11.2a4.9 4.9 0 0 1 9.6 0z"/></svg>';
+const WH_STR_TRI = '<svg viewBox="0 0 40 36" width="44" height="40" aria-hidden="true"><path d="M20 3.5 37 33H3z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><g fill="currentColor"><circle cx="20" cy="17.2" r="3.7"/><path d="M12.8 29a7.3 7.3 0 0 1 14.4 0z"/></g></svg>';   // the pilot in a warning triangle (our own drawing)
+function whStrPicHtml(v){ return v ? WH_STR_TRI : WH_STR_PIL; }
+function whStrSignHtml(x, k, open){
+  return `<button type="button" class="${escapeHtml(x.v ? 'wh-str ' + x.v : 'wh-str')}" data-wh-strx="${escapeHtml(k)}" aria-expanded="${escapeHtml(String(open))}" aria-label="${escapeHtml([`${x.n === '?' ? '' : x.n + ' '}${x.t}`, x.s, x.q].filter(Boolean).join('. '))}"><span class="wh-strn">${whStrPicHtml(x.v)}<i>${escapeHtml(x.n)}</i></span>`
+    + `<span class="wh-strt"><b>${escapeHtml(x.t)}</b>${whStrSubHtml(x)}</span>${IT_CHEV}</button>`;
+}
+function whStrSubHtml(x){ const L = [x.s, x.q && x.s ? '\u00a0· ' + x.q : x.q].filter(Boolean); return L.length ? `<small>${whStrSpansHtml(L)}</small>` : ''; }
+function whStrSpansHtml(L){ return L.map(t => `<span>${escapeHtml(t)}</span>`).join(''); }
+function whStrLineHtml(t){ return t ? `<div class="hm-sub">${escapeHtml(t)}</div>` : ''; }
+function whStrListHtml(x){   // D11: the open list; eight rows, then it scrolls
+  const r = x.r, m = shFront(), tag = x.v === 'hm-v-risky' ? 'whhi' : x.v ? 'whmid' : 'whk'; if(!r) return `<div class="hm-now">${whStrLineHtml(m && m.conn !== 'live' ? 'The map is offline, so where everyone is may be out of date.' : 'The map isn’t ready yet.')}</div>`;
+  const at = (p) => [p.jumps ? whNum(p.jumps, 'jump') : '', ...(p.how || []), whName(p.sys) + (whIsJ(p.sys) ? '' : ' (k-space)')].filter(Boolean).join(' · '), n = r.cut.length, k = r.cut.filter(p => !whIsJ(p.sys)).length, L = n ? r.cut : r.far, M = x.mine, no = M.on.concat(M.unk);
+  return `<div class="${escapeHtml(x.v ? 'hm-now ' + x.v : 'hm-now')}"><div class="hm-top"><span class="${escapeHtml('it-gtag ' + tag)}">${escapeHtml(n ? `${n} would be stranded` : 'Nobody known would be stranded')}</span><span>${escapeHtml(`If this closes, seen from ${whName(x.ref)}`)}</span></div>`
+    + whStrLineHtml(r.old ? `⚠ There is another way, but ${r.old} is ${WH_MARK_TXT.gone}.` : '') + whStrLineHtml(k ? `${k} of them in k-space, locked out` : '') + whStrLineHtml(!n && L.length ? `${L.length} ${L.length === 1 ? 'has' : 'have'} a longer way back:` : '')
+    + (L.length ? `<div class="sh-pils">${shPilRowsHtml(L, at)}</div>` : '') + whStrLineHtml(r.away ? `${r.away} elsewhere in k-space, not counted.` : '') + whStrLineHtml(M.wait.length ? `Tracking ${shNames(M.wait)}: no location yet.` : '')
+    + (no.length ? `<div class="wh-strm" title="${escapeHtml(no.map(c => c.name).join(', '))}"><span>${escapeHtml([M.on.length ? `Online, not tracked: ${shNames(M.on)}` : '', M.unk.length ? `Not tracked: ${shNames(M.unk)}` : ''].filter(Boolean).join('. '))}</span><button type="button" data-wh-strt="${escapeHtml(no.length === 1 ? String(no[0].id) : 'tab')}">${escapeHtml(no.length === 1 ? 'Track' : 'Characters')}</button></div>` : '')
+    + whStrLineHtml(m ? 'Only pilots sharing their location are checked.' : 'Only your tracked characters are checked.') + '</div>';
+}
+function whStrBoxHtml(x, k, sign){ const open = whS.strO[k]; return !x ? '' : sign ? whStrSignHtml(x, k, open) : open ? whStrListHtml(x) : ''; }
+function whStrSlotHtml(k, cls){ return `<div class="${escapeHtml(cls ? 'wh-strs ' + cls : 'wh-strs')}" data-wh-strb="${escapeHtml(k)}"${escapeHtml(k === 'sign' ? ' role=status' : '')}></div>`; }   // empty where drawn: whStrSync fills it
+function whStrSlotsHtml(cls){ return whStrSlotHtml('sign', cls) + whStrSlotHtml('list', cls); }
+// D13: true by itself. Called after the panel, the menu or the map is drawn and by the tab's own tick; writes the sign's two boxes only, only when their
+// words changed (a half-typed field beside them keeps its text and focus). Answers whether the count on the map has to be drawn again
+function whStrSync(){
+  const S = whS; if(!S || !S.el) return false; const H = S.hm, p = hmPop(), menu = !!S.lnMenu, was = S.str, tab = (q) => q && q.v ? q.k + q.v + q.n : '';
+  const on = menu ? whLnOf(S.lnMenu) : p && !p.hidden && H && (H.tab === 'run' || !HM_TABS.includes(H.tab)) && !hmPicking() && !(H.pl && H.pl.done) ? hmLinkLive() : null, x = on ? whStrState(on, menu) : null;
+  S.str = x ? {l: on, k: whLinkKey(on.a, on.b), v: x.v, n: x.n} : null; S.strO = S.strO || {menu: false, mass: false}; const k = menu ? 'menu' : 'mass';
+  for(const e of S.el.querySelectorAll('[data-wh-strb]')){
+    const y0 = x && !!e.closest('.wh-smenu') === menu ? x : null, sign = e.dataset.whStrb === 'sign', h = whStrBoxHtml(y0, k, sign); if((e.strH || '') === h) continue;
+    const a = document.activeElement, f = a && e.contains(a), L = e.querySelector('.sh-pils'), y = L ? L.scrollTop : 0;
+    if(sign) e.setAttribute('aria-live', e.strS === x?.t + x?.n ? 'off' : 'polite'); e.strS = x ? x.t + x.n : '';   // read out when the number or its meaning changes, not for a name
+    e.strH = h; e.innerHTML = whStrBoxHtml(y0, k, sign); const L2 = e.querySelector('.sh-pils'); if(L2) L2.scrollTop = y;
+    if(f){ const b = e.querySelector('button') || (e.previousElementSibling && e.previousElementSibling.querySelector('[data-wh-strx]')); if(b) b.focus({preventScroll: true}); }
+  }
+  return tab(was) !== tab(S.str);
+}
+function whStrClick(d){
+  const S = whS; if(d.whStrt === 'tab'){ openProfile('eve'); return; }
+  if(d.whStrt){ shTrackSet(Number(d.whStrt), true); if(typeof renderEveTab === 'function') renderEveTab(); }   // as that character's own Track switch
+  else S.strO[d.whStrx] = !S.strO[d.whStrx];
+  whStrSync(); const m = S.el.querySelector('.wh-smenu'); if(!m.hidden && S.lnMenu){ const y = m.scrollTop; whMenuPlace(m, Number(m.dataset.ax) || 0, Number(m.dataset.ay) || 0); m.scrollTop = y; }
+}
+function whStrTab(c, C, font){   // D12: the same count above the hole's gauge, one size at every zoom; amber or red only
+  const S = whS, M = S.M, x = S.str, g = x && x.v ? M.gauges.find(q => q.l === x.l) : null; if(!g) return; const s = M.cam.s, f = 1.55;
+  c.fillStyle = x.v === 'hm-v-risky' ? C.hi : C.mid; whTabDraw(c, C, font, f, x.n, (g.q.x - M.cam.x) * s, (g.q.y - M.cam.y) * s - 13 * Math.max(s, 0.9) - 15 * f - 3, true);
+}
+// ==== 140 end ====
 function whRtFrom(){ const R = whRtState(), S = whS; return R.from !== null && (S.st.sys[R.from] || itGraphGet().at.has(R.from)) ? R.from : S.last; }
 // 137: the one search the Routes panel, a send and Intel's drawn routes read: from one system over the gates, the bridges in use and every hole of the
 // map in front (another source of holes joins in whRtGraph). Kept for each start until what it depends on changes; n names a result, so a map's
@@ -38977,7 +39099,7 @@ function whRtLifeTxt(l){ const m = whHoleMark(l), w = WH_RT_LIFE[whLifeNow(l.lif
 function whRtTip(h){   // R5: one line; an ID and its type only when they were recorded (the owner)
   const where = `${whRtSecTxt(h.b)} ${whName(h.b)}${whPlace(h.b) ? ' · ' + whPlace(h.b) : ''}${whIsJ(h.b) && whEff(h.b) ? ' · ' + whEff(h.b) : ''}`;
   if(h.kind !== 'hole') return `${h.kind === 'bridge' ? 'jump bridge → ' : ''}${where}${h.flag ? ' · ⚠ ' + h.flag.join(', ') : ''}`;
-  const e = whEnd(h.l, h.a) || {}, id = e.sig ? ` · ${e.sig}${e.type ? ` (${e.type})` : ''}` : e.type ? ` · ${e.type}` : '', l = h.l;
+  const e = whEnd(h.l, h.a) || {}, ty = whTyAt(h.l, h.a), id = e.sig ? ` · ${e.sig}${ty ? ` (${ty})` : ''}` : ty ? ` · ${ty}` : '', l = h.l;
   return `${whName(h.a)} → ${whName(h.b)}${id}${[whRtLifeTxt(l), WH_RT_MASS[l.mass], WH_RT_SIZE[l.size]].filter(Boolean).map(w => ' · ' + w).join('')} · ${where}`;
 }
 function whRtStripHtml(r, k){   // one square a jump in the arriving system's colour; through a hole round (not colour alone); J-space the wormhole colour
@@ -39529,7 +39651,7 @@ function hmSumHtml(pl){
   const H = hmState();
   return `<div class="wh-note hm-sum"><span><b>${escapeHtml(pl.H.code)}</b> ${escapeHtml(`${pl.here} ↔ ${pl.there} · ${pl.goal === 'roll' ? 'Roll' : 'Crit'}, end in ${pl.fin === 'this' ? pl.here : pl.there}`)}</span><span class="hm-sb" role="toolbar" aria-label="This run">${hmIconsHtml(pl)}</span>${hmErrHtml()}`
     + (H.rs ? whAskHtml(`Start over? The ${pl.hist.length} step${pl.hist.length === 1 ? '' : 's'} so far are forgotten; the hole starts from what it says now.`, [['hm-rs', 'Start over'], ['hm-rs-no', 'Keep going']]) : '')
-    + (H.delAsk && H.run && H.delAsk === H.run.id && !pl.done ? hmRunDelAskHtml(H.run) : '') + '</div>';   // LESSON #192. 082: Delete this run asks here during a run (a finished run asks under its end card); both questions inside the pinned line, so they stay in view with the steps scrolled (as WH-01)
+    + (H.delAsk && H.run && H.delAsk === H.run.id && !pl.done ? hmRunDelAskHtml(H.run) : '') + whStrSlotHtml('sign') + '</div>';   // 140: who is stranded, in view while the steps scroll. LESSON #192. 082: Delete this run asks here during a run (a finished run asks under its end card); both questions inside the pinned line, so they stay in view with the steps scrolled (as WH-01)
 }
 function hmIconsHtml(pl){
   const H = hmState(), n = H.run ? H.run.log.length : 0, live = !pl.done, full = pl.ships.filter(s => !s.lost && !s.pod).length >= WH_MASS_MAX;
@@ -39564,8 +39686,8 @@ function hmPanelHtml(){
   const H = hmState(), n = whFocus(), l = H.link, lt = l ? hmLinkType(l) : null, o = l ? (l.a === n ? l.b : l.a) : null, h = hmHole(H.ty);
   if(H.tab === 'saved') return hmHeadHtml() + hmTabsHtml() + hmSavedHtml();   // 088 (D1): that tab is only the saved runs
   if(H.tab === 'sheet') return hmHeadHtml() + hmTabsHtml() + hmSheetHtml();   // 136
-  if(H.pl) return hmHeadHtml() + hmTabsHtml() + hmSumHtml(H.pl) + hmAddFHtml() + hmLostHtml() + `<div class="hm-steps" aria-live="polite">${hmStepsHtml()}</div>` + (H.pl.done ? '' : hmBotHtml());   // steps under way: the setup folds to one line pinned at the top
-  return hmHeadHtml() + hmTabsHtml() + hmErrHtml() + `<div class="wh-addf hm-f"><label class="wh-lnk wide">Hole <select data-hm="link" aria-label="Hole">${hmLinksHtml(n)}</select></label>`
+  if(H.pl) return hmHeadHtml() + hmTabsHtml() + hmSumHtml(H.pl) + whStrSlotHtml('list') + hmAddFHtml() + hmLostHtml() + `<div class="hm-steps" aria-live="polite">${hmStepsHtml()}</div>` + (H.pl.done ? '' : hmBotHtml());   // steps under way: the setup folds to one line pinned at the top
+  return hmHeadHtml() + hmTabsHtml() + hmErrHtml() + `<div class="wh-addf hm-f"><label class="wh-lnk wide">Hole <select data-hm="link" aria-label="Hole">${hmLinksHtml(n)}</select></label>${whStrSlotsHtml('wide')}`
     + (!l || !lt.code ? hmTypeBoxHtml(n, l, lt, o) : '')
     + `<div class="wh-note wide hm-hl">${hmHoleLineHtml(h, H.ty)}</div>`
     + hmSegHtml('st', 'Show Info says now', ['critical', 'reduced', 'stable', 'fresh'].map(k => [k, HM_SHORT[k], WH_MASS_CM[k] || 'cm0']), true)
@@ -39861,12 +39983,19 @@ function hmStepsHtml(){
     + `<div class="wh-note">Status after this jump:</div><div class="hm-ans">${hmAnsHtml(pl, st, now)}</div>` + hmHistHtml(pl);
 }
 function hmPop(){ return whS.el ? whS.el.querySelector('.wh-pop[data-pop="mass"]') : null; }
+// End up in is this side or the other one as the panel was drawn: you jumping through the hole yourself turns that round, so the pick follows its system (140)
+function hmSideKeep(){
+  const H = hmState(), l = hmLinkLive(), n = whFocus(); if(H.pl || !l || (l.a !== n && l.b !== n)) return;
+  if(H.nl === l && H.n !== n) H.fin = H.fin === 'this' ? 'other' : 'this';
+  H.nl = l; H.n = n;
+}
 function hmPaint(){
   const p = hmPop(); if(!p || p.hidden) return; const H = hmState(), y = p.scrollTop, a = document.activeElement;
   if(a && a.dataset.hmQt !== undefined && p.contains(a) && a.value.trim().toUpperCase() !== (H.qt || '')) return;   // 136: a type is being typed on the sheet; what it changes to draws
-  const sheet = H.tab === 'sheet'; p.classList.toggle('hm-sheet', sheet); if(sheet) hmSheetSync(p);   // 136
-  H.ansJobs = []; p.innerHTML = hmPanelHtml(); p.classList.toggle('hm-run', !!H.pl || !!p.querySelector('.hm-tpg')); p.scrollTop = y; hmAnsFill();   // 078: the taller phone sheet while steps show (D4), 136: or an open types list; 081: the "then" lines
-  const nw = p.querySelector('.hm-now, .hm-ways'); if(nw){ const top = nw.offsetTop - 120; if(nw.offsetTop + 160 > p.scrollTop + p.clientHeight || top < p.scrollTop) p.scrollTop = Math.max(0, top); }
+  hmSideKeep(); const sheet = H.tab === 'sheet'; p.classList.toggle('hm-sheet', sheet); if(sheet) hmSheetSync(p);   // 136
+  H.ansJobs = []; p.innerHTML = hmPanelHtml(); p.classList.toggle('hm-run', !!H.pl || !!p.querySelector('.hm-tpg')); const str = whStrSync(); p.scrollTop = y; hmAnsFill();   // 078: the taller phone sheet while steps show (D4), 136: or an open types list; 081: the "then" lines
+  if(str) whDraw();   // 140: the count on the hole's line
+  const nw = p.querySelector('.hm-steps :is(.hm-now, .hm-ways)'); if(nw){ const pin = p.querySelector('.hm-sum'), top = nw.offsetTop - (pin ? pin.offsetHeight + 8 : 120); if(nw.offsetTop + 160 > p.scrollTop + p.clientHeight || top < p.scrollTop) p.scrollTop = Math.max(0, top); }
   clearTimeout(H.timer); H.timer = 0;   // a polarization wait: drawn again once when it's over (only while the panel is open)
   if(H.tab !== 'sheet' && H.step && !H.step.none && H.step.wait > Date.now()) H.timer = setTimeout(() => { H.timer = 0; hmPaint(); }, Math.min(H.step.wait - Date.now() + 500, 6e5));
 }
@@ -39874,6 +40003,7 @@ function hmPaint(){
 // with a type, and that connection's Mass. A run on another connection isn't dropped any more: it's in Saved runs
 function hmOpen(){
   const H = hmState(), n = whFocus(), ls = n === null ? [] : whLinksOf(n), keys = ls.map(l => whLinkKey(l.a, l.b));
+  H.nl = null;   // 140: opened afresh, End up in is read from where you are now
   H.pick = false;   // 085: "Pick a hole" lasts while the panel stays open (the build review)
   const want = whS.hmWant && ls.includes(whS.hmWant) ? whS.hmWant : null, wk = want ? whLinkKey(want.a, want.b) : null; whS.hmWant = null;   // 095 (D4): the Mass icon in a line's menu
   if(want){ H.tab = 'run'; H.qf = undefined; }   // 136: always that hole, whatever tab was left open, and the sheet's type too
@@ -39888,7 +40018,7 @@ function hmFromLink(n){ const H = hmState(), l = H.link; if(!l){ H.ty = ''; H.st
 function hmRowShips(){ return hmState().ships.map(x => ({x, s: hmShipOf(x)})).filter(o => o.s && !o.s.bad).map(o => ({x: o.x, s: {...o.s, rk: hmKey(o.x), ...(o.x.nw && hmState().prev ? {at0: o.x.at || hmState().prev.fin} : {})}})); }
 // Show the steps (a new run; Start over keeps the same saved run), or Carry on (an entry in the run's log: Undo goes back past it, 072 decision 9)
 function hmGo(carry){
-  const H = hmState(), h = hmHole(H.ty); if(!h) return;
+  const H = hmState(), h = hmHole(H.ty); if(!h) return; hmSideKeep();
   const ships = hmRowShips(); if(!ships.length) return;
   const r = H.run;
   if(carry && r && H.prev){   // a kept ship keeps its side and its polarization; a new one is on the side its row says (6b: a replacement)
@@ -42201,8 +42331,9 @@ function shPilAllSet(v){ sh.pilAll = !!v; try{ localStorage.setItem(SH_PIL_ALL_K
 // D6: every pilot in a system, online first; shPilotsAt is what the box tag, the mouse-over list and Pilots here show (both maps)
 function shPilotsIn(id){ const m = shFront(); return (m ? m.here : shMyPilots()).filter(x => x.sys === id).sort((a, b) => (b.on === true) - (a.on === true)); }
 function shPilotsAt(id){ const L = shPilotsIn(id); return shPilAll() ? L : L.filter(x => x.on === true); }
-function shPilRowsHtml(L){ return L.map(x => { const st = x.on === true ? '' : x.on === false ? 'logged off' : 'status unknown';   // 092 (D6): dimmed with its word
-  return `<div class="sh-pr${escapeHtml(st ? ' sh-dim' : '')}">${shAvHtml('char', x.id, x.name)}<span class="sh-pn">${escapeHtml(x.name || 'a pilot')}</span>${shPstHtml(st || shShipTxt(x.ship))}</div>`; }).join(''); }
+function shPilRowsHtml(L, at){ return L.map(x => {   // at (140): what goes before the ship, where the system isn't the heading
+  const st = x.on === true ? '' : x.on === false ? 'logged off' : 'status unknown';   // 092 (D6): dimmed with its word
+  return `<div class="sh-pr${escapeHtml(st ? ' sh-dim' : '')}">${shAvHtml('char', x.id, x.name)}<span class="sh-pn">${escapeHtml((x.name || 'a pilot') + (x.me ? ' (you)' : ''))}</span>${shPstHtml([at ? at(x) : '', st || shShipTxt(x.ship)].filter(Boolean).join(' · '))}</div>`; }).join(''); }
 // a pilot's ship: your own map has its name; a shared map's `here` its type id (107, G8), named from the item data (looked up once, then drawn again)
 function shShipTxt(v){
   if(typeof v === 'string') return v;
@@ -42354,6 +42485,7 @@ function whWire(el){
     }
     const d = b.dataset;
     if(d.whRp){ whPnSet(whS.open === d.whRp ? '' : d.whRp); return; }   // 056: the button shows or hides its panel; nothing else shuts it
+    if(d.whStrx || d.whStrt){ whStrClick(d); return; }   // 140, in the Mass panel and in a connection's menu
     if(b.closest('.wh-pop[data-pop="mass"]') && hmClick(b)) return;   // 070: the Mass panel's buttons (its questions too)
     if(d.whAsk){ whAskAct(d.whAsk); return; }   // 059 (P20): a question's answer
     if(d.whAll){ whAllAct(d.whAll); return; }

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-30 — A connection's type with one press; who is stranded if it closes</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>A connection's type with one press; who is stranded if it closes</h1>
+<p><span class="tag">Wormholes</span> 2026-12-30 (UTC) &middot; <code>v2026.12.30.2</code> &middot; build queue 141 and 140 on one branch (<code>roadmap/conn-type-picker-plan.md</code>, <code>roadmap/roll-check-plan.md</code>; mockup <code>Claude outputs/connection_menu_mockup.html</code>)</p>
+<h2>Why</h2>
+<p>The owner: "we need the ability to set the type of a connection with a click ... no drop down", "add 50% if that's ok" (the spacing), "maybe we dont need the roll check if we automatically show who would be cut off", "let's go with option B", "yes regarding 1 to 3. start building on one branch."</p>
+<h2>What changed</h2>
+<ul>
+<li><strong>Types:</strong> a connection's right-click menu lists every type that fits its two systems. One press sets both sides, the picked one again clears both. Each side's signature ID is typed there too. The System panel's editor for connections is gone: its pencil opens this menu.</li>
+<li><strong>Fixed:</strong> a type saved on a side with no signature ID was kept but ignored by Mass, the default life and the hover card.</li>
+<li><strong>Ship size</strong> comes from the type when none is set, faintly, as life already did.</li>
+<li><strong>Stranded:</strong> that menu, and Mass while a hole is picked or rolled, show who loses their way back if the hole closes: amber, or red when this jump can close it. The same count is on the hole's line on the map. A press lists them, and names your own characters that aren't tracked.</li>
+<li><strong>The map:</strong> boxes are 50% further apart left to right, and snapping to the grid is on unless you turned it off. Copy the name is a small icon in a system's menu.</li>
+</ul>
+<h2>How</h2>
+<p><code>whSideAt</code> / <code>whTyAt</code> are the one reader of a side's type (<code>whSide</code> stays for IDs: with ends that have none it would match every scanned ID). <code>whStrWork</code> searches the gates and live holes with and without the connection; <code>whStrSync</code> writes the sign's own two boxes and nothing else, so a half-typed field beside them keeps its focus. No new stored field, no server change, no request. A missing <code>tvWhSnap</code> now means on; an older page reads the same key as before.</p>
+<h2>Checks</h2>
+<p>New: <code>wormhole_types_set_check.py</code> (37 mutants), <code>stranded_check.py</code> (48). Turned round on purpose: the editor's cases (<code>wormhole_ends_check</code>, <code>wormhole_statics_check</code>), snapping and spacing (<code>wormhole_lines_check</code>, <code>wormhole_tree_check</code>), the filled static (<code>mass_sheet_check</code>), the copy row (<code>wormhole_menu_check</code>).</p>
+<h2>Lesson for future models</h2>
+<p>None new. Turning a setting on for everyone changes what else reads it: with snapping on by default, the map's direction was judged on the grid's tighter spacing and a bushy map turned over. The direction now has its own fixed spacing (<code>WH_SP_FIT</code>).</p>
+</body>
+</html>

@@ -110,12 +110,15 @@ def cases(b, html, parts=('read', 'codes', 'press', 'id', 'ro', 'size', 'list', 
             pg.fill(sg(C), 'QRS'); pg.focus(sg(A)); ok(ev(LN, [A, C])[2] == 'QRS', 'leaving the box saves it')
             ev("(s) => { const i = document.querySelector(s); i.value = 'QRS-210'; }", sg(C)); ev("(s) => document.querySelector(s).click()", ct(A, 'N766')); ok(ev(LN, [A, C])[1:4] == ['N766', 'QRS-210', 'K162'], f'a press of a type saves it too: {ev(LN, [A, C])}')
             pg.fill(sg(C), '12'); pg.press(sg(C), 'Enter'); ok(ev(LN, [A, C])[2] == 'QRS-210' and pg.get_attribute(sg(C), 'aria-invalid') == 'true' and 'three letters' in msg(), 'a wrong ID is refused, the old one kept')
+            ev("(s) => { document.querySelector(s).value = '12X'; }", sg(C)); ev("(s) => document.querySelector(s).click()", ct(A, 'N766')); r = [ev(LN, [A, C])[1:4], pg.get_attribute(sg(C), 'aria-invalid'), pg.input_value(sg(C))]; ok(r == [['', 'QRS-210', ''], 'true', '12X'] and 'three letters' in msg(), f'a wrong ID with a press of a type: the type taken, the ID refused and said: {r}, {msg()!r}'); ev("(s) => document.querySelector(s).click()", ct(A, 'N766'))
             y = ev("(() => { const m = document.querySelector('.wh-smenu'); m.scrollTop = 40; return m.scrollTop; })()"); pg.focus(sg(C)); ev("(s) => { document.querySelector(s).value = 'TU'; const b = document.querySelector('[data-wh-ln=\"mass:reduced\"]'); whLnRedraw('[data-wh-ln=\"mass:reduced\"]'); }", sg(C))
             r = ev("(s) => [document.querySelector(s).value, document.querySelector('.wh-smenu').scrollTop, document.activeElement.dataset.whLn]", sg(C)); ok(r == ['TU', y, 'mass:reduced'], f'a redraw keeps a half-typed ID, the scroll and the focus: {r}, {y}')
             pg.fill(sg(C), 'XYZ'); ev("whMenuClose(false)"); ok(ev(LN, [A, C])[2] == 'XYZ', 'closing the menu saves it')
             ev("([a, e]) => { const l = whLinkOf(a, e); l.sig = 'RZL-429'; l.type = 'H900'; delete whS.ends[whLinkKey(a, e)]; }", [A, E]); ev(OPEN, [A, E])
             ok('RZL-429 H900: side not known' in ev("document.querySelector('.wh-smenu .wh-mh').textContent") and pg.input_value(sg(A)) == pg.input_value(sg(E)) == '', 'an old single ID is said under the heading, in no box')
+            tip = ev("([a, e]) => whRtTip({a, b: e, kind: 'hole', l: whLinkOf(a, e)})", [A, E]); ok('H900' in tip, f'an old single type in the Routes hover: {tip!r}')
             ev("whMenuClose(false)"); ok(ev("([a, e]) => whS.ends[whLinkKey(a, e)] === undefined && whLinkOf(a, e).sig === 'RZL-429'", [A, E]), 'opening and closing writes it nowhere')
+            ev(OPEN, [A, E]); pg.fill(sg(A), 'ABC'); pg.press(sg(A), 'Enter'); r = ev("document.querySelector('.wh-smenu .wh-mh').textContent"); ok('RZL' not in r, f'a side with its own ID: the old one no longer said: {r!r}')
             ev(OPEN, [A, C]); ev("([a, c]) => whEndSet(whLinkOf(a, c), a, 'NEW-111', 'N766')", [A, C]); ev("whMenuClose(false)"); ok(ev(LN, [A, C])[0] == 'NEW-111', 'an ID changed by someone else while the menu is open stays')
             r = ev("""([a, c]) => { whLnMenuOpen(whLinkOf(a, c), 4, 4); document.querySelector(`[data-wh-sig="${a}"]`).value = 'MIN-222'; sh.maps.__t = {id: '__t', name: 'T', conn: 'off', role: 'member', here: [], who: [], pend: [], page: {st: whBlank(), mk: {}, sg: {v: 1, lazy: false, sort: {k: 'ty', d: 1}, sys: {}}, ends: {}, bm: {}}};
               const c0 = window.shConnect, m0 = window.shMap; window.shConnect = async () => {}; window.shMap = () => sh.maps.__t; shSwitch('__t'); const open = !document.querySelector('.wh-smenu').hidden; window.shMap = m0; shSwitch(''); window.shConnect = c0; delete sh.maps.__t; return [open, whEnd(whLinkOf(a, c), a).sig]; }""", [A, C])
@@ -154,7 +157,7 @@ MUTANTS = [
     ('a type with no ID ignored', "function whTyAt(l, n){ const s = whSideAt(l, n);", "function whTyAt(l, n){ const s = whSide(l, n);", ('read',)),
     ('the hover card without it', "function whSideTxt(l, n){ const sd = whSideAt(l, n);", "function whSideTxt(l, n){ const sd = whSide(l, n);", ('read',)),
     ('a scanned ID matching an end with no ID', "function whSide(l, n){ const e = whEnd(l, n); return e && e.sig ?", "function whSide(l, n){ const e = whEnd(l, n); return e && (e.sig || e.type) ?", ('read',)),
-    ('Routes without it', "e.type ? ` · ${e.type}` : '', l = h.l;", "'', l = h.l;", ('read',)),
+    ('Routes without it', ": ty ? ` · ${ty}` : '', l = h.l;", ": '', l = h.l;", ('read',)),
     ('an import over a type with no ID', "if(!cur || !(cur.sig || cur.type) || newer) whEndSet", "if(!cur || !cur.sig || newer) whEndSet", ('read',)),
     ('codes that lead elsewhere', "if(has && to === t){", "if(has){", ('codes',)),
     ('the Pochven codes left out', "    else if((has && to === '?') ||", "    else if(false && (has && to === '?') ||", ('codes',)),
@@ -168,13 +171,16 @@ MUTANTS = [
     ('an old type on both sides', "fits(n, o) && !fits(o, n) ? t : '';", "true ? t : '';", ('press',)),
     ('Enter not saving', "{ ev.preventDefault(); whLnSig(a); }   // 141", "{ ev.preventDefault(); }", ('id',)),
     ('not saved on closing', "  if(whS.lnMenu) whLnSigs();   // 141 (D8): before it goes\n", "", ('id',)),
-    ('not saved by a press of a type', "  whLnSigs(); const o = l.a === n", "  const o = l.a === n", ('id',)),
+    ('not saved by a press of a type', "  const bad = !whLnSigs(), o = l.a === n", "  const bad = false, o = l.a === n", ('id',)),
     ('a wrong ID taken', "if(v !== i.defaultValue && v && !WH_SIGP_RX.test(v)){", "if(false){", ('id',)),
-    ('an unchanged box written', "i.value = v; if(v === i.defaultValue) return;\n", "i.value = v;\n", ('id',)),
+    ('an unchanged box written', "i.value = v; if(v === i.defaultValue) return true;\n", "i.value = v;\n", ('id',)),
     ('an old ID put in the boxes', "value=\"${escapeHtml(e && e.sig ? e.sig : '')}\" placeholder=\"Sig ID\"", "value=\"${escapeHtml(e && e.sig ? e.sig : l.sig)}\" placeholder=\"Sig ID\"", ('id',)),
     ('a half-typed ID lost', "if(i) i.value = v; }\n", "}\n", ('id',)),
+    ('a wrong ID not said after a type', "  if(bad) whLnSigs();", "", ('id',)),
+    ('the old ID still said', "if(old && !(old.textContent = whLnOldTxt(l))) old.remove();", "", ('id',)),
+    ('the Routes hover without an old single type', "ty = whTyAt(h.l, h.a), id", "ty = e.type, id", ('id',)),
     ('the menu left open over a map switch', "  if(S.el) whMenuClose(false);   // 141: a menu", "  // 141: a menu", ('id',)),
-    ('a Viewer pressing', "  if(b.getAttribute('aria-disabled') === 'true'){ whMsg(shRoText(shFront()), true); return; }\n  whLnSigs();", "  whLnSigs();", ('ro',)),
+    ('a Viewer pressing', "  if(b.getAttribute('aria-disabled') === 'true'){ whMsg(shRoText(shFront()), true); return; }\n  const bad", "  const bad", ('ro',)),
     ('cruisers as battleships', "j <= 62000 ? 'medium'", "j <= 6200 ? 'medium'", ('size',)),
     ('the type over your own size', "const t = l.size ? '' : whLnCode(l), z = whTySize(t); return l.size ?", "const t = whLnCode(l), z = whTySize(t); return l.size && !z ?", ('size',)),
     ('no underline', "o.df && o.df === v ? ' data-df' : ''", "''", ('size',)),
@@ -183,6 +189,7 @@ MUTANTS = [
     ('the focus on the copy icon', "m.querySelector('.wh-mg [data-wh-m]')", "m.querySelector('[data-wh-m]')", ('list',)),
     ('snapping off by default', "localStorage.getItem(WH_SNAP_KEY) || 'true'", "localStorage.getItem(WH_SNAP_KEY) || 'false'", ('map',)),
     ('the old spacing', "WH_SP_GRID = {lr: {c: 216,", "WH_SP_GRID = {lr: {c: 144,", ('map',)),
+    ('the old spacing off the grid', "lr: {c: 225,", "lr: {c: 150,", ('map',)),
     ('the direction by the new spacing', "const sp = WH_SP_FIT[d], w", "const sp = whSp(d), w", ('map',)),
 ]
 

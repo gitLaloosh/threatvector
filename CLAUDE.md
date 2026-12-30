@@ -757,7 +757,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   `wormhole_layout_check.py`.
   Build queue 059 (v2026.11.17.2; roadmap/wormholes-part3-plan.md, mockup `Claude outputs/wormholes_part3_mockup.html`): System's body is Class and
   Statics, Connections, then Signatures. One list builder (`whListHtml`: the bar with "Selected: N of M" and its actions, sort headings with
-  `aria-sort`, rows selected like the map, the in-place edit row, the confirm piece `whAskHtml`) serves Signatures and Connections. Signatures:
+  `aria-sort`, rows selected like the map, the signatures' in-place edit row, the confirm piece `whAskHtml`) serves Signatures and Connections. Signatures:
   the Probe Scanner's paste (`whScanRows`, every row with an ID, anomalies too) into the system in focus; Lazy update (off by default) removes the
   missing only after a question; one-step Undo in memory; the game's icon shapes redrawn (`WH_SG_ICON`), the game's signal bands as colours.
   Connections: this side's ID per end in `tvWhEnds` (`whSide`; an old single `sig` is "side not known"), colour by mass, EOL mark, →. Every
@@ -770,7 +770,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   or a 0.55 s press and hold on a system (empty space keeps "Add a system here", `.wh-hmenu`): a status as the box's border (`WH_ST`, tokens
   `--wh-st-*`, named in the menu, the System panel's tag and the box's hover card; since 099 a wash with its icon, not a border), a tag (`WH_TAG_MAX` 8; on the map in the page's tag
   look, the owner: "the page's"), Lock (`whLocked`: no drag, alone or in a group; Rearrange keeps it; `whRemoveSys` refuses with `WH_LOCKED`'s
-  words), Copy the name (else selected in the menu), Remove. Kept in their own key `tvWhMarks` (`whMkRead` / `whMkSave`; part 1's `whRead`
+  words), the copy icon after its name (141; refused, the name itself is the selected box), Remove. Kept in their own key `tvWhMarks` (`whMkRead` / `whMkSave`; part 1's `whRead`
   rebuilds systems from known fields), a locked system's place there too (`whAt`). A press and hold that opened a menu cancels its touchend
   (LESSON #167). The map's height (`--whH`) is worked out before the empty map returns, so the empty map is as tall as the full one (the owner).
   `wormhole_menu_check.py`.
@@ -781,8 +781,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   `n` and `of` (FNV-1a of `INTEL_WH.sys`, `whFnv`) match. `whStcOf(n)` is the one place that decides: what you typed (tvWhChain, unchanged), else the
   list's, never saved, shared or exported; the System panel's note (`whStcNoteHtml`, `WH_STC_NOTE`), the map box, typing (`whStcPaint`: an empty field
   shows the list's again). Chips and the map box in class order (`whStcSort`, `WH_STC_ORD`); a chip's hover adds CCP's lifetime and masses
-  (`whStcLifeTxt`, `IT_WH_LIFE` from `tools/gen_wh_table.py`; the owner: "CCP's numbers"). The connection editor's Type field and + Add's type field
-  suggest the system's statics, then K162, then the rest (`whTyOptsHtml`; + Add follows Linked to, `whAddTyList`). `wormhole_statics_check.py`.
+  (`whStcLifeTxt`, `IT_WH_LIFE` from `tools/gen_wh_table.py`; the owner: "CCP's numbers"). + Add's type field
+  suggests the system's statics, then K162, then the rest (`whTyOptsHtml`; + Add follows Linked to, `whAddTyList`). `wormhole_statics_check.py`.
   Build queue 062 (v2026.11.20.2; roadmap/wormholes-part4-plan.md, mockup `Claude outputs/wh_part4_mockup.html`): the Routes panel, the rail's second
   button (`data-wh-rp="rt"`, `#whPnRt`, `WH_RT_ICON`; `tvWhPanels.open` 'rt', one panel at a time; `whFree` reads the open one). Rows (`whRtRows`): Home
   (the Home status), nearest highsec, nearest lowsec (none for the band you're in), then the pins as pinned (`tvWhRoutes` `{v: 1, pins, short}`, at most
@@ -858,7 +858,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   change it, run `mass_sheet_check.py` (it plays them) and `roadmap/mass-cheat-sheet-mockup/one_pass_check.py`, take the percentages from them. Under
   the type on both tabs, the hole types by total mass, lit if they can be in the system in focus (`hmTypesHtml`; New Run's also by the connection's far
   side and the ships' mass; `whTyRowOf` is any system's row). Only the possible ones, none faded, until Show all (`hmTypesAll`, off at first, one
-  switch for both tabs; mockup `Claude outputs/show_all_mockup.html`). Under 600 px the sheet fills the screen (`.hm-sheet`, `--hmTop`).
+  switch for both tabs; mockup `Claude outputs/show_all_mockup.html`). A filled chip means picked, a static only says "static" (141). Under 600 px the sheet fills the screen (`.hm-sheet`, `--hmTop`).
   Build queue 091 (v2026.12.11.2; roadmap/sig-paste-plan.md, mockup `Claude outputs/sig_paste_mockup.html`; the owner: "can we get rid of the input box
   and treat the list area like it's the input itself?", "support ctrl+a, ctrl+c, ctrl+v"): Signatures has no paste box. Ctrl+V anywhere on the tab outside
   a text field, a menu or a dialog (`whKeyOff`) reads a Probe Scanner list into the system in focus (`whSgPaste`: the System panel opens, a folded section
@@ -875,8 +875,19 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   panel's rows, `hmSegBtnsHtml` with `hmSegAttrHtml`), Drifter, Remove (asks). Life is stored with when it was set (`l.lt`, ms) and shown everywhere as the
   value now (`whLifeNow`; `whLifeSet` is the one writer: a life with no time drops the old one); the line's dash by the value now (`WH_LN_DASH`: dots, short,
   long, solid), a Drifter diamond in `--it-wh-drifter`; the tab's tick repaints only when a value now moved (in the draw key). Snapping (section 13): Wormholes
-  settings › Map › Snap to the grid (`tvWhSnap`, off by default, `whSnapOn`): a drag's grabbed box's top-left steps on `WH_GRID` (24), the group by the same
+  settings › Map › Snap to the grid (`tvWhSnap`, on unless a stored `false` since 141, `whSnapOn`): a drag's grabbed box's top-left steps on `WH_GRID` (24), the group by the same
   amount, Alt moves freely; while on, the tree uses `WH_SP_GRID` (`whSp`) and rounds its places (`whGridPt`). `wormhole_lines_check.py`.
+  Build queue 141 (v2026.12.30.2; roadmap/conn-type-picker-plan.md, mockup `Claude outputs/connection_menu_mockup.html`; the owner: "set the type of a
+  connection with a click ... no drop down"): this menu is the one place a connection is edited (the list's pencil opens it, `whLnMenuBy`). A block a side
+  (`whLnTysHtml`, `whTyOut`: the codes that can be there and lead to the other side's kind), one press sets both (`whLnTy`), and its ID box (`whLnSig`: only a
+  box that was changed is written). **A side's type is read through `whTyAt` / `whSideAt`, never `whSide`,** which is for IDs (an end with none would match
+  every scan). Size from the type when none is set (`whTySize`). Left to right 225 / 216 apart; the direction judged by `WH_SP_FIT`. `wormhole_types_set_check.py`.
+  Build queue 140 (the same version and mockup; roadmap/roll-check-plan.md; the owner: "automatically show who would be cut off", the word "stranded"): who
+  loses their way back if a hole closes, always shown: first in this menu, under Mass's Hole picker, in a run's pinned line, and on the hole's line on the
+  map. `whStrWork` is the answer (gates and live holes, no bridges; k-space counts only at a live hole: **a new kind of way between systems must decide
+  whether it counts here**); `whStrRef` your side; `whStrState` its colour and words (red only when it can close now; 0 gray, never green, "known" always said);
+  `whStrSync` writes only its own boxes (`data-wh-strb`) after a draw or a tick: anything that redraws the panel or the menu calls it before it puts the
+  scroll back. Other members with no place are never named; nothing is asked, stored or sent. `stranded_check.py`.
   Build queue 099 (v2026.12.13.2; roadmap/wh-map-look-plan.md, mockup `Claude outputs/wh_map_look_mockup.html`; the owner: "let's plan the UI changes
   with the latest wash+emblem design and queue it.", at the review "3 px, keep outline (Recommended)", "All four as shown (Recommended)"): the map's
   look. `whCardDraw` draws a card: J-space neutral, the class word in its ramp colour (`--wh-c1`..`--wh-c6`, `WH_CLS_INK`, `whClsInk`; C13, Thera,

@@ -1411,7 +1411,7 @@ MUTANTS = [
     ('the scoring time past a wait (081, D8)', "return t >= ahead ? ahead - 1 : t;", "return t;", ('calc',)),
     ('no budget (081)', "if(++calls > HM_PICK.calls || Date.now() - t0 > HM_PICK.ms) return null;", "if(false) return null;", ('calc',)),
     # 082 (Delete this run during a run)
-    ('Delete this run not asked in the pinned line (082)', "\n    + (H.delAsk && H.run && H.delAsk === H.run.id && !pl.done ? hmRunDelAskHtml(H.run) : '') + '</div>';", " + '</div>';", ('runs',)),
+    ('Delete this run not asked in the pinned line (082)', "\n    + (H.delAsk && H.run && H.delAsk === H.run.id && !pl.done ? hmRunDelAskHtml(H.run) : '') + whStrSlotHtml('sign') + '</div>';", " + whStrSlotHtml('sign') + '</div>';", ('runs',)),
     ('the questions below the pinned line, hidden when scrolled (082)', "${hmIconsHtml(pl)}</span>${hmErrHtml()}`\n    + (H.rs ? ", "${hmIconsHtml(pl)}</span>${hmErrHtml()}</div>`\n    + (H.rs ? ", ('runs',)),
     ('Delete this run leaving Start over? up (082)', "{ H.delAsk = H.run && H.run.id; H.rs = false; }", "{ H.delAsk = H.run && H.run.id; }", ('runs',)),
     ('Start over leaving the delete question up (082)', "{ H.rs = true; H.delAsk = null; }", "{ H.rs = true; }", ('runs',)),
