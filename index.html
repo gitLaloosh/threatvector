@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vV9ORpcZWO6E/9mjp0qXnQOQvCXEyzTCnGKDEWXhgg4='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nydOMT0jksyKs/5SefuBesNhvoEf4vHOYN15blvRWZU='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -37904,7 +37904,7 @@ function whSysCardHtml(n){
   return `<div class="sh-pilh">${escapeHtml(whName(n) + (L.length ? ' · ' + shPilCountTxt(L) : ''))}</div><div class="wh-kv">`
     + `${whKvHtml(k ? 'Security' : 'Class', k ? whSecTxt(n) : whClsName(cl) + (whShattered(n) ? ' · shattered' : ''), whShLine(n))}${whKvHtml('Effect', k ? '' : whEff(n))}`
     + `${whKvHtml('Statics', k ? '' : whStcSort(whStcOf(n).codes))}${whKvHtml('Status', [whStLabel(mk.st), mk.tag || ''].filter(Boolean).join(' · '))}${whKvHtml('Locked', mk.lock ? 'can’t be moved or removed' : '')}`
-    + `${whKvHtml('From Home', fh)}${whKvHtml('Holes', holes)}</div>${whBmCardHtml(n)}${whPilsHtml(L)}<div class="sh-pilf">Click for its panel · right-click (hold on a phone) for its menu</div>`;
+    + `${whKvHtml('From Home', fh)}${whKvHtml('Holes', holes)}</div>${whBmCardHtml(n)}${whPilsHtml(L)}<div class="sh-pilf">Click to focus it · right-click (hold on a phone) for its menu</div>`;
 }
 function whLnCardHtml(m){
   const l = m.l, L = m.L, sz = m.sz, how = L.dflt ? `default: ${L.dflt}, counted from when the connection was made ${whAgo(l.t)} ago` : l.life && l.lt ? `set ${whAgo(l.lt)} ago` : '';
