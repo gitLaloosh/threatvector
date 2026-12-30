@@ -114,8 +114,8 @@ The plan: about +1 KB served. Real figures in the pull request.
 
 ## 11. Hand test
 In Command Prompt, in the clone's folder: `tools\handtest\handtest.cmd 113-own-map-recording` (it opens http://localhost:8000 in Chrome); to go back, `tools\handtest\handtest.cmd main`. Log in, with Use my game location, Set my destination in EVE and Track on for your character (your profile, Characters).
-1. Wormholes tab: open a shared test map and put your character on it (the map's panel). Jump a hole: the shared map gets it. Switch to Your map (the map's name, top left): the jump isn't there. Switch back.
-2. Before the jump, turn on Paths to you on Intel's map. Still in the wormhole, with Intel on, open the Intel tab: the whole galaxy at normal brightness (Paths to you greyed, back by itself in k-space), a line saying alerts are paused, Near You greyed (top right), the lamp says Wormhole. The k-space system you came in from says EXIT, with no pin on it.
+1. On Intel's map turn on Paths to you. Then the Wormholes tab: open a shared test map and put your character on it (the map's panel). Jump a hole: the shared map gets it. Switch to Your map (the map's name, top left): the jump isn't there. Switch back.
+2. Still in the wormhole, with Intel on, open the Intel tab: the whole galaxy at normal brightness (Paths to you greyed, back by itself in k-space), a line saying alerts are paused, Near You greyed (top right), the lamp says Wormhole. The k-space system you came in from says EXIT, with no pin on it.
 3. Remove that system from the shared map (right-click it, Remove) and look at Intel again: EXIT is gone. Add it back with + Add, linked to the wormhole you're in.
 4. In Routes, pin a k-space system past your exit, press its arrow and "(Threat Vector's route)". On Intel the map shows that route; the note says new kills aren't read.
 5. Jump back to k-space: Near You, the counts and your pin return at once; "kills: catching up" ends within about a minute, with no burst of alerts.
