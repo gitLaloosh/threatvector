@@ -25,7 +25,8 @@ Checks (the plan's numbers):
      4004 takes the map off Maps with its line;
   6  Your characters (the profile's EVE tab): a Track switch per Local-log character; the login marked, with ×; × and Revoke all ask first,
      Cancel changes nothing, yes revokes at CCP (the refresh token sent to the stand-in revoke) and stops tracking, and a `here` goes without
-     them; EVE's authorized-apps link; a tracked character's jump adds to your own map and, as ops, to the shared map; switched off nothing;
+     them; EVE's authorized-apps link; a tracked character's jump goes, as ops, to the shared map and, with Record jumps on my own map too on (build queue 113;
+     off: own_map_recording_check.py), to your own; switched off nothing;
      two characters never link each other's systems;
   7  access: Add members by exact name with its role (Enter adds; a corporation refused as Admin or Manager, saying why; the new entry picked
      and confirmed); a Manager offered three roles; a click picks, Ctrl+click adds, Shift+click a range, Ctrl+A all, Esc lets go; picked then
@@ -536,7 +537,7 @@ def cases(b):
           f'6: a Track switch per character, the saved one first with its Remove (the trash button, 097: never ×), the Local-log one with Log in; EVE\'s site linked ({ev})')
     pg.click(f'#eveTab [data-sh-trk="{A}"]'); pg.click(f'#eveTab [data-sh-trk="{D}"]'); pg.wait_for_timeout(200)
     pg.evaluate("() => { sh.trkScanAt = 0; return shTrackTick(); }"); pg.wait_for_timeout(200)
-    nj = len(BR.sent)
+    nj = len(BR.sent); pg.evaluate("() => whRecSet(true)")   # 113: your own map records behind a shared one only with this on
     pg.evaluate("([fa, fd, la, ld]) => { __fs.write(fa, la); __fs.write(fd, ld); }", [f_a, f_d, jline(time.time(), 'J100001') if J(pg, 'J100001') else jline(time.time(), pg.evaluate("whName(whTable().ids.filter(whIsJ)[20])")),
                 jline(time.time(), pg.evaluate("whName(whTable().ids.filter(whIsJ)[21])"))])
     pg.evaluate("() => shTrackTick()"); pg.wait_for_timeout(400); live(pg)
@@ -547,7 +548,7 @@ def cases(b):
     own_links = [(l['a'], l['b']) for l in own_after['links']]
     cross = [l for l in links if set(l) & {ja} and set(l) & {jd}]
     check(len(links) == 1 and not cross and any(ja in l for l in links) and not any(jd in l for l in links) and any(ja in l for l in own_links) and any(jd in l for l in own_links),
-          f'6, 107 (G6, D15): a tracked character\'s jump goes to your own map, and to the shared map only for one shared there; never across characters ({links})')
+          f'6, 107 (G6, D15): a tracked character\'s jump goes to your own map (113: its switch on), and to the shared map only for one shared there; never across characters ({links})')
     here = [m for s_, m in BR.sent[nj:] if isinstance(m, dict) and m.get('t') == 'here']
     check(here and [p_['id'] for p_ in here[-1]['pilots']] == [A], f'6, 107: a here goes with the tracked characters shared on the map (not the Local-log-only one) ({here[-1] if here else None})')
     # 092 (D2): what goes out; the login (A) online, logged off, stale; D (Local log only) always unknown. Done in one go, the setting put back,

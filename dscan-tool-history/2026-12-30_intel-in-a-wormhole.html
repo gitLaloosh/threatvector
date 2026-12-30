@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-29 — Intel pauses in a wormhole; jumps go to the map in front</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Intel pauses in a wormhole; jumps go to the map in front</h1>
+<p><span class="tag">Intel</span> <span class="tag">Wormholes</span> 2026-12-30 (UTC) &middot; <code>v2026.12.30.1</code> &middot; build queue 113 (<code>roadmap/own-map-recording-plan.md</code>; mockup <code>Claude outputs/own_map_recording_mockup.html</code>)</p>
+<h2>Why</h2>
+<p>The owner: "instead of refusing to show the map, just turn off the intel specific features while the user is IN j-space", "this just creates more work for a map that you're not even using", "i've caught myself forgetting to switch to the shared map after logging in", and while it was being built: "have it say "exit" while that system is still in the wormhole chain on the map but dont make it look like i'm actually there."</p>
+<h2>What changed</h2>
+<ul>
+<li><strong>In a wormhole</strong> Intel's alerts, Near You, jump counts, Paths to you and new kills pause, with one line saying so and "Wormhole" on the lamp. Channels are still read. The map shows the whole galaxy; your chain's k-space ends say EXIT (amber when a hole on the way is EOL or probably gone) and your pin is on none of them. A drawn route (137) stays and is what the map shows.</li>
+<li><strong>Recording:</strong> with a shared map in front, jumps go only to it. "Record jumps on my own map too" (Wormholes settings, Map) is off at first. A jump the shared map can't take is saved nowhere, and an amber line says why until it's closed.</li>
+<li><strong>Opening:</strong> the page opens on the map that was in front last, connected.</li>
+</ul>
+<h2>How</h2>
+<p><code>itInJ</code> is the one question; <code>itMySys</code> is null while it's true, and 110's "no system of yours" view does the rest. The kill reader stops asking and, back in k-space, reads on from where it stopped, at most 240, as history. Stored: two new keys, <code>tvWhRecOwn</code> and <code>tvWhFront</code>; an older page ignores both and records on your own map again.</p>
+<h2>Checks</h2>
+<p>New: <code>intel_in_wormhole_check.py</code>, <code>own_map_recording_check.py</code>, three cases in <code>intel_bad_connection_check.py</code>. Turned round on purpose: the way in as Intel's system (<code>wormhole_tab_check</code>, <code>system_activity_check</code>, <code>dashless_search_check</code>, <code>intel_map_you_check</code>, <code>wormhole_route_send_check</code>), a tracked jump on your own map (<code>shared_map_check</code>).</p>
+<h2>Lesson for future models</h2>
+<p>None new. The stand-in clock found what reading the code didn't: for the second between leaving the wormhole and the reader's first answer the feed counted as behind, and that word stays for five minutes once said.</p>
+</body>
+</html>

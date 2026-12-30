@@ -16,9 +16,10 @@ shared-form guard; CCP's own J-space table. Checks:
     System Analyzer's system box (since build queue 112 History's, in the tab's head; before, ⚙'s typed system): the map search's list, not the
     browser's datalist, arrows and Enter pick, inside the window at 1440 and 390 px, 44 px rows on a phone, Enter opens that system, the Wormholes tab's + Add / "Add a system here" / Routes pin; the Feed search finds a dashless name, and a
     query with its "-" sees the text as before; pasted Sov / bridge lists and the chat reader unchanged (they keep byLower);
-  * J-space with no known way in: the map box shows only its message (no filter column, canvas, search, zoom or rail) and Near You is hidden,
-    all back once there is a map (the filter column in one column at 1440); the status line names the J-space system, not its
-    ID; Intel's line and the map's message say "You're in J… and where you came in isn't known (link it on the Wormholes tab)"; the Systems
+  * the map table missing (a stand-in): the map box shows only its message (no filter column, canvas, search, zoom or rail) and Near You is hidden,
+    all back once there is a map (the filter column in one column at 1440);
+  * J-space (since build queue 113 the whole galaxy, intel_in_wormhole_check.py): the status line names the J-space system, not its
+    ID; Intel's line says "You're in J…, a wormhole: … paused"; the Systems
     tab's "My location" is the hole itself (build queue 084, D3; the owner: "The hole, Systems tab only (Recommended)");
   * mutants; no page errors.
 """
@@ -166,18 +167,19 @@ def jspace(pg, w):
     out = []
     J = pg.evaluate("() => { const T = whTable(), i = T.names.findIndex(n => /^J\\d{6}$/.test(n)); return [T.ids[i], T.names[i]]; }")
     pg.evaluate("""(j) => { it.set.nearShown = true; window.__glKeep = itGlSys; window.itGlSys = () => j; const S = whState(); window.__whLast = S.last; S.last = j; itMapRefresh(true); itRender(true); }""", J[0]); pg.wait_for_timeout(400)
-    line = f'You’re in {J[1]} and where you came in isn’t known (link it on the Wormholes tab)'
+    I = pg.evaluate("() => [itNoSysWarnHtml(), itStatusLine(), itm.el.querySelector('.it-map-msg').hidden]")
+    if f'You’re in {J[1]}, a wormhole: alerts,' not in I[0] or not I[2]: out.append(f"{w}: Intel's line in J-space, the map still there: {I[0][:200]!r}, {I[2]}")
+    if f' in {J[1]}' not in I[1] or str(J[0]) in I[1]: out.append(f"{w}: the status line names {J[1]}: {I[1][:160]!r}")
+    pg.evaluate("() => { window.__tb = itMapTable; window.itMapTable = () => null; itMapRefresh(true); }"); pg.wait_for_timeout(200)
     R = pg.evaluate("""() => { const fb = itm.el.querySelector('.it-map-fb'), msg = itm.el.querySelector('.it-map-msg'), d = (e) => !e || getComputedStyle(e).display === 'none';
       return {fbHidden: d(fb), rest: [itm.cv, itm.el.querySelector('.it-rp-search'), itm.el.querySelector('.it-map-zoom'), itm.el.querySelector('.it-map-rail')].every(d),
-        ny: d(document.getElementById('itNearCol')), msgShown: !d(msg), msg: msg.hidden ? '' : msg.textContent, warn: itNoSysWarnHtml(), status: itStatusLine()}; }""")
+        ny: d(document.getElementById('itNearCol')), msgShown: !d(msg), msg: msg.hidden ? '' : msg.textContent}; }""")
     if not R['fbHidden']: out.append(f'{w}: the filter column shown with no map')
     if not R['rest'] or not R['ny'] or not R['msgShown']: out.append(f"{w}: no map: the canvas, search, zoom and rail hidden {R['rest']}, Near You hidden {R['ny']}, the message shown {R['msgShown']}")
-    if R['msg'] != line + '.': out.append(f"{w}: the map's message in J-space: {R['msg']!r}")
-    if line + ', so no jumps and no alerts until then.' not in R['warn']: out.append(f"{w}: Intel's line in J-space: {R['warn'][:200]!r}")
-    if f' in {J[1]}' not in R['status'] or str(J[0]) in R['status']: out.append(f"{w}: the status line names {J[1]}: {R['status'][:160]!r}")
+    if R['msg'] != 'The map table is missing from this page.': out.append(f"{w}: the map's message: {R['msg']!r}")
     sa = pg.evaluate("async () => { const s0 = saSet.src; saSet.src = 'me'; const r = await saActSystem(); saSet.src = s0; return r; }")
     if sa != {'id': J[0], 'name': J[1], 'from': 'me'}: out.append(f"{w}: the Systems tab's My location in J-space is the hole (084, D3): {sa}")
-    pg.evaluate("() => { window.itGlSys = window.__glKeep; whState().last = window.__whLast; itMapRefresh(true); itRender(true); }"); pg.wait_for_timeout(500)
+    pg.evaluate("() => { window.itMapTable = window.__tb; window.itGlSys = window.__glKeep; whState().last = window.__whLast; itMapRefresh(true); itRender(true); }"); pg.wait_for_timeout(500)
     B = pg.evaluate("() => { const fb = itm.el.querySelector('.it-map-fb'), bs = fb.querySelector('.it-map-fbtns'); return [itm.box.classList.contains('nomap'), getComputedStyle(fb).display, Number(bs.style.getPropertyValue('--it-flr')), getComputedStyle(itm.cv).display, getComputedStyle(document.getElementById('itNearCol')).display]; }")
     if B[0] or B[1] == 'none' or B[3] == 'none' or B[4] == 'none': out.append(f'{w}: back in k-space the filter column, the map and Near You are shown: {B}')
     if w >= 600 and B[2] < 6: out.append(f'{w}: the filter column\'s rows {B[2]} with the map back (want one column)')

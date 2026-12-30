@@ -47,6 +47,7 @@ globalThis.localStorage = {getItem: k => k in store ? store[k] : null, setItem: 
 Object.defineProperty(globalThis, 'navigator', {value: {onLine: true}, configurable: true});
 function itRender(){} function bgPaint(){} function bgR2Note(){} function withCode(s, c){ return s + ' (' + c + ')'; } function escapeHtml(s){ return String(s); }
 function itClock(t){ return '' + t; } function itAgo(t){ return Math.round((NOW - t) / 1000) + ' s'; } function esiDownNow(){ return false; }
+const inPause = (ms) => (SC.pause || []).some(b => ms >= T0 + b[0] * 60000 && ms < T0 + b[1] * 60000); function itInJ(){ return inPause(NOW); }   // build queue 113: in a wormhole
 const GOT = []; async function itKills(got){ for(const g of got) GOT.push({n: g.rec.sequence_id, at: NOW, history: g.history, up: g.rec.uploaded_at * 1000}); }
 const it = {on: true, gen: 1, names: true, kf: null, kfNote: '', r2stop: null};
 /*PAGE*/
@@ -86,11 +87,12 @@ globalThis.AbortController = class { constructor(){ const L = []; this.signal = 
   let lost = 0; for(let i = Math.max(0, base0 + 1 - (SC.from === undefined ? 240 : SC.from)); i < PUB.length; i++) if(PUB[i] !== null && PUB[i] < END - (SC.tail || 120) * 1000 && !got.has(BASE + i)) lost++;
   const d = GOT.filter(g => g.up > T0 + (SC.after || 120) * 1000).map(g => (g.at - g.up) / 1000).sort((a, b) => a - b), gi = PUB.findIndex(x => x === null);
   let gapS = null; if(gi >= 0 && SC.gaps[0].at > 0){ const ask = LOG.find(x => x.p === `/ephemeral/${BASE + gi}.json`), g = GOT.find(g => g.n > BASE + gi); if(ask && g) gapS = Math.round((g.at - ask.t) / 1000); }
+  const inP = LOG.filter(x => inPause(x.t - 3000) && inPause(x.t)).length, liveP = GOT.filter(g => !g.history && inPause(g.up)).length;   // asked while paused (past an answer under way); its kills counted as new
   const inB = (SC.bad || []).map(b => LOG.filter(x => x.t >= T0 + b.from * 60000 && x.t < T0 + b.to * 60000).length);
   const q = []; if(SC.quiet){ const a = LOG.filter(x => x.st === 404 && x.t > T0 + SC.quiet[0] * 60000 && x.t < T0 + SC.quiet[1] * 60000).map(x => x.t); for(let i = 1; i < a.length; i++) q.push([sec(a[i]) - SC.quiet[0] * 60, Math.round((a[i] - a[i - 1]) / 1000)]); }
   console.log(JSON.stringify({w404: roll(LOG.filter(x => x.st === 404).map(x => x.t)), wMiss: roll(LOG.filter(x => x.st !== 200).map(x => x.t)), head: headAt && sec(headAt), oldNew: GOT.filter(g => !g.history && g.up < T0).length,
     live: GOT.filter(g => !g.history).length, behind, down: downAt && sec(downAt), lost, skipped: it.kf.skipped, seqAt: seqT.map(sec), seqGap: seqT.length > 1 ? Math.round(Math.min(...seqT.slice(1).map((x, i) => x - seqT[i])) / 1000) : 999,
-    p50: +(d[d.length >> 1] || 0).toFixed(1), p95: +(d[Math.floor(d.length * .95)] || 0).toFixed(1), gapS, inB, q, notes: [...notes], reqs: LOG.length}));
+    p50: +(d[d.length >> 1] || 0).toFixed(1), p95: +(d[Math.floor(d.length * .95)] || 0).toFixed(1), gapS, inB, inP, liveP, first: SC.pause ? GOT.filter(g => g.at > T0 + SC.pause[0][1] * 60000).length : 0, q, notes: [...notes], reqs: LOG.length}));
 })();
 '''
 def lift(page):
@@ -117,7 +119,7 @@ def always(r, out, miss=False):
 def R(sc, test, miss=False, lost=0):
     def run(page):
         r = sim(page, sc); out = always(r, [], miss)
-        if r['lost'] != lost: out.append(f"{r['lost']} published kills never read (want {lost})")
+        if lost is not None and r['lost'] != lost: out.append(f"{r['lost']} published kills never read (want {lost})")
         test(r, out); return out
     return run
 def t_start(r, out):
@@ -146,6 +148,11 @@ def t_files(n, head):
         if r['skipped'] != n: out.append(f"{r['skipped']} files read past (want {n})")
         if not r['head'] or r['head'] > head: out.append(f"live after {r['head']} s (want by {head})")
     return f
+def t_pause(r, out):   # 113 (D7, E4): nothing asked while in a wormhole, then read on, its kills as history, and live again
+    if r['inP']: out.append(f"{r['inP']} requests while paused in a wormhole")
+    if r['liveP']: out.append(f"{r['liveP']} kills from while you were in the wormhole counted as new (they set off alerts)")
+    if r['behind'] or r['down'] or r['notes']: out.append(f"called behind for {r['behind']} s, down {r['down']}, notes {r['notes']}")
+    if not r['live']: out.append('no kill counted as new afterwards')
 def none(r, out): pass
 C = {
     'a start, 15 kills a minute, sequence.json 40 behind': R({'minutes': 8, 'rate': 15, 'lag': 40}, t_start),
@@ -153,6 +160,9 @@ C = {
     'a start on a slow night': R({'minutes': 12, 'rate': 2, 'lag': 0}, none),
     'a steady half hour': R({'minutes': 30, 'rate': 12, 'lag': 10}, t_steady),
     '25 numbers missing in a row': R({'minutes': 8, 'rate': 12, 'lag': 10, 'gaps': [{'at': -8, 'len': 25}]}, none),
+    'five minutes in a wormhole': R({'minutes': 16, 'rate': 12, 'lag': 10, 'pause': [[4, 9]]}, t_pause),
+    'in and out of a wormhole every 30 s': R({'minutes': 14, 'rate': 12, 'lag': 10, 'pause': [[4, 4.5], [5, 5.5], [6, 6.5], [7, 7.5]]}, t_pause),
+    '40 minutes in a wormhole, only the last 240 read': R({'minutes': 56, 'rate': 12, 'lag': 10, 'pause': [[4, 44]], 'tail': 600}, lambda r, out: t_pause(r, out) or (230 <= r['first'] <= 400 or out.append(f"{r['first']} kills read after it (want about the last 240 and the new ones)")), lost=None),
     'a quiet spell': R({'minutes': 18, 'rate': 12, 'lag': 10, 'quiet': [2, 15], 'tail': 180}, t_quiet),
     'a gap at the live end': R({'minutes': 12, 'rate': 12, 'lag': 10, 'gaps': [{'at': 3, 'len': 3}]}, t_gap),
     'a gap, then the connection drops': R({'minutes': 20, 'rate': 12, 'lag': 10, 'gaps': [{'at': 2, 'len': 3}], 'bad': [{'from': 3.4, 'to': 5, 'kind': 'net'}]}, none),
@@ -170,6 +180,9 @@ MUT1 = [
     ('the read-back past sequence.json\'s number', 'a start on a slow night', 'Math.min(IT_KILL_PER_TICK_BACK, kf.target - from + 1)', 'IT_KILL_PER_TICK_BACK'),
     ('kills still caught up on counted as new', 'a start, 15 kills a minute, sequence.json 40 behind', 'got.push({rec, history: !kf.head})', 'got.push({rec, history: false})'),
     ('live at sequence.json\'s number', 'a start, 4 kills a minute, sequence.json 30 behind', 'const mw = itR2MissWait(); if(mw){ kf.waitUntil = Date.now() + mw; break; }   // 101: any read may find nothing', 'kf.head = true; const mw = itR2MissWait(); if(mw){ kf.waitUntil = Date.now() + mw; break; }'),
+    ('the kill reader running in a wormhole (113)', 'five minutes in a wormhole', 'if(itInJ()){ if(!kf.paused){ kf.paused = true; bgPaint(); } return; }', ''),
+    ('kills from the wormhole counted as new (113)', 'five minutes in a wormhole', 'kf.paused = false; kf.head = false; kf.lastGot = Date.now(); kf.stuckAt = 0;', 'kf.paused = false; kf.lastGot = Date.now(); kf.stuckAt = 0;'),
+    ('everything since read, not the last 240 (113)', '40 minutes in a wormhole, only the last 240 read', 'if(gen !== it.gen) return;\n      if(s + 1 - IT_KILL_BACK > kf.seq) kf.seq = s + 1 - IT_KILL_BACK;\n      kf.paused', 'if(gen !== it.gen) return;\n      kf.paused'),
     ('the count not checked inside a batch', '25 numbers missing in a row', 'if(path !== IT_R2_SEQ && itR2MissWait()) return IT_R2_HALT;', ''),
     ('failed reads not counted', '20 unreadable files in a row', 'catch(e){ itR2Miss.push(Date.now());', 'catch(e){'),
     ('a whole batch sent again into a dead connection', 'it hangs during the read-back', 'one = itR2FailAt > itR2ReadAt && !kf.skipMode;', 'one = false;'),
