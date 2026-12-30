@@ -22,7 +22,7 @@ arrow; mockup v4 approved as is, 2026-11-03). Runs intel_check.py's start (its m
   * the beacon: on the first draw and on a jump, over within 2 s, nothing left running (no animation frame asked for after it,
     its canvas clear), the map itself drawn at most twice meanwhile; none for a jump made while another tab was in front, none
     while the page is hidden, none at all with reduced motion;
-  * your system unknown: no crosshair, no arrow;
+  * your system unknown: no crosshair, no arrow; since build queue 113 the whole galaxy, no message;
   * a phone (390 px, touch): the four corner buttons 44 px, a press on a system shows its light-years;
   * no page errors.
 v2026.11.04.1 is the first page that passes (v2026.11.02.4 has no positions, no crosshair, no pin).
@@ -149,7 +149,7 @@ _tail = r'''
     # ---- your system unknown ----
     pg.evaluate("() => { it.me.sys = 'Nowhere Known'; itMapRefresh(true); }"); tick(pg, 300)
     un = pg.evaluate("() => [document.querySelector('[data-im-z=\"me\"]').hidden, itm.you.hidden, itm.el.querySelector('.it-map-msg').hidden]")
-    check(un == [True, True, False], f'your system unknown: no crosshair, no arrow, the map\'s message instead {un}')
+    check(un == [True, True, True] and pg.evaluate('itMapYou()') == -1, f'your system unknown: no crosshair, no arrow, no pin; the whole galaxy, no message {un}')
     pg.evaluate("() => { it.me.sys = '8WA-Z6'; itMapRefresh(true); }"); tick(pg, 300)
     check(not errs, f'no page errors {errs[:3]}')
     # ---- reduced motion: no beacon ever ----

@@ -459,7 +459,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   - **Where you are:** `itMySys` as ever; `itGlSys` (EVE's answer) counts while `itGlTab()`: Intel on, or the Intel or Wormholes tab in front here.
     The reader asks for it then too (`chTrkMapTab`, `map` in each tab's presence), so a hole jump seen with only the Intel tab open goes to your own
     Wormholes map (the owner: "oh. ok well that's the desired result").
-  - **No system of yours** (`itMapNoYou`, kept as `itm.noYou`; Intel off only): the whole galaxy, laid out for `IT_OFF_CENTER`, which must never read
+  - **No system of yours** (`itMapNoYou`, kept as `itm.noYou`; since 113 with Intel on too): the whole galaxy, laid out for `IT_OFF_CENTER`, which must never read
     as you: anything about *you* on the map asks `itMapYou()` (-1 then), never `itm.home`. `itNoSysWhy` says why and whether the EVE settings help.
   - **Greyed controls** (`itOffNeed(k)`: 'intel' / 'loc' / ''; `aria-disabled`, so they stay pressable): a press opens `itMp`, the filters' settings
     panel, with what it needs and one button (`itOffNeedHtml`, `itOffGo`). Saved filters wait: the map reads `itMapEf()`, the stack without
@@ -741,8 +741,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   takes every reading of your system (the Local log in `itTick` and the scan, EVE location in `itGameLoc`): newer wins; a change with a wormhole system
   on either side links it to the last system recorded (the owner), unless EVE's answer says you're docked (a clone jump, a pod death); entering J-space
   switches Intel → Wormholes (only from Intel; elsewhere `data-s="in"` on the button), leaving switches back. EVE location is also read while this tab is
-  in front with Intel off (`whLocOn`, D19; since 105 read by the one reader, `chLiveGlHere`). In a hole Intel counts from your chain's k-space entrance (`whIntelSys` in `itMySys`, D14;
-  never inside the Intel example). `INTEL_WH` (its own block after the INTEL TABLES, written only by `tools/jump_table_update.py` from CCP's SDE:
+  in front with Intel off (`whLocOn`, D19; since 105 read by the one reader, `chLiveGlHere`). In a hole Intel pauses (113, below; 048's D14 counted
+  from your chain's k-space entrance). `INTEL_WH` (its own block after the INTEL TABLES, written only by `tools/jump_table_update.py` from CCP's SDE:
   names, class from the system / constellation / region, effect from mapSecondarySuns): `whTable`. The map (`whPaint` compares a key, LESSON #120;
   `whDraw` on interactions), its corner buttons the Intel map's (D33), the System panel (`whSumHtml`), + Add (`itWhTyOrCls`, `itWhOptHtml`), "Add a system here" on right-click.
   Phones: the More menu (`tm*`, D21). `wormhole_tab_check.py`.
@@ -804,6 +804,13 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   sent through the chain; `itMapEnds` draws the destination, ENTRANCE and EXIT, `itMapHoles` the dots. Intel draws before the Wormholes part of the script has run: ask `itInJ()`, not `whInJ()`.
   **Holes at their end are always said** (the owner: "we should always identify connections that are EOL or likely gone."): `whHoleMark(l)` ('eol': 4 hours or less, 'gone') is the
   one test; anything new that shows or crosses a connection says it. `wormhole_route_send_check.py`.
+  Build queue 113 (v2026.12.30.1; roadmap/own-map-recording-plan.md, mockup `Claude outputs/own_map_recording_mockup.html`; the owner: "just turn off the intel
+  specific features while the user is IN j-space"): `itInJ()` is the one question "is Intel paused?" (never in the example's sandbox, nor once You became another
+  character not read yet). In a wormhole `itMySys()` is null: no alerts, Near You, jump counts, Paths to you or kill reads (`kf.paused`; read on afterwards as
+  history), reports still come; the map is 110's galaxy with an EXIT tag on each k-space end of the chain in front (`itMapExits`; never the pin), or the drawn
+  route when there is one (`itMapStartSet`). Anything new that counts from you works with no system of yours. **Recording:** with a shared map in front jumps go
+  only to it unless "Record jumps on my own map too" is on (`tvWhRecOwn`, off by default); one it can't take is saved nowhere and `shMiss` says why. The page
+  opens on the last map in front (`tvWhFront`, `shFrontOpen`). `intel_in_wormhole_check.py`, `own_map_recording_check.py`.
   Build queue 063 (the owner: "Only one Home: setting Home on a system clears it from the other, with a line saying so."): one Home (`whHomes`). Setting
   it clears the rest (`whHomeOthersOff`, `whHomeLine`); an import never replaces yours (`whChainMerge`: "do not overwrite the existing home."); two or
   more (saved by an older page, or a shared chain's taken while you had none) are settled by `whHomeOne`: the fewest jumps from where you are by the
@@ -945,7 +952,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   - **Kept apart:** one state in front (`whS`); `shSwitch` swaps it whole, your own map aside in `sh.aside`. The four save functions (`whSave`,
     `whMkSave`, `whSgSave`, `whEndSave`) write your own map's keys only while it's in front; with a shared map in front they call `shEdited`,
     which diffs the wire copy (`shToWire`, `shDiff`) into the server's ops, or, read-only (offline or a Viewer, `shRo`), puts the map back with
-    one line. Your jumps and Intel's way in always go to your own map (`shOnOwn`, from `whSeen` and `whEntry`). Each shared map's copy is
+    one line. Since 113 your own map gets no jump while a shared one is in front, unless its switch is on (`shOwnOff`; `shOnOwn` writes it). Each shared map's copy is
     `tvWhSh:<id>`; your maps `tvWhShList` (`left`: maps you left, not offered again until their link is opened); `tvWhTrack` the Track switches.
   - **The server:** only `SH_HOSTS` (the test Worker for http://localhost:8000, the live one for threatvector.space; neutral workers.dev names:
     never an address with a person's name in the repo). Every request through `shFetch` (that host, no cookies or referrer), called only from
@@ -1017,8 +1024,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   map's Hide all routes moves over for the house. `intel_home_check.py`.
 - **Kills and losses in the system** (v2026.11.02.3, Project doc roadmap/system-activity-plan.md): one zKillboard request per
   system an hour (`/kills/systemID/<id>/pastSeconds/259200/`), then killmails from ESI newest first to the window or
-  `SA_ACT_KM_MAX` (300). The system: an Intel Assess's, else ⚙ (`saSet`, localStorage dscanSaSet): your location (`saMySys`: in a wormhole the hole itself, build queue 084, D3; Intel keeps
-  its k-space way in) or a typed system, wormhole systems too since 084 (SYS-03). Every group, corporation, pilot and hull counts its own kills (once, whole value) and losses; NPCs
+  `SA_ACT_KM_MAX` (300). The system: an Intel Assess's, else ⚙ (`saSet`, localStorage dscanSaSet): your location (`saMySys`: in a wormhole the hole itself, build queue 084, D3; Intel has
+  no system of yours there, 113) or a typed system, wormhole systems too since 084 (SYS-03). Every group, corporation, pilot and hull counts its own kills (once, whole value) and losses; NPCs
   count for nobody; folds show none. Numbers that link out use `zkLinkHtml(url, what, text)`; inside a button they are text only.
   `system_activity_check.py`.
 - **Ships on Scan** (v2026.11.02.2, Project doc roadmap/scan-rail-plan.md): the D-Scan's hulls in a rail left of Local's results

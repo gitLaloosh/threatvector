@@ -774,7 +774,13 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
   statics in the page's statics list above; Wanderer's own static flag isn't read. Two types the page knows from CCP (R327, O753) aren't in
   Wanderer's file and appear on no row. The row lit is the system in focus: a J-space system by its class, a k-space system by its security
   (0.5 up highsec, 0.1-0.4 lowsec, else nullsec), a system in Pochven's region as Pochven. Nothing is kept.
-- **Intel in a hole:** jumps are counted from your chain's nearest k-space system (where you came in), since there are no gates to count from.
+- **Intel in a hole** (build queue 113): paused. There are no gates to count from, so there are no jump counts, no Near You and no alerts, whatever your
+  chain says about where you came in; new kills aren't read either (none would be in range), and once you're back in k-space the reader goes on from
+  where it stopped, at most the last 240, listed without an alert. Your intel channels are still read and their reports stay on the map. The map shows the whole galaxy, with
+  EXIT on every k-space system the wormhole map in front leads to; with a route drawn, it shows the route.
+- **Where a jump is recorded** (build queue 113): on the map in front. With a shared map in front your own map gets nothing, unless "Record jumps on my own map
+  too" is on (Wormholes settings; off at first; tvWhRecOwn). A jump the shared map can't take (offline, a Viewer, Track off, a character not shown
+  there) is saved nowhere and a line says so. The page opens on the map that was in front last (tvWhFront), and connects to it, when a character is saved in this browser.
 - **Kept:** in this browser only (tvWhChain), until you remove it; nothing expires.
 - **The system menu** (v2026.11.15.2, build queue 051): a status (Home, Friendly, Looking for, Warning, Target, Dangerous) drawn as the box's
   border, a tag of up to 8 characters, and Lock: a locked system keeps its place (a drag, alone or in a group, and Rearrange leave it) and can't be
@@ -921,4 +927,4 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
   game, its ship type; a Viewer's position isn't taken. A logged-off character's last place goes only with the map's own switch on. The server
   sends who's on and where pilots are in character-id order, and pilots at most every 5 seconds, so a member's characters don't arrive as one
   group, but they still connect and leave together, so other members may guess they belong to one person. A tracked character's jumps go to
-  your own map and to the shared map in front when that character is on it.
+  the shared map in front when that character is on it, and to your own map while that is in front or records too.

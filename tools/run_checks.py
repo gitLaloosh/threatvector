@@ -82,6 +82,8 @@ AREAS = {
     'map_kill_counts_check': ['intel', 'layout'],   # 066: the map labels' kill counts by who died, the hover, the legend, the map key
     'system_boxes_check': ['intel', 'layout'],   # 066: the five system boxes show the map search's list; a pick fills the box
     'wormhole_routes_check': ['intel', 'layout'],   # 062
+    'intel_in_wormhole_check': ['intel', 'layout'],   # 113: Intel paused in a wormhole, the exits, alerts, back again
+    'own_map_recording_check': ['intel', 'layout'],   # 113: where jumps are recorded, the line about one that isn't, the map the page opens on
     'wormhole_route_send_check': ['intel', 'layout'],   # 137: a destination through the chain, drawn routes that follow you, holes at their end
     'dossier_fights_check': ['pilot', 'system'], 'intel_probe_check': ['intel'],   # 049
     'group_analyzer_check': ['group', 'pilot', 'system'],   # 075: the Group Analyzer (its Fleet tab origin, the Pilot and Fit Analyzer handoffs)

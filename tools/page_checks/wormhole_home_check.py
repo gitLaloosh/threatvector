@@ -170,7 +170,7 @@ MUTANTS = [
     ('an imported Home over yours', "const x = mine && x0.st === 'home' ? {...x0, st: ''} : x0;", "const x = x0;", ('import',)),
     ('a chain\'s Homes not settled after Add', "const hm = whHomeOne();   // 063: a chain", "const hm = '';   // 063: a chain", ('import',)),
     ('two saved settled by ID, not by distance', "if(d >= 0 && (best < 0 || d < best)){ best = d; keep = n; }", "if(false){ }", ('saved',)),
-    ('two saved never settled', "  const hm = whHomeOne(); if(hm) whMsg(hm, true);", "  const hm = '';", ('saved',)),
+    ('two saved never settled', "  const hm = off ? '' : whHomeOne(); if(hm) whMsg(hm, true);", "  const hm = '';", ('saved',)),
     ('names never from the table', "  const T = itMapTable(); if(!T) return undefined;", "  return undefined;", ('names',)),   # 065a: itSecTab no longer tests secT
 ]
 

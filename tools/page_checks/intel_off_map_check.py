@@ -210,7 +210,7 @@ with sync_playwright() as p:
         ('the gear never amber', case1, "${itOnHtml(itSetupDue(), 'due')}", ""),
         ('the gear amber with Intel set up', case3, "!it.on && !it.other && (!itReady() || it.perm === 'prompt'); }", "!it.on && !it.other; }"),
         ('a greyed filter that toggles', case1, "{ const need = itOffNeed(k); if(need){ itMpOpen(itMpShown() && itMp.need && itMp.k === k ? '' : k, true, need); return; } }", ""),
-        ('a saved filter that needs Intel applied', case2, "const s = itMapSt(); if(it.on) return s;", "const s = itMapSt(); return s;"),
+        ('a saved filter that needs Intel applied', case2, "const s = itMapSt(); if(it.on && !itm.noYou) return s;", "const s = itMapSt(); return s;"),
         ('the stand-in read as you', case1, "function itMapYou(){ return itm.noYou ? -1 : itm.home; }", "function itMapYou(){ return itm.home; }"),
         ("the settings not redrawn after a press in them", case3, "function itPopBusy(a){ return !!a.closest('.it-pop') && (it.on || ", "function itPopBusy(a){ return !!a.closest('.it-pop') && (true || "),
         ('the settings left open when Intel starts', case3, "it.kf = itKfNew(); it.kfNote = '';", "it.kf = itKfNew(); it.kfNote = ''; setTimeout(() => { it.pop = true; itRender(true); }, 0);"),

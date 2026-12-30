@@ -16,7 +16,7 @@ and far from E; Y one gate from T. Checks, at 1440 px and, where it differs, 390
   guard   no login, no permission, the switch off, logged off (then Retry), 401 and 403: Intel's notes, on the Wormholes map; nothing sent
   drawn   a drawn route one jump shorter after each jump, inside the chain too, gone on arrival with Wormholes in front, Hide all routes with it;
           the destination's tag counts down; ENTRANCE and EXIT with dots between them from k-space; an unchanged redraw searches nothing
-  hover   in a wormhole Intel's hover names where its jumps count from and gives the real way (S12)
+  hover   in a wormhole Intel's hover gives the real way and counts nothing (S12, 113)
   old     a hole at its end of life or past its time: Routes' row and square, the Connections list, the line over the send items, the note, the dots and
           EXIT in amber; a fresh one: none of them (S10)
   phone   44 px, the menu inside the map, no sideways scroll
@@ -40,7 +40,7 @@ SEED = r"""() => { const T = whTable(), g = itGraphGet(), M = itMapTable();
   const J = (c, n) => T.ids.filter((id, i) => T.cls[i] === c && /^J\d{6}$/.test(T.names[i]))[n], A = J('3', 4), B = J('5', 4), C = J('2', 4), id = (i) => g.ids[i];
   const S = {E: id(E), X: id(X), T: id(T4), Y: id(Y), P: id(P), A, B, C};
   const N = new Map(Object.entries({E: 'Mk Entry', X: 'Mk Exit', T: 'Mk Target', Y: 'Mk Other', P: 'Mk Start'}).map(([k, v]) => [S[k], v])); const nm0 = itSysName; itSysName = (i) => N.get(i) || nm0(i);
-  itMySys = () => whInJ() ? whEntry() : whS.last;   // your system on Intel's map, without a Local log
+  itMySys = () => whInJ() ? null : whS.last;   // your system on Intel's map, without a Local log
   whSpace = () => {};   // the tabs stay where the case puts them
   window.__t = Date.now() - 3600e3; window.go = (x) => { window.__t += 60e3; whSeen(x, window.__t, false); live(); itMapRefresh(); };
   window.SENT = []; window.ANS = 204;
@@ -200,10 +200,9 @@ def cases(b, html, parts=ALL, phone=False):
         ev("() => { whS.lastT = 0; whS.last = S.A; live(); itMapRefresh(true); }"); wh(pg)
     if 'hover' in parts:
         intel(pg); ev("() => itMapTip(itGraphGet().at.get(S.T), 50, 50)"); t = ev("() => itm.tip.innerText.replace(/\\s+/g, ' ')")
-        n = ev("() => itm.D[itGraphGet().at.get(S.T)]")
-        if f'{n} jumps from Mk Entry' not in t or 'from you: 2 holes, out at Mk Exit, then 4 jumps by gate' not in t or 'press to keep this route' not in t: bad(f'the hover in a wormhole: {t!r}')
+        if ' from Mk Entry' in t or ' LY' in t or 'from you: 2 holes, out at Mk Exit, then 4 jumps by gate' not in t or 'press to keep this route' not in t: bad(f'the hover in a wormhole: {t!r}')
         ev("() => itMapTip(itGraphGet().at.get(S.E), 50, 50)"); t = ev("() => itm.tip.innerText.replace(/\\s+/g, ' ')")
-        if 'your way into the wormhole' not in t or 'you are here' in t: bad(f'the hover over the way in: {t!r}')
+        if 'an exit of your chain' not in t or 'you are here' in t: bad(f'the hover over the way in: {t!r}')
         ev("() => itMapTip(itGraphGet().at.get(S.X), 50, 50)"); t = ev("() => itm.tip.innerText.replace(/\\s+/g, ' ')")
         if 'right-click: send' in t or 'By wormhole only' not in t and 'by wormhole only' not in t: bad(f'the hover offers no send by wormhole only: {t!r}')
         ev("() => itMapTip(-1)"); wh(pg)
@@ -251,11 +250,11 @@ MUTANTS = [
     ('the note\'s buttons dead on Wormholes', "    if(itRpClick(ev)) return;   // 137", "    // 137", ('guard',)),
     ('a move clears the drawn routes', "if(moved && !noYou && !itInJ()) itMapDrop(g.ids[home]); }", "if(moved) itm.pinned.clear(); }", ('drawn',)),
     ('arrival seen only on Intel', "  itMapDrop(id);   // 137 (S7): there", "  // 137 (S7): there", ('drawn',)),
-    ('the way to the entrance only drawn', "itm.via.add(t); if(", "if(", ('drawn',)),
+    ('the way to the entrance only drawn', "itm.via.add(t); itm.fit = itInJ();", "", ('drawn',)),
     ('a search a route', "const was = R.finds.get(from); if(was && was.key === key) return was;", "", ('drawn',)),
     ('no dots', "c.stroke(); itMapHoles(c, i, F, X, Y);", "c.stroke();", ('drawn',)),
     ('holes left out of the count', "n = W ? W.hops.length : itMapRoute(i).length;", "n = itMapRoute(i, F).length;", ('drawn',)),
-    ('the hover not naming its start', "`${whNum(d, 'jump')} from ${from}`", "whNum(d, 'jump')", ('hover',)),
+    ('the hover over an exit says nothing', "(exit ? 'an exit of your chain' : '')", "''", ('hover',)),
     ('no real way in the hover', "h += itMapWayTipHtml(ids[i], way);", "", ('hover',)),
     ('past its time not marked', "return L.over || L.stale ? 'gone' :", "return L.stale ? 'gone' :", ('old',)),
     ('only a stored EOL marked', "L.hrs !== null && L.hrs <= WH_LIFE_H.eol ? 'eol' : '';", "l.life === 'eol' ? 'eol' : '';", ('old',)),

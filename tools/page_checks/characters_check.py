@@ -367,7 +367,7 @@ CASES = [
                                ("  st.away = () => { const r = st.opener", "  st.away = () => { ctxMenuClose(false); const r = st.opener")]),
     ('10c the limit said before EVE', c10c, [("  if((!c || !chOf(c.id)) && chList().length >= CH_MAX) return chFullHtml(c);", "  if(false) return chFullHtml(c);")]),
     ('10d other menus unchanged', c10d, [("function ctxMenuToolsHtml(o){ return o.tools ?", "function ctxMenuToolsHtml(o){ o.tools = o.tools || [{label: 'x', ico: 'list'}]; return o.tools ?")]),
-    ('11 the shared map reconnects', c11, [("  try{ const m = shFront(); if(m && m.ws){ shClose(m); sh.auth = null; shConnect(m); } }catch(e){ }", "")]),
+    ('11 the shared map reconnects', c11, [("  try{ const m = shFront(); if(m && (m.ws || m.why === 'login')){ shClose(m); sh.auth = null; shConnect(m); } }catch(e){ }", "")]),
     ('12 a reload', c12, [("if(c && c.st === 'login') sso.lost = true; else if(c){ sso.who", "if(c && c.st === 'login') sso.lost = true; else if(false && c){ sso.who")]),
     ('14 the map login waits for the return', c14, [("  if(sso.retP) await sso.retP.catch(() => {});\n  if(ch.migP) await ch.migP;\n  const key = chList()", "  const key = chList()")]),
 ]

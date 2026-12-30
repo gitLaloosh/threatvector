@@ -1,7 +1,7 @@
 """The Wormholes tab, part 1 (build queue 048; Project doc roadmap/wormhole-mapping-plan.md "Build in parts" 1; mockup
 Claude outputs/wormholes_tab_mockup.html). The owner: "1. own wormholes tab, 2. yes as you suggest, 3. right after intel", "add a "BETA" tag
 on the wormholes tab", and at the build review: a connection comes from your last recorded system ("which hole you came through comes from your
-last recorded location"), "yes, skip system changes that land you docked", Intel counting from where you came in (D14), the tab reading EVE
+last recorded location"), "yes, skip system changes that land you docked", Intel counting from where you came in (D14; replaced by 113), the tab reading EVE
 location on its own while it's in front (D19), the three later panels saying so.
 
 Made-up Intel (intel_check.py's folder and stand-ins), CCP's wormhole system names from the page's own table (INTEL_WH). Checks:
@@ -9,7 +9,7 @@ Made-up Intel (intel_check.py's folder and stand-ins), CCP's wormhole system nam
   * the tab right after Intel, named Wormholes, with no Beta tag since build queue 072; one tab row at 1440 and 390 px;
   * a scripted path from the Local log (k → J1 → J2 → J1 → k2, after a k → k jump): the right systems and connections, a k → k jump records
     nothing; entering J-space from Intel switches to Wormholes, from Pilot Analyzer only marks the button, leaving goes back to Intel;
-  * D14: in J-space Intel's system is the k-space entrance and the map says so;
+  * in J-space Intel has no system of yours (since build queue 113; 048's D14 counted from the way in) and the map says so;
   * EVE location (a stand-in answer through the reader, chTrkRead, since 105): a docked answer adds no connection, an undocked one does; read with Intel off while the
     tab is in front, not while it isn't;
   * the System panel: CCP's class, a k-space name in its security colour, statics chips coloured by where they lead (C5 amber, HS green, K162
@@ -83,7 +83,7 @@ def cases(b, html, parts=('table', 'path', 'loc', 'panel', 'add', 'map', 'phone'
         if pg.evaluate("whTabNow()") != 'wh': out.append('entering J-space from Intel should switch to Wormholes')
         jump(pg, J[1], t + 3); jump(pg, J[0], t + 4)
         d14 = pg.evaluate("[itMySys(), itMapCtx()]")
-        if d14[0] != SYSID['1DQ1-A'] or 'counted from 1DQ1-A' not in d14[1]: out.append(f'D14: in J-space Intel counts from the entrance: {d14}')
+        if d14[0] is not None or f"you're in {J[0]}, a wormhole: no jumps are counted" not in d14[1]: out.append(f'in J-space Intel has no system of yours: {d14}')
         pg.click('#tabBtnPilot'); pg.wait_for_timeout(200)
         jump(pg, 'T5ZI-S', t + 5)   # out to another k-space system, from Pilot Analyzer: no switch
         if pg.evaluate("whTabNow()") != 'pilot': out.append('leaving J-space from Pilot Analyzer should not switch')
@@ -193,7 +193,7 @@ MUTANTS = [
     ('switching from a non-Intel tab', "  if(kind === 'j' && t === 'intel') switchTab('wh');", "  if(kind === 'j') switchTab('wh');", ('path',)),
     ('a k → k jump recorded', "  if(prev !== null && (j || jp) && !docked){", "  if(prev !== null && !docked){", ('path',)),
     ('docked counted as a hole', "whSeen(e.sys, e.seen, e.docked, id, e.cut);", "whSeen(e.sys, e.seen, false, id, e.cut);", ('path', 'loc')),   # 063: the reading's pilot; 105: the reader's reading (chLiveApply)
-    ('Intel in J-space not counting from the entrance (D14)', "function whIntelSys(){ if(itWhAside || !whS || !whInJ()) return undefined;", "function whIntelSys(){ return undefined;", ('path',)),
+    ('Intel in J-space counting from somewhere', "function itMySys(){ return itInJ() ? null : ", "function itMySys(){ return itInJ() ? 30002187 : ", ('path',)),
     ('statics coloured by the system, not where they lead', "  const k = whStcKind(code), [sh, long]", "  const k = WH_BAND[whCls(whFocus())] || 'x', [sh, long]", ('path', 'panel')),
     ('location read while another tab is in front', "function chTrkWhTab(){ try{ return !ssoOnHidden() && whTabNow() === 'wh'; }", "function chTrkWhTab(){ try{ return !ssoOnHidden(); }", ('path', 'loc')),   # 105: the reader asks while the Wormholes tab is in front (chTrkWhTab)
 ]

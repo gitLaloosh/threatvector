@@ -53,6 +53,8 @@
   "wormhole_menu_check": 900,
   "wormhole_remove_check": 900,
   "wormhole_route_send_check": 600,
+  "intel_in_wormhole_check": 1200,
+  "own_map_recording_check": 900,
   "wormhole_share_check": 900,
   "wormhole_sig_check": 900,
   "wormhole_sigs_check": 900,

@@ -21,8 +21,8 @@ Everything expected is worked out here from those killmails. Checks:
   * settings kept across a reload, old saves get the defaults, Off: no request and no lines; the small-gang Pilots rows;
   * 390 px: nothing off the page, the links 44 px tall; the settings' close button top right, Esc, the focus back on ⚙;
   * J-space (build queue 084, roadmap/systems-jspace-plan.md D3; the owner: "The hole, Systems tab only (Recommended)"): in a hole with a known
-    way in, the hole's own kills (its ID asked of zKillboard) while Intel keeps the k-space way in (itMySys); a hole with no known way in
-    still is the location (Intel keeps its line); out of J-space saMySys is itMySys; CARD_INFO sysan's Local line; mutants (DS_FAST=1
+    way in, the hole's own kills (its ID asked of zKillboard) while Intel has no system of yours (itMySys null, since build queue 113); a hole with no known
+    way in the same (Intel says it's a wormhole); out of J-space saMySys is itMySys; CARD_INFO sysan's Local line; mutants (DS_FAST=1
     skips them). A J-space name typed, its suggestions and SYS-03 are the System Dossier's box's now (system_dossier_check.py).
 v2026.11.02.2 fails (no line).
 """
@@ -139,20 +139,20 @@ def jspace(b, html, jerrs):
     JID, JNM = pg.evaluate(JTAB)
     if not JK: JK.extend(mk(0.5 + 3 * j, crts[j % 7], 'Ferox', [pat(void[j % 5], 'Vedmak', True)], 2_000_000, JID) for j in reversed(range(4)))
     ZLISTS[JID] = JK; E = expected(24, JK)
-    # in a hole, the way in known (a made-up link from the hole to 1DQ1-A): the hole's own kills; Intel keeps the way in
+    # in a hole, the way in known (a made-up link from the hole to 1DQ1-A): the hole's own kills; Intel has no system of yours (113)
     pg.evaluate("""([j, k]) => { it.on = true; it.me = {sys: '1DQ1-A'}; const S = whState(); S.last = j; const t = Date.now();
       S.st.links.push({a: j, b: k, t, u: t, seen: t, sig: '', type: '', life: '', mass: '', size: ''}); }""", [JID, SYS])
     SYSCALLS.clear(); analyze(pg); S = pg.evaluate(SUM)
     if not (S and S['id'] == JID and S['from'] == 'me' and S['kills'] == E['kills']): out.append(f"in a hole: the rows count the hole {S!r} (want {JID}, {E['kills']} kills)")
     if not (len(SYSCALLS) == 1 and f'/kills/systemID/{JID}/' in SYSCALLS[0]): out.append(f"in a hole: one request for the hole's ID {SYSCALLS}")
     r = pg.evaluate("() => [itMySys(), saMySys()]")
-    if r != [SYS, JID]: out.append(f"in a hole: Intel keeps its way in (itMySys), the Systems tab the hole {r} (want {[SYS, JID]})")
+    if r != [None, JID]: out.append(f"in a hole: no system of yours for Intel (itMySys), the Systems tab the hole {r} (want {[None, JID]})")
     gear(pg); L = pg.evaluate("() => [!!document.querySelector('#saPop input[name=saSrc], #saPop [data-sa-set=typed]'), document.querySelector('#saPop').textContent]")
     if L[0] or 'where you are' not in L[1]: out.append(f'112: ⚙ has no System part, and says the rows count where you are {L}')
     # the way in not known: still the hole here; Intel keeps its line
     pg.evaluate("(j) => { const S = whState(); S.st.links = S.st.links.filter(l => l.a !== j && l.b !== j); }", JID)
     r = pg.evaluate("async () => [await saActSystem(), itMySys(), itNoSysJ()]")
-    if r[0] != {'id': JID, 'name': JNM, 'from': 'me'} or r[1] is not None or 'where you came in' not in r[2]:
+    if r[0] != {'id': JID, 'name': JNM, 'from': 'me'} or r[1] is not None or 'a wormhole' not in r[2]:
         out.append(f'in a hole, way in unknown: the Systems tab {r[0]}, Intel {r[1]} with its line {r[2][:60]!r}')
     # out of J-space: the Systems tab follows Intel
     r = pg.evaluate("(k) => { whState().last = k; return [saMySys(), itMySys()]; }", SYS)
