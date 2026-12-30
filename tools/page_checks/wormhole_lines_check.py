@@ -94,6 +94,9 @@ def menu_cases(pg, S, w, touch, out):
           M.cam = c0; whDraw(); return [Math.abs(b2.right - m.right) < 12, m.top >= t.bottom, m.bottom <= b2.bottom + 1, x < m.left - 20 || x > m.right + 20]; }"""
         r = [ev(SIDE, [S[1], S[2], f]) for f in (0.3, 0.6, 0.92)]
         ok(r == [[True, True, True, True], [True, True, True, True], [False, True, True, True]], f'the menu at the right edge, under the toolbar, inside the map, never over its own gauge (then at the left) {r}')
+        ev("() => { whPnSet('rt'); whPaint(true); }"); pg.set_viewport_size({'width': 820, 'height': 900}); pg.wait_for_timeout(300); r = [ev(SIDE, [S[1], S[2], f])[3] for f in (0.3, 0.65, 0.9)]
+        ok(r == [True] * 3, f'a narrow window with Routes open: never over its own gauge, over the panel if it must {r}')
+        ev("() => whPnSet('')"); pg.set_viewport_size({'width': w, 'height': 900}); pg.wait_for_timeout(300)
         ev("([a, b]) => { whMenuClose(false); whLnMenuOpen(whLinkOf(a, b), 40, 40); }", [S[1], S[2]]); pg.wait_for_timeout(120)
     if touch:
         hs = ev("[...whS.el.querySelectorAll('.wh-smenu .dmg-seg button, .wh-smenu button.wh-mi, .wh-smenu .wh-mh button, .wh-smenu button.wh-sc, .wh-smenu input')].map(b => Math.round(b.getBoundingClientRect().height))")
@@ -246,7 +249,8 @@ def cases(b, html, parts=('menu', 'phone', 'draw', 'ro', 'life', 'snap')):
 
 MUTANTS = [
     ('the menu where the line was pressed (139)', "m.dataset.side = whLnSide(l, m);", "m.dataset.side = '';", ('menu',)),
-    ('the menu over its own gauge (139)', "return x > W - w && x > whFree().l + w ? 'l' : 'r';", "return 'r';", ('menu',)),
+    ('the menu over its own gauge (139)', "return x <= W - w ? 'r' :", "return true ? 'r' :", ('menu',)),
+    ('the menu never over a panel (139)', "whFree().l + w ? 'l' : 'o';", "whFree().l + w ? 'l' : 'r';", ('menu',)),
     ('whLinkAt finds nothing', "const S = whS, M = S.M; if(!M || !M.cam) return null; let best", "const S = whS, M = S.M; if(!M || !M.cam || true) return null; let best", ('menu',)),
     ('EOL drawn as < 1 h', "eol: [6, 5], lt1h: [0.1, 6]};", "eol: [0.1, 6], lt1h: [0.1, 6]};", ('draw',)),
     ('the line menu doesn\'t save', "function whLnSaved(l){ l.u = Date.now(); whSave(); whEndSave();", "function whLnSaved(l){ l.u = Date.now(); whEndSave();", ('menu',)),

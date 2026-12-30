@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KLMA9hNS33e0HTpmr1GYC8FqubkFI3PU711g8xTdV44='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CBy/wZcDYZLPCtJm4ZjpmEqsbDUWG4FEJYXlcn4r8pI='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -2019,7 +2019,7 @@
      Analyzer's corporation lines): the name's own look, cyan and underlined on hover or keyboard focus; 44 px tall on a phone */
   button.gd-go{border:none; padding:0; margin:0; min-height:0; background:transparent; color:inherit; font:inherit; letter-spacing:inherit; text-align:left; cursor:pointer; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom;}
   button.gd-go:hover, button.gd-go:focus-visible{color:var(--cyan); text-decoration:underline; background:transparent;} button.gd-go[aria-disabled="true"]{cursor:inherit;} button.gd-go[aria-disabled="true"]:hover{color:inherit; text-decoration:none;}   /* 139 (N3): a name with only a menu */
-  @media (max-width:599px){ button.gd-go{min-height:44px;} button.gd-go[data-sys-go]{vertical-align:middle;} }   /* 139: a system's name inside a line */
+  @media (max-width:599px){ button.gd-go{min-height:44px;} button.gd-go[data-sys-go]{vertical-align:middle;} .pdk-m > button.gd-go[data-sys-go]{margin:-14px 0;} }   /* 139: a system's name inside a line */
   .pa-facts{display:flex; gap:4px 14px; flex-wrap:wrap; margin-top:8px; font:400 12px var(--sans); color:var(--text-dim);}
   .pa-facts b, .pa-tot b, .pa-bar .v b{font:600 12px var(--mono); color:var(--heading);}
   .pa-zk-h{display:flex; align-items:center; gap:8px; margin-top:9px; padding-top:8px; border-top:1px solid var(--line-soft);}
@@ -4084,7 +4084,7 @@ const CARD_INFO = {
   "[How far back] A year or 3 pages of 200 kills, never stopping inside a big battle; Read older reads on. Losses to players only: one page."
  ],
  "sysdossier": [
-  "What has died in one system in the past 90 days, from zKillboard, fight by fight. Open a system by name or zKillboard link, or with a right-click on it in a dossier, on a map or in {card:intel}.",
+  "What has died in one system in the past 90 days, from zKillboard, fight by fight. Open a system by name or zKillboard link, or with a right-click in a dossier, on a map or in {card:intel}.",
   "[Who's here] Fights each group was in, then the ships it lost. In a wormhole, the group losing the most ships often lives there. A name opens it in the {card:group}.",
   "[Ratting] Lost to NPCs: who lost ships to them, and when. Nobody listed doesn't mean nobody rats: only deaths show. In k-space, EVE's count of NPCs killed in the past hour too.",
   "[Fights] Kills within 30 minutes that share 2 people (1 when a kill had only 1 or 2), on either side, are one fight. The hours count fights, not deaths.",
@@ -4628,6 +4628,15 @@ const ERROR_CODES = {
   "why": "The owner at the build review of 053. A list that seemed saved and is gone after a reload would be worse than saying so.",
   "since": "2026-11-16 (v2026.11.16.1)",
   "doc": "2026-11-16_sov-upgrades-filter.html"
+ },
+ "INTEL-12": {
+  "title": "Favorites couldn't be saved",
+  "where": "{card:intel} and {card:whmap} tabs, the Favorites list and the menus that add to it",
+  "trigger": "Adding or removing a favorite system, or saving its note, when the browser refused to keep it (its storage for this site is full). The change works until the page is closed.",
+  "check": "Free some of this site's storage (sov lists, wormhole reports or saved fits), then change a favorite again to save the list.",
+  "why": "Found by 139's fresh review: the page said a system was added when nothing had been kept.",
+  "since": "2026-12-30 (v2026.12.30.4)",
+  "doc": "2026-12-30_favorites.html"
  },
  "INTEL-08": {
   "title": "The page stopped itself asking zKillboard's live feed",
@@ -13816,7 +13825,7 @@ function pdKillsHtml(h){
     const recent = Date.now() - k.t < PD_RECENT_MS ? ' recent' : '';
     return `<div class="pdk${recent}" data-pdk="${k.id}"><button type="button" class="pdk-fb" data-pd-fleet="${k.id}" title="${escapeHtml(fleetT)}" aria-label="${escapeHtml(fleetT)}">${FLEET_ICON}</button><span class="pdk-t"><b>${day}</b><span class="pd-dim">${hm} your time</span></span>
       <span class="pdk-v"><span><b>${escapeHtml(nm(k.victim) || `type ${k.victim}`)}</b> <span class="pd-dim">${escapeHtml(cls(k.victim))}</span></span><span class="pd-dim">${pdVictimHtml(k, who)} ${orgTickerHtml('corporation', k.vcorp)}<span class="pdk-m"> · <span class="pdk-when">${day} ${hm}</span></span></span></span>
-      <span class="pdk-g">${fleetSizeMarkHtml(k.n)}<span class="pdk-m pd-dim"> ${k.n === 1 ? 'pilot' : 'pilots'}, ${PD_SIZE_WORD[k.size]} · ${k.sys ? sysNameHtml(k.sys, sys) : ''} · ${isk}</span></span>
+      <span class="pdk-g">${fleetSizeMarkHtml(k.n)}<span class="pdk-m pd-dim"> ${k.n === 1 ? 'pilot' : 'pilots'}, ${PD_SIZE_WORD[k.size]} · ${sysGoHtml(k.sys, sys)} · ${isk}</span></span>
       <span class="pdk-s">${sysGoHtml(k.sys, sys)}</span>${pdkRegionHtml(k.sys)}
       <span class="pdk-w">${escapeHtml(nm(k.weapon) || '—')}<span class="pdk-m">${mates ? ` · with ${escapeHtml(mates)}` : ''}</span></span>
       <span class="pdk-x">${escapeHtml(mates) || '<span class="pd-dim">alone</span>'}</span>
@@ -35893,7 +35902,7 @@ function itRpOldLnHtml(t){ return t ? `<br><span class="it-rp-w">${escapeHtml(t)
 function itRpWayTipHtml(id, i, W){
   const av = itRpSet().list.includes(id), act = itRpTouch() && itm.pinned.has(id);
   let h = av ? '<br><span class="d">on your avoid list</span>' : '';
-  if(itRpTouch() && !W.hops.length) return {h: h + itRpKeepHtml(i), act: true};   // 139: no way there to keep first
+  if(itRpTouch() && !act && !W.hops.length) return {h: h + itRpKeepHtml(i), act: true};   // 139: no way there to keep first
   if(act) h += itRpBtnsHtml(i, true); else if(!itRpTouch() && W.legs.length) h += '<br><span class="d">right-click: send destination to EVE</span>';
   return {h, act};
 }
@@ -36322,15 +36331,19 @@ function fvRead(){
   fv.gone.clear();
 }
 function fvKept(){ return fv.list.filter(f => !fv.gone.has(f.id)); }
-function fvSave(){ try{ localStorage.setItem(FV_KEY, JSON.stringify({v: 1, list: fvKept()})); }catch(e){ } }
+function fvSave(){   // false, and said, when the browser refused it: the list works until the page is closed
+  try{ localStorage.setItem(FV_KEY, JSON.stringify({v: 1, list: fvKept()})); return true; }
+  catch(e){ fvSay(withCode('Favorites not saved: this browser’s storage is full. Your change lasts until you close the page.', 'INTEL-12')); return false; }
+}
+function fvSay(t){ if(whTabNow() === 'wh') whMsg(t); else { itRp.at = itRpAtNow(); itRpNote({head: t, lines: [], warn: true}); } }
 function fvHas(id){ return !fv.gone.has(id) && fv.list.some(f => f.id === id); }
 function fvTxt(id){ return fvHas(id) ? 'Remove from Favorites' : 'Add to Favorites'; }
-function fvToggle(id){   // false: the list is full
+function fvToggle(id){   // false: the list is full, or it couldn't be saved
   if(fvHas(id)){ if(fv.box) fv.gone.add(id); else fv.list = fv.list.filter(f => f.id !== id); }
-  else if(fvKept().length >= FV_MAX){ const t = `Favorites holds ${FV_MAX} systems at most: remove one first.`; if(whTabNow() === 'wh') whMsg(t); else { itRp.at = itRpAtNow(); itRpNote({head: t, lines: [], warn: true}); } return false; }
+  else if(fvKept().length >= FV_MAX){ fvSay(`Favorites holds ${FV_MAX} systems at most: remove one first.`); return false; }
   else if(fv.gone.has(id)) fv.gone.delete(id);
   else fv.list.push({id, n: ''});
-  fvSave(); fvPaint(); return true;
+  const ok = fvSave(); fvPaint(); return ok;
 }
 // ---- a system shown on its map: a Favorites row, a dossier's name, Near You's and the Feed's menu
 function sysShowable(id){ return whIsJ(id) ? !!whState().st.sys[id] : itGraphGet().at.has(id); }   // J-space: on the map in front
@@ -36429,8 +36442,8 @@ function fvPaint(sel){   // written only when it changes, and never under a note
 function fvHook(b){ for(const k of ['go', 'ed', 'st']){ const v = b.getAttribute(`data-fv-${k}`); if(v) return `[data-fv-${k}="${Number(v)}"]`; } return ''; }
 function fvShut(back){
   const B = fv.box; if(!B) return;
-  fv.list = fvKept(); fv.gone.clear(); fv.edit = 0; fv.box = null; fv.key = '';
-  B.el.remove(); document.removeEventListener('pointerdown', B.out, true); B.btn.setAttribute('aria-expanded', 'false');
+  fvNoteKeep(); fv.list = fvKept(); fv.gone.clear(); fv.edit = 0; fv.box = null; fv.key = '';
+  B.el.remove(); document.removeEventListener('pointerdown', B.out, true); document.removeEventListener('keydown', B.esc, true); B.btn.setAttribute('aria-expanded', 'false');
   if(back) B.btn.focus({preventScroll: true});
 }
 function fvPress(k){ if(fv.box) fvShut(true); else fvOpen(k); }
@@ -36438,17 +36451,26 @@ function fvOpen(k){
   const host = k === 'wh' ? whS.el.querySelector('.wh-box') : itm.box, btn = host.querySelector('.fv-b'), el = document.createElement('div');
   if(whS && whS.el){ whPopClose(); whMenuClose(false); whHereClose(); } itRpMenuClose(false); if(itm.tip) itMapTip(-1);
   el.className = k === 'wh' ? 'fv-pop fv-wh' : 'fv-pop fv-it'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Favorites'); el.tabIndex = -1; host.appendChild(el);
-  fv.box = {k, el, btn, out: (e) => { if(!el.contains(e.target) && !btn.contains(e.target) && !(e.target.closest && e.target.closest('.it-rp-menu'))) fvShut(); }};   // its menu is in <body> or the map's box (LESSON #188)
-  document.addEventListener('pointerdown', fv.box.out, true); btn.setAttribute('aria-expanded', 'true');
+  fv.box = {k, el, btn, out: (e) => { if(!el.contains(e.target) && !btn.contains(e.target) && !(e.target.closest && e.target.closest('.it-rp-menu'))) fvShut(); },   // its menu is in <body> or the map's box (LESSON #188)
+    esc: (e) => {   // on the document, before a menu closes itself: Escape shuts only the menu; after a pick there the focus is on the page, not in the list
+      const a = document.activeElement; if(e.key !== 'Escape' || itRp.menu || ctxMenu || (a && a !== document.body && !el.contains(a))) return;
+      e.preventDefault(); e.stopPropagation(); if(fv.edit) fvEditEnd(); else fvShut(true);
+    }};
+  document.addEventListener('pointerdown', fv.box.out, true); document.addEventListener('keydown', fv.box.esc, true); btn.setAttribute('aria-expanded', 'true');
   el.addEventListener('click', (e) => {
     const q = (s) => e.target.closest(s), go = q('[data-fv-go]'), st = q('[data-fv-st]'), ed = q('[data-fv-ed]');
+    if(st || ed || go) fvNoteKeep();
     if(st){ fvToggle(Number(st.dataset.fvSt)); fvPaint(`[data-fv-st="${Number(st.dataset.fvSt)}"]`); }
     else if(ed){ fv.edit = Number(ed.dataset.fvEd); fvPaint('.fv-f input'); }
     else if(go) sysShow(Number(go.dataset.fvGo));
   });
-  el.addEventListener('submit', (e) => { e.preventDefault(); const f = fv.list.find(x => x.id === fv.edit); if(f){ f.n = fvNoteOf(e.target.querySelector('input').value); fvSave(); } fvEditEnd(); });
-  el.addEventListener('keydown', (e) => { if(e.key !== 'Escape' || itRp.menu) return; e.preventDefault(); e.stopPropagation(); if(fv.edit) fvEditEnd(); else fvShut(true); });
+  el.addEventListener('submit', (e) => { e.preventDefault(); const id = fv.edit; fvNoteKeep(); fv.edit = id; fvEditEnd(); });
   fvPaint(null); (el.querySelector('button') || el).focus({preventScroll: true});
+  if(!it.names) itLoadNames().then(() => fvPaint(), () => {});   // the names, once they're here
+}
+function fvNoteKeep(){   // the note being typed is kept, by Enter, Save or a press anywhere else; only Escape drops it
+  const i = fv.edit && fv.box && fv.box.el.querySelector('.fv-f input'), f = i && fv.list.find(x => x.id === fv.edit); fv.edit = 0;
+  if(f && f.n !== fvNoteOf(i.value)){ f.n = fvNoteOf(i.value); fvSave(); }
 }
 function fvEditEnd(){ const id = fv.edit; fv.edit = 0; fvPaint(`[data-fv-ed="${Number(id)}"]`); }
 fvRead();
@@ -38870,7 +38892,7 @@ function whMenuPlace(m, x, y){
   const bx = whS.el.querySelector('.wh-box'), br = bx.getBoundingClientRect(), bh = Math.min(bx.clientHeight, innerHeight - br.top - 8), sd = whS.lnMenu ? m.dataset.side : '';
   if(sd){   // 139: a connection's menu at a side of the map (whLnSide)
     const t = Math.max(4, whS.el.querySelector('.wh-ctl').getBoundingClientRect().bottom - br.top + 6); m.dataset.ax = String(Math.round(x)); m.dataset.ay = String(Math.round(y));
-    m.style.maxHeight = Math.max(80, bh - t - 4) + 'px'; m.style.top = t + 'px'; m.style.left = (sd === 'l' ? whFree().l + 8 : bx.clientWidth - m.offsetWidth - 8) + 'px'; return;
+    m.style.maxHeight = Math.max(80, bh - t - 4) + 'px'; m.style.top = t + 'px'; m.style.left = (sd === 'l' ? whFree().l + 8 : sd === 'o' ? 8 : bx.clientWidth - m.offsetWidth - 8) + 'px'; return;
   }
   m.style.maxHeight = Math.max(80, bh - 8) + 'px'; m.dataset.ax = String(Math.round(x)); m.dataset.ay = String(Math.round(y));
   m.style.left = Math.max(4, Math.min(x, bx.clientWidth - m.offsetWidth - 4)) + 'px'; m.style.top = Math.max(4, Math.min(y, bh - m.offsetHeight - 4)) + 'px';
@@ -38988,10 +39010,10 @@ function whLnMenuHtml(l){
     + `<button type="button" class="wh-mi wh-mdel" role="menuitem" data-wh-ln="rm" aria-disabled="${escapeHtml(String(ro))}">Remove the connection</button>`;
 }
 // 139 (the owner): against the map's right edge, under the toolbar, so the chain and its warnings stay in view; at the left (beside an open panel) when
-// the connection's own gauge would be under it there. A phone: where it was pressed, as it fills the map
+// the connection's own gauge would be under it there, over the panel when it would be under it there too. A phone: where it was pressed, as it fills the map
 function whLnSide(l, m){
   const box = whS.el.querySelector('.wh-box'), W = box.clientWidth, w = m.offsetWidth + WH_LN_CLEAR, M = whS.M, g = M && M.cam && M.gauges ? M.gauges.find(q => q.l === l) : null; if(W < 600) return '';
-  const x = g ? (g.q.x - M.cam.x) * M.cam.s : 0; return x > W - w && x > whFree().l + w ? 'l' : 'r';
+  const x = g ? (g.q.x - M.cam.x) * M.cam.s : 0; return x <= W - w ? 'r' : x > whFree().l + w ? 'l' : 'o';
 }
 const WH_LN_CLEAR = 44;   // px kept clear round the gauge: its stranded sign too
 function whLnMenuOpen(l, x, y){

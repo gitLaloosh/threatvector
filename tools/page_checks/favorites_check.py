@@ -133,7 +133,13 @@ def cases(b, html, parts=ALL, phone=False):
         if r != ['<img src=x onerror=window.HIT=1>"&', 0, False]: bad(f'a note is text: {r}')
         ev("(L) => { localStorage.setItem('tvFavs', JSON.stringify({v: 1, list: L})); window.dispatchEvent(new StorageEvent('storage', {key: 'tvFavs'})); }", LIST); nap(60)
         if ev("() => document.querySelectorAll('.fv-r').length") != 5: bad("another tab's change shows in the open list")
-        shut()
+        ev("() => { fvShut(); it.names = null; const l0 = itLoadNames; itLoadNames = () => new Promise(r => { window.GIVE = () => { it.names = window.NAMES; r(); }; }); window.back = () => { itLoadNames = l0; }; }"); op('intel'); a = ev("() => document.querySelector('.fv-list').innerText.includes('Mk Far')"); ev("() => { GIVE(); back(); }"); nap(60)
+        if a or not ev("() => document.querySelector('.fv-list').innerText.includes('Mk Far')"): bad('opened before the names are here: they show when they come')
+        shut(); setl([]); ev("() => { Storage.prototype.setItem0 = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ if(k === 'tvFavs') throw new Error('full'); return this.setItem0(k, v); }; }"); tab('intel')
+        ev("(id) => itRpMenuOpen(itGraphGet().at.get(id), 60, 60)", F); cl('.it-rp-menu [data-fv-t]'); nap(80); r = [ev(NOTE), ev("() => fvHas(S.F)")]
+        tab("wh"); ev("(id) => { window.OKS = []; const m0 = whMsg; whMsg = (t, ...a) => { OKS.push(t); return m0(t, ...a); }; OKS.push(String(fvToggle(id))); whMsg = m0; }", A); r2 = ev("() => OKS")
+        if '(INTEL-12)' not in (r[0] or '') or not r[1] or len(r2) != 2 or '(INTEL-12)' not in r2[0] or r2[1] != 'false': bad(f'storage full: said, the list kept for the visit: {r} {r2}')
+        ev("() => { Storage.prototype.setItem = Storage.prototype.setItem0; }"); shut()
 
     if 'list' in parts:
         setl(); op('intel'); r = ev("() => [...document.querySelectorAll('.fv-g, .fv-r')].map(e => e.innerText.replace(/\\s+/g, ' ').trim())")
@@ -151,7 +157,9 @@ def cases(b, html, parts=ALL, phone=False):
         if r != [True, True] or ev("(id) => saved().list.find(f => f.id === id).n", B) != 'z' * 40: bad(f'a note: its box in view and focused, 40 letters kept, a redraw meanwhile leaves it: {r}')
         cl(f'[data-fv-ed="{B}"]'); pg.keyboard.type('no'); pg.keyboard.press('Escape'); nap(60)
         if ev("(id) => [saved().list.find(f => f.id === id).n.length, !!fv.box, document.activeElement.dataset.fvEd === String(id)]", B) != [40, True, True]: bad('Esc in a note: not kept, the list stays, the focus on its pencil')
+        cl(f'[data-fv-ed="{A}"]'); pg.keyboard.type('kept one'); cl(f'[data-fv-st="{F}"]'); a = ev("(id) => saved().list.find(f => f.id === id).n", A); cl(f'[data-fv-st="{F}"]'); cl(f'[data-fv-ed="{A}"]'); pg.keyboard.type('kept two')
         pg.mouse.click(5, 5); nap(60)
+        if [a, ev("(id) => saved().list.find(f => f.id === id).n", A)] != ['kept one', 'kept two']: bad(f"a note being typed is kept by another row's star, and by a press outside: {a}")
         if ev(POP): bad('a press outside shuts it')
         ev("() => { whPnSet('rt'); }"); op('wh')
         if not ev(INBOX) or ev("() => document.getElementById('whPnRt').hidden"): bad('on Wormholes: inside the map, Routes stays open')
@@ -187,11 +195,12 @@ def cases(b, html, parts=ALL, phone=False):
         if h != F or 'Remove Home from Intel’s map' not in t or not ev("(id) => itRpSet().list.includes(id)", F): bad(f"Set as Home on Intel's map and Avoid: {h} {t}")
         ev("() => { itHoAct('off'); itRpAvoid(S.F); }"); more(f'[data-fv-go="{F}"]'); cl('.ctx-menu button:has-text("Remove from Favorites")'); nap(80)
         if F in ids() or ev("() => document.querySelectorAll('.fv-r.gone').length") != 1: bad('Remove from Favorites in a row\'s menu: off, the row crossed out')
+        pg.keyboard.press('Escape'); nap(60); a = ev(POP); setl(); op('intel'); more(f'[data-fv-go="{F}"]'); cl('.it-rp-menu [data-it-rp-av]'); nap(80); c = ev(POP); pg.keyboard.press('Escape'); nap(60); ev("() => itRpAvoid(S.F)")
+        if [a, c, ev(POP)] != [False, True, False]: bad(f'Esc shuts the list after a pick in a row\'s menu, on both maps: {a} {c}')
         shut(); setl(); op('wh'); more(f'[data-fv-go="{A}"]'); cl('.ctx-menu button:has-text("Open in the System")'); nap(300)
         if ev("() => [whTabNow(), sd.id, !!fv.box]") != ['dscan', A, False]: bad('Open in the System Analyzer from a row')
         if not phone:
             shut(); op('wh'); ev("(id) => document.querySelector(`[data-fv-go=\"${id}\"]`).focus()", E); pg.keyboard.press('Shift+F10'); nap(200); m = ev(MENU)
-            if not m or m['nm'] != 'Mk Entry': ev("(id) => document.querySelector(`[data-fv-go=\"${id}\"]`).dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true}))", E); m = ev(MENU)
             if not m or m['nm'] != 'Mk Entry': bad(f'the menu key on a row: {m}')
         shut()
 
@@ -275,17 +284,22 @@ def cases(b, html, parts=ALL, phone=False):
 
 MUTANTS = [
     ('a pick on Intel leaves Paths to you on', "  if(itMapEf().view === 'paths') itMapFilterSet('paths');", "", ('go',)),
-    ('no redraw before the pick', "  itMapRefresh(true); itRpPick(id); sysInView(itm.box);", "  itRpPick(id);", ('names',)),
+    ('no redraw before the pick', "  itMapRefresh(true); itRpPick(id); sysInView(itm.box);", "  itRpPick(id); sysInView(itm.box);", ('go',)),
+    ('Esc only inside the list', "(a && a !== document.body && !el.contains(a))) return;", "!el.contains(a)) return;", ('menu',)),
+    ('a note lost to another press', "    if(st || ed || go) fvNoteKeep();\n", "", ('list',)),
+    ('a note lost to a press outside', "  fvNoteKeep(); fv.list = fvKept();", "  fv.list = fvKept();", ('list',)),
+    ('the names never come', "itLoadNames().then(() => fvPaint(), () => {});", "itLoadNames();", ('store',)),
+    ('a full storage not said', "catch(e){ fvSay(withCode('Favorites not", "catch(e){ (withCode('Favorites not", ('store',)),
     ('J-space rows never dimmed', "function sysShowable(id){ return whIsJ(id) ? !!whState().st.sys[id] :", "function sysShowable(id){ return whIsJ(id) ? true :", ('go',)),
     ('an open list ignores the map', "  fvPaint();\n}\n// ---- the menu of a system away", "}\n// ---- the menu of a system away", ('go',)),
     ('the names never follow the map', "  if(k !== fv.goKey){ fv.goKey = k;", "  if(false){", ('names',)),
-    ('added without saving', "  fvSave(); fvPaint(); return true;", "  fvPaint(); return true;", ('add',)),
+    ('added without saving', "  const ok = fvSave(); fvPaint(); return ok;", "  const ok = true; fvPaint(); return ok;", ('add',)),
     ('no cap', "else if(fvKept().length >= FV_MAX)", "else if(false)", ('add',)),
     ('doubles kept', "&& !seen.has(f.id) && seen.add(f.id)", "", ('store',)),
     ('a note as HTML', '`<span class="fv-n">${escapeHtml(n)}</span>`', '`<span class="fv-n">${n}</span>`', ('store',)),
     ("another tab's change not read", "if(e.key === FV_KEY){ fvRead();", "if(e.key === FV_KEY){", ('store',)),
     ('the star forgets the row', "if(fv.box) fv.gone.add(id); else fv.list", "fv.list", ('list',)),
-    ('Esc in a note shuts the list', "if(fv.edit) fvEditEnd(); else fvShut(true); });", "fvShut(true); });", ('list',)),
+    ('Esc in a note shuts the list', "if(fv.edit) fvEditEnd(); else fvShut(true);\n    }};", "fvShut(true);\n    }};", ('list',)),
     ('the star hidden on an empty map', "for(const b of rail.querySelectorAll('[data-wh-rp]')) if", "for(const b of rail.querySelectorAll('button')) if", ('list',)),
     ('hidden buttons shown', ".it-map-rail button[hidden]{display:none;}", "", ('list',)),
     ('the list grows out of the box', "max-height:60%; padding:10px 6px 8px 12px;", "padding:10px 6px 8px 12px;", ('list',)),

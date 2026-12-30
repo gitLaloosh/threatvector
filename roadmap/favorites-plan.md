@@ -22,6 +22,10 @@ Found while building:
 - On a phone with no known system, or no way to a system, Intel's tooltip still has Home and Favorites (`itRpKeepHtml`).
 - The list is a group, not a dialog: it has no close button, like the other lists you pick from.
 - R1 to R4's cases are in `favorites_check.py` (its search part), not `route_planner_check.py`: one page is set up once.
+- A note being typed is kept by a press anywhere else too; only Esc drops it.
+- A full storage is said (INTEL-12), and the list works until the page is closed.
+- A connection's menu goes over an open panel when its gauge would be under it on both sides (a narrow window).
+- The fresh review found the last three, a kill row's system that wasn't a button under 900 px (N1), and Esc doing nothing after a pick in a row's menu (F4).
 - The mockup's scripts were run again on this main: 84 checks, 0 failed.
 
 ## 1. What was asked
