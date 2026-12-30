@@ -14,6 +14,7 @@
   "dashless_search_check": 600,
   "dossier_fights_check": 600,
   "ewar_drain_check": 900,
+  "favorites_check": 1800,
   "feed_down_check": 600,
   "group_analyzer_check": 1200,
   "intel_bad_connection_check": 900,

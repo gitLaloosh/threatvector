@@ -8,7 +8,7 @@ manually").
 
 A made-up chain only: wormhole systems picked by position from the page's own table (INTEL_WH), made-up statics and a note; no pilots or groups.
 intel_check.py's stand-ins answer ESI. At 1440, 760 and 390 px, a fresh page each:
-  * an empty map: no rail button and no panel, even with tvWhPanels open;
+  * an empty map: no panel's button (Favorites' alone, build queue 139) and no panel, even with tvWhPanels open;
   * shut by default: no stacked panels and no phone tab bar; one rail button at the map's left edge, under the "you're in" line (a phone: under
     the button row), the zoom buttons' size (30 px; 44 on a phone), fill and edge (rule A), aria-pressed false, the focused system in its title;
   * pressed: System opens right of the rail, inside the map, in the site panel style (rule B), with no close button; clear of the button row and
@@ -42,10 +42,10 @@ SEED = """() => {   // a made-up chain: CCP's wormhole systems by position in th
   whSave(); return pick; }"""
 R = "(s) => { const e = document.querySelector(s); if(!e || !e.offsetParent) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }"
 BOX = "() => { const r = document.querySelector('.wh-box').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }"
-HITS = """() => [...document.querySelectorAll('.wh-ctl button, .wh-ctl summary, .wh-rail button, canvas.wh-mini')].filter(e => e.offsetParent || e.getClientRects().length)
+HITS = """() => [...document.querySelectorAll('.wh-ctl button, .wh-ctl summary, .wh-rail [data-wh-rp], canvas.wh-mini')].filter(e => e.offsetParent || e.getClientRects().length)
   .filter(e => { const r = e.getBoundingClientRect(); return r.width && r.top < innerHeight; })
   .map(e => { const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [e.className || e.tagName, !!h && (h === e || e.contains(h))]; })"""
-PRESSED = "() => document.querySelector('.wh-rail button').getAttribute('aria-pressed')"
+PRESSED = "() => document.querySelector('.wh-rail [data-wh-rp]').getAttribute('aria-pressed')"
 OPEN = "() => !!document.getElementById('whPnSum').offsetParent"
 def over(a, b): return a and b and a[0] < b[2] - 1 and b[0] < a[2] - 1 and a[1] < b[3] - 1 and b[1] < a[3] - 1
 def inside(a, b): return a and b and a[0] >= b[0] - 1 and a[1] >= b[1] - 1 and a[2] <= b[2] + 1 and a[3] <= b[3] + 1
@@ -83,29 +83,29 @@ def run(b, html, w):
     out, errs = [], []; tag = f'{w}:'; phone = w < 600
     # an empty map: nothing to show, even with the panel remembered open (the owner at the build review: "A")
     ctx, pg, _ = start(b, html, w, errs, seed=False, panels=json.dumps({'v': 1, 'open': 'sum'}))
-    e = pg.evaluate("() => [!!document.querySelector('.wh-rail') && !!document.querySelector('.wh-rail').offsetParent, !!document.getElementById('whPnSum').offsetParent, !document.querySelector('.wh-empty').hidden]")
-    if e != [False, False, True]: out.append(f'{tag} an empty map: no rail button, no panel, the empty note: {e}')
+    e = pg.evaluate("() => [[...document.querySelectorAll('.wh-rail button')].filter(e => e.offsetParent).map(e => e.dataset.fvBtn || e.dataset.whRp).join(), !!document.getElementById('whPnSum').offsetParent, !document.querySelector('.wh-empty').hidden]")
+    if e != ['wh', False, True]: out.append(f'{tag} an empty map: no panel\'s button (Favorites\' alone, 139), no panel, the empty note: {e}')
     ctx.close()
     ctx, pg, pick = start(b, html, w, errs)
     box = pg.evaluate(BOX)
     old = pg.evaluate("() => document.querySelectorAll('.wh-panels, .wh-pn, .wh-pnh').length")
     if old: out.append(f'{tag} the stacked panels (and the phone tab bar) should be gone: {old}')
-    rail = pg.evaluate(R, '.wh-rail button'); zoom = pg.evaluate(R, '.wh-ctl [data-wh-z="fit"]'); topl = pg.evaluate(R, '.wh-topl .wh-mapb')   # 090: the map button replaced the "you're in" line
+    rail = pg.evaluate(R, '.wh-rail [data-wh-rp]'); zoom = pg.evaluate(R, '.wh-ctl [data-wh-z="fit"]'); topl = pg.evaluate(R, '.wh-topl .wh-mapb')   # 090: the map button replaced the "you're in" line
     sz = 44 if phone else 30
     if not (rail and round(rail[2] - rail[0]) == sz and round(rail[3] - rail[1]) == sz): out.append(f'{tag} one rail button, {sz} px: {rail}')
     elif rail[0] - box[0] > 12: out.append(f'{tag} the rail at the map\'s left edge: {rail} {box}')
-    if pg.evaluate("[...document.querySelectorAll('.wh-rail button')].map(b => b.dataset.whRp).join()") != 'sum,rt': out.append(f'{tag} System and Routes only (the owner: "Only working panels"; Routes since 062)')
+    if pg.evaluate("[...document.querySelectorAll('.wh-rail [data-wh-rp]')].map(b => b.dataset.whRp).join()") != 'sum,rt': out.append(f'{tag} System and Routes only (the owner: "Only working panels"; Routes since 062)')
     if not phone and not (rail and topl and rail[1] > topl[3]): out.append(f'{tag} the rail under the "you\'re in" line: {rail} {topl}')
     if phone and not (rail and zoom and rail[1] > zoom[3]): out.append(f'{tag} the rail under the button row: {rail} {zoom}')
-    f = pg.evaluate("() => { const a = getComputedStyle(document.querySelector('.wh-rail button')), z = getComputedStyle(document.querySelector('.wh-ctl .it-map-zoom button')); return [a.backgroundColor === z.backgroundColor, a.borderTopColor === z.borderTopColor]; }")
+    f = pg.evaluate("() => { const a = getComputedStyle(document.querySelector('.wh-rail [data-wh-rp]')), z = getComputedStyle(document.querySelector('.wh-ctl .it-map-zoom button')); return [a.backgroundColor === z.backgroundColor, a.borderTopColor === z.borderTopColor]; }")
     if f != [True, True]: out.append(f'{tag} the rail button in the zoom buttons\' fill and edge (rule A): {f}')
-    t0 = pg.evaluate("() => [document.querySelector('.wh-rail button').title, whName(whFocus())]")
+    t0 = pg.evaluate("() => [document.querySelector('.wh-rail [data-wh-rp]').title, whName(whFocus())]")
     if not t0[0].startswith(f'System: {t0[1]} ') or 'press to show' not in t0[0]: out.append(f'{tag} the button\'s title names the focused system: {t0}')
     if pg.evaluate(OPEN) or pg.evaluate(PRESSED) != 'false': out.append(f'{tag} shut by default')
     if pg.evaluate("() => document.querySelector('[data-pnb=\"sum\"]').innerHTML") != '': out.append(f'{tag} shut: System\'s body isn\'t written (LESSON #120)')
     cam0 = pg.evaluate("[whS.M.cam.x, whS.M.cam.y, whS.M.cam.s]")
-    pg.click('.wh-rail button'); pg.wait_for_timeout(250)
-    pn = pg.evaluate(R, '#whPnSum'); rail = pg.evaluate(R, '.wh-rail button'); ctl = pg.evaluate(R, '.wh-ctl'); mini = pg.evaluate(R, 'canvas.wh-mini')
+    pg.click('.wh-rail [data-wh-rp]'); pg.wait_for_timeout(250)
+    pn = pg.evaluate(R, '#whPnSum'); rail = pg.evaluate(R, '.wh-rail [data-wh-rp]'); ctl = pg.evaluate(R, '.wh-ctl'); mini = pg.evaluate(R, 'canvas.wh-mini')
     if not pn or pg.evaluate(PRESSED) != 'true': out.append(f'{tag} pressed: System opens, aria-pressed: {pn}')
     else:
         if pn[0] < rail[2] + 2: out.append(f'{tag} the panel right of the rail: {pn} {rail}')
@@ -130,7 +130,7 @@ def run(b, html, w):
             if not ok: out.append(f'{tag} ⤢ with the panel open fits the chain right of it')
     pg.reload(); pg.wait_for_timeout(300); go(pg)
     if not pg.evaluate(OPEN) or json.loads(pg.evaluate("localStorage.getItem('tvWhPanels')") or 'null') != {'v': 1, 'open': 'sum'}: out.append(f'{tag} remembered across a reload (tvWhPanels)')
-    pg.click('.wh-rail button'); pg.wait_for_timeout(200)
+    pg.click('.wh-rail [data-wh-rp]'); pg.wait_for_timeout(200)
     if pg.evaluate(OPEN) or json.loads(pg.evaluate("localStorage.getItem('tvWhPanels')") or 'null') != {'v': 1, 'open': ''}: out.append(f'{tag} pressed again it shuts, and that is kept')
     mini = pg.evaluate(R, 'canvas.wh-mini'); box = pg.evaluate(BOX)
     if not (mini and mini[2] > box[2] - 30 and mini[3] > min(box[3], pg.evaluate("innerHeight")) - 40): out.append(f'{tag} the overview at the bottom right: {mini} {box}')
@@ -138,10 +138,10 @@ def run(b, html, w):
     b0 = pg.evaluate("() => document.querySelector('[data-pnb=\"sum\"]').innerHTML")
     pg.evaluate("(id) => whSelect(id)", pick[3]); pg.wait_for_timeout(150)
     if pg.evaluate("() => document.querySelector('[data-pnb=\"sum\"]').innerHTML") != b0: out.append(f'{tag} shut: the body was written when the focus moved (LESSON #120)')
-    pg.click('.wh-rail button'); pg.wait_for_timeout(200)
+    pg.click('.wh-rail [data-wh-rp]'); pg.wait_for_timeout(200)
     nm = pg.evaluate("(id) => [document.querySelector('[data-pnb=\"sum\"] .wh-shn') && document.querySelector('[data-pnb=\"sum\"] .wh-shn').textContent, whName(id)]", pick[3])
     if not nm[0] or nm[1] not in nm[0]: out.append(f'{tag} opened, System shows the system in focus: {nm}')
-    pg.click('.wh-rail button'); pg.wait_for_timeout(200)
+    pg.click('.wh-rail [data-wh-rp]'); pg.wait_for_timeout(200)
     # what leaves it shut: a drag, Select mode, the system menu, + Add
     p = sys_pt(pg, 1)
     if not p: out.append(f'{tag} no system in view to drag')
@@ -167,7 +167,7 @@ def run(b, html, w):
     if not p: out.append(f'{tag} no system in view to click')
     else:
         press(pg, p, phone)
-        st = pg.evaluate("() => [whS.sel, !!document.getElementById('whPnSum').offsetParent, document.querySelector('.wh-rail button').getAttribute('aria-pressed')]")
+        st = pg.evaluate("() => [whS.sel, !!document.getElementById('whPnSum').offsetParent, document.querySelector('.wh-rail [data-wh-rp]').getAttribute('aria-pressed')]")
         if st != [p[0], False, 'false']: out.append(f'{tag} a click on a system focuses it and opens nothing (137): {st}, want {p[0]}')
         if w >= 1000:   # 137: the open panel stays (narrower, the panel covers the systems)
             pg.click('[data-wh-rp="rt"]'); pg.wait_for_timeout(150); pg.fill('#whPnRt [data-wh-rt-pin] input', 'Jit'); q = [sys_pt(pg, 0), sys_pt(pg, 1)]
@@ -202,7 +202,7 @@ MUTANTS = [
     ('the phone sheet over the rail', ".wh-pnl{top:var(--whCtlB, 60px); left:60px; right:8px;", ".wh-pnl{top:var(--whCtlB, 60px); left:0px; right:8px;", (390,)),   # 070: the sheet starts below the wrapped toolbar
     ('the phone sheet over the toolbar\'s second row (070)', ".wh-pnl{top:var(--whCtlB, 60px); left:60px;", ".wh-pnl{top:60px; left:60px;", (390,)),
     ('a phone shutting what was remembered open', "  S.drawKey = key; M.phone = phone;", "  S.drawKey = key; M.phone = phone; if(phone && !M.pi){ M.pi = 1; whS.open = ''; }", (390,)),
-    ('the rail on an empty map', "  if(rail.hidden === has) rail.hidden = !has;", "  if(rail.hidden) rail.hidden = false;", (1440,)),
+    ('the panels\' buttons on an empty map', "if(b.hidden === has) b.hidden = !has;", "", (1440,)),
 ]
 
 with sync_playwright() as p:

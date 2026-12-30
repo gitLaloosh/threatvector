@@ -7,7 +7,7 @@ Six of CCP's J-code systems from the page's own table (INTEL_WH), five connectio
   * whLinkAt finds each line 6 px off its middle and nothing far from every line; a box under the point wins over a line;
   * a right-click on a line opens its menu (the system menu's element, .wh-lnm; since 099 the Connections list's name span is .wh-lnnm, so the menu scrolls), the line marked as being edited; four rows (life two); the label
     says when and as what life was set; the pressed buttons are the line's values now; the heading names both ends and their IDs; the Mass icon
-    and × top right; the menu on screen;
+    and × top right; the menu on screen, on a wide map at its right edge under the toolbar, or its left when the gauge is under it (139);
   * a phone: press and hold on a line opens it; every target 44 px or more;
   * setting life, mass, size saves at once (tvWhChain) and shows; life remembers when; read back (whRead) with it; pressing the chosen one again
     clears it; Not set clears life; Drifter; Remove asks (Cancel keeps it, Remove deletes it); × closes and drops the highlight; the Mass icon
@@ -88,6 +88,13 @@ def menu_cases(pg, S, w, touch, out):
     ok(ev("[...whS.el.querySelectorAll('.wh-smenu [data-wh-sig]')].map(i => i.value).join()") == 'ABC-123,XYZ-789', 'each side has its own ID box (141)')
     r = ev("(() => { const m = whS.el.querySelector('.wh-smenu').getBoundingClientRect(); return [m.left, m.right, m.top, m.bottom, innerWidth, innerHeight]; })()")
     ok(r[0] >= 0 and r[1] <= r[4] and r[2] >= 0 and r[3] <= r[5] + 1, f'the menu on screen {r}')
+    if not touch:   # 139 (the owner): against the map's right edge, under the toolbar; at the left when the connection's own gauge would be under it
+        SIDE = """([a, b, f]) => { whMenuClose(false); const l = whLinkOf(a, b), M = whS.M, bx = whS.el.querySelector('.wh-box'); whDraw(); const g = M.gauges.find(q => q.l === l), c0 = Object.assign({}, M.cam);
+          M.cam.x = g.q.x - f * bx.clientWidth / M.cam.s; whDraw(); whLnMenuOpen(l, 40, 40); const b2 = bx.getBoundingClientRect(), m = whS.el.querySelector('.wh-smenu').getBoundingClientRect(), t = whS.el.querySelector('.wh-ctl').getBoundingClientRect(), x = b2.left + f * bx.clientWidth;
+          M.cam = c0; whDraw(); return [Math.abs(b2.right - m.right) < 12, m.top >= t.bottom, m.bottom <= b2.bottom + 1, x < m.left - 20 || x > m.right + 20]; }"""
+        r = [ev(SIDE, [S[1], S[2], f]) for f in (0.3, 0.6, 0.92)]
+        ok(r == [[True, True, True, True], [True, True, True, True], [False, True, True, True]], f'the menu at the right edge, under the toolbar, inside the map, never over its own gauge (then at the left) {r}')
+        ev("([a, b]) => { whMenuClose(false); whLnMenuOpen(whLinkOf(a, b), 40, 40); }", [S[1], S[2]]); pg.wait_for_timeout(120)
     if touch:
         hs = ev("[...whS.el.querySelectorAll('.wh-smenu .dmg-seg button, .wh-smenu button.wh-mi, .wh-smenu .wh-mh button, .wh-smenu button.wh-sc, .wh-smenu input')].map(b => Math.round(b.getBoundingClientRect().height))")
         ok(min(hs) >= 44, f'every target 44 px or more {hs}')
@@ -238,6 +245,8 @@ def cases(b, html, parts=('menu', 'phone', 'draw', 'ro', 'life', 'snap')):
     return out, errs
 
 MUTANTS = [
+    ('the menu where the line was pressed (139)', "m.dataset.side = whLnSide(l, m);", "m.dataset.side = '';", ('menu',)),
+    ('the menu over its own gauge (139)', "return x > W - w && x > whFree().l + w ? 'l' : 'r';", "return 'r';", ('menu',)),
     ('whLinkAt finds nothing', "const S = whS, M = S.M; if(!M || !M.cam) return null; let best", "const S = whS, M = S.M; if(!M || !M.cam || true) return null; let best", ('menu',)),
     ('EOL drawn as < 1 h', "eol: [6, 5], lt1h: [0.1, 6]};", "eol: [0.1, 6], lt1h: [0.1, 6]};", ('draw',)),
     ('the line menu doesn\'t save', "function whLnSaved(l){ l.u = Date.now(); whSave(); whEndSave();", "function whLnSaved(l){ l.u = Date.now(); whEndSave();", ('menu',)),

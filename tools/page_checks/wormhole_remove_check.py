@@ -160,7 +160,7 @@ MUTANTS = [
     ('the group\'s tag on every selected system', "  if(k === 'tag'){ const t = whTagClean(S.el.querySelector('.wh-smenu [data-wh-mtag]').value); if(t) m.tag = t; else delete m.tag;",
      "  if(k === 'tag'){ const t = whTagClean(S.el.querySelector('.wh-smenu [data-wh-mtag]').value); for(const g of (whGroupOf(n) || [])) (S.mk[g] = S.mk[g] || {}).tag = t; if(t) m.tag = t; else delete m.tag;", ('group',)),
     ('no Delete key', "    if(whDelKey()) ev.preventDefault();", "    return;", ('key',)),
-    ('Delete acting inside a text field', "|| a.matches('input, textarea, select, [contenteditable], [contenteditable] *') || a.closest('.wh-menu, .wh-pop, .wh-pnl')) return;", ") return;", ('key',)),
+    ('Delete acting inside a text field', "|| a.matches('input, textarea, select, [contenteditable], [contenteditable] *') || a.closest('.wh-menu, .wh-pop, .wh-pnl, .fv-pop')) return;", ") return;", ('key',)),
     ('the Delete key\'s menu at another system', "const n = ids.includes(M.last) ? M.last : ids.includes(S.sel) ? S.sel : ids[ids.length - 1]", "const n = ids[0]", ('key',)),
 ]
 

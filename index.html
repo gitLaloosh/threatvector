@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hAWA5QaaISTPm0yXRQ+KqvYcVAC3KhyqT/33PAI8h9M='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KLMA9hNS33e0HTpmr1GYC8FqubkFI3PU711g8xTdV44='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -2019,7 +2019,7 @@
      Analyzer's corporation lines): the name's own look, cyan and underlined on hover or keyboard focus; 44 px tall on a phone */
   button.gd-go{border:none; padding:0; margin:0; min-height:0; background:transparent; color:inherit; font:inherit; letter-spacing:inherit; text-align:left; cursor:pointer; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom;}
   button.gd-go:hover, button.gd-go:focus-visible{color:var(--cyan); text-decoration:underline; background:transparent;} button.gd-go[aria-disabled="true"]{cursor:inherit;} button.gd-go[aria-disabled="true"]:hover{color:inherit; text-decoration:none;}   /* 139 (N3): a name with only a menu */
-  @media (max-width:599px){ button.gd-go{min-height:44px;} }
+  @media (max-width:599px){ button.gd-go{min-height:44px;} button.gd-go[data-sys-go]{vertical-align:middle;} }   /* 139: a system's name inside a line */
   .pa-facts{display:flex; gap:4px 14px; flex-wrap:wrap; margin-top:8px; font:400 12px var(--sans); color:var(--text-dim);}
   .pa-facts b, .pa-tot b, .pa-bar .v b{font:600 12px var(--mono); color:var(--heading);}
   .pa-zk-h{display:flex; align-items:center; gap:8px; margin-top:9px; padding-top:8px; border-top:1px solid var(--line-soft);}
@@ -2695,7 +2695,7 @@
   .it-map-tip.it-rp-act{pointer-events:auto; z-index:5; box-sizing:border-box; max-height:calc(100% - 8px); overflow-y:auto; overscroll-behavior:contain;} .it-rp-intip{margin-top:6px;} .it-rp-intip button{min-height:44px; border:1px solid var(--line); margin-top:4px;}
   /* build queue 076 (D17): the shared menu (ctxMenuOpen), the map menu's look laid over the page at the press */
   .it-map-box > .it-rp-menu{z-index:8;}   /* 139: over Favorites */
-  .ctx-both{width:288px; max-width:100%; min-height:0; overflow-y:auto; overscroll-behavior:contain;} .ctx-menu .ctx-both .it-rp-sec, .ctx-menu .ctx-both .it-rp-btns{overflow:visible;}   /* 139: send items and a list in one menu */
+  .ctx-both{width:288px; max-width:100%; min-height:0; overflow-y:auto; overscroll-behavior:contain;} .ctx-menu .ctx-both .it-rp-sec, .ctx-menu .ctx-both .it-rp-btns{overflow:visible;} .ctx-both > .it-rp-btns button{border-top:1px solid var(--line); border-radius:0 0 4px 4px;}   /* 139: send items and a list in one menu */
   .it-rp-note.it-rp-pg{position:fixed; z-index:60; left:50%; right:auto; transform:translateX(-50%); width:max-content; max-width:min(560px, calc(100vw - 16px)); box-sizing:border-box; box-shadow:0 8px 24px rgba(0,0,0,.5);}   /* 139: sent from a tab with no map */
   /* 139: Favorites: a map control (rule A) and its list (rule B) on both maps */
   .fv-b, .it-map-rail button.fv-b{display:flex; align-items:center; justify-content:center; width:30px; height:30px; min-height:30px; margin:0; padding:0; box-sizing:border-box; border:1px solid var(--line); border-radius:4px; background:rgba(18,23,28,.9); color:var(--text); cursor:pointer;}
@@ -3643,7 +3643,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.30.3</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.30.4</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4084,7 +4084,7 @@ const CARD_INFO = {
   "[How far back] A year or 3 pages of 200 kills, never stopping inside a big battle; Read older reads on. Losses to players only: one page."
  ],
  "sysdossier": [
-  "What has died in one system in the past 90 days, from zKillboard, fight by fight. Open a system by name or zKillboard link, from a dossier, or with a right-click on a map or in {card:intel}.",
+  "What has died in one system in the past 90 days, from zKillboard, fight by fight. Open a system by name or zKillboard link, or with a right-click on it in a dossier, on a map or in {card:intel}.",
   "[Who's here] Fights each group was in, then the ships it lost. In a wormhole, the group losing the most ships often lives there. A name opens it in the {card:group}.",
   "[Ratting] Lost to NPCs: who lost ships to them, and when. Nobody listed doesn't mean nobody rats: only deaths show. In k-space, EVE's count of NPCs killed in the past hour too.",
   "[Fights] Kills within 30 minutes that share 2 people (1 when a kill had only 1 or 2), on either side, are one fight. The hours count fights, not deaths.",
@@ -35893,6 +35893,7 @@ function itRpOldLnHtml(t){ return t ? `<br><span class="it-rp-w">${escapeHtml(t)
 function itRpWayTipHtml(id, i, W){
   const av = itRpSet().list.includes(id), act = itRpTouch() && itm.pinned.has(id);
   let h = av ? '<br><span class="d">on your avoid list</span>' : '';
+  if(itRpTouch() && !W.hops.length) return {h: h + itRpKeepHtml(i), act: true};   // 139: no way there to keep first
   if(act) h += itRpBtnsHtml(i, true); else if(!itRpTouch() && W.legs.length) h += '<br><span class="d">right-click: send destination to EVE</span>';
   return {h, act};
 }
@@ -35900,7 +35901,7 @@ function itRpWayTipHtml(id, i, W){
 // right-click hint; on a phone, once its route is kept (a press), the three buttons
 function itRpTipHtml(i){
   if(i < 0) return {h: '', act: false};
-  if(i === itMapYou()) return itRpTouch() ? {h: `<div class="it-rp-btns it-rp-intip"${itRpGroupHtml(true, itGraphGet().ids[i])}>${itHoBtnsHtml(i, true)}${fvBtnHtml(itGraphGet().ids[i], true)}</div>`, act: true} : {h: '', act: false};   // 071: a phone, your own system: Home's buttons only
+  if(i === itMapYou()) return itRpTouch() ? {h: itRpKeepHtml(i), act: true} : {h: '', act: false};   // 071: a phone, your own system: Home's buttons only
   const ids = itGraphGet().ids, gid = ids[i], d = itm.D[i], path = d > 0 ? itRpPath(i) : null;
   // 041 (D11): a route by stargate is compared with the stargate count; 057: a route that can take your bridges, with the fewest jumps over
   // the graph it searched (stargates plus the directions used)
@@ -35914,9 +35915,10 @@ function itRpTipHtml(i){
   if(d >= 0){
     if(!itRpTouch()) h += '<br><span class="d">right-click: send destination to EVE</span>';
     else if(itm.pinned.has(gid)){ h += itRpBtnsHtml(i, true); act = true; }
-  }
+  } else if(itRpTouch()){ h += itRpKeepHtml(i); act = true; }   // 139 (F1): a phone, no route from you to keep first
   return {h, act};
 }
+function itRpKeepHtml(i){ const id = itGraphGet().ids[i]; return `<div class="it-rp-btns it-rp-intip"${itRpGroupHtml(true, id)}>${itHoBtnsHtml(i, true)}${fvBtnHtml(id, true)}</div>`; }   // 071: Home's and (139) Favorites' alone
 // the menu's (and the phone tooltip's) three buttons, then Home's (071)
 function itRpBtnsHtml(i, inTip){
   const inJ = itInJ(), ids = itGraphGet().ids, gid = ids[i], d = itm.D[i], can = d > 0, path = can ? itRpPath(i) : null, w = itRpWarn(path), on = itRpSet().list.includes(gid);
@@ -38865,7 +38867,11 @@ function whMenuOpen(n, x, y){
 }
 // both menus inside the map and on the screen (LESSON #46): no taller than the room there (it scrolls), moved up to fit. 065a (the owner): placed again whenever its content changes (whMenuReplace), from where it was opened, and the question scrolled into view
 function whMenuPlace(m, x, y){
-  const bx = whS.el.querySelector('.wh-box'), br = bx.getBoundingClientRect(), bh = Math.min(bx.clientHeight, innerHeight - br.top - 8);
+  const bx = whS.el.querySelector('.wh-box'), br = bx.getBoundingClientRect(), bh = Math.min(bx.clientHeight, innerHeight - br.top - 8), sd = whS.lnMenu ? m.dataset.side : '';
+  if(sd){   // 139: a connection's menu at a side of the map (whLnSide)
+    const t = Math.max(4, whS.el.querySelector('.wh-ctl').getBoundingClientRect().bottom - br.top + 6); m.dataset.ax = String(Math.round(x)); m.dataset.ay = String(Math.round(y));
+    m.style.maxHeight = Math.max(80, bh - t - 4) + 'px'; m.style.top = t + 'px'; m.style.left = (sd === 'l' ? whFree().l + 8 : bx.clientWidth - m.offsetWidth - 8) + 'px'; return;
+  }
   m.style.maxHeight = Math.max(80, bh - 8) + 'px'; m.dataset.ax = String(Math.round(x)); m.dataset.ay = String(Math.round(y));
   m.style.left = Math.max(4, Math.min(x, bx.clientWidth - m.offsetWidth - 4)) + 'px'; m.style.top = Math.max(4, Math.min(y, bh - m.offsetHeight - 4)) + 'px';
 }
@@ -38981,11 +38987,18 @@ function whLnMenuHtml(l){
     + `<button type="button" class="wh-mi" role="menuitemcheckbox" aria-checked="${escapeHtml(String(!!l.dr))}" data-wh-ln="dr" aria-disabled="${escapeHtml(String(ro))}"><i class="wh-sw" aria-hidden="true"></i>Drifter hole</button>`
     + `<button type="button" class="wh-mi wh-mdel" role="menuitem" data-wh-ln="rm" aria-disabled="${escapeHtml(String(ro))}">Remove the connection</button>`;
 }
+// 139 (the owner): against the map's right edge, under the toolbar, so the chain and its warnings stay in view; at the left (beside an open panel) when
+// the connection's own gauge would be under it there. A phone: where it was pressed, as it fills the map
+function whLnSide(l, m){
+  const box = whS.el.querySelector('.wh-box'), W = box.clientWidth, w = m.offsetWidth + WH_LN_CLEAR, M = whS.M, g = M && M.cam && M.gauges ? M.gauges.find(q => q.l === l) : null; if(W < 600) return '';
+  const x = g ? (g.q.x - M.cam.x) * M.cam.s : 0; return x > W - w && x > whFree().l + w ? 'l' : 'r';
+}
+const WH_LN_CLEAR = 44;   // px kept clear round the gauge: its stranded sign too
 function whLnMenuOpen(l, x, y){
   const S = whS; whHereClose(); whPopClose(); whMenuClose(false);
   const m = S.el.querySelector('.wh-smenu'); S.lnMenu = whLinkKey(l.a, l.b);
   m.innerHTML = whLnMenuHtml(l); m.classList.add('wh-lnm'); m.setAttribute('aria-label', `Connection ${whName(l.a)} to ${whName(l.b)}: type, life, mass, size`); m.hidden = false; m.scrollTop = 0;
-  whStrSync(); whMenuPlace(m, x, y); S.drawKey = ''; whPaint(true);
+  whStrSync(); m.dataset.side = whLnSide(l, m); whMenuPlace(m, x, y); S.drawKey = ''; whPaint(true);
   const f = m.querySelector('.dmg-seg [aria-pressed="true"]') || m.querySelector('.dmg-seg button'); if(f) f.focus({preventScroll: true});
 }
 function whLnAct(act, btn){
@@ -42690,6 +42703,7 @@ shCharsWire();
 function whWire(el){
   el.addEventListener('click', (ev) => {
     if(shClick(ev)) return;   // 090: the shared maps' controls
+    if(ev.target.closest('[data-fv-btn]')){ fvPress('wh'); return; }   // 139
     if(itRpClick(ev)) return;   // 137: sending a destination, and its note
     const b = ev.target.closest('button');
     if(!b){

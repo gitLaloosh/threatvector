@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-30 — Favorite systems, and system names that go to their map</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Favorite systems, and system names that go to their map</h1>
+<p><span class="tag">Intel</span><span class="tag">Wormholes</span><span class="tag">Dossiers</span> 2026-12-30 (UTC) &middot; <code>v2026.12.30.4</code> &middot; build queue 139 (<code>roadmap/favorites-plan.md</code>)</p>
+<h2>What changed</h2>
+<ul>
+<li><b>Favorites:</b> a star on both maps opens one list, k-space and J-space, each with an optional note. A press goes to the system's map; a right-click (hold on a phone) opens its menu, so a route can be sent from the list. Kept in the browser only.</li>
+<li><b>Intel's search list:</b> a right-click, Shift+F10 or a hold on a suggestion opens the map's own menu; the map stays still. Before, any mouse button picked.</li>
+<li><b>System names</b> in the Group and Pilot dossiers, the shared killmail's line and the Fleet tab: a left click shows the system on its map, a right-click opens its menu. This replaces 112's D20 (a press opened the System Dossier). A wormhole that isn't on the map in front has only the menu; in a fight row its press opens the fight.</li>
+<li><b>Near You and the Feed:</b> "Show on the map" in a name's right-click menu.</li>
+<li><b>A connection's menu</b> on the Wormholes map opens at the right edge, under the toolbar. The owner, during the build: "any chance you can have this connection menu show up aligned right so you can see more of the map and the warnings hidden behind it?" It goes to the left when the connection itself is at the right edge.</li>
+</ul>
+<h2>Settled at the build review</h2>
+<p>The plan's menu would have sent a route from a tab with no map, where the note about it is hidden and where you are is no longer read. The owner: "should we disable the option if the necessary info isn't available to plan the route from the user's location?" So the send items are off until where you are is known; the open menu has the one reader ask EVE, and says why when it can't. The note shows at the foot of the window. A jump to Intel turns Paths to you off, scrolls the map into view and, on a phone, shuts Near You. "Set as Home on Intel's map" names whose Home it is.</p>
+<h2>Stored</h2>
+<p>One new key, <code>tvFavs</code>. An older page ignores it; nothing else changed its form.</p>
+<h2>Checks</h2>
+<p>New: <code>favorites_check.py</code>. Changed for the new behaviour: <code>system_dossier_check.py</code>, <code>wormhole_layout_check.py</code>, <code>wormhole_tab_check.py</code>, <code>wormhole_lines_check.py</code>, <code>fleet_kill_check.py</code>, <code>kill_groups_check.py</code>.</p>
+<h2>Lesson for future models</h2>
+<p>None new. An old one again (#188): a list that shuts on an outside press must not count its own menu, drawn in <code>&lt;body&gt;</code>, as outside.</p>
+</body>
+</html>
