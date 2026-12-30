@@ -29,7 +29,7 @@ One connection is taken out of the chain, and each pilot's way to your side is c
 
 - **D1 Your side.**
   - Mass panel: the system picked in "End up in" (`H.fin`; in a run `pl.fin` with the run's `here.id` / `there.id`). During a roll you may be in the far system yourself, so your own position would turn the answer around.
-  - Connection menu: the end nearer to where you are (`S.last`), by the chain before the cut. Not known or not connected: the end nearer the system in focus, else `l.a`. (The mockup only handles you being at one end.)
+  - Connection menu: the end nearer the selected system, by the chain before the cut; not connected: nearer to where you are, else `l.a`. (Until v2026.12.30.3 where you are came first; section 12.)
   - The open list names it: "If this closes, seen from J123456".
 - **D2 The ways counted.** The chain's connections and stargates, as Routes does (`whRtGraph`, `itRpSearch`), every step costing 1.
   - A connection past its time or probably gone (`whLifeOf`: `over` or `stale`) isn't a way. The one being checked always counts in the "before" search, whatever its life says.
@@ -180,6 +180,7 @@ Two of the owner's characters tracked: one in Home, one a jump away.
 - Before the map table has loaded the sign says "Can't check", "The map isn't ready yet".
 
 - From the fresh review: you jumping through the hole yourself with New Run open no longer turns "End up in" round (`hmSideKeep`: the pick follows its system); a run's step card is scrolled clear of the pinned line by that line's own height; the info text says "Red: it can close now" (red also shows with no run under 10%).
+- v2026.12.30.3: the menu counts from the selected system, not from where you are (the owner, 2026-12-30, in a null system past the hole with home selected: "it should be FROM the selected system ... it's teling me that i'm going to strand most of my people when it should just say 1").
 
 ## Sources
 Sources: none (no outside facts). Everything here is the page's and the map server's own code at f0cce3b, or the owner's words.
