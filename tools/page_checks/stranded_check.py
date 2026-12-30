@@ -75,9 +75,9 @@ def cases(b, html, parts=('work', 'side', 'state', 'mine', 'live', 'map', 'fit')
             same('a hole past the gates, its only gates cut', "[['H', 'J'], ['M', 'B']]", "'H', 'J', 'H', [P(1, 'B')]", {'cut': [1], 'gate': []})
             same('a loop of wormholes beside a way by gates', "[['H', 'A'], ['A', 'J'], ['H', 'M'], ['A', 'B'], ['B', 'H']]", "'H', 'A', 'H', [P(1, 'A')]", {'cut': [], 'far': [[1, 2]]})
             # the owner's map: home between two chains, each with its own k-space exit; four past the hole
-            ev("() => { C([['H', 'B'], ['B', 'M'], ['H', 'A'], ['A', 'J']]); SH([P(1, 'A'), P(2, 'A'), P(3, 'A'), P(4, 'A'), P(5, 'B'), P(6, 'H')]); MASS('H', 'A', {open: true}); }"); r = see(); ok([r['n'], r['v'], r['t'], r['tag']] == ['4', 'amber', 'Stranded, except through k-space', 'hm-v-slow'] and r['s'].startswith(f'{g + 3} jumps home through k-space · Mk 1') and 'The only way back is through k-space:' in r['list'] and f'{g} by gate' in r['list'] and 'longer way' not in r['list'], f'two chains with k-space exits: {r}')
+            ev("() => { C([['H', 'B'], ['B', 'M'], ['H', 'A'], ['A', 'J']]); SH([P(1, 'A'), P(2, 'A'), P(3, 'A'), P(4, 'A'), P(5, 'B'), P(6, 'H')]); MASS('H', 'A', {open: true}); }"); r = see(); ok([r['n'], r['v'], r['t'], r['tag']] == ['4', 'amber', 'Stranded, except via k-space', 'hm-v-slow'] and r['s'].startswith(f'{g + 3} jumps home · Mk 1') and 'The only way back is through k-space:' in r['list'] and f'{g} by gate' in r['list'] and 'longer way' not in r['list'], f'two chains with k-space exits: {r}')
             ev("() => { sh.maps.mock.here.push(P(7, 'J')); whPaint(false); }"); r = see(); ok(r['n'] == '5' and r['s'].startswith(f'{g + 2}+ jumps') and 'locked out' not in r['list'], f'the exit counts too, the nearest first in the words: {r["n"]}, {r["s"]!r}, {r["list"][:120]!r}')
-            ev("() => { L('H', 'A').mass = 'critical'; hmFromLink(whFocus()); hmPaint(); }"); r = see(); ok(r['v'] == 'red' and r['t'] == 'Stranded if it closes, and it’s under 10%' and 'through k-space' in r['s'], f'red keeps its words: {r["t"]!r}, {r["s"]!r}'); ev('whPopClose()')
+            ev("() => { L('H', 'A').mass = 'critical'; hmFromLink(whFocus()); hmPaint(); }"); r = see(); ok(r['v'] == 'red' and r['t'] == 'Stranded if it closes, and it’s under 10%' and 'jumps home via k-space' in r['s'], f'red keeps its words: {r["t"]!r}, {r["s"]!r}'); ev('whPopClose()')
             r = ev("(() => { C([['H', 'A'], ['A', 'J'], ['H', 'M', {mass: 'critical', size: 'small'}]]); return W('H', 'A', 'H', [P(1, 'A')]).how[0]; })()"); ok(f'{g} by gate' in r and ev("WH_RT_MASS.critical") in r and ev("WH_RT_SIZE.small") in r, f'why a longer way may not hold: {r!r}')
             same('an exit and no other', "[['H', 'A'], ['A', 'J']]", "'H', 'A', 'H', [P(1, 'J'), P(2, 'M'), P(3, 'P')]", {'cut': [1], 'away': 2})
             same('the checked one past its time', "[['H', 'A', 'old']]", "'H', 'A', 'H', [P(1, 'A')]", {'cut': [1]})
@@ -187,7 +187,7 @@ MUTANTS = [
     ('a wormhole not shown counted as elsewhere', "if(x === undefined && whIsJ(p.sys)) continue;", "if(x === undefined){ o.away++; continue; }", ('work',)),
     ('a way by stargates as a way home', "lost = WA.len[x] >= 0 && WB.len[x] < 0;", "lost = false;", ('work',)),
     ('any longer way by gates as stranded', "lost = WA.len[x] >= 0 && WB.len[x] < 0;", "lost = WB.len[x] < 0;", ('work',)),
-    ('the k-space way not said', "(g.length ? 'Stranded, except through k-space' : 'Stranded if this closes')", "'Stranded if this closes'", ('work',)),
+    ('the k-space way not said', "(g.length ? 'Stranded, except via k-space' : 'Stranded if this closes')", "'Stranded if this closes'", ('work',)),
     ('the same length listed', "if(a < 0 || (b === a && !lost)) continue;", "if(a < 0) continue;", ('work',)),
     ('no word for the way that is probably gone', "o.old = `${whName(G.idOf(y))}", "o.gd = `${whName(G.idOf(y))}", ('work',)),
     ('a longer way without its why', "how: [gates ? `${gates} by gate` : '', ...w].filter(Boolean)", "how: []", ('work',)),

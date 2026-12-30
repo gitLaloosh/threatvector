@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zHACOEqqtxFXuooSycQHoZ9Mzc+aXuP6gJ2kOMpXiQI='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vV9ORpcZWO6E/9mjp0qXnQOQvCXEyzTCnGKDEWXhgg4='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -38967,7 +38967,7 @@ function whStrState(l, menu){   // D7, D8: the sign's colour (v: hm-v-risky, hm-
   const r = off ? null : whStrWork(l, ref, P), n = r ? r.cut.length : 0, x = {key, r, ref, mine, n: r ? String(n) : '?', v: '', t: '', s: '', q: mine.on.length && r ? `${mine.on.length} of yours not tracked` : ''};
   if(!r){ x.t = 'Can’t check'; x.s = off ? 'The map is offline' : 'The map isn’t ready yet'; }
   else if(!n) x.t = 'Nobody known would be stranded';
-  else { x.v = hi ? 'hm-v-risky' : 'hm-v-slow'; const g = r.cut.filter(p => p.gate).map(p => p.jumps), j = Math.min(...g); x.t = !hi ? (g.length ? 'Stranded, except through k-space' : 'Stranded if this closes') : run ? 'Stranded if this jump closes it' : 'Stranded if it closes, and it’s under 10%'; x.s = (g.length ? `${j}${Math.max(...g) > j ? '+' : ''} jumps home through k-space · ` : '') + shNames(r.cut.map(p => ({name: (p.name || 'a pilot') + (p.me ? ' (you)' : '')}))); }
+  else { x.v = hi ? 'hm-v-risky' : 'hm-v-slow'; const g = r.cut.filter(p => p.gate).map(p => p.jumps), j = Math.min(...g); x.t = !hi ? (g.length ? 'Stranded, except via k-space' : 'Stranded if this closes') : run ? 'Stranded if this jump closes it' : 'Stranded if it closes, and it’s under 10%'; x.s = (g.length ? `${j}${Math.max(...g) > j ? '+' : ''} jumps home${hi ? ' via k-space' : ''} · ` : '') + shNames(r.cut.map(p => ({name: (p.name || 'a pilot') + (p.me ? ' (you)' : '')}))); }
   return (S.strC = x);
 }
 const WH_STR_PIL = '<svg viewBox="0 0 12 12" width="26" height="26" aria-hidden="true" fill="currentColor"><circle cx="6" cy="3.4" r="2.5"/><path d="M1.2 11.2a4.9 4.9 0 0 1 9.6 0z"/></svg>';
