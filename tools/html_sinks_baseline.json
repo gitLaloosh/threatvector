@@ -354,7 +354,6 @@
   "itFeedBarHtml␟sel('sort', IT_FEED_SORT)": 1,
   "itFeedBarHtml␟sel('types', IT_FEED_TYPES)": 1,
   "itFeedBarHtml␟v": 1,
-  "itFeedListHtml␟!it.on ? 'Nothing yet.' : it.q || it.fl.length || it.set.feed.types !== 'all' || it.set.feed.dist ? 'Nothing matches the filters.' : 'Nothing in the last ' + it.set.forget + ' minutes.'": 1,
   "itFeedListHtml␟why": 1,
   "itFeedRowHtml␟a.ship ? itShipChip({id: a.ship.typeId, name: a.ship.name, n: 1}) : ''": 1,
   "itFeedRowHtml␟an": 1,

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7M1v9P+1b351HZ11jzldN5LQI0Rl1fCxsk0sMXU0nRg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d8ZO8SEx5PKEnX1nEbiJ3jMWkHPoklfVgjD0P0q0uq0='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -31905,7 +31905,7 @@ function itFeedWhy(){   // v2026.11.06.6 (015): why no new kills come, the most 
   const fd = itFeedDown(); if(fd) return fd.feed;
   const fb = itFeedBehind(); return fb ? fb.feed : '';
 }
-function itFeedListHtml(){ itAnCan = new Map(); const feed = itFeedShown(), why = itFeedWhy(); return (why ? `<div class="it-why" data-it-why>${why}</div>` : '') + (feed.length ? feed.map(itFeedRowHtml).join('') : `<div class="pr-msg">${!it.on ? 'Nothing yet.' : it.q || it.fl.length || it.set.feed.types !== 'all' || (it.set.feed.dist && !itInJ()) ? 'Nothing matches the filters.' : 'Nothing in the last ' + it.set.forget + ' minutes.'}</div>`); }   // v2026.11.06.1: the Feed note first
+function itFeedListHtml(){ itAnCan = new Map(); const feed = itFeedShown(), why = itFeedWhy(); return (why ? `<div class="it-why" data-it-why>${why}</div>` : '') + (feed.length ? feed.map(itFeedRowHtml).join('') : `<div class="pr-msg">${escapeHtml(!it.on ? 'Nothing yet.' : it.q || it.fl.length || it.set.feed.types !== 'all' || (it.set.feed.dist && !itInJ()) ? 'Nothing matches the filters.' : 'Nothing in the last ' + it.set.forget + ' minutes.')}</div>`); }   // v2026.11.06.1: the Feed note first
 function itNearListHtml(){ if(itOffCard() || itInJ()) return ''; const near = itNearList(); return near.length ? near.map(itNearRowHtml).join('') : `<div class="pr-msg">${it.on ? 'Nothing reported in the last ' + it.set.forget + ' minutes.' : 'Nothing yet.'}</div>`; }
 // Redraw only the two lists (the filter bar in use keeps its focus and caret)
 function itAllowNoteHtml(){ return it.dir && it.perm === 'prompt' ? ' <button type="button" data-it-act="allow">Allow reading</button>' : ''; }   // v2026.11.08.2 (025)
@@ -42119,7 +42119,7 @@ function shMissHtml(){
   const lost = itInJ() && itm.pinned.size && !whS.st.sys[whS.last] ? ' Your drawn route can’t go on until this wormhole is on the map.' : '';   // E6
   return `<span>${escapeHtml(`${n === 1 ? 'A jump wasn’t saved' : `${n} jumps weren’t saved`}: ${why}.${lost}`)}</span><button type="button" class="x-close" data-sh-miss aria-label="Close" title="Close">×</button>`;
 }
-function shMissPaint(){ const m = whS && whS.el && whS.el.querySelector('.sh-miss'); const h = shMissHtml(); if(m && sh.missH !== h){ sh.missH = h; m.innerHTML = h; } }   // also from whPaint: E6's sentence follows the map and the routes
+function shMissPaint(){ const m = whS && whS.el && whS.el.querySelector('.sh-miss'); const h = shMissHtml(); if(m && sh.missH !== h){ sh.missH = h; m.innerHTML = shMissHtml(); } }   // also from whPaint: E6's sentence follows the map and the routes
 // 092 (D2): your tracked pilots with what's known of them: on (the login's character only, from Show when I'm online in EVE, its answer
 // under SH_ON_FRESH_MS old; every other one null, unknown) and at (when its place was read, the Local log line's time)
 const SH_ON_FRESH_MS = 300000;   // the owner: a tab takes the online check over after 3 minutes of silence (SSO_ON_STALE_MS)
