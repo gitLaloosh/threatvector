@@ -5,7 +5,7 @@ The owner: "maybe we dont need the roll check if we automatically show who would
 CCP's systems from the page's own tables, made-up pilots, no network. Expected answers worked out by hand from the drawn chain. Checks (the plan's section 8):
   * work: section 4's seven cases; k-space away from any hole, at a live exit, at a dead one, at the far end of the hole checked; Turnur; a wormhole
     the map doesn't show said nowhere; the only other way probably gone; the longer way's words;
-  * side: End up in, both ways and from the far side in a run; the menu's nearer end from where you are, from the focus, from neither;
+  * side: End up in, both ways and from the far side in a run; the menu's nearer end from the selected system, from where you are, from neither;
   * state: each state's colour, number, words and the open list's; 0 gray on both kinds of map; an offline map; red with a step that can close the hole
     and amber with one that can't; logged-off pilots count whatever the setting;
   * mine: your own unshared character counts and is never sent; each row of the reminder; Track, and Characters with two; a place not known yet;
@@ -92,8 +92,10 @@ def cases(b, html, parts=('work', 'side', 'state', 'mine', 'live', 'map', 'fit')
             ev("() => { C(" + FOUR + "); SH([P(1, 'A'), P(2, 'B')]); MASS('H', 'A', {open: true}); whS.last = whS.sel = N.A; whPaint(false); }"); r = see(); ok(r['n'] == '2' and f'seen from {nm["H"]}' in r['list'], f'you jump through with New Run open: still the side picked: {r["n"]}, {r["list"][:80]!r}')
             fb = "[...document.querySelectorAll('.hm-pop [data-hm-set=\"fin\"]')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.textContent.trim()).join()"
             ev("hmPaint()"); r = see(); q = ev(fb); ok(r['n'] == '2' and nm['H'] in q and nm['A'] not in q, f'drawn again, End up in says the same system: {r["n"]}, {q!r}')
-            r = ev("() => { C([['A', 'H'], ['C', 'D']], {last: N.D, sel: N.D}); return whName(whStrRef(L('H', 'A'), true)); }"); ok(r == nm['A'], f'neither joined to it: its first end: {r}')
-            for last, sel, k in (("N.B", "N.H", 'A'), ("N.C", "N.A", 'H'), ("null", "N.B", 'A'), ("N.D", "N.C", 'H')):
+            r = ev("() => { C([['A', 'H'], ['C', 'D']], {last: N.D, sel: N.C}); return whName(whStrRef(L('H', 'A'), true)); }"); ok(r == nm['A'], f'neither joined to it: its first end: {r}')
+            ev("() => { C(" + FOUR + ", {last: N.A, sel: N.H}); SH([P(1, 'A'), P(2, 'H'), P(3, 'H'), P(4, 'C')]); MENU('H', 'A', true); }"); r = see(); ok(r['n'] == '1' and r['s'] == 'Mk 1' and f'seen from {nm["H"]}' in r['list'], f'you past the hole, home selected: only those past it: {r["n"]}, {r["s"]!r}')
+            r = ev("() => { C([['H', 'A'], ['A', 'B'], ['C', 'D']], {last: N.B, sel: N.C}); return whName(whStrRef(L('H', 'A'), true)); }"); ok(r == nm['A'], f'the selected system not joined to it: where you are: {r}')
+            for last, sel, k in (("N.B", "N.H", 'H'), ("N.C", "N.A", 'A'), ("null", "N.B", 'A'), ("N.D", "N.C", 'H'), ("N.B", "null", 'A'), ("N.C", "null", 'H')):
                 r = ev(f"() => {{ C({FOUR}, {{last: {last}, sel: {sel}}}); return whName(whStrRef(L('H', 'A'), true)); }}"); ok(r == nm[k] , f'the menu, you at {last}, focus {sel}: {r}, want {nm[k]}')
         if 'state' in parts and w > 600:
             S2 = "SH([P(1, 'A'), P(2, 'B', {on: false}), P(3, 'C')]);"
@@ -183,7 +185,9 @@ MUTANTS = [
     ('the finish side ignored', "return H.fin === 'this' ? me : o; }", "return me; }", ('side',)),
     ('a run by where you are', "if(H.pl && H.run) return H.pl.fin === 'this' ? H.run.here.id : H.run.there.id;", "", ('side',)),
     ('the menu always from one end', "return b === undefined || a <= b ? l.a : l.b; }", "return l.a; }", ('side',)),
-    ('the menu never from the focus', "for(const from of [whS.last, n])", "for(const from of [whS.last])", ('side',)),
+    ('the menu never from the selected system', "for(const from of [n, whS.last])", "for(const from of [whS.last])", ('side',)),
+    ('the menu by where you are first', "for(const from of [n, whS.last])", "for(const from of [whS.last, n])", ('side',)),
+    ('the menu never from where you are', "for(const from of [n, whS.last])", "for(const from of [n])", ('side',)),
     ('End up in turned round by a jump', "if(H.nl === l && H.n !== n) H.fin =", "if(false) H.fin =", ('side',)),
     ('the sign by where you are now', "n = !menu && H.nl === l ? H.n : whFocus();", "n = whFocus();", ('side',)),
     ('red all the time', "x.v = hi ? 'hm-v-risky' : 'hm-v-slow';", "x.v = 'hm-v-risky';", ('state',)),

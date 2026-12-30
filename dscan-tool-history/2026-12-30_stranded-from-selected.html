@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-30 — Stranded counts from the selected system</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>Stranded counts from the selected system</h1>
+<p><span class="tag">Wormholes</span> 2026-12-30 (UTC) &middot; <code>v2026.12.30.3</code> &middot; a fix to build queue 140 (<code>roadmap/roll-check-plan.md</code>, D1 and section 12)</p>
+<h2>Why</h2>
+<p>The owner, in a null system past the hole with his home selected: "it should be FROM the selected system ... it's teling me that i'm going to strand most of my people when it should just say 1".</p>
+<h2>What changed</h2>
+<p>In a connection's menu, your side is the end nearer the selected system; where you are only decides when the selected one isn't connected to that hole. Mass is unchanged ("End up in" decides). One line in <code>whStrRef</code>; nothing stored, sent or asked.</p>
+<h2>Checks</h2>
+<p><code>stranded_check.py</code>: the owner's case, the order of the two, three mutants.</p>
+<h2>Lesson for future models</h2>
+<p>None new.</p>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-u11cnVIwUApivj6NJjpksYGHszYcQK1g775XRHK4gKg='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0+RP2/rHb9XZ2kdWfogrk7772fJZ+bZ7JQL+GMD7Emk='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3620,7 +3620,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.30.2</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.30.3</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -38941,11 +38941,11 @@ function whStrWork(l, ref, pilots){
   }
   const ord = (p, q) => (q.on === true) - (p.on === true) || whIsJ(q.sys) - whIsJ(p.sys) || String(p.name).localeCompare(String(q.name)); o.cut.sort(ord); o.far.sort(ord); return o;
 }
-// D1, your side: in Mass where you finish (mid-roll you may be on the far side yourself); in the menu the end nearer to where you are, else to the system in focus
+// D1, your side: in Mass where you finish (mid-roll you may be on the far side yourself); in the menu the end nearer the selected system (the owner: never by where you are while one is selected), else nearer to where you are
 function whStrRef(l, menu){
   const H = hmState(), n = !menu && H.nl === l ? H.n : whFocus();   // the panel's own side: it isn't drawn again when you move
   if(!menu){ if(H.pl && H.run) return H.pl.fin === 'this' ? H.run.here.id : H.run.there.id; const me = l.a === n ? l.a : l.b, o = l.a === n ? l.b : l.a; return H.fin === 'this' ? me : o; }
-  for(const from of [whS.last, n]) if(from !== null && from !== undefined){ const D = whChainBfs(from).D, a = D.get(l.a), b = D.get(l.b); if(a !== undefined || b !== undefined) return b === undefined || a <= b ? l.a : l.b; }
+  for(const from of [n, whS.last]) if(from !== null && from !== undefined){ const D = whChainBfs(from).D, a = D.get(l.a), b = D.get(l.b); if(a !== undefined || b !== undefined) return b === undefined || a <= b ? l.a : l.b; }
   return l.a;
 }
 function whStrPilots(){   // D5: who shares a place on the map in front, and your own tracked characters (the newer place of the two; one not shared there is seen here only)
