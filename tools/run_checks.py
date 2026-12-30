@@ -84,6 +84,8 @@ AREAS = {
     'wormhole_routes_check': ['intel', 'layout'],   # 062
     'intel_in_wormhole_check': ['intel', 'layout'],   # 113: Intel paused in a wormhole, the exits, alerts, back again
     'own_map_recording_check': ['intel', 'layout'],   # 113: where jumps are recorded, the line about one that isn't, the map the page opens on
+    'wormhole_types_set_check': ['intel', 'layout'],   # 141: a connection's type with one press, the ID boxes, the size from the type, the wider map; its mutants
+    'stranded_check': ['intel', 'layout'],   # 140: who is stranded if a hole closes: the answer, the sign and its list, the count on the map; its mutants
     'wormhole_route_send_check': ['intel', 'layout'],   # 137: a destination through the chain, drawn routes that follow you, holes at their end
     'dossier_fights_check': ['pilot', 'system'], 'intel_probe_check': ['intel'],   # 049
     'group_analyzer_check': ['group', 'pilot', 'system'],   # 075: the Group Analyzer (its Fleet tab origin, the Pilot and Fit Analyzer handoffs)

@@ -8,7 +8,7 @@ CCP's wormhole system names and the community list's statics from the page's own
     a system with typed statics shows only those after a reload;
   * the order: chips and the map box by where they lead, CCP's class number (a system whose list has them the other way round);
   * the chip's hover: CCP's lifetime and both masses for a code (IT_WH_LIFE), none for K162;
-  * the suggestions: the connection editor's Type field lists the system's statics first, then K162; + Add's type field lists the
+  * the suggestions: Mass's Type box lists the system's statics first, then K162; + Add's type field lists the
     "Linked to" system's statics first, and none once Linked to is "nothing";
   * Share: the export carries typed statics only, never the list's;
   * statics made for another system list (INTEL_WH_STC.of differs) are not used: no chips, no note, no page error;
@@ -106,13 +106,11 @@ def cases(b, html, parts=('list', 'typed', 'order', 'hover', 'suggest', 'share',
         if 'up to 16 h · 2,000,000 t in all · 375,000 t per jump' not in c247: out.append(f'C247\'s hover: CCP\'s 960 minutes, 2,000,000,000 and 375,000,000 kg: {c247!r}')
         k = ev("() => { const t = document.createElement('div'); t.innerHTML = whStcHtml('K162'); return t.firstChild.title; }")
         if ' h · ' in k or 't in all' in k: out.append(f'K162 has no lifetime or mass of its own: {k!r}')
-    if 'suggest' in parts:
-        opts = ev("""([a, b]) => { const l = whLinkOf(a, b), r = {l, me: null, ot: null, o: b, name: whName(b)}, t = document.createElement('div');
-          t.innerHTML = whCnEditHtml({n: a}, r); const i = t.querySelector('[data-wh-le="type"]'), dl = t.querySelector('#' + i.getAttribute('list'));
-          return dl ? [...dl.options].map(o => o.value) : null; }""", [p[2], p[3]])
+    if 'suggest' in parts:   # the typed boxes' list (Mass's Type and + Add's; the connection editor went with 141)
+        opts = ev("(a) => { const t = document.createElement('div'); t.innerHTML = '<datalist>' + whTyOptsHtml(a) + '</datalist>'; return [...t.firstChild.options].map(o => o.value); }", p[2])
         want = sort(p[2])
         if not opts or opts[:len(want) + 1] != want + ['K162'] or len(opts) != len(set(opts)) or len(opts) < 50:
-            out.append(f'the connection editor\'s Type field suggests the system\'s statics, then K162, then the rest: {(opts or [])[:6]} vs {want}')
+            out.append(f'the typed boxes\' list suggests the system\'s statics, then K162, then the rest: {(opts or [])[:6]} vs {want}')
         ev(OPEN, p[2]); pg.wait_for_timeout(100); pg.click('[data-wh-pop="add"]'); pg.wait_for_timeout(120)
         a = ev("() => { const f = document.querySelector('.wh-addf'); return {link: f.link.value, list: f.ty.getAttribute('list'), opts: [...f.querySelectorAll('#whAddTyDl option')].map(o => o.value)}; }")
         lk = int(a['link']) if a['link'] else None

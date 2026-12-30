@@ -13,7 +13,7 @@ Made-up Intel (intel_check.py's folder and stand-ins), CCP's wormhole system nam
   * Lock: the message (D34's words); the locked system doesn't move when dragged, alone or in a group (the others do); Rearrange leaves it;
     Remove is greyed with "(unlock first)" in the menu and refuses there and in the System panel; a connection touching it can still be deleted;
     Unlock, then Remove takes the system, its connections and its marks;
-  * Copy the name: copied when the browser allows it, else the name stays in the menu, selected;
+  * Copy the name (141: a small icon after the name, no row of its own): copied when the browser allows it, else the name stays in the heading, selected;
   * stored data safe both ways: main's page (part 1, from git) saving its chain leaves tvWhMarks as it was and the marks still show here after;
     marks for a system no longer on the map are dropped;
   * a phone: press and hold on a system opens the menu (not a drag or a pan) and lifting the finger picks nothing in it (LESSON #167), 44 px
@@ -105,7 +105,7 @@ def cases(b, html, parts=('empty', 'menu', 'lock', 'copy', 'store', 'all', 'phon
     if 'menu' in parts:
         a = menu_on(pg, j1)
         m = pg.evaluate("""() => { const m = document.querySelector('.wh-smenu'); return {on: !m.hidden, role: m.getAttribute('role'), x: !!m.querySelector('.x-close'),
-          st: [...m.querySelectorAll('[role=menuitemradio]')].map(b => b.textContent.trim()), routes: /routes/i.test(m.textContent), focus: document.activeElement === m.querySelector('[data-wh-m]'),
+          st: [...m.querySelectorAll('[role=menuitemradio]')].map(b => b.textContent.trim()), routes: /routes/i.test(m.textContent), focus: document.activeElement === m.querySelector('[data-wh-m^="st:"]'),
           sel: whS.sel}; }""")
         if not m['on']: out.append('a right-click on a system should open its menu')
         else:
@@ -191,14 +191,18 @@ def cases(b, html, parts=('empty', 'menu', 'lock', 'copy', 'store', 'all', 'phon
         if pg.evaluate("(id) => JSON.stringify(whMk(id))", j1) != '{}': out.append('a system removed and added again starts with no status, tag or lock')
     if 'copy' in parts:
         ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
-        menu_on(pg, j0); pg.click('.wh-smenu [data-wh-m="copy"]'); pg.wait_for_timeout(200)
+        menu_on(pg, j0)
+        if not pg.evaluate("() => { const m = document.querySelector('.wh-smenu'), c = m.querySelectorAll('[data-wh-m=\"copy\"]'); return c.length === 1 && c[0].parentNode.matches('.wh-mh') && !m.textContent.includes('Copy the name'); }"): out.append('one copy icon, after the name, and no Copy the name row (141)')
+        pg.keyboard.press('ArrowUp')
+        if not pg.evaluate("document.activeElement.matches('.wh-mh [data-wh-m=\"copy\"]')"): out.append('the arrows reach the copy icon')
+        pg.click('.wh-smenu [data-wh-m="copy"]'); pg.wait_for_timeout(200)
         nm = pg.evaluate("(id) => whName(id)", j0)
         try: clip = pg.evaluate("navigator.clipboard.readText()")
         except Exception as e: clip = f'(unreadable: {e})'
         if clip != nm or pg.inner_text('.wh-msg') != f'Copied {nm}.': out.append(f'Copy the name: the clipboard {clip!r}, the line {pg.inner_text(".wh-msg")!r}')
         pg.evaluate("() => { navigator.clipboard.writeText = () => Promise.reject(new Error('not allowed')); }")
         menu_on(pg, j0); pg.click('.wh-smenu [data-wh-m="copy"]'); pg.wait_for_timeout(200)
-        h = pg.evaluate("() => { const f = document.querySelector('.wh-smenu input.wh-mcopy'); return f && [f.value, document.activeElement === f, f.selectionStart, f.selectionEnd]; }")
+        h = pg.evaluate("() => { const f = document.querySelector('.wh-smenu input.wh-mcopy'); return f && f.closest('.wh-mh') && [f.value, document.activeElement === f, f.selectionStart, f.selectionEnd]; }")
         if h != [nm, True, 0, len(nm)]: out.append(f'refused: the name stays in the menu, selected: {h}')
         pg.keyboard.press('Escape')
     if 'store' in parts:

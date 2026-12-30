@@ -147,7 +147,8 @@ def want_types(D, r, mine, fr='', theirs=(), k162=False, need=305000, all_on=Fal
         L.append((c, *ways[0][2:]) if ways else (c, 'out', False, bool(r)))
     return sorted(L)
 LIST = """() => [...document.querySelectorAll('.hm-pop [data-hm-tp]')].map(b => { const s = getComputedStyle(b).backgroundColor;
-  return [b.dataset.hmTp, b.textContent.includes('←') ? 'in' : 'out', !(s === 'transparent' || s === 'rgba(0, 0, 0, 0)'), +getComputedStyle(b).opacity < 1]; }).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : 1)"""
+  const fill = !(s === 'transparent' || s === 'rgba(0, 0, 0, 0)');   // 141: filled means picked, nothing else; a static says so
+  return [b.dataset.hmTp + (fill === (b.getAttribute('aria-pressed') === 'true') ? '' : ' filled wrongly'), b.textContent.includes('←') ? 'in' : 'out', !!b.querySelector('i'), +getComputedStyle(b).opacity < 1]; }).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : 1)"""
 SEED = """() => { const T = whTable(), g = itGraphGet(), J = (k, n) => { let s = 0; for(let i = 0; i < T.ids.length; i++) if(WH_CLS_KEY[T.cls[i]] === k && /^J\\d{6}$/.test(T.names[i]) && s++ === n) return T.ids[i]; };
   const p = {c2: J('c2', 60), c5: J('c5', 90), y5: T.ids.find((i, n) => WH_CLS_KEY[T.cls[n]] === 'c5' && !whStcOf(i).codes.includes('H296')), h5: T.ids.find((i, n) => WH_CLS_KEY[T.cls[n]] === 'c5' && whStcOf(i).codes.includes('H296')), c3: J('c3', 30), hs: g.ids.find((id, i) => !itMapPochven(i) && itMapSecT(i) >= 5)}, t0 = Date.now() - 3600e3;
   whSeen(p.c2, t0, false); for(const id of [p.hs, p.c5, p.c3, p.y5, p.h5]) whAddSys(id); whAddLink(p.y5, p.h5); const L = {hs: whAddLink(p.c2, p.hs), c5: whAddLink(p.c2, p.c5), c3: whAddLink(p.c2, p.c3)};
@@ -366,7 +367,8 @@ MUTANTS = [
     ('the first press after typing lost', "if(hmPop().matches(':active')) document", "if(false) document", ('keep',)),
     ('750,000 t called too tight for a battleship', "fits ? `${c} is too small to do safely", "!fits ? `${c} is too small to do safely", ('scenes',)),
     ("a phone's sheet not filling the screen", ".hm-pop.hm-sheet{position:fixed;", ".hm-pop.hm-sheet{", ('phone',)),
-    ('a static drawn plain', "['wh-sc', o.st ? '' : 'wh-ty-wd',", "['wh-sc', 'wh-ty-wd',", ('types',)),
+    ('a static not said', "function hmStaticHtml(st){ return st ?", "function hmStaticHtml(st){ return false ?", ('types',)),
+    ('a static filled as if picked (141)', "['wh-sc wh-ty-wd',", "[o.st ? 'wh-sc' : 'wh-sc wh-ty-wd',", ('types',)),
     ('a K162 also listing what leads out', "    if(!k162 && whTyHas(c, f.r)", "    if(whTyHas(c, f.r)", ('types',)),
     ('the list not following the focus', "function whTyFollow(){ hmFollow(); const p", "function whTyFollow(){ const p", ('types',)),
     ('types too small for the ships listed', "return (c) => IT_WH_LIFE[c][2] >= need && !IT_WH_LIFE[c][3];", "return (c) => !IT_WH_LIFE[c][3];", ('types',)),

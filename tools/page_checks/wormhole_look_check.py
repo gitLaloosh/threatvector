@@ -240,7 +240,7 @@ MUTANTS = [
     ('a ring of 48 h', "f: hrs === null ? null : Math.min(1, hrs / 24)", "f: hrs === null ? null : Math.min(1, hrs / 48)"),
     ('a glow at 24 h', "long: hrs !== null && hrs > 24};", "long: hrs !== null && hrs >= 24};"),
     ('the default life stored', "if(!l.life){ const d = whLifeDflt(l); if(d) return", "if(!l.life){ const d = whLifeDflt(l); if(d) l.lt = l.lt || l.t; if(d) return"),
-    ('the default size stored', "function whSizeOf(l){ return l.size ?", "function whSizeOf(l){ if(!l.size && (whClsData(l.a) === 'c13' || whClsData(l.b) === 'c13')) l.size = 'small'; return l.size ?"),
+    ('the default size stored', "function whSizeOf(l){ const t =", "function whSizeOf(l){ if(!l.size && (whClsData(l.a) === 'c13' || whClsData(l.b) === 'c13')) l.size = 'small'; const t ="),
     ('a default S on every connection', "whClsData(l.a) === 'c13' || whClsData(l.b) === 'c13' ? {size: 'small', dflt: true}", "true ? {size: 'small', dflt: true}"),
     ('a tapped card hidden by the touch\'s leave', "(ev) => { if(ev.pointerType !== 'mouse') return; M.hov = undefined; whCardShow(null); }", "(ev) => { M.hov = undefined; whCardShow(null); }", (390, True)),
     ('Thera marked shattered', "T.sh[i] === '1' && /^c[1-6]$/.test(k || ''));", "T.sh[i] === '1' && k !== 'dr');"),

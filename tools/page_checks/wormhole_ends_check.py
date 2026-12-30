@@ -4,11 +4,11 @@ as the connection is represented by signature in each system.", "maybe some kind
 "could use a small version of the wormhole icon?", "can we treat connections similarly though?").
 
 CCP's wormhole system names from the page's own table; IDs made up; no network. Checks:
-  * per-end IDs (tvWhEnds): Edit selected in a system's Connections list sets that side's ID and type; the other side shows its own (or none), and
+  * per-end IDs (tvWhEnds): the connection's menu (since 141 the list's pencil opens it) sets each side's ID; the other side shows its own (or none), and
     the row's hover names the other side; + Add's ID lands on the "Linked to" system's end; an old single ID (tvWhChain's sig) shows on both sides
     as "side not known" until a side gets its own; matching a scanned ID by this side's own ID first;
   * the Connections list (P22): one row per connection, this side's ID and type, the EOL mark, colour by mass; sort by To kept in tvWhSecs.cn;
-    Edit one (ID and type checked as + Add's, life / mass / size / Drifter) and several (life and mass only); no Copy; "→" sets the focus to the
+    the pencil only with one selected (141: the editor in the panel and editing several at once went); no Copy; "→" sets the focus to the
     other system; Delete selected asks first, Cancel keeps it, Delete removes the connection and its ends;
   * the map (since build queue 099, D9: the end marks went, the owner: "now that we're treating connections as their own entity, we can probably
     drop the "wormhole" symbols on the connections."): no ID written on the map; the gauge on the line's middle has a card naming each side's ID
@@ -71,19 +71,20 @@ def cases(b, html, parts=('ends', 'list', 'map', 'older')):
             t = ev(f"document.querySelector('{ROW(kAB)}').title")
             if ev(f"document.querySelector('{ROW(kAB)} .id').textContent") != 'RZL-429' or '(side not known)' not in t: out.append(f'{tag}: an old single ID shows as "side not known": {t!r}')
         if 'ends' in parts:
-            pick(pg, kAB, touch); pg.click('#whPnSum [data-wh-la="edit"][data-wh-l="cn"]'); pg.wait_for_timeout(80)
-            if not ev("['sig', 'type', 'life', 'mass', 'size', 'dr'].every(k => !!document.querySelector(`#whPnSum .wh-le [data-wh-le=\"${k}\"]`))"): out.append(f'{tag}: Edit one: this side\'s ID and type, life, mass, size, Drifter')
-            pg.fill('#whPnSum .wh-le [data-wh-le="sig"]', 'XYZ-78'); pg.fill('#whPnSum .wh-le [data-wh-le="type"]', 'Q999'); pg.click('#whPnSum .wh-le [data-wh-la="save"]'); pg.wait_for_timeout(80)
-            if 'isn’t a wormhole type' not in ev("document.querySelector('.wh-msg').textContent"): out.append(f'{tag}: an unknown type should be refused')
-            pg.fill('#whPnSum .wh-le [data-wh-le="sig"]', 'xyz789'); pg.fill('#whPnSum .wh-le [data-wh-le="type"]', 'k162'); pg.click('#whPnSum .wh-le [data-wh-la="save"]'); pg.wait_for_timeout(80)
+            pick(pg, kAB, touch); pg.click('#whPnSum [data-wh-la="edit"][data-wh-l="cn"]'); pg.wait_for_timeout(80); box = lambda n: f'.wh-smenu [data-wh-sig="{n}"]'
+            if not ev("!whS.el.querySelector('.wh-smenu').hidden && !!whS.lnMenu && !document.querySelector('#whPnSum .wh-le')"): out.append(f'{tag}: the pencil opens the connection\'s menu')
+            if ev(f"document.querySelector('{box(A)}').value + document.querySelector('{box(B)}').value") or 'RZL-429 H296: side not known' not in ev("document.querySelector('.wh-smenu .wh-mh').textContent"): out.append(f'{tag}: an old single ID is said, not put in a box')
+            pg.fill(box(B), '12'); pg.press(box(B), 'Enter'); pg.wait_for_timeout(80)
+            if 'three letters and three digits' not in ev("document.querySelector('.wh-msg').textContent") or (ev(E) or {}).get('links'): out.append(f'{tag}: a wrong ID should be refused')
+            pg.fill(box(B), 'xyz789'); pg.press(box(B), 'Enter'); pg.wait_for_timeout(80); pg.keyboard.press('Escape'); ev("([a, b]) => { const l = whLinkOf(a, b); whEndTy(l, b, 'K162'); whLnSaved(l); }", [A, B]); pg.wait_for_timeout(80)
             e = (ev(E) or {}).get('links', {}).get(kAB, {})
-            if e.get(str(B)) != {'sig': 'XYZ-789', 'type': 'K162'} or str(A) in e: out.append(f'{tag}: Edit sets this side\'s own ID only: {e}')
+            if e.get(str(B)) != {'sig': 'XYZ-789', 'type': 'K162'} or str(A) in e: out.append(f'{tag}: a box sets its own side\'s ID only: {e}')
             if ev(f"document.querySelector('{ROW(kAB)} .id').textContent") != 'XYZ-789': out.append(f'{tag}: the row shows this side\'s own ID')
             ev("(n) => whSelect(n)", A); pg.wait_for_timeout(80)
             t = ev(f"document.querySelector('{ROW(kAB)}').title")
             if ev(f"document.querySelector('{ROW(kAB)} .id').textContent") != 'RZL-429' or 'other side XYZ-789 K162' not in t: out.append(f'{tag}: the other system still shows the old ID ("side not known") and names this side in its hover: {t!r}')
             pick(pg, kAB, touch); pg.click('#whPnSum [data-wh-la="edit"][data-wh-l="cn"]'); pg.wait_for_timeout(80)
-            pg.fill('#whPnSum .wh-le [data-wh-le="sig"]', 'ABC-123'); pg.fill('#whPnSum .wh-le [data-wh-le="type"]', 'H296'); pg.click('#whPnSum .wh-le [data-wh-la="save"]'); pg.wait_for_timeout(80)
+            pg.fill(box(A), 'ABC-123'); pg.press(box(A), 'Enter'); pg.keyboard.press('Escape'); pg.wait_for_timeout(80)
             t = ev(f"document.querySelector('{ROW(kAB)}').title")
             if ev(f"document.querySelector('{ROW(kAB)} .id').textContent") != 'ABC-123' or '(side not known)' in t: out.append(f'{tag}: each side shows its own once both have one: {t!r}')
             m = ev("([n, id]) => { const l = whLinkBySig(n, id); return l ? whLinkKey(l.a, l.b) : null; }", [B, 'XYZ-789'])
@@ -101,11 +102,10 @@ def cases(b, html, parts=('ends', 'list', 'map', 'older')):
             pg.click('#whPnSum .wh-lt.cn [data-wh-ls="to"]'); pg.wait_for_timeout(80)
             names = ev(f"{CN}.map(r => r.querySelector('.wh-lnnm').textContent)")
             if names != sorted(names) or ev("JSON.parse(localStorage.getItem('tvWhSecs')).cn.k") != 'to': out.append(f'{tag}: sort by To, kept: {names}')
-            pg.click('#whPnSum [data-wh-lall="cn"]'); pg.wait_for_timeout(80); pg.click('#whPnSum [data-wh-la="edit"][data-wh-l="cn"]'); pg.wait_for_timeout(80)
-            if not ev("!!document.querySelector('#whPnSum .wh-le [data-wh-le=\"life\"]') && !document.querySelector('#whPnSum .wh-le [data-wh-le=\"sig\"]')"): out.append(f'{tag}: Edit several: life and mass only')
-            ev("document.querySelector('#whPnSum .wh-le [data-wh-le=\"life\"]').value = 'lt1h'"); pg.click('#whPnSum .wh-le [data-wh-la="save"]'); pg.wait_for_timeout(80)
-            lv = ev("(n) => whLinksOf(n).map(l => l.life + '/' + l.mass)", B)
-            if not all(x.startswith('lt1h/') for x in lv) or not any(x.endswith('/reduced') for x in lv): out.append(f'{tag}: several set to <1h at once, mass kept: {lv}')
+            pen = "document.querySelector('#whPnSum [data-wh-la=\"edit\"][data-wh-l=\"cn\"]').disabled"
+            if not ev(pen): out.append(f'{tag}: nothing selected: the pencil off')
+            pg.click('#whPnSum [data-wh-lall="cn"]'); pg.wait_for_timeout(80)
+            if not ev(pen): out.append(f'{tag}: several selected: the pencil off (141: one at a time)')
             pg.click('#whPnSum [data-wh-lall="cn"]'); pg.wait_for_timeout(80)
             n0 = ev("whS.st.links.length"); pick(pg, kBD, touch)
             pg.click('#whPnSum [data-wh-la="del"][data-wh-l="cn"]'); pg.wait_for_timeout(80)
@@ -135,7 +135,7 @@ def cases(b, html, parts=('ends', 'list', 'map', 'older')):
                 pg.wait_for_timeout(150); t = ev(POP)
                 if 'QRS-111 N062' not in t or 'TUV-222 K162' not in t: out.append(f'{tag}: {"a tap on" if touch else "hovering"} the gauge shows its card with both IDs: {t[:120]!r}')
                 if touch: pg.touchscreen.tap(r[0] + 5, r[1] + 300); pg.wait_for_timeout(120)
-                else: pg.mouse.move(r[0] + 5, r[1] + 300); pg.wait_for_timeout(80)
+                else: pg.mouse.move(r[0] + 5, r[1] + 640); pg.wait_for_timeout(80)   # clear of every box (141's wider spacing)
                 if ev(POP): out.append(f'{tag}: the card goes when the pointer leaves (or at the next press)')
             ev("([a, b]) => { const S = whS, k = whLinkKey(a, b); delete S.ends[k]; whEndSave(); }", [A, B])
             v = ev(VIEW, [A, B, 2.0])
@@ -170,7 +170,7 @@ MUTANTS = [
      "function whEnd(l, n){ const e = whS.ends[whLinkKey(l.a, l.b)]; return e ? Object.values(e)[0] || null : null; }", ('ends',)),
     ('+ Add\'s ID on the new system\'s end', "if(sig || tc.type) whEndSet(l, to, sig, tc.type || '');", "if(sig || tc.type) whEndSet(l, id, sig, tc.type || '');", ('ends',)),
     ('a connection deleted without asking', "  if(a === 'del'){ if(!sel.size) return; P.ask = {k}; P.edit[k] = null;", "  if(a === 'del'){ if(!sel.size) return; P.ask = null; whAskAct(k + '-yes'); return;", ('list',)),
-    ('Edit several changes the type too', "  if(P.edit.cn === '*'){ for(const l of ls){", "  if(P.edit.cn === '*'){ for(const l of ls){ l.mass = ''; ", ('list',)),
+    ('the pencil on with several selected', "(one ? c.sel.size === 1 : c.sel.size)", "c.sel.size", ('list',)),
     ('an ID written on the lines again', "    path(); c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; c.globalAlpha = 1;", "    path(); c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; c.globalAlpha = 1; { const sd = whSide(l, l.a); if(sd){ c.fillStyle = C.dim; c.fillText(sd.sig, a.x, a.y); } }", ('map',)),
     ('the gauge card without the IDs', "${whKvHtml('In ' + whName(l.a), whSideTxt(l, l.a))}${whKvHtml('In ' + whName(l.b), whSideTxt(l, l.b))}", "", ('map',)),
     ('no tap on a gauge', "if(g){ whCardShow({g, tap: true}, {x: d.sx, y: d.sy}); return; }", "if(g && false){ whCardShow({g, tap: true}, {x: d.sx, y: d.sy}); return; }", ('map',)),
