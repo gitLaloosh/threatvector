@@ -77,15 +77,17 @@ def cases(b, w=1440, parts=('off', 'missed', 'open')):
         check(box[0] and box[2] and (not ph or box[1] >= 44), tag + f'the line and its × inside the map ({box})')
         ev("() => { itm.pinned.add(whIdOf('Jita')); shMissPaint(); }"); tr = ev(MISS); ev("() => { itm.pinned.clear(); shMissPaint(); }")
         check('Your drawn route can’t go on' in tr, tag + f'with a route drawn, it says the route can\'t go on ({tr!r})')
-        pg.click('.sh-miss .x-close'); check(ev(MISS) == '', tag + 'its × closes it')
+        pg.click('.sh-miss .x-close'); ev("([a, b]) => shTrkJump(a, b, Date.now(), 9001)", [J[2], J[9]]); check(ev(MISS) == '', tag + 'its × closes it, and EVE reporting that jump again doesn\'t bring it back')
         ev("() => sh.track.add(sso.who.id)"); ev("([a, b]) => { shTrkJump(a, b, Date.now(), 9002); shTrkJump(a, b, Date.now(), 9002); }", [J[6], J[7]]); t = ev(MISS)
         check('A jump wasn’t saved: Mk Pilot 9002 isn’t shown on Mk Recording' in t, tag + f'an alt not on the map; the log and EVE seeing one jump count once ({t!r})')
-        ev(jump, [J[9], J[10], A]); live(pg); check(ev(MISS) == '', tag + 'a saved jump takes the line away')
+        ev(jump, [J[9], J[10], A]); live(pg); t = ev(MISS); check('Mk Pilot 9002' in t and t.startswith('A jump'), tag + f'another character\'s saved jump leaves the line ({t!r})')
+        ev("([a, b]) => { sh.track.delete(9001); shMiss(9001, a, b); sh.track.add(9001); }", [J[10], J[11]]); t = ev(MISS); check(t.startswith('2 jumps') and 'Track is off for Mk Pilot 9001' in t, tag + f'two characters\' jumps, the newest reason ({t!r})')
+        ev(jump, [J[10], J[11], A]); live(pg); t = ev(MISS); ev("() => shMissOff(9002)"); check(t.startswith('A jump') and 'Mk Pilot 9002' in t and ev(MISS) == '', tag + f'a saved jump takes its own away ({t!r})')
         why = lambda js: ev("([js, a, b]) => { const m = shFront(), k = {role: m.role, conn: m.conn, why: m.why}; shMissOff(); eval(js); shTrkJump(a, b, Date.now(), js.includes('9003') ? 9003 : 9001); Object.assign(m, k); return document.querySelector('.sh-miss').textContent; }", [js, J[10], J[11]])
         T = [why("m.role = 'viewer'"), why("m.conn = 'off'"), why("m.why = 'refused'; m.conn = 'off'"), why("'9003'")]
         check('you’re a Viewer on Mk Recording' in T[0] and 'Mk Recording is offline' in T[1] and 'refused you' in T[2] and 'has no EVE login here' in T[3], tag + f'why: a Viewer, offline, refused, no login ({T})')
         ev("() => { whRecSet(true); }"); ev("() => { const e = document.querySelector('[data-wh-sw=\"recown\"]'); e.checked = true; e.dispatchEvent(new Event('change', {bubbles: true})); }"); q = ev(MISS); ev("() => { whRecSet(false); }")
-        ev("([a, b]) => shTrkJump(a, b, Date.now(), 9002)", [J[6], J[7]]); q2 = ev(MISS); ev("() => shSwitch('')"); check(q == '' and q2 and ev(MISS) == '', tag + 'the switch turned on, or another map in front, takes it away'); ev("(id) => shSwitch(id)", mid); live(pg)
+        ev("([a, b]) => shTrkJump(a, b, Date.now(), 9002)", [J[6], J[7]]); q2 = ev(MISS); ev("() => shSwitch('')"); check(q == '' and q2 and ev(MISS) == '', tag + 'the switch turned on, or another map in front, takes it away'); ev("(id) => shSwitch(id)", mid); live(pg); check(ev(MISS) == '', tag + 'and it is not back with the map')
     if 'open' in parts:
         ch = {'v': 1, 'chars': [{'id': A, 'name': 'Mk Pilot 9001', 'st': 'ok', 'scp': [], 'chk': int(time.time() * 1000)}]}
         ev("(c) => { localStorage.setItem('tvChars', JSON.stringify(c)); localStorage.setItem('dscanSide', JSON.stringify({pilot: {id: 9001, name: 'Mk Pilot 9001'}, friendly: [], hostile: []})); }", ch)
@@ -93,6 +95,9 @@ def cases(b, w=1440, parts=('off', 'missed', 'open')):
         check(r[0] == mid and r[1] == 'Mk Recording' and r[2] != 'wh', tag + f'the page opens on the last map in front, on its usual tab ({r})')
         n = ev("() => [!!sso.who, shFront().conn, shFront().why]"); check(n[1] != 'off' or n[2] not in ('', 'login', 'origin'), tag + f'and connects at load (its login has no token here) ({n})')
         ev("() => { const S = JSON.parse(localStorage.getItem('tvWhShare')); S.maps = {}; localStorage.setItem('tvWhShare', JSON.stringify(S)); }"); pg.goto('http://localhost:8000/'); pg.wait_for_timeout(500); check(ev('sh.front') == mid and not errs, tag + f'a map you never answered for: no error at load ({errs[:2]})')
+        r = ev("""async (id) => { shSwitch(''); whPut('tvWhFront', {v: 1, id}); const c0 = shConnect, L = [], r0 = sso.retP; let go; sso.retP = new Promise(f => { go = f; }); shConnect = (m) => { L.push(m.id === id); m.conn = 'off'; m.why = 'login'; };
+          try{ shFrontOpen(); const n = L.length; go(); await new Promise(f => setTimeout(f, 30)); return [n, L.length]; }finally{ shConnect = c0; sso.retP = r0; } }""", mid)
+        check(r == [1, 2], tag + f'the login finished after the page opened: it connects again ({r})')
         ev("() => shSwitch('')"); pg.goto('http://localhost:8000/'); pg.wait_for_timeout(500); check(ev("sh.front") == '', tag + 'your own map after your own')
         ev("(id) => shSwitch(id)", mid); ev("() => localStorage.setItem('tvChars', JSON.stringify({v: 1, chars: []}))"); pg.goto('http://localhost:8000/'); pg.wait_for_timeout(500)
         check(ev("sh.front") == '', tag + 'no saved character: your own')
@@ -111,8 +116,14 @@ MUTANTS = [
     ('the switch does nothing', "{ whRecSet(f.checked); if(f.checked) shMissOff(); return; }", "{ return; }", ('off',)),
     ('no line for an untracked jump', "else if(!shTrack().has(who)) shMiss(who, prev, id);", "", ('missed',)),
     ('one jump counted twice', ".get(id) === key) return;", ".get(id) === 0) return;", ('missed',)),
-    ('the line stays after a saved jump', "whAddLink(a, b, t); whSave(); shMissOff();", "whAddLink(a, b, t); whSave();", ('missed',)),
+    ('the line stays after a saved jump', "whAddLink(a, b, t); whSave(); shMissOff(id);", "whAddLink(a, b, t); whSave();", ('missed',)),
     ('the line stays with another map', "whPut('tvWhFront', {v: 1, id}); shMissOff();", "whPut('tvWhFront', {v: 1, id});", ('missed', 'keep')),
+    ('another character\'s jump clears the line', "whSave(); shMissOff(id);", "whSave(); shMissOff();", ('missed',)),
+    ('no word on the drawn route', "const lost = itInJ() && itm.pinned.size", "const lost = false && itm.pinned.size", ('missed',)),
+    ('a Viewer not said', "m.role === 'viewer' ? `you’re a Viewer", "false ? `you’re a Viewer", ('missed',)),
+    ('refused not said', "const why = m.why === 'refused' ?", "const why = false ?", ('missed',)),
+    ('no EVE login not said', ": !chOf(id) ? `${nm} has no EVE login here", ": false ? `${nm} has no EVE login here", ('missed',)),
+    ('not connected after the login', "if(m && m.why === 'login') shConnect(m); }).catch", "}).catch", ('open',)),
     ('a message under the line', ", .wh-msg:not(:empty) + .sh-miss{display:none;}", "{display:none;}", ('missed',)),
     ('always your own map at load', "shFrontOpen(); shTrackArm();", "shTrackArm();", ('open',)),
     ('a shared map with nobody logged in', "|| sh.front || !chList().length) return;", "|| sh.front) return;", ('open',)),

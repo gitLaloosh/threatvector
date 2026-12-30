@@ -10,6 +10,8 @@ Mockup, approved by the owner: `Claude outputs/own_map_recording_mockup.html`; s
 - The kill reader's status says "catching up" and never "behind" until it has read on after a wormhole.
 - The missed line also names a map that refused you. Closing it doesn't forget the jump: EVE seeing the same jump later doesn't bring it back.
 - A login finished after the page opened on a shared map connects that map (also when another character is selected).
+- After the fresh review: what is greyed (Jumps, Distance, Paths to you) is set aside with Intel on too; the galaxy is drawn at full strength; kills being read as you enter a wormhole are read again afterwards; the missed line keeps each character's own count; an exit you press keeps its EXIT beside the route's tag.
+- A tracked character's jump that EVE reported late (after a gap in its readings) is saved nowhere behind a shared map and says nothing: which hole it took isn't known (B4).
 - An older page in another tab reads the lamp's new state as Clear, not Off.
 
 ## 1. What was asked
@@ -111,13 +113,13 @@ Two new keys, `tvWhRecOwn` and `tvWhFront`; no existing key changes. An older pa
 The plan: about +1 KB served. Real figures in the pull request.
 
 ## 11. Hand test
-In Command Prompt, in the clone's folder: `tools\handtest\handtest.cmd 113-own-map-recording` (it opens http://localhost:8000 in Chrome); to go back, `tools\handtest\handtest.cmd main`. Log in, with Use my game location on and Track on for your character (your profile, Characters).
+In Command Prompt, in the clone's folder: `tools\handtest\handtest.cmd 113-own-map-recording` (it opens http://localhost:8000 in Chrome); to go back, `tools\handtest\handtest.cmd main`. Log in, with Use my game location, Set my destination in EVE and Track on for your character (your profile, Characters).
 1. Wormholes tab: open a shared test map and put your character on it (the map's panel). Jump a hole: the shared map gets it. Switch to Your map (the map's name, top left): the jump isn't there. Switch back.
-2. Still in the wormhole, with Intel on, open the Intel tab: the whole galaxy, a line saying alerts are paused, Near You greyed (top right), the lamp says Wormhole. The k-space system you came in from says EXIT, with no pin on it.
+2. Before the jump, turn on Paths to you on Intel's map. Still in the wormhole, with Intel on, open the Intel tab: the whole galaxy at normal brightness (Paths to you greyed, back by itself in k-space), a line saying alerts are paused, Near You greyed (top right), the lamp says Wormhole. The k-space system you came in from says EXIT, with no pin on it.
 3. Remove that system from the shared map (right-click it, Remove) and look at Intel again: EXIT is gone. Add it back with + Add, linked to the wormhole you're in.
 4. In Routes, pin a k-space system past your exit, press its arrow and "(Threat Vector's route)". On Intel the map shows that route; the note says new kills aren't read.
 5. Jump back to k-space: Near You, the counts and your pin return at once; "kills: catching up" ends within about a minute, with no burst of alerts.
-6. On your profile's Characters tab turn Track off and jump a hole: an amber line at the foot of the shared map says Track is off. Close it with ×. Turn Track on again.
+6. On your profile's Characters tab turn Track off and jump a hole: an amber line at the foot of the shared map says Track is off (after a jump out to k-space the page shows Intel: go back to the Wormholes tab to see it). Close it with ×. Turn Track on again.
 7. Wormholes settings (the gear), Map: turn on "Record jumps on my own map too" and jump: both maps have it. Turn it off again.
 8. Reload the page: the shared map is in front. Switch to Your map and reload: yours is.
 

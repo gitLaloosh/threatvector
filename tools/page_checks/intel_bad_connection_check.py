@@ -48,7 +48,8 @@ Object.defineProperty(globalThis, 'navigator', {value: {onLine: true}, configura
 function itRender(){} function bgPaint(){} function bgR2Note(){} function withCode(s, c){ return s + ' (' + c + ')'; } function escapeHtml(s){ return String(s); }
 function itClock(t){ return '' + t; } function itAgo(t){ return Math.round((NOW - t) / 1000) + ' s'; } function esiDownNow(){ return false; }
 const inPause = (ms) => (SC.pause || []).some(b => ms >= T0 + b[0] * 60000 && ms < T0 + b[1] * 60000); function itInJ(){ return inPause(NOW); }   // build queue 113: in a wormhole
-const GOT = []; async function itKills(got){ for(const g of got) GOT.push({n: g.rec.sequence_id, at: NOW, history: g.history, up: g.rec.uploaded_at * 1000}); }
+const GOT = []; async function itKills(got){ if(itInJ()) return;   // as the page's: with no system of yours nothing is kept
+  for(const g of got) GOT.push({n: g.rec.sequence_id, at: NOW, history: g.history, up: g.rec.uploaded_at * 1000}); }
 const it = {on: true, gen: 1, names: true, kf: null, kfNote: '', r2stop: null};
 /*PAGE*/
 const SC = JSON.parse(process.argv[2]), PUB = [], BASE = 5000000;   // PUB[i]: when number BASE + i is published (null: never, a gap)
@@ -162,6 +163,8 @@ C = {
     '25 numbers missing in a row': R({'minutes': 8, 'rate': 12, 'lag': 10, 'gaps': [{'at': -8, 'len': 25}]}, none),
     'five minutes in a wormhole': R({'minutes': 16, 'rate': 12, 'lag': 10, 'pause': [[4, 9]]}, t_pause),
     'in and out of a wormhole every 30 s': R({'minutes': 14, 'rate': 12, 'lag': 10, 'pause': [[4, 4.5], [5, 5.5], [6, 6.5], [7, 7.5]]}, t_pause),
+    'in just after a read was sent, again and again': R({'minutes': 12, 'rate': 15, 'lag': 10, 'pause': [[3 + (i * 6000 + 50) / 60000, 3 + (i * 6000 + 1000) / 60000] for i in range(60)]}, none),
+    'into a wormhole while kills are being read': R({'minutes': 10, 'rate': 15, 'lag': 60, 'from': 100, 'pause': [[0.05 + i * 0.1, 0.08 + i * 0.1] for i in range(12)]}, t_pause),
     '40 minutes in a wormhole, only the last 240 read': R({'minutes': 56, 'rate': 12, 'lag': 10, 'pause': [[4, 44]], 'tail': 600}, lambda r, out: t_pause(r, out) or (230 <= r['first'] <= 400 or out.append(f"{r['first']} kills read after it (want about the last 240 and the new ones)")), lost=None),
     'a quiet spell': R({'minutes': 18, 'rate': 12, 'lag': 10, 'quiet': [2, 15], 'tail': 180}, t_quiet),
     'a gap at the live end': R({'minutes': 12, 'rate': 12, 'lag': 10, 'gaps': [{'at': 3, 'len': 3}]}, t_gap),
@@ -178,10 +181,12 @@ C = {
 }
 MUT1 = [
     ('the read-back past sequence.json\'s number', 'a start on a slow night', 'Math.min(IT_KILL_PER_TICK_BACK, kf.target - from + 1)', 'IT_KILL_PER_TICK_BACK'),
-    ('kills still caught up on counted as new', 'a start, 15 kills a minute, sequence.json 40 behind', 'got.push({rec, history: !kf.head})', 'got.push({rec, history: false})'),
+    ('kills still caught up on counted as new', 'a start, 15 kills a minute, sequence.json 40 behind', 'got.push({rec, history: !kf.head, n: kf.seq})', 'got.push({rec, history: false, n: kf.seq})'),
     ('live at sequence.json\'s number', 'a start, 4 kills a minute, sequence.json 30 behind', 'const mw = itR2MissWait(); if(mw){ kf.waitUntil = Date.now() + mw; break; }   // 101: any read may find nothing', 'kf.head = true; const mw = itR2MissWait(); if(mw){ kf.waitUntil = Date.now() + mw; break; }'),
     ('the kill reader running in a wormhole (113)', 'five minutes in a wormhole', 'if(itInJ()){ if(!kf.paused){ kf.paused = true; bgPaint(); } return; }', ''),
     ('kills from the wormhole counted as new (113)', 'five minutes in a wormhole', 'kf.paused = false; kf.head = false; kf.lastGot = Date.now(); kf.stuckAt = 0;', 'kf.paused = false; kf.lastGot = Date.now(); kf.stuckAt = 0;'),
+    ('a batch read on the way in lost (113)', 'into a wormhole while kills are being read', "        if(itInJ()) return;", ''),
+    ('a new kill read on the way in lost (113)', 'in just after a read was sent, again and again', "if(itInJ()) kf.seq = Math.min(kf.seq, got[0].n); else await itKills", "await itKills"),
     ('everything since read, not the last 240 (113)', '40 minutes in a wormhole, only the last 240 read', 'if(gen !== it.gen) return;\n      if(s + 1 - IT_KILL_BACK > kf.seq) kf.seq = s + 1 - IT_KILL_BACK;\n      kf.paused', 'if(gen !== it.gen) return;\n      kf.paused'),
     ('the count not checked inside a batch', '25 numbers missing in a row', 'if(path !== IT_R2_SEQ && itR2MissWait()) return IT_R2_HALT;', ''),
     ('failed reads not counted', '20 unreadable files in a row', 'catch(e){ itR2Miss.push(Date.now());', 'catch(e){'),

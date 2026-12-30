@@ -86,6 +86,19 @@ def cases(b, html, w=1440, parts=('main', 'route', 'other')):
             if 'an exit of your chain' not in h or 'you are here' in h: bad(f'the hover over an exit: {h!r}')
             ev("([b, x]) => { whLinksDel ? 0 : 0; const B = whIdOf(b), X = whIdOf(x); whS.st.links = whS.st.links.filter(l => l !== whLinkOf(B, X)); delete whS.st.sys[X]; whSave(); itMapRefresh(); }", [J[1], 'T5ZI-S'])
             if ev(SEE)['tags'] != [['EXIT', '1DQ1-A', False]]: bad('an exit off the map keeps its EXIT')
+            # a control that is greyed is set aside, Intel on: the whole galaxy at full strength (the fresh review: Paths to you broke here)
+            for k, js in [('paths', "itMapSt().view = 'paths'"), ('jumps', "itMapSt().colour = 'jumps'"), ('near', "itMapSt().only.near = true")]:
+                keep, e = ev("(js) => { const k = JSON.stringify(itMapSt()); eval(js); try{ itMapRefresh(true); itMapDraw(); }catch(e){ return [k, String(e)]; } return [k, '']; }", js)
+                if e: bad(f'{k} picked before the jump: the map throws ({e})'); return out, errs
+                r = ev(SEE)
+                q = ev("""() => { const P = CanvasRenderingContext2D.prototype, f = P.fill, h = {}; P.fill = function(){ const a = this.globalAlpha.toFixed(2); h[a] = (h[a] || 0) + 1; return f.apply(this, arguments); }; try{ itMapDraw(); }finally{ P.fill = f; } return [itMapPaths(), itMapEf().colour, itMapOnlyOn(), h['0.45'] || 0]; }""")
+                ev("(k) => { itm.st = JSON.parse(k); itMapRefresh(true); }", keep)
+                if q[0] or q[1] == 'jumps' or q[2] or q[3] or r['tags'] != [['EXIT', '1DQ1-A', False]]: bad(f'{k} picked before the jump is set aside, nothing faded, EXIT there: {q}, {r["tags"]}')
+            q = ev("(j) => { const k = it.feed, o = []; it.feed = []; o.push(itFeedListHtml().includes('Nothing in the last')); it.feed = k; it.kfNote = 'NOTE'; o.push(!itNotesHtml().includes('NOTE')); it.kfNote = ''; const s = it.me.sys; it.me.sys = ''; o.push(!sideWhereHtml({pilot: {id: 95000001, name: 'Your Main'}}).includes('Local log')); it.me.sys = s; return o; }", J[0])
+            if q != [True] * 3: bad(f'an empty Feed ignores Distance; no old kill note; no Local log named without one: {q}')
+            q = ev("""() => { const g = itGraphGet(), T = itMapTable(), s = g.at.get(whIdOf('1DQ1-A')), y = g.ids[T.adj[s][0]], h = itHo.id, r = itHo.route, T_ = () => (itm.tags || []).map(t => t.kind).sort().join();
+              itHo.id = y; itHo.route = true; itMapPin(y); itMapRefresh(true); const o = [T_()]; itm.pinned.clear(); itHo.id = h; itHo.route = r; itMapPin(g.ids[s]); itMapRefresh(true); o.push(T_()); itm.pinned.clear(); itMapRefresh(true); return o; }""")
+            if q != ['EXIT,dest', 'EXIT,dest']: bad(f'a route to your Home, and to an exit itself: its tag and EXIT: {q}')
             # alerts
             a1, p1 = ev("[it.alerts || 0, PLAYED]"); say(pg, 'T5ZI-S Marrek Ketter'); q = ev("[it.alerts || 0, PLAYED, itFeedShown().some(e => e.p.sys.some(s => itSysName(s.id) === 'T5ZI-S'))]")
             if q != [a1, p1, True]: bad(f'a hostile in range while in a wormhole: in the Feed, no alert: {[a1, p1]} then {q}')
@@ -120,9 +133,14 @@ MUTANTS = [
     ('the lamp says Clear', "  if(itInJ()) return 'jsp';", "", ('main',)),
     ('no line', "  if(it.on && itInJ()) return `<div class=\"it-sub\">", "  if(false) return `<div class=\"it-sub\">", ('main',)),
     ('the feed called down', "!it.on || !it.kf || itInJ() || (it.kf.blk", "!it.on || !it.kf || (it.kf.blk", ('main',)),
-    ('Location off', "my || itInJ() ? `${whName(my || whS.last)}", "my ? `${whName(my)}", ('main',)),
-    ('no EXIT', "for(const [i, old] of exits) if(", "for(const [i, old] of []) if(", ('main',)),
+    ('Location off', "my || (itInJ() && it.me && it.me.sys) ? `${whName(my || whS.last)}", "my ? `${whName(my)}", ('main',)),
+    ('no EXIT', "for(const [i, old] of exits) put(", "for(const [i, old] of []) put(", ('main',)),
     ('an old exit not amber', "'EXIT', 'EXIT', old ? amber :", "'EXIT', 'EXIT', false ? amber :", ('main',)),
+    ('a greyed pick still followed', "if(it.on && !itm.noYou) return s;", "if(it.on) return s;", ('main',)),
+    ('the galaxy faded', ": !off && !itm.noYou && (Dg[i] < 0", ": !off && (Dg[i] < 0", ('main',)),
+    ('no tag on a route to Home', "itMapEnds(c, F, you < 0 ? -1 : hoR, big, r);", "itMapEnds(c, F, hoR, big, r);", ('main',)),
+    ('an old kill note', "it.on && it.kfNote && !itInJ() ?", "it.on && it.kfNote ?", ('main',)),
+    ('an empty Feed blames Distance', "(it.set.feed.dist && !itInJ()) ?", "it.set.feed.dist ?", ('main',)),
     ('your pin on the exit', "function itMapYou(){ return itm.noYou ? -1 : itm.home; }", "function itMapYou(){ return itm.noYou && !itInJ() ? -1 : itm.home; }", ('main',)),
     ('a sent route not shown', "itm.via.add(t); itm.fit = itInJ();", "itm.via.add(t);", ('route',)),
     ('no word about kills in the note', "if(mode === 'tv' && it.on && itInJ()) more.push(", "if(false) more.push(", ('route',)),

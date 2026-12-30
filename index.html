@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i9Xt9cMJ8VTtioDgPv3OBepdtfwrJrqqDo9cpaNIOag='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wSvzEM0R6aIpU6AedNVTjBP2P2S9BRpBh77/x6vWUeI='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -25289,7 +25289,7 @@ function sideWhereHtml(r){
   if(!r.pilot) return '';
   const F = pfFeats(), live = !!sso.who, gl = itGlSys(), my = itMySys(), on = ssoOnShown();
   const loc = gl ? `${whName(gl)}, from EVE · checked ${itGlClock(itGl.at)} UTC` : sso.lost && F.loc.on ? 'Paused: log in again'
-    : F.loc.on && live && !F.loc.held ? "Waiting for EVE's OK" : my || itInJ() ? `${whName(my || whS.last)}, from your Local log` : F.loc.on && !live ? 'Needs an EVE login' : F.loc.on ? 'From EVE while the Intel or Wormholes tab is open, or Intel runs' : 'Off';
+    : F.loc.on && live && !F.loc.held ? "Waiting for EVE's OK" : my || (itInJ() && it.me && it.me.sys) ? `${whName(my || whS.last)}, from your Local log` : F.loc.on && !live ? 'Needs an EVE login' : F.loc.on ? 'From EVE while the Intel or Wormholes tab is open, or Intel runs' : 'Off';
   const st = on !== null ? `${on ? 'Online in EVE' : 'Logged off in EVE'} · checked ${ssoOnClock(ssoOn.st.at)} UTC` : sso.lost && F.online.on ? 'Paused: log in again'
     : F.online.on && live && !F.online.held ? "Waiting for EVE's OK" : F.online.on && !live ? 'Needs an EVE login' : F.online.on ? 'Not checked yet' : 'Off';
   return `<div class="pp-sh">Where you are</div>${sideRowHtml(gl ? 'lit' : 'off', 'Location', loc)}${sideRowHtml(on === null ? 'off' : on ? 'good' : 'dim', 'Status', st)}`;
@@ -30093,7 +30093,7 @@ function itNoSysWarnHtml(){
 }
 // 113: where you are, in a wormhole; '' elsewhere
 function itNoSysJ(){ return itInJ() ? `You’re in ${whName(whS.last)}, a wormhole` : ''; }
-function itNoSysText(){ const j = itNoSysJ(); if(j) return j; return it.me && it.me.noLog ? 'Your system isn’t known yet (it comes from EVE once it answers)' : 'Your system isn’t known yet (it’s read from your Local log when you jump)'; }
+function itNoSysText(){ return it.me && it.me.noLog ? 'Your system isn’t known yet (it comes from EVE once it answers)' : 'Your system isn’t known yet (it’s read from your Local log when you jump)'; }
 function itLogSys(){ const s = it.me && it.me.sys; return s && it.names ? it.names.byLower.get(s.toLowerCase()) || null : null; }
 
 // ---- each tick: new lines -> reports ----
@@ -30636,6 +30636,7 @@ async function itKillPump(){   // v2026.10.29.8: R2Z2 read as documented (and as
             const w = itR2MissWait(); kf.waitUntil = Date.now() + (w || IT_KILL_NET_WAIT_MS); if(!w) kf.blk++; break;
           }
         }
+        if(itInJ()) return;   // 113: into a wormhole while these were read: itKills would drop them, so they're read again once you're back
         for(const rec of recs) if(rec){ part.push({rec, history: true}); itFeedNote(rec); kf.lastGot = Date.now(); }   // one that isn't there is a gap, read past
         kf.seq = from + recs.length;
         if(bad >= 0){ kf.halt = false; if(part.length){ await itKills(part, gen); if(gen !== it.gen) return; } itRender(); continue; }   // v2026.11.06.6: the held-back ones in the next batch (their failed read was asked again above)
@@ -30650,7 +30651,7 @@ async function itKillPump(){   // v2026.10.29.8: R2Z2 read as documented (and as
         const rec = await itKillGet(kf.seq), net = rec === IT_R2_NET, now = Date.now();
         if(gen !== it.gen) return;
         if(rec === IT_R2_HALT){ kf.waitUntil = now + IT_KILL_WAIT_MS; break; }   // not sent
-        if(rec && !net){ got.push({rec, history: !kf.head}); itFeedNote(rec); kf.seq++; kf.lastGot = now; kf.allSkip = 0; kf.netRun = 0; kf.stuckAt = 0; kf.peeked = false; continue; }
+        if(rec && !net){ got.push({rec, history: !kf.head, n: kf.seq}); itFeedNote(rec); kf.seq++; kf.lastGot = now; kf.allSkip = 0; kf.netRun = 0; kf.stuckAt = 0; kf.peeked = false; continue; }
         kf.netRun = net ? kf.netRun + 1 : 0;
         // zKillboard says it isn't there, yet it is past it: a gap (or gone), read past it. A read that failed says nothing (101): asked again
         if(!net && kf.seq <= kf.target){ kf.seq++; kf.stuckAt = 0; kf.peeked = false; continue; }
@@ -30698,7 +30699,7 @@ async function itKillPump(){   // v2026.10.29.8: R2Z2 read as documented (and as
     }
   }finally{ kf.busy = false; }
   if(gen !== it.gen) return;
-  if(got.length) await itKills(got, gen);
+  if(got.length){ if(itInJ()) kf.seq = Math.min(kf.seq, got[0].n); else await itKills(got, gen); }   // 113: read again once you're back in k-space
   itRender();
 }
 function itShipOf(typeId){ const r = INTEL_SHIPS[typeId]; return typeId ? {typeId: Number(typeId), name: r ? r[0] : `type ${typeId}`} : null; }
@@ -31904,7 +31905,7 @@ function itFeedWhy(){   // v2026.11.06.6 (015): why no new kills come, the most 
   const fd = itFeedDown(); if(fd) return fd.feed;
   const fb = itFeedBehind(); return fb ? fb.feed : '';
 }
-function itFeedListHtml(){ itAnCan = new Map(); const feed = itFeedShown(), why = itFeedWhy(); return (why ? `<div class="it-why" data-it-why>${why}</div>` : '') + (feed.length ? feed.map(itFeedRowHtml).join('') : `<div class="pr-msg">${!it.on ? 'Nothing yet.' : it.q || it.fl.length || it.set.feed.types !== 'all' || it.set.feed.dist ? 'Nothing matches the filters.' : 'Nothing in the last ' + it.set.forget + ' minutes.'}</div>`); }   // v2026.11.06.1: the Feed note first
+function itFeedListHtml(){ itAnCan = new Map(); const feed = itFeedShown(), why = itFeedWhy(); return (why ? `<div class="it-why" data-it-why>${why}</div>` : '') + (feed.length ? feed.map(itFeedRowHtml).join('') : `<div class="pr-msg">${!it.on ? 'Nothing yet.' : it.q || it.fl.length || it.set.feed.types !== 'all' || (it.set.feed.dist && !itInJ()) ? 'Nothing matches the filters.' : 'Nothing in the last ' + it.set.forget + ' minutes.'}</div>`); }   // v2026.11.06.1: the Feed note first
 function itNearListHtml(){ if(itOffCard() || itInJ()) return ''; const near = itNearList(); return near.length ? near.map(itNearRowHtml).join('') : `<div class="pr-msg">${it.on ? 'Nothing reported in the last ' + it.set.forget + ' minutes.' : 'Nothing yet.'}</div>`; }
 // Redraw only the two lists (the filter bar in use keeps its focus and caret)
 function itAllowNoteHtml(){ return it.dir && it.perm === 'prompt' ? ' <button type="button" data-it-act="allow">Allow reading</button>' : ''; }   // v2026.11.08.2 (025)
@@ -31917,7 +31918,7 @@ function itNoteHtml(){
 }
 function itErrHtml(){ return it.err ? `<div class="pr-msg err">${escapeHtml(it.err)}${itAllowNoteHtml()}</div>` : ''; }
 function itPopErrHtml(){ return itOffCard() ? itErrHtml() : ''; }   // 110: the setup steps are in the settings, which lie over the card's own notes
-function itNotesHtml(){ return `${itLockHtml()}${itErrHtml()}${ssoOnNoteHtml()}${itNoteHtml()}${it.on && it.kfNote ? `<div class="pr-msg" data-it-kfnote>${escapeHtml(it.kfNote)}</div>` : ''}`; }
+function itNotesHtml(){ return `${itLockHtml()}${itErrHtml()}${ssoOnNoteHtml()}${itNoteHtml()}${it.on && it.kfNote && !itInJ() ? `<div class="pr-msg" data-it-kfnote>${escapeHtml(it.kfNote)}</div>` : ''}`; }
 function itRenderLists(){
   itHeaderSync();
   const el = typeof document !== 'undefined' && document.getElementById && document.getElementById('intelPanel');
@@ -33434,7 +33435,7 @@ function itMapSt(){ return itm.st || (itm.st = itMapStackRead()); }
 // build queue 110 (D3, the owner's OK): the stack as the map follows it now: a saved pick whose control is greyed (itOffNeed) is left out, the
 // stack itself unchanged, so it applies again once Intel is on (or your system is known). What changes a setting writes itMapSt()
 function itMapEf(){
-  const s = itMapSt(); if(it.on) return s;
+  const s = itMapSt(); if(it.on && !itm.noYou) return s;   // 113: with Intel on too when there is no system of yours
   const cut = ['reports', 'kills', 'near'].filter(k => s.only[k] && itOffNeed(k)), jumps = s.colour === 'jumps' && !!itOffNeed('jumps'), paths = s.view === 'paths' && !!itOffNeed('paths');
   if(!cut.length && !jumps && !paths) return s;
   const only = {...s.only}; for(const k of cut) only[k] = false;
@@ -33840,7 +33841,7 @@ function itMapDraw(){
   // 058: with an Only filter on, a match is bright anywhere and the rest dim, no distance fade on dots (Q5, Q6; the gates still fade past the
   // reach); with none on, today's fades
   // 065 (Q10): Sov holder, Jumps (past hour) and Kills (past hour) skip both distance fades (only Only filters dim; the gates still fade)
-  const mt = itm.mt, noFade = itMapNoFade(), alpha = (i) => mt ? (mt.m[i] ? 1 : IT_MAP_DIM) : noFade ? 1 : !on(i) ? IT_MAP_FAINT : !off && (Dg[i] < 0 || Dg[i] > near) ? 0.45 : 1;   // 110: Near You's fade only with a Near You
+  const mt = itm.mt, noFade = itMapNoFade(), alpha = (i) => mt ? (mt.m[i] ? 1 : IT_MAP_DIM) : noFade ? 1 : !on(i) ? IT_MAP_FAINT : !off && !itm.noYou && (Dg[i] < 0 || Dg[i] > near) ? 0.45 : 1;   // 110: Near You's fade only with a Near You
   // the alert range: a soft amber under the systems inside it, never faded (Q7); zoomed out half today's size, zoomed in today's (the owner)
   c.fillStyle = 'rgba(217,154,60,.07)';
   if(it.on) for(const i of itm.vis) if(Dg[i] >= 0 && Dg[i] <= it.set.range && seen(i)){ c.beginPath(); c.arc(X(i), Y(i), big ? r + 9 : 11 * Math.min(1.4, Math.sqrt(g / IT_MAP_START_GATE)), 0, 6.283); c.fill(); }
@@ -33958,7 +33959,7 @@ function itMapDraw(){
       if(rr) itm.fbBox = [rr.left - bx.left - 4, rr.top - bx.top - 4, rr.right - bx.left + 4, rr.bottom - bx.top + 4];
       // 052: the filter column, widened by a panel button that shows beside it (its filter on, or hovered)
       if(itm.fbBox) for(const pb of itm.box.querySelectorAll('.it-map-fbtns button.it-map-pb')){ const lr = pb.getBoundingClientRect(); if(lr.width > 0 && getComputedStyle(pb).visibility !== 'hidden') itm.fbBox[2] = Math.max(itm.fbBox[2], lr.right - bx.left + 4); } } }
-  itMapEnds(c, F, hoR, big, r);   // 137: before the labels, which keep clear of its tags
+  itMapEnds(c, F, you < 0 ? -1 : hoR, big, r);   // 137: before the labels, which keep clear of its tags
   itMapMtPaint();   // 058 (045's chip made general): before the labels, so no label goes under it
   itMapLabels(c, focus, onRoute, C, r);
   itMapRegionNames(c);
@@ -33983,7 +33984,7 @@ function itMapEnds(c, F, hoR, big, r){
   const put = (i, kind, t, col) => {
     const x = Q[2 * i], y = Q[2 * i + 1]; if(x < 0 || y < 0 || x > itm.W || y > itm.H || tags.some(q => q.i === i && q.kind === kind)) return;
     const out = (big ? r + 4 : 9) + (itm.rep.has(i) || itm.wh.mark.has(i) ? 9 : 0) + 5, dest = kind === 'dest';   // outside a report's or a wormhole's rings
-    c.save(); for(const q of dest ? [out, out - 5] : [out]){ c.beginPath(); c.arc(x, y, q, 0, 6.283); c.lineWidth = 4; c.strokeStyle = dark; c.stroke(); c.lineWidth = 2; c.strokeStyle = col; c.stroke(); }
+    c.save(); for(const q of dest ? [out, out - 5] : tags.some(t => t.i === i && t.kind === 'dest') ? [] : [out]){ c.beginPath(); c.arc(x, y, q, 0, 6.283); c.lineWidth = 4; c.strokeStyle = dark; c.stroke(); c.lineWidth = 2; c.strokeStyle = col; c.stroke(); }
     c.font = `700 ${dest ? 11 : 10}px system-ui, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle';
     const w = c.measureText(t).width + 12, left = Math.max(2, Math.min(itm.W - w - 2, x - w / 2)), up = y - out - 20, dn = y + out + 4, spots = (i === you || i === hoR ? [dn, dn + 20, up, up - 20] : [up, up - 20, dn, dn + 20]).map(v => [left, v, left + w, v + 16]).filter(b => b[1] >= 2 && b[3] <= itm.H - 2);
     const b = spots.find(free) || spots[0]; if(b){ c.beginPath(); c.roundRect(b[0], b[1], w, 16, 3); c.lineWidth = 2; c.fillStyle = dest ? col : dark; c.strokeStyle = dest ? dark : col; if(dest){ c.stroke(); c.fill(); } else { c.fill(); c.stroke(); } c.fillStyle = dest ? dark : col; c.fillText(t, b[0] + 6, b[1] + 8.5); tags.push({i, kind, t, col, box: b}); }
@@ -33996,7 +33997,7 @@ function itMapEnds(c, F, hoR, big, r){
     if(W) W.parts.forEach((p, k) => { const a = itMapHoleFrom(W, k); if(p.holes.length && p.ids[0] !== id) ends.push([g.at.get(p.ids[0]), 'EXIT', whOldHoles(p.holes).length ? amber : cyan]); if(a !== undefined) ends.push([a, 'ENTRANCE', cyan]); });
   }
   for(const [i, t, col] of ends) put(i, t, t, col);
-  for(const [i, old] of exits) if(!itm.pinned.has(g.ids[i])) put(i, 'EXIT', 'EXIT', old ? amber : itMapCol('--it-wh', '#b48ee0'));   // 113 (E9): your chain's other ways out; never your pin
+  for(const [i, old] of exits) put(i, 'EXIT', 'EXIT', old ? amber : itMapCol('--it-wh', '#b48ee0'));   // 113 (E9): your chain's other ways out; never your pin
 }
 // 039: region names as the game writes them, spaced capitals at the region's middle (its systems' mean; when that is out of view, the
 // middle of its systems in view, 3 or more); yours white, the others grey. None near the box's edge, over another region's name, a
@@ -36951,7 +36952,7 @@ async function saSetChange(t){
 // Part 1 only: the tab, the auto switch and the mark, tracking (the Local log; EVE location, also with Intel off while this tab is in front, D19),
 // the map (pan, zoom, drag, group select, the overview, the grid), its controls in the Intel map's own styles (D33), focus and the System panel
 // (the other three panels are their headers, the owner at the review), + Add (D20) and "Add a system here" (D31), and Intel
-// in J-space counting from where you came in (D14, the owner). The system menu, lock, Signatures, Share and Routes are parts 2-4.
+// Intel paused in J-space (113). The system menu, lock, Signatures, Share and Routes are parts 2-4.
 const WH_KEY = 'tvWhChain', WH_SYS_MAX = 1000, WH_LINK_MAX = 2000, WH_LO = 31000000, WH_HI = 32000000;
 const WH_DR_SHORT = {31000001: 'Sentinel', 31000002: 'Barbican', 31000003: 'Vidette', 31000004: 'Conflux', 31000006: 'Redoubt'};   // 099 (D13, the owner): Drifter systems by CCP's ID
 const WH_CLS_KEY = {1: 'c1', 2: 'c2', 3: 'c3', 4: 'c4', 5: 'c5', 6: 'c6', s: 'c13', t: 'th', d: 'dr'};   // INTEL_WH.cls → IT_WH_DEST's keys
@@ -37477,9 +37478,8 @@ const WH_SP = {lr: {c: 150, r: 64}, tb: {c: 130, r: 84}}, WH_GAP = 8, WH_FLOOR =
 // build queue 095 (section 13; the owner): the grid a box's top-left corner snaps to (D17, D19: the fine dots
 // whPaint draws, whatever the zoom) and, while snapping is on, the tree's spacing in grid steps (D22, the owner)
 // 113: "Record jumps on my own map too" (tvWhRecOwn, this browser only; off until turned on, the owner): with a shared map in front your own map gets nothing
-let whRecV;
-function whRecOwn(){ if(whRecV === undefined) whRecV = (whJson('tvWhRecOwn') || {}).on === true; return whRecV; }
-function whRecSet(v){ whRecV = !!v; whPut('tvWhRecOwn', {v: 1, on: whRecV}); }
+function whRecOwn(){ return (whJson('tvWhRecOwn') || {}).on === true; }   // read each time: another tab may have changed it
+function whRecSet(v){ whPut('tvWhRecOwn', {v: 1, on: !!v}); }
 function shOwnOff(){ return !!(sh && sh.front && !sh.swap && !whRecOwn()); }
 const WH_GRID = 24, WH_SP_GRID = {lr: {c: 144, r: 72}, tb: {c: 144, r: 96}}, WH_SNAP_KEY = 'tvWhSnap';
 let whSnapV;   // D20: off until turned on, in this browser only (tvWhSnap true / false; anything else off); never sent to a shared map
@@ -37600,7 +37600,7 @@ function whPaint(force){
   const S = whS; if(!S || !S.el || !S.el.offsetParent || (sh && sh.swap)) return;
   if(!it.names){ itLoadNames().then(() => whPaint(true)).catch(() => {}); }
   const box = S.el.querySelector('.wh-box'), cv = box.querySelector('canvas'), n = Object.keys(S.st.sys).length, M = S.M;
-  shPaintTop();   // 090: the map button and who's on, written only when they change; D1a: the context line went
+  shPaintTop(); shMissPaint();   // 090: the map button and who's on, written only when they change; D1a: the context line went
   const fm = shFront(); if(fm && fm.conn === 'off' && fm.why === 'login' && sso.who) shConnect(fm);   // logged in since: connect
   box.querySelector('.wh-empty').hidden = n > 0; cv.hidden = !n;
   // 070: on a phone the toolbar can wrap to two rows; what opens under it (the panels' sheet, the message and selection lines) starts below it
@@ -41226,7 +41226,7 @@ function shSwitch(id){
 function shFrontOpen(){
   const o = whJson('tvWhFront'), id = o && SH_ID_RX.test(o.id || '') ? o.id : ''; if(!id || sh.front || !chList().length) return;
   const x = shList().maps.find(m => m.id === id); if(x){ shMap(id, x.name); shSwitch(id); }
-  if(sso.retP) sso.retP.then(() => { const m = shFront(); if(m && m.why === 'login') shConnect(m); });   // back from EVE's login page: who you are is known only now
+  if(sso.retP) sso.retP.then(() => { const m = shFront(); if(m && m.why === 'login') shConnect(m); }).catch(() => {});   // back from EVE's login page: who you are is known only now
 }
 // your own map whatever is in front (D6, D19): your jumps (whSeen) and Your characters' jumps go to it while it records (113: shOwnOff). Saves made
 // inside write your own map's keys; nothing is drawn until it's back
@@ -42096,7 +42096,7 @@ function shTrkJump(a, b, t, id){
   if(!m) return;
   if(shRo(m) || !shShownHere(m, id)){ if(off) shMiss(id, a, b); return; }
   const had = !!S.st.sys[b];
-  whAddSys(a, t); whAddSys(b, t); whAddLink(a, b, t); whSave(); shMissOff();
+  whAddSys(a, t); whAddSys(b, t); whAddLink(a, b, t); whSave(); shMissOff(id);
   if(id === S.who && S.st.sys[b]){ if(whIsJ(b)) S.sel = b; if(!had) S.showNew = [b, a]; }   // you: shown, as your own map does it
 }
 // 113: a jump that went to no map (the shared one couldn't take it, your own doesn't record): one line that stays until it's closed, a jump is saved, the
@@ -42107,15 +42107,19 @@ function shMiss(id, a, b){
   const nm = (chOf(id) || {}).name || ((it.chars && it.chars.get(id)) || {}).name || 'your character', tab = 'your profile’s Characters tab';
   const why = m.why === 'refused' ? `${m.name} refused you` : m.conn !== 'live' ? `${m.name} is offline` : m.role === 'viewer' ? `you’re a Viewer on ${m.name}` : !chOf(id) ? `${nm} has no EVE login here (${tab})`
     : !shTrack().has(id) ? `Track is off for ${nm} (${tab})` : `${nm} isn’t shown on ${m.name} (press the map’s name for its panel)`;
-  sh.miss = {map: m.id, n: (sh.miss && sh.miss.map === m.id ? sh.miss.n : 0) + 1, why}; shMissPaint();
+  const by = sh.miss && sh.miss.map === m.id ? sh.miss.by : new Map(), n = (by.get(id) || {n: 0}).n + 1; by.delete(id); by.set(id, {n, why}); sh.miss = {map: m.id, by}; shMissPaint();
 }
-function shMissOff(){ if(sh.missed) sh.missed.clear(); if(sh.miss){ sh.miss = null; shMissPaint(); } }
+function shMissOff(id){   // id: only that character's (its next jump was saved); none: all
+  if(sh.missed){ if(id) sh.missed.delete(id); else sh.missed.clear(); }
+  if(sh.miss){ if(id) sh.miss.by.delete(id); if(!id || !sh.miss.by.size) sh.miss = null; shMissPaint(); }
+}
 function shMissHtml(){
   const x = sh.miss; if(!x || x.map !== sh.front) return '';
+  const L = [...x.by.values()], n = L.reduce((s, e) => s + e.n, 0), why = L[L.length - 1].why;   // the newest one's reason
   const lost = itInJ() && itm.pinned.size && !whS.st.sys[whS.last] ? ' Your drawn route can’t go on until this wormhole is on the map.' : '';   // E6
-  return `<span>${escapeHtml(`${x.n === 1 ? 'A jump wasn’t saved' : `${x.n} jumps weren’t saved`}: ${x.why}.${lost}`)}</span><button type="button" class="x-close" data-sh-miss aria-label="Close" title="Close">×</button>`;
+  return `<span>${escapeHtml(`${n === 1 ? 'A jump wasn’t saved' : `${n} jumps weren’t saved`}: ${why}.${lost}`)}</span><button type="button" class="x-close" data-sh-miss aria-label="Close" title="Close">×</button>`;
 }
-function shMissPaint(){ const m = whS && whS.el && whS.el.querySelector('.sh-miss'); if(m) m.innerHTML = shMissHtml(); }
+function shMissPaint(){ const m = whS && whS.el && whS.el.querySelector('.sh-miss'); const h = shMissHtml(); if(m && sh.missH !== h){ sh.missH = h; m.innerHTML = h; } }   // also from whPaint: E6's sentence follows the map and the routes
 // 092 (D2): your tracked pilots with what's known of them: on (the login's character only, from Show when I'm online in EVE, its answer
 // under SH_ON_FRESH_MS old; every other one null, unknown) and at (when its place was read, the Local log line's time)
 const SH_ON_FRESH_MS = 300000;   // the owner: a tab takes the online check over after 3 minutes of silence (SSO_ON_STALE_MS)

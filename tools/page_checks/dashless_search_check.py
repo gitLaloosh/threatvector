@@ -170,13 +170,14 @@ def jspace(pg, w):
     I = pg.evaluate("() => [itNoSysWarnHtml(), itStatusLine(), itm.el.querySelector('.it-map-msg').hidden]")
     if f'You’re in {J[1]}, a wormhole: alerts,' not in I[0] or not I[2]: out.append(f"{w}: Intel's line in J-space, the map still there: {I[0][:200]!r}, {I[2]}")
     if f' in {J[1]}' not in I[1] or str(J[0]) in I[1]: out.append(f"{w}: the status line names {J[1]}: {I[1][:160]!r}")
-    pg.evaluate("() => { window.__tb = itMapTable; window.itMapTable = () => null; itMapRefresh(true); }"); pg.wait_for_timeout(200)
+    pg.evaluate("() => { window.__tb = itMapTable; window.itMapTable = () => null; window.itGlSys = window.__glKeep; whState().last = window.__whLast; itRender(true); itMapRefresh(true); }"); pg.wait_for_timeout(300)
     R = pg.evaluate("""() => { const fb = itm.el.querySelector('.it-map-fb'), msg = itm.el.querySelector('.it-map-msg'), d = (e) => !e || getComputedStyle(e).display === 'none';
       return {fbHidden: d(fb), rest: [itm.cv, itm.el.querySelector('.it-rp-search'), itm.el.querySelector('.it-map-zoom'), itm.el.querySelector('.it-map-rail')].every(d),
         ny: d(document.getElementById('itNearCol')), msgShown: !d(msg), msg: msg.hidden ? '' : msg.textContent}; }""")
     if not R['fbHidden']: out.append(f'{w}: the filter column shown with no map')
     if not R['rest'] or not R['ny'] or not R['msgShown']: out.append(f"{w}: no map: the canvas, search, zoom and rail hidden {R['rest']}, Near You hidden {R['ny']}, the message shown {R['msgShown']}")
     if R['msg'] != 'The map table is missing from this page.': out.append(f"{w}: the map's message: {R['msg']!r}")
+    pg.evaluate("(j) => { window.itMapTable = window.__tb; window.itGlSys = () => j; whState().last = j; }", J[0])
     sa = pg.evaluate("async () => { const s0 = saSet.src; saSet.src = 'me'; const r = await saActSystem(); saSet.src = s0; return r; }")
     if sa != {'id': J[0], 'name': J[1], 'from': 'me'}: out.append(f"{w}: the Systems tab's My location in J-space is the hole (084, D3): {sa}")
     pg.evaluate("() => { window.itMapTable = window.__tb; window.itGlSys = window.__glKeep; whState().last = window.__whLast; itMapRefresh(true); itRender(true); }"); pg.wait_for_timeout(500)
@@ -199,7 +200,7 @@ MUTANTS = [
     ('no map, the controls still shown', " .it-map-box.nomap > :not(.it-map-msg){display:none !important;}", " .it-map-box.nomap > .nothing{display:none !important;}"),
     ('no map, Near You still shown', " .it-top:has(.it-map-box.nomap) .it-nearcol{display:none !important;}", " .it-top:has(.nothing) .it-nearcol{display:none !important;}"),
     ('the status line by itSysName', "mnm = (itGlSys() ? whName(itGlSys()) : it.me && it.me.sys)", "mnm = (itGlSys() ? itSysName(itGlSys()) : it.me && it.me.sys)"),
-    ('no J-space line', "function itNoSysText(){ const j = itNoSysJ(); if(j) return j; return", "function itNoSysText(){ return"),
+    ('no J-space line', "function itNoSysJ(){ return itInJ() ?", "function itNoSysJ(){ return false ?"),
     ("the Systems tab's location by Intel's rule", "whS && whInJ() ? whS.last : itMySys(); }", "false ? whS.last : itMySys(); }"),
 ]
 
