@@ -354,8 +354,8 @@ def cases(b):
     check(not ops_sent(n1), '2: an edit on your own map sends nothing')
     pg.evaluate("() => { whRemoveSys(31000009); }")
     pg.click('.wh-mapb'); pg.wait_for_timeout(150)
-    rows = pg.evaluate("[...document.querySelectorAll('.sh-mapi')].map(r => r.dataset.shOpen)")
-    check(rows[:2] == ['own', mid], f'8: Maps lists your map and the shared one ({[r[:8] for r in rows]})')
+    rows = pg.evaluate("[...document.querySelectorAll('.sh-mapi')].map(r => r.dataset.shOpen || 'eve-scout')")
+    check(rows[:3] == ['own', 'eve-scout', mid], f'8: Maps lists your map, EVE-Scout\'s and the shared one ({[r[:8] for r in rows]})')
     pg.click(f'.sh-mapi[data-sh-open="{mid}"]'); live(pg)
     check(pg.evaluate("sh.front") == mid and pg.evaluate("() => !!whS.st.sys[%d] && !!whS.st.sys[%d].notes" % (j1, j1)), '8: a press switches back to the shared map as it was')
     # ---- 3, 7: another member
@@ -486,7 +486,7 @@ def cases(b):
     vi = pg3.evaluate("[...document.querySelectorAll('.ctx-menu [role=menuitem], .ctx-menu button')].map(b => b.textContent.trim())")
     pg3.click('.ctx-menu >> text=Leave'); pg3.wait_for_timeout(150); pg3.click('[data-pop="live"] .mys-danger'); pg3.wait_for_timeout(300)
     pg3.evaluate("() => { sh.mine = null; }"); pg3.click('.wh-mapb'); pg3.wait_for_timeout(600)
-    lv = pg3.evaluate("() => [sh.front, [...document.querySelectorAll('.sh-mapi')].map(r => r.dataset.shOpen), shList().left]")
+    lv = pg3.evaluate("() => [sh.front, [...document.querySelectorAll('.sh-mapi')].map(r => r.dataset.shOpen || 'eve-scout'), shList().left]")
     check(vi and all('Remove all' not in i and 'Delete' not in i for i in vi) and lv[0] == '' and mid not in lv[1] and mid in lv[2],
           f'8, D14: a Viewer\'s ⋯ holds Leave only; once left the map isn\'t offered again from /maps/mine ({vi}, {lv[0]!r}, {[x[:8] for x in lv[1]]})')
     pg3.keyboard.press('Escape')
