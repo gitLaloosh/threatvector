@@ -62,7 +62,7 @@ Research, his quotes in full and what was weighed: Project doc `claude/roadmap/e
 ## 5b. As built
 - Prefix `evs…`, a block of its own after Favorites. `tvScout` also keeps `err` (the last ask's code). The switch, the ship and "this map is in front" are in `tvScoutUse` `{v: 1, on, ship, front}`; `tvWhFront` keeps the map behind it, so an older page opens on that one.
 - `sh.front` doesn't change while EVE-Scout's map is in front: it lies over the map before it (`evs.front`, `evs.base`, `evsOnBase`), so that map stays connected without a second connection path.
-- The fresh review (12 findings, all fixed before the long run) added: the list asked too when Routes was left open and its tab comes forward, or when no hole is left and a route shows; Undo waits while a shared map takes no changes and keeps a system you wrote on.
+- The fresh review (12 findings, then 5 on the fixes, all fixed before the long run) added: the list asked too when Routes was left open and its tab comes forward (the first look after a load as well), or when no hole is left and a route shows; Undo waits while a shared map takes no changes and keeps a system you wrote on.
 - The hubs stand 90 px apart, and both use the same 270 px arms (the mockup: 340 and 210).
 - The way in words says "your way into Thera", not "into the chain", when the next hole is EVE-Scout's.
 

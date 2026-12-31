@@ -105,8 +105,10 @@ def c_ask(R, S, ev, pg, ck, wait, wh, on, esmap):
     ev("() => { OFF += 301e3; }"); two.evaluate("() => { const d = Date.now; Date.now = () => d() + 302e3; }"); n = len(A)
     ev("() => { setTimeout(() => evsAsk(), 0); }"); two.evaluate("() => { evsAsk(); }"); wait(500); two.evaluate("() => { evsAsk(); }"); wait(200); ck(len(A) == n + 1, f'two tabs, one ask ({len(A) - n})')
     st = "() => [evs.err, evsLive().length]"; two.evaluate("() => { const d = Date.now; Date.now = () => d() + 700e3; }"); R.status = 503; ev("() => { OFF += 301e3; evsAsk(); }"); wait(400); a = two.evaluate(st); R.status = 200; ev("() => { OFF += 301e3; evsAsk(); }"); wait(400); b = two.evaluate(st); ck(a[0] == 'WH-09' and b[0] == '', f'the other tab hears a failure, and that it is over ({a}, {b})')
+    ev("() => { OFF += 301e3; }"); two.evaluate("() => { const d = Date.now; Date.now = () => d() + 302e3; navigator.locks.request('tv-scout', () => new Promise(f => { window.FREE = f; })); }"); two.wait_for_timeout(150); n = len(A); ev("() => evsAsk()"); wait(300); a = len(A) - n; two.evaluate("() => FREE()"); two.wait_for_timeout(100); ev("() => evsAsk()"); wait(300); ck(a == 0 and len(A) == n + 1, f'while another tab is asking, this one doesn\'t ({a}, {len(A) - n})')
     two.close(); n = len(A); ev("() => { OFF += 24 * 3600e3; whPnSet(''); evs.on = true; whS.open = 'rt'; go(whS.last === 30000142 ? 30000144 : 30000142); }"); wait(300); ck(len(A) == n + 1, f'the next day, no hole left and Routes open: a jump asks ({len(A) - n})')
     ev("() => { OFF += 301e3; switchTab('intel'); }"); wait(); n = len(A); wh(); wait(300); ck(len(A) == n + 1, f'the tab shown with Routes open asks ({len(A) - n})')
+    ev("() => { whPnSet('rt'); evsSetKeep(); const o = JSON.parse(localStorage.getItem('tvScout')); o.at = o.asked = D0() - 6 * 3600e3; localStorage.setItem('tvScout', JSON.stringify(o)); }"); n = len(A); three = R.ctx.new_page(); three.goto(URL); three.wait_for_timeout(500); m = len(A) - n; three.evaluate("() => switchTab('wh')"); three.wait_for_timeout(400); ck(m == 0 and len(A) == n + 1, f'the first look at Wormholes after a load, Routes left open: asks ({m}, {len(A) - n})'); three.close()
     ev("() => { evs.on = false; whPnSet(''); evsOpen(); OFF += 301e3; switchTab('intel'); whSpace = (k) => { if(k === 'j') switchTab('wh'); }; }"); wait(); n = len(A); ev("(j) => go(j)", S['J'][16]); wait(400); ck(len(A) == n + 1, f'a jump that brings the tab forward with its map in front asks ({len(A) - n})')
 
 def c_answer(R, S, ev, pg, ck, wait, wh, on, esmap):
@@ -231,7 +233,7 @@ def c_turnur(R, S, ev, pg, ck, wait, wh, on, esmap):
     # a tracked alt, by the log's reader and by EVE's readings
     r = ev("""([x, g]) => { const n = own().length, now = Date.now(), T = 30002086; sh.track = new Set([9002]); const rd = (sys, dt, o = {}) => chLiveApply({id: 9002, on: true, sys, seen: now + dt, sysAt: now + dt, onAt: now + dt, docked: false, cut: 0, ...o});
       rd(T, 0); rd(g, 10); const a = own().length - n; rd(T, 20); rd(x, 30, {cut: now + 20}); const b = own().length - n; rd(T, 40, {docked: true}); rd(x, 50); const c = own().length - n; rd(T, 60); return [a, b, c, own().length - n, document.querySelector('.sh-miss').textContent.includes('Added')]; }""", [K[11], S['gate']]); ck(r == [0, 0, 0, 1, True], f'a tracked alt: a gate, a late reading and leaving a station no, a hole yes ({r})')
-    x = K[9] if False else K[13]; ev("(x) => { evs.undo = null; whS.st.links = []; go(30002086, {from: 0}); delete whS.st.sys[x]; evs.holes[0].h = 31000005; go(x); whS.st.sys[x].notes = 'mine'; evsUndoGo(); }", x); ck(ev("(x) => !!whS.st.sys[x]", x), 'Undo keeps a system you have written on since')
+    x = K[13]; ev("(x) => { evs.undo = null; whS.st.links = []; go(30002086, {from: 0}); delete whS.st.sys[x]; evs.holes[0].h = 31000005; go(x); whS.st.sys[x].notes = 'mine'; evsUndoGo(); }", x); ck(ev("(x) => !!whS.st.sys[x]", x), 'Undo keeps a system you have written on since')
     # on a shared map: Undo there too, only what the jump added
     ev("() => { evs.undo = null; shMissPaint(); }"); ev(SHARED, ['member', 'live']); r = ev("([x]) => { shTrkJump(30002086, x, Date.now(), 9001); const a = LK(); evsUndoGo(); return [a, LK(), SM.pend.flatMap(p => p.ops).map(o => o.op)]; }", [K[15]]); ck(r[0] == [k(K[15])] and r[1] == [] and r[2].count('link-') + r[2].count('sys-') >= 1, f'on a shared map, recorded and undone there ({r})')
     r = ev("(x) => { shTrkJump(30002086, x, Date.now(), 9001); SM.conn = 'off'; evsUndoGo(); const a = [LK().length, !!evs.undo, document.querySelector('.wh-msg').textContent]; shMiss(9001, 1, 2); return [...a, document.querySelector('.sh-miss').textContent]; }", K[15]); ck(r[:2] == [1, True] and 'offline' in r[2] and 'wasn’t saved' in r[3], f'offline: Undo waits, and says so; a jump not saved is said over it ({r})')
@@ -248,8 +250,9 @@ def c_same(R, S, ev, pg, ck, wait, wh, on, esmap):
 MUTANTS = [
     ('new times for the same holes missed', "[h.h, h.hs, h.f, h.fs, h.ty, h.sz, h.x].join('.')", "h.h + h.hs + h.f", ('answer',)),
     ('another tab keeps the old error', "if(asked && asked >= evs.asked){", "if(asked > evs.asked){", ('ask',)),
-    ('no ask once every hole has gone', "if(!evsLive().length ? itm.pinned.size", "if(!evsLive().length ? 0 && itm.pinned.size", ('ask',)),
-    ('no ask as the tab comes forward', "(evs.front || evs.swap || (evs.on && S.open === 'rt'))", "evs.front", ('ask',)),
+    ('no ask once every hole has gone', "if(!evsLive().length ? itm.pinned.size", "if(false ? itm.pinned.size", ('ask',)),
+    ('no ask at the first look after a load', "(S.open || whPnRead()) === 'rt'", "S.open === 'rt'", ('ask',)),
+    ('no ask as the tab comes forward', "(evs.front || evs.swap || (evs.on && (S.open || whPnRead()) === 'rt'))", "evs.front", ('ask',)),
     ('two tabs both ask', "L.request('tv-scout', {ifAvailable: true}, (k) => k ? go() : null)", "evsFetch()", ('ask',)),
     ('a pasted scan taken', "if(evs.front && (sc || ", "if(false && (sc || ", ('map',)),
     ('+ Add, Mass and Share open', "if(evs.front ? EVS_NO[k] || k === 'live' : k === 'scout'){", "if(evs.front ? k === 'live' : k === 'scout'){", ('map',)),
@@ -291,7 +294,7 @@ MUTANTS = [
     ('a gate counts as a hole', "&& !T.adj[i].includes(j) &&", "&&", ('turnur',)),
     ('any k-space pair', "(a === EVS_TURNUR || b === EVS_TURNUR || evsListed(a, b).length > 0);", "true;", ('turnur',)),
     ('yours overwritten', "const x = evsEnd(h, n), sig = E[k].sig || (l.sig ? '' : x.sig),", "const x = evsEnd(h, n), sig = x.sig,", ('turnur',)),
-    ('Undo leaves the systems', "for(const n of e.add) if(S.st.sys[n]", "for(const n of []) if(S.st.sys[n]", ('turnur',)),
+    ('Undo leaves the systems', "for(const n of e.add){ const y", "for(const n of []){ const y", ('turnur',)),
     ('Undo takes a system you had', "add = [a, b].filter(n => !st.sys[n]), had", "add = [a, b], had", ('turnur',)),
     ('a docked alt', "if(!e.cut && !e.docked && !p.docked && whKnown(p.sys)", "if(!e.cut && !e.docked && whKnown(p.sys)", ('turnur',)),
     ('no marks', "function evsMarks(){ if(!evsK()) return [];", "function evsMarks(){ return [];", ('same',)),

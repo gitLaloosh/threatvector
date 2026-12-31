@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-48FBwnkWyw/MWdsCUq3FuYRT5bF5Riz/NgbvD9YxrYs='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7HBuFHOTwq/JQZjBwbD3yxDdK3fn4nPhkA6NMqtSbGM='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -36628,7 +36628,7 @@ function evsTipHtml(id){   // Intel's hover on a system their list names
 function evsShipHtml(){ return `<label class="evs-ship">Your ship <select data-evs="ship" aria-label="Your ship: routes skip EVE-Scout’s holes it doesn’t fit">${whOptsHtml(EVS_SHIPS.map((t, k) => [k, t]), evs.ship)}</select></label>`; }
 function evsSwHtml(){ return `<label class="mys-use" title="Routes on both maps may go through EVE-Scout’s Thera and Turnur holes. Off: only gates, your bridges and your own map."><input type="checkbox" class="mys-sw" role="switch" data-evs="on"${itOnHtml(evs.on, 'checked')}> EVE-Scout’s holes</label>`; }
 function evsRowHtml(){ return `<div class="wh-rt-top evs-row">${evsSwHtml()}${evsRowMoreHtml()}</div>`; }   // the Routes panel's
-function evsRowMoreHtml(){ return evs.on ? `${evsShipHtml()}<span class="wh-note">${escapeHtml([evsTrouble(), evs.at ? evsAge() : evs.err ? '' : 'not read yet'].filter(Boolean).join(' '))}</span>` : ''; }
+function evsRowMoreHtml(){ return evs.on ? `${evsShipHtml()}<span class="wh-note">${escapeHtml(evs.err ? `${evsTrouble()} ${evs.at ? evsAtTxt() : ''}`.trim() : evsAge())}</span>` : ''; }
 function evsBoxHtml(){ return `<div class="it-rp-avk">wormholes</div><label><input type="checkbox" data-evs="on"${itOnHtml(evs.on, 'checked')}> EVE-Scout’s Thera and Turnur holes</label>${evsShipHtml()}<div class="c" data-evs-t>${escapeHtml(evsBoxTxt())}</div>`; }   // Intel settings → Routes
 // ---- Intel's map: a mark on each k-space exit while the switch is on (a diamond; zoomed in the hub's name), faint when a route can't take it
 function evsMarks(){ if(!evsK()) return []; const g = itGraphGet(), M = new Map(); for(const h of evsLive()){ const i = g.at.get(h.f), can = evsCan(h); if(i !== undefined && (can || !M.has(i))) M.set(i, [i, whName(h.h).toUpperCase(), can]); } return [...M.values()]; }
@@ -36747,7 +36747,7 @@ function evsUndoGo(){   // takes back what that jump added, on each map it went 
   const U = evs.undo, fm = shFront(); if(!U) return; if(fm && shRo(fm) && U.L.some(e => e.map === fm.id)){ whMsg(shRoText(fm), true); return; }   // it stays until the map takes changes again
   evs.undo = null; shMissPaint(); let left = '';
   const go = (e) => { const l = whLinkOf(U.a, U.b), S = whS; if(l){ S.st.links = S.st.links.filter(q => q !== l); delete S.ends[whLinkKey(U.a, U.b)]; }
-    for(const n of e.add) { const y = S.st.sys[n]; if(y && !whLinksOf(n).length && !S.mk[n] && !S.sg.sys[n] && !S.bm[n] && !y.notes && !y.who && !y.statics && !y.cls) whRemoveSys(n); }   // nothing of yours on it
+    for(const n of e.add){ const y = S.st.sys[n]; if(y && !whLinksOf(n).length && !S.mk[n] && !S.sg.sys[n] && !S.bm[n] && !y.notes && !y.who && !y.statics && !y.cls) whRemoveSys(n); }   // nothing of yours on it
     whSave(); whEndSave(); };
   for(const e of U.L){ if(!e.map) evsOnBase(() => shOnOwn(() => go(e))); else if(sh.front === e.map) evsOnBase(() => go(e)); else left = (shList().maps.find(m => m.id === e.map) || {}).name || 'the other map'; }
   whS.drawKey = ''; whS.pn = {}; whPaint(true); itMapRefresh(true); whMsg(left ? `Removed here. ${left} still has it: open that map to remove it.` : `Removed ${whName(U.a)} ↔ ${whName(U.b)}.`, true);
@@ -37929,7 +37929,7 @@ function whMark(){
 function whLocOn(){ return !!(it.set && it.set.gameLoc && sso.who && (!it.me || Number(it.me.id) === sso.who.id)); }   // asked only from whLocArm's tick, which runs while this tab is in front
 function whLocArm(){
   const S = whState(), want = whTabNow() === 'wh' && document.visibilityState !== 'hidden';
-  if(want && !S.timer && (evs.front || evs.swap || (evs.on && S.open === 'rt'))) queueMicrotask(evsAsk);   // 138 (E2): its map or Routes comes to the front (swap: a jump brought the tab forward)
+  if(want && !S.timer && (evs.front || evs.swap || (evs.on && (S.open || whPnRead()) === 'rt'))) queueMicrotask(evsAsk);   // 138 (E2): its map or Routes comes to the front (swap: a jump brought the tab forward)
   if(want && !S.timer) S.timer = setInterval(() => { chTrkPump(); whMark(); whPaint(); }, WH_LOC_MS);
   else if(!want && S.timer){ clearInterval(S.timer); S.timer = 0; }
 }
