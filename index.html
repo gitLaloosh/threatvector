@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-81u5W/YCSuLGKn1QwdXMnUQ5fBKuUWdFwN6exNLze1U='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oLAStBAnKxr3Cj8JVIQqYPMsJDj2zJuE4SiCvj9VeXo='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3643,7 +3643,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.30.4</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.31.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4144,7 +4144,7 @@ const CARD_INFO = {
   "[Ship lost] If it jumped, answer first; its pod can get a jump home.",
   "[Cheat Sheet] Jump counts for fresh holes and battleships of about 200,000 t cold, 300,000 t hot. Percentages cover a hole within ±10% and ships within 5,000 t. One pass shows where it's safe and saves jumps or closes more.",
   "[Hole types] Static: of the system it leads from. Faded: not expected here.",
-  "[Stranded] Pilots in wormhole space, or at a k-space exit, who lose their way back to your side if this hole closes. Red: it can close now. Only pilots sharing their location are known.",
+  "[Stranded] Pilots in wormholes, or at a k-space exit, who lose the wormhole way back to your side if this hole closes. Red: it can close now. Only pilots sharing their location are known.",
   "[Saved Runs] Kept in this browser until deleted; pinned first, by type.",
   "[For reference] Nothing is sent to EVE. Answers set the connection’s Mass."
  ]
@@ -38141,7 +38141,7 @@ function whSysCardHtml(n){
   return `<div class="sh-pilh">${escapeHtml(whName(n) + (L.length ? ' · ' + shPilCountTxt(L) : ''))}</div><div class="wh-kv">`
     + `${whKvHtml(k ? 'Security' : 'Class', k ? whSecTxt(n) : whClsName(cl) + (whShattered(n) ? ' · shattered' : ''), whShLine(n))}${whKvHtml('Effect', k ? '' : whEff(n))}`
     + `${whKvHtml('Statics', k ? '' : whStcSort(whStcOf(n).codes))}${whKvHtml('Status', [whStLabel(mk.st), mk.tag || ''].filter(Boolean).join(' · '))}${whKvHtml('Locked', mk.lock ? 'can’t be moved or removed' : '')}`
-    + `${whKvHtml('From Home', fh)}${whKvHtml('Holes', holes)}</div>${whBmCardHtml(n)}${whPilsHtml(L)}<div class="sh-pilf">Click for its panel · right-click (hold on a phone) for its menu</div>`;
+    + `${whKvHtml('From Home', fh)}${whKvHtml('Holes', holes)}</div>${whBmCardHtml(n)}${whPilsHtml(L)}<div class="sh-pilf">Click to focus it · right-click (hold on a phone) for its menu</div>`;
 }
 function whLnCardHtml(m){
   const l = m.l, L = m.L, sz = m.sz, how = L.dflt ? `default: ${L.dflt}, counted from when the connection was made ${whAgo(l.t)} ago` : l.life && l.lt ? `set ${whAgo(l.lt)} ago` : '';
@@ -39167,22 +39167,23 @@ function whRtNb(G, jo){ return (x) => { let a = x < G.n ? G.T.adj[x] : []; const
 // sign under Mass's Hole picker, in a run's pinned line and first in a connection's menu, and the count on the hole's own line on the map while one of
 // them is open. The page says stranded. Only places members already share, and your own characters', are read; nothing is asked, stored or sent
 // the answer (D2, D3, D5a): connection l taken out of the chain, each pilot's way to system ref before and after, over the gates and the live holes of the
-// map in front (no jump bridges: who may use one isn't known). cut: no way left; far: a longer one, with its jumps and what may not hold on it; away:
+// map in front (no jump bridges: who may use one isn't known). cut: no way left, or only one that needs stargates (gate); far: a longer one through wormholes, with its jumps and what may not hold on it; away:
 // in k-space with no live hole there, not counted; old: a hole that is probably gone on the only other way. A new kind of way between systems decides whether it counts here
 function whStrWork(l, ref, pilots){
   const G = whRtGraph(), src = G ? G.idx(ref) : undefined; if(src === undefined) return null;
   const gone = new Set(whS.st.links.filter(q => q !== l && whHoleMark(q) === 'gone')), o = {cut: [], far: [], away: 0, old: ''};
   const hs = (x, skip, all) => (G.hole.get(x) || []).filter(q => q[1] !== skip && (all || !gone.has(q[1])));
-  const run = (skip, all) => itRpSearch(G.N, src, (x) => { const a = x < G.n ? G.T.adj[x] : [], h = hs(x, skip, all); return h.length ? a.concat(h.map(q => q[0])) : a; }, () => 1, () => false);
-  const A = run(null, false), B = run(l, false), holeOf = (x, y, all) => (hs(x, l, all).find(q => q[0] === y) || [])[1];
+  const run = (skip, all, only) => itRpSearch(G.N, src, (x) => { const a = x < G.n && !only ? G.T.adj[x] : [], h = hs(x, skip, all);   // only: by wormholes alone
+    return h.length ? a.concat(h.map(q => q[0])) : a; }, () => 1, () => false);
+  const A = run(null, false), B = run(l, false), WA = run(null, false, true), WB = run(l, false, true), holeOf = (x, y, all) => (hs(x, l, all).find(q => q[0] === y) || [])[1];
   for(const p of pilots){
     const x = G.idx(p.sys); if(x === undefined && whIsJ(p.sys)) continue;   // a wormhole this map doesn't show: not mentioned (the owner)
     if(!whIsJ(p.sys) && (x === undefined || !hs(x, null, false).length)){ o.away++; continue; }
-    const a = A.len[x], b = B.len[x]; if(a < 0 || b === a) continue;
+    const a = A.len[x], b = B.len[x], lost = WA.len[x] >= 0 && WB.len[x] < 0; if(a < 0 || (b === a && !lost)) continue;   // lost: only stargates are left (the owner: stranded too)
     if(b < 0){ o.cut.push(p); continue; }
     const w = new Set(); let gates = 0;
     for(let y = x; y !== src; y = B.par[y]){ const h = holeOf(B.par[y], y, false); if(!h) gates++; else for(const t of [whRtLifeTxt(h), WH_RT_MASS[h.mass], WH_RT_SIZE[h.size]]) if(t) w.add(t); }
-    o.far.push({...p, jumps: b, how: [gates ? `${gates} by gate` : '', ...w].filter(Boolean)});
+    (lost ? o.cut : o.far).push({...p, gate: lost, jumps: b, how: [gates ? `${gates} by gate` : '', ...w].filter(Boolean)});
   }
   if(o.cut.length && gone.size){   // stranded all the same, but said (the owner): the first hole on the other way that is probably gone
     const Z = run(l, true), x = o.cut.map(p => G.idx(p.sys)).find(k => Z.len[k] >= 0);
@@ -39215,7 +39216,7 @@ function whStrState(l, menu){   // D7, D8: the sign's colour (v: hm-v-risky, hm-
   const r = off ? null : whStrWork(l, ref, P), n = r ? r.cut.length : 0, x = {key, r, ref, mine, n: r ? String(n) : '?', v: '', t: '', s: '', q: mine.on.length && r ? `${mine.on.length} of yours not tracked` : ''};
   if(!r){ x.t = 'Can’t check'; x.s = off ? 'The map is offline' : 'The map isn’t ready yet'; }
   else if(!n) x.t = 'Nobody known would be stranded';
-  else { x.v = hi ? 'hm-v-risky' : 'hm-v-slow'; x.t = !hi ? 'Stranded if this closes' : run ? 'Stranded if this jump closes it' : 'Stranded if it closes, and it’s under 10%'; x.s = shNames(r.cut.map(p => ({name: (p.name || 'a pilot') + (p.me ? ' (you)' : '')}))); }
+  else { x.v = hi ? 'hm-v-risky' : 'hm-v-slow'; const g = r.cut.filter(p => p.gate).map(p => p.jumps), j = Math.min(...g); x.t = !hi ? (g.length ? 'Stranded, except via k-space' : 'Stranded if this closes') : run ? 'Stranded if this jump closes it' : 'Stranded if it closes, and it’s under 10%'; x.s = (g.length ? `${j}${Math.max(...g) > j ? '+' : ''} jump${Math.max(...g) > 1 ? 's' : ''} home${hi ? ' via k-space' : ''} · ` : '') + shNames(r.cut.map(p => ({name: (p.name || 'a pilot') + (p.me ? ' (you)' : '')}))); }
   return (S.strC = x);
 }
 const WH_STR_PIL = '<svg viewBox="0 0 12 12" width="26" height="26" aria-hidden="true" fill="currentColor"><circle cx="6" cy="3.4" r="2.5"/><path d="M1.2 11.2a4.9 4.9 0 0 1 9.6 0z"/></svg>';
@@ -39230,9 +39231,9 @@ function whStrSpansHtml(L){ return L.map(t => `<span>${escapeHtml(t)}</span>`).j
 function whStrLineHtml(t){ return t ? `<div class="hm-sub">${escapeHtml(t)}</div>` : ''; }
 function whStrListHtml(x){   // D11: the open list; eight rows, then it scrolls
   const r = x.r, m = shFront(), tag = x.v === 'hm-v-risky' ? 'whhi' : x.v ? 'whmid' : 'whk'; if(!r) return `<div class="hm-now">${whStrLineHtml(m && m.conn !== 'live' ? 'The map is offline, so where everyone is may be out of date.' : 'The map isn’t ready yet.')}</div>`;
-  const at = (p) => [p.jumps ? whNum(p.jumps, 'jump') : '', ...(p.how || []), whName(p.sys) + (whIsJ(p.sys) ? '' : ' (k-space)')].filter(Boolean).join(' · '), n = r.cut.length, k = r.cut.filter(p => !whIsJ(p.sys)).length, L = n ? r.cut : r.far, M = x.mine, no = M.on.concat(M.unk);
+  const at = (p) => [p.jumps ? whNum(p.jumps, 'jump') : '', ...(p.how || []), whName(p.sys) + (whIsJ(p.sys) ? '' : ' (k-space)')].filter(Boolean).join(' · '), n = r.cut.length, k = r.cut.filter(p => !whIsJ(p.sys) && !p.gate).length, L = n ? r.cut : r.far, M = x.mine, no = M.on.concat(M.unk);
   return `<div class="${escapeHtml(x.v ? 'hm-now ' + x.v : 'hm-now')}"><div class="hm-top"><span class="${escapeHtml('it-gtag ' + tag)}">${escapeHtml(n ? `${n} would be stranded` : 'Nobody known would be stranded')}</span><span>${escapeHtml(`If this closes, seen from ${whName(x.ref)}`)}</span></div>`
-    + whStrLineHtml(r.old ? `⚠ There is another way, but ${r.old} is ${WH_MARK_TXT.gone}.` : '') + whStrLineHtml(k ? `${k} of them in k-space, locked out` : '') + whStrLineHtml(!n && L.length ? `${L.length} ${L.length === 1 ? 'has' : 'have'} a longer way back:` : '')
+    + whStrLineHtml(r.old ? `⚠ There is another way, but ${r.old} is ${WH_MARK_TXT.gone}.` : '') + whStrLineHtml(n && r.cut[0].gate ? 'The only way back is through k-space:' : '') + whStrLineHtml(k ? `${k} of them in k-space, locked out` : '') + whStrLineHtml(!n && L.length ? `${L.length} ${L.length === 1 ? 'has' : 'have'} a longer way back:` : '')
     + (L.length ? `<div class="sh-pils">${shPilRowsHtml(L, at)}</div>` : '') + whStrLineHtml(r.away ? `${r.away} elsewhere in k-space, not counted.` : '') + whStrLineHtml(M.wait.length ? `Tracking ${shNames(M.wait)}: no location yet.` : '')
     + (no.length ? `<div class="wh-strm" title="${escapeHtml(no.map(c => c.name).join(', '))}"><span>${escapeHtml([M.on.length ? `Online, not tracked: ${shNames(M.on)}` : '', M.unk.length ? `Not tracked: ${shNames(M.unk)}` : ''].filter(Boolean).join('. '))}</span><button type="button" data-wh-strt="${escapeHtml(no.length === 1 ? String(no[0].id) : 'tab')}">${escapeHtml(no.length === 1 ? 'Track' : 'Characters')}</button></div>` : '')
     + whStrLineHtml(m ? 'Only pilots sharing their location are checked.' : 'Only your tracked characters are checked.') + '</div>';
