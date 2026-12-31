@@ -57,7 +57,7 @@ def start(b, html, w, errs, h=1000, touch=False):
 
 POS = "(id) => { const i = itGraphGet().at.get(id), r = itm.cv.getBoundingClientRect(); return [r.left + itm.Q[2 * i], r.top + itm.Q[2 * i + 1]]; }"
 SHOW = "(id) => { itMapTip(-1); itRpMenuClose(false); itMapStartView(); itMapCenter(true, itGraphGet().at.get(id)); }"   # the start zoom (a gate 16 px), the system in the middle
-MENU = "() => { const m = document.querySelector('.it-rp-menu'); return m ? {t: m.innerText.replace(/\\n+/g, ' | '), label: m.getAttribute('aria-label'), last: [...m.querySelectorAll('button')].filter(b => !b.dataset.sdOpen).pop().dataset.itHo || '', sd: [...m.querySelectorAll('button')].pop().hasAttribute('data-sd-open'), role: (m.querySelector('[data-it-ho]') || {getAttribute: () => ''}).getAttribute('role')} : null; }"
+MENU = "() => { const m = document.querySelector('.it-rp-menu'); return m ? {t: m.innerText.replace(/\\n+/g, ' | '), label: m.getAttribute('aria-label'), last: [...m.querySelectorAll('button')].filter(b => !b.dataset.sdOpen && !b.dataset.fvT).pop().dataset.itHo || '', sd: [...m.querySelectorAll('button')].pop().hasAttribute('data-sd-open'), role: (m.querySelector('[data-it-ho]') || {getAttribute: () => ''}).getAttribute('role')} : null; }"
 TIP = "() => itm.tip.hidden ? '' : itm.tip.innerText.replace(/\\n+/g, ' | ')"
 STORED = "() => JSON.parse(localStorage.getItem('tvHome') || 'null')"
 BTN = "() => { const b = itm.box.querySelector('.it-map-zoom [data-im-z=\"home\"]'); if(!b) return null; const r = b.getBoundingClientRect(), n = b.nextElementSibling; return {vis: !b.hidden && r.width > 0, title: b.title, beforeMe: !!n && n.dataset.imZ === 'me', w: Math.round(r.width), h: Math.round(r.height)}; }"
@@ -96,7 +96,7 @@ def cases(b, html, parts=('wide', 'phone')):
         if pg.evaluate(STORED) is not None or not r or r['vis'] or not r['beforeMe']: out.append(f'to start: nothing stored, the house hidden, left of Center on your system ({pg.evaluate(STORED)}, {r})')
         m = rclick(pg, HO)
         if not m or 'Set as Home' not in m['t'] or 'instead of' in m['t'] or 'Avoid this system' not in m['t'] or m['last'] != 'set' or not m['sd'] or m['role'] != 'menuitem' or m['label'] != nm(HO):
-            out.append(f'a right-click: Set as Home (a menuitem) last before Open in the System Analyzer (112), named {nm(HO)!r} alone ({m})')
+            out.append(f'a right-click: Set as Home (a menuitem) last before Add to Favorites (139) and Open in the System Analyzer (112), named {nm(HO)!r} alone ({m})')
         pg.click('.it-rp-menu [data-it-ho="set"]'); pg.wait_for_timeout(250)
         r = g()
         if pg.evaluate(STORED) != {'v': 1, 'id': HO, 'route': False} or pg.evaluate("!!document.querySelector('.it-rp-menu')") or not r['vis'] or r['title'] != f'Center on your Home ({nm(HO)})':
@@ -201,9 +201,9 @@ def cases(b, html, parts=('wide', 'phone')):
         if nm_ != ['Hide all routes', 'block']: out.append(f'390 px: Hide all routes an icon with its name ({nm_})')
         # a kept system's tooltip: its buttons end with Set as Home, then Open in the System Analyzer (112); your own system's: Set as Home alone
         r = pg.evaluate("(id) => { const i = itGraphGet().at.get(id); if(!itm.pinned.has(id)) itMapPin(id); itMapTip(i, 40, 40); const bs = [...itm.tip.querySelectorAll('button')]; return [bs.map(b => b.innerText.replace(/\\s+/g, ' ').trim()), bs.every(b => b.getBoundingClientRect().height >= 44), bs.every(b => !b.hasAttribute('role'))]; }", OTHER)
-        if len(r[0]) < 2 or not r[0][-2].startswith('Set as Home (instead of') or not r[0][-1].startswith('Open in the System Analyzer') or not r[1] or not r[2]: out.append(f'390 px: a kept system\'s tooltip buttons end with Set as Home, then Open in the System Analyzer (112), 44 px, plain buttons ({r})')
-        r = pg.evaluate("() => { itMapTip(itm.home, 40, 40); return [...itm.tip.querySelectorAll('button')].map(b => b.dataset.itHo || b.dataset.itRpGo || b.dataset.itRpAv || '?'); }")
-        if r != ['set']: out.append(f'390 px: your own system\'s tooltip holds Set as Home alone (071; 112 left it: the System Dossier has a You are in button for your own system) ({r})')
+        if len(r[0]) < 3 or not r[0][-3].startswith('Set as Home (instead of') or r[0][-2] != 'Add to Favorites' or not r[0][-1].startswith('Open in the System Analyzer') or not r[1] or not r[2]: out.append(f'390 px: a kept system\'s tooltip buttons end with Set as Home, Add to Favorites (139), then Open in the System Analyzer (112), 44 px, plain buttons ({r})')
+        r = pg.evaluate("() => { itMapTip(itm.home, 40, 40); return [...itm.tip.querySelectorAll('button')].map(b => b.dataset.itHo || b.dataset.itRpGo || b.dataset.itRpAv || (b.dataset.fvT ? 'fav' : '?')); }")
+        if r != ['set', 'fav']: out.append(f'390 px: your own system\'s tooltip holds Set as Home and Add to Favorites alone (071, 139; 112 left it: the System Dossier has a You are in button for your own system) ({r})')
         if not pg.evaluate("() => document.scrollingElement.scrollWidth <= innerWidth + 1"): out.append('390 px: sideways scroll')
         ctx.close()
     return out, errs

@@ -185,7 +185,7 @@ MUTANTS = [
     ('the type over your own size', "const t = l.size ? '' : whLnCode(l), z = whTySize(t); return l.size ?", "const t = whLnCode(l), z = whTySize(t); return l.size && !z ?", ('size',)),
     ('no underline', "o.df && o.df === v ? ' data-df' : ''", "''", ('size',)),
     ('the focus not back on the pencil', "4); whS.lnBack = true;", "4);", ('list',)),
-    ('the menu over the list', "wide ? r.right - b.left + 8 : 4", "4", ('list',)),
+    ('the menu over the list', "return x <= W - w ? 'r' :", "return x <= W - w ? 'o' :", ('list',)),
     ('the focus on the copy icon', "m.querySelector('.wh-mg [data-wh-m]')", "m.querySelector('[data-wh-m]')", ('list',)),
     ('snapping off by default', "localStorage.getItem(WH_SNAP_KEY) || 'true'", "localStorage.getItem(WH_SNAP_KEY) || 'false'", ('map',)),
     ('the old spacing', "WH_SP_GRID = {lr: {c: 216,", "WH_SP_GRID = {lr: {c: 144,", ('map',)),
