@@ -1035,6 +1035,18 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   entries; `itMapKey` carries it. A phone's top row holds only + − ⤢ ⌂ ⌖: the bridge lines button and
   Hide all routes (an icon, `IT_CLR_ICON`) go down the rail's column (the owner at the review: "go with your suggestion"; LESSON #179); a wide
   map's Hide all routes moves over for the house. `intel_home_check.py`.
+- **EVE-Scout's Thera and Turnur holes** (v2026.12.31.2, build queue 138; Project docs roadmap/eve-scout-plan.md, its 5a the newest, and roadmap/eve-scout-mockup/; the
+  owner: "whatever map the user has in front, track their jumps there ... as long as it's not the read-only eve-scout map"): code `evs…`, after FAVORITES.
+  **Asked never by a timer:** only `evsAsk` (from `evsWant`: a press, a jump a shown route needs; or its map opened) calls `evsFetch`, 5 minutes apart whatever happens (`tvScout`,
+  shared by the tabs). `evsHole` names every field needed; most of a list failing is WH-10, no answer WH-09, the last copy stays. Routes take them from
+  `whRtGraph` (`evsRtHoles`: the switch, the ship, an hour left; yours wins); **`whRtGraph(true)` is your chain alone** (stranded, one Home). With the switch on Intel's
+  map routes by `whWay` in k-space too (`itWayOn`); its jump counts, alerts and Near You never do. A link of theirs has `es` (the entry): read its ends, life and
+  size through `whEnd` / `whLifeOf`, never save it.
+  **Its map is in front of the map in front:** `evs.front`, with that map in `evs.base` and `sh.front` unchanged, so it stays connected. "Your chain" is
+  `evsChain()`, never `whS.st`; anything that records, or takes what a server sent, goes through `evsOnBase`; the five saves ask `shHeld()` first (an edit is put
+  back). A new button that edits the map says no there (`EVS_NO`, `EVS_RO`). `tvWhFront` keeps the map behind it, `tvScoutUse.front` this one.
+  **Recording:** `whSeen`'s 6th argument is the system the same source gave just before; only with it is a k-space pair a hole (`evsKk`: Turnur with no gate between,
+  or a listed pair). Every recorded jump goes through `shJumpAdd` (fills what's empty from the list; an unlisted k-space one gets Undo). `eve_scout_check.py`.
 - **Favorites, and a system's name anywhere** (v2026.12.30.4, build queue 139; roadmap/favorites-plan.md, mockup `Claude outputs/favorites_mockup.html`; the owner: "right
   click should allow me to send route", "left click focus on that system in the k-space map ... and the wormholes map if it's a j-space system"): one list on both maps
   (`fv`, `fvOpen`; localStorage `tvFavs` `{v: 1, list: [{id, n}]}`, at most `FV_MAX`), never sent or shared. **A system's name outside the maps is `sysGoHtml`** (the

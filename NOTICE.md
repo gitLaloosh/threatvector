@@ -32,6 +32,9 @@ is why this project uses it.
   wormhole system's statics come from its community list (`priv/repo/data/wormholeSystems.json`; the commit is in the page's `INTEL_WH_STC`),
   and where each wormhole type can appear from its `priv/repo/data/wormholes.json` (the same commit, in the page's `IT_WH_FROM`; the
   Wormholes tab's Types lookup), both written into the page by `tools/gen_wh_statics.py`, which keeps its license text.
+- **EVE-Scout** (<https://www.eve-scout.com/>), Signal Cartel's volunteers: their public list of the wormholes out of Thera and Turnur, read by the browser
+  from `api.eve-scout.com` while someone uses it (build queue 138). They publish no terms for it; they are credited and linked on the page, and their
+  scouts' names aren't kept. No copy of the list is in this repository.
 - **EVE University wiki** (<https://wiki.eveuniversity.org/>), CC BY-SA 4.0 (<https://creativecommons.org/licenses/by-sa/4.0/>): the wave
   and trigger lists in `tools/wh_sites.txt` and `data/wh-sites.json` (the Wormholes tab's combat sites guide) are adapted from its
   per-site pages, read 2026-12-12, and the gas sites' guards, gas and groups from its per-site pages and its Wormhole_sites page, read

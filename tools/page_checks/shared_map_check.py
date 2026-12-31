@@ -886,10 +886,10 @@ def phone(b):
     return errs
 
 MUTANTS = [
-    ('the save guard gone: tvWhChain written with a shared map in front', "function whSave(){ if(sh && sh.front && !sh.swap) return shEdited(); try{", "function whSave(){ if(sh && sh.front && !sh.swap) shEdited(); try{"),
+    ('the save guard gone: tvWhChain written with a shared map in front', "function whSave(){ if(shHeld()) return; try{", "function whSave(){ shHeld(); try{"),
     ('a Viewer\'s edit sent', "function shRo(m){ return !!m && (m.conn !== 'live' || !['admin', 'manager', 'member'].includes(m.role)); }", "function shRo(m){ return !!m && m.conn !== 'live'; }"),
     ('an emptied field not sent', "if(J(a[k]) !== J(b[k])) f[k] = k in b ? b[k] : '';", "if(J(a[k]) !== J(b[k]) && k in b) f[k] = b[k];"),
-    ('Ctrl+V sending while read-only', "function whSgSave(){ if(sh && sh.front && !sh.swap) return shEdited();", "function whSgSave(){ if(sh && sh.front && !sh.swap){ const m = shFront(); if(shRo(m)){ const W = shToWire(shTake()); shQueue(m, shDiff(m.shown || shView(m), W)); m.shown = W; return; } return shEdited(); }"),
+    ('Ctrl+V sending while read-only', "function whSgSave(){ if(shHeld()) return;", "function whSgSave(){ if(sh && sh.front && !sh.swap){ const m = shFront(); if(shRo(m)){ const W = shToWire(shTake()); shQueue(m, shDiff(m.shown || shView(m), W)); m.shown = W; return; } return shEdited(); }"),
     ('the token sent to /maps/mine', "shFetch('/maps/mine', {ticket: (await shAuth()).ticket})", "shFetch('/maps/mine', {ticket: (await shAuth()).ticket, token: await ssoAccess()})"),
     ('092: a logged-off character\'s place sent', "shShownHere(m, x.id) && (x.on !== false || e.off)", "shShownHere(m, x.id)"),
     ('092: an online answer fresh for 3 minutes only', 'const SH_ON_FRESH_MS = 300000;', 'const SH_ON_FRESH_MS = 180000;'),

@@ -109,23 +109,23 @@ def cases(b, w=1440, parts=('off', 'missed', 'open')):
 
 MUTANTS = [
     ('your own map records behind a shared one', "&& !whRecOwn()); }", "&& false); }", ('off',)),
-    ('a jump written to the map in front by your place', "&& !docked){ if(!off){ whAddSys(prev, t);", "&& !docked){ if(true){ whAddSys(prev, t);", ('missed',)),
+    ('a jump written to the map in front by your place', "&& !docked){ if(!off){ shJumpAdd(prev,", "&& !docked){ if(true){ shJumpAdd(prev,", ('missed',)),
     ('a late reading adds its system', "&& whIsJ(e.sys) && !shOwnOff()) shOnOwn(", "&& whIsJ(e.sys)) shOnOwn(", ('off',)),
-    ('a tracked jump on your own map too', "  if(!off) shOnOwn(() => { whAddSys(a, t);", "  shOnOwn(() => { whAddSys(a, t);", ('off',)),
+    ('a tracked jump on your own map too', "  if(!off) shOnOwn(() => shJumpAdd(", "  shOnOwn(() => shJumpAdd(", ('off',)),
     ('the new system not in focus', "if(whIsJ(b)) S.sel = b;", "", ('off',)),
     ('the switch does nothing', "{ whRecSet(f.checked); if(f.checked) shMissOff(); return; }", "{ return; }", ('off',)),
     ('no line for an untracked jump', "else if(!shTrack().has(who)) shMiss(who, prev, id);", "", ('missed',)),
     ('one jump counted twice', ".get(id) === key) return;", ".get(id) === 0) return;", ('missed',)),
-    ('the line stays after a saved jump', "whAddLink(a, b, t); whSave(); shMissOff(id);", "whAddLink(a, b, t); whSave();", ('missed',)),
+    ('the line stays after a saved jump', "shJumpAdd(a, b, t, kk); shMissOff(id);", "shJumpAdd(a, b, t, kk);", ('missed',)),
     ('the line stays with another map', "whPut('tvWhFront', {v: 1, id}); shMissOff();", "whPut('tvWhFront', {v: 1, id});", ('missed', 'keep')),
-    ('another character\'s jump clears the line', "whSave(); shMissOff(id);", "whSave(); shMissOff();", ('missed',)),
+    ('another character\'s jump clears the line', "t, kk); shMissOff(id);", "t, kk); shMissOff();", ('missed',)),
     ('no word on the drawn route', "const lost = itInJ() && itm.pinned.size", "const lost = false && itm.pinned.size", ('missed',)),
     ('a Viewer not said', "m.role === 'viewer' ? `you’re a Viewer", "false ? `you’re a Viewer", ('missed',)),
     ('refused not said', "const why = m.why === 'refused' ?", "const why = false ?", ('missed',)),
     ('no EVE login not said', ": !chOf(id) ? `${nm} has no EVE login here", ": false ? `${nm} has no EVE login here", ('missed',)),
     ('not connected after the login', "if(m && m.why === 'login') shConnect(m); }).catch", "}).catch", ('open',)),
     ('a message under the line', ", .wh-msg:not(:empty) + .sh-miss{display:none;}", "{display:none;}", ('missed',)),
-    ('always your own map at load', "shFrontOpen(); shTrackArm();", "shTrackArm();", ('open',)),
+    ('always your own map at load', "shFrontOpen(); if(es)", "if(es)", ('open',)),
     ('a shared map with nobody logged in', "|| sh.front || !chList().length) return;", "|| sh.front) return;", ('open',)),
 ]
 

@@ -191,8 +191,8 @@ def cases(b, html, parts=('table', 'path', 'loc', 'panel', 'add', 'map', 'phone'
 
 MUTANTS = [
     ('switching from a non-Intel tab', "  if(kind === 'j' && t === 'intel') switchTab('wh');", "  if(kind === 'j') switchTab('wh');", ('path',)),
-    ('a k → k jump recorded', "  if(prev !== null && (j || jp) && !docked){", "  if(prev !== null && !docked){", ('path',)),
-    ('docked counted as a hole', "whSeen(e.sys, e.seen, e.docked, id, e.cut);", "whSeen(e.sys, e.seen, false, id, e.cut);", ('path', 'loc')),   # 063: the reading's pilot; 105: the reader's reading (chLiveApply)
+    ('a k → k jump recorded', "  if(prev !== null && (j || jp || kk) && !docked){", "  if(prev !== null && !docked){", ('path',)),
+    ('docked counted as a hole', "whSeen(e.sys, e.seen, e.docked, id, e.cut,", "whSeen(e.sys, e.seen, false, id, e.cut,", ('path', 'loc')),   # 063: the reading's pilot; 105: the reader's reading (chLiveApply)
     ('Intel in J-space counting from somewhere', "function itMySys(){ return itInJ() ? null : ", "function itMySys(){ return itInJ() ? 30002187 : ", ('path',)),
     ('statics coloured by the system, not where they lead', "  const k = whStcKind(code), [sh, long]", "  const k = WH_BAND[whCls(whFocus())] || 'x', [sh, long]", ('path', 'panel')),
     ('location read while another tab is in front', "function chTrkWhTab(){ try{ return !ssoOnHidden() && whTabNow() === 'wh'; }", "function chTrkWhTab(){ try{ return !ssoOnHidden(); }", ('path', 'loc')),   # 105: the reader asks while the Wormholes tab is in front (chTrkWhTab)

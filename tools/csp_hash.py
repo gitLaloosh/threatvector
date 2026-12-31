@@ -23,7 +23,7 @@ import sys, os, re, hashlib, base64
 
 EXPECTED = ("default-src 'none'; script-src 'sha256-{hash}'; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; "
             # build queue 106: 'self' for the combat sites guide's data file (data/wh-sites.json, fetched by whCsLoad on the first opening)
-            "connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com "
+            "connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com "
             # build queue 090 (plan 1b D8): the shared maps servers (test, live), each over https and wss
             "https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev "
             "https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; "

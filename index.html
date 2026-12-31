@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oLAStBAnKxr3Cj8JVIQqYPMsJDj2zJuE4SiCvj9VeXo='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FvHwSEntORu+SaagT6UXpNQZMqZ/WELOrnp8AEO0EVc='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3451,7 +3451,8 @@
   .wh-sh{display:flex; flex-wrap:wrap; align-items:center; gap:6px;} .wh-shn{font:700 16px var(--sans); color:var(--heading);} .wh-sh .it-gtag{margin-left:0;}
   /* 062 (R5): the Routes panel. A row on --panel-2 (rule B's rows); the strip is new on purpose (nothing on the page draws a route as squares), its colours
      the page's security classes (.it-sn) and --it-wh; a jump through a hole round, a flagged system underlined (not colour alone) */
-  .wh-rt-top{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px;} .wh-rt-top label.mys-use{margin-left:auto;}
+  .evs-c{color:var(--it-wh);} .evs-via b{color:var(--it-wh);} .evs-ship{font:12px var(--sans); display:inline-flex; align-items:center; gap:6px;} .evs-ship select{width:auto; max-width:100%;} .evs-sec{display:flex; flex-direction:column; gap:8px;} .evs-l{display:flex; flex-direction:column; gap:6px; padding:2px 8px 6px; font-size:12px;} .wh-pnb .evs-l{padding:0 0 6px;} .wh-topl .wh-whob.evs-pill{padding:0 10px;}   /* 138: EVE-Scout */
+  .wh-rt-top{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px;} .wh-rt-top label.mys-use{margin-left:auto;} .wh-rt-top.evs-row label.mys-use{margin-left:0;}
   .wh-rt-list{display:flex; flex-direction:column; gap:2px; position:relative;}
   .wh-rt-row{padding:5px 6px; border-radius:4px; background:var(--panel-2);}
   .wh-rt-l1{display:flex; align-items:center; gap:6px; min-height:24px; font-size:12px;} .wh-rt-sec{font:600 11px var(--mono, monospace); min-width:26px;}
@@ -3468,7 +3469,7 @@
   .wh-rep{display:flex; flex-wrap:wrap; gap:4px;}
   .wh-msg{position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:7; max-width:min(560px, calc(100% - 32px)); padding:7px 12px; border-radius:6px; font:12px var(--sans); color:var(--heading); background:var(--panel-2); border:1px solid var(--cyan); box-shadow:0 6px 20px rgba(0,0,0,.5); pointer-events:none;}
   .wh-msg:empty{display:none;}
-  .wh-msg.sh-miss{display:flex; align-items:center; gap:10px; pointer-events:auto; border-color:var(--amber); z-index:6;} .sh-miss .x-close{margin:-4px -8px -4px auto;} .wh-msg.sh-miss:empty, .wh-msg:not(:empty) + .sh-miss{display:none;}   /* 113: a jump saved nowhere; a passing message goes over it */
+  .wh-msg.sh-miss{display:flex; align-items:center; gap:10px; pointer-events:auto; border-color:var(--amber); z-index:6;} .sh-miss .x-close{margin:-4px -8px -4px auto;} .sh-miss button + .x-close{margin-left:0;} .wh-msg.sh-miss:empty, .wh-msg:not(:empty) + .sh-miss{display:none;}   /* 113: a jump saved nowhere; a passing message goes over it */
   .wh-menu{position:absolute; z-index:8; width:236px; padding:6px; display:flex; flex-direction:column; gap:2px; border:1px solid var(--line); border-radius:8px; background:var(--panel-2); box-shadow:0 12px 32px rgba(0,0,0,.6);}
   .wh-menu[hidden]{display:none;} .wh-mh{padding:4px 8px 6px; font:700 13px var(--sans); border-bottom:1px solid var(--line); margin-bottom:4px;}
   :root{--wh-st-home:#4fc3d9; --wh-st-friendly:#3fb950; --wh-st-looking:#e3d26f; --wh-st-warning:#d99a3c; --wh-st-target:#ff7b54; --wh-st-danger:#e5534b;}   /* 051 (D26): a system's status, the border the user sets */
@@ -3593,7 +3594,7 @@
   .sh-shoff{display:flex; justify-content:space-between;} .sh-you .d{color:var(--text-dim);}   /* 107: the share card's logged-off switch; On this map as */  a.sh-lnk{color:var(--cyan);}
   @media (prefers-reduced-motion: reduce){ button.sh-gh > svg:last-child{transition:none;} }
   @media (max-width:599px){
-    .wh-topl .wh-mapb{max-width:170px;} .wh-topl .wh-mapb, .wh-topl .wh-whob{min-height:44px; height:44px;} button.sh-ico{width:44px; height:44px;} button.sh-gh{min-height:44px;} .sh-mem, .sh-hit{min-height:44px;}
+    .sh-miss button[data-evs-undo]{min-height:44px;} .wh-topl .wh-mapb{max-width:170px;} .wh-topl .wh-mapb, .wh-topl .wh-whob{min-height:44px; height:44px;} button.sh-ico{width:44px; height:44px;} button.sh-gh{min-height:44px;} .sh-mem, .sh-hit{min-height:44px;}
     .wh-pop.sh-left{right:0; left:0; width:auto;} .wh-pop[data-pop="live"] button, .wh-pop[data-pop="maps"] button, .wh-pop[data-pop="live"] input:not([type="checkbox"]), .wh-pop[data-pop="maps"] input, .wh-pop[data-pop="live"] select{min-height:44px;}
     .sh-rbar button{padding:6px 0;} .sh-rbar span{font-size:10px;} .sh-add{flex-wrap:wrap;} .sh-add input{flex:1 1 100%;} .sh-add select{flex:1 1 auto; width:auto;}
   }
@@ -3643,7 +3644,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.31.1</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.31.2</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4118,6 +4119,13 @@ const CARD_INFO = {
   "[Offline] Unreachable, or as a Viewer, the map is read-only; it catches up when it's back.",
   "[What's kept] The chain, labels, notes, signatures, layout and list, on Threat Vector's server until an Admin deletes it (bookmarks: 24 hours); Remove all can be undone until the next one."
  ],
+ "whmap#scout": [
+  "The wormholes EVE-Scout's volunteers scan from Thera and Turnur, public and read-only. Turn on EVE-Scout's holes and routes on both maps may use them. Right-click a system to send it to EVE or add its hole to your map.",
+  "[Which holes] Routes skip a hole your ship doesn't fit (a size not known counts as small) and one with under an hour left; under 4 hours it's flagged. Your ship filters only these holes, not your chain's.",
+  "[How sure] Times are estimates and mass isn't known, so a hole can close early. The list can run 15 minutes behind. The page asks for it only when you use it, at most once in 5 minutes.",
+  "[Your jumps] They go on the map you had open before this one. A jump that matches a listed hole gets its signature IDs, type, size and time where yours are empty.",
+  "[Privacy] The request says nothing about you. The scouts' names aren't kept."
+ ],
  "whmap#types": [
   "Which hole types can appear in each kind of system (rows) and where each leads (columns). The row of the system in focus is lit; on a phone, pick From.",
   "[Reading it] Filled: a static in some system of that class. Plain: a wandering hole. sh: only in shattered systems of that class. Any C1–C6: holes that can appear in every class from C1 to C6, not repeated on those six rows. Other: C13, Pochven and Drifter systems. Tap a code for its lifetime and masses.",
@@ -4219,7 +4227,7 @@ function numBoxStyle(widest){ return `min-width:${String(widest).length}ch;`; }
 const INFO_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5v.5"></path></svg>';
 // v2026.10.14.49: a key may name a variant of a card's text, "<card key>#<variant>" (the Anhinga's Mode text is
 // "tdmode#primary"), and the text names other cards as {card:key} (filled from CARD_NAMES, like ERROR_CODES).
-const INFO_TITLE = {'whmap': 'How the Wormholes tab works', 'whmap#shared': 'How shared maps work', 'whmap#mass': 'How the crit and roll steps work', 'whmap#types': 'How the Types lookup works', 'whmap#sites': 'How the combat sites guide works', 'fit#charges': 'How the Charges list works', 'side#sso': 'How logging in with EVE works', 'intel#game': 'How Use my game location works', 'side#online': 'How online status works', 'side#eve': 'How EVE standings work'};   // v2026.10.14.77: a panel about part of a card
+const INFO_TITLE = {'whmap': 'How the Wormholes tab works', 'whmap#shared': 'How shared maps work', 'whmap#scout': 'How EVE-Scout’s holes work', 'whmap#mass': 'How the crit and roll steps work', 'whmap#types': 'How the Types lookup works', 'whmap#sites': 'How the combat sites guide works', 'fit#charges': 'How the Charges list works', 'side#sso': 'How logging in with EVE works', 'intel#game': 'How Use my game location works', 'side#online': 'How online status works', 'side#eve': 'How EVE standings work'};   // v2026.10.14.77: a panel about part of a card
 // v2026.10.30.2 (a user asked for it shorter): a paragraph "**Lead:** text" starts with its lead in bold; a
 // paragraph "[Heading] text" is folded under its heading (Intel's few lines on top, the rest a click away). Plain text otherwise.
 // Build queue 036: a paragraph may hold several leads ("**Edge:** … **Faster:** …"); every **…** pair is bold, escaped first. LESSON #156
@@ -4619,6 +4627,24 @@ const ERROR_CODES = {
   "why": "The guide names ammo you don't carry when it would change a wave (build queue 122; the owner). The first refusal stops the rest: ESI's error limit counts for the whole page.",
   "since": "2026-12-22 (v2026.12.22.1)",
   "doc": "2026-12-22_combat-sites-your-damage.html"
+ },
+ "WH-09": {
+  "title": "EVE-Scout didn't answer",
+  "where": "{card:whmap} tab: the EVE-Scout map's panel and its pill, and the Routes panel; Intel settings, Routes",
+  "trigger": "The page asked EVE-Scout for its public list of Thera and Turnur holes (api.eve-scout.com) and got no answer in 20 seconds, an error status, or an answer the browser may not read.",
+  "check": "Whether https://www.eve-scout.com opens, and whether something in this browser blocks it. The last copy stays in use while its holes live. It is asked again at the next press or jump that needs it, never sooner than 5 minutes.",
+  "why": "EVE-Scout's holes for routes and as a map (build queue 138; the owner). It is an outside service the page can't vouch for, so the copy's age is always shown.",
+  "since": "2026-12-31 (v2026.12.31.2)",
+  "doc": "2026-12-31_eve-scout.html"
+ },
+ "WH-10": {
+  "title": "EVE-Scout changed the format of its list",
+  "where": "{card:whmap} tab: the EVE-Scout map's panel and its pill, and the Routes panel; Intel settings, Routes",
+  "trigger": "EVE-Scout answered, but not with a list, or more than half of its holes lack a field the page needs (evsHole names them all).",
+  "check": "The answer at https://api.eve-scout.com/v2/public/signatures against evsHole in index.html. The last copy stays in use while its holes live.",
+  "why": "EVE-Scout publishes no promise about the list's form (build queue 138). A list half understood would give wrong routes, so it is refused whole.",
+  "since": "2026-12-31 (v2026.12.31.2)",
+  "doc": "2026-12-31_eve-scout.html"
  },
  "INTEL-11": {
   "title": "A sov list couldn't be saved",
@@ -26336,7 +26362,7 @@ function chLiveApply(e){
   const newLoc = e.sys && (!p || p.seen !== e.seen);
   if(sel && newLoc && chLiveGlHere()){
     const k0 = itGlKey(), was = itMySys();
-    whSeen(e.sys, e.seen, e.docked, id, e.cut);   // 063: the login's pilot; 048: docked isn't a hole; 105 (G1): a late reading is a first reading
+    whSeen(e.sys, e.seen, e.docked, id, e.cut, p && !p.docked ? p.sys : 0);   // 063: the login's pilot; 048: docked isn't a hole; 105 (G1): a late reading is a first reading
     itGl.sys = e.sys; itGl.at = e.seen; if(itGl.msg && !itGl.msg.again) itGl.msg = null;
     if(itMySys() !== was && it.me) it.me.sysAt = itShown() ? Date.now() : 0;   // a jump seen through the game: the map's beacon, as from the log
     if(itGlKey() !== k0){ itRender(); itMapRefresh(); } else itGlTimePaint();   // 110: the card's text can be the same while the map moves
@@ -26344,7 +26370,7 @@ function chLiveApply(e){
   if(sel && newLoc) itHereSync();   // 139
   // a tracked character's jump (F5): only between readings that came when due; after a gap a J-space system alone; a first reading here nothing
   if(tr && newLoc && p && p.sys && p.sys !== e.sys && whKnown(e.sys)){
-    if(!e.cut && !e.docked && !p.docked && whKnown(p.sys) && (whIsJ(p.sys) || whIsJ(e.sys))) shTrkJump(p.sys, e.sys, e.seen, id);
+    if(!e.cut && !e.docked && !p.docked && whKnown(p.sys) && (whIsJ(p.sys) || whIsJ(e.sys) || evsKk(p.sys, e.sys))) shTrkJump(p.sys, e.sys, e.seen, id);
     else if(e.cut && !e.docked && whIsJ(e.sys) && !shOwnOff()) shOnOwn(() => { whAddSys(e.sys, e.seen); whSave(); });
   }
   if(key(p) === key(e)) return;
@@ -30156,7 +30182,7 @@ async function itTick(){
       try{
         for(const l of await itReadFile(it.me.st, false)){
           const m = /Channel changed to Local\s*:\s*(.+?)\s*$/.exec(l.msg);
-          if(l.who === 'EVE System' && m){ const s = m[1].replace(/\*$/, ''); if(s !== it.me.sys) it.me.sysAt = itShown() ? Date.now() : 0; it.me.sys = s; it.me.logAt = l.t; whSeen(s, l.t, false, it.me.id); }   // sysAt: a jump read while Intel was in front, for the map's beacon (v2026.11.04.1); 0 = seen by nobody, no beacon later
+          if(l.who === 'EVE System' && m){ const s = m[1].replace(/\*$/, ''); const was = it.me.sys; if(s !== was) it.me.sysAt = itShown() ? Date.now() : 0; it.me.sys = s; it.me.logAt = l.t; whSeen(s, l.t, false, it.me.id, 0, was); }   // sysAt: a jump read while Intel was in front, for the map's beacon (v2026.11.04.1); 0 = seen by nobody, no beacon later
         }
       }catch(e){ /* the file went away: the next scan finds the new one */ }
     }
@@ -33199,7 +33225,8 @@ function itMapRefresh(force){
 function itMapKey(){
   const fq = itFlSys(), trk = [...itm.trk || []].map(([i, e]) => `${i}:${itMapTrkText(e)}:${e.on ? 1 : 0}`).join(',');   // 110
   // 066: who died, not only the total (a re-work of sides, itSidesRework, can change it with the same total)
-  return [...itm.rep].map(([i, r]) => `${i}:${r.side}:${r.n}:${r.kb ? `${r.kb.f}.${r.kb.h}.${r.kb.n}` : r.kills}`).join(',') + `|${[...itm.pinned].join(',')}|${it.set.range}|${itNearReach()}|${fq || ''}|${itSysNamesReady()}|${itMapWhKey(itMapWh())}|sov:${sovMapKey()}|st:${itMapStKey()}|rp:${itRp.key}|jb:${itm.jbKey || ''}|lv:${itMapLvKey()}|ho:${itHoKey()}|hub:${itMapHubOn() ? itHubKey() : ''}|act:${itMapActOn() ? itActKey() : ''}|off:${itOffCard() ? 1 : 0}${it.on ? 1 : 0}|trk:${trk}|way:${itInJ() || itm.via.size ? `${whRtFind(whState().last).n || 0}.${[...itm.via].join(',')}` : ''}`;   // 137: the way through the chain   // 069: Activity's read   // 068: Sov hubs' reads and the minute   // 058: the stack   // 065: the live colour's read   // 047: Threat Vector's route   // 041: the bridges counted
+  return [...itm.rep].map(([i, r]) => `${i}:${r.side}:${r.n}:${r.kb ? `${r.kb.f}.${r.kb.h}.${r.kb.n}` : r.kills}`).join(',') + `|${[...itm.pinned].join(',')}|${it.set.range}|${itNearReach()}|${fq || ''}|${itSysNamesReady()}|${itMapWhKey(itMapWh())}|sov:${sovMapKey()}|st:${itMapStKey()}|rp:${itRp.key}|jb:${itm.jbKey || ''}|lv:${itMapLvKey()}|ho:${itHoKey()}|hub:${itMapHubOn() ? itHubKey() : ''}|act:${itMapActOn() ? itActKey() : ''}|off:${itOffCard() ? 1 : 0}${it.on ? 1 : 0}|trk:${trk}|way:${itWayOn() || itm.via.size ? `${whRtFind(whState().last).n || 0}.${[...itm.via].join(',')}` : ''}|es:${evsMarks().join()}`;   // 138: EVE-Scout's exits
+     // 137: the way through the chain   // 069: Activity's read   // 068: Sov hubs' reads and the minute   // 058: the stack   // 065: the live colour's read   // 047: Threat Vector's route   // 041: the bridges counted
 }
 // 110: the greyed controls follow Intel and your system: painted again only when what they need changed, and the panel of one that needs
 // nothing any more goes
@@ -33376,12 +33403,12 @@ function itMapExits(F){
   if(!itInJ() || !F || F.err) return [];
   if(!F.exits){
     F.exits = []; const G = F.G, seen = new Set([F.src]), q = [[F.src, []]];
-    for(const [x, way] of q) for(const [y, l] of G.hole.get(x) || []){ if(seen.has(y)) continue; seen.add(y); const w = [...way, {l}]; if(y < G.n) F.exits.push([y, w]); else q.push([y, w]); }
+    for(const [x, way] of q) for(const [y, l] of G.hole.get(x) || []){ if(seen.has(y) || l.es) continue; seen.add(y); const w = [...way, {l}]; if(y < G.n) F.exits.push([y, w]); else q.push([y, w]); }
   }
   return F.exits.map(([i, w]) => [i, whOldHoles(w).length > 0]);
 }
 function itMapWay(i, F){
-  const id = itGraphGet().ids[i]; if(id === undefined || !(itInJ() || (itm.via.has(id) && !itm.noYou)) || (!itInJ() && itHoRouteOn() && i === itHoIdx())) return null;
+  const id = itGraphGet().ids[i]; if(id === undefined || i === itm.home || !(itWayOn() || (itm.via.has(id) && !itm.noYou)) || (!itWayOn() && itHoRouteOn() && i === itHoIdx())) return null;
   return whWay(id, F);
 }
 function itMapHasRoute(i, F){ const W = i < 0 ? null : itMapWay(i, F); return W ? W.hops.length > 0 : i >= 0 && !!itm.D && itm.D[i] > 0; }
@@ -33929,7 +33956,7 @@ function itMapDraw(){
   }
   // routes: none until asked; the hovered system's (the map or a row) dashed, the pressed ones solid, hostile drawn last. Any system with
   // a gate route to you has one (the owner at the build review: past the reach too)
-  const focus = itm.hover >= 0 ? itm.hover : itm.rowHover, onRoute = new Set(), gr = itGraphGet(), F = itInJ() || itm.via.size ? whRtFind(whState().last) : undefined;   // 137: one search for every drawn route
+  const focus = itm.hover >= 0 ? itm.hover : itm.rowHover, onRoute = new Set(), gr = itGraphGet(), F = itWayOn() || itm.via.size ? whRtFind(whState().last) : undefined;   // 137: one search for every drawn route
   const show = new Set([...itm.pinned].map(id => gr.at.get(id)).filter(i => i !== undefined && itMapHasRoute(i, F)));
   if(focus >= 0 && itMapHasRoute(focus, F)) show.add(focus);
   const hoR = itHoRouteOn() ? itHoIdx() : -1; if(hoR >= 0 && D[hoR] > 0) show.add(hoR);   // 071: the route to Home, while shown
@@ -34010,7 +34037,7 @@ function itMapDraw(){
       if(rr) itm.fbBox = [rr.left - bx.left - 4, rr.top - bx.top - 4, rr.right - bx.left + 4, rr.bottom - bx.top + 4];
       // 052: the filter column, widened by a panel button that shows beside it (its filter on, or hovered)
       if(itm.fbBox) for(const pb of itm.box.querySelectorAll('.it-map-fbtns button.it-map-pb')){ const lr = pb.getBoundingClientRect(); if(lr.width > 0 && getComputedStyle(pb).visibility !== 'hidden') itm.fbBox[2] = Math.max(itm.fbBox[2], lr.right - bx.left + 4); } } }
-  itMapEnds(c, F, you < 0 ? -1 : hoR, big, r);   // 137: before the labels, which keep clear of its tags
+  itMapEnds(c, F, you < 0 ? -1 : hoR, big, r); evsMarksDraw(c, big, r);   // 137, 138: before the labels, which keep clear of its tags
   itMapMtPaint();   // 058 (045's chip made general): before the labels, so no label goes under it
   itMapLabels(c, focus, onRoute, C, r);
   itMapRegionNames(c);
@@ -34494,6 +34521,7 @@ function itMapTip(i, x, y){
   if(IT_MAP_LV[itMapEf().colour] && !itMapPaths()) h += itMapLvTipHtml(i);   // 065: the live colour's lines
   if(itMapOnlyOn() && itMapEf().only.sov) h += sovTipHtml(i);   // 058: while Sov upgrades is on   // build queue 053: every kind the system has in your lists, with its level
   if(itMapHubOn()) h += itHubTipHtml(i);   // 068: its fights and its hub's window
+  h += evsTipHtml(ids[i]);   // 138
   h += itActTipHtml(i);   // 069: the picked kind's count, when 065's colour of it isn't on
   const dg = itm.Dg ? itm.Dg[i] : d;   // 041: the Feed reads kills by stargate (itJumps), whatever the map counts
   if(!off && dg > itKillRange()) h += `<br><span class="d">past the Feed's kill range (${itKillRange()}): its kills aren’t read</span>`;
@@ -35760,7 +35788,7 @@ function itMapLight(i){
 }
 function itMapPin(id){
   const keep = !itm.pinned.has(id);
-  if(!keep) itMapDrop(id); else itm.pinned.add(id);
+  if(!keep) itMapDrop(id); else { itm.pinned.add(id); evsWant(); }
   itMapClrPaint(); if(!itm.el) return;   // 137: Intel's map not drawn yet (this page opened on Wormholes): there when it is
   itRenderLists(); itMapRefresh(true);   // the rows' "Route shown" tag (itMapPinTag)
   // v2026.11.07.1 (the owner): a press that keeps a route brings its Near You row into view inside the list; hover and a
@@ -35903,6 +35931,7 @@ function itRpWayTipHtml(id, i, W){
   const av = itRpSet().list.includes(id), act = itRpTouch() && itm.pinned.has(id);
   let h = av ? '<br><span class="d">on your avoid list</span>' : '';
   if(itRpTouch() && !act && !W.hops.length) return {h: h + itRpKeepHtml(i), act: true};   // 139: no way there to keep first
+  const w = itInJ() ? [] : W.hops.filter(q => q.flag); if(w.length) h += itRpOldLnHtml(itRpWarnText(w.map(q => `${whName(q.b)} (${q.flag.join(', ')})`)));   // 138: in k-space, as Intel's own route says it
   if(act) h += itRpBtnsHtml(i, true); else if(!itRpTouch() && W.legs.length) h += '<br><span class="d">right-click: send destination to EVE</span>';
   return {h, act};
 }
@@ -35930,7 +35959,7 @@ function itRpTipHtml(i){
 function itRpKeepHtml(i){ const id = itGraphGet().ids[i]; return `<div class="it-rp-btns it-rp-intip"${itRpGroupHtml(true, id)}>${itHoBtnsHtml(i, true)}${fvBtnHtml(id, true)}</div>`; }   // 071: Home's and (139) Favorites' alone
 // the menu's (and the phone tooltip's) three buttons, then Home's (071)
 function itRpBtnsHtml(i, inTip){
-  const inJ = itInJ(), ids = itGraphGet().ids, gid = ids[i], d = itm.D[i], can = d > 0, path = can ? itRpPath(i) : null, w = itRpWarn(path), on = itRpSet().list.includes(gid);
+  const inJ = itWayOn() && i !== itm.home, ids = itGraphGet().ids, gid = ids[i], d = itm.D[i], can = d > 0, path = can ? itRpPath(i) : null, w = itRpWarn(path), on = itRpSet().list.includes(gid);
   const tvWhy = can ? itRpToTvWhy() : '';   // 107: Threat Vector's route starts in your system: not for a character elsewhere, nor All online
   return `${itRpTopHtml(inJ, gid, inTip)}<div class="it-rp-btns${escapeHtml(inTip ? ' it-rp-intip' : '')}"${itRpGroupHtml(inTip, gid)}>`   // 137 (S3): in a wormhole the send items go by the way out
     + (inJ ? '' : `<button type="button"${itRpRoleHtml(inTip)} data-it-rp-go="eve" data-it-rp-i="${Number(i)}"${itOnHtml(!can, 'disabled')}>Send destination to EVE <span>(EVE's route)</span></button>`
@@ -35946,7 +35975,7 @@ function itRpSmallHtml(t){ return t ? `<small>${escapeHtml(t)}</small>` : ''; }
 function itRpWayHtml(id, inTip, live){
   const no = live ? itHereWhy() : '', W = no ? {err: no, hops: [], legs: []} : whWay(id), from = live && !no && W.legs.length ? `From ${whName(whS.last)}: ` : '', ok = W.legs.length > 0, here = whS.last || 0, why = ok ? itRpToTvWhy(here) : '', to = ok && W.end !== id ? `to ${whName(W.end)} ` : '', old = whOldTxt(W.hops), fl = ok ? W.legHops.filter(h => h.flag).length : 0;
   const sub = why || (ok ? `${whNum(W.legs.length, 'waypoint')}${W.holes ? ` from ${whName(W.start)}` : ''}${fl ? ` · ⚠ ${fl} flagged` : ''}` : '');
-  return `${itRpToHtml(inTip, here)}<div class="it-rp-way d">${escapeHtml(from + whWayTxt(id, W))}</div>${itRpOldHtml(old)}<div class="it-rp-btns${escapeHtml(inTip ? ' it-rp-intip' : '')}"${itRpGroupHtml(inTip, id)}>`
+  return `${itRpToHtml(inTip, here)}<div class="it-rp-way d">${escapeHtml(from + whWayTxt(id, W))}</div>${evsViaHtml(W.hops)}${itRpOldHtml(old)}<div class="it-rp-btns${escapeHtml(inTip ? ' it-rp-intip' : '')}"${itRpGroupHtml(inTip, id)}>`
     + `<button type="button"${itRpRoleHtml(inTip)} data-it-rp-go="eve" data-it-rp-id="${Number(id)}"${itOnHtml(!ok, 'disabled')}>Send destination to EVE <span>${escapeHtml(to)}(EVE's route)</span></button>`
     + `<button type="button"${itRpRoleHtml(inTip)} data-it-rp-go="tv" data-it-rp-id="${Number(id)}"${itOnHtml(!ok || !!why, 'disabled')}>Send destination to EVE <span>${escapeHtml(to)}(Threat Vector's route)</span>${itRpSmallHtml(sub)}</button></div>`;
 }
@@ -36038,7 +36067,7 @@ function itRpSubHtml(path, w){ const b = itRpJbOn() ? itRpJbSteps(path).length :
 function itRpJbOn(){ return !itm.noYou && !!(itRp.jb && itRp.sd && itRp.home === itm.home); }
 // ---- the right-click menu (a menu: no close button; Esc, a press outside or a pick close it; the focus back where it came from)
 function itRpMenuOpen(i, x, y, opener){
-  itRpMenuClose(false);
+  itRpMenuClose(false); evsWant();
   if(i < 0 || !itm.box) return;
   const ids = itGraphGet().ids, m = document.createElement('div');
   m.className = 'it-rp-menu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', itSysName(ids[i]));   // 071: the system alone (it holds Home's items too)
@@ -36110,7 +36139,7 @@ function itRpClick(e){
 // gates and bridges (S1). Without it i, a system on Intel's map by gates and bridges, as before. Everything after the first lines is the same for both
 async function itRpGo(mode, i, id = 0){
   itRpMenuClose(false); if(itm.tip) itMapTip(-1); whMenuClose(false); ctxMenuClose(false); fvShut();
-  itRp.at = itRpAtNow();
+  itRp.at = itRpAtNow(); evsWant();   // 138 (E2)
   const g = itGraphGet(), W = id ? whWay(id) : null, gid = W ? W.end : g.ids[i];
   if(W ? !W.legs.length : i < 0 || i === itm.home || !(itm.D[i] > 0)) return;
   if(itRp.busy){ itRp.wait = true; if(itRp.prog) itRp.prog(); return; }   // refused: the line stays in the progress note until the send ends
@@ -36132,8 +36161,8 @@ async function itRpGo(mode, i, id = 0){
   if(mode === 'tv' && !W){ itRpUpdate(); path = itRpPath(i); if(!path) return; itm.via.delete(gid); if(!itm.pinned.has(gid)) itMapPin(gid); }
   if(mode === 'tv' && W){ const t = whIsJ(id) ? gid : id; itm.via.add(t); itm.fit = itInJ(); if(!itm.pinned.has(t)) itMapPin(t); else itMapRefresh(true); }   // S9: the drawn route keeps the real destination; into J-space, the entrance
   const legs = mode !== 'tv' ? [gid] : W ? W.legs : path.slice(1).map(x => g.ids[x]), name = itSysName(gid), w = mode !== 'tv' ? [] : W ? W.legHops.filter(h => h.flag).map(h => `${whName(h.b)} (${h.flag.join(', ')})`) : itRpWarn(path);
-  const old = W ? whOldTxt(W.hops) : '', more = [...(old ? [['it-rp-w', old]] : []), ...(W && W.holes ? [['d', itInJ() ? `Leave through ${whName(W.start)}, ${whNum(W.holes, 'hole')} away: EVE shows the route once you’re out.` : `Your way goes into the chain here and comes out at ${whName(W.start)}, ${whNum(W.holes, 'hole')} away; until then EVE shows the way by gates.`]] : []),
-    ...(W && gid !== id ? [['d', `${whName(gid)} is your way into the chain, toward ${whName(id)}.${whIsJ(id) ? '' : ' Send it again once you’re in, for the rest.'}`]] : [])];   // S6, S10
+  const old = W ? whOldTxt(W.hops) : '', via = W ? evsVia(W.hops) : [], more = [...(via.length ? [['evs-c', `By EVE-Scout · ${evsAge()}`], ...via.map(t => ['', t])] : []), ...(old ? [['it-rp-w', old]] : []), ...(W && W.holes ? [['d', itInJ() ? `Leave through ${whName(W.start)}, ${whNum(W.holes, 'hole')} away: EVE shows the route once you’re out.` : `Your way goes ${W.into0} here and comes out at ${whName(W.start)}, ${whNum(W.holes, 'hole')} away; until then EVE shows the way by gates.`]] : []),
+    ...(W && gid !== id ? [['d', `${whName(gid)} is your way ${W.into}, toward ${whName(id)}.${whIsJ(id) ? '' : ' Send it again once you’re in, for the rest.'}`]] : [])];   // S6, S10
   if(mode === 'tv' && it.on && itInJ()) more.push(['d', 'New kills aren’t read in a wormhole, so a new camp may not be avoided.']);   // 113 (E5)
   const who = ids.filter(id => !stopOf(id)), many = ids.length > 1;
   let done = 0, err = null, n = 0;
@@ -36477,6 +36506,261 @@ fvRead();
 if(typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('storage', (e) => { if(e.key === FV_KEY){ fvRead(); if(fv.edit && !fv.list.some(f => f.id === fv.edit)) fv.edit = 0; fvPaint(); } });   // another tab changed it
 if(typeof document !== 'undefined' && typeof document.addEventListener === 'function') sysMenuBind();
 // ==== FAVORITES END ====
+// ==== EVE-SCOUT (build queue 138; Project docs roadmap/eve-scout-plan.md and roadmap/eve-scout-mockup/) ====
+// EVE-Scout's public list of the holes out of Thera and Turnur, read straight from the browser. Two uses: routes on both maps may take them (one
+// switch, off at first, and the ship you fly), and a read-only map of its own in Maps. So:
+//  * asked never by a timer (evsAsk): only after a press, a change of system or a tab shown that needs it, and at most once in EVS_ASK_MS whatever
+//    happens, a failed ask included; the browser's tabs share one copy and one clock (tvScout, a Web Lock while asking);
+//  * every entry is checked (evsHole) before it is kept; the scouts' names are never kept; mass isn't in the list, so nothing here says it's known;
+//  * its map is a page of its own put in front of the map you had (evs.base, evsOnBase): that map stays the one in front for everything that is
+//    recorded, sent or connected (sh.front doesn't change), and an edit of EVE-Scout's map is put back (shEdited);
+//  * these holes are links with `es`: whEnd, whLifeOf and whRtTip read them from the entry. They are never saved, and never a way home for the
+//    stranded count (whRtGraph's own).
+// Kept: tvScout {v: 1, at, asked, err, holes: [{h, f, hs, fs, ty, o, sz, x}]} (hub, far side, their IDs, the type, true: the type is on the hub's side, the
+// size's place in EVS_SIZES or -1 not known, the time it closes) and tvScoutUse {v: 1, on, ship, front}: an older page reads neither
+const EVS_URL = 'https://api.eve-scout.com/v2/public/signatures', EVS_ASK_MS = 300000, EVS_WAIT_MS = 20000, EVS_KEY = 'tvScout', EVS_SET = 'tvScoutUse', EVS_MAX = 300;
+const EVS_TURNUR = 30002086, EVS_LATE_MS = 5 * 86400e3, EVS_MIN_H = 1;   // EVS_MIN_H: routes skip a hole with less time than this left (their times can run an hour long)
+const EVS_SIZES = ['small', 'medium', 'large', 'xlarge', 'capital'], EVS_SIZE_T = ['small', 'medium', 'large', 'extra large', 'capital'], EVS_PG = ['small', 'medium', 'large', 'xl', 'xl'];   // theirs, in words, and this page's own sizes
+const EVS_SHIPS = ['Frigate or destroyer', 'Cruiser or battlecruiser', 'Battleship', 'Freighter', 'Capital'];
+const EVS_RO = 'EVE-Scout’s map is read-only. Right-click a system to add its hole to your own map.';
+const EVS_NO = {add: EVS_RO, mass: 'Mass works on your own and shared maps: add the hole to your map first.', share: 'Share works on your own and shared maps, not on EVE-Scout’s.'};
+const evs = {on: false, ship: 2, was: false, at: 0, asked: 0, err: '', holes: [], read: false, busy: false, front: false, base: null, swap: false, links: new Map(), pk: '', undo: null};
+function evsSetRead(){ const o = whJson(EVS_SET) || {}; evs.on = o.on === true; evs.ship = Number.isInteger(o.ship) && o.ship >= 0 && o.ship < EVS_SHIPS.length ? o.ship : 2; evs.was = o.front === true; }
+function evsSetKeep(){ whPut(EVS_SET, {v: 1, on: evs.on, ship: evs.ship, front: evs.front}); }
+// ---- the list: checked, kept, asked for
+function evsHoleOk(h){
+  const id = (n) => Number.isInteger(n) && whKnown(n), sig = (s) => typeof s === 'string' && WH_SIG_RX.test(s);
+  return !!h && typeof h === 'object' && id(h.h) && id(h.f) && h.h !== h.f && sig(h.hs) && sig(h.fs) && typeof h.ty === 'string' && /^[A-Z]\d{3}$/.test(h.ty) && typeof h.o === 'boolean'
+    && Number.isInteger(h.sz) && h.sz >= -1 && h.sz < EVS_SIZES.length && Number.isFinite(h.x) && h.x < Date.now() + EVS_LATE_MS;
+}
+function evsHole(x){   // one entry as they send it, or null. The needed fields are all named here
+  if(!x || typeof x !== 'object' || x.id === undefined || x.id === null || typeof x.max_ship_size !== 'string' || typeof x.expires_at !== 'string') return null;
+  const t = x.expires_at, h = {h: Number(x.out_system_id), f: Number(x.in_system_id), hs: x.out_signature, fs: x.in_signature, ty: x.wh_type, o: x.wh_exits_outward, sz: EVS_SIZES.indexOf(x.max_ship_size), x: Date.parse(/(?:Z|[+-]\d\d:?\d\d)$/.test(t) ? t : t + 'Z')};
+  return evsHoleOk(h) ? h : null;
+}
+function evsParse(L){   // the holes; null: not a list, or more than half of it can't be read (their format changed)
+  if(!Array.isArray(L)) return null;
+  const W = L.filter(x => !(x && typeof x === 'object' && typeof x.signature_type === 'string' && x.signature_type !== 'wormhole')), H = W.map(x => x && x.signature_type === 'wormhole' ? evsHole(x) : null).filter(Boolean);
+  if((W.length - H.length) * 2 > W.length) return null;
+  return evsOnce(H);
+}
+function evsOnce(H){ const seen = new Set(); return H.filter(h => { const k = h.h + h.hs; return !seen.has(k) && seen.add(k); }).slice(0, EVS_MAX); }
+function evsPull(){   // what this browser holds, when it is newer than what this tab has: true when the holes changed
+  const o = whJson(EVS_KEY); if(!o) return false; const now = Date.now(), tm = (v) => Number.isFinite(v) && v > 0 && v <= now + 60000 ? v : 0, at = tm(o.at), asked = tm(o.asked);
+  if(asked > evs.asked){ evs.asked = asked; evs.err = o.err === 'WH-09' || o.err === 'WH-10' ? o.err : ''; }
+  if(at <= evs.at || !Array.isArray(o.holes)) return false;
+  evs.at = at; evs.holes = evsOnce(o.holes.filter(evsHoleOk)); evs.links.clear(); return true;
+}
+function evsKeep(){ whPut(EVS_KEY, {v: 1, at: evs.at, asked: evs.asked, err: evs.err, holes: evs.holes}); }
+function evsDue(){ return Date.now() - Math.max(evs.asked, evs.at) >= EVS_ASK_MS; }
+function evsAsk(){
+  if(!whS || evs.busy) return; if(evsPull()) evsGot(); if(!evsDue()) return;
+  evs.busy = true; const go = () => { evsPull(); return evsDue() ? evsFetch() : evsGot(); }, L = typeof navigator !== 'undefined' && navigator.locks;   // two tabs hearing the same jump: one asks, the other hears of it from the storage
+  (L && L.request ? L.request('tv-scout', {ifAvailable: true}, (k) => k ? go() : null) : go() || Promise.resolve()).catch(() => {}).finally(() => { evs.busy = false; });
+}
+function evsWant(){ if(evs.on) evsAsk(); }
+async function evsFetch(){   // the one request to EVE-Scout (check_request_gates), only from evsAsk: no login, cookie, header or referrer
+  evs.asked = Date.now(); evsKeep(); const c = new AbortController(), t = setTimeout(() => c.abort(), EVS_WAIT_MS); let H = null, err = 'WH-09';
+  try{
+    const r = await fetch(EVS_URL, {credentials: 'omit', referrerPolicy: 'no-referrer', signal: c.signal}); if(!r.ok) throw new Error(String(r.status));
+    const s = await r.text(); err = 'WH-10'; let j = null; try{ j = JSON.parse(s); }catch(e){ j = null; }
+    H = evsParse(j); if(H) err = '';
+  }catch(e){ /* no answer: said by evsTrouble; the copy in hand stays */ }finally{ clearTimeout(t); }
+  evs.err = err; if(H){ evs.holes = H; evs.at = Date.now(); evs.links.clear(); } evsKeep(); evsGot();
+}
+// something about the holes changed: routes, both maps, what is open. Menus with send items say the new way
+function evsGot(){
+  if(!whS) return; const a = document.activeElement, f = a && a.matches('[data-evs]') ? a : null, w = f ? evsIn(f) : ''; if(f && f.matches('select')) f.blur();   // whPanels never writes under a field in use
+  if(whRt) whRt.key = ''; whS.pn = {}; whS.drawKey = ''; whPaint(true); shPaint(); itMapRefresh(true);
+  for(const e of document.querySelectorAll('[data-evs-t]')) e.textContent = evsBoxTxt();
+  itHereSync(); for(const s of document.querySelectorAll('[data-it-rp-sec]')) if(s.dataset.live !== '1'){ const f = s.contains(document.activeElement); s.innerHTML = itRpWayHtml(Number(s.dataset.itRpSec), s.dataset.tip === '1', false); if(f){ const b = s.querySelector('button:not([disabled])'); if(b) b.focus({preventScroll: true}); } }
+  if(f && document.activeElement !== f) evsRefocus(w, f.dataset.evs);
+}
+function evsIn(f){ return f.closest('#whPnRt') ? '#whPnRt ' : f.closest('.wh-pop') ? '.wh-pop[data-pop="scout"] ' : '[data-it-rp-box] '; }   // which of the three places
+function evsRefocus(w, k){ const n = document.querySelector(w + '[data-evs="' + (k === 'on' ? 'on' : 'ship') + '"]'); if(n) n.focus({preventScroll: true}); }
+function evsChanged(f){   // the switch or your ship, wherever it was pressed; the focus stays on it
+  const w = evsIn(f);
+  if(f.dataset.evs === 'on') evs.on = f.checked; else evs.ship = Number(f.value) || 0;
+  evsSetKeep(); f.blur(); evsGot(); itRpRefresh(); evsRefocus(w, f.dataset.evs); evsWant();
+}
+// ---- the holes now
+const evsLeft = (h) => (h.x - Date.now()) / 3.6e6;
+function evsLive(){ if(!evs.read && whS){ evs.read = true; evsPull(); } return evs.holes.filter(h => evsLeft(h) > 0); }
+function evsFits(h){ return Math.max(0, h.sz) >= evs.ship; }   // a size they don't know counts as small
+function evsCan(h){ return evsLeft(h) >= EVS_MIN_H && evsFits(h); }
+function evsListed(a, b){ return evsLive().filter(h => (h.h === a && h.f === b) || (h.h === b && h.f === a)); }
+function evsEnd(h, n){ return {sig: n === h.h ? h.hs : h.fs, type: (n === h.h) === h.o ? h.ty : 'K162'}; }
+function evsLifeCode(h){ const k = WH_LIFE_UP.find(c => WH_LIFE_H[c] >= evsLeft(h)) || 'lt2d'; return [k, Math.round(Math.min(Date.now(), h.x - WH_LIFE_H[k] * 3.6e6))]; }   // as this page keeps a life: a value and when it was set
+function evsLink(h){
+  let l = evs.links.get(h); if(l) return l; const now = Date.now(), [life, lt] = evsLifeCode(h);
+  l = {a: h.h, b: h.f, t: now, u: now, seen: now, sig: '', type: '', life, lt, mass: '', size: h.sz < 0 ? '' : EVS_PG[h.sz], es: h}; evs.links.set(h, l); return l;
+}
+function evsLifeOf(l, now){ const hrs = (l.es.x - now) / 3.6e6; return {lf: whLifeNow(l.life, l.lt, now), left: hrs, f: Math.max(0, Math.min(1, hrs / 24)), hrs, over: hrs <= 0, stale: false, age: 0, long: hrs > 24}; }
+function evsChain(){ return evs.front ? evs.base : whState(); }   // the map whose chain counts: the one in front, or the one behind EVE-Scout's
+function evsRtHoles(st){   // the holes routes may take beside the chain st: one a pair, the longest left; the same connection on your map wins
+  if(!evs.on) return []; const has = new Set(st.links.map(l => whLinkKey(l.a, l.b)));
+  return evsLive().filter(evsCan).sort((a, b) => b.x - a.x).filter(h => { const k = whLinkKey(h.h, h.f); return !has.has(k) && has.add(k); });
+}
+function evsRtKey(st){ return evs.on ? evsRtHoles(st).map(h => h.h + h.hs + whHoleMark(evsLink(h))).join() : ''; }
+function evsK(){ return evs.on && !itWhAside && !!(whS && sh); }
+// Intel's map takes its routes from the one search (whWay) in a wormhole, and in k-space while the switch is on: with these holes and your chain (E10)
+function itWayOn(){ return itInJ() || (evsK() && !itm.noYou && itm.home >= 0 && itGraphGet().ids[itm.home] === whS.last); }
+function evsKnows(id){ return evs.on && evsLive().some(h => h.h === id || h.f === id); }
+// ---- words
+function evsAge(){ const m = Math.round((Date.now() - evs.at) / 60000); return !evs.at ? 'not read yet' : m < 1 ? 'just now' : m < 120 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; }
+function evsLeftTxt(h){ const v = evsLeft(h); return v < 1 ? `about ${Math.max(1, Math.round(v * 60))} min left` : `about ${Math.floor(v)} h left`; }
+function evsSizeTxt(h){ return h.sz < 0 ? 'size not known' : EVS_SIZE_T[h.sz]; }
+function evsUseTxt(){
+  const L = evsLive(), lo = L.filter(h => evsLeft(h) < EVS_MIN_H).length, sm = L.filter(h => evsLeft(h) >= EVS_MIN_H && !evsFits(h)).length;
+  return `Routes can use ${L.length - lo - sm} of ${L.length}${lo || sm ? `: ${[sm ? `${sm} too small for your ship` : '', lo ? `${lo} with under an hour left` : ''].filter(Boolean).join(', ')}` : ''}.`;
+}
+function evsBoxTxt(){ return evs.on ? `${evsTrouble() || evsUseTxt()} Asked ${evsAge()}.` : 'Off: routes don’t take them.'; }
+function evsTrouble(){ return evs.err === 'WH-10' ? withCode('EVE-Scout changed the format of its list, so the page can’t read it.', 'WH-10') : evs.err === 'WH-09' ? withCode('EVE-Scout didn’t answer.', 'WH-09') : ''; }
+function evsVia(hops){ return hops.filter(h => h.l && h.l.es).map(h => `In ${whName(h.a)}, warp to ${evsEnd(h.l.es, h.a).sig}: ${whName(h.b)}, ${evsSizeTxt(h.l.es)}, ${evsLeftTxt(h.l.es)}.`); }
+function evsViaHtml(hops){ const L = evsVia(hops); return L.length ? `<div class="it-rp-way evs-via"><b>By EVE-Scout</b> · ${escapeHtml(evsAge())}${evsLinesHtml(L)}</div>` : ''; }
+function evsLinesHtml(L){ return L.map(t => `<div>${escapeHtml(t)}</div>`).join(''); }
+function evsTipHtml(id){   // Intel's hover on a system their list names
+  if(!evsK()) return ''; const L = evsLive().filter(h => h.h === id || h.f === id); if(!L.length) return '';
+  const h = L[0], t = L.length > 1 ? `${L.length} holes from here` : `${evsEnd(h, id).sig} → ${whName(h.h === id ? h.f : h.h)}`;
+  return `<br><span class="evs-c">${escapeHtml(t)}</span> <span class="d">${escapeHtml(`${L.length > 1 ? '' : `${evsSizeTxt(h)}, ${evsLeftTxt(h)}${evsFits(h) ? '' : ', too small for your ship'} · `}EVE-Scout, ${evsAge()}`)}</span>`;
+}
+function evsShipHtml(){ return `<label class="evs-ship">Your ship <select data-evs="ship" aria-label="Your ship: routes skip EVE-Scout’s holes it doesn’t fit">${whOptsHtml(EVS_SHIPS.map((t, k) => [k, t]), evs.ship)}</select></label>`; }
+function evsSwHtml(){ return `<label class="mys-use" title="Routes on both maps may go through EVE-Scout’s Thera and Turnur holes. Off: only gates, your bridges and your own map."><input type="checkbox" class="mys-sw" role="switch" data-evs="on"${itOnHtml(evs.on, 'checked')}> EVE-Scout’s holes</label>`; }
+function evsRowHtml(){ return `<div class="wh-rt-top evs-row">${evsSwHtml()}${evsRowMoreHtml()}</div>`; }   // the Routes panel's
+function evsRowMoreHtml(){ return evs.on ? `${evsShipHtml()}<span class="wh-note">${escapeHtml(evsTrouble() || evsAge())}</span>` : ''; }
+function evsBoxHtml(){ return `<div class="it-rp-avk">wormholes</div><label><input type="checkbox" data-evs="on"${itOnHtml(evs.on, 'checked')}> EVE-Scout’s Thera and Turnur holes</label>${evsShipHtml()}<div class="c" data-evs-t>${escapeHtml(evsBoxTxt())}</div>`; }   // Intel settings → Routes
+// ---- Intel's map: a mark on each k-space exit while the switch is on (a diamond; zoomed in the hub's name), faint when a route can't take it
+function evsMarks(){ if(!evsK()) return []; const g = itGraphGet(), M = new Map(); for(const h of evsLive()){ const i = g.at.get(h.f), can = evsCan(h); if(i !== undefined && (can || !M.has(i))) M.set(i, [i, whName(h.h).toUpperCase(), can]); } return [...M.values()]; }
+function evsMarksDraw(c, big, r){
+  const Q = itm.Q, col = itMapCol('--it-wh', '#a98bd8'), dark = '#0c1014';
+  for(const [i, t, can] of evsMarks()){
+    const x = Q[2 * i], y = Q[2 * i + 1]; if(x < 0 || y < 0 || x > itm.W || y > itm.H) continue;
+    c.save(); c.setLineDash([]); c.globalAlpha = can ? 1 : 0.45; c.lineWidth = 2; c.strokeStyle = dark; c.fillStyle = col;
+    if(!big){ c.beginPath(); c.moveTo(x, y - 6); c.lineTo(x + 6, y); c.lineTo(x, y + 6); c.lineTo(x - 6, y); c.closePath(); c.stroke(); c.fill(); c.restore(); continue; }
+    c.font = '700 9px system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; const w = c.measureText(t).width + 10, bs = [y + r + 17, y - r - 24, y + r + 34].map(v => [x - w / 2, v, x + w / 2, v + 14]), b = bs.find(q => !itm.tags.some(k => q[0] < k.box[2] && q[2] > k.box[0] && q[1] < k.box[3] && q[3] > k.box[1])) || bs[0];
+    c.beginPath(); c.roundRect(b[0], b[1], w, 14, 3); c.stroke(); c.fill(); c.fillStyle = dark; c.fillText(t, b[0] + 5, b[1] + 7.5); itm.tags.push({i, kind: 'evs', t, col, box: b}); c.restore();
+  }
+}
+// ---- the map: each hub in the middle, J-space and nullsec on its left, lowsec and highsec on its right, A to Z in each; the hubs side by side, one above
+// the other on a narrow window. Drawn by the Wormholes map from places of its own; made again when a hole goes or comes, or the window turns narrow
+function evsWide(){ return innerWidth >= 900; }
+function evsPageKey(){ return (evsWide() ? 'w' : 'n') + evsLive().map(h => h.h + h.hs + h.f).join(); }
+function evsPage(){
+  const st = whBlank(), t = Date.now(), wide = evsWide(), L = evsLive(), n = new Map(), DX = wide ? 270 : 210, DY = 62; let x0 = 0, y0 = 0; evs.pk = evsPageKey();
+  const sys = (id, x, y) => { if(st.sys[id]) return; st.sys[id] = {cls: null, statics: '', who: '', notes: '', t: t + Object.keys(st.sys).length, u: t, src: 'es'}; st.pos[id] = [Math.round(x), Math.round(y)]; };
+  for(const h of L) n.set(h.h, (n.get(h.h) || 0) + 1);
+  const hubs = [...n.keys()].sort((a, b) => n.get(b) - n.get(a) || a - b), side = (id) => { const b = whIsJ(id) || !itMapTable() ? -1 : itRpBand(itMapTable(), itGraphGet().at.get(id)); return b + 1; };   // 0 J-space, 1 null, 2 low, 3 high
+  for(const hub of hubs){
+    const H = L.filter(h => h.h === hub).sort((a, b) => side(a.f) - side(b.f) || whName(a.f).localeCompare(whName(b.f))), k = Math.ceil(H.length / 2), rows = Math.max(1, k);
+    sys(hub, x0, y0 + (rows - 1) * DY / 2);
+    H.forEach((h, i) => { const l = i < k, m = l ? k : H.length - k; if(!n.has(h.f)) sys(h.f, x0 + (l ? -DX : DX), y0 + ((rows - m) / 2 + (l ? i : i - k)) * DY); });
+    if(wide) x0 += 2 * DX + WH_NW + 90; else y0 += rows * DY + 40;
+  }
+  for(const h of L) st.links.push(evsLink(h));
+  return {st, mk: {}, sg: {v: 1, lazy: false, sort: {k: 'ty', d: 1}, sys: {}}, ends: {}, bm: {}};
+}
+function evsFresh(){ if(!evs.front || evsPageKey() === evs.pk) return; const M = whS.M, was = evs.pk[0]; shPut(evsPage()); if(M && was !== evs.pk[0]) M.cam = null; whS.pn = {}; whS.drawKey = ''; }
+function evsBack(){ shPut(evsPage()); whS.drawKey = ''; whS.pn = {}; queueMicrotask(() => { whMsg(EVS_RO, true); whPaint(true); }); }   // an edit of it: put back, and said
+function shHeld(){ if(evs.front){ evsBack(); return true; } if(sh && sh.front && !sh.swap){ shEdited(); return true; } return false; }   // the five saves ask this first: EVE-Scout's map takes no change; a shared one sends its own
+function evsReset(){ const S = whS; S.sel = null; S.pn = {}; S.drawKey = ''; S.p3 = whP3Blank(null); if(S.M){ S.M.group.clear(); S.M.cam = null; S.M.P = new Map(); } }   // as shSwitch: a map comes to the front
+function evsOpen(load){
+  if(evs.front) return; if(whS.el){ whMenuClose(false); whPopClose(); }
+  evs.base = shTake(); evs.front = true; shPut(evsPage()); evsReset(); tabLinkSet('wh', null); evsSetKeep();
+  if(!load || whTabNow() === 'wh') evsAsk();
+  whPaint(true); shPaint(); itMapRefresh();
+}
+function evsLeave(){   // the map behind it comes back to the front
+  if(!evs.front) return; if(whS.el) whMenuClose(false);
+  evs.front = false; shPut(evs.base); evs.base = null; evsReset(); tabLinkSet('wh', sh.front ? '#whmap=' + sh.front : null); evsSetKeep(); whPaint(true); shPaint(); itMapRefresh();
+}
+function evsOnBase(fn){   // fn with the map behind EVE-Scout's in its place, as if it were in front; nothing is drawn meanwhile
+  if(!evs.front) return fn();
+  const S = whS, page = shTake(), sel = S.sel; shPut(evs.base); evs.front = false; evs.swap = true;
+  try{ return fn(); }finally{ evs.base = shTake(); shPut(page); evs.front = true; evs.swap = false; S.drawKey = ''; if(S.sel === null || !S.st.sys[S.sel]) S.sel = sel; }
+}
+function evsBaseName(){ const m = shFront(); return m ? m.name : 'your map'; }
+function evsTopHtml(){
+  return `<button type="button" class="wh-mapb" data-wh-pop="maps" aria-expanded="false" aria-haspopup="dialog" aria-label="Map: EVE-Scout. Switch map" title="EVE-Scout’s public holes, read-only. Press to switch maps."><span>EVE-Scout</span>${SH_CHEV}</button>`
+    + `<button type="button" class="${escapeHtml(evs.err ? 'wh-whob evs-pill off' : 'wh-whob evs-pill')}" data-wh-pop="scout" aria-expanded="false" title="About these holes, and using them for routes"><span>${escapeHtml(evs.err === 'WH-10' ? 'Format changed' : `${whNum(evsLive().length, 'hole')} · ${evsAge()}`)}</span></button>`;
+}
+function evsMapsRowHtml(){
+  return `<button type="button" class="${escapeHtml(evs.front ? 'sh-mapi on' : 'sh-mapi')}" data-evs-open${shCurHtml(evs.front)}><span class="sh-mn"><span class="sh-nm">EVE-Scout</span><span class="wh-note">${escapeHtml(`Public holes from Thera and Turnur, read-only.${evs.at ? ` ${whNum(evsLive().length, 'hole')}, ${evsAge()}` : ''}`)}</span></span></button>`;
+}
+function evsPopHtml(){
+  return `<div class="wh-pop sh-left" data-pop="scout" role="dialog" aria-label="EVE-Scout’s holes" hidden><div class="wh-poph"><span class="sh-ph"><span class="sh-title">EVE-Scout</span><span class="it-gtag">Read-only</span></span><span class="hm-hr">${infoBtnHtml('whmap#scout')}<button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></span></div><div data-evs-body></div></div>`;
+}
+function evsBodyHtml(){
+  const L = evsLive(), n = new Map(); for(const h of L) n.set(h.h, (n.get(h.h) || 0) + 1);
+  return `${evsStateHtml([...n].map(([h, k]) => `${k} from ${whName(h)}`).join(', '))}<div class="sh-sec evs-sec">${evsSwHtml()}${evsShipHtml()}<div class="wh-note">${escapeHtml(evsUseTxt())}</div></div>`
+    + `<div class="wh-note">${escapeHtml(`Times are EVE-Scout’s estimates, and mass isn’t known: a hole can close early, so look before you jump. Their list can run about 15 minutes behind. Your jumps go on ${evsBaseName()}.`)}</div>`
+    + '<div class="wh-note">Scanned by EVE-Scout’s volunteers: <a class="sh-lnk" href="https://www.eve-scout.com/">eve-scout.com ↗</a></div>';
+}
+function evsStateHtml(by){ const t = evsTrouble(); return t ? `<div class="sh-live off"><i></i>${escapeHtml(`${t} ${evs.at ? `Showing the copy from ${evsAge()}.` : 'Open this map again in 5 minutes to retry.'}`)}</div>` : `<div class="wh-note">${escapeHtml(`${by ? by + '. ' : ''}Asked ${evsAge()}.`)}</div>`; }
+function evsPopPaint(){
+  const p = whS && whS.el && whS.el.querySelector('.wh-pop[data-pop="scout"]'); if(!p || p.hidden) return; if(!evs.front){ p.hidden = true; return; }
+  const b = p.querySelector('[data-evs-body]'), h = evsBodyHtml(); if(b.dataset.h === h || (b.contains(document.activeElement) && document.activeElement.matches('select'))) return; b.dataset.h = h; b.innerHTML = evsBodyHtml();
+}
+function evsEmptyTxt(){ return evs.busy ? 'Reading EVE-Scout’s list…' : evs.err ? evsTrouble() : evs.at ? 'EVE-Scout lists no holes now.' : 'EVE-Scout’s list hasn’t been read yet.'; }
+// a system of that map: its holes in words (the panel and the menu)
+function evsHoleTxt(h){ return [`${whName(h.h)} ${h.hs} ↔ ${whName(h.f)} ${h.fs}`, `${h.ty} · ${evsSizeTxt(h)} · ${evsLeftTxt(h)}`]; }
+function evsSumHtml(n){
+  const k = !whIsJ(n), L = evsLive().filter(h => h.h === n || h.f === n);
+  return `<div class="wh-sh"><span class="wh-shn">${whNameHtml(n)}</span>${whYouHtml(n === whS.last)}${whTagHtml(n)}</div>${shPilSecHtml(n)}<div class="wh-kv"><span>${escapeHtml(k ? 'Region' : 'Constellation / region')}</span><b>${escapeHtml(whPlace(n) || 'not known')}</b></div>${whShRowHtml(n)}`
+    + (k ? `<div class="wh-kv"><span>Security</span><b>${escapeHtml(whSecTxt(n))}</b></div>` : `<div class="wh-kv"><span>Effect</span><b>${escapeHtml(whEff(n) || 'none')}</b></div>${whEffKvHtml(n)}<div class="wh-kv"><span>Statics</span><b class="wh-stc">${whStcsHtml(whStcOf(n).codes)}</b></div>`)
+    + `<div class="wh-sub">${escapeHtml(L.length === 1 ? 'Its hole' : `Its ${L.length} holes`)}</div><div class="evs-l">${evsHolesHtml(L)}</div><div class="wh-note">Right-click the system on the map (press and hold on a phone) to send it to EVE or add its hole to your map.</div>`;
+}
+function evsHolesHtml(L){ return L.map(h => evsHoleHtml(evsHoleTxt(h))).join(''); }
+function evsHoleHtml(t){ return `<div><b>${escapeHtml(t[0])}</b><br><span class="wh-note">${escapeHtml(t[1])}</span></div>`; }
+function evsMenuHtml(n){
+  const L = evsLive().filter(h => h.f === n), B = [...L.map(h => ['evsadd:' + h.h, L.length > 1 ? `Add the hole to ${whName(h.h)} to your map` : 'Add this hole to your map']),
+    ['pin', whRtState().pins.includes(Number(n)) ? 'Unpin route' : 'Pin route'], ['route', 'Routes from here'], ['fav', fvTxt(Number(n))], ['sysd', `Open in the ${cardName('sysan')}`]];
+  return `<div class="wh-mh" role="none">${whNameHtml(n)}<button type="button" class="sh-ico" role="menuitem" data-wh-m="copy" title="Copy the name" aria-label="Copy the name">${whLIconHtml('copy')}</button></div><div class="evs-l">${evsHolesHtml(L)}</div>${itRpSecHtml(Number(n), false)}${shJoinHtml(B, evsMiHtml)}`;
+}
+function evsMiHtml(x){ return `<button type="button" class="wh-mi" role="menuitem" data-wh-m="${escapeHtml(x[0])}">${escapeHtml(x[1])}</button>`; }
+function evsAdd(n, hub){   // one hole onto the map behind this one, with its details
+  const h = evsListed(hub, n)[0], m = shFront(); if(!h) return; if(m && shRo(m)){ whMsg(shRoText(m), true); return; }
+  const ok = evsOnBase(() => shJumpAdd(h.h, h.f, Date.now(), false)); whMsg(ok ? `Added ${whName(h.h)} ↔ ${whName(h.f)} to ${evsBaseName()}.` : `${evsBaseName()} is full.`, true); whPaint(true); itMapRefresh(true);
+}
+// ---- recording: a connection a jump made, on the map in place now. Its details from their list only where yours are empty; one the list doesn't
+// have, between two k-space systems, can be undone (a death or a clone jump looks the same in the log)
+// a hole between two k-space systems: into or out of Turnur with no gate between them, or a pair their list names; nothing else is guessed
+function evsKk(a, b){
+  if(whIsJ(a) || whIsJ(b) || a === b) return false; const g = itGraphGet(), T = itMapTable(), i = g.at.get(a), j = g.at.get(b);
+  return !!T && i !== undefined && j !== undefined && !T.adj[i].includes(j) && (a === EVS_TURNUR || b === EVS_TURNUR || evsListed(a, b).length > 0);
+}
+function shJumpAdd(a, b, t, kk){
+  const st = whState().st, add = [a, b].filter(n => !st.sys[n]), had = !!whLinkOf(a, b);
+  whAddSys(a, t); whAddSys(b, t); const l = whAddLink(a, b, t), ends = l ? evsFill(l) : false; whSave(); if(ends) whEndSave();
+  if(kk && l && !had && !evsListed(a, b).length){ const U = evs.undo, e = {map: sh ? sh.front : '', add}; if(U && U.a === a && U.b === b) U.L.push(e); else evs.undo = {a, b, L: [e]}; shMissPaint(); }
+  return l;
+}
+function evsFill(l){   // true when a side's ID or type was written
+  const H = evsListed(l.a, l.b); if(H.length !== 1) return false; const h = H[0], E = [l.a, l.b].map(n => whEnd(l, n) || {}), ty = !l.type && !E[0].type && !E[1].type; let ch = false;
+  [l.a, l.b].forEach((n, k) => { const x = evsEnd(h, n), sig = E[k].sig || (l.sig ? '' : x.sig), type = E[k].type || (ty && (IT_WH_TYPE[x.type] || x.type === 'K162') ? x.type : ''), g = E[k].gone; if(sig === (E[k].sig || '') && type === (E[k].type || '')) return; whEndSet(l, n, sig, type); if(g) whEnd(l, n).gone = g; ch = true; });
+  if(!l.size && h.sz >= 0) l.size = EVS_PG[h.sz]; if(!l.life) whLifeSet(l, ...evsLifeCode(h)); l.u = Date.now(); return ch;
+}
+function evsUndoHtml(){ const U = evs.undo; return `<span>${escapeHtml(`Added ${whName(U.a)} ↔ ${whName(U.b)}: no gate joins them.`)}</span><button type="button" data-evs-undo>Undo</button><button type="button" class="x-close" data-evs-undox aria-label="Close" title="Close">×</button>`; }
+function evsUndoGo(){   // takes back what that jump added, on each map it went to that is still at hand
+  const U = evs.undo; evs.undo = null; shMissPaint(); if(!U) return; let left = '';
+  const go = (e) => { const l = whLinkOf(U.a, U.b), S = whS; if(l){ S.st.links = S.st.links.filter(q => q !== l); delete S.ends[whLinkKey(U.a, U.b)]; }
+    for(const n of e.add) if(S.st.sys[n] && !whLinksOf(n).length && !S.mk[n] && !S.sg.sys[n]) whRemoveSys(n); whSave(); whEndSave(); };
+  for(const e of U.L){ if(!e.map) evsOnBase(() => shOnOwn(() => go(e))); else if(sh.front === e.map) evsOnBase(() => go(e)); else left = (shList().maps.find(m => m.id === e.map) || {}).name || 'the other map'; }
+  whS.drawKey = ''; whS.pn = {}; whPaint(true); itMapRefresh(true); whMsg(left ? `Removed here. ${left} still has it: open that map to remove it.` : `Removed ${whName(U.a)} ↔ ${whName(U.b)}.`, true);
+}
+function evsClick(ev){
+  const b = ev.target.closest && ev.target.closest('[data-evs-open], [data-evs-undo], [data-evs-undox]'); if(!b) return false; const d = b.dataset;
+  if('evsOpen' in d){ if(evs.front) whPopClose(); else evsOpen(); } else if('evsUndo' in d) evsUndoGo(); else { evs.undo = null; shMissPaint(); } return true;
+}
+function evsMoved(){   // you changed system: asked again when a route on the screen takes one of their holes
+  if(!evs.on) return; const uses = (r) => !!r && !!r.hops && r.hops.some(h => h.l && h.l.es), R = whS.open === 'rt' && whTabNow() === 'wh' ? whRtRows() : null;
+  if([...itm.pinned].some(id => uses(whWay(id))) || (R && R.out && R.out.some(uses))) evsAsk();
+}
+evsSetRead();
+if(typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('change', (e) => { const f = e.target && e.target.closest && e.target.closest('[data-evs]'); if(f) evsChanged(f); });
+if(typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('storage', (e) => {   // another tab read the list, or changed the switch
+  if(e.key === EVS_KEY){ const was = evs.err; if(evsPull() || was !== evs.err) evsGot(); } else if(e.key === EVS_SET){ evsSetRead(); evsGot(); itRpRefresh(); }
+});
+// ==== EVE-SCOUT END ====
 // 064: the map search's suggestion list, for any box that suggests systems (the map's search, System Analyzer ⚙ → Typed): a combobox over a
 // .it-rp-search list (arrows, Enter, Escape, a press). o.opts() gives the ids (null: nothing typed, the list shut), o.rowHtml(id) a row's inside (built, escaped),
 // o.pick(id) what a pick does, o.key(e) any other key, o.idp the options' id prefix (unique on the page).
@@ -36556,6 +36840,7 @@ function itRpBoxHtml(){
     + `<div class="it-rp-avk">avoid</div>${itRpCkHtml(s, 'camp', 'gate camps')}${itRpCkHtml(s, 'bub', 'bubbles')}${itRpCkHtml(s, 'host', 'systems with reported hostiles, neutrals or ESS')}${itRpCkHtml(s, 'kill', 'systems with kills')}${itRpCkHtml(s, 'mine', 'systems on my avoid list')}`
     + `<ul class="it-rp-list">${itRpListHtml(s)}</ul>`
     + `<form class="it-rp-add" autocomplete="off"><span class="sys-cb"><input type="text" name="sys" placeholder="System, e.g. 8BA-RA" aria-label="System to avoid" maxlength="40" spellcheck="false"${SYS_CB_ATTRS}>${SYS_CB_UL}</span><button type="submit">Avoid</button></form><div class="it-rp-msg" role="status"></div>`
+    + evsBoxHtml()   // 138 (E6)
     + itRpJbBoxHtml()   // build queue 057: the zones a bridge jump may arrive in, and what they're measured from
     + `<div class="c">For the map's routes and “Send destination to EVE (Threat Vector's route)”. EVE's route uses your game settings; Threat Vector's can't read your game's avoidance list, so add those systems here too.</div></div>`;
 }
@@ -37332,7 +37617,7 @@ function whRead(){
   if(o.pos && typeof o.pos === 'object') for(const [k, p] of Object.entries(o.pos)) if(st.sys[k] && Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)) st.pos[k] = [Math.round(p[0]), Math.round(p[1])];
   return st;
 }
-function whSave(){ if(sh && sh.front && !sh.swap) return shEdited(); try{ localStorage.setItem(WH_KEY, JSON.stringify(whS.st)); }catch(e){ } }
+function whSave(){ if(shHeld()) return; try{ localStorage.setItem(WH_KEY, JSON.stringify(whS.st)); }catch(e){ } }
 function whState(){
   if(!whS){
     whS = {st: whRead(), last: null, lastT: 0, kind: null, sel: null, el: null, drawKey: '', pn: {}, msgT: 0, here: null, timer: 0, M: null, mk: {}, menu: null};
@@ -37357,7 +37642,7 @@ function whMkRead(sys){
   return out;
 }
 function whMkSave(){
-  if(sh && sh.front && !sh.swap) return shEdited();   // 090: a shared map in front: its own copy (D4)
+  if(shHeld()) return;   // 090: a shared map in front: its own copy (D4); 138: EVE-Scout's takes nothing
   const S = whS, sys = {};
   for(const [k, e] of Object.entries(S.mk)) if(S.st.sys[k] && (e.st || e.tag || e.lock)) sys[k] = e;
   try{ localStorage.setItem(WH_MK_KEY, JSON.stringify({v: 1, sys})); }catch(e){ }
@@ -37398,7 +37683,7 @@ function whSgRead(sys){
   }
   return out;
 }
-function whSgSave(){ if(sh && sh.front && !sh.swap) return shEdited(); const S = whS, sys = {}; for(const [k, s] of Object.entries(S.sg.sys)) if(S.st.sys[k] && s.rows.length) sys[k] = s; whPut(WH_SG_KEY, {v: 1, lazy: S.sg.lazy, sort: S.sg.sort, sv: 2, sys}); }
+function whSgSave(){ if(shHeld()) return; const S = whS, sys = {}; for(const [k, s] of Object.entries(S.sg.sys)) if(S.st.sys[k] && s.rows.length) sys[k] = s; whPut(WH_SG_KEY, {v: 1, lazy: S.sg.lazy, sort: S.sg.sort, sv: 2, sys}); }
 function whEndRead(st){
   const o = whJson(WH_END_KEY) || {}, out = {}, keys = new Set(st.links.map(l => whLinkKey(l.a, l.b)));
   for(const [k, e] of Object.entries(o.links && typeof o.links === 'object' ? o.links : {})){
@@ -37411,11 +37696,11 @@ function whEndRead(st){
   }
   return out;
 }
-function whEndSave(){ if(sh && sh.front && !sh.swap) return shEdited(); const S = whS, keys = new Set(S.st.links.map(l => whLinkKey(l.a, l.b))), links = {}; for(const [k, e] of Object.entries(S.ends)) if(keys.has(k)) links[k] = e; whPut(WH_END_KEY, {v: 1, links}); }
+function whEndSave(){ if(shHeld()) return; const S = whS, keys = new Set(S.st.links.map(l => whLinkKey(l.a, l.b))), links = {}; for(const [k, e] of Object.entries(S.ends)) if(keys.has(k)) links[k] = e; whPut(WH_END_KEY, {v: 1, links}); }
 function whSecRead(){ const o = whJson(WH_SEC_KEY) || {}; return {sigs: o.sigs !== false, cn: whSortRead(o.cn, WH_CN_SORTS)}; }
 function whSecSave(){ whPut(WH_SEC_KEY, {v: 1, sigs: whS.secs.sigs, cn: whS.secs.cn}); }
 // a side of a connection (P10, P11): this end's own ID, else the link's old single ID as "side not known", else nothing
-function whEnd(l, n){ const e = whS.ends[whLinkKey(l.a, l.b)]; return e && e[n] ? e[n] : null; }
+function whEnd(l, n){ if(l.es) return evsEnd(l.es, n); const e = evsChain().ends[whLinkKey(l.a, l.b)]; return e && e[n] ? e[n] : null; }
 function whSide(l, n){ const e = whEnd(l, n); return e && e.sig ? {sig: e.sig, type: e.type || '', own: true, gone: e.gone || 0} : l.sig ? {sig: l.sig, type: l.type || '', own: false, gone: 0} : null; }
 // build queue 141 (B1): a side as it is shown: whSide's ID, and a type saved with no ID too. whSide stays the reader of IDs: with ID-less ends in it,
 // whLinkBySig would match every scanned ID
@@ -37475,7 +37760,7 @@ function whBmRead(sys){
   for(const [k, e] of Object.entries(o.sys && typeof o.sys === 'object' ? o.sys : {})){ const rows = sys[k] && e && whTm(e.t) ? whBmRows(e.rows) : []; if(rows.length && Date.now() - e.t < WH_BM_MS) out[k] = {t: e.t, rows}; }
   return out;
 }
-function whBmSave(){ if(sh && sh.front && !sh.swap) return shEdited(); const S = whS, sys = {}; for(const [k, e] of Object.entries(S.bm)) if(S.st.sys[k] && Date.now() - e.t < WH_BM_MS) sys[k] = e; whPut(WH_BM_KEY, {v: 1, sys}); }
+function whBmSave(){ if(shHeld()) return; const S = whS, sys = {}; for(const [k, e] of Object.entries(S.bm)) if(S.st.sys[k] && Date.now() - e.t < WH_BM_MS) sys[k] = e; whPut(WH_BM_KEY, {v: 1, sys}); }
 function whBmOf(n){ const e = whS.bm[n]; return e && Date.now() - e.t < WH_BM_MS ? e : null; }   // past its 24 hours it's as if it weren't there
 // a label: [.N | *N] SIG WHERE [TYPE] [anything], the first column of a line (folder and expiry ignored, the owner).
 // "*" is the way home, already on the map; a line with no signature, or neither where nor type, is left out. After a "." the signature may stand
@@ -37588,12 +37873,15 @@ function whRemoveAsk(n){
 // 063 (the owner): who is the pilot the reading is for (Intel's You's id for the Local log, the login's for EVE location).
 // A reading for another pilot than the last one's, or the first after You became another character (whYouNew), is a first reading: no connection,
 // no Intel entry, taken whatever its time; the same pilot's readings link as before
-function whSeen(id, t, docked, who, cut){
+// 138 (E18): from: the system the same source gave before this one, when the page saw both itself (0: it didn't): only such a pair can be a hole between two
+// k-space systems (evsKk). With EVE-Scout's map in front, everything below happens on the map behind it (E15)
+function whSeen(id, t, docked, who, cut, from){
+  if(evs.front){ evsOnBase(() => whSeen(id, t, docked, who, cut, from)); whPaint(true); return; }
   const off = shOwnOff();   // 113: your place is followed, no map is written here (a tracked character's jump goes to the shared map by shTrkJump)
-  if(sh && sh.front && !sh.swap && !off){ shOnOwn(() => whSeen(id, t, docked, who, cut)); whMark(); whPaint(true); return; }
+  if(sh && sh.front && !sh.swap && !off){ shOnOwn(() => whSeen(id, t, docked, who, cut, from)); whMark(); whPaint(true); return; }
   if(typeof id === 'string'){   // a name from the Local log: a k-space one waits for the page's system names
     const r = whIdOf(id);
-    if(!r){ if(!it.names && typeof itLoadNames === 'function') itLoadNames().then(() => { if(it.names) whSeen(id, t, docked, who, cut); }).catch(() => {}); return; }
+    if(!r){ if(!it.names && typeof itLoadNames === 'function') itLoadNames().then(() => { if(it.names) whSeen(id, t, docked, who, cut, from); }).catch(() => {}); return; }
     id = r;
   }
   const S = whState(); who = Number(who) || 0;
@@ -37606,13 +37894,14 @@ function whSeen(id, t, docked, who, cut){
   const prev = fresh ? null : S.last; S.last = id; S.lastT = t; S.youNew = false;
   itMapDrop(id);   // 137 (S7): there: its drawn route goes, whatever tab is in front
   const j = whIsJ(id), jp = prev !== null && whIsJ(prev), had = !!S.st.sys[id];
-  if(prev !== null && (j || jp) && !docked){ if(!off){ whAddSys(prev, t); whAddSys(id, t); whAddLink(prev, id, t); whSave(); if(!had && S.st.sys[id]) S.showNew = [id, prev]; } else if(!shTrack().has(who)) shMiss(who, prev, id); if(j !== jp) itWhJumpAdd(j ? prev : id, j ? id : prev, t, !j); }   // a hole: from where you were last; 062 (A1) k ↔ J also Intel's list; 073 (D9): into a system the map didn't have, shown
+  const kk = !!from && prev !== null && !(cut > 0) && prev === (typeof from === 'string' ? whIdOf(from) : from) && evsKk(prev, id);
+  if(prev !== null && (j || jp || kk) && !docked){ if(!off){ shJumpAdd(prev, id, t, kk); if(!had && S.st.sys[id]) S.showNew = [id, prev]; } else if(!shTrack().has(who)) shMiss(who, prev, id); if(j !== jp) itWhJumpAdd(j ? prev : id, j ? id : prev, t, !j); }   // a hole: from where you were last; 062 (A1) k ↔ J also Intel's list; 073 (D9): into a system the map didn't have, shown
   else if(j && !off && whAddSys(id, t)) whSave();   // into a hole docked (a clone jump into your own structure, say), or the first reading: the system, no connection
   if(j && (!off || S.st.sys[id])) S.sel = id;
   const hm = off ? '' : whHomeOne(); if(hm) whMsg(hm, true);   // 063: two Homes saved before: settled once where you are is known
   const kind = j ? 'j' : 'k', was = S.kind; S.kind = kind;
   if(was !== null && was !== kind) whSpace(kind);
-  whMark(); whPaint(); itHereSync();
+  whMark(); whPaint(); itHereSync(); if(evs.on) queueMicrotask(evsMoved);
 }
 // D2: entering J-space switches to Wormholes only from the Intel tab (other tabs aren't interrupted: the button gets the mark); leaving to k-space
 // while on the Wormholes tab goes back to Intel; the first reading after a load never switches
@@ -37635,6 +37924,7 @@ function whMark(){
 function whLocOn(){ return !!(it.set && it.set.gameLoc && sso.who && (!it.me || Number(it.me.id) === sso.who.id)); }   // asked only from whLocArm's tick, which runs while this tab is in front
 function whLocArm(){
   const S = whState(), want = whTabNow() === 'wh' && document.visibilityState !== 'hidden';
+  if(want && !S.timer && evs.front) evsAsk();   // 138 (E2): its map comes to the front
   if(want && !S.timer) S.timer = setInterval(() => { chTrkPump(); whMark(); whPaint(); }, WH_LOC_MS);
   else if(!want && S.timer){ clearInterval(S.timer); S.timer = 0; }
 }
@@ -37660,6 +37950,7 @@ function whLegPaint(ev){   // draws the key's icons when the Wormholes ⓘ opens
 }
 if(typeof document !== 'undefined' && document.addEventListener) document.addEventListener('toggle', whLegPaint, true);   // toggle doesn't bubble: caught on the way down
 function whOptsHtml(arr, v){ return arr.map(([k, l]) => `<option value="${escapeHtml(k)}"${escapeHtml(String(k) === String(v) ? ' selected' : '')}>${escapeHtml(l)}</option>`).join(''); }
+const WH_EMPTY = 'Nothing mapped yet. Jump into a wormhole and each system you enter is added here, with the connection you came through. Or add one with + Add.';
 function whShellHtml(){
   return `<div class="wh-box" tabindex="-1"><canvas role="img" aria-label="Your wormhole chain; the System panel shows the system in focus"></canvas>`
     + `<div class="wh-topl"></div>`   // 090: the map button and who's on (shPaintTop); D1a: the context line went
@@ -37691,7 +37982,7 @@ function whShellHtml(){
     + whRailHtml()
     + `<div class="wh-msg" role="status"></div><div class="wh-msg sh-miss" role="status">${shMissHtml()}</div><div class="wh-menu wh-hmenu" role="dialog" aria-label="Add a system here" hidden></div><div class="wh-menu wh-smenu" role="menu" hidden></div>`
     + `<div class="wh-gsel" hidden></div><canvas class="wh-mini" hidden role="img" aria-label="Overview of the whole chain; press or drag to move the view there"></canvas>`
-    + `<div class="wh-empty" hidden>Nothing mapped yet. Jump into a wormhole and each system you enter is added here, with the connection you came through. Or add one with + Add.</div></div>`;
+    + `<div class="wh-empty" hidden>${escapeHtml(WH_EMPTY)}</div></div>`;
 }
 function whAddSelHtml(k){ return `<select name="${escapeHtml(k)}" aria-label="${escapeHtml(k[0].toUpperCase() + k.slice(1) + ' (optional)')}">${itWhOptHtml(k)}</select>`; }
 function whRailHtml(){   // 056: one map control per working panel at the map's top left (hidden until the map has a system, the owner), its panel beside it: a view, not a dialog
@@ -37703,6 +37994,7 @@ function whRailHtml(){   // 056: one map control per working panel at the map's 
 function whPnRead(){ try{ const o = JSON.parse(localStorage.getItem(WH_PN_KEY) || 'null'); return o && o.v === 1 && (o.open === 'sum' || o.open === 'rt') ? o.open : ''; }catch(e){ return ''; } }   // 062: 'rt' (an older page reads it as shut)
 function whPnSet(open){   // the rail's buttons, a paste (System) and the menu's Pin route / Routes from here (Routes); never a click on a system (137)
   const S = whS; S.open = open; try{ localStorage.setItem(WH_PN_KEY, JSON.stringify({v: 1, open})); }catch(e){ }
+  if(open === 'rt') evsWant();
   S.pn = {}; whPanels();   // the view stays where it is (as Near You); ⤢ then fits in the uncovered part
 }
 const WH_SHARE_SVG = '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="4" cy="8" r="2"/><circle cx="12" cy="3.5" r="2"/><circle cx="12" cy="12.5" r="2"/><path d="M5.8 7l4.4-2.5M5.8 9l4.4 2.5"/></svg>';
@@ -37852,14 +38144,15 @@ function whCenter(n){ const M = whS.M, p = M.P.get(n), v = whFree(); if(!p) retu
 function whInView(n){ const M = whS.M, p = M.P.get(n), v = whFree(); if(!p) return true; const x = (p.x - M.cam.x) * M.cam.s, y = (p.y - M.cam.y) * M.cam.s; return x >= v.l && y >= v.t && x + WH_NW * M.cam.s <= v.r && y + WH_NH * M.cam.s <= v.b; }
 // drawn only when what it shows changed (LESSON #120: the key compared) and only while the tab is in front
 function whPaint(force){
-  const S = whS; if(!S || (sh && sh.swap)) return;
+  const S = whS; if(!S || evs.swap || (sh && sh.swap)) return;
+  evsFresh();   // 138: a hole that came or went
   sysGoSync();   // 139 (N6): the dossiers' names and Favorites, whatever tab is in front
   if(!S.el || !S.el.offsetParent) return;
   if(!it.names){ itLoadNames().then(() => whPaint(true)).catch(() => {}); }
   const box = S.el.querySelector('.wh-box'), cv = box.querySelector('canvas'), n = Object.keys(S.st.sys).length, M = S.M;
-  shPaintTop(); shMissPaint();   // 090: the map button and who's on, written only when they change; D1a: the context line went
+  shPaintTop(); shMissPaint(); evsPopPaint();   // 090: the map button and who's on, written only when they change; D1a: the context line went
   const fm = shFront(); if(fm && fm.conn === 'off' && fm.why === 'login' && sso.who) shConnect(fm);   // logged in since: connect
-  box.querySelector('.wh-empty').hidden = n > 0; cv.hidden = !n;
+  { const e = box.querySelector('.wh-empty'), t = evs.front ? evsEmptyTxt() : WH_EMPTY; e.hidden = n > 0; if(e.textContent !== t) e.textContent = t; } cv.hidden = !n;
   // 070: on a phone the toolbar can wrap to two rows; what opens under it (the panels' sheet, the message and selection lines) starts below it
   const ctl = box.querySelector('.wh-ctl'), ctlB = ctl && box.clientWidth < 600 ? Math.max(60, Math.round(ctl.getBoundingClientRect().bottom - box.getBoundingClientRect().top + 8)) + 'px' : '';
   if(box.style.getPropertyValue('--whCtlB') !== ctlB){ if(ctlB) box.style.setProperty('--whCtlB', ctlB); else box.style.removeProperty('--whCtlB'); }
@@ -37930,6 +38223,7 @@ function whLifeDflt(l){
 // a connection's life now: hours left (counted from when it was set; a default from when the connection was made, so "at most"), its share of a 24 h ring
 // (the owner), past its time, or probably gone
 function whLifeOf(l, now = Date.now()){
+  if(l.es) return evsLifeOf(l, now);
   if(!l.life){ const d = whLifeDflt(l); if(d) return {...whLifeOf({...l, life: d.code, lt: l.t}, now), dflt: d.why}; }
   const lf = whLifeNow(l.life, l.lt, now), left = whLifeLeft(l.life, l.lt, now), age = (now - (l.t || now)) / 3.6e6;
   if(left !== null && left <= 0) return {lf, left, f: 0, hrs: 0, over: true, stale: false, age, long: false};
@@ -38144,6 +38438,7 @@ function whSysCardHtml(n){
     + `${whKvHtml('From Home', fh)}${whKvHtml('Holes', holes)}</div>${whBmCardHtml(n)}${whPilsHtml(L)}<div class="sh-pilf">Click to focus it · right-click (hold on a phone) for its menu</div>`;
 }
 function whLnCardHtml(m){
+  if(m.l.es) return `<div class="sh-pilh">EVE-Scout · ${escapeHtml(evsAge())}</div>${evsHoleHtml(evsHoleTxt(m.l.es))}`;   // 138
   const l = m.l, L = m.L, sz = m.sz, how = L.dflt ? `default: ${L.dflt}, counted from when the connection was made ${whAgo(l.t)} ago` : l.life && l.lt ? `set ${whAgo(l.lt)} ago` : '';
   return `<div class="sh-pilh">${escapeHtml(whName(l.a) + ' ↔ ' + whName(l.b))}</div><div class="wh-kv">${whKvHtml('Life', whLifeWord(L), how)}`
     + `${whKvHtml('Mass', l.mass ? IT_WH_INFO_TXT.mass[l.mass][1] : 'not set')}${whKvHtml('Size', sz.size ? IT_WH_INFO_TXT.size[sz.size][1] : 'not set', sz.dflt ? (sz.ty ? `default: from ${sz.ty}` : 'default: every hole in or out of a C13 is small-ship') : '')}`
@@ -38198,6 +38493,7 @@ function whMiniGo(ev){
 }
 // ---- the panels: the system in focus (D23, D24). Part 1 fills System; Signatures, Routes and Local say they come later (the owner at the review)
 function whSumHtml(n){
+  if(evs.front) return evsSumHtml(n);
   const S = whS, s = S.st.sys[n], k = !whIsJ(n), own = !!s.cls, eff = k ? '' : whEff(n), rep = k ? itWhStore().rep[n] : null, so = k ? null : whStcOf(n);
   whP3(n);
   return `<div class="wh-sh"><span class="wh-shn">${whNameHtml(n)}</span>${whYouHtml(n === S.last)}${whTagHtml(n)}${whStHtml(n)}${whTagPillHtml(n)}${whSharedHtml(s)}</div>`
@@ -38432,7 +38728,7 @@ function whLSort(k, key){
 function whLAct(k, a, btn){
   const n = whFocus(), P = whP3(n), sel = P.sel[k]; if(n === null) return;
   if(k === 'bm'){ P.ask = {k}; whPnRedraw('[data-wh-ask="bm-no"]'); return; }   // 111: the bookmarks' trash button asks first, as every deletion
-  if(a === 'edit' && k === 'cn'){ const l = sel.size === 1 && whLnOf([...sel][0]); if(l) whLnMenuBy(l, btn); return; }   // 141 (D13)
+  if(a === 'edit' && k === 'cn'){ const l = sel.size === 1 && whLnOf([...sel][0]); if(l) whLnMenuBy(l); return; }   // 141 (D13)
   if(a === 'edit'){ if(!sel.size) return; P.edit[k] = sel.size === 1 ? [...sel][0] : '*'; P.ask = null; whPnRedraw('[data-wh-le]'); return; }
   if(a === 'del'){ if(!sel.size) return; P.ask = {k}; P.edit[k] = null; whPnRedraw('[data-wh-ask="' + k + '-no"]'); return; }
   if(a === 'cancel'){ P.edit[k] = null; whPnRedraw(); return; }
@@ -38533,7 +38829,8 @@ function whScanApply(n, text, force){
 // 091 (D1-D3, D7): a paste read into the system in focus. loud: the paste was aimed at Signatures (its section, or the Paste icon), so text that isn't a
 // scan says so; elsewhere it's left to the browser (false). A closed System panel opens and a folded Signatures section unfolds to show the result.
 function whSgPaste(text, loud){
-  const sc = whScanRows(text).rows.length, bm = sc ? null : whBmParse(text); if(bm && bm.rows.length) return whBmPaste(bm);   // 111: a Locations list; a scan is never read as one
+  const sc = whScanRows(text).rows.length, bm = sc ? null : whBmParse(text); if(evs.front && (sc || (bm && (bm.rows.length || bm.list)))){ whMsg('EVE-Scout’s map is read-only: paste on your own map.', true); return true; }
+  if(bm && bm.rows.length) return whBmPaste(bm);   // 111: a Locations list; a scan is never read as one
   if(bm && bm.list){ whMsg('No holes in those bookmarks: each needs its 3 letters and where it leads, like “.2 ABC C3”.'); return true; }   // LESSON #201: never silent
   const n = whFocus(); if(n === null){ whMsg('Pick a system first: a paste goes to the system in focus.'); return true; }
   const S = whS, P = whP3(n), pn = S.el.querySelector('#whPnSum');
@@ -38738,7 +39035,7 @@ async function whShareImport(){
 // cleaned at once (087: by switchTab, the Wormholes tab having no link). Read here, not in sharedKillLinkInit, which runs before this part of the script exists.
 async function whLinkOpen(){
   const m = /(?:^|[#&])wh=([A-Za-z0-9_-]+)/.exec(typeof location === 'undefined' ? '' : location.hash || ''); if(!m) return;
-  tabLinkSet('wh', null);   // 087: the Wormholes tab keeps no link (the import is asked once); the address is cleaned as it comes to the front
+  evsLeave(); tabLinkSet('wh', null);   // 087: the Wormholes tab keeps no link (the import is asked once); the address is cleaned as it comes to the front
   switchTab('wh'); whMake(); if(!whS.el) return; whPaint(true); whPopClose(); whPop('share'); await whShareBox('imp', true);
   const box = whSharePop().querySelector('#whShImp'), bs = box.querySelector('.it-whp-bs');
   if(typeof DecompressionStream !== 'function'){ bs.textContent = 'This browser can’t open a chain link: ask for the text instead.'; return; }
@@ -38773,7 +39070,7 @@ function whPnRedraw(sel){
 }
 // ---- + Add (D20: the list's Add form, linked to where you are, the system in focus, or nothing) and "Add a system here" (D31)
 function whPop(k){
-  const el = whS.el, fm = shFront();
+  const el = whS.el, fm = shFront(); if(evs.front ? EVS_NO[k] || k === 'live' : k === 'scout'){ if(EVS_NO[k]) whMsg(EVS_NO[k], true); return; }   // 138 (E14)
   if(k === 'add' && fm && shRo(fm) && el.querySelector('.wh-pop[data-pop="add"]').hidden){ whMsg(shRoText(fm), true); return; }   // 090 (D3)
   if(k === 'live' && !fm) return;
   el.querySelectorAll('.wh-pop').forEach(p => { p.hidden = p.dataset.pop !== k || !p.hidden; });
@@ -38785,6 +39082,7 @@ function whPop(k){
   if(k === 'mass' && open) hmOpen();   // 070
   if(k === 'types' && open){ whTy.pick = null; whTy.det = ''; whTyPaint(true); }   // 083
   if(k === 'sites' && open) whCsOpen();   // 106
+  if(k === 'scout' && open) evsPopPaint();
   if((k === 'maps' || k === 'live') && open){ sh.form = k === 'maps' ? sh.form : ''; shPaintPops(); if(k === 'maps') shMine(); if(fm) shAclNames(fm); }   // 090
   if(whStrSync()) whDraw();   // 140
 }
@@ -38820,6 +39118,7 @@ function whAddForm(f){
   whSelect(id); whAddLinkList(f);   // 070: the list follows the map (the system just added is in focus now)
 }
 function whHereOpen(x, y){
+  if(evs.front){ whMsg(EVS_RO, true); return; }
   whMenuClose(false);
   const S = whS, m = S.el.querySelector('.wh-hmenu'), w = whToWorld(x, y);
   S.here = [Math.round(w.x - WH_NW / 2), Math.round(w.y - WH_NH / 2)];
@@ -38883,9 +39182,9 @@ function whMenuOpen(n, x, y){
   whHereClose(); whPopClose();
   if(S.sel !== n) whSelect(n);
   const m = S.el.querySelector('.wh-smenu'); S.menu = n; itRp.toOpen = false;
-  m.innerHTML = whMenuHtml(n); m.setAttribute('aria-label', `${whName(n)}: status, tag, lock`); m.hidden = false; m.scrollTop = 0; S.menuIds = null;
+  evsWant(); if(evs.front) m.innerHTML = evsMenuHtml(n); else m.innerHTML = whMenuHtml(n); m.setAttribute('aria-label', evs.front ? `${whName(n)}: EVE-Scout’s hole` : `${whName(n)}: status, tag, lock`); m.hidden = false; m.scrollTop = 0; S.menuIds = null;
   whMenuPlace(m, x, y);
-  const f = m.querySelector('.wh-mg [data-wh-m]'); if(f) f.focus({preventScroll: true});   // 141 (D15): the first status, not the copy icon
+  const f = m.querySelector('.wh-mg [data-wh-m]') || m.querySelector('.wh-mi'); if(f) f.focus({preventScroll: true});   // 141 (D15): the first status, not the copy icon
 }
 // both menus inside the map and on the screen (LESSON #46): no taller than the room there (it scrolls), moved up to fit. 065a (the owner): placed again whenever its content changes (whMenuReplace), from where it was opened, and the question scrolled into view
 function whMenuPlace(m, x, y){
@@ -38993,9 +39292,8 @@ function whLnRedraw(sel){   // D9: drawn again where it is: the scroll, a half-t
   m.innerHTML = whLnMenuHtml(l); for(const [n, v] of typed){ const i = m.querySelector('[data-wh-sig="' + CSS.escape(n) + '"]'); if(i) i.value = v; }
   whStrSync(); whMenuPlace(m, Number(m.dataset.ax) || 0, Number(m.dataset.ay) || 0); m.scrollTop = y; const f = sel && m.querySelector(sel); if(f) f.focus({preventScroll: true});
 }
-function whLnMenuBy(l, btn){   // D13: from the Connections list's pencil: beside the list, at the map's left edge on a phone; closing it goes back to the pencil
-  const b = whS.el.querySelector('.wh-box').getBoundingClientRect(), r = btn.closest('.wh-pnl').getBoundingClientRect(), q = btn.getBoundingClientRect(), wide = b.width >= 600;
-  whLnMenuOpen(l, wide ? r.right - b.left + 8 : 4, wide ? q.top - b.top - 40 : 4); whS.lnBack = true;
+function whLnMenuBy(l){   // D13: from the Connections list's pencil: at the map's side (whLnSide), its left edge on a phone; closing it goes back to the pencil
+  whLnMenuOpen(l, 4, 4); whS.lnBack = true;
 }
 function whLnMenuHtml(l){
   const I = IT_WH_INFO_TXT, fm = shFront(), ro = !!(fm && shRo(fm)), old = whLnOldTxt(l), sz = whSizeOf(l);
@@ -39017,6 +39315,7 @@ function whLnSide(l, m){
 }
 const WH_LN_CLEAR = 44;   // px kept clear round the gauge: its stranded sign too
 function whLnMenuOpen(l, x, y){
+  if(l.es){ whMenuOpen(l.b, x, y); return; }   // 138 (R5): the hole's details, read-only
   const S = whS; whHereClose(); whPopClose(); whMenuClose(false);
   const m = S.el.querySelector('.wh-smenu'); S.lnMenu = whLinkKey(l.a, l.b);
   m.innerHTML = whLnMenuHtml(l); m.classList.add('wh-lnm'); m.setAttribute('aria-label', `Connection ${whName(l.a)} to ${whName(l.b)}: type, life, mass, size`); m.hidden = false; m.scrollTop = 0;
@@ -39057,6 +39356,7 @@ function whMenuAct(act){
   const S = whS, n = S.menu; if(n === null || !S.st.sys[n]){ whMenuClose(true); return; }
   const [k, v] = act.split(':'), nm = whName(n), m = S.mk[n] || (S.mk[n] = {});
   if(k === 'copy'){ whCopyName(n); return; }
+  if(k === 'evsadd'){ whMenuClose(true); evsAdd(n, Number(v)); return; }   // 138 (E14)
   if(k === 'sysd'){ whMenuClose(false); sdOpen(n); return; }
   if(k === 'fav'){ whMenuClose(true); const on = !fvHas(n); if(fvToggle(n)) whMsg(`${nm} ${on ? 'added to' : 'removed from'} Favorites.`); return; }   // 139 (F1)
   if(k === 'pin' || k === 'route'){ const R = whRtState(); whMenuClose(false); if(k === 'pin') whRtPin(n); else { R.from = n; R.key = ''; } R.msg = ''; whPnSet('rt'); return; }   // 062: both open Routes
@@ -39080,6 +39380,7 @@ function whMenuAct(act){
   whMkSave(); whMenuClose(true); S.pn = {}; whPaint(true);
 }
 function whDelKey(){
+  if(evs.front){ whMsg(EVS_RO, true); return true; }
   const S = whS, M = S.M; if(!M) return false;
   const ids = M.group.size ? [...M.group].filter(n => S.st.sys[n]) : S.sel !== null && S.st.sys[S.sel] ? [S.sel] : [];
   if(!ids.length) return false;
@@ -39132,18 +39433,19 @@ function whRtPin(id, on){
   whRtSave(); R.key = ''; return true;
 }
 // the graph: the map table's systems (its indexes), then your chain's J-space systems; hole edges both ways, in the chain's order
-function whRtGraph(){
+// 138 (E9): and EVE-Scout's holes while their switch is on; own: your chain's alone (who is stranded, which Home is closest: R1)
+function whRtGraph(own){
   const T = itMapTable(), g = itGraphGet(); if(!T) return null;
-  const n = T.n, st = whS.st, J = Object.keys(st.sys).map(Number).filter(whIsJ).sort((a, b) => a - b), jx = new Map(J.map((id, k) => [id, n + k]));
+  const n = T.n, st = evsChain().st, X = own ? [] : evsRtHoles(st), J = [...new Set(Object.keys(st.sys).map(Number).concat(X.flatMap(h => [h.h, h.f])))].filter(whIsJ).sort((a, b) => a - b), jx = new Map(J.map((id, k) => [id, n + k]));
   const idx = (id) => whIsJ(id) ? jx.get(id) : g.at.get(id), idOf = (x) => x < n ? g.ids[x] : J[x - n], hole = new Map();
   const put = (a, b, l) => { const h = hole.get(a); if(h) h.push([b, l]); else hole.set(a, [[b, l]]); };
-  for(const l of st.links){ const a = idx(l.a), b = idx(l.b); if(a === undefined || b === undefined || a === b) continue; put(a, b, l); put(b, a, l); }
+  for(const l of st.links.concat(X.map(evsLink))){ const a = idx(l.a), b = idx(l.b); if(a === undefined || b === undefined || a === b) continue; put(a, b, l); put(b, a, l); }
   return {T, n, N: n + J.length, idx, idOf, hole};
 }
-function whRtHome(){ const hs = whHomes(); return hs.length ? hs[0] : null; }   // Q3; one Home since 063 (two saved before then: the lowest ID until whHomeOne settles it)
+function whRtHome(){ const hs = whHomes(evsChain()); return hs.length ? hs[0] : null; }   // Q3; one Home since 063 (two saved before then: the lowest ID until whHomeOne settles it)
 // build queue 063 (the owner): the systems with Home,
 // lowest ID first; setting Home clears the rest (whMenuAct) and an import never adds a second (whChainMerge)
-function whHomes(){ const S = whState(); return Object.keys(S.mk).map(Number).filter(n => S.st.sys[n] && S.mk[n].st === 'home').sort((a, b) => a - b); }
+function whHomes(S = whState()){ return Object.keys(S.mk).map(Number).filter(n => S.st.sys[n] && S.mk[n].st === 'home').sort((a, b) => a - b); }
 function whHomeOthersOff(keep){ const S = whState(), off = whHomes().filter(n => n !== keep); for(const n of off) delete S.mk[n].st; return off; }
 function whHomeLine(off){ const n = off.map(whName); return n.length ? ` ${n.length < 3 ? n.join(' and ') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`} ${n.length === 1 ? 'is' : 'are'} no longer Home.` : ''; }
 // two or more already saved (an older page), or a shared chain's Homes taken while you had none (the owner): the one with the fewest jumps from where you are, by the Routes panel's own neighbours (gates, your holes, the
@@ -39151,7 +39453,7 @@ function whHomeLine(off){ const n = off.map(whName); return n.length ? ` ${n.len
 // the lowest system ID ("4. sure"). Returns the line saying so ('' when nothing changed)
 function whHomeOne(){
   const S = whState(), hs = whHomes(); if(hs.length < 2 || S.last === null) return '';
-  const G = whRtGraph(); if(!G) return '';
+  const G = whRtGraph(true); if(!G) return '';
   let keep = hs[0]; const src = G.idx(S.last);
   if(src !== undefined){
     const Z = itJbZones(), Q = itRpSearch(G.N, src, whRtNb(G, Z.st === 'ok' && Z.out.size ? Z.out : null), () => 1, () => false);
@@ -39170,7 +39472,7 @@ function whRtNb(G, jo){ return (x) => { let a = x < G.n ? G.T.adj[x] : []; const
 // map in front (no jump bridges: who may use one isn't known). cut: no way left, or only one that needs stargates (gate); far: a longer one through wormholes, with its jumps and what may not hold on it; away:
 // in k-space with no live hole there, not counted; old: a hole that is probably gone on the only other way. A new kind of way between systems decides whether it counts here
 function whStrWork(l, ref, pilots){
-  const G = whRtGraph(), src = G ? G.idx(ref) : undefined; if(src === undefined) return null;
+  const G = whRtGraph(true), src = G ? G.idx(ref) : undefined; if(src === undefined) return null;
   const gone = new Set(whS.st.links.filter(q => q !== l && whHoleMark(q) === 'gone')), o = {cut: [], far: [], away: 0, old: ''};
   const hs = (x, skip, all) => (G.hole.get(x) || []).filter(q => q[1] !== skip && (all || !gone.has(q[1])));
   const run = (skip, all, only) => itRpSearch(G.N, src, (x) => { const a = x < G.n && !only ? G.T.adj[x] : [], h = hs(x, skip, all);   // only: by wormholes alone
@@ -39267,18 +39569,18 @@ function whStrTab(c, C, font){   // D12: the same count above the hole's gauge, 
   c.fillStyle = x.v === 'hm-v-risky' ? C.hi : C.mid; whTabDraw(c, C, font, f, x.n, (g.q.x - M.cam.x) * s, (g.q.y - M.cam.y) * s - 13 * Math.max(s, 0.9) - 15 * f - 3, true);
 }
 // ==== 140 end ====
-function whRtFrom(){ const R = whRtState(), S = whS; return R.from !== null && (S.st.sys[R.from] || itGraphGet().at.has(R.from)) ? R.from : S.last; }
+function whRtFrom(){ const R = whRtState(), n = R.from; return n !== null && (evsChain().st.sys[n] || itGraphGet().at.has(n) || evsKnows(n)) ? n : whS.last; }
 // 137: the one search the Routes panel, a send and Intel's drawn routes read: from one system over the gates, the bridges in use and every hole of the
 // map in front (another source of holes joins in whRtGraph). Kept for each start until what it depends on changes; n names a result, so a map's
 // key can follow it. to(kind, t, id): the way to index t, a hop a jump
 function whRtFind(from){
-  const R = whRtState(), S = whState();
+  const R = whRtState(), S = whState(), st = evsChain().st;
   if(from === null) return {err: 'You aren’t on the map yet: jump into a wormhole, or turn on Intel or Use my game location.'};
   const s0 = itRpSet(), pref = R.short ? 'Shorter' : s0.pref, pen = pref === 'Shorter' ? 0 : s0.pen, flags = itRpFlags(), Z = itJbZones(), jo = Z.st === 'ok' && Z.out.size ? Z.out : null;
-  const key = JSON.stringify([!!S.st.sys[from], pref, pen, S.st.links.map(l => [l.a, l.b, whLifeNow(l.life, l.lt), l.mass, l.size, whEnd(l, l.a), whEnd(l, l.b)]), whLifeKey(S.st.links), [...flags].map(([i, w]) => i + ':' + w.join('+')), jo ? Z.used : 0]);
+  const key = JSON.stringify([!!st.sys[from], pref, pen, st.links.map(l => [l.a, l.b, whLifeNow(l.life, l.lt), l.mass, l.size, whEnd(l, l.a), whEnd(l, l.b)]), whLifeKey(st.links), evsRtKey(st), evs.at, [...flags].map(([i, w]) => i + ':' + w.join('+')), jo ? Z.used : 0]);
   const was = R.finds.get(from); if(was && was.key === key) return was;
   const G = whRtGraph(); if(!G) return {err: 'The map isn’t ready yet.'};
-  const src = G.idx(from); if(src === undefined) return {err: `${whName(from)} isn’t on the wormhole map you have open.`};
+  const src = G.idx(from); if(src === undefined) return {err: `${whName(from)} isn’t on ${evs.front ? evsBaseName() : 'the wormhole map you have open'}.${!evs.on && evsLive().some(h => h.h === from || h.f === from) ? ' Turn on EVE-Scout’s holes to route through theirs.' : ''}`};
   const p = Math.exp(0.15 * pen), nb = whRtNb(G, jo);
   const Q = itRpSearch(G.N, src, nb, (y) => y < G.n ? itRpCost(G.T, y, pref, p) : pref === 'Shorter' ? 1 : 2 * p, (x) => x < G.n && flags.has(x));   // R2: J-space as nullsec
   const kindOf = (x, y) => x < G.n && y < G.n && G.T.adj[x].includes(y) ? 'gate' : jo && x < G.n && (jo.get(x) || []).includes(y) ? 'bridge' : 'hole';
@@ -39320,7 +39622,8 @@ function whWay(id, F){
     let cur = null, holes = [];
     for(const h of r.hops){ if(h.kind === 'hole'){ holes.push(h); cur = null; continue; } if(!cur){ parts.push(cur = {ids: [h.a], hops: [], holes}); holes = []; } cur.ids.push(h.b); cur.hops.push(h); }
     const send = parts[0] || null; if(holes.length && !whIsJ(id)) parts.push({ids: [id], hops: [], holes});
-    W = {hops: r.hops, parts, holes: send ? send.holes.length : r.holes, legs: send ? send.ids.slice(1) : [], legHops: send ? send.hops : [], start: send ? send.ids[0] : 0, end: send ? send.ids[send.ids.length - 1] : 0};
+    const nx = r.hops[send ? r.hops.indexOf(send.hops[0]) + send.hops.length : 0], fh = r.hops[0], nm = (h) => 'into ' + (h && h.l && h.l.es ? whName(h.b) : 'the chain');   // 138: what the next hole, and the first one, leads into
+    W = {into: nm(nx), into0: nm(fh), hops: r.hops, parts, holes: send ? send.holes.length : r.holes, legs: send ? send.ids.slice(1) : [], legHops: send ? send.hops : [], start: send ? send.ids[0] : 0, end: send ? send.ids[send.ids.length - 1] : 0};
   }
   F.ways.set(id, W); return W;
 }
@@ -39331,8 +39634,8 @@ function whWayTxt(id, W){   // the way in one line
   if(W.none) return 'No way there from where you are.';
   if(!W.legs.length) return `By wormhole only (${whNum(W.hops.length, 'jump')}): nothing for EVE to route.`;
   const g = `${whNum(W.legs.length, 'jump')} by ${W.legHops.some(h => h.kind === 'bridge') ? 'gate and jump bridge' : 'gate'}`, left = W.hops.length - W.holes - W.legs.length;
-  if(W.holes) return `${whNum(W.holes, 'hole')}, out at ${whName(W.start)}, then ${g}${W.end !== id ? ` to ${whName(W.end)}, back into the chain` : ''}`;
-  return W.end !== id ? `${g} to ${whName(W.end)}, your way into the chain; ${whNum(left, 'more jump')} after it` : g;
+  if(W.holes) return `${whNum(W.holes, 'hole')}, out at ${whName(W.start)}, then ${g}${W.end !== id ? ` to ${whName(W.end)}, back ${W.into}` : ''}`;
+  return W.end !== id ? `${g} to ${whName(W.end)}, your way ${W.into}; ${whNum(left, 'more jump')} after it` : g;
 }
 // 137 (S10, the owner): a hole at its end of life or probably gone is said wherever a connection shows, a default life counted too: '', 'eol' (4 hours
 // or less left) or 'gone' (past its time, or found over a day ago with no life set)
@@ -39348,6 +39651,7 @@ function whRtSecTxt(id){ if(whIsJ(id)) return whClsName(whCls(id)); const v = wh
 function whRtLifeTxt(l){ const m = whHoleMark(l), w = WH_RT_LIFE[whLifeNow(l.life, l.lt)]; return m === 'gone' ? WH_MARK_TXT.gone : m === 'eol' ? (l.life && whLifeNow(l.life, l.lt) === 'lt1h' ? w : WH_MARK_TXT.eol) : w; }   // 137 (S10)
 function whRtTip(h){   // R5: one line; an ID and its type only when they were recorded (the owner)
   const where = `${whRtSecTxt(h.b)} ${whName(h.b)}${whPlace(h.b) ? ' · ' + whPlace(h.b) : ''}${whIsJ(h.b) && whEff(h.b) ? ' · ' + whEff(h.b) : ''}`;
+  if(h.l && h.l.es) return `${evsVia([h])[0]} By EVE-Scout · ${evsAge()} · ${where}`;   // 138 (E11)
   if(h.kind !== 'hole') return `${h.kind === 'bridge' ? 'jump bridge → ' : ''}${where}${h.flag ? ' · ⚠ ' + h.flag.join(', ') : ''}`;
   const e = whEnd(h.l, h.a) || {}, ty = whTyAt(h.l, h.a), id = e.sig ? ` · ${e.sig}${ty ? ` (${ty})` : ''}` : ty ? ` · ${ty}` : '', l = h.l;
   return `${whName(h.a)} → ${whName(h.b)}${id}${[whRtLifeTxt(l), WH_RT_MASS[l.mass], WH_RT_SIZE[l.size]].filter(Boolean).map(w => ' · ' + w).join('')} · ${where}`;
@@ -39387,7 +39691,7 @@ function whRtHtml(){
   const R = whRtState(), res = whRtRows(), me = whS.last, s = itRpSet();
   let o = `<div class="wh-rt-top"><span class="wh-note">From ${whRtFromHtml(res.from, me)}</span>`
     + (R.from !== null && R.from !== me ? '<button type="button" data-wh-rt-me>From where you are</button>' : '')
-    + `<label class="mys-use" title="On: the fewest jumps for every row. Off: your preference in Intel ⚙ → Routes."><input type="checkbox" class="mys-sw" role="switch" data-wh-rt-short${itOnHtml(R.short, 'checked')}> Shortest</label></div>`
+    + `<label class="mys-use" title="On: the fewest jumps for every row. Off: your preference in Intel ⚙ → Routes."><input type="checkbox" class="mys-sw" role="switch" data-wh-rt-short${itOnHtml(R.short, 'checked')}> Shortest</label></div>${evsRowHtml()}`
     + `<form class="it-rp-add" data-wh-rt-pin autocomplete="off"><span class="sys-cb" data-scope="all"><input type="text" name="sys" placeholder="Pin a system, e.g. Jita or J123456" aria-label="Pin a system" maxlength="40" spellcheck="false"${SYS_CB_ATTRS}>${SYS_CB_UL}</span><button type="submit">Pin</button></form>`
     + `<div class="it-rp-msg" role="status">${escapeHtml(R.msg)}</div>`;
   if(res.err) return o + `<div class="wh-note" role="status">${escapeHtml(res.err)}</div>`;
@@ -41636,7 +41940,7 @@ function shRoText(m){
 function shTake(){ const S = whState(); return {st: S.st, mk: S.mk, sg: S.sg, ends: S.ends, bm: S.bm}; }
 function shPut(P){ const S = whState(); S.st = P.st; S.mk = P.mk; S.sg = P.sg; S.ends = P.ends; S.bm = P.bm || null; }
 function shSwitch(id){
-  const S = whState(); id = id || ''; if(sh.front === id) return;
+  const S = whState(); id = id || ''; evsLeave(); if(sh.front === id) return;
   if(S.el) whMenuClose(false);   // 141: a menu's half-typed ID belongs to the map it was opened on
   const cur = shTake();
   if(!sh.front) sh.aside = cur; else { const o = shFront(); if(o){ o.page = cur; shCacheSave(o); shClose(o); } }
@@ -41662,6 +41966,7 @@ function shFrontOpen(){
 // your own map whatever is in front (D6, D19): your jumps (whSeen) and Your characters' jumps go to it while it records (113: shOwnOff). Saves made
 // inside write your own map's keys; nothing is drawn until it's back
 function shOnOwn(fn){
+  if(evs.front) return evsOnBase(() => shOnOwn(fn));
   if(!sh.front || sh.swap) return fn();
   const keep = shTake(), f = sh.front, S = whState(), own = sh.aside || {st: whRead(), mk: whMkRead(whRead().sys), sg: null, ends: null, bm: null};
   shPut(own); if(!S.sg) S.sg = whSgRead(S.st.sys); if(!S.ends) S.ends = whEndRead(S.st); if(!S.bm) S.bm = whBmRead(S.st.sys);
@@ -41816,6 +42121,7 @@ const shClone = (W) => JSON.parse(JSON.stringify(W));
 function shView(m){ const W = shClone(m.base || {sys: {}, links: {}, sigs: {}, ends: {}, pos: {}, bms: {}}); for(const p of m.pend) for(const op of p.ops) shApply(W, op); return W; }
 // the map as the server has it plus what you sent and it hasn't confirmed yet; drawn again when it is the one in front (one repaint a message)
 function shRefresh(m){
+  if(evs.front && sh.front === m.id){ evsOnBase(() => shRefresh(m)); whPaint(true); return; }   // 138: the map behind EVE-Scout's
   const W = shView(m);
   if(sh.front === m.id && !sh.swap){ const P = shFromWire(W, shTake()); shPut(P); m.shown = shToWire(P); const S = whS; S.drawKey = ''; S.pn = {}; if(S.sel !== null && !S.st.sys[S.sel]) S.sel = null; whPaint(true); }
   else m.page = shFromWire(W, m.page);
@@ -41941,7 +42247,7 @@ function shErr(m, o){
 function shForget(id, left){
   const m = sh.maps[id], L = shList();
   if(m) shClose(m);
-  if(sh.front === id) shSwitch('');
+  if(sh.front === id){ const e = evs.front; shSwitch(''); if(e) evsOpen(true); }   // 138 (R8)
   delete sh.maps[id]; try{ localStorage.removeItem(SH_MAP_PRE + id); }catch(e){ }
   if(shShareOf(id)) shShareSet(id, null);   // 107: its share list goes with it (a map opened again is asked again)
   L.maps = L.maps.filter(x => x.id !== id); if(left && !L.left.includes(id)) L.left.push(id); if(!left) L.left = L.left.filter(x => x !== id);
@@ -41996,15 +42302,17 @@ function shMapBtnHtml(m, live){   // the map button: its name, a dot on a shared
   return `<button type="button" class="wh-mapb" data-wh-pop="maps" aria-expanded="false" aria-haspopup="dialog" aria-label="${escapeHtml('Map: ' + name + '. Switch map')}" title="${escapeHtml(tip)}">${shDotHtml(m, live)}<span>${escapeHtml(name)}</span>${SH_CHEV}</button>`;
 }
 function shTopHtml(){
+  if(evs.front) return evsTopHtml();
   const m = shFront(), live = !!m && m.conn === 'live';
   if(!m) return shMapBtnHtml(m, live) + SH_PRIV_HTML;
   const s = shOnSplit(m);
   return shMapBtnHtml(m, live) + `<button type="button" class="${escapeHtml(live ? 'wh-whob' : 'wh-whob off')}" data-wh-pop="live" aria-expanded="false" title="${escapeHtml('Who’s on ' + m.name + ', and its access list')}">${shFacesHtml(s.all, 3)}<span>${shOnPillHtml(m, live, s)}</span></button>`;
 }
 function shPaintTop(){
-  const el = whS && whS.el; if(!el || sh.swap) return; const t = el.querySelector('.wh-topl'); if(!t) return;
+  const el = whS && whS.el; if(!el || sh.swap || evs.swap) return; const t = el.querySelector('.wh-topl'); if(!t) return;
   const h = shTopHtml(); if(t.dataset.h !== h){ t.dataset.h = h; t.innerHTML = shTopHtml(); const o = [...el.querySelectorAll('.wh-pop')].find(p => !p.hidden); if(o){ const b = t.querySelector('[data-wh-pop="' + CSS.escape(o.dataset.pop) + '"]'); if(b) b.setAttribute('aria-expanded', 'true'); } }
-  const m = shFront(), a = el.querySelector('[data-wh-pop="add"]'); if(a){ const ro = String(shRo(m)); if(a.getAttribute('aria-disabled') !== ro) a.setAttribute('aria-disabled', ro); }
+  for(const k of ['add', 'mass', 'share']){ const a = el.querySelector('.wh-ctl [data-wh-pop="' + CSS.escape(k) + '"]'); if(!a.dataset.t) a.dataset.t = a.title;
+    const ro = String(evs.front || (k === 'add' && shRo(shFront()))), tt = evs.front ? EVS_NO[k] : a.dataset.t; if((a.getAttribute('aria-disabled') || 'false') !== ro) a.setAttribute('aria-disabled', ro); if(a.title !== tt) a.title = tt; }
 }
 function shPaint(){ shPaintTop(); shPaintPops(); if(typeof renderEveTab === 'function') renderEveTab(); }
 function shPopsHtml(){
@@ -42014,14 +42322,14 @@ function shPopsHtml(){
     + `<button type="button" class="sh-ico" data-sh="joinform" aria-expanded="false" aria-label="Join with a link" title="Join a shared map with its invite link">${SH_LINK_SVG}</button><button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></span></div><div data-sh-maps></div></div>`
     + `<div class="wh-pop sh-left" data-pop="live" role="dialog" aria-label="Shared map" hidden><div class="wh-poph"><span class="sh-ph"><span class="sh-title" data-sh-title></span><span class="it-gtag" data-sh-role></span></span><span class="hm-hr">`
     + `<button type="button" class="sh-ico" data-sh="link" aria-label="Copy invite link" title="Copy invite link">${WH_SHARE_SVG}</button><button type="button" class="sh-ico sh-more" data-sh="more" aria-haspopup="menu" aria-label="More" title="More">⋯</button>${infoBtnHtml('whmap#shared')}<button type="button" class="x-close" data-wh-popx aria-label="Close" title="Close (Esc)">×</button></span></div>`
-    + `<div class="sh-sr" role="status" aria-live="polite"></div><div data-sh-body></div></div>`;
+    + `<div class="sh-sr" role="status" aria-live="polite"></div><div data-sh-body></div></div>${evsPopHtml()}`;
 }
 function shPaintPops(){
-  const el = whS && whS.el; if(!el || sh.swap) return;
+  const el = whS && whS.el; if(!el || sh.swap || evs.swap) return;
   const M = el.querySelector('.wh-pop[data-pop="maps"]');
   if(M) M.querySelector('[data-sh="admin"]').hidden = !(sh.auth && sh.auth.admin);   // 096
   if(M && !M.hidden){ M.querySelector('[data-sh-maps]').innerHTML = shMapsHtml(); for(const [a, f] of [['newform', 'new'], ['joinform', 'join']]){ const b = M.querySelector('[data-sh="' + a + '"]'); b.setAttribute('aria-expanded', String(sh.form === f)); } }
-  const L = el.querySelector('.wh-pop[data-pop="live"]'), m = shFront(); if(!L) return;
+  const L = el.querySelector('.wh-pop[data-pop="live"]'), m = evs.front ? null : shFront(); if(!L) return;
   if(!m){ if(!L.hidden){ L.hidden = true; } return; }
   L.querySelector('[data-sh-title]').textContent = m.name; L.querySelector('[data-sh-role]').textContent = SH_ROLE[m.role] || ''; L.setAttribute('aria-label', m.name);
   L.querySelector('[data-sh="more"]').title = m.role === 'admin' ? 'Leave, Remove all systems, Delete map' : 'Leave map';
@@ -42030,9 +42338,9 @@ function shPaintPops(){
 }
 // Maps (D1): your map, your shared maps and those your lists let you into (D14a); New and Join as the header's icons, their field at the top
 function shMapsHtml(){
-  const own = sh.front ? Object.keys((sh.aside || {st: whRead()}).st.sys).length : Object.keys(whState().st.sys).length;
-  const row = (id, name, sub, who) => `<button type="button" class="${escapeHtml(sh.front === id ? 'sh-mapi on' : 'sh-mapi')}" data-sh-open="${escapeHtml(id || 'own')}"${shCurHtml(sh.front === id)}><span class="sh-mn"><span class="sh-nm">${escapeHtml(name)}</span><span class="wh-note">${escapeHtml(sub)}</span></span>${shFacesHtml(who, 3)}</button>`;
-  let h = shFormHtml() + `<div class="sh-maps" role="list" aria-label="Your maps">` + row('', 'Your map', `Private, only in this browser. ${own} system${own === 1 ? '' : 's'}`);
+  const own = Object.keys((sh.front ? sh.aside || {st: whRead()} : evsChain()).st.sys).length, at = (id) => sh.front === id && !evs.front;
+  const row = (id, name, sub, who) => `<button type="button" class="${escapeHtml(at(id) ? 'sh-mapi on' : 'sh-mapi')}" data-sh-open="${escapeHtml(id || 'own')}"${shCurHtml(at(id))}><span class="sh-mn"><span class="sh-nm">${escapeHtml(name)}</span><span class="wh-note">${escapeHtml(sub)}</span></span>${shFacesHtml(who, 3)}</button>`;
+  let h = shFormHtml() + `<div class="sh-maps" role="list" aria-label="Your maps">` + row('', 'Your map', `Private, only in this browser. ${own} system${own === 1 ? '' : 's'}`) + evsMapsRowHtml();
   const L = shList(), seen = new Set();
   for(const x of L.maps){ seen.add(x.id); const m = sh.maps[x.id], live = m && m.conn === 'live';
     h += row(x.id, m ? m.name : x.name, `Shared.${m && m.role ? ' ' + SH_ROLE[m.role] + '.' : ''}${live ? ' ' + shOnText(shOnSplit(m), false) : ''}`, live ? shOnSplit(m).all : null); }
@@ -42510,7 +42818,7 @@ async function shTrackTick(){
         if(first || t.last === null){ t.last = sys; t.t = l.t; moved = true; continue; }   // a first reading: where it is, no connection (D19)
         if(sys === t.last) continue;
         const prev = t.last; t.last = sys; t.t = l.t; moved = true;
-        if(whIsJ(prev) || whIsJ(sys)) shTrkJump(prev, sys, l.t, id);
+        if(whIsJ(prev) || whIsJ(sys) || evsKk(prev, sys)) shTrkJump(prev, sys, l.t, id);
       }
       if(first && t.last === null){ const c = it.chars && it.chars.get(id); if(c && c.sys){ const s = whIdOf(c.sys); if(s){ t.last = s; t.t = c.sysT || now; moved = true; } } }
     }
@@ -42522,12 +42830,13 @@ async function shTrackTick(){
 // a tracked character's jump (D19, D20): both systems and the connection, to your own map and to the shared map in front if you may edit it and
 // (107, G6) that character is on it (shared there and shown); who jumped isn't sent
 function shTrkJump(a, b, t, id){
-  const off = shOwnOff(), m = shFront(), S = whState();
-  if(!off) shOnOwn(() => { whAddSys(a, t); whAddSys(b, t); whAddLink(a, b, t); whSave(); });
+  if(evs.front){ evsOnBase(() => shTrkJump(a, b, t, id)); whPaint(true); return; }   // 138 (E15)
+  const off = shOwnOff(), m = shFront(), S = whState(), kk = !whIsJ(a) && !whIsJ(b);
+  if(!off) shOnOwn(() => shJumpAdd(a, b, t, kk));
   if(!m) return;
   if(shRo(m) || !shShownHere(m, id)){ if(off) shMiss(id, a, b); return; }
   const had = !!S.st.sys[b];
-  whAddSys(a, t); whAddSys(b, t); whAddLink(a, b, t); whSave(); shMissOff(id);
+  shJumpAdd(a, b, t, kk); shMissOff(id);
   if(id === S.who && S.st.sys[b]){ if(whIsJ(b)) S.sel = b; if(!had) S.showNew = [b, a]; }   // you: shown, as your own map does it
 }
 // 113: a jump that went to no map (the shared one couldn't take it, your own doesn't record): one line that stays until it's closed, a jump is saved, the
@@ -42545,9 +42854,10 @@ function shMissOff(id){   // id: only that character's (its next jump was saved)
   if(sh.miss){ if(id) sh.miss.by.delete(id); if(!id || !sh.miss.by.size) sh.miss = null; shMissPaint(); }
 }
 function shMissHtml(){
+  if(evs.undo) return evsUndoHtml();   // 138 (E18)
   const x = sh.miss; if(!x || x.map !== sh.front) return '';
   const L = [...x.by.values()], n = L.reduce((s, e) => s + e.n, 0), why = L[L.length - 1].why;   // the newest one's reason
-  const lost = itInJ() && itm.pinned.size && !whS.st.sys[whS.last] ? ' Your drawn route can’t go on until this wormhole is on the map.' : '';   // E6
+  const lost = itInJ() && itm.pinned.size && !evsChain().st.sys[whS.last] ? ' Your drawn route can’t go on until this wormhole is on the map.' : '';   // E6
   return `<span>${escapeHtml(`${n === 1 ? 'A jump wasn’t saved' : `${n} jumps weren’t saved`}: ${why}.${lost}`)}</span><button type="button" class="x-close" data-sh-miss aria-label="Close" title="Close">×</button>`;
 }
 function shMissPaint(){ const m = whS && whS.el && whS.el.querySelector('.sh-miss'); const h = shMissHtml(); if(m && sh.missH !== h){ sh.missH = h; m.innerHTML = shMissHtml(); } }   // also from whPaint: E6's sentence follows the map and the routes
@@ -42579,7 +42889,7 @@ const SH_PIL_ALL_KEY = 'tvWhPilAll';
 function shPilAll(){ if(sh.pilAll === undefined){ try{ sh.pilAll = JSON.parse(localStorage.getItem(SH_PIL_ALL_KEY) || 'false') === true; }catch(e){ sh.pilAll = false; } } return sh.pilAll; }
 function shPilAllSet(v){ sh.pilAll = !!v; try{ localStorage.setItem(SH_PIL_ALL_KEY, JSON.stringify(!!v)); }catch(e){ /* this visit only */ } }
 // D6: every pilot in a system, online first; shPilotsAt is what the box tag, the mouse-over list and Pilots here show (both maps)
-function shPilotsIn(id){ const m = shFront(); return (m ? m.here : shMyPilots()).filter(x => x.sys === id).sort((a, b) => (b.on === true) - (a.on === true)); }
+function shPilotsIn(id){ const m = evs.front ? null : shFront(); return (m ? m.here : shMyPilots()).filter(x => x.sys === id).sort((a, b) => (b.on === true) - (a.on === true)); }
 function shPilotsAt(id){ const L = shPilotsIn(id); return shPilAll() ? L : L.filter(x => x.on === true); }
 function shPilRowsHtml(L, at){ return L.map(x => {   // at (140): what goes before the ship, where the system isn't the heading
   const st = x.on === true ? '' : x.on === false ? 'logged off' : 'status unknown';   // 092 (D6): dimmed with its word
@@ -42725,7 +43035,7 @@ shCharsWire();
 // ==== SHARED MAPS end ====
 function whWire(el){
   el.addEventListener('click', (ev) => {
-    if(shClick(ev)) return;   // 090: the shared maps' controls
+    if(evsClick(ev) || shClick(ev)) return;   // 090: the shared maps' controls
     if(ev.target.closest('[data-fv-btn]')){ fvPress('wh'); return; }   // 139
     if(itRpClick(ev)) return;   // 137: sending a destination, and its note
     const b = ev.target.closest('button');
@@ -42878,7 +43188,7 @@ function whZoomBtn(b, a){
   if(a === 'me'){ if(S.last !== null && M.P.has(S.last)){ whCenter(S.last); whDraw(); } else whMsg('Your system isn’t on this map.'); }
   if(a === 'in') whZoom(1.25); if(a === 'out') whZoom(0.8); if(a === 'fit') whFit();
   if(a === 'sel'){ M.selMode = !M.selMode; b.setAttribute('aria-pressed', String(M.selMode)); }
-  if(a === 'arr'){
+  if(a === 'arr' && evs.front) whMsg(EVS_RO, true); else if(a === 'arr'){
     const kept = Object.keys(S.st.sys).filter(whLocked);   // D34: Rearrange leaves a locked system where it is
     S.st.pos = Object.fromEntries(Object.entries(S.st.pos).filter(([k]) => whLocked(k))); whSave(); M.group.clear(); M.dirNew = true; S.drawKey = ''; whPopClose(); whPaint(true); whFit();   // 073: pins go too; the direction picked afresh (D6, D7)
     whMsg(`Rearranged as a tree${kept.length ? ` (${kept.length} locked system${kept.length === 1 ? '' : 's'} stayed where ${kept.length === 1 ? 'it was' : 'they were'})` : ''}. Moving a system again keeps it where you put it.`);
@@ -42894,7 +43204,7 @@ function whWireMap(el){
     if(M.ptrs.size === 2){ const [a, b] = [...M.ptrs.values()]; M.drag = null; M.band = null; clearTimeout(M.lp); M.pinch = {d: Math.hypot(a.x - b.x, a.y - b.y), s: M.cam.s, w: whToWorld((a.x + b.x) / 2, (a.y + b.y) / 2)}; return; }   // two fingers: pinch and pan
     const hit = whHit(whToWorld(q.x, q.y));
     if(hit !== null){
-      M.drag = {kind: 'move', hit, sx: q.x, sy: q.y, moved: false, locked: whLocked(hit), from: new Map((M.group.has(hit) ? [...M.group] : [hit]).filter(n => !whLocked(n)).map(n => [n, {...M.P.get(n)}])), shift: ev.shiftKey};
+      M.drag = {kind: 'move', hit, sx: q.x, sy: q.y, moved: false, locked: whLocked(hit), from: new Map((M.group.has(hit) ? [...M.group] : [hit]).filter(n => !evs.front && !whLocked(n)).map(n => [n, {...M.P.get(n)}])), shift: ev.shiftKey};
       M.drag.was = new Map([...M.drag.from.keys()].map(n => [n, whS.st.pos[n] ? [...whS.st.pos[n]] : null]));   // 073 (D4): their places before, for whTreePin
       if(ev.pointerType !== 'mouse'){ const d0 = M.drag; clearTimeout(M.lp); M.lp = setTimeout(() => { if(M.drag === d0 && !d0.moved && M.ptrs.size === 1){ M.drag = null; M.ptrs.clear(); M.lpOpen = true; whMenuOpen(hit, q.x, q.y); } }, 550); }   // press and hold on a system: its menu (D25)
     }
@@ -43030,8 +43340,9 @@ function whOnSwitch(tab){
   b.addEventListener('click', () => switchTab('wh'));
   document.addEventListener('visibilitychange', () => { whLocArm(); if(document.visibilityState !== 'hidden') whPaint(); });
   tmInit(); whMark();
+  const es = evs.was && !/(?:^|[#&])wh(?:map)?=/.test(location.hash || '');   // 138: EVE-Scout's map was in front last: again, over the map behind it (an older page opens that one)
   whLinkOpen(); addEventListener('hashchange', whLinkOpen);   // 059 (P18)
-  shLinkOpen(); addEventListener('hashchange', shLinkOpen); shFrontOpen(); shTrackArm(); shAdminArm();   // 090: an invite link (D13); Your characters' tracking
+  shLinkOpen(); addEventListener('hashchange', shLinkOpen); shFrontOpen(); if(es) evsOpen(true); shTrackArm(); shAdminArm();   // 090: an invite link (D13); Your characters' tracking
 })();
 
 // ==== THE SYSTEM DOSSIER'S TAB ==== which system History shows, which section is open (the one just used; the other folds to one line, D4)
@@ -43039,8 +43350,8 @@ const sd = {id: 0, now: true, hist: true, pend: false};
 function sdJumps(id){   // how far, on your map (a hole) or by gates (k-space); '' when not known
   const me = saMySys(); if(me === id) return 'You are here';
   if(whIsJ(id) || (me && whIsJ(me))){
-    const st = whS && whS.st; if(!st || !st.sys[id]) return 'Not on your map';
-    const home = Object.keys(whS.mk || {}).map(Number).find(n => whS.mk[n].st === 'home'), from = me && st.sys[me] ? me : home; if(!from) return 'On your map';
+    const C = whS && evsChain(), st = C && C.st; if(!st || !st.sys[id]) return 'Not on your map';
+    const home = whHomes(C)[0], from = me && st.sys[me] ? me : home; if(!from) return 'On your map';
     const D = new Map([[from, 0]]), q = [from]; while(q.length){ const a = q.shift(); for(const l of st.links){ const b = l.a === a ? l.b : l.b === a ? l.a : 0; if(b && !D.has(b)){ D.set(b, D.get(a) + 1); q.push(b); } } }
     const n = D.get(id); return n === undefined ? 'On your map, not connected' : `${n} jump${n === 1 ? '' : 's'} from ${from === me ? 'you' : 'Home'}`;
   }

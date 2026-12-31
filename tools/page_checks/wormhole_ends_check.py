@@ -166,8 +166,8 @@ def cases(b, html, parts=('ends', 'list', 'map', 'older')):
     return out, errs
 
 MUTANTS = [
-    ('one ID shared by both ends', "function whEnd(l, n){ const e = whS.ends[whLinkKey(l.a, l.b)]; return e && e[n] ? e[n] : null; }",
-     "function whEnd(l, n){ const e = whS.ends[whLinkKey(l.a, l.b)]; return e ? Object.values(e)[0] || null : null; }", ('ends',)),
+    ('one ID shared by both ends', "const e = evsChain().ends[whLinkKey(l.a, l.b)]; return e && e[n] ? e[n] : null; }",
+     "const e = evsChain().ends[whLinkKey(l.a, l.b)]; return e ? Object.values(e)[0] || null : null; }", ('ends',)),
     ('+ Add\'s ID on the new system\'s end', "if(sig || tc.type) whEndSet(l, to, sig, tc.type || '');", "if(sig || tc.type) whEndSet(l, id, sig, tc.type || '');", ('ends',)),
     ('a connection deleted without asking', "  if(a === 'del'){ if(!sel.size) return; P.ask = {k}; P.edit[k] = null;", "  if(a === 'del'){ if(!sel.size) return; P.ask = null; whAskAct(k + '-yes'); return;", ('list',)),
     ('the pencil on with several selected', "(one ? c.sel.size === 1 : c.sel.size)", "c.sel.size", ('list',)),
