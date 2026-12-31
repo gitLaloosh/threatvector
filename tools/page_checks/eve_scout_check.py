@@ -1,4 +1,4 @@
-"""EVE-Scout's public Thera and Turnur holes on both maps (build queue 138; Project docs roadmap/eve-scout-plan.md, roadmap/eve-scout-mockup/).
+"""EVE-Scout's public Thera and Turnur holes on both maps (build queue 138; roadmap/eve-scout-plan.md, mockup Claude outputs/eve_scout_mockup.html).
 The owner: "it would be great to be able to integrate their info into the map for navigation.", "whatever map the user has in front, track their jumps
 there ... as long as it's not the read-only eve-scout map."
 
@@ -14,7 +14,7 @@ hand. Shared maps: a made-up one in memory (its connection is shared_map_check's
   record  your jumps with it in front: your own map; a shared one, live, a Viewer's, offline, deleted; the shared map's updates arrive meanwhile
   turnur  a gate neighbour no, another system yes with Undo, docked no, Intel started again elsewhere no, a late reading no, a tracked alt, other k-space
           pairs only when listed, details only where yours are empty
-  same    alerts, Near You and jump counts the same with the switch on and off
+  same    the jump counts alerts, Near You and the map go by, the same with the switch on and off (Intel itself isn't run here)
 Mutants, each must fail; no page errors; 390 px: no sideways scroll, 44 px.
 """
 import sys, os, json, time
@@ -104,12 +104,16 @@ def c_ask(R, S, ev, pg, ck, wait, wh, on, esmap):
     ev("() => evsLeave()"); R.status = 200; two = R.ctx.new_page(); two.add_init_script("{ const d = Date.now; Date.now = () => d() + 602e3; }"); two.goto(URL); two.wait_for_timeout(500); ck(two.evaluate("() => evs.on && evsLive().length") == 27, 'another tab takes the copy and the switch from this browser')
     ev("() => { OFF += 301e3; }"); two.evaluate("() => { const d = Date.now; Date.now = () => d() + 302e3; }"); n = len(A)
     ev("() => { setTimeout(() => evsAsk(), 0); }"); two.evaluate("() => { evsAsk(); }"); wait(500); two.evaluate("() => { evsAsk(); }"); wait(200); ck(len(A) == n + 1, f'two tabs, one ask ({len(A) - n})')
-    two.close()
+    st = "() => [evs.err, evsLive().length]"; two.evaluate("() => { const d = Date.now; Date.now = () => d() + 700e3; }"); R.status = 503; ev("() => { OFF += 301e3; evsAsk(); }"); wait(400); a = two.evaluate(st); R.status = 200; ev("() => { OFF += 301e3; evsAsk(); }"); wait(400); b = two.evaluate(st); ck(a[0] == 'WH-09' and b[0] == '', f'the other tab hears a failure, and that it is over ({a}, {b})')
+    two.close(); n = len(A); ev("() => { OFF += 24 * 3600e3; whPnSet(''); evs.on = true; whS.open = 'rt'; go(whS.last === 30000142 ? 30000144 : 30000142); }"); wait(300); ck(len(A) == n + 1, f'the next day, no hole left and Routes open: a jump asks ({len(A) - n})')
+    ev("() => { OFF += 301e3; switchTab('intel'); }"); wait(); n = len(A); wh(); wait(300); ck(len(A) == n + 1, f'the tab shown with Routes open asks ({len(A) - n})')
+    ev("() => { evs.on = false; whPnSet(''); evsOpen(); OFF += 301e3; switchTab('intel'); whSpace = (k) => { if(k === 'j') switchTab('wh'); }; }"); wait(); n = len(A); ev("(j) => go(j)", S['J'][16]); wait(400); ck(len(A) == n + 1, f'a jump that brings the tab forward with its map in front asks ({len(A) - n})')
 
 def c_answer(R, S, ev, pg, ck, wait, wh, on, esmap):
     esmap(); G = R.ans
     def ask(a, st=200, raw=None): R.ans, R.status, R.raw = a, st, raw; ev("() => { OFF += 301e3; evsAsk(); }"); wait(300); return ev("() => [evs.holes.length, evs.err]")
     ck(ev("() => [evs.holes.length, evs.err]") == [27, ''], 'the good answer: 27 holes')
+    ask([dict(x, max_ship_size='small', expires_at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time() + 2.5 * 3600))) for x in G]); c = ev("() => whLnCardHtml(whS.M.gauges[0])"); ck('small' in c and 'about 2 h left' in c, f'a new time and size for the same holes show on the map ({c!r})'); ask(G)
     box = ev("() => document.documentElement.outerHTML + JSON.stringify(Object.entries(localStorage))"); ck('Mk Scout' not in box, 'no scout\'s name on the page or kept')
     ck(set(json.loads(ev("localStorage.getItem('tvScout')"))) == {'v', 'at', 'asked', 'err', 'holes'} and set(json.loads(ev("localStorage.getItem('tvScout')"))['holes'][0]) == {'h', 'f', 'hs', 'fs', 'ty', 'o', 'sz', 'x'}, 'only the named fields are kept')
     r = ask([dict(G[0], out_signature='<b>x</b>')] + G[1:]); ck(r == [26, ''] and '<b>x' not in ev("() => document.documentElement.innerHTML"), f'one bad entry is left out, its markup nowhere ({r})')
@@ -121,7 +125,7 @@ def c_answer(R, S, ev, pg, ck, wait, wh, on, esmap):
     r = ask([{k: v for k, v in x.items() if k != 'expires_at'} if i > 10 else x for i, x in enumerate(G)]); ck(r == [27, 'WH-10'], f'most entries without a field: WH-10 ({r})')
     ck(ev("() => document.querySelector('.evs-pill').innerText") == 'Format changed', 'the pill says so')
     r = ask([], 200, '<html>'); ck(r == [27, 'WH-10'], f'no JSON: WH-10 ({r})')
-    r = ask(G, 503); ck(r == [27, 'WH-09'], f'a 503: WH-09 ({r})')
+    r = ask(G, 503); t = ev("() => evsRowMoreHtml.call(null, evs.on = true)"); ev("() => { evs.on = false; }"); ck(r == [27, 'WH-09'] and 'ago' in t, f'a 503: WH-09, the copy\'s age still said ({r}, {t[-120:]!r})')
     r = ask(G); ck(r == [27, ''], f'good again ({r})')
     ev("() => { OFF += 12 * 3600e3; whPaint(true); }"); ck(ev("() => [evsLive().length, Object.keys(whS.st.sys).length]") == [0, 0], 'past their time they go at the next draw')
     r = ask([]); ck(r == [0, ''] and 'lists no holes now' in ev("() => document.querySelector('.wh-empty').innerText"), f'an empty list is a good answer ({r})')
@@ -148,6 +152,11 @@ def c_route(R, S, ev, pg, ck, wait, wh, on, esmap):
     a = ev("([j, f]) => { const l = whLinkOf(31000005, f), G = whRtGraph(true), H = whRtGraph(); return [[...G.hole.values()].flat().some(q => q[1].es), [...H.hole.values()].flat().some(q => q[1].es), itMapExits(whRtFind(whS.last)).length]; }", [J, S['far']])
     ck(a == [False, True, 2], f'stranded and Home use your chain alone; EXIT marks only your chain\'s exits ({a})')
     ev("() => { evs.on = false; evsGot(); }"); ck(ev("() => evsMarks().length") == 0 and ev(RT, T)['es'] == 0, 'the switch off with a route drawn: by your own way')
+    wh(); ev("() => evsOpen()"); ev("() => { whMenuOpen(31000005, 30, 30); whMenuAct('route'); }"); wait(); t = ev("() => document.querySelector('#whPnRt').innerText"); ck('From Thera' in t and 'nearest highsec' in t, f'Routes from here in Thera, the switch off ({t[:200]!r})')
+    ev("(j) => { evsLeave(); whS.st.links = []; whS.st.sys = {}; whSave(); whRtState().from = 31000005; whRtState().key = ''; whAddSys(j); whS.pn = {}; whPaint(true); }", J); t = ev("() => document.querySelector('#whPnRt').innerText"); ck('From Thera' in t and 'Turn on EVE-Scout’s holes to route through theirs.' in t, f'and when your chain has no Thera: why, and what to turn on ({t[:260]!r})'); ev("() => { whRtState().from = null; }")
+    # R2: the route to Home on Intel's map
+    ev("(t) => { evs.on = true; evs.ship = 2; go(30000142, {from: 0}); switchTab('intel'); itHo.id = t; itHo.route = true; itMapRefresh(true); }", T); wait(300); r = ev("(t) => { const i = itGraphGet().at.get(t), W = itMapWay(i); return [itHoIdx() === i, !!W && W.hops.some(h => h.l && h.l.es), itMapRoute(i).length]; }", T); ck(r == [True, True, 5], f'the route to Home uses them too ({r})')
+    r = ev("(k) => { evs.ship = 4; const i = itGraphGet().at.get(k), a = evsMarks().find(m => m[0] === i)[2]; evs.ship = 2; const b = evsMarks().find(m => m[0] === i)[2]; evs.on = false; return [a, b]; }", S['near']); ck(r == [False, True], f'an exit a route can\'t take is faint ({r})')
     # the three switches
     wh(); ev("() => { whPnSet('rt'); }"); wait(); ck(ev("() => document.querySelectorAll('#whPnRt [data-evs]').length") == 1, 'off: the ship isn\'t asked in Routes'); pg.click('#whPnRt [data-evs="on"]'); wait(200)
     pg.select_option('#whPnRt [data-evs="ship"]', '3'); wait(150); ck(ev("() => [evs.on, evs.ship, JSON.parse(localStorage.getItem('tvScoutUse')).ship, evsBoxHtml().includes('checked')]") == [True, 3, 3, True], 'the Routes panel\'s switch and ship, kept, and Intel\'s box follows')
@@ -199,7 +208,7 @@ def c_record(R, S, ev, pg, ck, wait, wh, on, esmap):
     ev("(n) => evsAdd(n, 31000005)", S['near']); r = ev("() => [LK(), own().length]"); ck(r[0] == [key(THERA, S['near'])] and r[1] == len(o0), f'Add this hole goes to the shared map ({r})')
     for role, conn, why in (('viewer', 'live', 'Viewer'), ('member', 'off', 'offline')):
         r = ev("([role, conn, a, b, n]) => { SM.role = role; SM.conn = conn; const k = LK().join(); shTrkJump(a, b, Date.now(), 9001); whMsg(''); evsAdd(n, 31000005); return [LK().join() === k, document.querySelector('.sh-miss').textContent, document.querySelector('.wh-msg').textContent, whS.st.links.length]; }", [role, conn, J[3], J[4] if role == 'viewer' else J[5], S['far']])
-        ck(r[0] and 'wasn’t saved' in r[1] + r[1].replace('weren’t', 'wasn’t') and why in r[1] and r[2] and r[3] == 27, f'{why}: not saved, and said ({r})')
+        ck(r[0] and 'read-only' in r[2] and 'wasn’t saved' in r[1] + r[1].replace('weren’t', 'wasn’t') and why in r[1] and r[2] and r[3] == 27, f'{why}: not saved, and said ({r})')
     ev("() => { shForget(SM.id); }"); wait(); r = ev("() => [evs.front, sh.front, LK()]"); ck(r[0] and r[1] == '' and r[2] == o0, f'deleted: your own map takes over behind it ({r})')
     ev("(j) => { whS.last = null; go(j); }", J[2]); ck(ev("(j) => !!evsChain().st.sys[j]", J[2]), 'and takes your jumps')
 
@@ -222,18 +231,37 @@ def c_turnur(R, S, ev, pg, ck, wait, wh, on, esmap):
     # a tracked alt, by the log's reader and by EVE's readings
     r = ev("""([x, g]) => { const n = own().length, now = Date.now(), T = 30002086; sh.track = new Set([9002]); const rd = (sys, dt, o = {}) => chLiveApply({id: 9002, on: true, sys, seen: now + dt, sysAt: now + dt, onAt: now + dt, docked: false, cut: 0, ...o});
       rd(T, 0); rd(g, 10); const a = own().length - n; rd(T, 20); rd(x, 30, {cut: now + 20}); const b = own().length - n; rd(T, 40, {docked: true}); rd(x, 50); const c = own().length - n; rd(T, 60); return [a, b, c, own().length - n, document.querySelector('.sh-miss').textContent.includes('Added')]; }""", [K[11], S['gate']]); ck(r == [0, 0, 0, 1, True], f'a tracked alt: a gate, a late reading and leaving a station no, a hole yes ({r})')
+    x = K[9] if False else K[13]; ev("(x) => { evs.undo = null; whS.st.links = []; go(30002086, {from: 0}); delete whS.st.sys[x]; evs.holes[0].h = 31000005; go(x); whS.st.sys[x].notes = 'mine'; evsUndoGo(); }", x); ck(ev("(x) => !!whS.st.sys[x]", x), 'Undo keeps a system you have written on since')
     # on a shared map: Undo there too, only what the jump added
     ev("() => { evs.undo = null; shMissPaint(); }"); ev(SHARED, ['member', 'live']); r = ev("([x]) => { shTrkJump(30002086, x, Date.now(), 9001); const a = LK(); evsUndoGo(); return [a, LK(), SM.pend.flatMap(p => p.ops).map(o => o.op)]; }", [K[15]]); ck(r[0] == [k(K[15])] and r[1] == [] and r[2].count('link-') + r[2].count('sys-') >= 1, f'on a shared map, recorded and undone there ({r})')
+    r = ev("(x) => { shTrkJump(30002086, x, Date.now(), 9001); SM.conn = 'off'; evsUndoGo(); const a = [LK().length, !!evs.undo, document.querySelector('.wh-msg').textContent]; shMiss(9001, 1, 2); return [...a, document.querySelector('.sh-miss').textContent]; }", K[15]); ck(r[:2] == [1, True] and 'offline' in r[2] and 'wasn’t saved' in r[3], f'offline: Undo waits, and says so; a jump not saved is said over it ({r})')
+    r = ev("() => { evs.on = true; sh.miss = {map: sh.front, by: new Map([[1, {n: 1, why: 'x'}]])}; whS.last = 31000005; itm.pinned.add(30000142); const a = shMissHtml().includes('can’t go on'); evs.on = false; return [a, shMissHtml().includes('can’t go on')]; }"); ck(r == [False, True], f'in Thera with the switch on a drawn route does go on ({r})')
 
 def c_same(R, S, ev, pg, ck, wait, wh, on, esmap):
     ev("() => { go(30000142); evsAsk(); switchTab('intel'); itMapRefresh(true); }"); wait(400)
-    Q = "() => { itMapRefresh(true); const g = itGraphGet(), J = itJumps ? [...evs.holes].filter(h => !whIsJ(h.f)).map(h => itm.D[g.at.get(h.f)]) : []; return JSON.stringify([J, [...itm.D].reduce((a, b) => a + b, 0), document.querySelector('#itNearList') ? document.querySelector('#itNearList').innerHTML : '', it.set.range]); }"
-    a = ev(Q); on(); b = ev(Q); ck(a == b, 'jump counts and Near You the same with the switch on')
+    Q = "() => { itMapRefresh(true); const K = evs.holes.filter(h => !whIsJ(h.f)).map(h => h.f); return JSON.stringify([K.map(k => itJumps(itSysName(30000142), itSysName(k))), K.map(k => itJumps(30000142, k)), [...itm.D], [...itm.Dg], [...itm.par]]); }"
+    a = ev(Q); on(); b = ev(Q); ck(a == b, 'every jump count the same with the switch on')
     mk = ev("() => evsMarks().length"); ck(mk >= 13, f'each k-space exit is marked ({mk})')
     r = ev("() => { itMapRefresh(true); const k = itm.key, n = evsMarks().length; const x = itWhAside; itWhAside = {}; const m = evsMarks().length; itWhAside = x; return [k.includes('|es:') && k.split('|es:')[1].length > 10, m]; }"); ck(r == [True, 0], f'the marks are in the map\'s key; none in the Intel example ({r})')
     r = ev("(f) => { const g = itGraphGet(), i = g.at.get(f); itm.view = {k: itm.kMax, tx: itm.W / 2 - itm.P[2 * i] * itm.kMax, ty: itm.H / 2 - itm.P[2 * i + 1] * itm.kMax}; itMapDraw(); return itm.tags.filter(t => t.kind === 'evs').map(t => t.t); }", S['near']); ck('THERA' in r, f'zoomed in, the hub\'s name ({r})')
 
 MUTANTS = [
+    ('new times for the same holes missed', "[h.h, h.hs, h.f, h.fs, h.ty, h.sz, h.x].join('.')", "h.h + h.hs + h.f", ('answer',)),
+    ('another tab keeps the old error', "if(asked && asked >= evs.asked){", "if(asked > evs.asked){", ('ask',)),
+    ('no ask once every hole has gone', "if(!evsLive().length ? itm.pinned.size", "if(!evsLive().length ? 0 && itm.pinned.size", ('ask',)),
+    ('no ask as the tab comes forward', "(evs.front || evs.swap || (evs.on && S.open === 'rt'))", "evs.front", ('ask',)),
+    ('two tabs both ask', "L.request('tv-scout', {ifAvailable: true}, (k) => k ? go() : null)", "evsFetch()", ('ask',)),
+    ('a pasted scan taken', "if(evs.front && (sc || ", "if(false && (sc || ", ('map',)),
+    ('+ Add, Mass and Share open', "if(evs.front ? EVS_NO[k] || k === 'live' : k === 'scout'){", "if(evs.front ? k === 'live' : k === 'scout'){", ('map',)),
+    ('a shared map\'s updates on it', "  if(evs.front && sh.front === m.id){ evsOnBase(() => shRefresh(m)); whPaint(true); return; }", "", ('record',)),
+    ('a hole added as a Viewer, unsaid', "if(m && shRo(m)){ whMsg(shRoText(m), true); return; }\n  const ok", "const ok", ('record',)),
+    ('a deleted map leaves it', "shSwitch(''); if(e) evsOpen(true); }", "shSwitch(''); }", ('record',)),
+    ('Routes from here unexplained', "function evsKnows(id){ return evsLive()", "function evsKnows(id){ return evs.on && evsLive()", ('route',)),
+    ('the route to Home by gates', "(!itWayOn() && itHoRouteOn()", "(itHoRouteOn()", ('route',)),
+    ('every exit bright', "can = evsCan(h); if(i !== undefined", "can = true; if(i !== undefined", ('route',)),
+    ('Undo takes a system with notes', "&& !y.notes && !y.who", "&& !y.who", ('turnur',)),
+    ('Undo while offline', "if(fm && shRo(fm) && U.L.some(", "if(false && U.L.some(", ('turnur',)),
+    ('a lost jump hidden by Undo', "  const x = sh.miss; if(!x || x.map !== sh.front) return evs.undo", "  const x = sh.miss; if(evs.undo || !x || x.map !== sh.front) return evs.undo", ('turnur',)),
     ('asked though not due', "Math.max(evs.asked, evs.at) >= EVS_ASK_MS;", "Math.max(evs.asked, evs.at) >= 0;", ('ask',)),
     ('a failed ask doesn\'t wait', "Date.now() - Math.max(evs.asked, evs.at)", "Date.now() - evs.at", ('ask',)),
     ('asked with the switch off', "function evsWant(){ if(evs.on) evsAsk(); }", "function evsWant(){ evsAsk(); }", ('ask',)),

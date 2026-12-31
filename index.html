@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FvHwSEntORu+SaagT6UXpNQZMqZ/WELOrnp8AEO0EVc='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-48FBwnkWyw/MWdsCUq3FuYRT5bF5Riz/NgbvD9YxrYs='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -36506,7 +36506,7 @@ fvRead();
 if(typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('storage', (e) => { if(e.key === FV_KEY){ fvRead(); if(fv.edit && !fv.list.some(f => f.id === fv.edit)) fv.edit = 0; fvPaint(); } });   // another tab changed it
 if(typeof document !== 'undefined' && typeof document.addEventListener === 'function') sysMenuBind();
 // ==== FAVORITES END ====
-// ==== EVE-SCOUT (build queue 138; Project docs roadmap/eve-scout-plan.md and roadmap/eve-scout-mockup/) ====
+// ==== EVE-SCOUT (build queue 138; roadmap/eve-scout-plan.md, mockup Claude outputs/eve_scout_mockup.html) ====
 // EVE-Scout's public list of the holes out of Thera and Turnur, read straight from the browser. Two uses: routes on both maps may take them (one
 // switch, off at first, and the ship you fly), and a read-only map of its own in Maps. So:
 //  * asked never by a timer (evsAsk): only after a press, a change of system or a tab shown that needs it, and at most once in EVS_ASK_MS whatever
@@ -36547,7 +36547,7 @@ function evsParse(L){   // the holes; null: not a list, or more than half of it 
 function evsOnce(H){ const seen = new Set(); return H.filter(h => { const k = h.h + h.hs; return !seen.has(k) && seen.add(k); }).slice(0, EVS_MAX); }
 function evsPull(){   // what this browser holds, when it is newer than what this tab has: true when the holes changed
   const o = whJson(EVS_KEY); if(!o) return false; const now = Date.now(), tm = (v) => Number.isFinite(v) && v > 0 && v <= now + 60000 ? v : 0, at = tm(o.at), asked = tm(o.asked);
-  if(asked > evs.asked){ evs.asked = asked; evs.err = o.err === 'WH-09' || o.err === 'WH-10' ? o.err : ''; }
+  if(asked && asked >= evs.asked){ evs.asked = asked; evs.err = o.err === 'WH-09' || o.err === 'WH-10' ? o.err : ''; }
   if(at <= evs.at || !Array.isArray(o.holes)) return false;
   evs.at = at; evs.holes = evsOnce(o.holes.filter(evsHoleOk)); evs.links.clear(); return true;
 }
@@ -36566,7 +36566,7 @@ async function evsFetch(){   // the one request to EVE-Scout (check_request_gate
     const s = await r.text(); err = 'WH-10'; let j = null; try{ j = JSON.parse(s); }catch(e){ j = null; }
     H = evsParse(j); if(H) err = '';
   }catch(e){ /* no answer: said by evsTrouble; the copy in hand stays */ }finally{ clearTimeout(t); }
-  evs.err = err; if(H){ evs.holes = H; evs.at = Date.now(); evs.links.clear(); } evsKeep(); evsGot();
+  evs.err = err; if(H){ evs.holes = H; evs.at = Date.now(); evs.links.clear(); } evs.busy = false; evsKeep(); evsGot();
 }
 // something about the holes changed: routes, both maps, what is open. Menus with send items say the new way
 function evsGot(){
@@ -36605,7 +36605,7 @@ function evsRtKey(st){ return evs.on ? evsRtHoles(st).map(h => h.h + h.hs + whHo
 function evsK(){ return evs.on && !itWhAside && !!(whS && sh); }
 // Intel's map takes its routes from the one search (whWay) in a wormhole, and in k-space while the switch is on: with these holes and your chain (E10)
 function itWayOn(){ return itInJ() || (evsK() && !itm.noYou && itm.home >= 0 && itGraphGet().ids[itm.home] === whS.last); }
-function evsKnows(id){ return evs.on && evsLive().some(h => h.h === id || h.f === id); }
+function evsKnows(id){ return evsLive().some(h => h.h === id || h.f === id); }
 // ---- words
 function evsAge(){ const m = Math.round((Date.now() - evs.at) / 60000); return !evs.at ? 'not read yet' : m < 1 ? 'just now' : m < 120 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; }
 function evsLeftTxt(h){ const v = evsLeft(h); return v < 1 ? `about ${Math.max(1, Math.round(v * 60))} min left` : `about ${Math.floor(v)} h left`; }
@@ -36614,7 +36614,8 @@ function evsUseTxt(){
   const L = evsLive(), lo = L.filter(h => evsLeft(h) < EVS_MIN_H).length, sm = L.filter(h => evsLeft(h) >= EVS_MIN_H && !evsFits(h)).length;
   return `Routes can use ${L.length - lo - sm} of ${L.length}${lo || sm ? `: ${[sm ? `${sm} too small for your ship` : '', lo ? `${lo} with under an hour left` : ''].filter(Boolean).join(', ')}` : ''}.`;
 }
-function evsBoxTxt(){ return evs.on ? `${evsTrouble() || evsUseTxt()} Asked ${evsAge()}.` : 'Off: routes don’t take them.'; }
+function evsAtTxt(){ return !evs.at ? 'Not read yet.' : `${evs.err ? 'Copy from' : 'Asked'} ${evsAge()}.`; }
+function evsBoxTxt(){ return evs.on ? [evsTrouble() || (evs.at ? evsUseTxt() : ''), evsAtTxt()].filter(Boolean).join(' ') : 'Off: routes don’t take them.'; }
 function evsTrouble(){ return evs.err === 'WH-10' ? withCode('EVE-Scout changed the format of its list, so the page can’t read it.', 'WH-10') : evs.err === 'WH-09' ? withCode('EVE-Scout didn’t answer.', 'WH-09') : ''; }
 function evsVia(hops){ return hops.filter(h => h.l && h.l.es).map(h => `In ${whName(h.a)}, warp to ${evsEnd(h.l.es, h.a).sig}: ${whName(h.b)}, ${evsSizeTxt(h.l.es)}, ${evsLeftTxt(h.l.es)}.`); }
 function evsViaHtml(hops){ const L = evsVia(hops); return L.length ? `<div class="it-rp-way evs-via"><b>By EVE-Scout</b> · ${escapeHtml(evsAge())}${evsLinesHtml(L)}</div>` : ''; }
@@ -36627,7 +36628,7 @@ function evsTipHtml(id){   // Intel's hover on a system their list names
 function evsShipHtml(){ return `<label class="evs-ship">Your ship <select data-evs="ship" aria-label="Your ship: routes skip EVE-Scout’s holes it doesn’t fit">${whOptsHtml(EVS_SHIPS.map((t, k) => [k, t]), evs.ship)}</select></label>`; }
 function evsSwHtml(){ return `<label class="mys-use" title="Routes on both maps may go through EVE-Scout’s Thera and Turnur holes. Off: only gates, your bridges and your own map."><input type="checkbox" class="mys-sw" role="switch" data-evs="on"${itOnHtml(evs.on, 'checked')}> EVE-Scout’s holes</label>`; }
 function evsRowHtml(){ return `<div class="wh-rt-top evs-row">${evsSwHtml()}${evsRowMoreHtml()}</div>`; }   // the Routes panel's
-function evsRowMoreHtml(){ return evs.on ? `${evsShipHtml()}<span class="wh-note">${escapeHtml(evsTrouble() || evsAge())}</span>` : ''; }
+function evsRowMoreHtml(){ return evs.on ? `${evsShipHtml()}<span class="wh-note">${escapeHtml([evsTrouble(), evs.at ? evsAge() : evs.err ? '' : 'not read yet'].filter(Boolean).join(' '))}</span>` : ''; }
 function evsBoxHtml(){ return `<div class="it-rp-avk">wormholes</div><label><input type="checkbox" data-evs="on"${itOnHtml(evs.on, 'checked')}> EVE-Scout’s Thera and Turnur holes</label>${evsShipHtml()}<div class="c" data-evs-t>${escapeHtml(evsBoxTxt())}</div>`; }   // Intel settings → Routes
 // ---- Intel's map: a mark on each k-space exit while the switch is on (a diamond; zoomed in the hub's name), faint when a route can't take it
 function evsMarks(){ if(!evsK()) return []; const g = itGraphGet(), M = new Map(); for(const h of evsLive()){ const i = g.at.get(h.f), can = evsCan(h); if(i !== undefined && (can || !M.has(i))) M.set(i, [i, whName(h.h).toUpperCase(), can]); } return [...M.values()]; }
@@ -36644,7 +36645,7 @@ function evsMarksDraw(c, big, r){
 // ---- the map: each hub in the middle, J-space and nullsec on its left, lowsec and highsec on its right, A to Z in each; the hubs side by side, one above
 // the other on a narrow window. Drawn by the Wormholes map from places of its own; made again when a hole goes or comes, or the window turns narrow
 function evsWide(){ return innerWidth >= 900; }
-function evsPageKey(){ return (evsWide() ? 'w' : 'n') + evsLive().map(h => h.h + h.hs + h.f).join(); }
+function evsPageKey(){ return (evsWide() ? 'w' : 'n') + evsLive().map(h => [h.h, h.hs, h.f, h.fs, h.ty, h.sz, h.x].join('.')).join(); }
 function evsPage(){
   const st = whBlank(), t = Date.now(), wide = evsWide(), L = evsLive(), n = new Map(), DX = wide ? 270 : 210, DY = 62; let x0 = 0, y0 = 0; evs.pk = evsPageKey();
   const sys = (id, x, y) => { if(st.sys[id]) return; st.sys[id] = {cls: null, statics: '', who: '', notes: '', t: t + Object.keys(st.sys).length, u: t, src: 'es'}; st.pos[id] = [Math.round(x), Math.round(y)]; };
@@ -36691,14 +36692,14 @@ function evsPopHtml(){
 }
 function evsBodyHtml(){
   const L = evsLive(), n = new Map(); for(const h of L) n.set(h.h, (n.get(h.h) || 0) + 1);
-  return `${evsStateHtml([...n].map(([h, k]) => `${k} from ${whName(h)}`).join(', '))}<div class="sh-sec evs-sec">${evsSwHtml()}${evsShipHtml()}<div class="wh-note">${escapeHtml(evsUseTxt())}</div></div>`
+  return `${evsStateHtml([...n].map(([h, k]) => `${k} from ${whName(h)}`).join(', '))}<div class="sh-sec evs-sec">${evsSwHtml()}${evsShipHtml()}<div class="wh-note">${escapeHtml(evs.at ? evsUseTxt() : '')}</div></div>`
     + `<div class="wh-note">${escapeHtml(`Times are EVE-Scout’s estimates, and mass isn’t known: a hole can close early, so look before you jump. Their list can run about 15 minutes behind. Your jumps go on ${evsBaseName()}.`)}</div>`
     + '<div class="wh-note">Scanned by EVE-Scout’s volunteers: <a class="sh-lnk" href="https://www.eve-scout.com/">eve-scout.com ↗</a></div>';
 }
-function evsStateHtml(by){ const t = evsTrouble(); return t ? `<div class="sh-live off"><i></i>${escapeHtml(`${t} ${evs.at ? `Showing the copy from ${evsAge()}.` : 'Open this map again in 5 minutes to retry.'}`)}</div>` : `<div class="wh-note">${escapeHtml(`${by ? by + '. ' : ''}Asked ${evsAge()}.`)}</div>`; }
+function evsStateHtml(by){ const t = evsTrouble(); return t ? `<div class="sh-live off"><i></i>${escapeHtml(`${t} ${evs.at ? `Showing the copy from ${evsAge()}.` : 'Open this map again in 5 minutes to retry.'}`)}</div>` : `<div class="wh-note">${escapeHtml(`${by ? by + '. ' : ''}${evsAtTxt()}`)}</div>`; }
 function evsPopPaint(){
   const p = whS && whS.el && whS.el.querySelector('.wh-pop[data-pop="scout"]'); if(!p || p.hidden) return; if(!evs.front){ p.hidden = true; return; }
-  const b = p.querySelector('[data-evs-body]'), h = evsBodyHtml(); if(b.dataset.h === h || (b.contains(document.activeElement) && document.activeElement.matches('select'))) return; b.dataset.h = h; b.innerHTML = evsBodyHtml();
+  const b = p.querySelector('[data-evs-body]'), h = evsBodyHtml(); if(b.dataset.h === h || (b.contains(document.activeElement) && document.activeElement.matches('select'))) return; const a = document.activeElement, q = !b.contains(a) ? '' : a.matches('[data-evs]') ? '[data-evs="on"]' : 'a'; b.dataset.h = h; b.innerHTML = evsBodyHtml(); if(q) b.querySelector(q).focus({preventScroll: true});
 }
 function evsEmptyTxt(){ return evs.busy ? 'Reading EVE-Scout’s list…' : evs.err ? evsTrouble() : evs.at ? 'EVE-Scout lists no holes now.' : 'EVE-Scout’s list hasn’t been read yet.'; }
 // a system of that map: its holes in words (the panel and the menu)
@@ -36714,8 +36715,10 @@ function evsHoleHtml(t){ return `<div><b>${escapeHtml(t[0])}</b><br><span class=
 function evsMenuHtml(n){
   const L = evsLive().filter(h => h.f === n), B = [...L.map(h => ['evsadd:' + h.h, L.length > 1 ? `Add the hole to ${whName(h.h)} to your map` : 'Add this hole to your map']),
     ['pin', whRtState().pins.includes(Number(n)) ? 'Unpin route' : 'Pin route'], ['route', 'Routes from here'], ['fav', fvTxt(Number(n))], ['sysd', `Open in the ${cardName('sysan')}`]];
-  return `<div class="wh-mh" role="none">${whNameHtml(n)}<button type="button" class="sh-ico" role="menuitem" data-wh-m="copy" title="Copy the name" aria-label="Copy the name">${whLIconHtml('copy')}</button></div><div class="evs-l">${evsHolesHtml(L)}</div>${itRpSecHtml(Number(n), false)}${shJoinHtml(B, evsMiHtml)}`;
+  return `<div class="wh-mh" role="none">${whNameHtml(n)}<button type="button" class="sh-ico" role="menuitem" data-wh-m="copy" title="Copy the name" aria-label="Copy the name">${whLIconHtml('copy')}</button></div>${evsMenuTopHtml(L, evsLive().filter(h => h.h === n).length)}${itRpSecHtml(Number(n), false)}${shJoinHtml(B, evsMiHtml)}`;
 }
+function evsMenuTopHtml(L, k){ return `<div class="evs-l">${evsHolesHtml(L)}${evsHubHtml(k)}</div>`; }
+function evsHubHtml(k){ return k ? `<div class="wh-note">${escapeHtml(`${whNum(k, 'hole')} from here: right-click a system at the other end for its own.`)}</div>` : ''; }   // a hub
 function evsMiHtml(x){ return `<button type="button" class="wh-mi" role="menuitem" data-wh-m="${escapeHtml(x[0])}">${escapeHtml(x[1])}</button>`; }
 function evsAdd(n, hub){   // one hole onto the map behind this one, with its details
   const h = evsListed(hub, n)[0], m = shFront(); if(!h) return; if(m && shRo(m)){ whMsg(shRoText(m), true); return; }
@@ -36741,9 +36744,11 @@ function evsFill(l){   // true when a side's ID or type was written
 }
 function evsUndoHtml(){ const U = evs.undo; return `<span>${escapeHtml(`Added ${whName(U.a)} ↔ ${whName(U.b)}: no gate joins them.`)}</span><button type="button" data-evs-undo>Undo</button><button type="button" class="x-close" data-evs-undox aria-label="Close" title="Close">×</button>`; }
 function evsUndoGo(){   // takes back what that jump added, on each map it went to that is still at hand
-  const U = evs.undo; evs.undo = null; shMissPaint(); if(!U) return; let left = '';
+  const U = evs.undo, fm = shFront(); if(!U) return; if(fm && shRo(fm) && U.L.some(e => e.map === fm.id)){ whMsg(shRoText(fm), true); return; }   // it stays until the map takes changes again
+  evs.undo = null; shMissPaint(); let left = '';
   const go = (e) => { const l = whLinkOf(U.a, U.b), S = whS; if(l){ S.st.links = S.st.links.filter(q => q !== l); delete S.ends[whLinkKey(U.a, U.b)]; }
-    for(const n of e.add) if(S.st.sys[n] && !whLinksOf(n).length && !S.mk[n] && !S.sg.sys[n]) whRemoveSys(n); whSave(); whEndSave(); };
+    for(const n of e.add) { const y = S.st.sys[n]; if(y && !whLinksOf(n).length && !S.mk[n] && !S.sg.sys[n] && !S.bm[n] && !y.notes && !y.who && !y.statics && !y.cls) whRemoveSys(n); }   // nothing of yours on it
+    whSave(); whEndSave(); };
   for(const e of U.L){ if(!e.map) evsOnBase(() => shOnOwn(() => go(e))); else if(sh.front === e.map) evsOnBase(() => go(e)); else left = (shList().maps.find(m => m.id === e.map) || {}).name || 'the other map'; }
   whS.drawKey = ''; whS.pn = {}; whPaint(true); itMapRefresh(true); whMsg(left ? `Removed here. ${left} still has it: open that map to remove it.` : `Removed ${whName(U.a)} ↔ ${whName(U.b)}.`, true);
 }
@@ -36753,7 +36758,7 @@ function evsClick(ev){
 }
 function evsMoved(){   // you changed system: asked again when a route on the screen takes one of their holes
   if(!evs.on) return; const uses = (r) => !!r && !!r.hops && r.hops.some(h => h.l && h.l.es), R = whS.open === 'rt' && whTabNow() === 'wh' ? whRtRows() : null;
-  if([...itm.pinned].some(id => uses(whWay(id))) || (R && R.out && R.out.some(uses))) evsAsk();
+  if(!evsLive().length ? itm.pinned.size || (R && R.out && R.out.length) : [...itm.pinned].some(id => uses(whWay(id))) || (R && R.out && R.out.some(uses))) evsAsk();   // none left to use: a new list may have one
 }
 evsSetRead();
 if(typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('change', (e) => { const f = e.target && e.target.closest && e.target.closest('[data-evs]'); if(f) evsChanged(f); });
@@ -37924,7 +37929,7 @@ function whMark(){
 function whLocOn(){ return !!(it.set && it.set.gameLoc && sso.who && (!it.me || Number(it.me.id) === sso.who.id)); }   // asked only from whLocArm's tick, which runs while this tab is in front
 function whLocArm(){
   const S = whState(), want = whTabNow() === 'wh' && document.visibilityState !== 'hidden';
-  if(want && !S.timer && evs.front) evsAsk();   // 138 (E2): its map comes to the front
+  if(want && !S.timer && (evs.front || evs.swap || (evs.on && S.open === 'rt'))) queueMicrotask(evsAsk);   // 138 (E2): its map or Routes comes to the front (swap: a jump brought the tab forward)
   if(want && !S.timer) S.timer = setInterval(() => { chTrkPump(); whMark(); whPaint(); }, WH_LOC_MS);
   else if(!want && S.timer){ clearInterval(S.timer); S.timer = 0; }
 }
@@ -39428,7 +39433,7 @@ function whRtState(){
 function whRtSave(){ const R = whRtState(); whPut(WH_RT_KEY, {v: 1, pins: R.pins, short: R.short}); }
 function whRtPin(id, on){
   const R = whRtState(), k = R.pins.indexOf(id), want = on === undefined ? k < 0 : on;
-  if(want && k < 0){ if(R.pins.length >= WH_RT_MAX){ R.msg = `At most ${WH_RT_MAX} pinned systems: unpin one first.`; return false; } R.pins.push(id); }
+  if(want && k < 0){ if(R.pins.length >= WH_RT_MAX){ R.msg = `At most ${WH_RT_MAX} pinned systems: unpin one first.`; return false; } R.pins.push(id); evsWant(); }
   else if(!want && k >= 0) R.pins.splice(k, 1);
   whRtSave(); R.key = ''; return true;
 }
@@ -39598,7 +39603,7 @@ function whRtFind(from){
   R.finds.set(from, F); return F;
 }
 function whRtRows(){
-  const R = whRtState(), from = whRtFrom(), F = whRtFind(from); if(F.err) return {err: F.err};
+  const R = whRtState(), from = whRtFrom(), F = whRtFind(from); if(F.err) return {err: F.err, from};
   const {G, Q, src} = F, home = whRtHome(), key = JSON.stringify([F.n, R.pins, home]);
   if(key === R.key && R.res) return R.res;
   const best = (band) => { let b = -1; for(let x = 0; x < G.n; x++){ if(Q.len[x] < 0 || itRpBand(G.T, x) !== band) continue;
@@ -42854,10 +42859,9 @@ function shMissOff(id){   // id: only that character's (its next jump was saved)
   if(sh.miss){ if(id) sh.miss.by.delete(id); if(!id || !sh.miss.by.size) sh.miss = null; shMissPaint(); }
 }
 function shMissHtml(){
-  if(evs.undo) return evsUndoHtml();   // 138 (E18)
-  const x = sh.miss; if(!x || x.map !== sh.front) return '';
+  const x = sh.miss; if(!x || x.map !== sh.front) return evs.undo ? evsUndoHtml() : '';   // 138 (E18): Undo's line shows once this one is closed
   const L = [...x.by.values()], n = L.reduce((s, e) => s + e.n, 0), why = L[L.length - 1].why;   // the newest one's reason
-  const lost = itInJ() && itm.pinned.size && !evsChain().st.sys[whS.last] ? ' Your drawn route can’t go on until this wormhole is on the map.' : '';   // E6
+  const lost = itInJ() && itm.pinned.size && !evsChain().st.sys[whS.last] && !(evs.on && evsKnows(whS.last)) ? ' Your drawn route can’t go on until this wormhole is on the map.' : '';   // E6
   return `<span>${escapeHtml(`${n === 1 ? 'A jump wasn’t saved' : `${n} jumps weren’t saved`}: ${why}.${lost}`)}</span><button type="button" class="x-close" data-sh-miss aria-label="Close" title="Close">×</button>`;
 }
 function shMissPaint(){ const m = whS && whS.el && whS.el.querySelector('.sh-miss'); const h = shMissHtml(); if(m && sh.missH !== h){ sh.missH = h; m.innerHTML = shMissHtml(); } }   // also from whPaint: E6's sentence follows the map and the routes
@@ -43341,6 +43345,7 @@ function whOnSwitch(tab){
   document.addEventListener('visibilitychange', () => { whLocArm(); if(document.visibilityState !== 'hidden') whPaint(); });
   tmInit(); whMark();
   const es = evs.was && !/(?:^|[#&])wh(?:map)?=/.test(location.hash || '');   // 138: EVE-Scout's map was in front last: again, over the map behind it (an older page opens that one)
+  if(evs.was && !es) evsSetKeep();   // a link opened another map: the next visit doesn't go back
   whLinkOpen(); addEventListener('hashchange', whLinkOpen);   // 059 (P18)
   shLinkOpen(); addEventListener('hashchange', shLinkOpen); shFrontOpen(); if(es) evsOpen(true); shTrackArm(); shAdminArm();   // 090: an invite link (D13); Your characters' tracking
 })();

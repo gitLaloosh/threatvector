@@ -1035,7 +1035,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   entries; `itMapKey` carries it. A phone's top row holds only + − ⤢ ⌂ ⌖: the bridge lines button and
   Hide all routes (an icon, `IT_CLR_ICON`) go down the rail's column (the owner at the review: "go with your suggestion"; LESSON #179); a wide
   map's Hide all routes moves over for the house. `intel_home_check.py`.
-- **EVE-Scout's Thera and Turnur holes** (v2026.12.31.2, build queue 138; Project docs roadmap/eve-scout-plan.md, its 5a the newest, and roadmap/eve-scout-mockup/; the
+- **EVE-Scout's Thera and Turnur holes** (v2026.12.31.2, build queue 138; roadmap/eve-scout-plan.md, its 5a and 5b the newest, mockup `Claude outputs/eve_scout_mockup.html`; the
   owner: "whatever map the user has in front, track their jumps there ... as long as it's not the read-only eve-scout map"): code `evs…`, after FAVORITES.
   **Asked never by a timer:** only `evsAsk` (from `evsWant`: a press, a jump a shown route needs; or its map opened) calls `evsFetch`, 5 minutes apart whatever happens (`tvScout`,
   shared by the tabs). `evsHole` names every field needed; most of a list failing is WH-10, no answer WH-09, the last copy stays. Routes take them from
