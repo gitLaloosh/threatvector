@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nydOMT0jksyKs/5SefuBesNhvoEf4vHOYN15blvRWZU='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oLAStBAnKxr3Cj8JVIQqYPMsJDj2zJuE4SiCvj9VeXo='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -2018,8 +2018,8 @@
   /* build queue 076 (D16): a corporation's or alliance's name that opens it in the Group Analyzer (the Pilot Analyzer's side panel, the System
      Analyzer's corporation lines): the name's own look, cyan and underlined on hover or keyboard focus; 44 px tall on a phone */
   button.gd-go{border:none; padding:0; margin:0; min-height:0; background:transparent; color:inherit; font:inherit; letter-spacing:inherit; text-align:left; cursor:pointer; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom;}
-  button.gd-go:hover, button.gd-go:focus-visible{color:var(--cyan); text-decoration:underline; background:transparent;}
-  @media (max-width:599px){ button.gd-go{min-height:44px;} }
+  button.gd-go:hover, button.gd-go:focus-visible{color:var(--cyan); text-decoration:underline; background:transparent;} button.gd-go[aria-disabled="true"]{cursor:inherit;} button.gd-go[aria-disabled="true"]:hover{color:inherit; text-decoration:none;}   /* 139 (N3): a name with only a menu */
+  @media (max-width:599px){ button.gd-go{min-height:44px;} button.gd-go[data-sys-go]{vertical-align:middle;} .pdk-m > button.gd-go[data-sys-go]{margin:-14px 0;} }   /* 139: a system's name inside a line */
   .pa-facts{display:flex; gap:4px 14px; flex-wrap:wrap; margin-top:8px; font:400 12px var(--sans); color:var(--text-dim);}
   .pa-facts b, .pa-tot b, .pa-bar .v b{font:600 12px var(--mono); color:var(--heading);}
   .pa-zk-h{display:flex; align-items:center; gap:8px; margin-top:9px; padding-top:8px; border-top:1px solid var(--line-soft);}
@@ -2694,6 +2694,29 @@
   .it-rp-btns button[disabled]{opacity:.45; cursor:default;} .it-rp-btns .it-rp-av{border-top:1px solid var(--line); border-radius:0 0 4px 4px;}
   .it-map-tip.it-rp-act{pointer-events:auto; z-index:5; box-sizing:border-box; max-height:calc(100% - 8px); overflow-y:auto; overscroll-behavior:contain;} .it-rp-intip{margin-top:6px;} .it-rp-intip button{min-height:44px; border:1px solid var(--line); margin-top:4px;}
   /* build queue 076 (D17): the shared menu (ctxMenuOpen), the map menu's look laid over the page at the press */
+  .it-map-box > .it-rp-menu{z-index:8;}   /* 139: over Favorites */
+  .ctx-both{width:288px; max-width:100%; min-height:0; overflow-y:auto; overscroll-behavior:contain;} .ctx-menu .ctx-both .it-rp-sec, .ctx-menu .ctx-both .it-rp-btns{overflow:visible;} .ctx-both > .it-rp-btns button{border-top:1px solid var(--line); border-radius:0 0 4px 4px;}   /* 139: send items and a list in one menu */
+  .it-rp-note.it-rp-pg{position:fixed; z-index:60; left:50%; right:auto; transform:translateX(-50%); width:max-content; max-width:min(560px, calc(100vw - 16px)); box-sizing:border-box; box-shadow:0 8px 24px rgba(0,0,0,.5);}   /* 139: sent from a tab with no map */
+  /* 139: Favorites: a map control (rule A) and its list (rule B) on both maps */
+  .fv-b, .it-map-rail button.fv-b{display:flex; align-items:center; justify-content:center; width:30px; height:30px; min-height:30px; margin:0; padding:0; box-sizing:border-box; border:1px solid var(--line); border-radius:4px; background:rgba(18,23,28,.9); color:var(--text); cursor:pointer;}
+  .fv-b:hover{border-color:color-mix(in srgb, var(--cyan) 55%, transparent);} .fv-b[aria-expanded="true"], .it-map-rail button.fv-b[aria-expanded="true"]{border-color:var(--cyan); color:var(--cyan); background:var(--tag-on);}
+  .it-map-rail button[hidden]{display:none;}   /* LESSON #176 */
+  .it-map-box > .fv-b{position:absolute; left:222px; top:8px; width:32px; height:32px; z-index:4;} .it-map.pt-on .fv-b, .it-map.pt-on .fv-pop{display:none;}
+  .fv-pop{position:absolute; z-index:7; width:340px; max-width:calc(100% - 16px); box-sizing:border-box; display:flex; flex-direction:column; gap:8px; max-height:60%; padding:10px 6px 8px 12px; background:var(--panel); border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.5); font:12px/1.35 var(--sans); color:var(--text);}
+  .fv-pop:focus{outline:none;} .fv-pop h3{margin:0; flex:none; font:700 14px var(--sans); color:var(--heading);} .fv-it{left:222px; top:44px;} .fv-wh{left:44px; top:46px;}
+  .fv-list{position:relative; min-height:0; overflow-y:auto; scrollbar-width:thin; padding-right:6px; display:flex; flex-direction:column; gap:2px;}
+  .fv-g{position:sticky; top:0; z-index:1; flex:none; padding:4px 0; background:var(--panel); font:600 11px var(--sans); color:var(--text-dim);} .fv-g span{font-weight:400;}
+  .fv-r{flex:none; display:flex; align-items:stretch; background:var(--panel-2); border-radius:4px;} .fv-r b{font-weight:600;}
+  button.fv-go{flex:1; min-width:0; min-height:32px; padding:5px 8px; border:0; border-radius:4px; background:transparent; text-align:left; font:inherit; color:var(--text); letter-spacing:0; cursor:pointer;}
+  button.fv-go:hover:not([aria-disabled="true"]), button.fv-go:focus-visible{background:#1d2731; outline:1px solid var(--cyan); outline-offset:-1px;}
+  .fv-l{display:flex; align-items:baseline; gap:6px; white-space:nowrap;} .fv-l .d{color:var(--text-dim); overflow:hidden; text-overflow:ellipsis;} .fv-l .it-gtag{margin-left:0;}
+  .fv-n{display:block; margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;} .fv-e{padding:4px 0 6px; color:var(--text-dim);}
+  .fv-r.off .fv-go, .fv-r.gone .fv-go{opacity:.45;} .fv-r.off .fv-go{cursor:default;} .fv-r.gone .fv-go{text-decoration:line-through;}
+  .fv-r button.sh-ico{flex:none; width:30px; height:auto; min-height:32px; border-color:transparent; color:var(--text-dim);} .fv-r button.fv-s[aria-pressed="true"]{color:var(--text);} .fv-r button.sh-ico:hover, .fv-r button.sh-ico:focus-visible{color:var(--cyan);}
+  .fv-f{flex-wrap:wrap; align-items:center; gap:6px; padding:5px 8px;} .fv-f > b{width:100%;} .fv-f input{flex:1; min-width:0;}
+  @media (max-width:899px){ .fv-wh{top:90px;} }
+  @media (max-width:599px){ .fv-b, .it-map-rail button.fv-b, .it-map-box > .fv-b{width:44px; height:44px; min-height:44px;} .it-map-box > .fv-b{left:auto; right:8px; top:60px;} .it-map-box > .it-rp-search{right:56px;}
+    .fv-pop{width:auto; right:8px; max-width:none; max-height:70%;} .fv-it{left:8px; top:108px;} .fv-wh{left:60px; top:var(--whCtlB, 60px);} button.fv-go, .fv-r button.sh-ico, .fv-f input, .fv-f button{min-height:44px;} .fv-r button.sh-ico{width:40px;} .it-rp-note.it-rp-pg{left:8px; right:8px; transform:none; width:auto; max-width:none;} }
   .it-rp-menu.ctx-menu{position:fixed; z-index:70; max-width:calc(100vw - 8px); display:flex; flex-direction:column; max-height:calc(100vh - 8px); max-height:calc(100dvh - 8px);}
   /* 109 (ridden on 106): a shared menu no taller than the window, only its list scrolls (the owner); a
      heading with tools (the switcher's Add / Manage icons, button.sh-ico) lays them out on the right: .ctx-mt / .ctx-tl, no menu heading had buttons before */
@@ -3620,7 +3643,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.30.4</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.31.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4061,7 +4084,7 @@ const CARD_INFO = {
   "[How far back] A year or 3 pages of 200 kills, never stopping inside a big battle; Read older reads on. Losses to players only: one page."
  ],
  "sysdossier": [
-  "What has died in one system in the past 90 days, from zKillboard, fight by fight. Open a system by name or zKillboard link, from a dossier, or with a right-click on a map or in {card:intel}.",
+  "What has died in one system in the past 90 days, from zKillboard, fight by fight. Open a system by name or zKillboard link, or with a right-click in a dossier, on a map or in {card:intel}.",
   "[Who's here] Fights each group was in, then the ships it lost. In a wormhole, the group losing the most ships often lives there. A name opens it in the {card:group}.",
   "[Ratting] Lost to NPCs: who lost ships to them, and when. Nobody listed doesn't mean nobody rats: only deaths show. In k-space, EVE's count of NPCs killed in the past hour too.",
   "[Fights] Kills within 30 minutes that share 2 people (1 when a kill had only 1 or 2), on either side, are one fight. The hours count fights, not deaths.",
@@ -4605,6 +4628,15 @@ const ERROR_CODES = {
   "why": "The owner at the build review of 053. A list that seemed saved and is gone after a reload would be worse than saying so.",
   "since": "2026-11-16 (v2026.11.16.1)",
   "doc": "2026-11-16_sov-upgrades-filter.html"
+ },
+ "INTEL-12": {
+  "title": "Favorites couldn't be saved",
+  "where": "{card:intel} and {card:whmap} tabs, the Favorites list and the menus that add to it",
+  "trigger": "Adding or removing a favorite system, or saving its note, when the browser refused to keep it (its storage for this site is full). The change works until the page is closed.",
+  "check": "Free some of this site's storage (sov lists, wormhole reports or saved fits), then change a favorite again to save the list.",
+  "why": "Found by 139's fresh review: the page said a system was added when nothing had been kept.",
+  "since": "2026-12-30 (v2026.12.30.4)",
+  "doc": "2026-12-30_favorites.html"
  },
  "INTEL-08": {
   "title": "The page stopped itself asking zKillboard's live feed",
@@ -13398,7 +13430,7 @@ async function sharedKillmailRun(id, hash, statusEl){
   const day = t ? t.toLocaleDateString() : '', time = t ? t.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) : '';
   const sys = km.solar_system_id ? nameOf.get(km.solar_system_id) : null;
   document.getElementById('fitCandidates').innerHTML = `<span class="km-shared"><span class="hull-static">${escapeHtml(shipName)}</span>${hullClassHtml(shipTypeId)}<span class="km-shared-tag">shared killmail</span></span>`;
-  document.getElementById('lastKillInfo').innerHTML = `<div class="km-shared-acts"><span class="km-when">${escapeHtml([day, time].filter(Boolean).join(' · '))}${sys ? ` · ${sysNameHtml(km.solar_system_id, sys)}` : ''}</span>`
+  document.getElementById('lastKillInfo').innerHTML = `<div class="km-shared-acts"><span class="km-when">${escapeHtml([day, time].filter(Boolean).join(' · '))}${kmWhereHtml(km.solar_system_id, sys)}</span>`
     + zkLinkHtml(`https://zkillboard.com/kill/${id}/`, 'This killmail')
     + (charId ? `<button type="button" class="lk-toggle" id="kmSeeLosses">See ${escapeHtml(pilot)}'s ${escapeHtml(shipName)} losses</button>` : '') + '</div>';
   const see = document.getElementById('kmSeeLosses');
@@ -13692,7 +13724,7 @@ function pdHtml(d){
   const hmax = Math.max(1, ...hrs);
   const hours = hrs.map((n, i) => `<i style="height:${n ? Math.max(3, Math.round(n / hmax * 30)) : 1}px" title="${String(i).padStart(2, '0')}:00–${String((i + 1) % 24).padStart(2, '0')}:00, your time: ${n} kill${n === 1 ? '' : 's'}" data-pd-h="${n}"></i>`).join('');
   const sys = [...d.systems].sort((a, b) => b[1] - a[1]);
-  const sysTop = sys.slice(0, 3).map(([id, n]) => `<b>${sdGoHtml(id, d.sysNames.get(id) || `system ${id}`)}</b>${pdRegionHtml(id)} ${n}`).join(' · ');   // 038: each with its region
+  const sysTop = sys.slice(0, 3).map(([id, n]) => `<b>${sysGoHtml(id, d.sysNames.get(id) || `system ${id}`)}</b>${pdRegionHtml(id)} ${n}`).join(' · ');   // 038: each with its region
   const sysRest = sys.slice(3).reduce((s, x) => s + x[1], 0);
   const span = pdSpan(d);
   const rowsBody = rows.length ? rows.map(rowHtml).join('') : `<div class="pr-msg pd-msg">${escapeHtml(pd.mode === 'all' ? 'No ships among their recent kills and losses (capsules, shuttles and rookie ships aren’t counted).' : `No ${PD_SIZES.find(x => x[0] === pd.mode)[1].toLowerCase()} kills among the ${d.nKills} read.`)}</div>`;
@@ -13793,8 +13825,8 @@ function pdKillsHtml(h){
     const recent = Date.now() - k.t < PD_RECENT_MS ? ' recent' : '';
     return `<div class="pdk${recent}" data-pdk="${k.id}"><button type="button" class="pdk-fb" data-pd-fleet="${k.id}" title="${escapeHtml(fleetT)}" aria-label="${escapeHtml(fleetT)}">${FLEET_ICON}</button><span class="pdk-t"><b>${day}</b><span class="pd-dim">${hm} your time</span></span>
       <span class="pdk-v"><span><b>${escapeHtml(nm(k.victim) || `type ${k.victim}`)}</b> <span class="pd-dim">${escapeHtml(cls(k.victim))}</span></span><span class="pd-dim">${pdVictimHtml(k, who)} ${orgTickerHtml('corporation', k.vcorp)}<span class="pdk-m"> · <span class="pdk-when">${day} ${hm}</span></span></span></span>
-      <span class="pdk-g">${fleetSizeMarkHtml(k.n)}<span class="pdk-m pd-dim"> ${k.n === 1 ? 'pilot' : 'pilots'}, ${PD_SIZE_WORD[k.size]} · ${k.sys ? sysNameHtml(k.sys, sys) : ''} · ${isk}</span></span>
-      <span class="pdk-s">${sdGoHtml(k.sys, sys)}</span>${pdkRegionHtml(k.sys)}
+      <span class="pdk-g">${fleetSizeMarkHtml(k.n)}<span class="pdk-m pd-dim"> ${k.n === 1 ? 'pilot' : 'pilots'}, ${PD_SIZE_WORD[k.size]} · ${sysGoHtml(k.sys, sys)} · ${isk}</span></span>
+      <span class="pdk-s">${sysGoHtml(k.sys, sys)}</span>${pdkRegionHtml(k.sys)}
       <span class="pdk-w">${escapeHtml(nm(k.weapon) || '—')}<span class="pdk-m">${mates ? ` · with ${escapeHtml(mates)}` : ''}</span></span>
       <span class="pdk-x">${escapeHtml(mates) || '<span class="pd-dim">alone</span>'}</span>
       <span class="pdk-val">${isk}</span>
@@ -26065,7 +26097,7 @@ const CH_TRK = 'tv-track', CH_LINK_GAP_MS = 10000, CH_ON_MS = 60000, CH_LOC_MS =
 const chTrk = {held: null, req: null, waitAt: 0, heard: 0, wait: 0, wakeF: null, per: new Map(), peers: new Map(), pingAt: 0, p420: 0, down: false, dt: false, bc: null, tab: '', me: ''};
 function chTrkPost(m){ if(chTrk.bc){ try{ chTrk.bc.postMessage(m); }catch(e){ } } }
 function chTrkWhTab(){ try{ return !ssoOnHidden() && whTabNow() === 'wh'; }catch(e){ return false; } }
-function chTrkMapTab(){ try{ return !ssoOnHidden() && !it.on && whTabNow() === 'intel'; }catch(e){ return false; } }   // build queue 110: Intel's map with Intel off
+function chTrkMapTab(){ try{ return !ssoOnHidden() && !it.on && (whTabNow() === 'intel' || itHere.on); }catch(e){ return false; } }   // build queue 110: Intel's map with Intel off; 139: or a menu that sends from where you are
 function chTrkPresence(force){ const p = {tab: chTrk.tab, vis: !ssoOnHidden(), wh: chTrkWhTab(), map: chTrkMapTab()}, k = JSON.stringify(p); if(!force && k === chTrk.me) return; chTrk.me = k; chTrkPost({p}); }
 // some tab (this one, or another that answered the reader's ping within CH_PEER_MS) in view, with the Wormholes tab in front, or (110) with Intel's map in front and Intel off
 function chTrkSeen(f){ return (f === 'vis' ? !ssoOnHidden() : f === 'map' ? chTrkMapTab() : chTrkWhTab()) || chTrkPeer(f); }
@@ -26309,6 +26341,7 @@ function chLiveApply(e){
     if(itMySys() !== was && it.me) it.me.sysAt = itShown() ? Date.now() : 0;   // a jump seen through the game: the map's beacon, as from the log
     if(itGlKey() !== k0){ itRender(); itMapRefresh(); } else itGlTimePaint();   // 110: the card's text can be the same while the map moves
   }
+  if(sel && newLoc) itHereSync();   // 139
   // a tracked character's jump (F5): only between readings that came when due; after a gap a J-space system alone; a first reading here nothing
   if(tr && newLoc && p && p.sys && p.sys !== e.sys && whKnown(e.sys)){
     if(!e.cut && !e.docked && !p.docked && whKnown(p.sys) && (whIsJ(p.sys) || whIsJ(e.sys))) shTrkJump(p.sys, e.sys, e.seen, id);
@@ -27373,7 +27406,7 @@ function fkFocusKey(el){
 }
 function fkFocusBack(el, sel){ if(!sel) return; const f = el.querySelector(sel); if(f && document.activeElement !== f) f.focus({preventScroll: true}); }
 // The head line's system: " · <b>HED-GP</b> (Catch)" (build queue 038: with its region)
-function fkSubSysHtml(){ return fk.sys ? ` · <b>${sysNameHtml(fk.km.solar_system_id, fk.sys)}</b>${escapeHtml(sysBracket(fk.km.solar_system_id))}` : ''; }
+function fkSubSysHtml(){ return fk.sys ? ` · <b>${sysGoHtml(fk.km.solar_system_id, fk.sys)}</b>${escapeHtml(sysBracket(fk.km.solar_system_id))}` : ''; }
 function fkRender(){
   const el = document.getElementById('fleetPanel');
   if(!el) return;
@@ -27555,7 +27588,7 @@ function fkPickRegionHtml(id){ const r = sysRegion(id); return `<span class="fk-
 // " in HED-GP (Catch)" when every kill is in one system (build queue 038: with its region)
 function fkPicksWhereHtml(P, where){
   if(where.length !== 1 || !where[0]) return '';
-  return P[0].sysId ? ` in ${sysNameHtml(P[0].sysId, where[0])}${escapeHtml(sysBracket(P[0].sysId))}` : ` in ${escapeHtml(where[0])}`;
+  return P[0].sysId ? ` in ${sysGoHtml(P[0].sysId, where[0])}${escapeHtml(sysBracket(P[0].sysId))}` : ` in ${escapeHtml(where[0])}`;
 }
 function fkPicksFromHtml(){ return fk.from === 'group' ? ' in this fight' : ` from ${escapeHtml(cardName('intel'))}`; }   // 075: a fight from the Group Analyzer
 function fkPicksHtml(){
@@ -27831,7 +27864,6 @@ function gdPickIds(r, q){
 function gdDay(t){ return new Date(t).toLocaleDateString('en-US', {month: 'short', day: 'numeric'}); }
 function gdHm(t){ return new Date(t).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}); }
 function gdDur(ms){ const m = Math.round(ms / 60000); return m < 1 ? 'one kill' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; }
-function sdGoHtml(id, name){ return !id ? '' : `<button type="button" class="gd-go" data-sd-open="${Number(id)}" title="${escapeHtml(`Open ${name} in the ${cardName('sysan')}`)}">${sysNameHtml(id, name)}</button>`; }   // a system's name that opens its dossier
 function gdTfHtml(b){ return b ? 'true' : 'false'; }   // aria-pressed / aria-expanded
 function gdSpinHtml(on){ return on ? '<span class="busy-spin" aria-hidden="true"></span>' : ''; }
 function gdDashHtml(){ return '<span class="pd-dim">—</span>'; }
@@ -28317,7 +28349,7 @@ function gdDossier(cfg){
   function gdWhereHtml(f){
     const sys = [...f.sys].sort((a, b) => b[1] - a[1]), s0 = sys.length ? sys[0][0] : 0;
     let h = '<span class="gd-where">';
-    if(s0) h += sdGoHtml(s0, gd.d.names.get(s0) || `system ${s0}`) + pdRegionHtml(s0);
+    if(s0) h += sysGoHtml(s0, gd.d.names.get(s0) || `system ${s0}`) + pdRegionHtml(s0);
     if(sys.length > 1) h += `<small>${escapeHtml(`+${sys.length - 1} system${sys.length === 2 ? '' : 's'}`)}</small>`;
     h += '</span>'; return h;
   }
@@ -28624,7 +28656,7 @@ function gdDossier(cfg){
     let h = `<div class="pd-foot"><div><div class="k">${escapeHtml(`Active, your time (${pdTz()})`)}</div><div class="pd-hours">`;
     hrs.forEach((n, i) => { h += `<i style="height:${Number(n ? Math.max(3, Math.round(n / hmax * 24)) : 1)}px" title="${escapeHtml(`${String(i).padStart(2, '0')}:00–${String((i + 1) % 24).padStart(2, '0')}:00, your time: ${pdPl(n, 'kill')}`)}"></i>`; });
     h += '</div><div class="pd-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div><div><div class="k">Usual systems</div><div class="v">';
-    sys.slice(0, 3).forEach(([id, n], j) => { h += `${escapeHtml(j ? ' · ' : '')}<b>${sdGoHtml(id, d.names.get(id) || `system ${id}`)}</b>${pdRegionHtml(id)} ${Number(n)}`; });
+    sys.slice(0, 3).forEach(([id, n], j) => { h += `${escapeHtml(j ? ' · ' : '')}<b>${sysGoHtml(id, d.names.get(id) || `system ${id}`)}</b>${pdRegionHtml(id)} ${Number(n)}`; });
     if(sys.length > 3) h += escapeHtml(` · ${sys.length - 3} others`);
     if(!sys.length) h += gdDashHtml();
     h += '</div></div><div><div class="k">Most kills</div><div class="v">';
@@ -28793,7 +28825,7 @@ function gdDossier(cfg){
     const btn = gdEl('tabBtn'), panel = gdEl('panel'), title = gdEl('title'), name = gdEl('name');
     if(btn){ btn.textContent = cardName('group'); btn.addEventListener('click', () => switchTab(cfg.tab)); }
     if(title) title.textContent = cardName('group');
-    panel.addEventListener('click', (ev) => { const t = ev.target.closest('button, div.gd-frow'); if(t && panel.contains(t)) gdPress(t); });
+    panel.addEventListener('click', (ev) => { let t = ev.target.closest('button, div.gd-frow'); if(t && t.dataset.sysGo && !sysShowable(Number(t.dataset.sysGo))) t = t.closest('div.gd-frow'); if(t && panel.contains(t)) gdPress(t); });   // 139 (N3): a name with nowhere to go is the row's
     panel.addEventListener('change', (ev) => { if(ev.target.matches('[data-gd-pods]')) gdPodsSet(ev.target.checked); if(ev.target.matches('[data-gd-empty]')){ gd.emptyOn = ev.target.checked; gdLsSet(cfg.keys.empty, gd.emptyOn ? '1' : '0'); gdPodsSet(gd.pods); } });
     if(name) name.addEventListener('keydown', (e) => { if(e.key === 'Enter') gdSearch(); });
   }
@@ -31416,12 +31448,13 @@ async function itGrpPress(b, root, near = !!b.closest('#itNearList')){   // 076:
 // "Show only this <kind> in the Feed" (what a plain press does, unchanged) and "Open in the Group Analyzer". On a phone the first tap
 // still arms the chip (itChipTap); the tap that ends a hold is dropped (LESSON #167); Android's own contextmenu during a hold opens it once.
 const IT_GRP_HOLD_MS = 500, IT_GRP_HOLD_MOVE = 10;
-const itGrpHold = {t: 0, b: null, x: 0, y: 0, fired: false, eat: null, fs: ''};
+const itGrpHold = {t: 0, b: null, x: 0, y: 0, fired: false, eat: null, fs: '', sys: false};
 function itGrpMenu(b, root, x, y){
   if(ctxMenu && ctxMenu.opener === b) return;   // already open for it (a hold, then Android's contextmenu)
   if(b.dataset.itFsys){   // a system's name in Near You or the Feed
     const nm = b.dataset.itFsys, on = b.getAttribute('aria-pressed') === 'true', r = sysFind(nm, 'all');
     ctxMenuOpen({opener: b, x, y, name: nm, sub: typeof r === 'number' ? sysRegion(r) || '' : '', items: [{label: on ? 'Take this filter off the Feed' : `Show only ${nm} in the Feed`, act: () => b.click()},
+      ...(typeof r === 'number' && sysShowable(r) ? [{label: 'Show on the map', act: () => sysShow(r)}] : []),   // 139 (N9)
       ...(typeof r === 'number' ? [{label: `Open in the ${cardName('sysan')}`, act: () => sdOpen(r)}] : [])]}); return;
   }
   const [kind, sid] = String(b.dataset.itGrp || '').split(':'), id = Number(sid), near = !!b.closest('#itNearList');
@@ -31434,17 +31467,17 @@ function itGrpMenu(b, root, x, y){
 }
 function itGrpHoldClear(){ if(itGrpHold.t) clearTimeout(itGrpHold.t); itGrpHold.t = 0; }
 function itGrpHoldStart(e, root){
-  const b = e.target.closest && e.target.closest('button[data-it-grp], button[data-it-fsys]');
+  const b = root === document ? sysMenuOf(e.target) : e.target.closest && e.target.closest('button[data-it-grp], button[data-it-fsys]');   // 139: the page's own: a system's name, a Favorites row, a suggestion
   itGrpHoldClear(); itGrpHold.fired = false; itGrpHold.b = null;
   if(!b || e.pointerType === 'mouse' || e.button > 0) return;
   const ch = b.closest('.it-chip');
-  Object.assign(itGrpHold, {b, x: e.clientX, y: e.clientY, chip: ch ? ch.dataset.itChip || '' : '', grp: b.dataset.itGrp || '', fs: b.dataset.itFsys || ''});
+  Object.assign(itGrpHold, {b, x: e.clientX, y: e.clientY, chip: ch ? ch.dataset.itChip || '' : '', grp: b.dataset.itGrp || '', fs: b.dataset.itFsys || '', sys: root === document});
   itGrpHold.t = setTimeout(() => {
     itGrpHold.t = 0;
     const nb = b.isConnected ? b : itGrpHoldFind(root);   // 099 (LESSON #195): the list redrawn under the finger (a line arrived, an age moved): the same chip's button
     if(!nb) return;
     itGrpHold.fired = true; itGrpHold.b = nb;   // the tap that ends the hold lands on the new one
-    const r = nb.getBoundingClientRect(); itGrpMenu(nb, root, r.left, r.bottom + 4);
+    const r = nb.getBoundingClientRect(); if(itGrpHold.sys) sysMenuAt(nb, r.left, r.bottom + 4); else itGrpMenu(nb, root, r.left, r.bottom + 4);
   }, IT_GRP_HOLD_MS);
 }
 function itGrpHoldFind(root){ const k = itGrpHold.chip, g = itGrpHold.grp, fs = itGrpHold.fs;
@@ -31454,7 +31487,7 @@ function itGrpHoldFind(root){ const k = itGrpHold.chip, g = itGrpHold.grp, fs = 
 function itGrpHoldMove(e){ if(itGrpHold.t && Math.hypot(e.clientX - itGrpHold.x, e.clientY - itGrpHold.y) > IT_GRP_HOLD_MOVE) itGrpHoldClear(); }
 function itGrpHoldEnd(e){
   itGrpHoldClear();
-  if(itGrpHold.fired && itGrpHold.b && e.type === 'pointerup') itGrpHold.eat = {b: itGrpHold.b, until: Date.now() + 600};   // its click follows
+  if(itGrpHold.fired && itGrpHold.b && e.type === 'pointerup') itGrpHold.eat = {b: itGrpHold.b, sys: itGrpHold.sys, until: Date.now() + 600};   // its click follows
   itGrpHold.fired = false; itGrpHold.b = null;
 }
 function itGrpEat(e){   // the click that ends a press and hold that opened the menu does nothing else
@@ -31479,7 +31512,7 @@ function ctxMenuOpen(o){
   if(typeof document === 'undefined' || !document.body || !o || (!o.way && (!o.items || !o.items.length))) return;
   const m = document.createElement('div');
   m.className = 'it-rp-menu ctx-menu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', `${o.name || ''}${o.sub ? ` ${o.sub}` : ''}`);
-  m.innerHTML = `${ctxMenuHeadHtml(o)}${o.way ? itRpSecHtml(o.way, false) : `<div class="it-rp-btns">${ctxMenuItemsHtml(o)}</div>`}`;   // 137: way: a system's send items instead of a list
+  m.innerHTML = `${ctxMenuHeadHtml(o)}${ctxMenuBodyHtml(o)}`;
   document.body.appendChild(m);
   ctxMenuPlace(m, o.x || 0, o.y || 0);
   const st = {m, x: o.x || 0, y: o.y || 0, items: o.items || [], opener: o.opener || null}, at = (el) => { const r = el.getBoundingClientRect(); return [r.left, r.top]; };
@@ -31504,12 +31537,17 @@ function ctxMenuHeadHtml(o){ return o.name ? `<div class="${escapeHtml(o.tools ?
 function ctxMenuToolsHtml(o){ return o.tools ? `<span class="ctx-tl">${shJoinHtml(o.tools.map((t, k) => ({t, k})), ctxMenuToolHtml)}</span>` : ''; }
 function ctxMenuToolHtml(x){ return `<button type="button" class="sh-ico" role="menuitem" data-ctx-t="${Number(x.k)}" aria-label="${escapeHtml(x.t.label)}" title="${escapeHtml(x.t.label)}">${ctxToolSvgHtml(x.t.ico)}</button>`; }
 function ctxToolSvgHtml(k){ return k === 'addm' ? SH_ADDM_SVG : k === 'list' ? CHG_LIST_SVG : ''; }   // the tools' icons: constants only
-function ctxMenuItemsHtml(o){ return o.items.map((it, k) => `<button type="button" role="${escapeHtml('on' in it ? 'menuitemradio' : 'menuitem')}"${ctxMenuOnHtml(it)} data-ctx-i="${Number(k)}" title="${escapeHtml(it.title || it.label)}">${escapeHtml((it.on ? '✓ ' : '') + it.label)}${ctxMenuSubHtml(it)}</button>`).join(''); }
+// 137: way: a system's send items; 139: with items too, both in one scrolling part, the send items by where you are now (itHereWhy)
+function ctxMenuBodyHtml(o){
+  if(!o.way) return `<div class="it-rp-btns">${ctxMenuItemsHtml(o)}</div>`;
+  return o.items ? `<div class="ctx-both">${itRpSecHtml(o.way, false, true)}<div class="it-rp-btns">${ctxMenuItemsHtml(o)}</div></div>` : itRpSecHtml(o.way, false);
+}
+function ctxMenuItemsHtml(o){ return o.items.map((it, k) => `<button type="button" role="${escapeHtml('on' in it ? 'menuitemradio' : 'menuitem')}"${ctxMenuOnHtml(it)} data-ctx-i="${Number(k)}"${itOnHtml(it.off, 'disabled')} title="${escapeHtml(it.title || it.label)}">${escapeHtml((it.on ? '✓ ' : '') + it.label)}${ctxMenuSubHtml(it)}</button>`).join(''); }
 function ctxMenuOnHtml(it){ return 'on' in it ? ` aria-checked="${escapeHtml(String(!!it.on))}"` : ''; }   // delivery 2: the switcher's ticked character
 function ctxMenuSubHtml(it){ return it.sub ? ` <span>${escapeHtml(it.sub)}</span>` : ''; }
 function ctxMenuClose(back = true){
   const st = ctxMenu; if(!st) return;
-  ctxMenu = null; st.m.remove();
+  ctxMenu = null; st.m.remove(); itHereAsk(false);   // 139: where you are is asked only while such a menu is open
   document.removeEventListener('pointerdown', st.out, true);
   window.removeEventListener('scroll', st.away, true); window.removeEventListener('resize', st.away);
   if(back && st.opener && st.opener.isConnected) st.opener.focus({preventScroll: true});
@@ -33077,7 +33115,7 @@ function itMapFlSet(bs, H, top, phone){
 // the map's markup as it is made, before anything is drawn
 function itMapMarkupHtml(){
   return `<div class="it-map-box">${itMapZoomHtml()}` + itMapRailHtml()
-    + itRpSearchHtml() + `<button type="button" class="it-map-clr" hidden title="Hide all routes" aria-label="Hide all routes">${IT_CLR_ICON}<span>Hide all routes</span></button><canvas role="img" aria-label="Map of the systems around you, with the reported pilots and their routes to you"></canvas><canvas class="it-map-fx" aria-hidden="true"></canvas><div class="it-map-whp" aria-hidden="true"></div><button type="button" class="it-map-mt" data-it-mt hidden></button>`
+    + itRpSearchHtml() + fvOpenHtml('it') + `<button type="button" class="it-map-clr" hidden title="Hide all routes" aria-label="Hide all routes">${IT_CLR_ICON}<span>Hide all routes</span></button><canvas role="img" aria-label="Map of the systems around you, with the reported pilots and their routes to you"></canvas><canvas class="it-map-fx" aria-hidden="true"></canvas><div class="it-map-whp" aria-hidden="true"></div><button type="button" class="it-map-mt" data-it-mt hidden></button>`
     + `<button type="button" class="it-map-you" hidden title="You're off the map here: press to center on your system" aria-label="Center on your system"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>You</button><div class="it-map-tip" hidden></div><div class="it-map-hint" aria-hidden="true">Use two fingers to move the map</div><div class="it-map-msg" hidden></div>${itMapFbarHtml()}</div>`
     + `<div class="it-map-leg"></div>${itMapRowHtml()}`;
 }
@@ -33214,7 +33252,7 @@ function itMapYouArrow(){
   if(itm.el && b.parentNode === itm.box){
     const bx = itm.box.getBoundingClientRect(), obs = [];
     const add = (e) => { if(!e) return; const r = e.getBoundingClientRect(); if(r.width > 0 && r.height > 0) obs.push([r.left - bx.left - 40, r.top - bx.top - 16, r.right - bx.left + 40, r.bottom - bx.top + 16]); };
-    for(const e of itm.box.querySelectorAll('.it-map-fbtns, button.it-map-fcur, .it-map-rail, .it-map-zoom, .it-rp-search, button.it-map-clr:not([hidden]), .it-whp:not([hidden])')) add(e);
+    for(const e of itm.box.querySelectorAll('.it-map-fbtns, button.it-map-fcur, .it-map-rail, .it-map-zoom, .it-rp-search, .fv-b, button.it-map-clr:not([hidden]), .it-whp:not([hidden])')) add(e);
     if(itNearShown()) add(document.getElementById('itNearCol'));
     for(let pass = 0; pass < 2; pass++) for(const r of obs) if(ax > r[0] && ax < r[2] && ay > r[1] && ay < r[3]){
       const c = [[r[0], ay], [r[2], ay], [ax, r[1]], [ax, r[3]]].filter(([x, y]) => x >= 34 && x <= W - 34 && y >= 18 && y <= H - 18);
@@ -35864,6 +35902,7 @@ function itRpOldLnHtml(t){ return t ? `<br><span class="it-rp-w">${escapeHtml(t)
 function itRpWayTipHtml(id, i, W){
   const av = itRpSet().list.includes(id), act = itRpTouch() && itm.pinned.has(id);
   let h = av ? '<br><span class="d">on your avoid list</span>' : '';
+  if(itRpTouch() && !act && !W.hops.length) return {h: h + itRpKeepHtml(i), act: true};   // 139: no way there to keep first
   if(act) h += itRpBtnsHtml(i, true); else if(!itRpTouch() && W.legs.length) h += '<br><span class="d">right-click: send destination to EVE</span>';
   return {h, act};
 }
@@ -35871,7 +35910,7 @@ function itRpWayTipHtml(id, i, W){
 // right-click hint; on a phone, once its route is kept (a press), the three buttons
 function itRpTipHtml(i){
   if(i < 0) return {h: '', act: false};
-  if(i === itMapYou()) return itRpTouch() ? {h: `<div class="it-rp-btns it-rp-intip"${itRpGroupHtml(true, itGraphGet().ids[i])}>${itHoBtnsHtml(i, true)}</div>`, act: true} : {h: '', act: false};   // 071: a phone, your own system: Home's buttons only
+  if(i === itMapYou()) return itRpTouch() ? {h: itRpKeepHtml(i), act: true} : {h: '', act: false};   // 071: a phone, your own system: Home's buttons only
   const ids = itGraphGet().ids, gid = ids[i], d = itm.D[i], path = d > 0 ? itRpPath(i) : null;
   // 041 (D11): a route by stargate is compared with the stargate count; 057: a route that can take your bridges, with the fewest jumps over
   // the graph it searched (stargates plus the directions used)
@@ -35885,9 +35924,10 @@ function itRpTipHtml(i){
   if(d >= 0){
     if(!itRpTouch()) h += '<br><span class="d">right-click: send destination to EVE</span>';
     else if(itm.pinned.has(gid)){ h += itRpBtnsHtml(i, true); act = true; }
-  }
+  } else if(itRpTouch()){ h += itRpKeepHtml(i); act = true; }   // 139 (F1): a phone, no route from you to keep first
   return {h, act};
 }
+function itRpKeepHtml(i){ const id = itGraphGet().ids[i]; return `<div class="it-rp-btns it-rp-intip"${itRpGroupHtml(true, id)}>${itHoBtnsHtml(i, true)}${fvBtnHtml(id, true)}</div>`; }   // 071: Home's and (139) Favorites' alone
 // the menu's (and the phone tooltip's) three buttons, then Home's (071)
 function itRpBtnsHtml(i, inTip){
   const inJ = itInJ(), ids = itGraphGet().ids, gid = ids[i], d = itm.D[i], can = d > 0, path = can ? itRpPath(i) : null, w = itRpWarn(path), on = itRpSet().list.includes(gid);
@@ -35895,20 +35935,46 @@ function itRpBtnsHtml(i, inTip){
   return `${itRpTopHtml(inJ, gid, inTip)}<div class="it-rp-btns${escapeHtml(inTip ? ' it-rp-intip' : '')}"${itRpGroupHtml(inTip, gid)}>`   // 137 (S3): in a wormhole the send items go by the way out
     + (inJ ? '' : `<button type="button"${itRpRoleHtml(inTip)} data-it-rp-go="eve" data-it-rp-i="${Number(i)}"${itOnHtml(!can, 'disabled')}>Send destination to EVE <span>(EVE's route)</span></button>`
     + `<button type="button"${itRpRoleHtml(inTip)} data-it-rp-go="tv" data-it-rp-i="${Number(i)}"${itOnHtml(!can || !!tvWhy, 'disabled')}>Send destination to EVE <span>(Threat Vector's route)</span>${itRpTvSubHtml(tvWhy, path, w)}</button>`)
-    + `<button type="button"${itRpRoleHtml(inTip)} class="it-rp-av" data-it-rp-av="${Number(gid)}"${itOnHtml(i === itMapYou(), 'disabled')}>${escapeHtml(on ? 'Stop avoiding' : 'Avoid this system')}</button>${itHoBtnsHtml(i, inTip)}<button type="button"${itRpRoleHtml(inTip)} class="it-rp-av" data-sd-open="${Number(gid)}">${escapeHtml(`Open in the ${cardName('sysan')}`)}</button></div>`;   // 071: Home's items
+    + `<button type="button"${itRpRoleHtml(inTip)} class="it-rp-av" data-it-rp-av="${Number(gid)}"${itOnHtml(i === itMapYou(), 'disabled')}>${escapeHtml(on ? 'Stop avoiding' : 'Avoid this system')}</button>${itHoBtnsHtml(i, inTip)}${fvBtnHtml(gid, inTip)}<button type="button"${itRpRoleHtml(inTip)} class="it-rp-av" data-sd-open="${Number(gid)}">${escapeHtml(`Open in the ${cardName('sysan')}`)}</button></div>`;   // 071: Home's items
 }
 // 137 (S3, S5): the send items by the way from where you are (whWay), the same in the Wormholes system menu, a Routes row's menu and, in a wormhole,
 // Intel's: Send to's line, the way in words, what's wrong with a hole on it, and the two items; an item that sends another system than the one pressed names it
-function itRpSecHtml(id, inTip){ return `<div class="it-rp-sec" data-it-rp-sec="${Number(id)}" data-tip="${Number(inTip ? 1 : 0)}">${itRpWayHtml(id, inTip)}</div>`; }
+function itRpSecHtml(id, inTip, live){ return `<div class="it-rp-sec" data-it-rp-sec="${Number(id)}" data-tip="${Number(inTip ? 1 : 0)}" data-live="${Number(live ? 1 : 0)}">${itRpWayHtml(id, inTip, live)}</div>`; }
 function itRpTopHtml(inJ, gid, inTip){ return inJ ? itRpSecHtml(gid, inTip) : itRpToHtml(inTip); }
 function itRpOldHtml(t){ return t ? `<div class="it-rp-way it-rp-w">${escapeHtml(t)}</div>` : ''; }
 function itRpSmallHtml(t){ return t ? `<small>${escapeHtml(t)}</small>` : ''; }
-function itRpWayHtml(id, inTip){
-  const W = whWay(id), ok = W.legs.length > 0, here = whS.last || 0, why = ok ? itRpToTvWhy(here) : '', to = ok && W.end !== id ? `to ${whName(W.end)} ` : '', old = whOldTxt(W.hops), fl = ok ? W.legHops.filter(h => h.flag).length : 0;
+function itRpWayHtml(id, inTip, live){
+  const no = live ? itHereWhy() : '', W = no ? {err: no, hops: [], legs: []} : whWay(id), from = live && !no && W.legs.length ? `From ${whName(whS.last)}: ` : '', ok = W.legs.length > 0, here = whS.last || 0, why = ok ? itRpToTvWhy(here) : '', to = ok && W.end !== id ? `to ${whName(W.end)} ` : '', old = whOldTxt(W.hops), fl = ok ? W.legHops.filter(h => h.flag).length : 0;
   const sub = why || (ok ? `${whNum(W.legs.length, 'waypoint')}${W.holes ? ` from ${whName(W.start)}` : ''}${fl ? ` · ⚠ ${fl} flagged` : ''}` : '');
-  return `${itRpToHtml(inTip, here)}<div class="it-rp-way d">${escapeHtml(whWayTxt(id, W))}</div>${itRpOldHtml(old)}<div class="it-rp-btns${escapeHtml(inTip ? ' it-rp-intip' : '')}"${itRpGroupHtml(inTip, id)}>`
+  return `${itRpToHtml(inTip, here)}<div class="it-rp-way d">${escapeHtml(from + whWayTxt(id, W))}</div>${itRpOldHtml(old)}<div class="it-rp-btns${escapeHtml(inTip ? ' it-rp-intip' : '')}"${itRpGroupHtml(inTip, id)}>`
     + `<button type="button"${itRpRoleHtml(inTip)} data-it-rp-go="eve" data-it-rp-id="${Number(id)}"${itOnHtml(!ok, 'disabled')}>Send destination to EVE <span>${escapeHtml(to)}(EVE's route)</span></button>`
     + `<button type="button"${itRpRoleHtml(inTip)} data-it-rp-go="tv" data-it-rp-id="${Number(id)}"${itOnHtml(!ok || !!why, 'disabled')}>Send destination to EVE <span>${escapeHtml(to)}(Threat Vector's route)</span>${itRpSmallHtml(sub)}</button></div>`;
+}
+// 139 (the owner at the build review): a menu opened away from the maps (a dossier's name) or from Favorites sends only from where you are now. Known
+// while Intel reads your Local log, or from an EVE reading under IT_HERE_MS old; else the open menu has EVE asked (chTrkMapTab: the one reader, its own
+// pace), the send items off meanwhile, and off with the reason when nothing can say. itHere.on: such a menu is open; late: no answer in time
+const IT_HERE_MS = 60000, IT_HERE_WAIT_MS = 10000, itHere = {on: false, t: 0, late: false};
+function itHereWhy(){
+  const S = whState(), me = sso.who ? sso.who.id : 0, L = me ? chLiveOf(me) : null;
+  if(!it.names) return itHere.late ? 'The system names didn’t load from EVE. Try again in a moment.' : 'Loading the system names…';
+  if(S.last !== null && !S.youNew && ((it.on && it.me && !it.me.noLog && it.me.sys) || (L && L.sys === S.last && Date.now() - L.seen < IT_HERE_MS))) return '';
+  if(me && ssoOnShown() === false) return 'You’re logged off in EVE.';
+  if(!it.set.gameLoc) return 'Your location isn’t known. Turn on Use my game location, or start Intel.';
+  if(!me || !whLocOn() || !ssoHeld(SSO_LOC) || itGl.stop) return 'Your location isn’t known: Use my game location needs your EVE login. Log in again, or start Intel.';
+  return itHere.late ? 'EVE didn’t say where you are. Try again in a moment.' : 'Checking where you are…';
+}
+function itHereAsk(on){
+  if(!on && !itHere.on) return;
+  clearTimeout(itHere.t); itHere.t = 0; itHere.late = false; itHere.on = on;
+  if(on) itHere.t = setTimeout(() => { itHere.late = true; itHereSync(); }, IT_HERE_WAIT_MS);
+  chTrkPump();   // the reader hears that a tab wants your place, or no longer does
+}
+function itHereSync(){   // an open menu's send items follow what is known, written only when they change
+  const sec = itHere.on && ctxMenu ? ctxMenu.m.querySelector('[data-it-rp-sec][data-live="1"]') : null; if(!sec) return;
+  const id = Number(sec.dataset.itRpSec), h = itRpWayHtml(id, false, true); if(sec.dataset.h === h) return;
+  const a = document.activeElement, had = sec.contains(a), k = had ? [...sec.querySelectorAll('button')].indexOf(a) : -1;
+  sec.dataset.h = h; sec.innerHTML = itRpWayHtml(id, false, true); ctxMenuPlace(ctxMenu.m, ctxMenu.x, ctxMenu.y);
+  if(had){ const b = sec.querySelectorAll('button')[k]; (b && !b.disabled ? b : ctxMenu.m.querySelector('button:not([disabled])')).focus({preventScroll: true}); }
 }
 function itRpRoleHtml(inTip){ return inTip ? '' : ' role="menuitem"'; }
 // ---- build queue 107 (D2; Project doc roadmap/characters-d4a-plan.md section 5, mockup cases Send to): with two or more saved characters holding the
@@ -35955,7 +36021,7 @@ function itRpToPress(b){
   else { itRp.to = v === 'all' ? 'all' : Number(v); itRp.toOpen = false; if(sso.who && itRp.to === sso.who.id) itRp.to = 0; }
   const sec = b.closest('[data-it-rp-sec]');
   if(sec){   // 137: only the send items are written again: a tag half typed in the system menu stays
-    sec.innerHTML = itRpWayHtml(Number(sec.dataset.itRpSec), sec.dataset.tip === '1');
+    sec.innerHTML = itRpWayHtml(Number(sec.dataset.itRpSec), sec.dataset.tip === '1', sec.dataset.live === '1');
     const f = sec.querySelector(itRp.toOpen ? '.it-rp-tol button[aria-checked="true"], .it-rp-tol button[aria-pressed="true"]' : '.it-rp-tob') || sec.querySelector('.it-rp-tob'); if(f) f.focus({preventScroll: true});
     if(sec.closest('.wh-smenu')) whMenuReplace(sec.closest('.wh-smenu')); else if(ctxMenu && ctxMenu.m.contains(sec)) ctxMenuPlace(ctxMenu.m, ctxMenu.x, ctxMenu.y);
     return;
@@ -36015,16 +36081,17 @@ function itRpNoteHtml(){
   return `${n.head ? `<b>${escapeHtml(n.head)}</b>` : ''}${(n.lines || []).map(([cls, t]) => `<br><span class="${escapeHtml(cls)}">${escapeHtml(t)}</span>`).join('')}`;
 }
 function itRpNotePaint(){
-  const wb = whS && whS.el ? whS.el.querySelector('.wh-box') : null, wh = itRp.at === 'wh' && !!wb, box = wh ? wb : itm.box;   // 137 (S6): on the map it was sent from
-  { const o = (wh ? itm.box : wb), n = o && o.querySelector('.it-rp-note'); if(n) n.hidden = true; }
+  const wb = whS && whS.el ? whS.el.querySelector('.wh-box') : null, box = itRp.at === 'pg' ? document.body : itRp.at === 'wh' && wb ? wb : itm.box;   // 137 (S6): on the map it was sent from; 139: from any other tab, at the foot of the window
+  for(const o of [wb, itm.box, document.body]){ const n = o && o !== box && o.querySelector(':scope > .it-rp-note'); if(n) n.hidden = true; }
   if(!box) return;
-  let el = box.querySelector('.it-rp-note');
+  let el = box.querySelector(':scope > .it-rp-note');
   if(!itRp.note){ if(el) el.hidden = true; return; }
-  if(!el){ el = document.createElement('div'); el.className = 'it-rp-note'; el.setAttribute('role', 'status'); box.appendChild(el); }
+  if(!el){ el = document.createElement('div'); el.className = 'it-rp-note'; el.setAttribute('role', 'status'); if(itRp.at === 'pg'){ el.classList.add('it-rp-pg'); el.addEventListener('click', itRpClick); } box.appendChild(el); }
   el.classList.toggle('warn', !!itRp.note.warn);
   el.innerHTML = `${itRpNoteHtml()}<button type="button" class="x-close" data-it-rp-nx aria-label="Close" title="Close">×</button>`;
   el.hidden = false;
 }
+function itRpAtNow(){ const t = whTabNow(); return t === 'wh' ? 'wh' : t === 'intel' ? 'it' : 'pg'; }
 function itRpNote(n){ itRp.note = n; itRpNotePaint(); }
 // a press on the send items, Send to's line or the note's buttons, wherever they are (137: Intel's card, the Wormholes tab, a Routes row's menu): true
 // when it was one
@@ -36042,8 +36109,8 @@ function itRpClick(e){
 // 137: id: that system by the way from where you are (whWay), from the Wormholes tab or, in a wormhole, Intel's map: EVE gets the way's next stretch of
 // gates and bridges (S1). Without it i, a system on Intel's map by gates and bridges, as before. Everything after the first lines is the same for both
 async function itRpGo(mode, i, id = 0){
-  itRpMenuClose(false); if(itm.tip) itMapTip(-1); whMenuClose(false); ctxMenuClose(false);
-  itRp.at = whTabNow() === 'wh' ? 'wh' : 'it';
+  itRpMenuClose(false); if(itm.tip) itMapTip(-1); whMenuClose(false); ctxMenuClose(false); fvShut();
+  itRp.at = itRpAtNow();
   const g = itGraphGet(), W = id ? whWay(id) : null, gid = W ? W.end : g.ids[i];
   if(W ? !W.legs.length : i < 0 || i === itm.home || !(itm.D[i] > 0)) return;
   if(itRp.busy){ itRp.wait = true; if(itRp.prog) itRp.prog(); return; }   // refused: the line stays in the progress note until the send ends
@@ -36202,7 +36269,7 @@ function itHoHouse(c, x, base, s){   // base: the house's bottom, centred on x; 
 }
 // a pick from the menu or a phone's tooltip: set, replace or remove Home, or its route on / off
 function itHoAct(a, id){
-  itRpMenuClose(false); itMapTip(-1);
+  itRpMenuClose(false); if(itm.tip) itMapTip(-1);   // 139: from a dossier before Intel's map was ever drawn
   if(a === 'set' && Number.isInteger(id) && itGraphGet().at.has(id)){ itHo.id = id; itHo.route = false; }
   else if(a === 'off'){ itHo.id = 0; itHo.route = false; }
   else if(a === 'rt' && itHoIdx() >= 0 && itHoIdx() !== itMapYou()) itHo.route = !itHo.route;
@@ -36243,9 +36310,173 @@ function itRpSearchBind(){
     },
     rowHtml: (id) => { const T = itMapTable(), i = itGraphGet().at.get(id), d = itm.D[i]; return `<span class="it-sn ${escapeHtml(itSecClass(id))}">${escapeHtml(itSysName(id))}</span> <span class="d">${escapeHtml(T.regions[T.reg[i]] || '')} · ${escapeHtml(d === 0 ? 'you' : d < 0 ? 'no gate route' : `${d} j`)}</span>`; },
     pick: itRpPick,
-    key: (e) => { if((e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) && itRp.sel >= 0 && itm.Q){ e.preventDefault(); itRpMenuOpen(itRp.sel, itm.Q[2 * itRp.sel] + 10, itm.Q[2 * itRp.sel + 1] + 10, inp); } }
+    key: (e) => { if(e.key !== 'ContextMenu' && !(e.key === 'F10' && e.shiftKey)) return;
+      const li = ul.hidden ? null : ul.querySelector('li.on[data-sys-pick]'); if(li){ e.preventDefault(); const r = li.getBoundingClientRect(); sysMenuAt(li, r.left + 20, r.bottom); return; }   // 139 (R3): the highlighted suggestion's
+      if(itRp.sel >= 0 && itm.Q){ e.preventDefault(); itRpMenuOpen(itRp.sel, itm.Q[2 * itRp.sel] + 10, itm.Q[2 * itRp.sel + 1] + 10, inp); } }
   });
 }
+// ==== FAVORITES (build queue 139; roadmap/favorites-plan.md, mockup Claude outputs/favorites_mockup.html) ====
+// Systems you keep at hand, k-space and J-space, one list on both maps: tvFavs {v: 1, list: [{id, n}]}, n an optional note. In this browser only; never
+// sent, shared or exported. fv.gone: taken off while the list is open (saved at once; the row stays, crossed out, until it shuts)
+const FV_KEY = 'tvFavs', FV_MAX = 200, FV_NOTE = 40, FV_PATH = 'M8 1.9l1.85 3.85 4.2.55-3.08 2.92.78 4.18L8 11.35 4.25 13.4l.78-4.18L1.95 6.3l4.2-.55z';
+const FV_STAR = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="${FV_PATH}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+const FV_STAR_ON = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="${FV_PATH}" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+const FV_PEN = '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M3 13l.7-3 6.9-6.900 2.300 2.300L6 12.300z"/><path d="M9 4.700l2.300 2.300"/></svg>';
+const fv = {list: [], gone: new Set(), edit: 0, box: null, key: '', goKey: ''};
+function fvNoteOf(v){ return typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, FV_NOTE) : ''; }
+function fvRead(){
+  let o = null; try{ o = typeof localStorage === 'undefined' ? null : JSON.parse(localStorage.getItem(FV_KEY) || 'null'); }catch(e){ o = null; }
+  const seen = new Set(), L = o && typeof o === 'object' && o.v === 1 && Array.isArray(o.list) ? o.list : [];
+  fv.list = L.filter(f => f && typeof f === 'object' && Number.isInteger(f.id) && f.id > 0 && !seen.has(f.id) && seen.add(f.id)).slice(0, FV_MAX).map(f => ({id: f.id, n: fvNoteOf(f.n)}));
+  fv.gone.clear();
+}
+function fvKept(){ return fv.list.filter(f => !fv.gone.has(f.id)); }
+function fvSave(){   // false, and said, when the browser refused it: the list works until the page is closed
+  try{ localStorage.setItem(FV_KEY, JSON.stringify({v: 1, list: fvKept()})); return true; }
+  catch(e){ fvSay(withCode('Favorites not saved: this browser’s storage is full. Your change lasts until you close the page.', 'INTEL-12')); return false; }
+}
+function fvSay(t){ if(whTabNow() === 'wh') whMsg(t); else { itRp.at = itRpAtNow(); itRpNote({head: t, lines: [], warn: true}); } }
+function fvHas(id){ return !fv.gone.has(id) && fv.list.some(f => f.id === id); }
+function fvTxt(id){ return fvHas(id) ? 'Remove from Favorites' : 'Add to Favorites'; }
+function fvToggle(id){   // false: the list is full, or it couldn't be saved
+  fvNoteKeep();
+  if(fvHas(id)){ if(fv.box) fv.gone.add(id); else fv.list = fv.list.filter(f => f.id !== id); }
+  else if(fvKept().length >= FV_MAX){ fvSay(`Favorites holds ${FV_MAX} systems at most: remove one first.`); return false; }
+  else if(fv.gone.has(id)) fv.gone.delete(id);
+  else fv.list.push({id, n: ''});
+  const ok = fvSave(); fvPaint(); return ok;
+}
+// ---- a system shown on its map: a Favorites row, a dossier's name, Near You's and the Feed's menu
+function sysShowable(id){ return whIsJ(id) ? !!whState().st.sys[id] : itGraphGet().at.has(id); }   // J-space: on the map in front
+function sysShow(id){
+  if(!sysShowable(id)) return false;
+  fvShut();
+  if(whIsJ(id)){ switchTab('wh'); whMake(); whPaint(true); whSelect(id); whCenter(id); whDraw(); sysInView(whS.el.querySelector('.wh-box')); return true; }
+  switchTab('intel');
+  if(itMapEf().view === 'paths') itMapFilterSet('paths');   // the owner at the build review: the galaxy map is hidden under Paths to you
+  if(itMapPhone() && itNearShown()) itNearToggle(false);   // a phone: Near You covers it
+  itMapRefresh(true); itRpPick(id); sysInView(itm.box);
+  if(!it.names) itLoadNames().then(() => { if(itRp.sel === itGraphGet().at.get(id) && whTabNow() === 'intel') itRpPick(id); }, () => {});   // its name, once it's here
+  return true;
+}
+function sysInView(el){ if(!el) return; const r = el.getBoundingClientRect(); if(r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({block: 'center'}); }
+// ---- a system's name in a dossier (N1 to N7): a press shows it on its map; J-space off the map in front has only its menu. aria-disabled, not
+// disabled: its menu is reached from the keyboard too
+function sysGoTxt(id, name){ return sysShowable(id) ? `Show ${name} on the ${whIsJ(id) ? cardName('whmap') : cardName('intel')} map. Right-click for its menu.` : `${name} isn’t on this map. Right-click for its menu.`; }
+function sysGoHtml(id, name){ return !id ? '' : `<button type="button" class="gd-go" data-sys-go="${Number(id)}" data-nm="${escapeHtml(name)}" aria-disabled="${escapeHtml(String(!sysShowable(id)))}" title="${escapeHtml(sysGoTxt(id, name))}">${sysNameHtml(id, name)}</button>`; }
+function kmWhereHtml(id, name){ return name ? ` · ${sysGoHtml(id, name)}` : ''; }   // the shared killmail's line
+function sysGoSync(){   // the names already on the page follow the map in front, with no redraw of a dossier; an open Favorites list too
+  const k = `${sh && sh.front || ''}|${Object.keys(whS.st.sys).join(',')}`;
+  if(k !== fv.goKey){ fv.goKey = k;
+    for(const b of document.querySelectorAll('button[data-sys-go]')){ const id = Number(b.dataset.sysGo), off = String(!sysShowable(id)); if(b.getAttribute('aria-disabled') !== off){ b.setAttribute('aria-disabled', off); b.title = sysGoTxt(id, b.dataset.nm); } } }
+  fvPaint();
+}
+// ---- the menu of a system away from its map: send items, then Avoid and Home (k-space), Favorites, the System Analyzer
+function sysMenu(id, b, x, y){
+  if(ctxMenu && ctxMenu.opener === b) return;   // a hold, then Android's own contextmenu
+  const k = !whIsJ(id) && itGraphGet().at.has(id), av = itRpSet().list.includes(id), home = itHo.id === id, items = [];
+  if(k) items.push({label: av ? 'Stop avoiding' : 'Avoid this system', off: !av && id === whState().last, act: () => itRpAvoid(id)}, {label: home ? 'Remove Home from Intel’s map' : 'Set as Home on Intel’s map', act: () => itHoAct(home ? 'off' : 'set', id)});   // the Wormholes map has a Home of its own
+  items.push({label: fvTxt(id), act: () => fvToggle(id)}, {label: `Open in the ${cardName('sysan')}`, act: () => { fvShut(); sdOpen(id); }});
+  itRp.toOpen = false;
+  ctxMenuOpen({opener: b, x, y, name: b.dataset.nm || whName(id), way: id, items}); itHereAsk(true); itHereSync();
+  if(!it.names) itLoadNames().then(itHereSync, () => {});
+}
+// the thing under a right-click or a hold that has a system's menu: a dossier's name, a Favorites row, a suggestion of the map's search
+const SYS_MENU = 'button[data-sys-go], .fv-r[data-fv-r], .it-rp-search li[data-sys-pick]';
+function sysMenuOf(t){ return t && t.closest ? t.closest(SYS_MENU) : null; }
+function sysMenuAt(el, x, y){
+  const id = Number(el.dataset.sysGo || el.dataset.fvR || el.dataset.sysPick), li = el.matches('li'), i = whIsJ(id) ? undefined : itGraphGet().at.get(id);
+  if(i !== undefined && (li || (fv.box && fv.box.k === 'it' && !el.dataset.sysGo))){   // on Intel's map: its own menu (the search keeps its list: Esc goes back to it)
+    if(itRp.menu && itRp.menuI === i) return;
+    const r = itm.box.getBoundingClientRect(); itRpMenuOpen(i, x - r.left, y - r.top, li ? itm.el.querySelector('.it-rp-search input') : el.querySelector('.fv-go')); return;
+  }
+  sysMenu(id, el.matches('.fv-r') ? el.querySelector('.fv-go') : el, x, y);
+}
+function sysMenuBind(){   // the page's own listeners; press and hold is Intel's chips' (itGrpHold)
+  document.addEventListener('contextmenu', (e) => {
+    const el = sysMenuOf(e.target); if(!el){ if(e.target.closest && e.target.closest('.it-rp-search ul')) e.preventDefault(); return; }
+    e.preventDefault(); if(itGrpHold.b === el){ itGrpHoldClear(); itGrpHold.fired = true; }
+    const r = el.getBoundingClientRect(), key = !e.clientX && !e.clientY; sysMenuAt(el, key ? r.left : e.clientX, key ? r.bottom + 4 : e.clientY);
+  });
+  document.addEventListener('pointerdown', (e) => { if(sysMenuOf(e.target)) itGrpHoldStart(e, document); });
+  document.addEventListener('pointermove', itGrpHoldMove, {passive: true});
+  for(const t of ['pointerup', 'pointercancel']) document.addEventListener(t, itGrpHoldEnd);
+  // the finger that ends a hold presses nothing, whatever lies under it now (LESSON #167)
+  document.addEventListener('touchend', (e) => { const k = itGrpHold.eat; if(k && k.sys && Date.now() <= k.until){ itGrpHold.eat = null; e.preventDefault(); } }, {passive: false});
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button[data-sys-go]'); if(b) sysShow(Number(b.dataset.sysGo)); });
+}
+// ---- the list
+function fvBtnHtml(id, inTip){ return `<button type="button"${itRpRoleHtml(inTip)} class="it-rp-av" data-fv-t="${Number(id)}">${escapeHtml(fvTxt(id))}</button>`; }   // Intel's menu and a phone's tooltip
+function fvOpenHtml(k){ return `<button type="button" class="fv-b" data-fv-btn="${escapeHtml(k)}" aria-expanded="false" title="Favorites" aria-label="Favorites">${FV_STAR}</button>`; }
+function fvAbout(id){
+  if(whIsJ(id)) return [whClsName(whCls(id)), sysShowable(id) ? '' : 'not on map'];
+  const g = itGraphGet(), i = g.at.get(id), you = itMapYou(), d = i !== undefined && you >= 0 && itm.D && (fv.box.k === 'it' || g.ids[you] === whS.last) ? itm.D[i] : -1;   // jumps only while they are counted from where you are
+  return [sysRegion(id), d === 0 ? 'you' : d > 0 ? `${d} j` : ''];
+}
+function fvTagHtml(id){ const t = whIsJ(id) && sysShowable(id) ? whMk(id).tag : ''; return t ? `<span class="it-gtag gt">${escapeHtml(t)}</span>` : ''; }
+function fvNoteHtml(n){ return n ? `<span class="fv-n">${escapeHtml(n)}</span>` : ''; }
+function fvRowHtml(f){
+  const id = f.id, off = whIsJ(id) && !sysShowable(id), gone = fv.gone.has(id), nm = whName(id);
+  if(fv.edit === id) return `<form class="fv-r fv-f" data-fv-form="${Number(id)}" autocomplete="off"><b>${whNameHtml(id)}</b><input type="text" maxlength="${FV_NOTE}" value="${escapeHtml(f.n)}" placeholder="Note, e.g. their C5 home" aria-label="${escapeHtml(`Note for ${nm}`)}" spellcheck="false"><button type="submit">Save</button></form>`;
+  return `<div class="${escapeHtml(`fv-r${off ? ' off' : ''}${gone ? ' gone' : ''}`)}" data-fv-r="${Number(id)}"><button type="button" class="fv-go" data-fv-go="${Number(id)}" aria-disabled="${escapeHtml(String(off))}" title="${escapeHtml(sysGoTxt(id, nm))}">`
+    + `<span class="fv-l"><b>${whNameHtml(id)}</b>${fvTagHtml(id)}<span class="d">${escapeHtml(fvAbout(id).filter(Boolean).join(' · '))}</span></span>${fvNoteHtml(f.n)}</button>`
+    + `<button type="button" class="sh-ico" data-fv-ed="${Number(id)}" title="${escapeHtml(f.n ? 'Edit the note' : 'Add a note')}" aria-label="${escapeHtml(`${f.n ? 'Edit' : 'Add'} the note for ${nm}`)}">${FV_PEN}</button>`
+    + `<button type="button" class="sh-ico fv-s" data-fv-st="${Number(id)}" aria-pressed="${escapeHtml(String(!gone))}" title="${escapeHtml(gone ? 'Put it back' : 'Remove from Favorites')}" aria-label="${escapeHtml(`${nm}: favorite`)}">${fvStarHtml(!gone)}</button></div>`;
+}
+function fvStarHtml(on){ return on ? FV_STAR_ON : FV_STAR; }
+function fvRowsHtml(L){ return L.map(fvRowHtml).join(''); }
+function fvGroupHtml(t, L){ return L.length ? `<div class="fv-g">${escapeHtml(t)} <span>${Number(L.length)}</span></div>${fvRowsHtml(L)}` : ''; }
+function fvEmptyHtml(){ const how = !itMapPhone() ? 'Right-click a system on either map' : fv.box.k === 'wh' ? 'Press and hold a system on the map' : 'Press a system on the map'; return fv.list.length ? '' : `<div class="fv-e">${escapeHtml(`No favorites yet. ${how}, then Add to Favorites.`)}</div>`; }
+function fvHtml(){
+  const by = (a, b) => whName(a.id).localeCompare(whName(b.id), 'en', {numeric: true}), S = [...fv.list].sort(by);
+  return `<h3>Favorites</h3><div class="fv-list">${fvGroupHtml('K-space', S.filter(f => !whIsJ(f.id)))}${fvGroupHtml('J-space', S.filter(f => whIsJ(f.id)))}${fvEmptyHtml()}</div>`;
+}
+function fvPaint(sel){   // written only when it changes, and never under a note being typed; sel: the control that takes the focus
+  const B = fv.box; if(!B) return;
+  if(sel === undefined && fv.edit) return;
+  const h = fvHtml(), a = document.activeElement, q = sel || (B.el.contains(a) ? fvHook(a) : ''), L = B.el.querySelector('.fv-list'), t = L ? L.scrollTop : 0;
+  if(h !== fv.key){ fv.key = h; B.el.innerHTML = fvHtml(); B.el.querySelector('.fv-list').scrollTop = t; }
+  const f = q && B.el.querySelector(q); if(!f) return;
+  f.focus({preventScroll: true}); if(!f.matches('.fv-f input')) return;
+  f.select(); const l = B.el.querySelector('.fv-list'), r = f.closest('.fv-f'), end = r.offsetTop + r.offsetHeight; if(end > l.scrollTop + l.clientHeight) l.scrollTop = end - l.clientHeight;
+}
+function fvHook(b){ for(const k of ['go', 'ed', 'st']){ const v = b.getAttribute(`data-fv-${k}`); if(v) return `[data-fv-${k}="${Number(v)}"]`; } return ''; }
+function fvShut(back){
+  const B = fv.box; if(!B) return;
+  fvNoteKeep(); fv.list = fvKept(); fv.gone.clear(); fv.edit = 0; fv.box = null; fv.key = '';
+  B.el.remove(); document.removeEventListener('pointerdown', B.out, true); document.removeEventListener('keydown', B.esc, true); B.btn.setAttribute('aria-expanded', 'false');
+  if(back) B.btn.focus({preventScroll: true});
+}
+function fvPress(k){ if(fv.box) fvShut(true); else fvOpen(k); }
+function fvOpen(k){
+  const host = k === 'wh' ? whS.el.querySelector('.wh-box') : itm.box, btn = host.querySelector('.fv-b'), el = document.createElement('div');
+  if(whS && whS.el){ whPopClose(); whMenuClose(false); whHereClose(); } itRpMenuClose(false); if(itm.tip) itMapTip(-1);
+  el.className = k === 'wh' ? 'fv-pop fv-wh' : 'fv-pop fv-it'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Favorites'); el.tabIndex = -1; host.appendChild(el);
+  fv.box = {k, el, btn, out: (e) => { if(!el.contains(e.target) && !btn.contains(e.target) && !(e.target.closest && e.target.closest('.it-rp-menu'))) fvShut(); },   // its menu is in <body> or the map's box (LESSON #188)
+    esc: (e) => {   // on the document, before a menu closes itself: Escape shuts only the menu; after a pick there the focus is on the page, not in the list
+      const a = document.activeElement; if(e.key !== 'Escape' || itRp.menu || ctxMenu || (a && a !== document.body && !el.contains(a))) return;
+      e.preventDefault(); e.stopPropagation(); if(fv.edit) fvEditEnd(); else fvShut(true);
+    }};
+  document.addEventListener('pointerdown', fv.box.out, true); document.addEventListener('keydown', fv.box.esc, true); btn.setAttribute('aria-expanded', 'true');
+  el.addEventListener('click', (e) => {
+    const q = (s) => e.target.closest(s), go = q('[data-fv-go]'), st = q('[data-fv-st]'), ed = q('[data-fv-ed]');
+    if(st){ fvToggle(Number(st.dataset.fvSt)); fvPaint(`[data-fv-st="${Number(st.dataset.fvSt)}"]`); }
+    else if(ed){ fvNoteKeep(); fv.edit = Number(ed.dataset.fvEd); fvPaint('.fv-f input'); }
+    else if(go) sysShow(Number(go.dataset.fvGo));
+  });
+  el.addEventListener('submit', (e) => { e.preventDefault(); const id = fv.edit; fvNoteKeep(); fv.edit = id; fvEditEnd(); });
+  fvPaint(null); (el.querySelector('button') || el).focus({preventScroll: true});
+  if(!it.names) itLoadNames().then(() => fvPaint(), () => {});   // the names, once they're here
+}
+function fvNoteKeep(){   // the note being typed is kept, by Enter, Save or a press anywhere else; only Escape drops it
+  const i = fv.edit && fv.box && fv.box.el.querySelector('.fv-f input'), f = i && fv.list.find(x => x.id === fv.edit); fv.edit = 0;
+  if(f && f.n !== fvNoteOf(i.value)){ f.n = fvNoteOf(i.value); fvSave(); }
+}
+function fvEditEnd(){ const id = fv.edit; fv.edit = 0; fvPaint(`[data-fv-ed="${Number(id)}"]`); }
+fvRead();
+if(typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('storage', (e) => { if(e.key === FV_KEY){ fvRead(); if(fv.edit && !fv.list.some(f => f.id === fv.edit)) fv.edit = 0; fvPaint(); } });   // another tab changed it
+if(typeof document !== 'undefined' && typeof document.addEventListener === 'function') sysMenuBind();
+// ==== FAVORITES END ====
 // 064: the map search's suggestion list, for any box that suggests systems (the map's search, System Analyzer ⚙ → Typed): a combobox over a
 // .it-rp-search list (arrows, Enter, Escape, a press). o.opts() gives the ids (null: nothing typed, the list shut), o.rowHtml(id) a row's inside (built, escaped),
 // o.pick(id) what a pick does, o.key(e) any other key, o.idp the options' id prefix (unique on the page).
@@ -36273,7 +36504,8 @@ function sysComboBind(inp, ul, o){
     else if(e.key === 'Escape' && !ul.hidden){ close(); e.preventDefault(); e.stopPropagation(); }
     else if(o.key) o.key(e);
   });
-  ul.addEventListener('mousedown', (e) => { const li = e.target.closest('[data-sys-pick]'); if(li){ e.preventDefault(); pick(Number(li.dataset.sysPick)); } });
+  ul.addEventListener('mousedown', (e) => { if(e.button !== 0 || e.ctrlKey){ e.preventDefault(); return; }   // 139 (R5): only the main button picks (a Mac's Ctrl+click is its right-click)
+    const li = e.target.closest('[data-sys-pick]'); if(li){ e.preventDefault(); pick(Number(li.dataset.sysPick)); } });
 }
 // build queue 066 (the owner; the shorthands box is left out): the boxes where one system is typed and
 // added (Intel's Wormholes list and Routes → Avoid; the Wormholes tab's + Add, "Add a system here" and Routes → Pin) are a .sys-cb: the box and
@@ -36363,6 +36595,8 @@ function itRpBind(el){
     if(av){ e.preventDefault(); const inBox = !!av.closest('[data-it-rp-box]'); itRpAvoid(Number(av.dataset.itRpAv)); if(inBox){ const b = document.querySelector('[data-it-rp-box] [data-it-rp-av]') || document.querySelector('[data-it-rp-box] input[name=sys]'); if(b) b.focus({preventScroll: true}); } return; }
     const ho = e.target.closest && e.target.closest('[data-it-ho]');
     if(ho){ e.preventDefault(); if(!ho.disabled) itHoAct(ho.dataset.itHo, Number(ho.dataset.itHoId)); return; }   // 071: Home's items
+    const fa = e.target.closest && e.target.closest('[data-fv-t]');   // 139: Favorites' item; a phone's tooltip says the new state
+    if(fa){ e.preventDefault(); const id = Number(fa.dataset.fvT), tip = !!(itm.tip && itm.tip.contains(fa)) && itm.tipAt; itRpMenuClose(false); fvToggle(id); if(tip) itMapTip(...tip); return; }
   });
   el.addEventListener('keydown', (e) => { itRpMenuKey(e); }, true);   // before the card's own Escape
 }
@@ -36409,6 +36643,7 @@ function itMapBind(){
   cv.addEventListener('touchend', (e) => { if(e.touches.length < 2) itm.pinch = null; if(!e.touches.length) setTimeout(() => { itm.justDragged = false; }, 350); });
   el.addEventListener('keydown', (e) => { if(e.key === 'Escape' && itm.el.querySelector('.it-map-fb.open')){ e.stopPropagation(); itMapFbarOpen(false); itm.el.querySelector('.it-map-fcur').focus(); } });
   el.addEventListener('click', (e) => {
+    { const fb = e.target.closest('[data-fv-btn]'); if(fb){ fvPress('it'); return; } }   // 139
     if(e.target.closest('[data-it-whl]')){ itWhListOpen(!itWhListShown()); return; }   // build queue 040: the wormhole list
     if(e.target.closest('[data-it-sovl]')){ sovOpen(!sovShown()); return; }   // build queue 053: the Sov upgrades panel
     { const mp = e.target.closest('[data-it-mpn]'); if(mp){ itMpOpen(itMpShown() && itMp.k === mp.dataset.itMpn ? '' : mp.dataset.itMpn, true, itOffNeed(mp.dataset.itMpn)); return; } }   // 058: Security range's or Within N jumps' settings
@@ -37377,7 +37612,7 @@ function whSeen(id, t, docked, who, cut){
   const hm = off ? '' : whHomeOne(); if(hm) whMsg(hm, true);   // 063: two Homes saved before: settled once where you are is known
   const kind = j ? 'j' : 'k', was = S.kind; S.kind = kind;
   if(was !== null && was !== kind) whSpace(kind);
-  whMark(); whPaint();
+  whMark(); whPaint(); itHereSync();
 }
 // D2: entering J-space switches to Wormholes only from the Intel tab (other tabs aren't interrupted: the button gets the mark); leaving to k-space
 // while on the Wormholes tab goes back to Intel; the first reading after a load never switches
@@ -37460,7 +37695,7 @@ function whShellHtml(){
 }
 function whAddSelHtml(k){ return `<select name="${escapeHtml(k)}" aria-label="${escapeHtml(k[0].toUpperCase() + k.slice(1) + ' (optional)')}">${itWhOptHtml(k)}</select>`; }
 function whRailHtml(){   // 056: one map control per working panel at the map's top left (hidden until the map has a system, the owner), its panel beside it: a view, not a dialog
-  return `<div class="it-map-rail wh-rail" role="toolbar" aria-label="Map panels" hidden><button type="button" data-wh-rp="sum" aria-controls="whPnSum" aria-pressed="false" title="System (press to show the panel)" aria-label="System (press to show the panel)">${WH_SYS_ICON}</button>`
+  return `<div class="it-map-rail wh-rail" role="toolbar" aria-label="Map panels">${fvOpenHtml('wh')}<button type="button" data-wh-rp="sum" aria-controls="whPnSum" aria-pressed="false" title="System (press to show the panel)" aria-label="System (press to show the panel)">${WH_SYS_ICON}</button>`
     + `<button type="button" data-wh-rp="rt" aria-controls="whPnRt" aria-pressed="false" title="Routes (press to show the panel)" aria-label="Routes (press to show the panel)">${WH_RT_ICON}</button></div>`   // 062 (R7)
     + `<section class="wh-pnl" id="whPnSum" aria-label="System" hidden><h3>System</h3><div class="wh-pnb" data-pnb="sum"></div></section>`
     + `<section class="wh-pnl" id="whPnRt" aria-label="Routes" hidden><h3>Routes</h3><div class="wh-pnb" data-pnb="rt"></div></section>`;
@@ -37617,7 +37852,9 @@ function whCenter(n){ const M = whS.M, p = M.P.get(n), v = whFree(); if(!p) retu
 function whInView(n){ const M = whS.M, p = M.P.get(n), v = whFree(); if(!p) return true; const x = (p.x - M.cam.x) * M.cam.s, y = (p.y - M.cam.y) * M.cam.s; return x >= v.l && y >= v.t && x + WH_NW * M.cam.s <= v.r && y + WH_NH * M.cam.s <= v.b; }
 // drawn only when what it shows changed (LESSON #120: the key compared) and only while the tab is in front
 function whPaint(force){
-  const S = whS; if(!S || !S.el || !S.el.offsetParent || (sh && sh.swap)) return;
+  const S = whS; if(!S || (sh && sh.swap)) return;
+  sysGoSync();   // 139 (N6): the dossiers' names and Favorites, whatever tab is in front
+  if(!S.el || !S.el.offsetParent) return;
   if(!it.names){ itLoadNames().then(() => whPaint(true)).catch(() => {}); }
   const box = S.el.querySelector('.wh-box'), cv = box.querySelector('canvas'), n = Object.keys(S.st.sys).length, M = S.M;
   shPaintTop(); shMissPaint();   // 090: the map button and who's on, written only when they change; D1a: the context line went
@@ -38513,7 +38750,7 @@ async function whLinkOpen(){
 function whPanels(){
   const S = whS, n = whFocus(); if(!S.el) return;
   const has = Object.keys(S.st.sys).length > 0, on = has && S.open === 'sum', rail = S.el.querySelector('.wh-rail'), pnl = S.el.querySelector('#whPnSum'), btn = rail.querySelector('[data-wh-rp="sum"]');
-  if(rail.hidden === has) rail.hidden = !has;   // 056: no button until the map has a system (the owner)
+  for(const b of rail.querySelectorAll('[data-wh-rp]')) if(b.hidden === has) b.hidden = !has;   // 056: no panel's button until the map has a system (the owner); 139: Favorites' is always there
   if(pnl.hidden === on) pnl.hidden = !on;
   const t = `System${n === null ? '' : ': ' + whName(n)} (press to ${on ? 'hide' : 'show'} the panel)`;   // written only when it changes
   if(btn.title !== t){ btn.title = t; btn.setAttribute('aria-label', t); }
@@ -38638,7 +38875,7 @@ function whMenuHtml(n){
   return `<div class="wh-mh" role="none">${whNameHtml(n)}<button type="button" class="sh-ico" role="menuitem" data-wh-m="copy" title="Copy the name" aria-label="Copy the name">${whLIconHtml('copy')}</button></div><div class="wh-mg" role="group" aria-label="Status">${whMenuStHtml(m)}</div>`
     + `<div class="wh-mtag" role="none"><input type="text" maxlength="${WH_TAG_MAX}" value="${escapeHtml(m.tag || '')}" placeholder="Tag, e.g. A1" aria-label="Tag, up to 8 letters" spellcheck="false" autocomplete="off" data-wh-mtag><button type="button" class="wh-mi" role="menuitem" data-wh-m="tag">Set tag</button></div>${itRpSecHtml(Number(n), false)}`
     + `<button type="button" class="wh-mi" role="menuitem" data-wh-m="lock">${escapeHtml(m.lock ? 'Unlock' : 'Lock (can’t be moved or removed)')}</button>`
-    + `<button type="button" class="wh-mi" role="menuitem" data-wh-m="pin">${escapeHtml(whRtState().pins.includes(Number(n)) ? 'Unpin route' : 'Pin route')}</button><button type="button" class="wh-mi" role="menuitem" data-wh-m="route">Routes from here</button>`   // 062 (R3, R4)
+    + `<button type="button" class="wh-mi" role="menuitem" data-wh-m="pin">${escapeHtml(whRtState().pins.includes(Number(n)) ? 'Unpin route' : 'Pin route')}</button><button type="button" class="wh-mi" role="menuitem" data-wh-m="route">Routes from here</button><button type="button" class="wh-mi" role="menuitem" data-wh-m="fav">${escapeHtml(fvTxt(Number(n)))}</button>`   // 062 (R3, R4)
     + `<button type="button" class="wh-mi" role="menuitem" data-wh-m="sysd">${escapeHtml(`Open in the ${cardName('sysan')}`)}</button>${whMenuRmHtml(n, m)}`;
 }
 function whMenuOpen(n, x, y){
@@ -38652,7 +38889,11 @@ function whMenuOpen(n, x, y){
 }
 // both menus inside the map and on the screen (LESSON #46): no taller than the room there (it scrolls), moved up to fit. 065a (the owner): placed again whenever its content changes (whMenuReplace), from where it was opened, and the question scrolled into view
 function whMenuPlace(m, x, y){
-  const bx = whS.el.querySelector('.wh-box'), br = bx.getBoundingClientRect(), bh = Math.min(bx.clientHeight, innerHeight - br.top - 8);
+  const bx = whS.el.querySelector('.wh-box'), br = bx.getBoundingClientRect(), bh = Math.min(bx.clientHeight, innerHeight - br.top - 8), sd = whS.lnMenu ? m.dataset.side : '';
+  if(sd){   // 139: a connection's menu at a side of the map (whLnSide)
+    const t = Math.max(4, whS.el.querySelector('.wh-ctl').getBoundingClientRect().bottom - br.top + 6); m.dataset.ax = String(Math.round(x)); m.dataset.ay = String(Math.round(y));
+    m.style.maxHeight = Math.max(80, bh - t - 4) + 'px'; m.style.top = t + 'px'; m.style.left = (sd === 'l' ? whFree().l + 8 : sd === 'o' ? 8 : bx.clientWidth - m.offsetWidth - 8) + 'px'; return;
+  }
   m.style.maxHeight = Math.max(80, bh - 8) + 'px'; m.dataset.ax = String(Math.round(x)); m.dataset.ay = String(Math.round(y));
   m.style.left = Math.max(4, Math.min(x, bx.clientWidth - m.offsetWidth - 4)) + 'px'; m.style.top = Math.max(4, Math.min(y, bh - m.offsetHeight - 4)) + 'px';
 }
@@ -38768,11 +39009,18 @@ function whLnMenuHtml(l){
     + `<button type="button" class="wh-mi" role="menuitemcheckbox" aria-checked="${escapeHtml(String(!!l.dr))}" data-wh-ln="dr" aria-disabled="${escapeHtml(String(ro))}"><i class="wh-sw" aria-hidden="true"></i>Drifter hole</button>`
     + `<button type="button" class="wh-mi wh-mdel" role="menuitem" data-wh-ln="rm" aria-disabled="${escapeHtml(String(ro))}">Remove the connection</button>`;
 }
+// 139 (the owner): against the map's right edge, under the toolbar, so the chain and its warnings stay in view; at the left (beside an open panel) when
+// the connection's own gauge would be under it there, over the panel when it would be under it there too (a map under about 680 px wide has no clear side for one in its middle). A phone: where it was pressed, as it fills the map
+function whLnSide(l, m){
+  const box = whS.el.querySelector('.wh-box'), W = box.clientWidth, w = m.offsetWidth + WH_LN_CLEAR, M = whS.M, g = M && M.cam && M.gauges ? M.gauges.find(q => q.l === l) : null; if(W < 600) return '';
+  const x = g ? (g.q.x - M.cam.x) * M.cam.s : 0; return x <= W - w ? 'r' : x > whFree().l + w ? 'l' : 'o';
+}
+const WH_LN_CLEAR = 44;   // px kept clear round the gauge: its stranded sign too
 function whLnMenuOpen(l, x, y){
   const S = whS; whHereClose(); whPopClose(); whMenuClose(false);
   const m = S.el.querySelector('.wh-smenu'); S.lnMenu = whLinkKey(l.a, l.b);
   m.innerHTML = whLnMenuHtml(l); m.classList.add('wh-lnm'); m.setAttribute('aria-label', `Connection ${whName(l.a)} to ${whName(l.b)}: type, life, mass, size`); m.hidden = false; m.scrollTop = 0;
-  whStrSync(); whMenuPlace(m, x, y); S.drawKey = ''; whPaint(true);
+  whStrSync(); m.dataset.side = whLnSide(l, m); whMenuPlace(m, x, y); S.drawKey = ''; whPaint(true);
   const f = m.querySelector('.dmg-seg [aria-pressed="true"]') || m.querySelector('.dmg-seg button'); if(f) f.focus({preventScroll: true});
 }
 function whLnAct(act, btn){
@@ -38810,6 +39058,7 @@ function whMenuAct(act){
   const [k, v] = act.split(':'), nm = whName(n), m = S.mk[n] || (S.mk[n] = {});
   if(k === 'copy'){ whCopyName(n); return; }
   if(k === 'sysd'){ whMenuClose(false); sdOpen(n); return; }
+  if(k === 'fav'){ whMenuClose(true); const on = !fvHas(n); if(fvToggle(n)) whMsg(`${nm} ${on ? 'added to' : 'removed from'} Favorites.`); return; }   // 139 (F1)
   if(k === 'pin' || k === 'route'){ const R = whRtState(); whMenuClose(false); if(k === 'pin') whRtPin(n); else { R.from = n; R.key = ''; } R.msg = ''; whPnSet('rt'); return; }   // 062: both open Routes
   if(k === 'del'){   // 059 (P20): asks first, in the menu; a locked system keeps its refusal with no question
     if(m.lock){ whMsg(WH_LOCKED(nm)); return; }
@@ -38967,7 +39216,7 @@ function whStrState(l, menu){   // D7, D8: the sign's colour (v: hm-v-risky, hm-
   const r = off ? null : whStrWork(l, ref, P), n = r ? r.cut.length : 0, x = {key, r, ref, mine, n: r ? String(n) : '?', v: '', t: '', s: '', q: mine.on.length && r ? `${mine.on.length} of yours not tracked` : ''};
   if(!r){ x.t = 'Can’t check'; x.s = off ? 'The map is offline' : 'The map isn’t ready yet'; }
   else if(!n) x.t = 'Nobody known would be stranded';
-  else { x.v = hi ? 'hm-v-risky' : 'hm-v-slow'; const g = r.cut.filter(p => p.gate).map(p => p.jumps), j = Math.min(...g); x.t = !hi ? (g.length ? 'Stranded, except via k-space' : 'Stranded if this closes') : run ? 'Stranded if this jump closes it' : 'Stranded if it closes, and it’s under 10%'; x.s = (g.length ? `${j}${Math.max(...g) > j ? '+' : ''} jumps home${hi ? ' via k-space' : ''} · ` : '') + shNames(r.cut.map(p => ({name: (p.name || 'a pilot') + (p.me ? ' (you)' : '')}))); }
+  else { x.v = hi ? 'hm-v-risky' : 'hm-v-slow'; const g = r.cut.filter(p => p.gate).map(p => p.jumps), j = Math.min(...g); x.t = !hi ? (g.length ? 'Stranded, except via k-space' : 'Stranded if this closes') : run ? 'Stranded if this jump closes it' : 'Stranded if it closes, and it’s under 10%'; x.s = (g.length ? `${j}${Math.max(...g) > j ? '+' : ''} jump${Math.max(...g) > 1 ? 's' : ''} home${hi ? ' via k-space' : ''} · ` : '') + shNames(r.cut.map(p => ({name: (p.name || 'a pilot') + (p.me ? ' (you)' : '')}))); }
   return (S.strC = x);
 }
 const WH_STR_PIL = '<svg viewBox="0 0 12 12" width="26" height="26" aria-hidden="true" fill="currentColor"><circle cx="6" cy="3.4" r="2.5"/><path d="M1.2 11.2a4.9 4.9 0 0 1 9.6 0z"/></svg>';
@@ -42477,6 +42726,7 @@ shCharsWire();
 function whWire(el){
   el.addEventListener('click', (ev) => {
     if(shClick(ev)) return;   // 090: the shared maps' controls
+    if(ev.target.closest('[data-fv-btn]')){ fvPress('wh'); return; }   // 139
     if(itRpClick(ev)) return;   // 137: sending a destination, and its note
     const b = ev.target.closest('button');
     if(!b){
@@ -42579,7 +42829,7 @@ function whWire(el){
   document.addEventListener('keydown', (ev) => {
     if((ev.key !== 'Delete' && ev.key !== 'Backspace') || ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat || !whS.el || !whS.el.offsetParent) return;
     const a = document.activeElement, box = whS.el.querySelector('.wh-box');
-    if(!box || !a || !box.contains(a) || a.matches('input, textarea, select, [contenteditable], [contenteditable] *') || a.closest('.wh-menu, .wh-pop, .wh-pnl')) return;
+    if(!box || !a || !box.contains(a) || a.matches('input, textarea, select, [contenteditable], [contenteditable] *') || a.closest('.wh-menu, .wh-pop, .wh-pnl, .fv-pop')) return;
     if(whDelKey()) ev.preventDefault();
   });
   whWireKeys(el);
@@ -42595,7 +42845,7 @@ function whWire(el){
 // from anywhere else; Ctrl+A and Ctrl+C only in the System panel's lists (#whPnSum: the Mass panel's Saved runs reuse .wh-sec); Ctrl+Z undoes the
 // last paste. Cmd on a Mac through metaKey.
 const WH_KEY_FIELD = 'input:not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable], [contenteditable] *';
-function whKeyOff(t){ return !whS.el || !whS.el.offsetParent || !!(t && t.closest && (t.matches(WH_KEY_FIELD) || t.closest('[role=dialog], [role=menu], .ctx-menu, .wh-menu'))); }
+function whKeyOff(t){ return !whS.el || !whS.el.offsetParent || !!(t && t.closest && (t.matches(WH_KEY_FIELD) || t.closest('[role=dialog], [role=menu], .ctx-menu, .wh-menu, .fv-pop'))); }
 function whKeyList(t){   // 'sg', 'cn' or null: the System panel's list the focus is in
   const r = t && t.closest ? t.closest('#whPnSum .wh-sec, #whPnSum .wh-cnw') : null, g = r && r.querySelector('.wh-lt, [data-wh-sgdrop]');
   return !g ? null : g.matches('[data-wh-sgdrop], .sg') ? 'sg' : g.classList.contains('cn') ? 'cn' : null;
@@ -42768,6 +43018,7 @@ function tmInit(){
 // a switch of tab: the mark, the More row, the tab's own draw and location reads
 function whOnSwitch(tab){
   if(!whReady) return;   // a switch at start-up, before this part of the script has run
+  fvShut();
   whMark(); tmLayout(); whLocArm(); chTrkPump();   // 110: what EVE is asked follows the tab in front, at once
   if(tab === 'wh'){ whMake(); whS.drawKey = ''; whS.pn = {}; whPaint(true); }
 }

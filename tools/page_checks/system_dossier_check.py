@@ -111,12 +111,21 @@ def main_walk(b, html, w):
     ok('a fight row opens by a press', E("() => { document.querySelector('#groupDossier div.gd-frow').click(); return document.querySelectorAll('#groupDossier .pd-kills').length === 1; }"))
     ok('and closes', E("() => { document.querySelector('#groupDossier div.gd-frow').click(); return !document.querySelector('#groupDossier .pd-kills'); }"))
     ok("the row's arrow is a button that opens it from the keys", E("() => { const a = document.querySelector('#groupDossier .pd-rh button[data-gd-f]'); if(!a) return false; a.focus(); a.click(); const o = !!document.querySelector('#groupDossier .pd-kills'); document.querySelector('#groupDossier .pd-rh button[data-gd-f]').click(); return o; }"))
-    E("() => document.querySelector('#gdStrip [data-sd-open]').click()"); g.wait_for_timeout(900); ok('a usual system opens its dossier', E(f"() => TL.front === 'dscan' && sd.id === {D['target']}"))
+    # 139 (N1 to N4): a usual system's name shows it on its map; off the map in front it has only its menu, which opens its dossier
+    NM = '#gdStrip [data-sys-go]'; on = lambda i, v: E("([id, v]) => { if(v) whAddSys(id, Date.now()); else whRemoveSys(id); whSave(); whPaint(); }", [i, v]); T = D['target']
+    on(T, True); E("(s) => document.querySelector(s).click()", NM); g.wait_for_timeout(500); ok("a usual system's name, on the map: Wormholes on it, no panel", E("(id) => TL.front === 'wh' && whFocus() === id && !document.querySelector('.wh-pnl:not([hidden])')", T))
+    E("() => switchTab('group')"); ok('the dossier is as it was left', E("() => gd.g.id === 98310001 && !!gd.d && !!document.querySelector('#gdStrip [data-sys-go]')"))
+    on(T, False); ok('off the map: said so, in place', E("(s) => { const b = document.querySelector(s); return b.getAttribute('aria-disabled') === 'true' && /isn’t on this map/.test(b.title); }", NM)); E("(s) => document.querySelector(s).click()", NM); g.wait_for_timeout(200); ok('and a press does nothing', E("() => TL.front === 'group'"))
+    E("(s) => { const b = document.querySelector(s), r = b.getBoundingClientRect(); b.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: r.left + 5, clientY: r.top + 5})); }", NM); g.wait_for_timeout(200)
+    ok('its menu: the send items, Favorites, the dossier, no Avoid', E("() => { const t = (document.querySelector('.ctx-menu') || {}).textContent || ''; return /Send destination to EVE/.test(t) && /Add to Favorites/.test(t) && /Open in the System Analyzer/.test(t) && !/Avoid/.test(t); }"))
+    E("() => { const b = [...document.querySelectorAll('.ctx-menu button')].pop(); if(b) b.click(); }"); g.wait_for_timeout(900); ok('a usual system opens its dossier from its menu', E("(id) => TL.front === 'dscan' && sd.id === id", T))
     if w >= 600:
-        E("() => switchTab('group')"); E("() => document.querySelector('#groupDossier .gd-where [data-sd-open]').click()"); g.wait_for_timeout(900)
-        ok("a fight row's system opens its dossier, not the row", E("() => TL.front === 'dscan' && gd.open === null"))
+        W = "#groupDossier .gd-where [data-sys-go]"; E("() => switchTab('group')"); sid = E("(s) => Number(document.querySelector(s).dataset.sysGo)", W); E("(s) => document.querySelector(s).click()", W); g.wait_for_timeout(300)
+        ok("a fight row's system off the map: the press is the row's", E("() => TL.front === 'group' && gd.open !== null"))
+        E("() => { gd.open = null; GD_TABS.group.render(); }"); on(sid, True); E("(s) => document.querySelector(s).click()", W); g.wait_for_timeout(400)
+        ok("on the map: it goes there, not the row", E("(id) => TL.front === 'wh' && whFocus() === id && gd.open === null", sid)); on(sid, False)
     else:
-        ok("a phone: the row's system name isn't a link (the opened fight has the button)", E("() => { switchTab('group'); const a = document.querySelector('#groupDossier .gd-where [data-sd-open]'); return !a || getComputedStyle(a).pointerEvents === 'none'; }"))
+        ok("a phone: the row's system name isn't a link (the opened fight has the button)", E("() => { switchTab('group'); const a = document.querySelector('#groupDossier .gd-where [data-sys-go]'); return !a || getComputedStyle(a).pointerEvents === 'none'; }"))
     E("async () => { await gdOpen({kind: 'corporation', id: 98320001, name: 'Mockup Night Hunters'}, null); }"); g.wait_for_timeout(900)
     ok('a corporation with no alliance: one line', E("() => document.querySelectorAll('#gdStrip .gd-orgs .pa-org').length === 1"))
     # Intel: a right-click on a system's name
@@ -278,6 +287,7 @@ def rule_walk(b, html, w):
 
 MUTANTS = [   # (what, from, to, walk, the case that must fail)
     ('the System copy named as the Group Analyzer', "empty: 'tvGroupEmpty'}, card: 'sysdossier', linkOf:", "empty: 'tvGroupEmpty'}, card: 'gdossier', linkOf:", main_walk, 'the Fleet tab names where it came from'),
+    ('a name off the map keeps the row\'s press (139)', "if(t && t.dataset.sysGo && !sysShowable(Number(t.dataset.sysGo))) t = t.closest('div.gd-frow');", '', main_walk, "a fight row's system off the map: the press is the row's"),
     ('3 attackers allowed', 'KE_STR_ATT = 2;', 'KE_STR_ATT = 3;', rule_walk, '3 attackers: not empty'),
     ('61 minutes', 'KE_STR_MS = 60 * 60 * 1000', 'KE_STR_MS = 62 * 60 * 1000', rule_walk, '61 minutes after: not empty'),
     ('another group', ' && [...grp(x.k)].some(g => p.g.has(g))', '', rule_walk, 'another group: not empty'),

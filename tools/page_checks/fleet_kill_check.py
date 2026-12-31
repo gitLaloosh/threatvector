@@ -81,6 +81,8 @@ with sync_playwright() as p:
     VIC = pg.evaluate("() => fk.info.get(fk.victim.id)")
     check(VIC and sub.startswith(f"Chosen from {ORLA}'s Pilot Dossier · killed {VIC} › in a Thanatos (Carrier) · ") and sub.endswith('· 1DQ1-A (Delve) · 8 pilots on the kill, 6 in ships'),
           f'the kill, with the NPC, the capsule and the pilot with no ship left out ({sub!r})')
+    nb = pg.evaluate("(s) => { const b = document.querySelector(s); return b ? [b.tagName, b.getAttribute('aria-disabled'), !b.parentElement.closest('button')] : null; }", '#fleetPanel .fk-sub [data-sys-go]')   # 139 (N1)
+    check(nb == ['BUTTON', 'false', True], f"the head line's system: a button that shows it on Intel's map, inside no other button {nb}")
     R = pg.evaluate(ROWS)
     want = [  # the dossier's pilot first, then DPS (ties in the killmail's order), fit unknown last
         (ORLA, 'Curse', 'on the kill: Acolyte II', 'own|Their own loss 2 d ago: their newest in a Curse', '', f"{pin('Curse'):,}"),

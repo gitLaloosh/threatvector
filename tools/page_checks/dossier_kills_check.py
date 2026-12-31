@@ -163,6 +163,12 @@ with sync_playwright() as p:
         [...document.querySelectorAll('#pdk-{sab} *')].filter(e => {{ const b = e.getBoundingClientRect(); return e.checkVisibility() && b.width && (b.right > innerWidth + 1 || b.left < -1); }}).length,
         k.querySelector('.pdk-v > span:last-child').innerText]; }}""")
     check(L[0] == 3 and L[1] >= 40 and L[2] >= 32 and L[3] <= 390 and L[4] == 0 and W[0]['hm'] in L[5], f'390 px: three lines per kill (time with the pilot), ▶ 40 px and the zK icon 32 px tall, nothing off the page {L}')
+    # 139 (N1): a kill's system shows it on its map, in the narrow row too
+    pg.evaluate("() => { sysShow = (id) => { window.WENT = id; }; }")
+    try: pg.click(f'#pdk-{sab} .pdk[data-pdk] .pdk-m [data-sys-go]', timeout=3000)
+    except Exception: pass
+    r = pg.evaluate(f"() => [window.WENT, Number(document.querySelector('#pdk-{sab} .pdk-m [data-sys-go]')?.dataset.sysGo), document.querySelector('#pdk-{sab} .pdk-m [data-sys-go]')?.getBoundingClientRect().height]")
+    check(r[0] and r[0] == r[1] and r[2] >= 44, f"390 px: a kill's system can be pressed, 44 px tall {r}")
     ctx.close()
     check(not errs, f'no page errors {errs[:3]}')
     b.close()
