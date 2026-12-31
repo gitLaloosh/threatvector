@@ -238,7 +238,7 @@ def cases(b, html, parts=ALL, phone=False):
 MUTANTS = [
     ('EVE sent the whole destination from k-space', "gid = W ? W.end : g.ids[i];", "gid = W ? id : g.ids[i];", ('send',)),
     ('the waypoints start where you are', "legs: send ? send.ids.slice(1) : [],", "legs: send ? send.ids : [],", ('send',)),
-    ('the note always on Intel\'s map', "itRp.at = whTabNow() === 'wh' ? 'wh' : 'it';", "itRp.at = 'it';", ('send',)),
+    ('the note always on Intel\'s map', "fvShut();\n  itRp.at = itRpAtNow();", "itRp.at = 'it';", ('send',)),
     ('Intel\'s menu from the way in', "function itRpTopHtml(inJ, gid, inTip){ return inJ ?", "function itRpTopHtml(inJ, gid, inTip){ return false ?", ('send',)),
     ('Intel\'s own menu through the chain in k-space', "function itRpTopHtml(inJ, gid, inTip){ return inJ ?", "function itRpTopHtml(inJ, gid, inTip){ return true ?", ('send',)),
     ('a send with nothing for EVE', "  if(W ? !W.legs.length : i < 0", "  if(W ? false : i < 0", ('off',)),

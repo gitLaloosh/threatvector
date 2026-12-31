@@ -498,7 +498,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   img-src has `'self'` for them). `logo_check.py`.
 - **Standing icon** (v2026.10.30.4, the owner): one drawing site-wide, `standIcon` / `standMark` (EVE-style: a star for your
   corporation and alliance, + friendly, = neutral, − hostile); never drawn again elsewhere. Beside its own word it is decoration:
-  `standIcon(k, true)` / `SIDE_MARK_BY_WORD` (LESSON #107).
+  `standIcon(k, true)` / `SIDE_MARK_BY_WORD` (LESSON #107). One other star is allowed (139, the owner): Favorites' (`FV_STAR`, an outline or filled in the text's colour).
 - **Links out of the site** (v2026.10.31.3, the owner): a zKillboard link is `zkLinkHtml` (a "zK" icon in cyan, the colour of
   leaving the site), never "zKillboard ↗" text or a hand-written `target="_blank"`; every link that leaves the page asks first
   (`leaveAsk`), with "Don't ask again" per site and "Ask again" under Intel's gear. `outside_links_check.py` counts them.
@@ -749,7 +749,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   Build queue 056 (v2026.11.17.1; roadmap/wormholes-panels-plan.md, mockup `Claude outputs/wormholes_panels_mockup.html`; the owner: "Top left, where
   panels are now", "Only working panels", "Yes, a click opens it", "As you left it", "Sheet beside the rail"): the panels sit behind map controls in a
   rail at the map's top left (`whRailHtml`: `.it-map-rail.wh-rail`, rule A by reuse; under the "you're in" line; hidden while the map is empty, the
-  owner: "A"), one per working panel (System now, the ringed planet `WH_SYS_ICON`; Signatures, Routes and Local add theirs in their parts, one open
+  owner: "A"; Favorites' star, first since 139, always shows), one per working panel (System now, the ringed planet `WH_SYS_ICON`; Signatures, Routes and Local add theirs in their parts, one open
   at a time). System is `section.wh-pnl#whPnSum` (rule B) right of the rail; a phone: a sheet beside it, the overview and the "you're in" line hidden
   while it's open. A view, not a dialog: no close button, no Escape, only its button shuts it. Kept in `tvWhPanels` `{v: 1, open}` (`whPnRead` /
   `whPnSet`; shut the first time and on anything unreadable). A click on the map never opens a panel (137, the owner: "let the user
@@ -877,6 +877,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   long, solid), a Drifter diamond in `--it-wh-drifter`; the tab's tick repaints only when a value now moved (in the draw key). Snapping (section 13): Wormholes
   settings › Map › Snap to the grid (`tvWhSnap`, on unless a stored `false` since 141, `whSnapOn`): a drag's grabbed box's top-left steps on `WH_GRID` (24), the group by the same
   amount, Alt moves freely; while on, the tree uses `WH_SP_GRID` (`whSp`) and rounds its places (`whGridPt`). `wormhole_lines_check.py`.
+  Since 139 it opens against the map's right edge under the toolbar (the owner: "aligned right so you can see more of the map and the warnings"), at the left when the
+  connection's own gauge would be under it (`whLnSide`), on a phone where it was pressed.
   Build queue 141 (v2026.12.30.2; roadmap/conn-type-picker-plan.md, mockup `Claude outputs/connection_menu_mockup.html`; the owner: "set the type of a
   connection with a click ... no drop down"): this menu is the one place a connection is edited (the list's pencil opens it, `whLnMenuBy`). A block a side
   (`whLnTysHtml`, `whTyOut`: the codes that can be there and lead to the other side's kind), one press sets both (`whLnTy`), and its ID box (`whLnSig`: only a
@@ -1033,6 +1035,14 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   entries; `itMapKey` carries it. A phone's top row holds only + − ⤢ ⌂ ⌖: the bridge lines button and
   Hide all routes (an icon, `IT_CLR_ICON`) go down the rail's column (the owner at the review: "go with your suggestion"; LESSON #179); a wide
   map's Hide all routes moves over for the house. `intel_home_check.py`.
+- **Favorites, and a system's name anywhere** (v2026.12.30.4, build queue 139; roadmap/favorites-plan.md, mockup `Claude outputs/favorites_mockup.html`; the owner: "right
+  click should allow me to send route", "left click focus on that system in the k-space map ... and the wormholes map if it's a j-space system"): one list on both maps
+  (`fv`, `fvOpen`; localStorage `tvFavs` `{v: 1, list: [{id, n}]}`, at most `FV_MAX`), never sent or shared. **A system's name outside the maps is `sysGoHtml`** (the
+  dossiers, the shared killmail's line, the Fleet tab): a press is `sysShow(id)` (k-space Intel, J-space Wormholes, only on the map in front: `sysShowable`; else
+  `aria-disabled`, still focusable), a right-click, hold or menu key its menu, `sysMenu` (`ctxMenuOpen` with `way` and `items` together). `sysGoSync` (from `whPaint`, whatever
+  tab is in front) keeps the names already drawn right. **Such a menu sends only from where you are now** (`itHereWhy`): Intel's Local log or an EVE reading under a minute old;
+  else the one reader is asked while the menu is open (`itHere.on`, `chTrkMapTab`), the send items off meanwhile, and off with the reason when nothing can say. The note of
+  a send from a tab with no map is at the foot of the window (`itRp.at` 'pg'). Suggestion lists pick on the main button only. `favorites_check.py`.
 - **Kills and losses in the system** (v2026.11.02.3, Project doc roadmap/system-activity-plan.md): one zKillboard request per
   system an hour (`/kills/systemID/<id>/pastSeconds/259200/`), then killmails from ESI newest first to the window or
   `SA_ACT_KM_MAX` (300). The system: an Intel Assess's, else ⚙ (`saSet`, localStorage dscanSaSet): your location (`saMySys`: in a wormhole the hole itself, build queue 084, D3; Intel has

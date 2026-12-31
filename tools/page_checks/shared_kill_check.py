@@ -97,6 +97,8 @@ with sync_playwright() as p:
           f"the date and system, the zKillboard link, \"See Test Pilot's Loki losses\", the status line ({h['when']!r}, {h['status']!r})")
     check(st == base and st['dps'], f'Firepower equals the same loss in the normal analysis ({st} vs {base})')
     check(h['hash'] == f'#kill=9100001/{H[9100001]}', f'the address keeps the link ({h["hash"]})')
+    r = pg.evaluate("() => { const b = document.querySelector('#lastKillInfo .km-when [data-sys-go]'), s0 = sysShow; let went = 0; sysShow = (id) => { went = id; }; if(b) b.click(); sysShow = s0; if(b) b.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: 60, clientY: 60})); const m = document.querySelector('.ctx-menu .it-rp-mh'), t = m && m.textContent.trim(); ctxMenuClose(false); return [went, t]; }")
+    check(r[0] == 30000142 and r[1] == 'Jita', f"139 (N1): the line's system shows it on its map, a right-click opens its menu {r}")
     pg.click('#refreshLossesBtn'); wait_idle(pg)
     h2 = pg.evaluate(HEAD)
     check(h2['tabs'] == 1 and h2['tag'] and pg.evaluate(STATS) == base, 'Refresh losses draws the shared loss again')

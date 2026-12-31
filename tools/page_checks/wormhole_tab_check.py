@@ -116,7 +116,7 @@ def cases(b, html, parts=('table', 'path', 'loc', 'panel', 'add', 'map', 'phone'
         if a0 != 0 or a1 < 1: out.append(f'D19: EVE location read only while the tab is in front with Intel off: {a0} on another tab, {a1} on Wormholes')
     pg.click('#tabBtnWh'); pg.wait_for_timeout(300)
     if 'panel' in parts:
-        rp = pg.evaluate("() => [[...document.querySelectorAll('.wh-rail button')].map(b => b.dataset.whRp), document.querySelectorAll('.wh-pn, .wh-pnh, .wh-panels').length]")
+        rp = pg.evaluate("() => [[...document.querySelectorAll('.wh-rail [data-wh-rp]')].map(b => b.dataset.whRp), document.querySelectorAll('.wh-pn, .wh-pnh, .wh-panels').length]")
         if rp != [['sum', 'rt'], 0]: out.append(f'056: the rail\'s buttons (System; Routes since 062), and no stacked sections: {rp}')
         pg.click('.wh-rail [data-wh-rp="sum"]'); pg.wait_for_timeout(150)   # 056: Playwright fills only visible fields
         if not pg.evaluate("!!document.getElementById('whPnSum').offsetParent"): out.append('056: the rail button opens System')
