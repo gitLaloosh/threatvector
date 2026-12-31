@@ -131,7 +131,7 @@ def cases(b, html, parts=('add', 'merge', 'skip', 'setting', 'end', 'reload', 'o
 
 MUTANTS = [
     ('a replace in place of a merge', "  const n = old ? {...old} : {id: k, t, who: '', drifter: false, src: 'you', sigs: []};", "  const n = {id: k, t, who: '', drifter: false, src: 'you', sigs: []};", ('merge',)),
-    ('docked arrivals added', "if(prev !== null && (j || jp) && !docked){", "if(prev !== null && (j || jp)){", ('skip',)),
+    ('docked arrivals added', "if(prev !== null && (j || jp || kk) && !docked){", "if(prev !== null && (j || jp || kk)){", ('skip',)),
     ('the switch ignored', "if(!st.auto || !(t >= now", "if(!(t >= now", ('setting',)),
     ('off by default', "keepH: 24, auto: true};", "keepH: 24, auto: false};", ('setting',)),
     ('the exit not added', "if(j !== jp) itWhJumpAdd(", "if(j && !jp) itWhJumpAdd(", ('add',)),

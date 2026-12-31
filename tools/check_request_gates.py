@@ -18,6 +18,7 @@ Rules checked in index.html and browser-extension/*.js:
     checks the stop (itR2Stopped) and the tripwire before its fetch, and stops for an hour on 429; itKillTurn spaces
     starts by Date.now() and waits through itSleep, a worker's timer; at most IT_R2_PER_S (5) a second, a third of the
     limit (zKillboard's developer, 2026-06-04: the limit may be cut further if abuse continues);
+  * api.eve-scout.com is reached only by evsFetch (build queue 138), called only from evsAsk, which keeps 5 minutes between asks;
   * nothing else on the page names the zKillboard hosts in a request (XMLHttpRequest, sendBeacon, EventSource, a
     WebSocket, or a fetch whose address isn't in the list);
   * no batch of timers staggers zKillboard requests (setTimeout(..., i * ...) next to itKillGet / zkbFetch).
@@ -52,6 +53,7 @@ SITES = {
     'esiFetch': 'esi',   # v2026.11.04.4: the one fetch() to ESI; its callers are ESI_SITES
     'ssoFetch': 'sso',   # v2026.11.08.1 (build queue 024): the one fetch() to CCP's login; its callers are SSO_SITES
     'shFetch': 'sh',   # build queue 090: the one fetch() to Threat Vector's shared map server (shHost(), SH_HOSTS)
+    'evsFetch': 'evs',   # build queue 138: EVE-Scout's public list, one address (EVS_URL), from evsAsk only: never on a timer, at most once in 5 minutes
     'whCsLoad': 'self',   # build queue 106: the combat sites guide's data file, this site's own data/wh-sites.json (no gate: at most one request per opening of Sites, none once loaded)
 }
 # function -> its esiFetch calls (v2026.11.04.4; before, each of these had its own fetch() to ESI)
@@ -100,6 +102,10 @@ for m in re.finditer(r'(?<![\w.$])fetch\(', src):
         if not arg.startswith('url, '): problems.append(f'index.html:{line(src, m.start())}: ssoFetch must fetch its url argument')
     elif fn == 'shFetch':
         if not arg.startswith('h + path, {') or 'const h = shHost()' not in (body(src, 'shFetch') or '') or "credentials: 'omit'" not in arg: problems.append(f'index.html:{line(src, m.start())}: shFetch must fetch shHost() + its path, without cookies')
+    elif fn == 'evsFetch':   # build queue 138: the one address, no cookies, header or referrer; its caller holds the 5 minutes
+        if not arg.startswith("EVS_URL, {credentials: 'omit', referrerPolicy: 'no-referrer', signal: c.signal})") or "const EVS_URL = 'https://api.eve-scout.com/v2/public/signatures', EVS_ASK_MS = 300000" not in src: problems.append(f'index.html:{line(src, m.start())}: evsFetch must fetch EVS_URL without cookies, headers or referrer, and EVS_ASK_MS stay 5 minutes')
+        callers = sorted({enclosing(starts, c.start()) for c in re.finditer(r'(?<![\w.])evsFetch\(', code_only(src)) if enclosing(starts, c.start()) != 'evsFetch'} - {None})
+        if callers != ['evsAsk'] or 'if(!evsDue()) return;' not in (body(src, 'evsAsk') or ''): problems.append(f'evsFetch() must be called only from evsAsk(), past evsDue(), not {callers}')
     elif fn == 'whCsLoad':   # build queue 106: this site's own file only (a relative data/ path, so connect-src 'self' is all it needs), from whCsOpen only
         if not arg.startswith("WH_CS_URL, {cache: 'no-cache'})") or not re.search(r"const WH_CS_URL = 'data/[a-z0-9-]+\.json'", src): problems.append(f'index.html:{line(src, m.start())}: whCsLoad must fetch WH_CS_URL, a relative data/*.json path, asking whether the kept copy is current')
         callers = sorted({enclosing(starts, c.start()) for c in re.finditer(r'(?<![\w.])whCsLoad\(', code_only(src)) if enclosing(starts, c.start()) != 'whCsLoad'} - {None})

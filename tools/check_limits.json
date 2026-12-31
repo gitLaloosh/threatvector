@@ -13,6 +13,7 @@
   "combat_sites_fit_check": 2400,
   "dashless_search_check": 600,
   "dossier_fights_check": 600,
+  "eve_scout_check": 1800,
   "ewar_drain_check": 900,
   "favorites_check": 1800,
   "feed_down_check": 600,

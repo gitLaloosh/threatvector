@@ -214,7 +214,7 @@ MUTANTS = [   # (what, from, to, which: 'own' | 'shared')
     ('no outline', "if(bm && bm.codes.has(code)){", "if(false){", 'own'),
     ('the arrow back', "c.fillStyle = C.dim;\n  if(!stc)", "c.fillStyle = C.dim; c.fillText('→', sx, Y2); sx += 12;\n  if(!stc)", 'own'),
     ('the map not redrawn for a typed ID', "whLifeKey(S.st.links), whBmKey()]);", "whLifeKey(S.st.links)]);", 'own'),
-    ('a scan read as bookmarks', "bm = sc ? null : whBmParse(text); if(bm", "bm = whBmParse(text); if(bm", 'own'),
+    ('a scan read as bookmarks', "bm = sc ? null : whBmParse(text); if(evs", "bm = whBmParse(text); if(evs", 'own'),
     ('an undo a fresh list', "whBmPut(n, u.bm); return", "whBmPut(n, u.bm && {...u.bm, t: Date.now()}); return", 'own'),
     ('removed without asking', "if(k === 'bm'){ P.ask = {k}; whPnRedraw('[data-wh-ask=\"bm-no\"]'); return; }", "if(k === 'bm'){ whBmPut(n, null); whPnRedraw(); return; }", 'own'),
     ('a paste with nothing selected going to the first system', "on(S.last) ? S.last : null, fm", "on(S.last) ? S.last : whFocus(), fm", 'own'),

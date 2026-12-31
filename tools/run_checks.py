@@ -86,6 +86,7 @@ AREAS = {
     'own_map_recording_check': ['intel', 'layout'],   # 113: where jumps are recorded, the line about one that isn't, the map the page opens on
     'wormhole_types_set_check': ['intel', 'layout'],   # 141: a connection's type with one press, the ID boxes, the size from the type, the wider map; its mutants
     'stranded_check': ['intel', 'layout'],   # 140: who is stranded if a hole closes: the answer, the sign and its list, the count on the map; its mutants
+    'eve_scout_check': ['intel', 'layout'],   # 138: EVE-Scout's holes: when the list is asked, the answers, routes on both maps, the read-only map, where jumps go, Turnur, Undo; its mutants
     'favorites_check': ['intel', 'layout', 'group', 'pilot'],   # 139: Favorites on both maps, the search list's menu, a system shown on its map from a dossier, sending from where you are now
     'wormhole_route_send_check': ['intel', 'layout'],   # 137: a destination through the chain, drawn routes that follow you, holes at their end
     'dossier_fights_check': ['pilot', 'system'], 'intel_probe_check': ['intel'],   # 049

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-31 — EVE-Scout’s Thera and Turnur holes on both maps</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>EVE-Scout’s Thera and Turnur holes on both maps</h1>
+<p><span class="tag">Wormholes</span><span class="tag">Intel</span> 2026-12-31 (UTC) &middot; <code>v2026.12.31.2</code> &middot; build queue 138 (<code>roadmap/eve-scout-plan.md</code>, mockup <code>Claude outputs/eve_scout_mockup.html</code>)</p>
+<h2>Why</h2>
+<p>The owner: "look into how we can integrate eve scout's public j-space data into the site. it would be great to be able to integrate their info into the map for navigation."</p>
+<h2>What changed</h2>
+<p>EVE-Scout is a read-only map in Maps. One switch (off at first) and the ship you fly let routes on both maps use its holes; the menus and the note after sending say which signature to warp to. Intel's map marks each exit. A hole can be added to your own map from its menu.</p>
+<p>With that map in front, your jumps go on the map you had before it. A jump into or out of Turnur with no gate between is recorded as a hole (Undo when EVE-Scout doesn't list it), and a jump that matches a listed hole gets its signatures, types, size and time where yours are empty.</p>
+<h2>How</h2>
+<p>The list is asked by the browser, at most once in 5 minutes and only when used. Two new storage keys, <code>tvScout</code> and <code>tvScoutUse</code>; an older page reads neither. New host in the page's security policy: <code>api.eve-scout.com</code>. The map sits over the one in front (<code>evs.base</code>, <code>evsOnBase</code>), so a shared map stays connected.</p>
+<h2>Settled at the build review</h2>
+<p>A k-space pair is a hole only when the page saw both ends itself: stopping Intel in one place and starting it in Turnur would have made a false one. These holes never count as a way home for the stranded sign.</p>
+<h2>Checks</h2>
+<p><code>eve_scout_check.py</code>, with a stand-in list; mutants for each rule.</p>
+<h2>Lesson for future models</h2>
+<p>None new.</p>
+</body>
+</html>

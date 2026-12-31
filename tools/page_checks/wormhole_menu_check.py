@@ -301,7 +301,7 @@ def cases(b, html, parts=('empty', 'menu', 'lock', 'copy', 'store', 'all', 'phon
 
 MUTANTS = [
     ('a locked system moved by an older page\'s Rearrange', "return m.lock && m.at ? m.at : p || null; }", "return p || null; }", ('store',)),
-    ('a locked system dragged', ".filter(n => !whLocked(n)).map(n => [n, {...M.P.get(n)}])", ".map(n => [n, {...M.P.get(n)}])", ('lock',)),
+    ('a locked system dragged', "filter(n => !evs.front && !whLocked(n)).map(", "filter(n => !evs.front).map(", ('lock',)),
     ('Remove allowed while locked', "  const st = whState().st; if(whLocked(id)) return false;", "  const st = whState().st;", ('lock',)),
     ('the status lost on reload', "    if(WH_ST.some(x => x[0] === m.st)) e.st = m.st;", "", ('menu',)),
     ('the marks of a removed system kept', "delete st.sys[id]; delete st.pos[id]; delete whS.mk[id];", "delete st.sys[id]; delete st.pos[id];", ('lock',)),
