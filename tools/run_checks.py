@@ -94,6 +94,7 @@ AREAS = {
     'system_dossier_check': ['group', 'system', 'pilot', 'intel', 'wh'],   # 112: the System Dossier (History), the Group Analyzer's second round, Intel's and the maps' ways in
     'intel_map_stack_check': ['intel', 'layout'],   # 058
     'intel_bridges_check': ['intel', 'layout'],   # 041
+    'map_tabs_layout_check': ['intel', 'layout'],   # 143: the header, the footer and both map tabs at every width
     'intel_home_check': ['intel', 'layout'],   # 071: Intel's Home on the map
     'intel_bridge_zones_check': ['intel', 'layout'],   # 057
     'affiliation_check': ['pilot'], 'assumed_charge_check': ['fit', 'calc'], 'busy_check': ['pilot'],

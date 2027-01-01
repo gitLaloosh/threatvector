@@ -41,7 +41,7 @@ EXTRA = r"""(() => {
 NOLOCKS = "(() => { try{ Object.defineProperty(navigator, 'locks', {value: undefined, configurable: true}); }catch(e){} })();"
 ST = """() => { const q = (s) => document.querySelector(s), sw = q('#intelSw'), mv = q('#itNotes [data-it-act="move"]');
   return {on: it.on, other: it.other, why: it.lockWhy, notes: ((q('#itNotes') || {}).textContent || '').replace(/\\s+/g, ' ').trim(),
-    move: mv ? mv.textContent : '', moveH: mv ? mv.getBoundingClientRect().height : 0, swDis: sw ? sw.disabled : null, swTitle: sw ? (sw.title || (sw.closest('label') || {}).title || '') : '',
+    move: mv ? mv.textContent : '', moveH: mv ? mv.getBoundingClientRect().height : 0, swTitle: sw ? sw.title : '', lab: [...document.querySelectorAll('#intelPanel .it-lab')].map(x => x.innerText.replace(/\\s+/g, ' ').trim()).join('|'),
     mark: (q('#profile') || {dataset: {}}).dataset.s, tab: (q('#tabBtnIntel') || {dataset: {}}).dataset.s, near: (q('#intelNearN') || {}).textContent || '',
     markTitle: (q('#intelNear') || {}).title || '', err: it.err, sw: document.documentElement.scrollWidth, vw: innerWidth}; }"""
 
@@ -74,14 +74,12 @@ with sync_playwright() as p:
     A.wait_for_timeout(2500); B.wait_for_timeout(300)
     a, s = st(A), st(B)
     check(a['on'] and not s['on'] and s['other'], f'A runs Intel; B knows another tab does {a["on"]} {s["on"]} {s["other"]}')
-    check(s['notes'].startswith('Intel is on in another tab.') and s['move'] == 'Move Intel here', f'B: "Intel is on in another tab." with Move Intel here {s["notes"]!r}')
-    check(s['swDis'] is True and 'Intel is running in another tab' in s['swTitle'], f'B: the switch disabled, its title says why {s["swDis"]} {s["swTitle"]!r}')
+    check(s['notes'].startswith('Intel is running in another tab.') and s['move'] == 'Move Intel to this tab' and s['lab'] == '', f'B: the bar: "Intel is running in another tab." with Move Intel to this tab, no label {s["notes"]!r}')
+    check('Intel is running in another tab' in s['swTitle'], f'B: the power key says so, and that a press moves it here {s["swTitle"]!r}')
     check(s['mark'] == a['mark'] and s['tab'] == a['tab'] and s['mark'] not in (None, 'off') and 'from your other Threat Vector tab' in s['markTitle'],
           f'B: its profile mark and tab dot show A\'s ({a["mark"]}/{a["tab"]} vs {s["mark"]}/{s["tab"]}); title {s["markTitle"]!r}')
     check(R2['A'] > 0 and R2['B'] == 0, f'only A asks R2Z2 {R2}')
     check(first_read < 4, f'turning Intel on reads R2Z2 at once (no wait on start: the owner, "Only after a gap") {first_read:.1f} s')
-    B.evaluate("() => document.getElementById('intelSw').click()"); B.wait_for_timeout(500)
-    check(not st(B)['on'] and st(A)['on'], 'a click on B\'s disabled switch starts nothing')
 
     # the same mark twice redraws nothing; a new count is drawn
     B.evaluate("() => { window.__draws = 0; const r = itRender; itRender = function(){ window.__draws++; return r.apply(this, arguments); }; }")
@@ -92,19 +90,19 @@ with sync_playwright() as p:
     check(same == 0 and nb['mark'] == 'near' and nb['near'].startswith('4 near · 2j'), f'the same mark posted twice draws nothing ({same} redraws asked); a new one is drawn {nb["mark"]} {nb["near"]!r}')
     A.evaluate("() => { itLk.last = ''; itLockState(); }"); B.wait_for_timeout(300)   # back to A's real mark
 
-    # Move Intel here (B)
+    # Move Intel here (B): the power key does what the bar's button does (143)
     R2['A'] = R2['B'] = 0
-    B.click('#itNotes [data-it-act="move"]'); B.wait_for_function("it.on", timeout=8000); B.wait_for_timeout(300); A.wait_for_timeout(300)
+    B.click('#intelSw'); B.wait_for_function("it.on", timeout=8000); B.wait_for_timeout(300); A.wait_for_timeout(300)
     a, s = st(A), st(B)
     asked = B.evaluate("() => __fs.asked")
     check(s['on'] and not a['on'] and asked and asked[-1] is True, f'Move Intel here: B runs, A stopped; the folder asked from the click itself {s["on"]} {a["on"]} {asked}')
-    check(s['notes'].startswith('Intel moved here.'), f'B: "Intel moved here. The other tab stopped it." {s["notes"]!r}')
-    check(a['notes'].startswith('Intel moved to another tab.') and a['move'] == 'Move Intel back here' and a['swDis'] is True,
-          f'A: "Intel moved to another tab." with Move Intel back here, its switch disabled {a["notes"]!r} {a["move"]!r} {a["swDis"]}')
+    check(s['lab'] == 'Intel moved here' and not s['notes'], f'B: the label "Intel moved here", no bar {s["lab"]!r} {s["notes"]!r}')
+    check(a['notes'].startswith('Intel moved to another tab.') and a['move'] == 'Move Intel back to this tab',
+          f'A: "Intel moved to another tab." with Move Intel back to this tab {a["notes"]!r} {a["move"]!r}')
     R2['A'] = R2['B'] = 0; B.wait_for_timeout(4000)
     check(R2['A'] == 0 and R2['B'] > 0, f'after the move only B asks R2Z2 (A\'s in-flight work stopped) {R2}')
     B.wait_for_timeout(int(6000 - 4000 + 100)); s = st(B)
-    check(not s['notes'].startswith('Intel moved here.'), f'B\'s "moved here" line goes after a few seconds {s["notes"]!r}')
+    check(s['lab'].startswith('1DQ1-A'), f'B\'s "moved here" goes after a few seconds: your system {s["lab"]!r}')
 
     # refused on Move Intel back here
     A.evaluate("() => { __fs.answer = 'denied'; }")
@@ -123,8 +121,8 @@ with sync_playwright() as p:
     # B (running) closed: nothing starts by itself
     B.close(); A.wait_for_timeout(800)
     a = st(A)
-    check(not a['on'] and not a['other'] and a['notes'] == 'The tab running Intel was closed, so Intel is off.' and a['swDis'] is False and a['mark'] == 'off',
-          f'the running tab closed: A says so, its switch free, its mark off, nothing started {a}')
+    check(not a['on'] and not a['other'] and a['notes'] == '' and a['lab'] == 'Intel off Turn on' and a['mark'] == 'off',
+          f'the running tab closed: A\'s label says Intel is off, its mark off, nothing started {a}')
     R2['A'] = 0; A.wait_for_timeout(2500)
     check(R2['A'] == 0 and not st(A)['on'], f'nothing starts by itself afterwards {R2["A"]}')
 
@@ -135,14 +133,14 @@ with sync_playwright() as p:
     # a message missed: C, shown again, finds the lock held by itself
     C.evaluate("() => { it.other = false; it.remote = null; itRender(true); }"); C.wait_for_timeout(200)
     C.evaluate("() => { itLk.bc.onmessage = null; document.dispatchEvent(new Event('visibilitychange')); }"); C.wait_for_timeout(500)
-    check(st(C)['other'] and st(C)['swDis'] is True, 'a tab that missed the messages finds the running tab through the lock when shown again')
+    check(st(C)['other'], 'a tab that missed the messages finds the running tab through the lock when shown again')
     C.evaluate("() => { itLk.bc.onmessage = (e) => itLockHear(e.data); }")
     try: A.goto('chrome://crash', timeout=3000)   # the renderer dies: no pagehide, no message
     except Exception: pass
     C.wait_for_timeout(800)
     C.evaluate("() => document.dispatchEvent(new Event('visibilitychange'))"); C.wait_for_timeout(500)
     cs = st(C)
-    check(not cs['other'] and cs['notes'] == 'The tab running Intel was closed, so Intel is off.' and cs['swDis'] is False and not cs['on'],
+    check(not cs['other'] and cs['lab'] == 'Intel off Turn on' and not cs['on'],
           f'a crashed running tab: C notices when shown again, nothing starts {cs}')
 
     # staggered catch-up: a gap makes the next read-back wait 0-10 s first

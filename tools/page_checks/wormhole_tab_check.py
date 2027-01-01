@@ -82,8 +82,8 @@ def cases(b, html, parts=('table', 'path', 'loc', 'panel', 'add', 'map', 'phone'
         jump(pg, J[0], t + 2)
         if pg.evaluate("whTabNow()") != 'wh': out.append('entering J-space from Intel should switch to Wormholes')
         jump(pg, J[1], t + 3); jump(pg, J[0], t + 4)
-        d14 = pg.evaluate("[itMySys(), itMapCtx()]")
-        if d14[0] is not None or f"you're in {J[0]}, a wormhole: no jumps are counted" not in d14[1]: out.append(f'in J-space Intel has no system of yours: {d14}')
+        d14 = pg.evaluate("[itMySys(), itNoSysWhy().t]")
+        if d14[0] is not None or J[0] not in d14[1]: out.append(f'in J-space Intel has no system of yours: {d14}')
         pg.click('#tabBtnPilot'); pg.wait_for_timeout(200)
         jump(pg, 'T5ZI-S', t + 5)   # out to another k-space system, from Pilot Analyzer: no switch
         if pg.evaluate("whTabNow()") != 'pilot': out.append('leaving J-space from Pilot Analyzer should not switch')
@@ -184,7 +184,7 @@ def cases(b, html, parts=('table', 'path', 'loc', 'panel', 'add', 'map', 'phone'
         pg.tap('.tab-more'); pg.wait_for_timeout(100); pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
         if not pg.evaluate("document.querySelector('.tab-more-panel').hidden"): out.append('390: Esc closes More')
         if pg.evaluate(ROW)[1] != 1: out.append('390: one row with an analyzer in front')
-        pg.tap('#tabBtnWh'); pg.wait_for_timeout(300)
+        pg.tap('.tab-more'); pg.tap('.tab-more-panel [data-tm="tabBtnWh"]'); pg.wait_for_timeout(300)
         if not pg.evaluate("document.documentElement.scrollWidth <= innerWidth"): out.append('390: the Wormholes tab scrolls sideways')
         ctx.close()
     return out, errs

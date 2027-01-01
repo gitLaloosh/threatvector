@@ -38,7 +38,7 @@ def start(b, html, w, errs, intel=True):
     pg.reload(); pg.wait_for_timeout(400)
     pg.evaluate("() => { window.PLAYED = 0; window.itPlaySound = () => { PLAYED++; return true; }; window.whSpace = () => {}; }")
     if intel:
-        setup_logs(pg); pg.click('#tabBtnIntel'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
+        setup_logs(pg); pg.click('#tabBtnIntel'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg);
     else: pg.click('#tabBtnIntel'); pg.wait_for_timeout(300)
     return ctx, pg
 
@@ -49,7 +49,7 @@ SEE = """() => { const g = itGraphGet(), P = CanvasRenderingContext2D.prototype,
   const col = document.getElementById('itNearCol'), f = (k) => { const b = document.querySelector(`[data-im-f="${k}"]`); return b ? b.getAttribute('aria-disabled') === 'true' : null; }, ny = itm.box.querySelector('[data-it-ny]');
   return {my: itMySys(), you: itMapYou(), whole: itm.view.k === itm.kMin && itm.noYou === true, pins, youTxt: A.some(t => t.startsWith('YOU')), beacons: itm.beacons, tags: (itm.tags || []).map(t => [t.kind, itSysName(g.ids[t.i]), t.col === itMapCol('--amber')]), msg: itm.el.querySelector('.it-map-msg').hidden, reps: [...itm.rep.keys()].map(i => itSysName(g.ids[i])),
     ny: !col || getComputedStyle(col).display === 'none', nyOff: ny.getAttribute('aria-disabled') === 'true', nyT: ny.title, off: ['jumps', 'near', 'paths'].map(f), feed: document.querySelectorAll('#itFeedList [data-it-id], #itFeedList .it-e').length, feedN: itFeedShown().length, sel: ['types', 'dist', 'sort'].map(k => { const s = document.querySelector(`[data-it-f="${k}"]`); return s ? [s.disabled, s.value] : null; }),
-    line: (document.querySelector('#intelPanel').innerText.match(/You’re in [^\\n]*/) || [''])[0], st: itStatusLine(), lamp: [document.getElementById('profile').dataset.s, document.querySelector('#intelNear .pf-vw').textContent], sent: document.getElementById('intelNear').title, ctx: itMapCtx(), pf: pfIntelHtml().replace(/<[^>]+>/g, ' '), leg: itm.el.querySelector('.it-map-leg').innerText, wide: document.documentElement.scrollWidth <= innerWidth, gauge: bgKills(), gaugeT: document.getElementById('bgGauge').innerText}; }"""
+    line: ((itStState() || {}).p || ''), st: (() => { const d = document.createElement('div'); d.innerHTML = itStatusHtml(); return d.textContent; })(), lamp: [document.getElementById('profile').dataset.s, document.querySelector('#intelNear .pf-vw').textContent], sent: document.getElementById('intelNear').title, ctx: itMapNoYou() ? itNoSysWhy().t : '', pf: pfIntelHtml().replace(/<[^>]+>/g, ' '), leg: itm.el.querySelector('.it-map-leg').innerText, wide: document.documentElement.scrollWidth <= innerWidth, gauge: bgKills(), gaugeT: document.getElementById('bgGauge').innerText}; }"""
 
 def cases(b, html, w=1440, parts=('main', 'route', 'other')):
     out, errs = [], []; bad = lambda t: out.append(f'{w} px: {t}')
@@ -131,7 +131,7 @@ MUTANTS = [
     ('a saved Distance empties the Feed', "  if(f.dist && !itInJ()) L", "  if(f.dist) L", ('main',)),
     ('Distance still pressable', "${itOnHtml(jw && k !== 'types', 'disabled')}", "", ('main',)),
     ('the lamp says Clear', "  if(itInJ()) return 'jsp';", "", ('main',)),
-    ('no line', "  if(it.on && itInJ()) return `<div class=\"it-sub\">", "  if(false) return `<div class=\"it-sub\">", ('main',)),
+    ('no line', "  if(itInJ() && it.on) return {c: ''", "  if(false) return {c: ''", ('main',)),
     ('the feed called down', "!it.on || !it.kf || itInJ() || (it.kf.blk", "!it.on || !it.kf || (it.kf.blk", ('main',)),
     ('Location off', "my || (itInJ() && it.me && it.me.sys) ? `${whName(my || whS.last)}", "my ? `${whName(my)}", ('main',)),
     ('no EXIT', "for(const [i, old] of exits) put(", "for(const [i, old] of []) put(", ('main',)),

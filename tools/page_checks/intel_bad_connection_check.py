@@ -252,7 +252,7 @@ def part2():
         pg.wait_for_function("() => it.on && it.names && !it.busy && it.feed.length > 0", timeout=30000); pg.wait_for_timeout(500); return ctx, pg
     import time
     AGE = "() => { const r = [...document.querySelectorAll('#itFeedList .it-fd')].find(x => x.textContent.includes('Kirra Longtail')); return r ? r.textContent.match(/\\d+ ?(s|min)( \\d+ ?s)?/g).join('|') : ''; }"
-    SAY = "() => { bgPaintNow(); itRender(true); return {strip: document.getElementById('sysStrip').innerText, gauge: document.getElementById('bgSegs').innerText.replace(/\\s+/g, ' '), feed: (document.querySelector('#intelPanel [data-it-why]') || {}).innerText || '', st: (document.querySelector('#intelPanel [data-it-status]') || {}).innerText || ''}; }"
+    SAY = "() => { bgPaintNow(); itRender(true); return {strip: document.getElementById('sysStrip').innerText, gauge: document.getElementById('bgSegs').innerText.replace(/\\s+/g, ' '), feed: (document.querySelector('#intelPanel [data-it-why]') || {}).innerText || '', st: (() => { const d = document.createElement('div'); d.innerHTML = itStatusHtml(); return d.textContent; })()}; }"
     def hung(b, text, errs):   # a report waits for a pilot's name that never comes
         out = []; ctx, pg = open_page(b, text, errs)
         net['mode'] = 'hang'; W(pg, ns['F_INTEL'], line(time.time(), 'Scout Alt', 'T5ZI-S Corvin Morrow loki'))

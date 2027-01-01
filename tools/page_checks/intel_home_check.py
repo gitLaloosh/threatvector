@@ -18,8 +18,8 @@ in 1DQ1-A); real systems and gates, made-up pilots. Checks:
     clear of the top row with the house shown, and with the bridge lines button too; Remove Home clears storage, the house, the hover line,
     the legend entry and the button;
   * storage: an unknown version and bad JSON ignored, a route read back, another tab's change picked up;
-  * a phone (390 px, touch): the top row's buttons 44 px and at most five, none under Hide all routes; the bridge lines button and Hide
-    all routes down the rail's column under Near You's button; a kept system's tooltip buttons end with Set as Home; your own system's
+  * a phone (390 px, touch): the top row's three buttons 44 px (143), none under Hide all routes; the bridge lines button and Hide
+    all routes down the right edge under the search box; a kept system's tooltip buttons end with Set as Home; your own system's
     tooltip holds Home's buttons alone; no sideways scroll;
   * mutants, each must fail (see MUTANTS).
 v2026.11.23.2 fails (no Home).
@@ -190,12 +190,12 @@ def cases(b, html, parts=('wide', 'phone')):
             if bridges and not pg.evaluate(BRIDGES_ON, [at(1, 1), at(9, 1)]): out.append('390 px: the bridges could not be turned on'); continue
             pg.evaluate("(id) => { if(!itm.pinned.has(id)) itMapPin(id); }", OTHER); pg.wait_for_timeout(200)
             R = pg.evaluate(RECTS); w = 'with the bridge lines button' if bridges else 'without bridges'
-            if len(R['top']) != 5 or any(t[2] - t[0] < 44 or t[3] - t[1] < 44 for t in R['top']) or any(t[0] < R['box'][0] for t in R['top']):
-                out.append(f'390 px {w}: the top row\'s five buttons (+ − ⤢ ⌂ ⌖), 44 px, inside the map ({R["top"]})')
-            if not R['clr'] or any(over(R['clr'], t) for t in R['top'] + [R['search']]) or abs(R['clr'][2] - R['rail'][2]) > 1 or R['clr'][1] < R['rail'][3] or R['clr'][2] - R['clr'][0] < 44:
-                out.append(f'390 px {w}: Hide all routes a 44 px button down the rail\'s column, under Near You\'s button ({R})')
-            if bridges and (not R['jb'] or abs(R['jb'][2] - R['rail'][2]) > 1 or R['jb'][1] < R['rail'][3] or R['clr'][1] < R['jb'][3] or any(over(R['jb'], t) for t in R['top'])):
-                out.append(f'390 px: the bridge lines button down the rail\'s column, Hide all routes under it ({R})')
+            if len(R['top']) != 3 or any(t[2] - t[0] < 44 or t[3] - t[1] < 44 for t in R['top']) or any(t[0] < R['box'][0] for t in R['top']):
+                out.append(f'390 px {w}: the top row\'s three buttons (⤢ ⌂ ⌖; 143: two fingers zoom), 44 px, inside the map ({R["top"]})')
+            if not R['clr'] or any(over(R['clr'], t) for t in R['top'] + [R['search']]) or abs(R['clr'][2] - R['search'][2]) > 1 or R['clr'][1] < R['search'][3] or R['clr'][2] - R['clr'][0] < 44:
+                out.append(f'390 px {w}: Hide all routes a 44 px button down the right edge, under the search box ({R})')
+            if bridges and (not R['jb'] or abs(R['jb'][2] - R['search'][2]) > 1 or R['jb'][1] < R['search'][3] or R['clr'][1] < R['jb'][3] or any(over(R['jb'], t) for t in R['top'])):
+                out.append(f'390 px: the bridge lines button down the right edge, Hide all routes under it ({R})')
         pg.evaluate(BRIDGES_OFF)
         nm_ = pg.evaluate("() => [itm.box.querySelector(':scope > .it-map-clr').getAttribute('aria-label'), getComputedStyle(itm.box.querySelector(':scope > .it-map-clr > svg')).display]")
         if nm_ != ['Hide all routes', 'block']: out.append(f'390 px: Hide all routes an icon with its name ({nm_})')
@@ -218,9 +218,9 @@ MUTANTS = [
     ("Home's own menu offers Set as Home", "if(gid === itHo.id && itHoIdx() >= 0){", "if(false){", ('wide',)),
     ('a version 2 value read', "o.v === 1 && Number.isInteger(o.id)", "Number.isInteger(o.id)", ('wide',)),
     ('another tab not heard', "if(e.key === IT_HO_KEY){ itHoRead(); itHoChanged(); }", "if(e.key === 'tvHomeX'){ itHoRead(); itHoChanged(); }", ('wide', 'phone')),
-    ('wide: Hide all routes not moved for the house', ".it-map-box:has(.it-map-zoom [data-im-z=\"home\"]:not([hidden])) button.it-map-clr{right:182px;}", ".x-none{right:182px;}", ('wide',)),
-    ('a phone: Hide all routes back at the top left', ".it-map-box button.it-map-clr{top:160px; left:auto; right:8px; width:44px; height:44px; min-height:44px; padding:0;}", ".it-map-box button.it-map-clr{top:8px; left:8px; right:auto; min-height:44px;}", ('phone',)),
-    ('a phone: the bridge lines button in the top row', ".it-map-zoom button[data-im-z=\"jb\"]{position:absolute; top:152px; right:0;}", ".x-none{top:152px;}", ('phone',)),
+    ('wide: Hide all routes not moved for the house', ".it-map-box:has(.it-map-zoom [data-im-z=\"home\"]:not([hidden])) button.it-map-clr{right:254px;} .it-map-box", ".x-none{right:254px;} .it-map-box", ('wide',)),
+    ('a phone: Hide all routes back at the top left', ".it-map-box button.it-map-clr{top:112px; left:auto; right:8px; width:44px; height:44px; min-height:44px; padding:0;}", ".it-map-box button.it-map-clr{top:8px; left:8px; right:auto; min-height:44px;}", ('phone',)),
+    ('a phone: the bridge lines button in the top row', ".it-map-zoom button[data-im-z=\"jb\"]{position:absolute; top:104px; right:-96px;}", ".x-none{top:152px;}", ('phone',)),
     ("a phone: your own system's tooltip without Home", "if(i === itMapYou()) return itRpTouch() ?", "if(i === itm.home) return false ?", ('phone',)),
 ]
 

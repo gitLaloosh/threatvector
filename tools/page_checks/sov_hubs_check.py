@@ -108,7 +108,7 @@ def start(b, html, w, errs, h=1000, touch=False):
     pg = ctx.new_page(); pg.goto('file://' + html)
     pg.evaluate("([s]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: false, channels: ['region.intel'], me: 95000001, range: 3, nearRange: 8, mapReach: 10, sound: false, notify: false, forget: 15, hideFriendly: true})); }", [SIDE])
     pg.reload(); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg); pg.evaluate("itMapPhone() || itMapFbarOpen(true)")
     tick(pg, 2500)
     pg.evaluate("() => document.querySelector('#intelPanel .it-map-box').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(200)
     return ctx, pg
@@ -238,7 +238,7 @@ def run(b, html, w):
         if pg.evaluate("() => [itMapSt().hub, itMapSt().only.hub]") != [{'fight': True, 'fightH': 30, 'vuln': False, 'vulnH': 2}, True]: out.append(f'{w}: not kept across a reload')
         setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(300)
         # ---- the panel on this width
-        if not pg.evaluate("() => !!(itm.el && itm.el.isConnected)"): it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
+        if not pg.evaluate("() => !!(itm.el && itm.el.isConnected)"): it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg); pg.evaluate("itMapPhone() || itMapFbarOpen(true)")
         pg.evaluate("() => document.querySelector('#intelPanel .it-map-box').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(150)
         pg.evaluate("() => itMpOpen('hub')"); pg.wait_for_timeout(250)
         r = pg.evaluate("() => { if(!itMpShown()) return null; const p = itMp.el.getBoundingClientRect(), rows = [...itMp.el.querySelectorAll('.it-sov-k')].map(l => l.getBoundingClientRect().height); return {l: p.left, r: p.right, rows, steppers: itMp.el.querySelectorAll('.rs[data-rs]').length}; }")

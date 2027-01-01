@@ -58,7 +58,7 @@ INFO = """() => { const f = document.querySelector('#intelPanel .itx'); if(!f) r
     near: f.querySelectorAll('.itx-near .it-nb').length, feed: f.querySelectorAll('.itx-feed .it-fd').length, maps: f.querySelectorAll('canvas, .it-map-box, .it-mapwrap, .itx-map').length, live: document.querySelectorAll('#intelPanel .it-map-box canvas').length > 0,
     cols: cols.length === 2 ? (cols[1].left >= cols[0].right ? 'side' : cols[1].top >= cols[0].bottom ? 'stacked' : 'over') : cols.length, ids: f.querySelectorAll('[id]').length, steps: document.querySelectorAll('#intelPanel .it-setup').length,
     notes: [...f.querySelectorAll('.itx-notes li')].map(l => l.textContent.trim()), foot: f.querySelector('.itx-foot').textContent,
-    afterMap: !!map && !!(map.compareDocumentPosition(f) & 4) && R(map).bottom <= R(f).top + 1, inert: f.querySelector('.itx-body').inert,
+    afterMap: !!map && !!f.closest('.it-mapwrap .it-feedcol.op .it-fbody'), inert: f.querySelector('.itx-body').inert,
     role: f.getAttribute('role'), label: f.getAttribute('aria-label'), close: !!f.querySelector('button.x-close'),
     logos: [...f.querySelectorAll('.it-seg.grp')].map(g => [!!g.querySelector('.it-lg img[src^="data:image/svg+xml"]'), (g.querySelector('.tk') || {}).textContent || '']),
     emptyLogo: f.querySelectorAll('.it-lg:not(:has(img))').length, tkFor: f.querySelectorAll('[data-tk-for]').length, sw: document.documentElement.scrollWidth}; }"""
@@ -76,11 +76,11 @@ def layout(b, html, widths=(1440, 899, 760, 390, 320)):
         ctx.add_init_script(FS); route(ctx)
         pg = ctx.new_page(); pg.goto('file://' + html)
         pg.evaluate("(s) => { localStorage.clear(); localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('tvMapStack', JSON.stringify({v: 1, colour: 'region', view: 'map', only: {kills: true}})); }", SIDE); pg.reload(); pg.wait_for_timeout(500)
-        pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(1200)
+        pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.evaluate('itFeedOpen(true)'); pg.wait_for_timeout(1200)
         I, M = pg.evaluate(INFO), pg.evaluate(MARKS); t = f'{w} px:'
         st = pg.evaluate("() => [itMapSt().colour, JSON.parse(localStorage.getItem('tvMapStack')).colour, itMapYou(), it.feed.length, it.near.size]")
         if not I: out.append(f'{t} no example'); ctx.close(); continue
-        if I['maps'] or not I['live'] or not I['afterMap']: out.append(f"{t} a map in the example ({I['maps']}), or the live map not above it ({I['live']}, {I['afterMap']})")
+        if I['maps'] or not I['live'] or not I['afterMap']: out.append(f"{t} a map in the example ({I['maps']}), or not in the live map's drawer ({I['live']}, {I['afterMap']})")
         if I['ids']: out.append(f"{t} {I['ids']} ids in the example")
         if I['cols'] != ('side' if w >= 900 else 'stacked'): out.append(f"{t} the two lists {I['cols']}")
         if not all(ok is True for _, ok in M): out.append(f'{t} markers {M}')
@@ -90,7 +90,7 @@ def layout(b, html, widths=(1440, 899, 760, 390, 320)):
     return out, errs
 # each mutant's line is one line with no leading space: the served copy (tools/publish.py) drops comments and indentation
 MUTANTS = [
-    ('the example above the live map', "${itMapTopHtml()}${itExampleHtml()}`;", "${itExampleHtml()}${itMapTopHtml()}`;", (1440,)),
+    ('the example beside the drawer', "${itFeedInHtml(ex, itFeedListHtml)}</div>${itExampleHtml()}</div></div>`;", "${itFeedInHtml(ex, itFeedListHtml)}</div></div>${itExampleHtml()}</div>`;", (1440,)),
     ('the lists never stacked', "@media (max-width:899px){ .itx-cols{grid-template-columns:minmax(0, 1fr);} }", "", (390,)),
     ('a fifth marker', "function itExMarksHtml(){ return [1, 2, 3, 4].map(", "function itExMarksHtml(){ return [1, 2, 3, 4, 5].map(", (1440,)),
     ('Intel\'s state not put back', "for(const k of keys){ if(has[k]) it[k] = save[k]; else delete it[k]; }", "", (1440,)),
@@ -105,6 +105,7 @@ with sync_playwright() as p:
         ctx.add_init_script(FS); route(ctx)
         ctx.on('request', lambda r: REQ.append(r.url) if not r.url.startswith('file:') else None)
         return ctx
+    def drawer(pg): pg.evaluate('itFeedOpen(true)'); pg.wait_for_timeout(700)   # 143: the example is in the Feed's drawer
     def fresh(ctx):
         pg = ctx.new_page(); pg.goto('file://' + HTML)
         pg.evaluate("(s) => { localStorage.clear(); localStorage.setItem('dscanSide', JSON.stringify(s)); }", SIDE); pg.reload(); pg.wait_for_timeout(500)
@@ -113,12 +114,13 @@ with sync_playwright() as p:
     # ---- a new user, 1440 ----
     ctx = new_ctx(1440); pg = fresh(ctx)
     pg.wait_for_timeout(1500)   # the page's own start-up writes (lookup counts, saved at most once a second) are done
-    s0 = pg.evaluate(STATE); pg.evaluate("() => { window.__ls = []; }"); n0 = len(REQ)
-    pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(1500)
+    pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.evaluate('itFeedOpen(true); itFeedOpen(false)'); pg.wait_for_timeout(600)
+    pg.evaluate('it.set.feedOpen = true'); s0 = pg.evaluate(STATE); pg.evaluate('it.set.feedOpen = false'); pg.evaluate("() => { window.__ls = []; }"); n0 = len(REQ)
+    drawer(pg); pg.evaluate("() => { window.__ls = window.__ls.filter(k => k !== 'dscanIntel'); }"); pg.wait_for_timeout(1000)   # opening the drawer is kept (feedOpen)
     I = pg.evaluate(INFO)
     check(I and I['tag'] == 'EXAMPLE' and I['title'] == 'What Intel looks like once it’s running' and I['ctx'] == 'made-up pilots on real systems' and I['afterMap'] and I['steps'] == 0
           and I['role'] == 'region' and I['label'] == 'Example: what Intel shows once it’s running' and not I['close'],
-          f'a new user: the example under the live map (110; no setup steps on the card), tagged EXAMPLE, its title and context, a region, no close button {I and {k: I[k] for k in ("tag", "title", "afterMap", "steps", "close")}}')
+          f'a new user: the example in the Feed drawer on the live map (143; no setup steps on the card), tagged EXAMPLE, its title and context, a region, no close button {I and {k: I[k] for k in ("tag", "title", "afterMap", "steps", "close")}}')
     check(I and I['near'] == 7 and I['feed'] == 5 and I['maps'] == 0 and I['notes'] == NOTES and I['foot'] == FOOT,
           f'the page\'s own rows (7 Near You, the Feed\'s first 5), no map of its own, the notes 1-4 and the foot line {I and (I["near"], I["feed"], I["maps"], I["notes"][:1])}')
     M1 = pg.evaluate(MARKS)
@@ -142,29 +144,29 @@ with sync_playwright() as p:
     pg.close()
 
     # ---- the bug: no channel, no Intel ----
-    # v2026.11.07.8 (the owner: "disable the on/off switch until a folder is chosen and at least one channel is checked")
-    SW = "() => { const s = document.querySelector('#intelSw'), l = document.querySelector('#intelSwLabel'); return [it.on, s.checked, s.disabled, l.title, l.classList.contains('is-off')]; }"
+    # v2026.11.07.8 (the owner: off limits until a folder is chosen and a channel is ticked); 143: pressed before that, the key opens the settings
+    SW = "() => { const s = document.querySelector('#intelSw'); return [it.on, s.getAttribute('aria-checked') === 'true', !!document.querySelector('#intelPanel .it-pop'), s.title, [...document.querySelectorAll('#intelPanel .it-lab')].map(x => x.innerText.replace(/\\s+/g, ' ').trim()).join('|')]; }"
     pg = fresh(ctx); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(300)
     s0 = pg.evaluate(SW); pg.click('#intelSw', force=True); pg.wait_for_timeout(400); s0b = pg.evaluate(SW)
-    check(s0[:3] == [False, False, True] and 'choose the Chatlogs folder' in s0[3] and s0[4] and s0b[:3] == [False, False, True],
-          f'no folder: the switch is disabled (dimmed), its hover says what to do, a press does nothing {s0} {s0b[:3]}')
+    check(s0[:3] == [False, False, False] and s0[4] == 'Intel isn’t set up Set up' and s0b[:3] == [False, False, True],
+          f'no folder: the label says so, a press of the power key opens the settings and starts nothing {s0} {s0b[:3]}')
     setup_logs(pg); it_folder(pg); pg.wait_for_timeout(500)
     off = pg.evaluate(SW)
-    check(off[:3] == [False, False, True] and 'Tick an intel channel' in off[3], f'the folder chosen, no channel ticked: still disabled, the hover says to tick a channel {off}')
+    check(off[:2] == [False, False] and off[4] == 'Intel isn’t set up Set up', f'the folder chosen, no channel ticked: still not set up {off}')
     pg.evaluate("() => { it.on = false; itStart().then(() => itSwSync()); }"); pg.wait_for_timeout(400)
     g = pg.evaluate("() => [it.on, document.querySelector('#itNotes').textContent]")
     check(g[0] is False and 'Choose your intel channels first' in g[1], f'... and itStart itself still refuses with no channel {g}')
     pg.check('[data-it-chan="region.intel"]'); pg.check(f'[data-it-me="{MAIN}"]'); pg.wait_for_timeout(100)
     en = pg.evaluate(SW)
-    check(en[:3] == [False, False, False] and en[3] == 'Intel is off' and not en[4], f'a channel ticked: the switch can be pressed {en}')
+    check(en[:2] == [False, False] and en[4] == 'Intel off Turn on', f'a channel ticked: the key turns it on {en}')
     pg.evaluate("() => { __fs.perm = 'denied'; }"); pg.click('#intelSw'); pg.wait_for_timeout(800)
     dn = pg.evaluate(SW); pg.evaluate("() => { __fs.perm = 'granted'; }")
-    check(dn[:2] == [False, False] and pg.inner_text('#intelSwLabel span').strip() == 'Off', f'pressed, the browser refuses the folder: Intel stays off and the box shows it (not left ticked) {dn}')
+    check(dn[:2] == [False, False] and '(INTEL-02)' in pg.inner_text('#itNotes'), f'pressed, the browser refuses the folder: Intel stays off, the key dark, the bar says why {dn}')
     pg.click('#intelSw'); pg.wait_for_timeout(2500)
     on = pg.evaluate("() => it.on")
     pg.click('[data-it-act="gear"]'); pg.wait_for_timeout(300); pg.evaluate("() => document.querySelector('.it-pop [data-it-chan=\"region.intel\"]').click()"); pg.wait_for_timeout(500)   # a click: the box is redrawn away as it stops
-    st = pg.evaluate("() => [it.on, document.querySelector('#itNotes').textContent, document.querySelector('#intelSw').disabled]")
-    check(on is True and st[0] is False and 'no intel channel is ticked' in st[1] and st[2] is True, f'on with a channel, then the last one unticked: Intel stops and says why {on} {st}')
+    st = pg.evaluate("() => [it.on, document.querySelector('#itNotes').textContent, document.querySelector('#intelPanel .it-lab').textContent]")
+    check(on is True and st[0] is False and 'no intel channel is ticked' in st[1] and st[2] in ('', 'Intel isn’t set upSet up'), f'on with a channel, then the last one unticked: Intel stops and says why {on} {st}')
     pg.close()
 
     # ---- a quiet start, then the first real report ----
@@ -206,23 +208,23 @@ with sync_playwright() as p:
     ctx.close()
 
     # ---- 390 px ----
-    ctx = new_ctx(390); pg = fresh(ctx); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(1500)
+    ctx = new_ctx(390); pg = fresh(ctx); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); drawer(pg); pg.wait_for_timeout(1000)
     I = pg.evaluate(INFO); M2 = pg.evaluate(MARKS)
     check(I and I['sw'] <= 390 and I['cols'] == 'stacked' and I['maps'] == 0 and all(ok is True for _, ok in M2),
           f'390 px: no sideways scroll ({I and I["sw"]}), the Feed under Near You ({I and I["cols"]}), each marker on its target {M2}')
     ctx.close()
 
     # ---- a browser without the folder picker; Brave ----
-    NOTE = "() => { const n = document.querySelector('#intelPanel .it-nofs'), s = document.querySelector('#intelPanel .it-mapwrap'); return n ? [n.textContent, !!(n.compareDocumentPosition(s) & 4), n.querySelectorAll('a, button').length, (n.querySelector('code') || {}).textContent || '', !!document.querySelector('#intelPanel .itx')] : [null, !!document.querySelector('#intelPanel .itx')]; }"
+    NOTE = "() => { const n = document.querySelector('#itNotes .it-nofs'); return n ? [n.textContent, n.closest('.sys-strip') !== null, n.querySelectorAll('a, button:not(.x-close)').length, (n.querySelector('code') || {}).textContent || '', !!document.querySelector('#intelPanel .itx')] : [null, !!document.querySelector('#intelPanel .itx')]; }"
     ctx = new_ctx(1440, "window.__noFsApi = true;"); pg = fresh(ctx); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(1000)
     n1 = pg.evaluate(NOTE)
-    check(n1[0] and n1[0].startswith('Intel needs Chrome or Edge on a computer.') and n1[1] and n1[2] == 0 and n1[4], f'no folder picker (Firefox, Safari): the amber note above the map, the example still shown {n1}')
+    check(n1[0] and n1[0].startswith('Intel can’t run in this browser. It needs Chrome or Edge on a computer') and n1[1] and n1[2] == 0 and n1[4], f'no folder picker (Firefox, Safari): a line in the amber bar, the example still shown {n1}')
     ctx.close()
     ctx = new_ctx(390, "window.__noFsApi = true; navigator.brave = {isBrave: () => Promise.resolve(true)};"); pg = fresh(ctx); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(1000)
     n2 = pg.evaluate(NOTE); sw = pg.evaluate("() => document.documentElement.scrollWidth")
     it_folder(pg); pg.wait_for_timeout(400)
     e1 = pg.evaluate("() => document.querySelector('#itNotes').textContent")
-    check(n2[0] and n2[0].startswith('Brave turns off the folder picker Intel needs.') and n2[3] == 'brave://flags/#file-system-access-api' and n2[2] == 0 and n2[4] and sw <= 390
+    check(n2[0] and n2[0].startswith('Brave turns off the folder picker Intel needs.') and 'brave://flags/#file-system-access-api' in n2[0] and n2[2] == 0 and n2[4] and sw <= 390
           and 'brave://flags/#file-system-access-api' in e1 and '(INTEL-01)' in e1,
           f'Brave without the picker: its own line, the flag\'s address as text (no link or button), no sideways scroll at 390 ({sw}); INTEL-01 says the same {n2[:1]} {e1[:80]}')
     ctx.close()

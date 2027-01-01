@@ -49,7 +49,7 @@ def cases(html_path, out):
     t0 = int(time.time()); new1 = 'Lookout > 4X0-8B Rando Thirdparty'
     W(pg, F_INTEL, line(t0, 'Lookout', '4X0-8B Rando Thirdparty'))
     pg.evaluate("() => { it.lastScan = 0; }"); tick(pg)
-    w, r1, stt = pg.evaluate(WATCHED), pg.evaluate(ROWS, new1), pg.inner_text('#intelPanel [data-it-status]')
+    w, r1, stt = pg.evaluate(WATCHED), pg.evaluate(ROWS, new1), it_status(pg)
     if w != [F_INTEL]: out.append(f'watched {w} (want the main\'s log)')
     if r1 != [False]: out.append(f'the main\'s new line {r1} (want one live row)')
     if 'no lines yet' in stt: out.append('the status line still says no lines yet')

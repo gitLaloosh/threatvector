@@ -203,6 +203,11 @@ def it_folder(pg):
     it_gear(pg)
     pg.click('#intelPanel .it-pop [data-it-act="folder"]')
 def tick(pg, ms=2600): pg.wait_for_timeout(ms)
+# 143: the power key, the Feed's drawer and the state label's details
+KEY_ON = "document.querySelector('#intelSw').getAttribute('aria-checked') === 'true'"
+def it_feed(pg, op=True): pg.evaluate("(o) => { itFeedOpen(o); itMapDraw(); }", op)
+def it_status(pg):   # the state label pressed, its details read, pressed again
+    b = '#intelPanel .it-lab [data-it-st="more"]'; pg.click(b); t = pg.inner_text('#intelPanel [data-it-status]'); pg.click(b); return t
 
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -221,8 +226,8 @@ with sync_playwright() as p:
     pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(200); it_gear(pg)
     box = pg.evaluate("() => [...document.querySelectorAll('#intelPanel .it-setup .it-box .k')].map(k => k.textContent)")
     check(box == ['1 · Chat logs folder', '2 · Intel channels', '3 · You', '4 · Range and alerts', 'Routes', 'Jump bridges', 'Shorthands'], f'Intel settings (the gear, 110): four numbered setup boxes, then what the map uses with Intel off too {box}')
-    sws = pg.evaluate("() => { const l = document.querySelector('#intelSwLabel'); return [document.querySelectorAll('input.mys-sw[aria-label=\"Watch the intel channels\"]').length, !!l && !!l.closest('#intelPanel .it-head'), l && l.nextElementSibling && l.nextElementSibling.dataset.itAct, l && l.querySelector('input').checked, l && l.textContent.trim(), (document.querySelector('#intelPanel .it-sub') || {}).textContent || '']; }")
-    check(sws[:5] == [1, True, 'gear', False, 'Off'] and 'The switch beside the gear starts and stops it' in sws[5], f'v2026.10.29.1 (the owner: users "didn\'t see how to turn intel on while on the intel tab"): one on/off switch, on the Intel card beside the gear, off; the card says so {sws[:5]}')
+    sws = pg.evaluate("() => { const k = document.querySelectorAll('#intelSw'), l = document.querySelector('#intelPanel .it-lab'); return [k.length, !!k[0].closest('#profile'), k[0].getAttribute('role'), k[0].getAttribute('aria-checked'), document.querySelectorAll('#intelPanel [role=switch]').length, l.innerText.replace(/\\s+/g, ' ').trim()]; }")
+    check(sws == [1, True, 'switch', 'false', 0, 'Intel isn’t set up Set up'], f'143: one power key for Intel, in the header\'s profile, off; the map\'s label says it isn\'t set up {sws}')
     setup_logs(pg)
     it_folder(pg); pg.wait_for_timeout(500)
     chans = pg.evaluate("() => [...document.querySelectorAll('[data-it-chan]')].map(c => [c.dataset.itChan, c.checked])")
@@ -234,11 +239,12 @@ with sync_playwright() as p:
     check(st['channels'] == ['region.intel'] and st['me'] == MAIN and st['range'] == 3 and st['notify'] and st['sound'], f'settings kept {st}')
     # ---- on, from the card's switch ----
     pg.click('#intelSw'); tick(pg)
-    on = pg.evaluate("() => [document.querySelector('#intelSw').checked, document.querySelectorAll('input.mys-sw[aria-label=\"Watch the intel channels\"]').length, document.querySelector('#intelSwLabel').textContent.trim(), it.ticker && it.ticker.kind]")
-    check(on == [True, 1, 'On', 'worker'], f'the switch on the card turns it on ("On"), still one switch, a worker ticks {on}')
+    on = pg.evaluate("() => [document.querySelector('#intelSw').getAttribute('aria-checked') === 'true', document.querySelectorAll('#intelSw').length, document.querySelector('#intelSw').title, it.ticker && it.ticker.kind]")
+    check(on[:2] == [True, 1] and 'off' in on[2] and on[3] == 'worker', f'the power key turns it on, its hover says what a press does, a worker ticks {on}')
     check(NAMES_CALLS[-(len(ids) // 1000 + 1):] == [1000] * (len(ids) // 1000) + [len(ids) % 1000], f'the system names asked once (110: by the map, before Intel is on; the page loaded before the reload above may have begun): {len(NAMES_CALLS)} requests {NAMES_CALLS}')
-    status = pg.inner_text('#intelPanel [data-it-status]')
+    status = it_status(pg)
     check(status.startswith('Your Main in 1DQ1-A (Delve) · 1 channel · last line '), f'the status line, the channel counted, not named (v2026.10.30.1; the region since build queue 038) ({status!r})')
+    it_feed(pg)   # 143: the Feed's drawer open from here on, in the checks that build on this part too
     jumps = pg.evaluate("(names) => Object.fromEntries(names.map(n => [n, itJumps(it.names.byLower.get('1dq1-a'), it.names.byLower.get(n.toLowerCase()))]))", list(REAL.values()))
     want = {v: D0.get(k) for k, v in REAL.items()}
     check(jumps == want, f"the page's jumps from 1DQ1-A = a search over the table decoded here (Jita {jumps.get('Jita')}) {jumps}")
@@ -325,7 +331,7 @@ with sync_playwright() as p:
     badge = pg.evaluate("() => [document.querySelector('#intelNear').hidden, document.querySelector('#intelNear .pf-vw').textContent, document.querySelector('#profile').dataset.s, document.querySelector('#tabBtnIntel').dataset.s]")
     check(hn >= 4 and badge == [False, f'{hn} near · 1j', 'near', 'near'], f'the header: Intel\'s lamp on the profile says "{hn} near · 1j", the Intel tab\'s dot too {badge}')
     pg.eval_on_selector('#tabBtnPilot', 'b => b.click()'); pg.click('#intelNear'); pg.wait_for_timeout(300)   # v.97: the lamp doesn't switch Intel off; 032: it opens the profile's Intel tab
-    pill = pg.evaluate("() => [it.on, document.querySelector('#intelSw').checked, !document.querySelector('#profilePanel').hidden && document.querySelector('#ppTab-intel').getAttribute('aria-selected'), document.querySelector('#intelNear').title]")
+    pill = pg.evaluate("() => [it.on, document.querySelector('#intelSw').getAttribute('aria-checked') === 'true', !document.querySelector('#profilePanel').hidden && document.querySelector('#ppTab-intel').getAttribute('aria-selected'), document.querySelector('#intelNear').title]")
     check(pill[:3] == [True, True, 'true'] and pill[3] == f'Intel: {hn} hostiles and neutrals in 4 systems within 3 jumps, the closest 1 jump away (8WA-Z6). Open the Intel tab of your profile',
           f'pressing the Intel lamp opens the profile\'s Intel tab and leaves Intel on (v.96: it turned Intel off) {pill}')
     pg.keyboard.press('Escape'); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(200)
@@ -348,7 +354,7 @@ with sync_playwright() as p:
     # ---- you jump; a relog ----
     W(pg, F_LOCAL_MAIN, line(time.time(), 'EVE System', 'Channel changed to Local : T5ZI-S*'))
     tick(pg)
-    status = pg.inner_text('#intelPanel [data-it-status]')
+    status = it_status(pg)
     near = pg.evaluate(NEAR)
     D1 = bfs(SYSID['T5ZI-S'])
     jj = [r[:2] for r in near]
@@ -377,9 +383,9 @@ with sync_playwright() as p:
     check(pg.evaluate("() => !document.querySelector('.it-pop')"), 'Escape closes the settings')
     # ---- off ----
     pg.click('#intelSw'); pg.wait_for_timeout(300)
-    off = pg.evaluate("() => [document.querySelector('#intelSw').checked, it.on, it.ticker, document.querySelector('#intelNear .pf-vw').textContent]")   # 032: the lamp stays, saying Off
-    stopped = pg.inner_text('#intelPanel .it-sub')
-    check(off == [False, False, None, 'Off'] and stopped == 'Stopped. The switch beside the gear starts it again.', f'the switch on the card turns it off; the pill goes {off} ({stopped!r})')
+    off = pg.evaluate("() => [document.querySelector('#intelSw').getAttribute('aria-checked') === 'true', it.on, it.ticker, document.querySelector('#intelNear .pf-vw').textContent]")   # 032: the lamp stays, saying Off
+    stopped = ' '.join(pg.inner_text('#intelPanel .it-lab').split())
+    check(off == [False, False, None, 'Off'] and stopped == 'Intel off Turn on', f'the power key turns it off; the lamp says Off, the label too {off} ({stopped!r})')
     n0 = len(pg.evaluate(FEED))
     W(pg, F2, line(time.time(), 'Scout Alt', '4X0-8B Marrek Ketter')); tick(pg)
     check(len(pg.evaluate(FEED)) == n0, 'off: no more reading')
@@ -404,10 +410,10 @@ with sync_playwright() as p:
     # ---- errors ----
     ctx = new_ctx(1440, 'window.__noFsApi = true;'); pg = ctx.new_page(); pg.goto('file://' + HTML); pg.wait_for_timeout(300)
     pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(200)
-    dis = pg.evaluate("() => [document.querySelector('#intelSw').disabled, document.querySelector('#intelSw').checked]")   # v2026.11.07.8: can't be pressed here
+    dis = pg.evaluate("() => [document.querySelector('#intelSw').hidden, document.querySelector('#intelSw').getAttribute('aria-checked') === 'true']")   # 143: no key where Intel can't run
     it_folder(pg); pg.wait_for_timeout(300)
     e = pg.inner_text('#intelPanel .pr-msg.err')
-    check(e.endswith('(INTEL-01)') and dis == [True, False], f'no File System Access API: the switch disabled (v2026.11.07.8), "Choose folder" says INTEL-01 ({e!r}) {dis}')
+    check(e.endswith('(INTEL-01)') and dis == [True, False], f'no File System Access API: no power key (143), "Choose folder" says INTEL-01 ({e!r}) {dis}')
     ctx.close()
     ctx = new_ctx(1440); pg = ctx.new_page(); pg.goto('file://' + HTML); pg.wait_for_timeout(300); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()')
     W(pg, 'notes.txt', 'x'); it_folder(pg); pg.wait_for_timeout(300)
@@ -418,7 +424,7 @@ with sync_playwright() as p:
     pg.evaluate("(s) => localStorage.setItem('dscanSide', JSON.stringify(s))", SIDE); pg.reload(); pg.wait_for_timeout(300)
     setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300)
     pg.check('[data-it-chan="region.intel"]'); pg.check(f'[data-it-me="{MAIN}"]'); pg.click('#intelSw'); tick(pg)
-    e = pg.inner_text('#intelPanel .pr-msg.err')
+    e = pg.inner_text('#itNotes .it-bl.err .it-bt')
     check(e.endswith('(INTEL-03)') and not pg.evaluate("() => it.on"), f'the system names fail: INTEL-03, off ({e!r})')
     STATUS['names_fail'] = False
     pg.click('#intelSw'); tick(pg)

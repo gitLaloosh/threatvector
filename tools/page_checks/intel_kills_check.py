@@ -177,7 +177,7 @@ with sync_playwright() as p:
         ctx = new_ctx(w)
         if init: ctx.add_init_script(init)
         pg = ctx.new_page(); pg.goto('file://' + HTML)
-        pg.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: true, channels: ['region.intel'], me: 95000001, range: 3, killRange: 3, sound: true, notify: true, forget: 15, hideFriendly: true})); }", SIDE)
+        pg.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: true, feedOpen: true, channels: ['region.intel'], me: 95000001, range: 3, killRange: 3, sound: true, notify: true, forget: 15, hideFriendly: true})); }", SIDE)
         pg.reload(); pg.wait_for_timeout(400)
         setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw')
         return ctx, pg
@@ -299,7 +299,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(500)
         return time.time() - t0
     idle()
-    s1 = pg.evaluate("() => (document.querySelector('[data-it-status]') || {}).textContent || ''")
+    s1 = pg.evaluate("() => (() => { const d = document.createElement('div'); d.innerHTML = itStatusHtml(); return d.textContent; })()")
     check(re.search(r' · last kill read \d+ s ago$', s1) is not None, f'the status line says when a kill was last read {s1!r}')
     S7 = next(i for i, d in sorted(D0.items()) if d == 7 and i in SYSNAME)
     # a gap while live (4 never published), then kills; sequence.json past them once they're uploaded
@@ -359,7 +359,9 @@ with sync_playwright() as p:
           f'a sleeping tab woken 1000 behind: the first kill read was uploaded 5 min ago, so sequence.json read and only the last 240 read ({len(asked)} files, {len(skipped)} in the backlog past the first tick), the kill shown {took:.0f} s later')
     pg.evaluate("() => { it.kf.lastGot = Date.now() - 6 * 60000; }")
     pg.wait_for_timeout(1200)
+    it_status(pg); pg.click('#intelPanel .it-lab [data-it-st="more"]')   # 143: in the label's details
     s2 = pg.evaluate("() => { const e = document.querySelector('[data-it-status] .it-kslow'); return e ? [e.textContent, getComputedStyle(e).color] : null; }")
+    pg.click('#intelPanel .it-lab [data-it-st="more"]')
     check(s2 is not None and s2[0] == 'no kill read for 6 min' and s2[1] == 'rgb(217, 154, 60)', f'no kill read for 5 minutes or more: the status line says so in amber {s2}')
     pg.evaluate("() => { it.kf.lastGot = Date.now(); }")
     pg.evaluate("() => [...[...document.querySelectorAll('#itFeedList .it-fd.kill')].find(x => x.querySelector('.it-chip.sys').textContent.startsWith('8WA-Z6')).querySelectorAll('.it-chip.p')].find(x => x.querySelector('.nm').textContent === 'Marrek Ketter').querySelector('.nmb').click()")   # v2026.11.01.2: the name part

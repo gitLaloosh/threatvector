@@ -146,7 +146,7 @@ _tail = r'''
     pg.evaluate("() => itRender()"); pg.wait_for_timeout(300)
     g = pg.evaluate("() => document.getElementById('bgSegs').innerText.replace(/\\s+/g, ' ')")
     fn = pg.evaluate("() => (document.querySelector('#intelPanel [data-it-why]') || {}).innerText || ''")
-    stl = pg.inner_text('#intelPanel [data-it-status]')
+    stl = pg.evaluate("(() => { const d = document.createElement('div'); d.innerHTML = itStatusHtml(); return d.textContent; })()")
     check(ok and len(E['status']) - s0 == 1 and 'ESI down' in g and fn.startswith("No new kills: EVE's ESI is down") and "kills: EVE's ESI is down" in stl,
           f'ESI down: one /status/ confirms it; the strip, "ESI down", the Feed note, the status line ({len(E["status"]) - s0}, {g!r}, {fn!r})')
     pg.evaluate("() => { it.kf.blk = 3; itRender(); sysStripPaint(); }"); pg.wait_for_timeout(300)

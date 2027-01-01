@@ -43,7 +43,7 @@ def start(b, html, w, errs, h=1000, touch=False):
     pg = ctx.new_page(); pg.goto('file://' + html)
     pg.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({channels: ['region.intel'], me: 95000001, range: 3, sound: false, notify: false, forget: 15})); }", SIDE)
     pg.reload(); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg, 3200)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg, 3200); pg.evaluate("itMapPhone() || itMapFbarOpen(true)")
     pg.evaluate("() => document.querySelector('#intelPanel .it-map-box').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(200)
     return ctx, pg
 
@@ -167,7 +167,7 @@ def jspace(pg, w):
     out = []
     J = pg.evaluate("() => { const T = whTable(), i = T.names.findIndex(n => /^J\\d{6}$/.test(n)); return [T.ids[i], T.names[i]]; }")
     pg.evaluate("""(j) => { it.set.nearShown = true; window.__glKeep = itGlSys; window.itGlSys = () => j; const S = whState(); window.__whLast = S.last; S.last = j; itMapRefresh(true); itRender(true); }""", J[0]); pg.wait_for_timeout(400)
-    I = pg.evaluate("() => [itNoSysWarnHtml(), itStatusLine(), itm.el.querySelector('.it-map-msg').hidden]")
+    I = pg.evaluate("() => [itNoSysWarnHtml(), (() => { const d = document.createElement('div'); d.innerHTML = itStatusHtml(); return d.textContent; })(), itm.el.querySelector('.it-map-msg').hidden]")
     if f'You’re in {J[1]}, a wormhole: alerts,' not in I[0] or not I[2]: out.append(f"{w}: Intel's line in J-space, the map still there: {I[0][:200]!r}, {I[2]}")
     if f' in {J[1]}' not in I[1] or str(J[0]) in I[1]: out.append(f"{w}: the status line names {J[1]}: {I[1][:160]!r}")
     pg.evaluate("() => { window.__tb = itMapTable; window.itMapTable = () => null; window.itGlSys = window.__glKeep; whState().last = window.__whLast; itRender(true); itMapRefresh(true); }"); pg.wait_for_timeout(300)

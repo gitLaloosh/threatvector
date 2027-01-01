@@ -41,7 +41,7 @@ own IndexedDB store is a stand-in, as in intel_folder_check.py). Made-up charact
     drops a stale tvSsoPending; the real return still logs in;
   * Intel after the trip: running before, it runs again after Authorize and after Cancel; off before, or a stale or foreign pending entry:
     off; the folder needing a click: Allow reading, nothing read until it's pressed, then Intel runs; sound on: the "click anywhere" line,
-    gone after a click; the other tab: "Intel is paused while the other tab logs in with EVE.", then "Intel is on in another tab.";
+    gone after a click; the other tab: "Intel is paused while the other tab logs in with EVE.", then "Intel is running in another tab.";
   * Intel stopped reading (the folder throws NotAllowedError): one sound with sound on, none with sound off, none on the next ticks, none
     on a stop by hand; the sound isn't Near You's or In system's;
   * 390 px: Continue to EVE 44 px tall, Intel's Log in again under You 44 px tall, no sideways scroll; no page errors.
@@ -174,13 +174,13 @@ ST = """() => { const q = (s) => document.querySelector(s), cb = q('#ppSw-loc');
   const t = (x) => x ? x.textContent.replace(/\\s+/g, ' ').trim() : '';
   // 032: the switch and its line are on the profile's EVE tab; Intel's settings keep a line pointing there
   return {on: it.on, gl: it.set.gameLoc, box: t(q('#eveTab [data-feat="loc"]')) + ' ‖ ' + t(q('#intelPanel [data-it-glbox]')), cb: cb ? cb.checked : null, ask: !!q('#eveTab [data-sso="eve-go"]'), notes: t(q('#itNotes')),
-    status: t(q('#intelPanel [data-it-status]')), my: itMySys(), who: sso.who, scp: sso.scp, err: it.err, sound: it.set.sound, notify: it.set.notify,
+    status: (() => { const d = document.createElement('div'); d.innerHTML = itStatusHtml(); return t(d); })(), my: itMySys(), who: sso.who, scp: sso.scp, err: it.err, sound: it.set.sound, notify: it.set.notify,
     ss: Object.fromEntries(Object.keys(sessionStorage).filter(k => !k.startsWith('__t_')).map(k => [k, sessionStorage.getItem(k)])),
     side: t(q('#profilePanel')), btn: !!q('#eveTab button.sso-btn'), checking: /Checking your login with EVE/.test(t(q('#profilePanel'))), other: it.other, lamp: (q('#profileEve') || {dataset: {}}).dataset.l,
     sw: document.documentElement.scrollWidth, vw: innerWidth,
     ibox: t(q('#intelPanel [data-it-glbox]')), radios: document.querySelectorAll('#intelPanel [data-it-me]').length, row: !!q('#intelPanel [data-it-glrow]'),
     rowsw: document.querySelectorAll('#intelPanel [data-it-glbox] input').length, me: it.me ? Number(it.me.id) : 0, setme: it.set.me, glsys: itGl.sys,
-    nolog: t(q('#intelPanel [data-it-nolog]')), warn: t(q('#intelPanel .it-sub.it-warn')), checked: (q('#intelPanel [data-it-me]:checked') || {dataset: {}}).dataset.itMe}; }"""
+    nolog: t(q('#intelPanel [data-it-nolog]')), warn: t(q('#itNotes .it-warn')), checked: (q('#intelPanel [data-it-me]:checked') || {dataset: {}}).dataset.itMe}; }"""
 
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
@@ -539,8 +539,8 @@ with sync_playwright() as p:
     c.close()
     c, pg = trip(True, sound=True); s = st(pg)
     check(s['on'] and 'Intel is running again. Click anywhere on the page to turn its sound back on.' in s['notes'], f"sound on: the \"click anywhere\" line ({s['notes'][:80]!r})")
-    wk = pg.evaluate("() => { const b = document.querySelector('#itNotes .it-wake [data-it-act=\"wake\"]'); return b ? [b.textContent, getComputedStyle(b.closest('.it-wake')).borderTopStyle] : null; }")
-    check(wk and wk[0] == 'Turn sound on' and wk[1] == 'solid', f'the line is the amber callout with Turn sound on (the owner: it has to stand out) {wk}')
+    wk = pg.evaluate("() => { const b = document.querySelector('#itNotes .it-wake [data-it-act=\"wake\"]'); return b ? [b.textContent, b.className] : null; }")
+    check(wk and wk[0] == 'Turn sound on' and wk[1] == 'mys-primary', f'the line is the amber callout with Turn sound on (the owner: it has to stand out) {wk}')
     pg.mouse.click(5, 300); pg.wait_for_timeout(300)
     check('Click anywhere' not in st(pg)['notes'], 'gone after the first click')
     c.close()
@@ -572,7 +572,7 @@ with sync_playwright() as p:
     check('Intel is paused while the other tab logs in with EVE.' in sB['notes'], f"B shown again while A, away, still holds the lock: still paused ({sB['notes'][:80]!r})")
     S['nav'] = True; A.go_back(); ready(A); A.wait_for_timeout(800); sB = st(B)
     sA = st(A)
-    check('paused' not in sB['notes'] and sA['on'] and 'Intel is on in another tab.' in sB['notes'] and "nothing changed" in (A.evaluate("() => sso.note ? sso.note.text : ''") or ''),
+    check('paused' not in sB['notes'] and sA['on'] and 'Intel is running in another tab.' in sB['notes'] and "nothing changed" in (A.evaluate("() => sso.note ? sso.note.text : ''") or ''),
           f"A back without logging in (a fresh load from the Back button): Intel runs again in A, the line says nothing changed, B says it's on in another tab ({sB["notes"][:60]!r}; A on {sA["on"]}; {sA["side"][-60:]!r}; {sA["box"][-60:]!r})")
     A.close(); B.close(); c.close()
 

@@ -20,8 +20,6 @@ system names; you in 1DQ1-A) up to Intel turned on, then, with made-up lines and
   * the ring: Feed Distance 3: "QX-LIJ Marrek" (4 jumps) in the Feed, not in Near You, no alert; Distance 2 with the alert range
     3: "Y-OMTZ" (3 jumps) still in Near You (the ring is the larger of the two); Distance "any": no ring;
   * the Feed row shows the note after the system (v2026.10.31.6: among the line's tags), no second jump count;
-  * the switch: on, the usual teal, still; off, an amber edge, knob and "Off", breathing (itSwBreathe); with reduced motion, still;
-    "Use in assessments" (off) unchanged;
   * v2026.11.06.3 (build queue 018; Project doc roadmap/intel-surname-system-plan.md; the owner's screenshots: one scout reported
     eight times, in the system that is his surname): made-up pilots "Ressa Jita", "Jita Ressa", "Ressa E-VKJV", "Kel Ressa Jita" and
     "Tovan E-VKJV". No name looked up holds two systems. Two systems: "Ressa Jita T5ZI-S", "T5ZI-S Ressa Jita", "Jita Ressa T5ZI-S" in T5ZI-S with the pilot, no note,
@@ -160,22 +158,7 @@ _tail = r'''
     check(asked == want, f'looked up: only stretches with a filler word between two plain words, 3 words and at most 37 characters; no filler at an edge, no system, no 4 words, no \'*\' inside ({asked})')
     ids = pg.evaluate("() => window.__ids")
     check(ids == 1, f'... in the one /universe/ids/ batch for the lines written at once ({ids})')
-    # ---- the switch ----
-    SW = """() => { const s = document.querySelector('#intelSw'), c = getComputedStyle(s), k = getComputedStyle(s, '::after'), l = getComputedStyle(s.nextElementSibling);
-      // 032: "Use in assessments" is drawn with the profile's Fits tab; any other switch of the one switch style stands in for it
-      const u = document.body.appendChild(Object.assign(document.createElement('input'), {type: 'checkbox', className: 'mys-sw'})), cu = getComputedStyle(u), use = [cu.borderTopColor, cu.animationName]; u.remove();
-      return {on: s.checked, edge: c.borderTopColor, knob: k.backgroundColor, label: l.color, anim: getComputedStyle(s, '::before').animationName, use}; }"""
-    on = pg.evaluate(SW)
-    check(on['on'] and on['edge'] == 'rgb(31, 111, 128)' and on['anim'] == 'none', f'the Intel switch on: the usual teal, still {on}')
-    pg.click('#intelSw'); pg.wait_for_timeout(400)
-    off = pg.evaluate(SW); amber = 'rgb(217, 154, 60)'
-    check(not off['on'] and off['edge'] == amber and off['knob'] == amber and off['label'] == amber and off['anim'] == 'itSwBreathe',
-          f'off: an amber edge, knob and "Off", breathing (users: "the intel on/off blends in too much") {off}')
-    check(off['use'][0] != amber and off['use'][1] == 'none', f'"Use in assessments", off, unchanged: only the Intel switch has an off state of its own {off["use"]}')
-    pg.emulate_media(reduced_motion='reduce'); pg.wait_for_timeout(200)
-    rm = pg.evaluate(SW)
-    check(rm['anim'] == 'none' and rm['edge'] == amber, f'with reduced motion: still amber, no breathing {rm}')
-    pg.emulate_media(reduced_motion='no-preference')
+    pg.click('#intelSw'); pg.wait_for_timeout(400)   # off (143: the power key; map_tabs_layout_check)
     # ---- How Intel works ----
     pg.click('#intelPanel .it-head .info-btn'); pg.wait_for_timeout(200)
     inf = pg.evaluate("""() => { const b = document.querySelector('#intelPanel .it-head .info-body'), ds = [...b.querySelectorAll('details.info-more')];

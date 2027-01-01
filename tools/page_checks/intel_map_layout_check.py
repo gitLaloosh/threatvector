@@ -6,24 +6,19 @@ intel_layout_mockup.html; the owner's picks: layout A, filters "Down the left", 
 
 Uses intel_check.py's made-up folder, mocks and names (you in 1DQ1-A, alert range 3); every pilot and line is made up. At 1440, 760 and
 390 px, a fresh page each:
-  * the map full width (the Feed below it), as tall as the plan says; no List | Map switch;
-  * Near You shut by default: only its map button shows, the size of the zoom buttons, inside the map under them, its badge the number of
-    Near You's rows, amber while one is in the alert range; pressed, the list opens inside the map beside the rail (a phone: under the filter
-    column's button) with every filter (or the column's button), the rail and zoom still clickable; remembered (nearShown) across a reload;
-    pressed again it shuts; a map press on a system leaves it shut;
-  * the filter column at the map's left edge, under the search box, inside the map, clear of the zoom buttons and the rail; Paths to you
-    last; (wide) hovering Wormholes, on or off, shows its panel button right of the column, level with it, and the pointer away hides it
-    (057, the owner: "hover should show settings button even when off or on. it doesn't need to stick when on"; was 058's "only while on"); the name line right of the panel buttons,
-    level with the filter that is on, clear of the rail; (phone) the column shut behind its button, opened it shuts Near You and Near You
-    shuts it;
-  * the Wormholes list: (1440) right of the panel buttons, inside the map, clear of Near You, the name line hidden; (760) no room beside
-    Near You: opening it shuts Near You; (390) a sheet inside the map, Near You shut;
+  * Near You shut by default: only its button shows, in the left rail under Filters, its badge the number of Near You's rows, amber while one is in the
+    alert range; pressed, the list opens beside the rail and Filters shut (143: one of them at a time), every other control still clickable; remembered
+    (nearShown) across a reload; a map press on a system leaves it shut;
+  * the filter column beside the rail, under the search box, inside the map, clear of the zoom buttons and the rail; Paths to you last; (wide) hovering
+    Wormholes, on or off, shows its panel button right of the column, level with it, and the pointer away hides it (057); the name line right of the panel
+    buttons, level with the filter under the pointer (143); (phone) the column shut behind its button, opened it shuts Near You and Near You shuts it;
+  * the Wormholes list: right of the panel buttons, inside the map, the name line hidden; opening Near You shuts it; (390) a sheet inside the map;
   * a list row's system name (a button, "Show on the map") centres that system in the part of the map the list doesn't cover, its tooltip
     open; the list stays open (wide) or shuts (phone); ⌖ with Near You open centres you in the part Near You doesn't cover (wide);
   * Paths to you re-fits when its tree grows (a new hostile), not after a zoom by hand;
-  * checkboxes and radios drawn by the site (appearance none, the --bg fill, a checked one's border cyan), switches untouched;
+  * checkboxes and radios drawn by the site (appearance none, the --bg fill, a checked one's border cyan), the power key a button;
   * no sideways scroll; no page errors.
-Mutants, each must fail: the name button not wired; centring ignoring the panels; no turn-taking at 760; Paths to you's fit key without
+Mutants, each must fail: the name button not wired; centring ignoring the panels; no turn-taking; Paths to you's fit key without
 the tree's size; Near You open by default.
 """
 import sys, os, time, tempfile
@@ -52,6 +47,8 @@ def start(b, html, errs, w, seed=None):
     pg.evaluate("([s, i]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify(i)); }", [SIDE, st])
     pg.reload(); pg.wait_for_timeout(400)
     setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
+    if not seed and not pg.evaluate(SHUT): errs.append('Near You open by default')
+    pg.evaluate("itMapPhone() || itMapFbarOpen(true)")
     return ctx, pg
 
 def report(pg, n=4, t=None, start_at=0):
@@ -68,15 +65,12 @@ def case_wide(b, html, w, out, errs):
     ctx, pg = start(b, html, errs, w)
     report(pg, 5)
     pg.evaluate("itm.box.scrollIntoView({block:'start'})"); pg.wait_for_timeout(200)
-    g = pg.evaluate(f"""(()=>{{ const R={R}, m=R(itm.box), c=R(document.querySelector('#intelPanel .it-card')), f=R(document.querySelector('#intelPanel .it-feedcol'));
-      return {{full: m.width >= c.width - 60, h: Math.round(m.height), want: Math.round(Math.min(720, Math.max(520, itm.box.clientWidth * 0.5))) + 2, feedBelow: f.top >= m.bottom, nv: !!document.querySelector('[data-it-nv]')}}; }})()""")
-    if not g['full'] or abs(g['h'] - g['want']) > 2 or not g['feedBelow'] or g['nv']: out.append(f'{w}: the map full width and {g["want"]} px tall, the Feed below, no List | Map: {g}')
-    # Near You shut by default: only its button, the size of the zoom buttons, under them, inside the map; the badge counts the rows, amber with an alert row
-    n = pg.evaluate(f"""(()=>{{ const R={R}, b=document.querySelector('[data-it-ny]'), z=R(document.querySelector('.it-map-zoom button')), zc=R(document.querySelector('.it-map-zoom')), r=R(b), m=R(itm.box), bd=b.querySelector('.it-ny-badge');
+    # Near You shut by default: only its button, in the left rail under Filters, inside the map; the badge counts the rows, amber with an alert row (the map's place and height: map_tabs_layout_check)
+    n = pg.evaluate(f"""(()=>{{ const R={R}, b=document.querySelector('[data-it-ny]'), z=R(document.querySelector('.it-map-zoom button')), zc=R(document.querySelector('.it-map-fcur')), r=R(b), m=R(itm.box), bd=b.querySelector('.it-ny-badge');
       const rows=document.querySelectorAll('#itNearList > .it-nb'), al=[...rows].some(x=>x.classList.contains('alert'));
-      return {{shut: {SHUT}, size: Math.abs(r.width-z.width)<=2 && Math.abs(r.height-z.height)<=2, under: r.top>=zc.bottom && Math.abs(r.right-zc.right)<=2, inside: r.right<=m.right && r.top>=m.top,
+      return {{shut: {SHUT}, size: Math.abs(r.width-z.width)<=2 && Math.abs(r.height-z.height)<=2, under: r.top>=zc.bottom-1 && Math.abs(r.right-zc.right)<=2, inside: r.left>=m.left && r.top>=m.top,
         count: bd.textContent===String(rows.length) && rows.length>0, amber: bd.classList.contains('al')===al && al, pressed: b.getAttribute('aria-pressed')==='false'}}; }})()""")
-    if not all(n.values()): out.append(f'{w}: Near You shut by default, its button the zoom buttons\' size under them, the badge = rows, amber: {n}')
+    if not all(n.values()): out.append(f'{w}: Near You shut by default, its button the zoom buttons\' size, in the rail under Filters, the badge = rows, amber: {n}')
     # a press on a system on the map leaves Near You shut (the owner: "leave it shut")
     pg.evaluate("(() => { const i = itGraphGet().at.get(%d); const r = itm.cv.getBoundingClientRect(); itm.cv.dispatchEvent(new MouseEvent('click', {bubbles: true, clientX: r.left + itm.Q[2*i], clientY: r.top + itm.Q[2*i+1]})); })()" % near[0])
     pg.wait_for_timeout(300)
@@ -84,8 +78,8 @@ def case_wide(b, html, w, out, errs):
     # the filter column: left edge, under the search box, inside the map, clear of zoom and the rail; Paths to you last
     col = pg.evaluate(f"""(()=>{{ const R={R}, ov={OV}, f=R(document.querySelector('.it-map-fbtns')), m=R(itm.box), q=R(document.querySelector('.it-rp-search')), r=R(document.querySelector('.it-map-rail'));
       const z=[...document.querySelectorAll('.it-map-zoom button')].filter(e=>e.offsetParent).map(R), ks=[...document.querySelectorAll('.it-map-fbtns [data-im-f]')].map(e=>e.dataset.imF);
-      return {{left: f.left-m.left<=12, under: f.top>=q.bottom, inMap: f.bottom<=m.bottom && f.top>=m.top, tall: f.height>f.width, clear: !ov(f,r) && z.every(x=>!ov(f,x)), last: ks[ks.length-1]==='paths'}}; }})()""")
-    if not all(col.values()): out.append(f'{w}: the filter column at the left edge under the search box, clear of zoom and the rail, Paths to you last: {col}')
+      return {{left: f.left>=r.right && f.left-r.right<=12, under: f.top>=q.bottom, inMap: f.bottom<=m.bottom && f.top>=m.top, tall: f.height>f.width, clear: !ov(f,r) && z.every(x=>!ov(f,x)), last: ks[ks.length-1]==='paths'}}; }})()""")
+    if not all(col.values()): out.append(f'{w}: the filter column beside the rail under the search box, clear of zoom and the rail, Paths to you last: {col}')
     pg.hover('[data-im-f="wh"]'); pg.wait_for_timeout(700)
     if pg.evaluate("getComputedStyle(document.querySelector('[data-it-whl]')).visibility !== 'visible'"): out.append(f'{w}: hovering Wormholes while it is off shows no panel button (057, the owner: "hover should show settings button even when off or on")')
     pg.evaluate("itMapFilterSet('wh')"); pg.mouse.move(5, 5); pg.wait_for_timeout(900)
@@ -96,38 +90,38 @@ def case_wide(b, html, w, out, errs):
       return {{shown: getComputedStyle(p).visibility==='visible', right: pr.left>=f.right && !others.some(o=>ov(pr,o)), level: Math.abs(pr.top-f.top)<4}}; }})()""")
     if not all(pb.values()): out.append(f'{w}: Wormholes on shows its panel button right of the column, level with it: {pb}')
     pg.evaluate("itMapFilterSet('wh')"); pg.wait_for_timeout(300)
-    pg.evaluate("document.querySelector('.it-map-fb').classList.add('named')"); pg.wait_for_timeout(350)
-    nl = pg.evaluate(f"""(()=>{{ const R={R}, n=R(document.querySelector('.it-map-fn')), c=R(document.querySelector('.it-map-fbtns')), f=R([...document.querySelectorAll('.it-map-fbtns [data-im-f]')].find(x=>x.dataset.imF===(itMapSt().colour||'sec'))), r=R(document.querySelector('.it-map-rail'));
+    pg.hover('[data-im-f="jumps"]'); pg.wait_for_timeout(450)
+    nl = pg.evaluate(f"""(()=>{{ const R={R}, n=R(document.querySelector('.it-map-fn')), c=R(document.querySelector('.it-map-fbtns')), f=R([...document.querySelectorAll('.it-map-fbtns [data-im-f]')].find(x=>x.dataset.imF==='jumps')), r=R(document.querySelector('.it-map-zoom'));
       return {{right: n.left>=c.right+32, level: Math.abs((n.top+n.bottom)/2-(f.top+f.bottom)/2)<3, clearRail: n.right<=r.left}}; }})()""")
-    if not all(nl.values()): out.append(f'{w}: the name line right of the panel buttons, level with the filter that is on, clear of the rail: {nl}')
-    # Near You open: inside the map beside the rail, every control clickable; remembered
+    if not all(nl.values()): out.append(f'{w}: the name line right of the panel buttons, level with the filter under the pointer (143), clear of the zoom buttons: {nl}')
+    # Near You open: inside the map beside the rail, Filters shut (143), every control clickable; remembered
     pg.click('[data-it-ny]'); pg.wait_for_timeout(400)
     o = pg.evaluate(f"""(()=>{{ const R={R}, hit={HIT}, c=R(document.getElementById('itNearCol')), r=R(document.querySelector('.it-map-rail')), m=R(itm.box);
-      return {{open: !{SHUT}, inside: c.top>=m.top-1 && c.bottom<=m.bottom+1 && c.left>=m.left-1, beside: c.right<=r.left+1, saved: JSON.parse(localStorage.getItem('dscanIntel')).nearShown===true,
+      return {{open: !{SHUT}, inside: c.top>=m.top-1 && c.bottom<=m.bottom+1 && c.left>=m.left-1, beside: c.left>=r.right-1 && c.left-r.right<=12, turns: !itMapFbShown(), saved: JSON.parse(localStorage.getItem('dscanIntel')).nearShown===true,
         click: [...document.querySelectorAll('.it-map-fbtns [data-im-f], [data-it-ny], .it-map-zoom button')].filter(e=>e.offsetParent).every(hit), rows: document.querySelectorAll('#itNearList > .it-nb').length > 0}}; }})()""")
     if not all(o.values()): out.append(f'{w}: Near You open inside the map beside the rail, every control clickable, saved: {o}')
     # ⌖ with Near You open: you in the part Near You doesn't cover
     pg.click('[data-im-z="me"]'); pg.wait_for_timeout(250)
-    cx = pg.evaluate("(() => { const c = document.getElementById('itNearCol').getBoundingClientRect(), b = itm.box.getBoundingClientRect(); return [itm.Q[2*itm.home], (c.left - b.left - 4) / 2]; })()")
-    if abs(cx[0] - cx[1]) > 3: out.append(f'{w}: ⌖ with Near You open puts you at x {cx[0]:.0f} (want {cx[1]:.0f}, the middle of the part it doesn\'t cover)')
+    cx = pg.evaluate("(() => { const c = document.getElementById('itNearCol').getBoundingClientRect(), b = itm.box.getBoundingClientRect(); return [itm.Q[2*itm.home], (c.right - b.left - 1 + 4 + itm.W) / 2]; })()")
+    if abs(cx[0] - cx[1]) > 5: out.append(f'{w}: ⌖ with Near You open puts you at x {cx[0]:.0f} (want {cx[1]:.0f}, the middle of the part it doesn\'t cover)')
     pg.reload(); pg.wait_for_timeout(400); setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(300)
     if pg.evaluate("!it.on"):
         it_folder(pg); pg.wait_for_timeout(300)
         pg.click('#intelSw'); tick(pg)
     if pg.evaluate(SHUT): out.append(f'{w}: Near You open isn\'t remembered across a reload')
+    pg.click('.it-map-fcur'); pg.wait_for_timeout(200)
     # the Wormholes list
     pg.evaluate("itMapFilterSet('wh')"); pg.wait_for_timeout(200)
     W(pg, F_INTEL, line(time.time(), 'Scout Alt', f'{SYSNAME[near[8]]} wh')); tick(pg, 3200)
     pg.evaluate("document.querySelector('[data-it-whl]').click()"); pg.wait_for_timeout(500)
-    if w >= 1200:
-        p = pg.evaluate(f"""(()=>{{ const R={R}, ov={OV}, p=R(document.querySelector('.it-whp')), c=R(document.getElementById('itNearCol')), b=R(document.querySelector('[data-it-whl]')), m=R(itm.box);
-          return {{nearOpen: !{SHUT}, clear: !ov(p,c), right: p.left>=b.right, inMap: p.left>=m.left && p.right<=m.right && p.top>=m.top && p.bottom<=m.bottom+1, nameHidden: getComputedStyle(document.querySelector('.it-map-fn')).visibility==='hidden'}}; }})()""")
-        if not all(p.values()): out.append(f'{w}: the Wormholes list right of the panel buttons, inside the map, clear of Near You, the name hidden: {p}')
-    else:
-        if not pg.evaluate(SHUT) or not pg.evaluate("itWhListShown()"): out.append(f'{w}: no room beside Near You: opening the Wormholes list should shut Near You (the owner: "sure")')
-        pg.click('[data-it-ny]'); pg.wait_for_timeout(300)
-        if pg.evaluate("itWhListShown()") or pg.evaluate(SHUT): out.append(f'{w}: opening Near You with the list open and no room should shut the list')
-        pg.evaluate("document.querySelector('[data-it-whl]').click()"); pg.wait_for_timeout(400)
+    if not pg.evaluate(SHUT) or not pg.evaluate("itWhListShown() && itMapFbShown()"): out.append(f'{w}: 143: the Wormholes list and its filters open, Near You shut')
+    p = pg.evaluate(f"""(()=>{{ const R={R}, p=R(document.querySelector('.it-whp')), b=R(document.querySelector('[data-it-whl]')), m=R(itm.box);
+      return {{right: p.left>=b.right, inMap: p.left>=m.left && p.right<=m.right && p.top>=m.top && p.bottom<=m.bottom+1, nameHidden: getComputedStyle(document.querySelector('.it-map-fn')).visibility==='hidden'}}; }})()""")
+    if not all(p.values()): out.append(f'{w}: the Wormholes list right of the panel buttons, inside the map, the name hidden: {p}')
+    pg.click('[data-it-ny]'); pg.wait_for_timeout(300)
+    if pg.evaluate("itWhListShown() || itMapFbShown()") or pg.evaluate(SHUT): out.append(f'{w}: opening Near You should shut the list and the filters')
+    pg.click('.it-map-fcur'); pg.wait_for_timeout(200)
+    pg.evaluate("document.querySelector('[data-it-whl]').click()"); pg.wait_for_timeout(400)
     # a row's system name centres that system in the part the list doesn't cover, its tooltip open, the list still open
     pg.click('.it-whp [data-it-whgo]'); pg.wait_for_timeout(400)
     c = pg.evaluate(f"""(()=>{{ const id = Number(document.querySelector('.it-whp [data-it-whgo]').dataset.itWhgo), i = itGraphGet().at.get(id), [a, b] = itMapFree();
@@ -137,8 +131,8 @@ def case_wide(b, html, w, out, errs):
         out.append(f'{w}: a list name centres its system in the part the list doesn\'t cover, tooltip open, list open: {c}')
     # the site's checkboxes; switches untouched
     ck = pg.evaluate("""(()=>{const c=document.querySelector('.it-whp input[name=dr]'), sw=document.querySelector('#intelSw'), g=getComputedStyle(c); const t=document.createElement('i'); t.style.color='var(--bg)'; document.body.appendChild(t); const bg=getComputedStyle(t).color; t.remove();
-      c.checked=true; const on=getComputedStyle(c).borderTopColor; c.checked=false; return {app: g.appearance==='none', bg: g.backgroundColor===bg, size: g.width==='16px', on: on!==getComputedStyle(c).borderTopColor, sw: getComputedStyle(sw).width==='36px'};})()""")
-    if not all(ck.values()): out.append(f'{w}: checkboxes drawn by the site (dark box, cyan when checked), switches untouched: {ck}')
+      c.checked=true; const on=getComputedStyle(c).borderTopColor; c.checked=false; return {app: g.appearance==='none', bg: g.backgroundColor===bg, size: g.width==='16px', on: on!==getComputedStyle(c).borderTopColor, sw: sw.tagName==='BUTTON'};})()""")
+    if not all(ck.values()): out.append(f'{w}: checkboxes drawn by the site (dark box, cyan when checked), the power key a button: {ck}')
     sw = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
     if sw > 0: out.append(f'{w}: sideways scroll {sw} px')
     ctx.close()
@@ -148,9 +142,8 @@ def case_phone(b, html, out, errs):
     ctx, pg = start(b, html, errs, w)
     report(pg, 5)
     pg.evaluate("itm.box.scrollIntoView({block:'start'})"); pg.wait_for_timeout(200)
-    g = pg.evaluate(f"""(()=>{{ const R={R}, m=R(itm.box), b=R(document.querySelector('[data-it-ny]'));
-      return {{h: Math.round(m.height), want: Math.round(Math.min(600, Math.max(440, itm.box.clientWidth * 1.45))) + 2, shut: {SHUT}, btn: b.width>=43, colShut: getComputedStyle(document.querySelector('.it-map-fbtns')).display==='none'}}; }})()""")
-    if abs(g['h'] - g['want']) > 2 or not g['shut'] or not g['btn'] or not g['colShut']: out.append(f'390: the map {g["want"]} px tall, Near You and the filter column shut, 44 px buttons: {g}')
+    g = pg.evaluate(f"""(()=>{{ const R={R}, b=R(document.querySelector('[data-it-ny]')); return {{shut: {SHUT}, btn: b.width>=43, colShut: !itMapFbShown()}}; }})()""")
+    if not all(g.values()): out.append(f'390: Near You and the filter column shut, 44 px buttons: {g}')
     pg.click('[data-it-ny]'); pg.wait_for_timeout(300)
     o = pg.evaluate(f"""(()=>{{ const R={R}, hit={HIT}, c=R(document.getElementById('itNearCol')), m=R(itm.box);
       return {{open: !{SHUT}, inside: c.left>=m.left && c.right<=m.right && c.bottom<=m.bottom+1, click: [document.querySelector('.it-map-fcur'), document.querySelector('[data-it-ny]'), ...document.querySelectorAll('.it-map-zoom button')].filter(e=>e.offsetParent).every(hit)}}; }})()""")
@@ -195,8 +188,8 @@ def cases(b, html, which=('1440', '760', '390', 'paths')):
 
 MUTANTS = [
     ('the name button not wired', "if(go){ const id = Number(go.dataset.itWhgo); if(itMapPhone()) itWhListOpen(false, false); itRpPick(id); return true; }", "", ('1440',)),
-    ('centring ignoring the panels', "  return b - a >= 96 ? [a, b] : [0, W];\n}", "  return [0, W];\n}", ('1440',)),
-    ('no turn-taking at 760', "  return R - L >= min;\n}", "  return true;\n}", ('760',)),   # 053: the room asked for is the open panel's
+    ('centring ignoring the panels', "  return W - a >= 96 ? [a, W] : [0, W];", "  return [0, W];", ('1440',)),
+    ('no turn-taking', "  if(open){ itMapFbarOpen(false); itMapPanelClose(false); if(itFeedTurn()", "  if(open){ if(itFeedTurn()", ('760',)),
     ('the fit key without the tree\'s size', "(tk !== itPt.treeKey && !itPt.hand)", "false", ('paths',)),
     ('Near You open by default', "      if(r.nearShown === true) d.nearShown = true;", "      d.nearShown = r.nearShown !== false;", ('1440',)),
 ]

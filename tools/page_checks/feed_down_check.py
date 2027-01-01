@@ -57,7 +57,7 @@ PORT = SRV.server_address[1]
 STRIP = "() => (document.getElementById('sysStrip') || {}).textContent || ''"
 STATE = """() => ({strip: (document.getElementById('sysStrip') || {}).textContent || '', shown: !!(document.getElementById('sysStrip') || {}).offsetHeight,
   why: (document.querySelector('#itFeedList [data-it-why]') || {}).textContent || '', gauge: (document.getElementById('bgSegs') || {}).textContent || '',
-  stop: [...document.querySelectorAll('#bgSegs .bg-seg.stop')].map(x => x.textContent), status: (document.querySelector('[data-it-status]') || {}).textContent || '',
+  stop: [...document.querySelectorAll('#bgSegs .bg-seg.stop')].map(x => x.textContent), status: (() => { const d = document.createElement('div'); d.innerHTML = itStatusHtml(); return d.textContent; })() || '',
   mark: itMarkState(), blk: it.kf ? it.kf.blk : -1, busy: it.kf ? it.kf.busy : false, wait: it.kf ? it.kf.waitUntil - Date.now() : 0, head: it.kf ? it.kf.head : null,
   seq: it.kf ? it.kf.seq : null, kfnote: !!document.querySelector('[data-it-kfnote]'), sw: document.documentElement.scrollWidth, vw: innerWidth})"""
 

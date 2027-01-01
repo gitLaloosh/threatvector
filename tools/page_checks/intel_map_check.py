@@ -49,11 +49,11 @@ _tail = r'''
     check(tab == [len(ids), True, True, True, len(ids)], f'the map table: aligned to the jump table (same fingerprint, {len(ids)} systems) and decoded {tab}')
     # ---- layout B ----
     lay = pg.evaluate("""() => { const r = (s) => { const e = document.querySelector(s); if(!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; };
-      return [r('#intelPanel .it-mapcol'), r('#intelPanel .it-nearcol'), r('#intelPanel .it-feedcol'), !!document.querySelector('#itMapSlot .it-map canvas')]; }""")
+      return [r('#intelPanel .it-mapwrap'), r('#intelPanel .it-nearcol'), r('#intelPanel .it-feedcol'), !!document.querySelector('#itMapSlot .it-map canvas')]; }""")
     m_, n_, f_ = lay[0], lay[1], lay[2]
     # build queue 052 (layout A): the map full width, Near You's panel inside it (its right part, open: intel_check seeds nearShown), the Feed below
-    check(m_ and n_ and f_ and lay[3] and n_[0] >= m_[0] and n_[2] <= m_[2] and n_[1] > m_[1] and n_[3] <= m_[3] and n_[0] > (m_[0] + m_[2]) / 2 and f_[1] >= m_[3] - 2 and f_[2] - f_[0] >= m_[2] - m_[0] - 4,
-          f'052 at 1440 px: the map full width, Near You inside it on the right, the Feed below {lay}')
+    check(m_ and n_ and f_ and lay[3] and n_[0] >= m_[0] and n_[1] > m_[1] and n_[3] <= m_[3] and n_[2] < (m_[0] + m_[2]) / 2 and f_[0] >= n_[2] and f_[3] <= m_[3] and f_[2] <= m_[2],
+          f'143 at 1440 px: the map full width, Near You inside it at the left, the Feed line at its foot right of it {lay}')
     # ---- the systems in reach ----
     want = sorted(k for k, v in D0.items() if v <= 10)
     got = pg.evaluate("() => [itMapReach(), itm.vis.map(i => itGraphGet().ids[i]).sort((a, b) => a - b)]")
@@ -134,8 +134,8 @@ _tail = r'''
     pg.click('[data-it-act="gear"]'); tick(pg, 300)
     ST = """() => [...document.querySelectorAll('.it-pop .rs[data-rs]')].map(g => { const [m, p] = g.querySelectorAll('.rs-b'); return [g.dataset.rs, g.querySelector('.rs-v').value, m.disabled, p.disabled, m.title, p.title, g.querySelector('.rs-n').textContent]; })"""
     s0 = pg.evaluate(ST)
-    check([r[0] for r in s0] == ['killRange', 'nearRange', 'range'] and [r[1] for r in s0] == ['10', '8', '3'] and not pg.evaluate("() => document.querySelector('.it-pop select[data-it-set=\"range\"], .it-pop select[data-it-set=\"killRange\"]')"),
-          f'the settings: Feed, Near You, Alert as steppers in that order (10, 8 = alert + 5, 3), no range lists left {[r[:2] for r in s0]}')
+    check([r[0] for r in s0] == ['killRange', 'mapReach', 'nearRange', 'range'] and [r[1] for r in s0] == ['10', '10', '8', '3'] and not pg.evaluate("() => document.querySelector('.it-pop select[data-it-set=\"range\"], .it-pop select[data-it-set=\"killRange\"]')"),
+          f'the settings: Feed, Map: within (143), Near You, Alert as steppers in that order (10, 10, 8 = alert + 5, 3), no range lists left {[r[:2] for r in s0]}')
     NB = lambda k, d: f'.it-pop [data-rs="{k}"] .rs-b[data-rs-d="{d}"]'
     for _ in range(5): pg.click(NB('nearRange', -1))
     s1 = {r[0]: r for r in pg.evaluate(ST)}
@@ -162,20 +162,22 @@ _tail = r'''
     pg.keyboard.press('Escape'); tick(pg, 500)
     after = pg.evaluate("() => [document.querySelector('.it-pop') === null, document.querySelector('[data-it-nearctx]').textContent, [...document.querySelectorAll('#itNearList .it-nb')].map(r => Number(r.dataset.itSys))]")
     check(after[0] and 'within 9 jumps' in after[1] and SYSID[S9] in after[2], f'Esc closes them and the card follows: Near You within 9 jumps, the report 9 jumps out ({S9}) now in it {after[:2]}')
-    # ---- the map's Jumps shown ----
-    MR = """() => { const g = document.querySelector('.it-map [data-rs="mapReach"]'), [m, p] = g.querySelectorAll('.rs-b'); return [g.querySelector('.rs-v').value, g.querySelector('.rs-n').textContent, m.disabled, p.disabled, m.title, p.title, itm.vis.length]; }"""
+    # ---- the map's Jumps shown (143: in the settings) ----
+    pg.click('[data-it-act="gear"]'); tick(pg, 300)
+    MR = """() => { const g = document.querySelector('.it-pop [data-rs="mapReach"]'), [m, p] = g.querySelectorAll('.rs-b'); return [g.querySelector('.rs-v').value, g.querySelector('.rs-n').textContent, m.disabled, p.disabled, m.title, p.title, itm.vis.length]; }"""
     m1 = pg.evaluate(MR)
     check(m1[0] == '15' and 'follows the Feed (15)' in m1[1] and m1[6] == len([k for k, v in D0.items() if v <= 15]), f'the map follows the Feed (15) until set: {m1[:2]}, {m1[6]} systems')
-    pg.fill('.it-map [data-rs="mapReach"] .rs-v', '40'); pg.keyboard.press('Enter'); tick(pg, 300)
+    pg.fill('.it-pop [data-rs="mapReach"] .rs-v', '40'); pg.keyboard.press('Enter'); tick(pg, 300)
     m2 = pg.evaluate(MR)
-    pg.fill('.it-map [data-rs="mapReach"] .rs-v', '1'); pg.keyboard.press('Enter'); tick(pg, 300)
+    pg.fill('.it-pop [data-rs="mapReach"] .rs-v', '1'); pg.keyboard.press('Enter'); tick(pg, 300)
     m3 = pg.evaluate(MR)
     check(m2[0] == '30' and m2[3] and "largest kill range (30)" in m2[5] and m2[6] == len([k for k, v in D0.items() if v <= 30]), f'a typed 40 snaps to 30 (the Feed\'s largest), + greyed, saying why {m2[:4]} {m2[6]}')
     check(m3[0] == '9' and m3[2] and 'Near You (9)' in m3[4], f'a typed 1 snaps to Near You\'s 9: − greyed, saying why {m3[:3]} {m3[4]!r}')
-    pg.fill('.it-map [data-rs="mapReach"] .rs-v', '20'); pg.keyboard.press('Enter'); tick(pg, 300)
+    pg.fill('.it-pop [data-rs="mapReach"] .rs-v', '20'); pg.keyboard.press('Enter'); tick(pg, 300)
     pg.evaluate("() => { it.set.killRange = 10; itWriteSet(); itRender(true); }"); tick(pg, 300)
     m4 = pg.evaluate(MR); sv2 = pg.evaluate("() => JSON.parse(localStorage.getItem('dscanIntel')).mapReach")
     check(m4[0] == '20' and 'yours' in m4[1] and sv2 == 20, f'set by hand (20), the map stays when the Feed goes back to 10 {m4[:2]} (kept: {sv2})')
+    pg.keyboard.press('Escape'); tick(pg, 300)
     check(not errs, f'no page errors {errs[:3]}')
     # ---- a saved setting from before ----
     old = {'nearShown': True, 'channels': ['region.intel'], 'me': MAIN, 'range': 3, 'killRange': 10, 'forget': 15}
@@ -206,18 +208,18 @@ _tail = r'''
     m.evaluate("() => window.scrollTo(0, document.querySelector('.it-map-box').getBoundingClientRect().top + scrollY - 200)"); tick(m, 300)
     bb = m.query_selector('.it-map-box canvas').bounding_box(); cx, cy = bb['x'] + bb['width'] / 2, bb['y'] + 120
     T = lambda t, pts: cdp.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [{'x': px, 'y': py, 'id': k} for k, (px, py) in enumerate(pts)]})
-    y0, k0 = m.evaluate('scrollY'), m.evaluate('itm.view.k')
+    y0, k0 = m.evaluate('scrollY'), m.evaluate('itm.view.k'); p0 = m.evaluate('[itm.view.tx, itm.view.ty]')
     T('touchStart', [(cx, cy)])
     for k in range(1, 11): T('touchMove', [(cx, cy - 25 * k)]); m.wait_for_timeout(16)
     T('touchEnd', []); tick(m, 500)
-    y1, k1 = m.evaluate('scrollY'), m.evaluate('itm.view.k')
+    y1, k1 = m.evaluate('scrollY'), m.evaluate('itm.view.k'); p1 = m.evaluate('[itm.view.tx, itm.view.ty]')
     m.evaluate("() => window.scrollTo(0, document.querySelector('.it-map-box').getBoundingClientRect().top + scrollY - 200)"); tick(m, 300)
     bb = m.query_selector('.it-map-box canvas').bounding_box(); cx, cy = bb['x'] + bb['width'] / 2, bb['y'] + 150; y2 = m.evaluate('scrollY')
     T('touchStart', [(cx - 30, cy), (cx + 30, cy)])
     for k in range(1, 11): T('touchMove', [(cx - 30 - 6 * k, cy), (cx + 30 + 6 * k, cy)]); m.wait_for_timeout(16)
     T('touchEnd', []); tick(m, 500)
     y3, k3 = m.evaluate('scrollY'), m.evaluate('itm.view.k')
-    check(y1 > y0 + 100 and k1 == k0 and y3 == y2 and k3 > 1.5, f'touch: one finger over the map scrolls the page ({y0} -> {y1}), the map unmoved; two fingers zoom the map ({k3:.2f}) and don\'t scroll ({y2} -> {y3})')
+    check(y1 == y0 and p1[1] < p0[1] - 150 and k1 == k0 and y3 == y2 and k3 > 1.5, f'143, touch: one finger moves the map ({p0} -> {p1}), not the page; two fingers zoom the map ({k3:.2f}) and don\'t scroll ({y2} -> {y3})')
     m.click('[data-it-act="gear"]'); tick(m, 400)
     bs = m.evaluate("() => [...document.querySelectorAll('.it-pop .rs-b, .it-map .rs-b')].map(b => { const r = b.getBoundingClientRect(); return Math.round(Math.min(r.width, r.height)); })")
     check(bs and min(bs) >= 44, f'a phone: the stepper buttons 44 px {sorted(set(bs))}')

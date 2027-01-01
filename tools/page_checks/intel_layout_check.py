@@ -93,7 +93,8 @@ _tail = r'''
     pg.evaluate("() => { const b = [...document.querySelectorAll('#itNearList [data-it-nbo]')].find(x => x.getAttribute('aria-expanded') === 'false'); b.click(); }"); pg.wait_for_timeout(200)
     op = pg.evaluate("() => [[...document.querySelectorAll('#itNearList .it-nbx')].length, [...document.querySelectorAll('#itNearList [data-it-nbo][aria-expanded=true]')].length, [...document.querySelectorAll('#itNearList .it-nbx .nbx-i')].map(x => x.textContent.replace(/\\s+/g, ' ').trim()).slice(0, 4), document.querySelector('#intelPanel').innerText.includes('region.intel')]")
     chk(op[0] == 2 and op[1] == 2 and op[2] and not op[3], f'two rows open at once, each listing what it is built from; no channel name {op}')
-    # ---- the Feed, to match (v2026.10.31.6) ----
+    # ---- the Feed, to match (v2026.10.31.6); 143: in its drawer ----
+    it_feed(pg); pg.wait_for_timeout(200)
     F = pg.evaluate("""() => [...document.querySelectorAll('#itFeedList .it-fd')].slice(0, 10).map(r => { const R = (s) => { const e = r.querySelector(s); return e && e.getBoundingClientRect(); };
       const fj = R('.fj'), sy = R('.it-chip.sys'), tg = R('.ftg'), ag = R('.it-age'), ch = R(':scope > .it-chips'), cs = getComputedStyle(r), cy = (e) => e.top + e.height / 2;
       const ty = r.querySelector('.it-ty');

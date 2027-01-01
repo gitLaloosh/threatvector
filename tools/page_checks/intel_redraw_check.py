@@ -14,9 +14,8 @@ ESI and system names; you in 1DQ1-A), then:
   * another tab in front (the Pilot Analyzer): nothing in the card is drawn while lines arrive, a hostile line in range still
     alerts and the profile's Intel mark still follows; back on Intel, the new rows are there at once;
   * the browser tab hidden (document.hidden): the same; shown again (visibilitychange): drawn;
-  * the header's sweeping line runs 3 times, not forever; every endless animation on the page animates only opacity or transform
-    (the compositor's own work: no repaint every frame): the profile's in-system ring and the Intel switch's breathing (off) among
-    them; the switch is still with reduced motion;
+  * every endless animation on the page animates only opacity or transform (the compositor's own work: no repaint every frame), the profile's
+    in-system ring among them;
   * no page errors.
 v2026.11.01.3 fails (the card rebuilt every tick, drawn with another tab in front, endless box-shadow animations).
 """
@@ -32,15 +31,15 @@ _tail = r'''
     # watch the card: rebuilt (a new card element) or a list rewritten (a child list changed outside the status line)
     WATCH = """() => { const el = document.getElementById('intelPanel'); window.__card = el.firstElementChild; window.__mut = 0;
       if(window.__mo) window.__mo.disconnect();
-      window.__mo = new MutationObserver(ms => { for(const m of ms){ const t = m.target.nodeType === 1 ? m.target : m.target.parentElement; if(!t || !t.closest('[data-it-status]')) window.__mut++; } });
+      window.__mo = new MutationObserver(ms => { for(const m of ms){ const t = m.target.nodeType === 1 ? m.target : m.target.parentElement; if(!t || !t.closest('.it-lab, .it-tk')) window.__mut++; } });
       window.__mo.observe(el, {childList: true, subtree: true, characterData: true}); }"""
-    SEEN = "() => [document.getElementById('intelPanel').firstElementChild === window.__card, window.__mut, (document.querySelector('#intelPanel [data-it-status]') || {}).textContent || '']"
+    SEEN = "() => [document.getElementById('intelPanel').firstElementChild === window.__card, window.__mut, (() => { const d = document.createElement('div'); d.innerHTML = itStatusHtml(); return d.textContent; })()]"
     ROWS = "() => [[...document.querySelectorAll('#itNearList .it-nb .sys')].map(b => b.textContent), [...document.querySelectorAll('#itFeedList .it-fd .raw')].map(r => r.textContent)]"
     TXT = "() => [...document.querySelectorAll('#intelPanel .it-top, #intelPanel .it-feedcol, #intelPanel .it-head')].map(x => x.textContent).join('|')"
     pg.evaluate(WATCH); t0_ = pg.evaluate(TXT)
     pg.evaluate("() => { const f = itBuildAt; window.__builds = 0; window.itBuildAt = function(...a){ window.__builds++; return f.apply(this, a); }; }")   # how often the card is built to compare
     tick(pg, 32000)
-    q = pg.evaluate(SEEN); sl = pg.evaluate("() => { const d = document.createElement('div'); d.innerHTML = itStatusLine(); return d.textContent; }")
+    q = pg.evaluate(SEEN); sl = pg.evaluate("() => { const d = document.createElement('div'); d.innerHTML = (() => { const d = document.createElement('div'); d.innerHTML = itStatusHtml(); return d.textContent; })(); return d.textContent; }")
     nb = pg.evaluate("() => window.__builds"); t1_ = pg.evaluate(TXT)
     check((q[1] == 0 or t1_ != t0_) and q[2] and q[2] == sl and nb <= 3, f'nothing new for 32 s (16 ticks): built {nb} times to compare (the age timer), the lists touched only if a shown age changed ({q[1]} changes, text changed: {t1_ != t0_}); the status line kept current on its own ({q[2]!r} / {sl!r})')
     # the age timer due on every tick for 10 s (made so here): built each time, but the page written only when a shown text changed
@@ -76,8 +75,7 @@ _tail = r'''
     pg.evaluate("() => { Object.defineProperty(document, 'hidden', {configurable: true, get: () => false}); document.dispatchEvent(new Event('visibilitychange')); }"); tick(pg, 300)
     r3 = pg.evaluate(ROWS)
     check(hh[0] and hh[1] == 0 and 'D-W7F0' in r3[0] and L3 in r3[1], f'the browser tab hidden: nothing drawn ({hh[1]} changes); shown again: drawn {r3[0]}')
-    # animations: none endless but opacity / transform; the header line 3 passes; the profile's in-system ring and the Intel switch's
-    # breathing (off) by opacity
+    # animations: none endless but opacity / transform; the profile's in-system ring by opacity
     AN = """() => document.getAnimations().map(a => { const e = a.effect, t = e && e.getTiming ? e.getTiming() : {}, k = e && e.getKeyframes ? e.getKeyframes() : [];
       const props = [...new Set(k.flatMap(f => Object.keys(f).filter(x => !['offset', 'computedOffset', 'easing', 'composite'].includes(x))))];
       return {name: a.animationName || '', target: e && e.target ? (e.target.id || e.target.className || e.target.tagName) + (e.pseudoElement || '') : '', iter: t.iterations, props}; })"""
@@ -87,16 +85,9 @@ _tail = r'''
     check(ring and ring[0]['props'] == ['opacity'] and not bad0, f'Intel on, a hostile in your system: the profile\'s ring pulses by opacity; no endless animation on anything else {ring} {bad0}')
     pg.click('#intelSw'); tick(pg, 800)
     an = pg.evaluate(AN)
-    sweep = [a for a in an if a['name'] == 'sweep']
     endless = [a for a in an if a['iter'] in (None, float('inf')) or str(a['iter']) == 'Infinity']
     bad = [a for a in endless if set(a['props']) - {'opacity', 'transform'}]
-    br = [a for a in an if a['name'] == 'itSwBreathe']
-    check(sweep and all(a['iter'] == 3 for a in sweep), f'the header line: 3 passes, not endless {sweep}')
-    check(not bad and br and br[0]['props'] == ['opacity'] and br[0]['target'].endswith('::before'), f'endless animations only on opacity or transform (no repaint every frame); the Intel switch breathes by opacity {bad} {br}')
-    pg.emulate_media(reduced_motion='reduce'); tick(pg, 200)
-    rm = pg.evaluate("() => getComputedStyle(document.getElementById('intelSw'), '::before').animationName")
-    pg.emulate_media(reduced_motion='no-preference')
-    check(rm == 'none', f'with reduced motion the switch is still ({rm})')
+    check(not bad, f'endless animations only on opacity or transform (no repaint every frame) {bad}')
     check(not errs, f'no page errors {errs[:3]}')
     b.close()
 '''

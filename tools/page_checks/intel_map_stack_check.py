@@ -13,7 +13,7 @@ Checks, at 1440 px and 390 px:
   * the owner's example (Security range -0.5 to -0.3 + Sov upgrades Threat Detection level 3): the matches exactly the systems in that range
     (the number the map shows) with a Threat Detection Array at level 3, some level-3 systems outside it; a match bright anywhere (past
     "Map: within" too) and bigger (zoomed out 1.6 px, zoomed in a quarter), the rest dim, your system never; the legend's second line
-    (count first, whole); the chip "N match ›" stepping nearest first; the pressed buttons; the phone button's count;
+    (count first, whole); the match count (143: "N matches", an arrow each side) stepping nearest first; the pressed buttons; the phone button's count;
   * colour: a colour switch keeps the stack; the colour that is on, pressed again: plain grey, no number, the legend says so; Kills never
     colours a dot (Q3); rings at full strength on a system that doesn't match (Q7); the alert glow half today's zoomed out, today's zoomed in;
   * Paths to you: the stack and the chip step aside, back keeps colour and stack;
@@ -69,7 +69,7 @@ def start(b, html, w, errs, h=1000, touch=False, stack=None):
     pg.evaluate("([s, w, st]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: false, channels: ['region.intel'], me: 95000001, range: 3, sound: false, notify: false, forget: 15, hideFriendly: true}));"
                 " localStorage.setItem('tvWormholes', JSON.stringify(w)); if(st !== null) localStorage.setItem('tvMapStack', st); }", [SIDE, wh_seed(time.time()), stack])
     pg.reload(); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg); pg.evaluate("itMapPhone() || itMapFbarOpen(true)")
     W(pg, F_INTEL, line(T0, 'Scout Alt', f'{SYSNAME[near[0]]} {HOST} sabre') + line(T0 + 1, 'Scout Alt', f'{SYSNAME[near[2]]} 3 red') + line(T0 + 2, 'Gate Watcher', f'{SYSNAME[near[4]]} 2 neut'))
     tick(pg, 3200)
     pg.evaluate(SOV_SEED); pg.wait_for_timeout(200)
@@ -117,7 +117,7 @@ def cases(b, html, parts=('col', 'soft', 'ex', 'colour', 'kills', 'rings', 'glow
         if sp != 'sec jumps region sovh jumph killh | secr near reports kills wh sov hub regpick act | paths': out.append(f'the groups: {sp}')   # 068: Sov hubs
         if pg.evaluate("() => itMapOnlyOn() || !!itm.mt || (() => { const T = itMapTable(); for(let i = 0; i < T.n; i++) if(itMapDimmed(i)) return true; return false; })()"): out.append('something dims with no Only filter on')
         if pg.evaluate("() => !!document.querySelector('.it-map-leg .it-map-only')"): out.append('an "Only" legend line with no Only filter on')
-        if pg.evaluate("() => !!document.querySelector('.it-map-whn') || !document.querySelector('.it-map-mt').hidden"): out.append('the wormholes chip is still there, or the match chip shows with nothing on')
+        if pg.evaluate("() => !!document.querySelector('.it-map-whn') || !document.querySelector('.it-map-mtw').hidden"): out.append('the wormholes chip is still there, or the match chip shows with nothing on')
         if pg.evaluate("() => document.querySelector('.it-map-fbtns [aria-pressed=true]').dataset.imF") != 'sec': out.append('Security is not the colour on a first visit (Q16)')
     if 'soft' in parts:
         r = pg.evaluate("""() => { const T = itMapTable(); let soft = 0, bad = 0; for(let i = 0; i < T.n; i += 7){ const raw = itMapColRaw(i), c = itMapFcol(i);
@@ -161,11 +161,11 @@ def cases(b, html, parts=('col', 'soft', 'ex', 'colour', 'kills', 'rings', 'glow
             if not pg.evaluate("() => document.querySelector('.it-map-leg .it-map-fl:not(.it-map-only)').textContent.startsWith('Security')"): out.append('the colour line isn\'t first')
             pr = pg.evaluate("() => [...document.querySelectorAll('.it-map-fbtns [aria-pressed=true]')].map(b => b.dataset.imF).sort()")
             if pr != ['sec', 'secr', 'sov']: out.append(f'pressed: {pr} (want sec, secr, sov)')
-            chip = pg.evaluate("() => { const c = document.querySelector('.it-map-mt'); return c && !c.hidden ? c.textContent : ''; }")
-            if chip != f"{r['list']} match ›": out.append(f'the match chip: {chip!r}')
+            chip = pg.evaluate("() => { const c = document.querySelector('.it-map-mt'); return c && !c.parentNode.hidden ? c.textContent : ''; }")
+            if chip != f"{r['list']} match{'' if r['list'] == 1 else 'es'} nearest first": out.append(f'the match chip: {chip!r}')
             v0 = pg.evaluate("() => [itm.view.tx, itm.view.ty]"); pg.click('.it-map-mt'); pg.wait_for_timeout(200)
             t1 = pg.evaluate("() => [itm.view.tx, itm.view.ty, document.querySelector('.it-map-mt').textContent, (() => { const L = itMapMatch().list; return itm.D[L[0]] <= itm.D[L[L.length - 1]]; })()]")
-            if t1[:2] == v0 or not t1[2].startswith('1 of') or not t1[3]: out.append(f'the chip doesn\'t step nearest first: {t1}')
+            if t1[:2] == v0 or '1 of' not in t1[2] or not t1[3]: out.append(f'the chip doesn\'t step nearest first: {t1}')
         if 'colour' in parts:
             pg.evaluate("() => itMapFilterSet('jumps')"); pg.wait_for_timeout(150)
             if not pg.evaluate("() => itMapSt().colour === 'jumps' && itMapSt().only.secr && itMapSt().only.sov && itMapMatch().list.length > 0"): out.append('a colour switch lost the stack')
@@ -208,7 +208,7 @@ def cases(b, html, parts=('col', 'soft', 'ex', 'colour', 'kills', 'rings', 'glow
         pg.evaluate(ZOOM_OUT)
     if 'paths' in parts:
         pg.evaluate(EXAMPLE); pg.evaluate("() => itMapFilterSet('paths')"); pg.wait_for_timeout(300)
-        if not pg.evaluate("() => itPtLive() && !itMapOnlyOn() && !document.querySelector('.it-map-leg .it-map-only') && document.querySelector('.it-map-mt').hidden"): out.append('Paths to you: the stack, its legend line or the chip still shows')
+        if not pg.evaluate("() => itPtLive() && !itMapOnlyOn() && !document.querySelector('.it-map-leg .it-map-only') && document.querySelector('.it-map-mtw').hidden"): out.append('Paths to you: the stack, its legend line or the chip still shows')
         pg.evaluate("() => itMapFilterSet('paths')"); pg.wait_for_timeout(300)
         if not pg.evaluate("() => !itPtLive() && itMapSt().colour === 'sec' && itMapOnlyOn() && !!document.querySelector('.it-map-leg .it-map-only')"): out.append('back from Paths to you: colour or stack lost')
     ctx.close()
@@ -275,7 +275,7 @@ def cases(b, html, parts=('col', 'soft', 'ex', 'colour', 'kills', 'rings', 'glow
         r = pg.evaluate("""() => { const s = itMapSt(); for(const k of IT_MAP_ONLY) s.only[k] = false; itMapFilterSet('wh'); const wh = itm.wh, mt = itMapMatch();
           return {kept: wh.kept.size, mark: wh.mark.size, bold: [...wh.kept.keys()].every(i => itMapWhBoldAt(i)), fresh: [...wh.kept.values()].filter(w => Date.now() - w.t < IT_MAP_WH_FRESH_MS).length, list: mt.list.length,
             chip: document.querySelector('.it-map-mt').textContent}; }""")
-        if not (r['kept'] == len(WH) and r['mark'] == len(WH) and r['bold'] and r['list'] == len(WH) and r['chip'] == f"{len(WH)} match ›"): out.append(f'Wormholes alone: {r} (want all {len(WH)} kept holes marked bold, the chip counting them)')
+        if not (r['kept'] == len(WH) and r['mark'] == len(WH) and r['bold'] and r['list'] == len(WH) and r['chip'] == f"{len(WH)} matches nearest first"): out.append(f'Wormholes alone: {r} (want all {len(WH)} kept holes marked bold, the chip counting them)')
         pg.evaluate("() => { const P = itm.P, S = [itm.home, ...itm.wh.kept.keys()], xs = S.map(i => P[2 * i]), ys = S.map(i => P[2 * i + 1]), v = itm.view;"
                     " v.k = Math.max(itm.kMin, Math.min((itm.W - 120) / Math.max(1, Math.max(...xs) - Math.min(...xs)), (itm.H - 120) / Math.max(1, Math.max(...ys) - Math.min(...ys))));"
                     " v.tx = itm.W / 2 - (Math.max(...xs) + Math.min(...xs)) / 2 * v.k; v.ty = itm.H / 2 - (Math.max(...ys) + Math.min(...ys)) / 2 * v.k; itMapDraw(); }")
@@ -286,7 +286,7 @@ def cases(b, html, parts=('col', 'soft', 'ex', 'colour', 'kills', 'rings', 'glow
           for(const [i, w] of wh.kept){ const want = mt.m[i] ? 'bold' : wh.live.has(i) ? 'thin' : 'none', got = !wh.mark.has(i) ? 'none' : itMapWhBoldAt(i) ? 'bold' : 'thin'; n[got]++; if(want !== got) bad.push([itSysName(itGraphGet().ids[i]), want, got]); }
           return {bad, n, chip: document.querySelector('.it-map-mt').textContent, list: mt.list.length}; }""")
         if q['bad'] or not (q['n']['bold'] and q['n']['thin'] and q['n']['none']): out.append(f'Wormholes + Within 3 jumps (Q21b): {q} (want the matches bold, a live hole past 3 thin, the rest unmarked, one of each)')
-        if q['chip'] != f"{q['list']} match ›": out.append(f'the chip with Wormholes + Within 3: {q["chip"]!r}')
+        if q['chip'] != f"{q['list']} match{'' if q['list'] == 1 else 'es'} nearest first": out.append(f'the chip with Wormholes + Within 3: {q["chip"]!r}')
         pg.evaluate("() => { const s = itMapSt(); s.only.near = false; s.only.wh = false; itMapRefresh(true); }")
         if pg.evaluate("() => itm.whp.children.length || [...itm.wh.mark.keys()].some(i => itMapWhBoldAt(i)) || itm.wh.mark.size !== itm.wh.live.size"): out.append('Wormholes off: a pulse, a bold hole, or kept holes still marked')
         ctx.close()
@@ -332,7 +332,7 @@ def cases(b, html, parts=('col', 'soft', 'ex', 'colour', 'kills', 'rings', 'glow
         cut = pg.evaluate(FITS)
         if cut: out.append(f'390 px: the panel\'s numbers cut off: {cut}')
         pg.click('.it-mpp .x-close'); pg.wait_for_timeout(200)
-        ch = pg.evaluate("() => { const c = document.querySelector('.it-map-mt'); return [!c.hidden, Math.round(c.getBoundingClientRect().height)]; }")
+        ch = pg.evaluate("() => { const c = document.querySelector('.it-map-mt'); return [!c.parentNode.hidden, Math.round(c.getBoundingClientRect().height)]; }")
         if ch != [True, 44]: out.append(f'390 px: the match chip {ch} (want shown, 44 px)')
         if not pg.evaluate("() => document.scrollingElement.scrollWidth <= innerWidth + 1"): out.append('390 px: sideways scroll')
         ctx.close()

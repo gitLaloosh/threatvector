@@ -93,7 +93,7 @@ def cases(b, html, parts=ALL, phone=False):
         if 'out at Mk Exit, then 4 jumps by gate' not in t or '4 waypoints from Mk Exit' not in t: bad(f'the arrow\'s menu says the way: {t!r}')
         item(pg, 'eve'); r = sent(pg); n = ev(NOTE)
         if r != [[S['T'], True, 95000001]]: bad(f'EVE\'s route: the destination alone, clearing: {r}')
-        if 'Destination set: Mk Target' not in n or 'Leave through Mk Exit, 2 holes away' not in n: bad(f'the note on the Wormholes map names the exit: {n!r}')
+        if not n.lower().startswith('destination set mk target') or 'Leave through Mk Exit, 2 holes away' not in n: bad(f'the note on the Wormholes map names the exit: {n!r}')
         if ev("() => document.querySelectorAll('.ctx-menu').length"): bad('the menu closes on a send')
         if not phone:
             pg.click('#whPnRt .wh-rt-row:has([data-wh-rt-send="%d"]) .wh-rt-sec' % S['T'], button='right'); pg.wait_for_timeout(120)

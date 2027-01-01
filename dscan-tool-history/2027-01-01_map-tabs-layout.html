@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2027-01-01 — The Intel and Wormholes tabs on one layout</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif; max-width:960px; margin:40px auto; padding:0 20px; line-height:1.55; color:#1a1a1a;}
+h1{font-size:22px;} h2{font-size:17px; margin-top:30px; border-bottom:1px solid #ddd; padding-bottom:4px;}
+code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
+.tag{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:2px 8px; border-radius:3px; background:#eef; color:#334; margin-right:6px;}
+</style></head>
+<body>
+<h1>The Intel and Wormholes tabs on one layout</h1>
+<p><span class="tag">Page</span><span class="tag">Intel</span><span class="tag">Wormholes</span> 2027-01-01 (UTC) &middot; <code>v2027.01.01.2</code> &middot; branch <code>143-map-tabs-layout</code> &middot; build queue 143 &middot; plan <code>roadmap/map-tabs-layout-plan.md</code> (section 2a) &middot; mockup <code>Claude outputs/map_tabs_mockup.html</code></p>
+<h2>Why</h2>
+<p>The owner: "i'd like to try and bring the two map tabs closer in look/feel.", "i find that the map is never centered in my screen on that monitor.", and at the build review: "the new design should support whatever width the user resizes to".</p>
+<h2>What changed, every tab</h2>
+<ul>
+<li><b>One header row at every width.</b> The page measures it (<code>tmLayout</code>, <code>HD_STEPS</code>): what doesn't fit leaves in a fixed order: version and refresh to the footer, the title, tabs into More, shorter words in the profile, the budgets to the footer, at last only the tab in front with an arrow. It replaces the phone's own two rows.</li>
+<li><b>Intel's on/off is a power key</b> at the right end of the header's profile, lit and dark as the EVE lamp, from any tab. Nothing set up: it opens Intel's settings. On in another tab: it moves Intel here.</li>
+<li><b>The logo</b> is as tall as the profile's buttons. <b>The footer</b> is at the window's foot on every tab, CCP's notice word for word. The other tabs' content is centred, 1400 px at most.</li>
+</ul>
+<h2>Intel</h2>
+<ul>
+<li><b>The map is the tab:</b> no card, title or line above it, and no page scroll. Favorites, Filters and Near You down the left; Filters and Near You take turns.</li>
+<li><b>The Feed is a drawer</b> at the map's foot: one line with the newest row; a press or a drag opens it, its height and whether it is open are remembered, a small arrow puts the height back. New rows keep the one being read in place. On a first visit the example is in it.</li>
+<li><b>The amber bar</b> under the header holds Intel's problems, three lines at most, on both map tabs; the label on the map says how things are. Every old line above the map has one of the two places.</li>
+<li><b>The match count</b> is at the top centre with an arrow each side, back and on. <b>The note of a send</b> is an announcement under it: a star for each jump, a light that runs along them once; a sent one goes by itself, a problem stays.</li>
+<li>The filters' name line follows the filter you point at. The legend is behind a button on both maps. "Map: within" is in the settings. On a phone one finger moves the map.</li>
+<li>A map laid out again for another size keeps what was in its middle and its zoom (<code>itMapHold</code>); before, a resize went back to the start view.</li>
+</ul>
+<h2>Kept in the browser</h2>
+<p>New in <code>dscanIntel</code>: <code>feedOpen</code>, <code>feedH</code>. New key <code>tvIntelNoFs</code> ("1": the browser line closed). An older page ignores all three; this page reads what an older one wrote.</p>
+<h2>Checks</h2>
+<p>New <code>map_tabs_layout_check.py</code> with 14 mutants. About 60 checks follow the new places: the power key's <code>aria-checked</code>, the label's details, the Feed's drawer, Filters behind a button.</p>
+<h2>Lesson for future models</h2>
+<p>#214: a size that never changed starts to change.</p>
+</body>
+</html>

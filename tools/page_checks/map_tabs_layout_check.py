@@ -1,0 +1,304 @@
+"""One layout for the page's header, footer and both map tabs, at every width (build queue 143; roadmap/map-tabs-layout-plan.md, its section 2a the
+newest; mockup Claude outputs/map_tabs_mockup.html).
+
+    PYFA_SRC=/path/to/pyfa python3 -I tools/page_checks/map_tabs_layout_check.py [index.html] [--no-mutants]   -> 'FAILURES: N' (must be 0)
+
+Uses intel_check.py's made-up folder, mocks and names (you in 1DQ1-A, made-up pilots). Checks:
+  * the header in one row at 12 widths from 2560 to 320 px, with the longest names, Fleet open and "In system · 999+": nothing past the edge, nothing over its
+    neighbour, every tab in the row or in More, the version somewhere on the page; the footer at the window's foot on a short tab and a map tab; widening
+    again gives what a fresh page gives;
+  * both maps in the same place, above the footer, and no page scroll, with 0, 1 and 3 lines in the amber bar; the bar holds three lines and "+N more";
+  * the power key: lit and dark exactly as the EVE lamp; pressed on another tab with nothing set up it opens Intel's settings; in a browser that can't run
+    Intel there is none, the bar says so, its close button lasts over a reload and the label remains;
+  * every state has its one place: the bar (another tab, an error with its button, the folder's OK, no system, logged off, sound, a note) or the label (running,
+    off, not set up, closed, moved here, a wormhole), never both, on both map tabs;
+  * the Feed: one line with its newest row; a press, a drag, the arrow keys, the reset button, a reload; a redraw keeps the row you are reading in place; the
+    drag never moves the map; right of Filters or Near You while one is open, and taking turns with them where there is no room;
+  * the legend's button on both maps; the example in the drawer on a first visit;
+  * the filters' name line follows the pointer and the keyboard, and after a press the one just pressed (a phone too); no second tooltip;
+  * the match count: centred, clear of everything; next, previous and round both ways; its arrows never move;
+  * the note of a send: a sent one goes by itself, not under the pointer; a problem stays; in the upper third, under the match count, on both maps;
+  * a phone: one finger moves the map, two zoom it, the page doesn't scroll;
+  * mutants, each must fail (MUTANTS).
+v2027.01.01.1 fails (no such layout).
+"""
+import sys, os, re, json, time, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
+_src = open(os.path.join(HERE, 'intel_check.py'), encoding='utf-8').read(); _src = _src[:_src.index('with sync_playwright() as p:')]
+NS = {'__file__': os.path.join(HERE, 'intel_check.py'), '__name__': 'intel_check_prefix'}
+exec(compile(_src, 'intel_check.py (first part)', 'exec'), NS)
+globals().update({k: v for k, v in NS.items() if not k.startswith('__') and k not in ('check', 'fails')})
+from playwright.sync_api import sync_playwright
+check = NS['check']
+PAGE = open(HTML, encoding='utf-8').read()
+WIDTHS = (2560, 1920, 1700, 1500, 1280, 1118, 900, 700, 430, 390, 360, 320)
+
+def new(b, html, w=1920, h=911, errs=None, touch=False, init=''):
+    ctx = b.new_context(bypass_csp=True, viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch)
+    ctx.on('page', lambda pg: pg.on('pageerror', lambda e: errs is not None and errs.append(str(e)[:200])))
+    if init: ctx.add_init_script(init)
+    ctx.add_init_script(FS); ctx.route(re.compile(r'https://(r2z2\.)?zkillboard\.com/.*|https://api\.eve-scout\.com/.*'), lambda r: r.abort()); route(ctx)   # never the live services
+    pg = ctx.new_page(); pg.set_default_timeout(6000); pg.goto('file://' + html); pg.wait_for_function("typeof it !== 'undefined' && it.loaded && whReady"); pg.wait_for_timeout(250)
+    return ctx, pg
+def start(b, html, w=1920, h=911, errs=None, touch=False, **extra):   # Intel running, three reports
+    ctx, pg = new(b, html, w, h, errs, touch)
+    pg.evaluate("([s, x]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify(Object.assign({channels: ['region.intel'], me: 95000001, range: 3, sound: false, notify: false, forget: 15}, x))); }", [SIDE, extra])
+    pg.reload(); pg.wait_for_timeout(400); setup_logs(pg); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); pg.wait_for_function('it.on')
+    for m in ('8WA-Z6 Marrek Ketter sabre', '3-DMQT +3 loki', 'T5ZI-S Kirra Longtail'): W(pg, F_INTEL, line(time.time(), 'Scout Alt', m))
+    pg.wait_for_function('it.feed.length >= 3', timeout=12000); pg.wait_for_timeout(500)
+    return ctx, pg
+R = """(q) => { const e = document.querySelector(q); if(!e || !e.offsetWidth) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }"""
+def box(pg, q): return pg.evaluate(R, q)
+def near(a, b, t=1.5): return a is not None and b is not None and all(abs(x - y) <= t for x, y in zip(a, b))
+def apart(a, b): return a is None or b is None or a[2] <= b[0] + .5 or b[2] <= a[0] + .5 or a[3] <= b[1] + .5 or b[3] <= a[1] + .5
+LONG = """() => { const $ = (i) => document.getElementById(i); $('profileName').textContent = 'Maximilian Featherstonehaugh'; $('profileSub').textContent = 'Online · J123456 · Loki'; $('profileFitV').textContent = 'Scorpion Navy Issue brawl';
+  document.querySelector('#intelNearN .pf-vw').textContent = 'In system · 999+'; document.querySelector('#intelNearN .pf-vn').textContent = '999+'; $('profileSw').hidden = false; $('profileSw').textContent = '▾'; $('fleetTabWrap').hidden = false; itHeaderSync = () => {}; }"""
+ROW = """() => { const t = document.querySelector('.tabs'), B = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, vis = (e) => e && e.checkVisibility() && e.offsetWidth > 0;
+  const k = [...t.children].filter(e => vis(e) && !e.classList.contains('tab-more-panel')).map(B).sort((a, b) => a[0] - b[0]), ids = ['tabBtnIntel', 'tabBtnWh', 'tabBtnDscan', 'tabBtnGroup', 'tabBtnPilot', 'tabBtnFit', 'tabBtnFleet'];
+  const ov = k.some((r, i) => r[2] > innerWidth + .5 || (i && r[0] < k[i - 1][2] - 1)), br = B(document.querySelector('.hero-brand')), more = [...document.querySelectorAll('.tab-more-panel [data-tm]')].map(x => x.dataset.tm);
+  const shown = ids.filter(i => vis(document.getElementById(i))), f = B(document.getElementById('siteFoot')), P = B(document.getElementById('profile'));
+  return {ok: !ov && (!br[2] || br[2] <= k[0][0] + 1) && P[2] <= innerWidth && [...new Set([...shown, ...more])].length === 7 && shown.length + more.length === 7, one: new Set(k.map(r => Math.round((r[1] + r[3]) / 2) >> 3)).size <= 2, cls: document.body.className,
+    ver: vis(document.querySelector('.build-tag')) && vis(document.getElementById('bgGauge')), foot: Math.round(Math.max(innerHeight, document.documentElement.scrollHeight) - f[3] - scrollY), sw: document.documentElement.scrollWidth - innerWidth, shown: shown.length}; }"""
+MAPS = """() => { const h = document.documentElement; return {s: h.scrollHeight - innerHeight, w: h.scrollWidth - innerWidth}; }"""
+
+def s_header(b, html):
+    out, errs = [], []; fresh = {}
+    for w in WIDTHS:
+        ctx, pg = new(b, html, w, 800, errs); pg.evaluate(LONG); pg.wait_for_timeout(120)
+        for t in ('fit', 'dscan', 'group', 'pilot', 'intel', 'wh'):
+            pg.evaluate("(t) => switchTab(t)", t); pg.wait_for_timeout(120); r = pg.evaluate(ROW)
+            if not (r['ok'] and r['one'] and r['ver'] and r['sw'] <= 0 and abs(r['foot']) <= 1): out.append(f'{w} px, {t}: the header or footer {r}')
+            fresh[(w, t)] = r['cls']
+        ctx.close()
+    ctx, pg = new(b, html, 1920, 800, errs); pg.evaluate(LONG); pg.evaluate("switchTab('fit')")
+    for w in (1500, 700, 390, 900, 1280, 1920):
+        pg.set_viewport_size({'width': w, 'height': 800}); pg.wait_for_timeout(200); c = pg.evaluate(ROW)
+        if c['cls'] != fresh[(w, 'fit')] or not c['ok']: out.append(f'resized to {w} px: {c["cls"]!r}, a fresh page {fresh[(w, "fit")]!r}')
+    pg.set_viewport_size({'width': 900, 'height': 800}); pg.wait_for_timeout(200); pg.click('.tab-more'); pg.click('.tab-more-panel [data-tm="tabBtnPilot"]'); pg.wait_for_timeout(200); r = pg.evaluate(ROW)
+    if pg.evaluate('TL.front') != 'pilot' or not r['ok'] or not pg.is_visible('#tabBtnPilot'): out.append(f'a tab picked from More is in front and in the row {r}')
+    ctx.close(); return out, errs
+
+LAMP = "(q) => { const e = document.querySelector(q), c = getComputedStyle(e), g = getComputedStyle(e.querySelector('svg')); return [c.backgroundImage, c.boxShadow, c.color, c.height, c.width, g.filter]; }"
+def s_key(b, html):
+    out, errs = [], []
+    ctx, pg = new(b, html, 1920, 911, errs); pg.evaluate("switchTab('fit')")
+    k = pg.evaluate("() => { const b = document.getElementById('intelSw'); return [b.getAttribute('role'), b.getAttribute('aria-checked'), b.tagName, !!b.closest('#profile'), document.querySelectorAll('#intelSw').length]; }")
+    if k != ['switch', 'false', 'BUTTON', True, 1]: out.append(f'the power key {k}')
+    for l, on in (('off', False), ('lit', True)):
+        pg.evaluate("([l, on]) => { document.getElementById('profileEve').dataset.l = l; it.on = on; itSwSync(); }", [l, on]); pg.mouse.move(600, 600); pg.wait_for_timeout(60)
+        a, c = pg.evaluate(LAMP, '#intelSw'), pg.evaluate(LAMP, '#profileEve')
+        if a != c: out.append(f'the key {l}: not the EVE lamp\'s look {a} {c}')
+    pg.evaluate("() => { it.on = false; itSwSync(); }"); pg.click('#intelSw'); pg.wait_for_timeout(300)
+    if not (pg.evaluate('TL.front') == 'intel' and pg.is_visible('#intelPanel .it-pop') and not pg.evaluate('it.on')): out.append('not set up, pressed on another tab: Intel\'s settings open')
+    ctx.close()
+    ctx, pg = new(b, html, 1920, 911, errs, init='window.__noFsApi = true;'); s = pg.evaluate("() => [document.getElementById('intelSw').hidden, document.getElementById('itNotes').innerText.replace(/\\s+/g, ' ').trim(), document.querySelector('#intelPanel .it-lab').innerText]")
+    if not (s[0] and s[1].startswith('Intel can’t run in this browser.') and s[2] == ''): out.append(f'a browser that can\'t run Intel: no key, the bar, no label {s}')
+    else:
+        pg.click('#itNotes .x-close'); pg.reload(); pg.wait_for_timeout(600); s = pg.evaluate("() => [document.getElementById('itNotes').hidden, document.querySelector('#intelPanel .it-lab').innerText.trim()]")
+        if s != [True, 'Intel needs Chrome or Edge']: out.append(f'closed: it stays closed over a reload, the label remains {s}')
+    ctx.close(); return out, errs
+
+# [what sets it, the bar's start ('' none), its button, the label's start ('' none), its button]
+OFF = "it.on = false; it.other = false; it.lockWhy = ''; it.err = ''; it.note = ''; it.perm = 'granted'; it.dir = it.dir || {name: 'x'}; it.dirName = 'Chatlogs'; it.set.channels = ['region.intel'];"
+STATES = [
+    ('running', "", '', '', '1DQ1-A', ''), ('moved here', "it.lockWhy = 'here';", '', '', 'Intel moved here', ''), ('off', OFF, '', '', 'Intel off', 'Turn on'), ('closed', OFF + "it.lockWhy = 'closed';", '', '', 'Intel off', 'Turn on'),
+    ('not set up', OFF + "it.set.channels = [];", '', '', 'Intel isn’t set up', 'Set up'), ('the folder needs the OK', OFF + "it.perm = 'prompt';", '', '', 'Intel off', 'Turn on'),
+    ('another tab', OFF + "it.other = true;", 'Intel is running in another tab.', 'Move Intel to this tab', '', ''), ('moved away', OFF + "it.other = true; it.lockWhy = 'moved';", 'Intel moved to another tab.', 'Move Intel back to this tab', '', ''), ('paused', OFF + "it.lockWhy = 'away';", 'Intel is paused', 'Move Intel to this tab', '', ''),
+    ('refused', OFF + "it.perm = 'prompt'; it.err = 'Refused. (INTEL-02)';", 'Intel isn’t running.', 'Allow reading', '', ''), ('the folder lost', OFF + "it.err = 'Lost. (INTEL-02)';", 'Intel isn’t running.', 'Choose the folder again', '', ''), ('another error', OFF + "it.err = 'Names. (INTEL-03)';", 'Intel isn’t running.', '', '', ''),
+    ('no system', "it.me = Object.assign({}, it.me, {sys: ''});", 'No jumps and no alerts yet.', '', '', ''), ('sound', "it.note = IT_WAKE_NOTE;", 'Intel’s sound is off.', 'Turn sound on', '1DQ1-A', '')]
+SAY = """(t) => { const n = document.getElementById('itNotes'), q = (s) => [...document.querySelectorAll(s)].filter(e => e.checkVisibility() && e.offsetWidth), L = q('.it-lab')[0];
+  return {bar: n.hidden ? '' : n.innerText.replace(/\\s+/g, ' ').trim(), n: n.querySelectorAll('.sys-l').length, bb: q('#itNotes button').map(b => b.textContent.trim()).join('|'), lab: L ? [...L.querySelectorAll('[data-it-st="more"]')].map(x => x.innerText.replace(/\\s+/g, ' ').trim()).join('') : '', lb: L ? [...L.querySelectorAll('[data-it-st="go"]')].map(x => x.textContent).join('') : ''}; }"""
+def s_states(b, html):
+    out, errs = [], []; ctx, pg = start(b, html, errs=errs)
+    pg.evaluate("() => { it.gen++; clearInterval(it.ticker && it.ticker.id); itTick = () => {}; itTickerStop(); window.__k = {me: it.me, dir: it.dir, set: JSON.stringify(it.set)}; }")
+    for nm, js, bar, bb, lab, lb in STATES:
+        pg.evaluate("(js) => { it.on = true; it.other = false; it.lockWhy = ''; it.err = ''; it.note = ''; it.me = __k.me; it.set = JSON.parse(__k.set); (new Function(js))(); itRender(true); itHeaderSync(); }", js)
+        for t in ('intel', 'wh'):
+            pg.evaluate("(t) => { switchTab(t); itHeaderSync(); }", t); pg.wait_for_timeout(90); s = pg.evaluate(SAY, t)
+            if not (s['bar'].startswith(bar) and bool(s['bar']) == bool(bar) and s['bb'] == bb and s['lab'].startswith(lab) and bool(s['lab']) == bool(lab) and s['lb'] == lb): out.append(f'{nm} on {t}: {s}, want the bar {bar!r} [{bb}], the label {lab!r} [{lb}]')
+    pg.evaluate("switchTab('fit')"); pg.evaluate("() => { it.err = 'x'; itHeaderSync(); }"); pg.wait_for_timeout(60)
+    if not pg.evaluate("document.getElementById('itNotes').hidden"): out.append('the bar is on the two map tabs only')
+    # both maps in one place, no scroll, 0 to 4 lines
+    for w, h in ((2560, 1300), (1920, 911), (1280, 800), (700, 900), (390, 780)):
+        pg.set_viewport_size({'width': w, 'height': h})
+        for n in (0, 1, 3, 4):
+            pg.evaluate("(n) => { itBarLines = () => Array.from({length: n}, (_, i) => itBarHtml('Line', String(i))); itHeaderSync(); }", n); P = []
+            for t, q in (('intel', '.it-map-box'), ('wh', '.wh-box')):
+                pg.evaluate("(t) => { switchTab(t); itHeaderSync(); }", t); pg.wait_for_timeout(170); m = pg.evaluate(MAPS); r = box(pg, q); f = box(pg, '#siteFoot'); P.append(r)
+                if m['s'] > 0 and r[3] - r[1] > 405 or m['w'] > 0 or not r or r[3] > f[1] + 1: out.append(f'{w} x {h}, {n} lines, {t}: the page scrolls or the map meets the footer {m} {r} {f}')
+            if not near(P[0], P[1]): out.append(f'{w} x {h}, {n} lines: the two maps aren\'t in the same place {P}')
+            k = pg.evaluate("document.querySelectorAll('#itNotes .sys-l').length")
+            if k != min(n, 4) or (n == 4 and '+1 more' not in pg.inner_text('#itNotes')): out.append(f'{n} lines: the bar shows {k}')
+    ctx.close(); return out, errs
+
+def s_feed(b, html):
+    out, errs = [], []; ctx, pg = start(b, html, errs=errs); V = "() => JSON.stringify(itm.view)"
+    t = ' '.join(pg.inner_text('.it-tk').split())
+    if not (t.startswith('T5ZI-S 1 neutral') and '1 jump ·' in t and 'in the Feed' in t): out.append(f'the shut line: the newest row {t!r}')
+    v0 = pg.evaluate(V); pg.click('.it-tk'); pg.wait_for_timeout(150); F = box(pg, '.it-feedcol'); M = box(pg, '.it-map-box')
+    if not (abs(F[3] - F[1] - 340) < 2 and F[3] <= M[3] and pg.is_visible('#itFeedList .it-fd') and pg.get_attribute('.it-tk', 'aria-expanded') == 'true' and not pg.is_visible('.it-rz')): out.append(f'pressed: the drawer, 340 px {F}')
+    k = box(pg, '.it-tk'); x, y = k[0] + 200, k[1] + 12; pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x, y - 60, steps=4); pg.mouse.move(x, y - 120, steps=4); pg.mouse.up(); pg.wait_for_timeout(150); F = box(pg, '.it-feedcol')
+    if not (abs(F[3] - F[1] - 460) < 3 and pg.is_visible('.it-rz')): out.append(f'pulled up 120 px: 460 px tall, the reset button {F}')
+    if pg.evaluate(V) != v0: out.append('dragging the drawer moved the map')
+    pg.focus('.it-tk'); pg.keyboard.press('ArrowDown'); pg.wait_for_timeout(80); F = box(pg, '.it-feedcol')
+    if abs(F[3] - F[1] - 440) > 3: out.append(f'arrow down on it: 20 px less {F}')
+    pg.evaluate("itMapCenter()"); c = pg.evaluate("() => [itm.view.ty + itm.P[2 * itm.home + 1] * itm.view.k, itm.H - document.querySelector('.it-feedcol').offsetHeight - 8]")
+    if abs(c[0] - c[1] / 2) > 2: out.append(f'centred on you: in the middle of the map above the drawer {c}')
+    # a redraw with new rows above keeps the one being read
+    pg.evaluate("() => { it.set.feedH = 160; itFeedPlace(); const B = document.querySelector('.it-fbody'); B.scrollTop = 90; }"); pg.wait_for_timeout(80)
+    top = "() => { const B = document.querySelector('.it-fbody'), t = B.getBoundingClientRect().top, r = [...B.querySelectorAll('.it-fd')].find(x => x.getBoundingClientRect().bottom > t); return [r.dataset.itFe, Math.round(r.getBoundingClientRect().top - t)]; }"
+    a = pg.evaluate(top); W(pg, F_INTEL, line(time.time(), 'Scout Alt', 'PR-8CA Marrek Ketter')); pg.wait_for_function('it.feed.length >= 4', timeout=9000); pg.wait_for_timeout(400); z = pg.evaluate(top)
+    if a[0] != z[0] or abs(a[1] - z[1]) > 2: out.append(f'a new row above: the row being read stays {a} -> {z}')
+    pg.evaluate("itRender(true)"); z = pg.evaluate(top)
+    if a[0] != z[0] or abs(a[1] - z[1]) > 2: out.append(f'the card redrawn: the row being read stays {a} -> {z}')
+    pg.reload(); pg.wait_for_timeout(700); s = pg.evaluate("() => [it.set.feedOpen, document.querySelector('.it-feedcol').classList.contains('op')]")
+    if s != [True, True]: out.append(f'open is remembered over a reload {s}')
+    pg.evaluate("() => { it.set.feedH = 400; itFeedPlace(); }"); pg.click('.it-rz'); pg.wait_for_timeout(80); F = box(pg, '.it-feedcol'); st = pg.evaluate("JSON.parse(localStorage.getItem('dscanIntel')).feedH")
+    if abs(F[3] - F[1] - 340) > 2 or st is not None: out.append(f'the reset button: 340 px again {F} {st}')
+    pg.click('.it-tk'); pg.wait_for_timeout(80)
+    if pg.is_visible('#itFeedList') or pg.evaluate("JSON.parse(localStorage.getItem('dscanIntel')).feedOpen") is not False: out.append('pressed again: shut, and remembered')
+    ctx.close()
+    # beside Filters and Near You, or taking turns
+    ctx, pg = start(b, html, errs=errs); pg.click('.it-tk'); pg.click('.it-map-fcur'); pg.wait_for_timeout(120); F, C = box(pg, '.it-feedcol'), box(pg, '.it-map-fbtns'); M = box(pg, '.it-map-box')
+    if not (C and F[0] >= C[2] + 4 and F[3] - F[1] > 300): out.append(f'Filters open: the Feed starts right of them {F} {C}')
+    pg.click('[data-it-ny]'); pg.wait_for_timeout(150); F, N = box(pg, '.it-feedcol'), box(pg, '#itNearCol')
+    if not (N and F[0] >= N[2] + 4 and N[3] >= M[3] - 12 and N[1] - M[1] < 60 and box(pg, '.it-map-fbtns') is None): out.append(f'Near You open: Filters shut, the Feed right of it, its full height {F} {N}')
+    pg.set_viewport_size({'width': 760, 'height': 800}); pg.wait_for_timeout(300)
+    for a, q, other in (('.it-tk', '#itFeedList', '#itNearCol'), ('[data-it-ny]', '#itNearCol', '#itFeedList'), ('.it-tk', '#itFeedList', '#itNearCol'), ('.it-map-fcur', '.it-map-fbtns', '#itFeedList')):
+        if not pg.is_visible(q): pg.click(a)
+        pg.wait_for_timeout(150); F, O = box(pg, '.it-feedcol'), box(pg, q)
+        if not pg.is_visible(q) or pg.is_visible(other) or (q != '#itFeedList' and O[3] > F[1] and q == '#itNearCol'): out.append(f'760 px: {a} opens {q} alone, above the Feed\'s line {O} {F}')
+    ctx.close()
+    # a first visit: the example in the drawer; the legend on both maps
+    ctx, pg = new(b, html, errs=errs); t = ' '.join(pg.inner_text('.it-tk').split())
+    if not t.startswith('EXAMPLE What Intel looks like') or pg.is_visible('.itx'): out.append(f'a first visit: the drawer shut, its line says EXAMPLE {t!r}')
+    pg.click('.it-tk'); pg.wait_for_timeout(200)
+    if not pg.is_visible('.it-fbody .itx .itx-notes') or pg.is_visible('.it-fbar'): out.append('opened: the example alone')
+    for tab, q in (('intel', '#intelPanel'), ('wh', '#whPanel')):
+        pg.evaluate("(t) => switchTab(t)", tab); pg.wait_for_timeout(120); h = pg.is_visible(f'{q} .it-map-leg'); pg.click(f'{q} [data-it-lg]'); g = pg.is_visible(f'{q} .it-map-leg'); pg.click(f'{q} [data-it-lg]')
+        if h or not g or pg.is_visible(f'{q} .it-map-leg'): out.append(f'{tab}: the legend behind its button')
+    # Paths to you: its own zoom buttons and the top line clear of the gear, the info button and the label; a phone shows only Fit
+    for w in (1280, 390):
+        ctx, pg = start(b, html, w, 800, errs); pg.evaluate("itMapFilterSet('paths')"); pg.wait_for_timeout(300); Z = [box(pg, f'[data-pt-z="{k}"]') for k in ('in', 'out', 'fit')]
+        if [bool(z) for z in Z] != [w > 600, w > 600, True] or any(not apart(z, box(pg, q)) for z in Z for q in ('#intelPanel .it-head .it-gear', '#intelPanel .it-head .info-btn', '#intelPanel .it-lab')): out.append(f'{w} px, Paths to you: its buttons clear of the gear and the info button {Z}')
+        ctx.close()
+    # a map moved by hand keeps its place and zoom when a line comes or goes in the bar
+    ctx, pg = start(b, html, errs=errs); pg.evaluate("itMapZoom(900, 300, 1.4)"); V = "() => { const i = itm.home; return [itm.Q[2 * i] - itm.W / 2, itm.Q[2 * i + 1] - itm.H / 2, itm.view.k * itm.G]; }"; a = pg.evaluate(V); h = pg.evaluate('itm.H')
+    pg.evaluate("() => { it.note = 'A line'; itHeaderSync(); }"); pg.wait_for_timeout(400); z = pg.evaluate(V)
+    if pg.evaluate('itm.H') >= h or any(abs(x - y) > 2 for x, y in zip(a, z)): out.append(f'a line in the bar: the map shorter, what you looked at still there {a} -> {z}')
+    ctx.close(); return out, errs
+
+FN = "() => { const f = document.querySelector('.it-map-fn'), r = f.getBoundingClientRect(), o = getComputedStyle(f); return {t: o.opacity === '0' || o.visibility === 'hidden' ? '' : f.textContent, m: (r.top + r.bottom) / 2, l: r.left}; }"
+def s_filters(b, html):
+    out, errs = [], []; ctx, pg = start(b, html, errs=errs); pg.click('.it-map-fcur'); pg.wait_for_timeout(100)
+    def at(k): r = box(pg, f'[data-im-f="{k}"]'); return (r[1] + r[3]) / 2, r[2]
+    for k, nm in (('kills', 'Kills from Intel'), ('region', 'Region'), ('wh', 'Wormholes')):
+        pg.hover(f'[data-im-f="{k}"]'); pg.wait_for_timeout(450); f = pg.evaluate(FN); y, x = at(k)
+        if not (f['t'].startswith(nm) and abs(f['m'] - y) < 2 and f['l'] > x) or pg.get_attribute(f'[data-im-f="{k}"]', 'title') or not pg.get_attribute(f'[data-im-f="{k}"]', 'aria-description'): out.append(f'hovering {k}: the line beside it, no second tooltip {f} {y}')
+    pg.click('[data-im-f="reports"]'); pg.mouse.move(1200, 500); pg.wait_for_timeout(450); f = pg.evaluate(FN)
+    if not f['t'].startswith('Intel reports') or abs(f['m'] - at('reports')[0]) > 2: out.append(f'pressed: the one just pressed {f}')
+    pg.wait_for_timeout(pg.evaluate('IT_MAP_NAME_MS') + 400); f = pg.evaluate(FN)
+    if f['t']: out.append(f'then it goes {f}')
+    pg.focus('[data-im-f="sec"]'); pg.keyboard.press('Tab'); pg.keyboard.press('Shift+Tab'); pg.wait_for_timeout(450); f = pg.evaluate(FN)
+    if not f['t'].startswith('Security'): out.append(f'by keyboard {f}')
+    b0 = pg.evaluate("() => { const b = document.querySelector('.it-map-fcur'); return [b.getAttribute('aria-pressed'), (b.querySelector('.it-map-fbd') || {}).textContent, b.title]; }")
+    if b0[0] != 'true' or b0[1] != '1' or '1 Only filter on' not in b0[2]: out.append(f'the Filters button: pressed, how many Only filters are on {b0}')
+    # the match count
+    mt = "() => [document.querySelector('.it-map-mt').innerText.replace(/\\s+/g, ' ').trim(), itm.mtStep, itm.mt.list.length]"
+    s0 = pg.evaluate(mt); A = [box(pg, '[data-it-mts="-1"]'), box(pg, '[data-it-mts="1"]')]; n = s0[2]; seen = []
+    if not s0[0].startswith(f'{n} matches nearest first') or n < 3: out.append(f'the match count {s0}')
+    for _ in range(n + 1): pg.click('[data-it-mts="1"]'); pg.wait_for_timeout(40); seen.append(pg.evaluate(mt)[1])
+    for _ in range(2): pg.click('[data-it-mts="-1"]'); pg.wait_for_timeout(40); seen.append(pg.evaluate(mt)[1])
+    if seen != [*range(n), 0, n - 1, n - 2]: out.append(f'next {n + 1} times, then back twice: round both ways {seen}')
+    s1 = pg.evaluate(mt); p = pg.evaluate("() => { const i = itm.mt.list[itm.mtStep], v = itm.view; return [v.tx + itm.P[2 * i] * v.k, itMapFreeX()]; }")
+    if f'{n - 1} of {n}' not in s1[0] or abs(p[0] - p[1]) > 1: out.append(f'it names the system shown, in the middle {s1} {p}')
+    if not (near(A[0], box(pg, '[data-it-mts="-1"]'), .6) and near(A[1], box(pg, '[data-it-mts="1"]'), .6)): out.append('its arrows moved')
+    for w, h in ((1920, 911), (1280, 800), (900, 800), (390, 780)):
+        pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(300)
+        for op in ('', 'ny'):
+            pg.evaluate("(o) => { itMapFbarOpen(false); itNearToggle(o === 'ny'); itMapDraw(); }", op); pg.wait_for_timeout(120); m, M = box(pg, '.it-map-mtw'), box(pg, '.it-map-box'); a = pg.evaluate("itMapFree()[0]"); a = max(a, 60 if w < 600 else 0)
+            if w < 600 and op:
+                if m: out.append(f'{w} px: Near You open on a phone, the match count under it {m}')
+                continue
+            cl = [q for q in ('.it-rp-search', '#intelPanel .it-lab', '.it-map-zoom', '#intelPanel .it-head', '#itNearCol') if not apart(m, box(pg, q))]
+            if cl or abs((m[0] + m[2]) / 2 - (M[0] + 1 + (a + M[2] - M[0] - 2) / 2)) > 3 or m[1] - M[1] > 130: out.append(f'{w} px {op}: the match count centred at the top, clear of {cl} {m} {M} {a}')
+    ctx.close(); return out, errs
+
+NOTE = "() => { const n = [...document.querySelectorAll('.it-rp-note')].find(x => !x.hidden); if(!n) return null; const r = n.getBoundingClientRect(), b = n.parentNode.getBoundingClientRect(); return {t: n.querySelector('.pl-t').textContent, s: n.querySelector('.pl-s').textContent, stars: n.querySelectorAll('.pl-r circle:not(.pl-go)').length, warn: n.classList.contains('warn'), mid: (r.top + r.bottom) / 2 - b.top, top: r.top - b.top, x: (r.left + r.right) / 2, h: b.height, role: n.getAttribute('role')}; }"
+def s_note(b, html):
+    out, errs = [], []; ctx, pg = start(b, html, errs=errs)
+    sent = "() => { itRp.at = '%s'; itRpNote({t: 'Destination set', sent: true, n: 4, head: '3-DMQT', lines: [['d', 'one']]}); }"
+    for tab, at in (('intel', ''), ('wh', 'wh')):
+        pg.evaluate("(t) => switchTab(t)", tab); pg.wait_for_timeout(150); pg.evaluate(sent % at); pg.wait_for_timeout(450); n = pg.evaluate(NOTE)
+        if not (n and n['t'] == 'Destination set' and n['s'] == '3-DMQT' and n['stars'] == 4 and n['role'] == 'status' and not n['warn'] and n['top'] > 40 and n['mid'] < n['h'] / 3): out.append(f'{tab}: a sent note in the upper third {n}'); continue
+        q = ['.it-rp-search', '#intelPanel .it-lab', '.it-map-zoom', '.it-map-mtw'] if tab == 'intel' else ['.wh-topl', '.wh-ctl']; r = box(pg, '.it-map-box > .it-rp-note' if tab == 'intel' else '.wh-box > .it-rp-note')
+        if any(not apart(r, box(pg, x)) for x in q): out.append(f'{tab}: the note is clear of the controls {r}')
+    pg.evaluate("switchTab('intel')"); pg.evaluate(sent % ''); pg.wait_for_timeout(300)
+    pg.wait_for_function("!document.querySelector('.it-map-box > .it-rp-note.go')", timeout=9000); pg.evaluate("itRender(true)"); pg.evaluate("() => { it.feed = it.feed.slice(1); itRender(true); }"); an = pg.evaluate("document.querySelector('.it-map-box > .it-rp-note').getAnimations({subtree: true}).length")
+    if an: out.append(f'the card drawn again: the note played once, not again ({an} animations)')
+    r = box(pg, '.it-map-box > .it-rp-note'); pg.mouse.move((r[0] + r[2]) / 2, (r[1] + r[3]) / 2); pg.wait_for_timeout(8200)
+    if not pg.evaluate(NOTE): out.append('the pointer on it: it waits')
+    pg.mouse.move(900, 700); pg.wait_for_timeout(8200)
+    if pg.evaluate(NOTE): out.append('a sent one goes by itself')
+    pg.evaluate("() => { itRp.at = ''; itRpNote({offline: true, mode: 'eve', i: 1, id: 0}); }"); pg.wait_for_timeout(9800); n = pg.evaluate(NOTE)
+    if not (n and n['t'] == 'Not sent' and n['warn'] and pg.is_visible('.it-rp-note [data-it-rp-force]')): out.append(f'a problem stays, amber, with its button {n}')
+    pg.click('.it-map-box > .it-rp-note .x-close'); pg.wait_for_timeout(60)
+    if pg.evaluate(NOTE): out.append('closed')
+    ctx.close(); return out, errs
+
+def s_phone(b, html):
+    out, errs = [], []; ctx, pg = start(b, html, 390, 780, errs, True); c = ctx.new_cdp_session(pg); M = box(pg, '.it-map-box'); x, y = M[0] + 230, M[1] + 330; V = "() => [itm.view.tx, itm.view.ty, itm.view.k]"
+    def t(ty, pts): c.send('Input.dispatchTouchEvent', {'type': ty, 'touchPoints': [{'x': a, 'y': z} for a, z in pts]})
+    v = pg.evaluate(V); t('touchStart', [(x, y)])
+    for i in range(1, 7): t('touchMove', [(x - 10 * i, y - 15 * i)])
+    t('touchEnd', []); pg.wait_for_timeout(150); w = pg.evaluate(V)
+    if not (w[0] - v[0] < -30 and w[1] - v[1] < -50 and w[2] == v[2]) or pg.evaluate('scrollY') != 0: out.append(f'one finger moves the map, not the page {v} -> {w}')
+    v = w; t('touchStart', [(x - 20, y), (x + 20, y)])
+    for i in range(1, 6): t('touchMove', [(x - 20 - 8 * i, y), (x + 20 + 8 * i, y)])
+    t('touchEnd', []); pg.wait_for_timeout(150); w = pg.evaluate(V)
+    if not w[2] > v[2] * 1.5: out.append(f'two fingers zoom it {v} -> {w}')
+    sm = pg.evaluate("() => [...document.querySelectorAll('#intelPanel .it-map-rail button, #intelPanel .it-head .it-gear, #intelPanel .it-head summary, .it-map-zoom button, .it-lgb, .it-lab button, .it-tk')].filter(e => e.checkVisibility() && e.offsetWidth).map(e => [e.className || e.title, e.offsetWidth, e.offsetHeight]).filter(r => Math.min(r[1], r[2]) < 42)")
+    if sm: out.append(f'controls under 42 px {sm}')
+    pg.tap('.it-map-fcur'); pg.wait_for_timeout(150); pg.tap('[data-im-f="wh"]'); pg.wait_for_timeout(300)
+    if pg.evaluate('itMapFbShown()') or not pg.evaluate("itMapSt().only.wh"): out.append('a phone: a filter pressed is on and the column shuts')
+    ctx.close(); return out, errs
+
+SCEN = {'header': s_header, 'key': s_key, 'states': s_states, 'feed': s_feed, 'filters': s_filters, 'note': s_note, 'phone': s_phone}
+MUTANTS = [
+    ('the header is never measured', "  for(const st of HD_STEPS){ hdSet(st); if(hdFits()) break; }", "  hdSet(HD_STEPS[0]);", 'header'),
+    ('the key keeps its light', "  const l = it.on ? 'lit' : 'off', t = itSwTitle();", "  const l = 'lit', t = itSwTitle();", 'key'),
+    ('the key does nothing when not set up', "  if(!other && !itReady()){ closeProfile(false);", "  if(!other && !itReady()) return; if(false){ closeProfile(false);", 'key'),
+    ('the maps ignore the footer', "- 12 - (f ? f.getBoundingClientRect().height : 0)))", "- 12))", 'states'),
+    ('the bar holds every line', "const IT_BAR_MAX = 3;", "const IT_BAR_MAX = 9;", 'states'),
+    ('an error shows no bar', "  if(!it.err) return '';\n  return itBarHtml(", "  return '';\n  return itBarHtml(", 'states'),
+    ('a redraw loses your place in the Feed', "  itFeedBack(fk0);\n", "", 'feed'),
+    ('the drawer under Near You', "set('--it-fl', `${r && r.width ?", "set('--it-fl', `${false ?", 'feed'),
+    ('the name line stays on the colour', "function itMapFnKey(){ return itm.fnH || itm.fnP || ''; }", "function itMapFnKey(){ return itMapEf().colour || 'sec'; }", 'filters'),
+    ('no way back to the match before', "(at + d + n) % n;", "(at + 1) % n;", 'filters'),
+    ('a sent note never goes', "  if(!N || !N.sent || N.warn ||", "  if(true ||", 'note'),
+    ('a resize goes back to the start view', " else if(held) itMapHeld(held);", "", 'feed'),
+    ('the note plays again at every redraw', "if(nt) nt.classList.remove('go');", "if(nt) nt.classList.add('go');", 'note'),
+    ('a phone\'s finger scrolls', "  cv.addEventListener('touchstart', (e) => {\n    if(e.touches.length === 1){", "  cv.addEventListener('touchstart', (e) => {\n    if(false){", 'phone'),
+]
+
+if __name__ == '__main__':
+    only = [a[2:] for a in sys.argv[1:] if a.startswith('--') and a[2:] in SCEN]
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for name, fn in SCEN.items():
+            if only and name not in only: continue
+            try: o, e = fn(b, HTML)
+            except Exception as x: o, e = [f'the case stopped: {str(x).splitlines()[0][:200]}'], []
+            for x in o: check(False, f'{name}: {x}')
+            check(not o, f'{name}: as expected'); check(not e, f'{name}: no page errors {e[:2]}')
+        if '--no-mutants' not in sys.argv and not only:
+            for name, a, z, sc in MUTANTS:
+                if PAGE.count(a) != 1: check(False, f'mutant "{name}": its line isn\'t in the page once ({PAGE.count(a)})'); continue
+                with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', dir=os.path.dirname(HTML)) as f: f.write(PAGE.replace(a, z)); mp = f.name
+                try:
+                    try: o, e = SCEN[sc](b, mp)
+                    except Exception as x: o, e = [str(x).splitlines()[0][:110]], []
+                    check(bool(o or e), f'mutant "{name}" fails ({(o or e or ["nothing"])[0][:110]})')
+                finally: os.unlink(mp)
+        b.close()
+    print(f'FAILURES: {NS["fails"]}')

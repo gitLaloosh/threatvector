@@ -49,7 +49,7 @@ T0 = time.time()
 LINES = [(1, 'Scout Alt', '8WA-Z6 Marrek Ketter sabre'), (2, 'Gate Watcher', 'Anouk Morrow (Scimitar) jumped QX-L from 4K-TRB'),
          (3, 'Gate Watcher', 'E-VKJV Seren Ketter Kirra Longtail sabre'), (4, 'Someone', '8-YNBE Vesna Dossier vedmak'),
          (5, 'Someone', 'D-W7F0 Marrek Ketter vedmak x2'), (6, 'Scout Alt', 'Y-OMTZ clr')]
-STATUS = "() => itStatusLine()"
+STATUS = "() => (() => { const d = document.createElement('div'); d.innerHTML = itStatusHtml(); return d.textContent; })()"
 ROWS = """(sel) => [...document.querySelectorAll(sel)].map(r => { const s = r.querySelector('.it-sysb'), g = r.querySelector('.it-rg');
   return {sys: s ? s.textContent : '', rg: g ? g.textContent : null, after: !!(g && s && (g.previousElementSibling === s || g.previousElementSibling === s.parentElement)),
     left: g ? Math.round(g.getBoundingClientRect().left) : null, sleft: s ? Math.round(s.getBoundingClientRect().left) : null,
@@ -61,7 +61,7 @@ def intel_cases(b, html, out, errs, phone=True):
         ctx = b.new_context(bypass_csp=True, viewport={'width': w, 'height': 1100}); ctx.on('page', lambda pg: pg.on('pageerror', lambda e: errs.append(str(e))))
         ctx.add_init_script(FS); route(ctx)
         pg = ctx.new_page(); pg.goto('file://' + html)
-        pg.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: true, channels: ['region.intel'], me: 95000001, range: 3, sound: false, notify: false, forget: 15, hideFriendly: true})); }", SIDE)
+        pg.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: true, feedOpen: true, channels: ['region.intel'], me: 95000001, range: 3, sound: false, notify: false, forget: 15, hideFriendly: true})); }", SIDE)
         pg.reload(); pg.wait_for_timeout(400)
         setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
         W(pg, F_INTEL, ''.join(line(T0 + dt, who, msg) for dt, who, msg in LINES)); tick(pg, 3200)

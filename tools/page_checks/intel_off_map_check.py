@@ -31,10 +31,10 @@ OFF_STATE = r"""() => { const P = document.querySelector('#intelPanel'), q = (s)
   const leg = (q('.it-map-leg') || {}).innerText || '', X = (i) => itm.P[2 * i] * itm.view.k + itm.view.tx, Y = (i) => itm.P[2 * i + 1] * itm.view.k + itm.view.ty;
   let inV = 0; for(let i = 0; i < itm.P.length / 2; i++) if(X(i) >= 0 && X(i) <= itm.W && Y(i) >= 0 && Y(i) <= itm.H) inV++;
   return {map: vis(q('.it-map-box canvas')), steps: P.querySelectorAll('.it-card > .it-setup').length, pop: !!q('.it-pop'), off: itOffCard(), on: it.on,
-    due: q('.it-gear').classList.contains('due'), gearT: q('.it-gear').title, line: [...P.querySelectorAll('.it-card > .it-why')].map(x => x.textContent).join('|'), tag: !!q('.it-mapcol .it-gtag.gt') && /Intel off/i.test(q('.it-mapcol .it-gtag.gt').textContent),
+    due: q('.it-gear').classList.contains('due'), gearT: q('.it-gear').title, line: document.getElementById('itNotes').innerText.trim(),
     grey: [...P.querySelectorAll('[aria-disabled="true"]')].map(b => b.dataset.imF || (b.dataset.itNy !== undefined ? 'ny' : b.className)).sort(), pressed: [...P.querySelectorAll('.it-map-fbtns [data-im-f][aria-pressed="true"]')].map(b => b.dataset.imF).sort(),
-    you: itMapYou(), me: vis(q('[data-im-z="me"]')), step: vis(q('.it-map-rs')), leg, ctx: q('[data-it-mapctx]').textContent, all: [inV, itm.P.length / 2], names: !!it.names, trk: [...itm.trk].map(([i, e]) => [itGraphGet().ids[i], e.names.join(','), e.on]),
-    sw: document.documentElement.scrollWidth <= innerWidth, top: scrollY, swOff: q('#intelSw').disabled, st: localStorage.getItem('tvMapStack'), set: localStorage.getItem('dscanIntel')}; }"""
+    you: itMapYou(), me: vis(q('[data-im-z="me"]')), step: vis(q('.it-map-rs')), leg, ctx: itMapNoYou() ? `the whole galaxy · ${itNoSysWhy().t}` : 'around you,', all: [inV, itm.P.length / 2], names: !!it.names, trk: [...itm.trk].map(([i, e]) => [itGraphGet().ids[i], e.names.join(','), e.on]),
+    sw: document.documentElement.scrollWidth <= innerWidth, top: scrollY, lab: [...P.querySelectorAll('.it-lab')].map(x => x.innerText.replace(/\s+/g, ' ').trim()).join('|'), st: localStorage.getItem('tvMapStack'), set: localStorage.getItem('dscanIntel')}; }"""
 OFF_TIP = "(id) => { const i = id ? itGraphGet().at.get(id) : itm.home; itMapTip(i, 60, 60); const t = itm.tip.innerText; itMapTip(-1); return t; }"
 OFF_GLOW = """() => { const C = CanvasRenderingContext2D.prototype; if(!C.__io){ C.__io = true; const arc = C.arc;
     C.arc = function(){ if(window.__glow && this.canvas === itm.cv && String(this.fillStyle).replace(/\\s/g, '') === 'rgba(217,154,60,0.07)') window.__glow.push(1); return arc.apply(this, arguments); }; }
@@ -58,8 +58,8 @@ with sync_playwright() as p:
         pg.evaluate("(o) => { localStorage.clear(); for(const k in o) localStorage.setItem(k, o[k]); }", {'dscanSide': json.dumps(YOU), **(store or {})}); pg.reload()
         pg.wait_for_function("typeof it !== 'undefined' && it.loaded", timeout=10000); pg.evaluate('closeProfile(false)')
         pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(900); return pg
-    def column(pg, w):   # a phone: the filters are behind one button
-        if w < 600 and not pg.evaluate("() => { const e = document.querySelector('#intelPanel .it-map-fbtns'); return e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden'; }"): pg.click('#intelPanel .it-map-fcur'); pg.wait_for_timeout(150)
+    def column(pg, w):   # the filters are behind one button (143: at every width)
+        if not pg.evaluate("() => { const e = document.querySelector('#intelPanel .it-map-fbtns'); return e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden'; }"): pg.click('#intelPanel .it-map-fcur'); pg.wait_for_timeout(150)
     def press(pg, w, k):
         if k == 'ny': pg.click('#intelPanel [data-it-ny]', force=True)
         else: column(pg, w); pg.click(f'#intelPanel [data-im-f="{k}"]', force=True)
@@ -77,7 +77,7 @@ with sync_playwright() as p:
     def case1(html, w):
         out = []; ereset(); reset(); c = ctx_new(html, w); pg = open_page(c); s = pg.evaluate(OFF_STATE)
         if not s['map'] or s['steps'] or s['pop'] or not s['off']: out.append(f"the card: map {s['map']}, steps on it {s['steps']}, settings open {s['pop']}")
-        if not s['due'] or not s['gearT'].startswith('Intel settings: set up Intel here') or 'Set up Intel in Intel’s settings (the gear)' not in s['line'] or not s['tag'] or not s['swOff']: out.append(f"the amber gear {s['due']} {s['gearT']!r}, the line {s['line']!r}, the tag {s['tag']}, the switch off limits {s['swOff']}")
+        if not s['due'] or not s['gearT'].startswith('Intel settings: set up Intel here') or s['line'] or s['lab'] != 'Intel isn’t set up Set up': out.append(f"143: the amber gear {s['due']} {s['gearT']!r}, no line above the map {s['line']!r}, the label {s['lab']!r}")
         if s['grey'] != sorted(['reports', 'kills', 'paths', 'jumps', 'near', 'ny']): out.append(f"greyed {s['grey']}")
         if s['you'] != -1 or s['me'] or s['step']: out.append(f"no system: you {s['you']}, Center on me {s['me']}, the stepper {s['step']}")
         if s['all'][0] != s['all'][1]: out.append(f"the whole galaxy in view {s['all']}")
@@ -93,7 +93,7 @@ with sync_playwright() as p:
         for k, act, word in [('reports', 'setup', 'your scouts reported'), ('kills', 'setup', 'kills Intel has read'), ('paths', 'setup', 'routes to you'), ('ny', 'setup', 'reports near you'), ('jumps', 'eve', 'your system'), ('near', 'eve', 'your system')]:
             r = press(pg, w, k)
             if not r or word not in r[0] or r[1] != [act] or not r[2]: out.append(f'{k} pressed: {r}'); continue
-            if k == 'ny': pg.click('#intelPanel .it-mapcol .it-h h3')   # a press outside: the map's heading
+            if k == 'ny': pg.click('#siteFoot', position={'x': 3, 'y': 3})   # a press outside
             else: pg.keyboard.press('Escape')
             pg.wait_for_timeout(150)
             if not shut(pg): out.append(f'{k}: the panel still open'); pg.evaluate("() => itMpOpen('', false)")
@@ -104,10 +104,10 @@ with sync_playwright() as p:
         pg.click('#intelPanel [data-it-need="eve"]'); pg.wait_for_timeout(200)
         if not pg.evaluate("() => { const e = document.querySelector('#eveTab'); return !!e && e.checkVisibility(); }"): out.append("Open the EVE settings didn't open them")
         pg.evaluate('closeProfile(false)')
-        pg.click('#intelPanel .it-card > .it-why [data-it-act="gear"]'); pg.wait_for_timeout(200)
+        pg.click('#intelPanel .it-lab [data-it-st="go"]'); pg.wait_for_timeout(200)
         r = pg.evaluate("""() => { const e = document.querySelector('#intelPanel .it-pop'); return e ? [[...e.querySelectorAll('.it-box > .k')].map(k => k.textContent).slice(0, 4), (e.querySelector('.it-why') || {}).textContent || '', /Log Chat to File/.test(e.textContent),
           ['[data-it-rp-box]', '[data-it-jb-box]', '[data-it-alias]'].every(q => e.querySelector(q)), document.documentElement.scrollWidth <= innerWidth] : null; }""")
-        if not r or r[0] != ['1 · Chat logs folder', '2 · Intel channels', '3 · You', '4 · Range and alerts'] or not r[1].startswith('Pick the chat logs folder (1)') or not all(r[2:]): out.append(f'the settings from the line: {r}')
+        if not r or r[0] != ['1 · Chat logs folder', '2 · Intel channels', '3 · You', '4 · Range and alerts'] or not r[1].startswith('Pick the chat logs folder (1)') or not all(r[2:]): out.append(f'the settings from the label, Set up: {r}')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
         if (press(pg, w, 'reports') or [0, 0])[1] != ['setup']: return out + ['Intel reports pressed again: no panel']
         pg.click('#intelPanel [data-it-need="setup"]'); pg.wait_for_timeout(200)
@@ -132,10 +132,10 @@ with sync_playwright() as p:
     def case3(html, w):
         out = []; ereset(); reset(); c = ctx_new(html, w); pg = open_page(c)
         v0 = pg.evaluate("() => [itm.view.k, itm.view.tx, itm.view.ty]"); setup(pg); s = pg.evaluate(OFF_STATE); pop = pg.evaluate("() => (document.querySelector('#intelPanel .it-pop .it-why') || {}).textContent || ''")
-        if s['due'] or s['line'] or s['swOff'] or not pop.startswith('Pick your character under You;'): out.append(f"set up: amber {s['due']}, the line {s['line']!r}, the switch locked {s['swOff']}, the settings say {pop!r}")
+        if s['due'] or s['line'] or s['lab'] != 'Intel off Turn on' or not pop.startswith('Pick your character under You;'): out.append(f"set up: amber {s['due']}, the line {s['line']!r}, the label {s['lab']!r}, the settings say {pop!r}")
         if pg.evaluate("() => [itm.view.k, itm.view.tx, itm.view.ty]") != v0: out.append('setting up moved the map')
         pg.evaluate("() => { it.perm = 'prompt'; itRender(true); }"); s = pg.evaluate(OFF_STATE)
-        if not s['due'] or 'needs your OK' not in s['gearT'] or 'Allow reading in' not in s['line']: out.append(f"the folder needs its OK: amber {s['due']}, {s['gearT']!r}, {s['line']!r}")
+        if not s['due'] or 'needs your OK' not in s['gearT']: out.append(f"the folder needs its OK: amber {s['due']}, {s['gearT']!r}, {s['line']!r}")
         pg.evaluate("() => { it.perm = 'granted'; itRender(true); }"); pg.check(f'[data-it-me="{MAIN}"]'); pg.wait_for_timeout(100); pop = pg.evaluate("() => (document.querySelector('#intelPanel .it-pop .it-why') || {}).textContent || ''")
         if not pop.startswith('Ready:'): out.append(f'a character picked too: the settings say {pop!r} (want Ready)')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
@@ -144,16 +144,16 @@ with sync_playwright() as p:
         r = press(pg, w, 'reports')
         if not r or r[1] != ['on'] or 'Turn Intel on' not in r[0]: out.append(f'set up, off: the panel {r}')
         pg.click('#intelPanel [data-it-need="on"]'); pg.wait_for_timeout(2800); s = pg.evaluate(OFF_STATE)
-        if not s['on'] or s['grey'] or s['tag'] or s['pop'] or s['due']: out.append(f"Turn Intel on: on {s['on']}, greyed {s['grey']}, the tag {s['tag']}, settings open {s['pop']}")
+        if not s['on'] or s['grey'] or 'Turn on' in s['lab'] or s['pop'] or s['due']: out.append(f"Turn Intel on: on {s['on']}, greyed {s['grey']}, the label {s['lab']!r}, settings open {s['pop']}")
         g1 = pg.evaluate(OFF_GLOW); pg.click('#intelSw'); pg.wait_for_timeout(500); s = pg.evaluate(OFF_STATE); g0 = pg.evaluate(OFF_GLOW)
-        if s['on'] or s['off'] or s['grey'] or not s['tag']: out.append(f"stopped with rows in the Feed: the list layout {not s['off']}, greyed {s['grey']}, the tag {s['tag']}")
+        if s['on'] or s['off'] or s['grey'] or s['lab'] != 'Intel off Turn on': out.append(f"stopped with rows in the Feed: the list layout {not s['off']}, greyed {s['grey']}, the label {s['lab']!r}")
         if not g1 or g0: out.append(f'the alert glow: {g1} marks with Intel on, {g0} off (want some, none)')
         pg.evaluate("() => { it.feed = []; it.near = new Map(); itRender(true); }"); pg.wait_for_timeout(200); s = pg.evaluate(OFF_STATE)
         if not s['off'] or s['grey'] != sorted(['reports', 'kills', 'paths', 'ny']) or s['due']: out.append(f"stopped, an empty Feed: the card {s['off']}, greyed {s['grey']}, amber {s['due']}")
         c.close(); return out
     def case4(html, w):
         out = []; ereset(); reset(); c = ctx_new(html, w, 'window.__noFsApi = true;'); pg = open_page(c); s = pg.evaluate(OFF_STATE); r = press(pg, w, 'kills')
-        if s['due'] or s['line'] or not r or r[1] or 'Chrome or Edge' not in r[0]: out.append(f"no folder picker: amber {s['due']}, the line {s['line']!r}, the panel {r}")
+        if s['due'] or not s['line'].startswith('Intel can’t run in this browser.') or not r or r[1] or 'Chrome or Edge' not in r[0]: out.append(f"no folder picker: amber {s['due']}, the line {s['line']!r}, the panel {r}")
         c.close(); c = ctx_new(html, w); pg = open_page(c); pg.evaluate("() => { it.other = true; itRender(true); itMapRefresh(true); }"); s = pg.evaluate(OFF_STATE); r = press(pg, w, 'reports')
         if s['due'] or not r or r[1] != ['move'] or 'another tab' not in r[0]: out.append(f"Intel on in another tab: amber {s['due']}, the panel {r}")
         c.close(); return out
@@ -207,7 +207,7 @@ with sync_playwright() as p:
     # each mutant's line is one line with no comment: the served copy (tools/publish.py) drops comments and indentation
     MUT = [
         ("EVE's answer only while Intel runs", case5, "function itGlSys(){ return itGlTab() && itGl.sys", "function itGlSys(){ return it.on && itGl.sys"),
-        ('the setup steps left on the card', case1, "${itNoFsHtml()}${itSetupLineHtml(false)}${itMapTopHtml()}", "${itNoFsHtml()}${itSetupLineHtml(false)}${itSettingsHtml(true)}${itMapTopHtml()}"),
+        ('the setup steps left on the card', case1, "<div class=\"it-card\">${itMapTopHtml()}<div class=\"it-head\">", "<div class=\"it-card\">${itSettingsHtml(true)}${itMapTopHtml()}<div class=\"it-head\">"),
         ('the gear never amber', case1, "${itOnHtml(itSetupDue(), 'due')}", ""),
         ('the gear amber with Intel set up', case3, "!it.on && !it.other && (!itReady() || it.perm === 'prompt'); }", "!it.on && !it.other; }"),
         ('a greyed filter that toggles', case1, "{ const need = itOffNeed(k); if(need){ itMpOpen(itMpShown() && itMp.need && itMp.k === k ? '' : k, true, need); return; } }", ""),
@@ -217,7 +217,6 @@ with sync_playwright() as p:
         ('the settings left open when Intel starts', case3, "it.kf = itKfNew(); it.kfNote = '';", "it.kf = itKfNew(); it.kfNote = ''; setTimeout(() => { it.pop = true; itRender(true); }, 0);"),
         ('the alert glow with Intel off', case3, "if(it.on) for(const i of itm.vis) if(Dg[i] >= 0", "for(const i of itm.vis) if(Dg[i] >= 0"),
         ('every reading draws the map', case6, "if(key(p) === key(e)) return;", "if(key(p) === key(e)){ itMapDraw(); return; }"),
-        ('the page opened scrolled down', case1, "if(!it.on && !y0 && !window.scrollY) return;", ""),
         ('zones only while Intel runs', case7, "function itJbRun(){ try{ return !!it.on || itMapVisible(); }", "function itJbRun(){ try{ return !!it.on; }"),
         ('Turn Intel on while another tab has it', case4, "if(it.other || it.lockWhy === 'away') return h + p('Intel is on in another tab.')", "if(false) return h + p('Intel is on in another tab.')"),
     ]

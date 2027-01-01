@@ -186,7 +186,7 @@ with sync_playwright() as p:
     n0 = len(OREQ); now(pg); pg.wait_for_timeout(2600)
     check(len(OREQ) == n0 + 1, f"the check is made when it's due ({len(OREQ) - n0})")
     pg.evaluate("() => { it.note = IT_WAKE_NOTE; itRender(true); }"); pg.wait_for_timeout(100)
-    od = pg.evaluate("() => { const n = document.getElementById('itNotes'), a = n.querySelector('[data-it-offl]'), w = n.querySelector('.it-wake'); return a && w ? !!(a.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING) : null; }")
+    od = pg.evaluate("() => { const n = document.getElementById('itNotes'), a = [...n.querySelectorAll('.it-bl')].find(x => x.textContent.startsWith('Your character is logged off')), w = n.querySelector('.it-wake'); return a && w ? !!(a.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING) : null; }")
     check(od is True, f'the line sits above the amber wake line (the owner, at the review) ({od})')
     pg.wait_for_timeout(2500)
     check(sto(pg)['it'], 'Intel keeps running (it never stops by itself)')

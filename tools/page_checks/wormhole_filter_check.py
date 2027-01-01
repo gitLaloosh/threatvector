@@ -17,7 +17,7 @@ outside; at the build review "Keywords (Recommended)" (never looked up as pilots
     a live wormhole report (Intel's, inside "forget reports after" and "Map: within") ringed in --it-wh, an older or hand-added one not;
     Intel reports counts a live one as a report;
   * 045 on the Wormholes filter, as 058 changed it (Q7, Q21): every report ring at full strength and named, the kept holes bold, the fresh
-    ones pulsing, the match chip "N match ›" stepping nearest first in the part no panel covers;
+    ones pulsing, the match count stepping nearest first in the part no panel covers;
   * the map's key: a label's age or a kept one's end redraws once; nothing changed, no redraw;
   * the hover: "Wormhole · reported by X" (or "added by you"); no "reports aren't shown here" for a kept far one on the filter;
   * the setting: "keep wormhole reports for" beside "forget reports after", 24 h by default; 4 h drops the older ones, kept in
@@ -84,7 +84,7 @@ def start(b, html, w, errs, h=1000, touch=False, store=None, lines=True):
     pg.evaluate("([s, w]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: true, channels: ['region.intel'], me: 95000001, range: 3, sound: false, notify: false, forget: 15, hideFriendly: true}));"
                 " if(w) localStorage.setItem('tvWormholes', JSON.stringify(w)); }", [SIDE, store if store is not None else seed(time.time())])
     pg.reload(); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg); pg.evaluate("itMapPhone() || itMapFbarOpen(true)")
     if lines: write_lines(pg); tick(pg, 3200)
     if touch and pg.query_selector('[data-it-nv="map"]'): pg.click('[data-it-nv="map"]'); tick(pg, 600)
     pg.evaluate("() => document.querySelector('#intelPanel .it-map-box').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(200)
@@ -184,8 +184,8 @@ def cases(b, html, parts=('take', 'store', 'badge', 'filter', 'stand', 'key', 't
           const lab = () => itm.labels.map(l => g.ids[l[0]]);
           const over = () => { const L = itm.labels; for(let x = 0; x < L.length; x++) for(let y = x + 1; y < L.length; y++){ const p = L[x], q = L[y]; if(p[1] < q[3] && p[3] > q[1] && p[2] < q[4] && p[4] > q[2]) return [g.ids[p[0]], g.ids[q[0]]]; } return null; };
           itm.hover = -1; itm.rowHover = -1; itm.pinned.clear();   // no route shown (a route still names what it passes, faintly)
-          __whOff(); itMapStartView(); const sec = {rings: spy(), labels: lab(), pulse: itm.whp.children.length, chip: !itm.mtb.hidden};
-          __whOn(); itMapStartView(); const wh = {rings: spy(), labels: lab(), over: over(), pulse: itm.whp.children.length, chip: !itm.mtb.hidden, chipText: itm.mtb.textContent,
+          __whOff(); itMapStartView(); const sec = {rings: spy(), labels: lab(), pulse: itm.whp.children.length, chip: !itm.mtw.hidden};
+          __whOn(); itMapStartView(); const wh = {rings: spy(), labels: lab(), over: over(), pulse: itm.whp.children.length, chip: !itm.mtw.hidden, chipText: itm.mtb.textContent,
             fresh: [...itm.wh.kept].filter(([i, w]) => Date.now() - w.t < 30 * 60000 && itm.Q[2 * i] > -30 && itm.Q[2 * i] < itm.W + 30 && itm.Q[2 * i + 1] > -30 && itm.Q[2 * i + 1] < itm.H + 30).length,
             layer: getComputedStyle(itm.whp).pointerEvents, anim: itm.whp.firstElementChild ? getComputedStyle(itm.whp.firstElementChild).animationName : '', kept: itm.wh.kept.size};
           const D = itm.D, nearest = [...itm.wh.kept.keys()].sort((x, y) => ((D[x] >= 0 ? D[x] : 1e4) - (D[y] >= 0 ? D[y] : 1e4)) || (itm.wh.kept.get(y).t - itm.wh.kept.get(x).t))[0];
@@ -207,9 +207,9 @@ def cases(b, html, parts=('take', 'store', 'badge', 'filter', 'stand', 'key', 't
         if HAND not in wh['labels'] or A not in wh['labels']: out.append(f"Wormholes: labels {[SYSNAME.get(x, x) for x in wh['labels']]} (058 Q7: reports keep their names, {SYSNAME[HAND]} too; {SYSNAME[A]} named)")
         if wh['over']: out.append(f"Wormholes: two labels overlap {wh['over']}")
         if wh['pulse'] != wh['fresh'] or not wh['fresh'] or wh['layer'] != 'none' or wh['anim'] != 'it-whp': out.append(f"Wormholes: {wh['pulse']} pulse rings for {wh['fresh']} fresh holes in view, layer pointer-events {wh['layer']!r}, animation {wh['anim']!r}")
-        if not wh['chip'] or wh['chipText'] != f"{wh['kept']} match ›": out.append(f"the match chip (Q21c): shown {wh['chip']}, {wh['chipText']!r} (want '{wh['kept']} match ›')")
-        if S['c1'] != f"1 of {wh['kept']} ›" or abs(S['cx']) > 1 or abs(S['cy']) > 1: out.append(f"the chip pressed: {S['c1']!r}, the view off the nearest ({SYSNAME[S['nearest']]}) by {S['cx']}, {S['cy']} px")
-        if S['again'] != f"{wh['kept']} match ›": out.append(f"the chip after the filter was chosen again: {S['again']!r} (want the count again)")
+        if not wh['chip'] or wh['chipText'] != f"{wh['kept']} matches nearest first": out.append(f"the match chip (Q21c): shown {wh['chip']}, {wh['chipText']!r} (want '{wh['kept']} matches')")
+        if not S['c1'].endswith(f" 1 of {wh['kept']}") or abs(S['cx']) > 1 or abs(S['cy']) > 1: out.append(f"the chip pressed: {S['c1']!r}, the view off the nearest ({SYSNAME[S['nearest']]}) by {S['cx']}, {S['cy']} px")
+        if S['again'] != f"{wh['kept']} matches nearest first": out.append(f"the chip after the filter was chosen again: {S['again']!r} (want the count again)")
         if S['crowd']['over']: out.append(f"crowded ({S['crowd']['n']} labels): overlap {S['crowd']['over']}")
         if S['old40']: out.append(f"{S['old40']} pulse rings on holes 40 minutes old (want none)")
         pg.emulate_media(reduced_motion='reduce'); pg.evaluate("() => { itm.whpKey = null; itMapDraw(); }")

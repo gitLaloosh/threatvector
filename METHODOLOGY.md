@@ -569,7 +569,7 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
   are a column down the map's left side; a filter with a panel (Wormholes' list, Sov upgrades) has its own button beside it, and one such panel is open at a time. Near You
   is a panel inside the map, behind the feed button under the zoom buttons (its count turns amber when a system is in
   your alert range); it stays open or shut as you left it, and centring the map uses the part no panel covers. Near You's range (Intel settings): from your alert range to
-  the Feed's kill range, alert + 5 unless you set it. Map: within, under the map: from Near You's range up to the Feed's
+  the Feed's kill range, alert + 5 unless you set it. Map: within, in Intel settings: from Near You's range up to the Feed's
   largest kill range (30); it follows the Feed's range until you change it, and reports and names show only within it.
   Systems past Near You's range are faded, past the map's reach fainter still; past the Feed's range a system's kills
   aren't read. A route is the shortest one by stargates (one for each system,
@@ -743,7 +743,7 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
   visit: Allow this time (this visit only; Chrome may also take it back while the tab is in the background, which stops
   Intel reading), Allow on every visit (no more questions) or Don't allow. Until you answer, step 1 shows Allow reading
   and steps 2 and 3 wait for the folder. The logs are read every 2 seconds, also in a hidden tab. Intel runs in one tab
-  at a time: another tab shows it's on and can take it over with Move Intel here.
+  at a time: another tab shows it's on and can take it over with Move Intel to this tab, or its own power key.
 
 ## Wormholes (the Wormholes tab)
 

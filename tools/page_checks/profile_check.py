@@ -20,7 +20,7 @@ the settings dialogue." On the real page (ESI served from pyfa's SDE, made-up pi
   * long names: a 37-character pilot name and a 60-character fit name on a 33-character hull end in an ellipsis in the header, the
     whole name in its title, at 1440, 1024, 768 and 390 px, without sideways scroll;
   * 20 saved fits: the panel ends above the window's bottom and scrolls inside, the page doesn't move, not trapped (LESSON #96);
-  * the Intel card's head and "My Fit" (unchanged); 390 px: the EVE lamp, the portrait and Intel, 44 px; the panel a sheet;
+  * the gear and the info button on the Intel map (143) and "My Fit"; 390 px: the EVE lamp, the portrait and Intel, 44 px; the panel a sheet;
   * mutants (the page with one rule broken) each fail the cases: a lamp opening the wrong tab, the focus not back on the opener, the
     count capped at 14, systems counted instead of people, no "999+", the radar sweeping while off, the sweep ignoring reduced motion,
     the EVE lamp not showing a waiting feature, no "No standings", an older tab's message read as people;
@@ -64,9 +64,8 @@ def check(ok, msg):
     print(('OK   ' if ok else 'FAIL ') + msg); fails += not ok
 
 LAMPS = {'eve': 'profileEve', 'pilot': 'profileBtn', 'fit': 'profileFitL', 'intel': 'intelNear'}
-HEAD = """() => { const h = document.querySelector('#intelPanel .it-head'), R = (s) => h.querySelector(s).getBoundingClientRect();
-  const t = R('h2'), g = R('.it-gear'), i = R('.info-btn'), hr = h.getBoundingClientRect();
-  return [Math.round(t.right), Math.round(g.left), Math.round(i.left), Math.round(i.right), Math.round(hr.right), Math.round(hr.width)]; }"""
+HEAD = """() => { const B = (q) => document.querySelector('#intelPanel ' + q).getBoundingClientRect(), g = B('.it-head .it-gear'), i = B('.it-head .info-btn'), m = B('.it-map-box');
+  return [Math.round(g.left), Math.round(i.left), Math.round(i.right), Math.round(m.right), Math.round(g.top - m.top), document.querySelectorAll('#intelPanel .it-head h2, #intelPanel [role=switch]').length]; }"""
 LAMP = """() => { const b = document.querySelector('#intelNear'), sw = getComputedStyle(b.querySelector('.pf-radar .sw'));
   return {s: document.querySelector('#profile').dataset.s, t: b.querySelector('.pf-vw').textContent, n: b.querySelector('.pf-vn').textContent, title: b.title,
     bg: getComputedStyle(b).backgroundImage, sweep: sw.animationName, pulse: getComputedStyle(document.querySelector('#profile'), '::before').animationName,
@@ -145,8 +144,8 @@ def run_main(b):
       return [!!document.querySelector('#profileAv svg'), t('profileName'), t('profileSub'), document.getElementById('profileEve').dataset.l, t('profileFitV'), document.querySelector('#intelNear .pf-vw').textContent,
         document.querySelector('#profile').dataset.p === undefined, /of 3/.test(document.getElementById('profile').innerText + document.getElementById('profileBtn').getAttribute('aria-label')),
         getComputedStyle(document.querySelector('#tabBtnIntel .tb')).display, [...document.querySelectorAll('#profile button')].filter(b => !b.hidden).length]; }""")   # 097: the ▾ switcher is there, hidden while nothing is saved
-    check(st == [True, 'Set up your profile', 'Log in with EVE', 'off', '+ Add', 'Off', True, False, 'none', 4],
-          f'not set up: the silhouette, "Set up your profile", "Log in with EVE", EVE dark, Fit "+ Add", Intel "Off"; no "of 3", no data-p; four lamps {st}')
+    check(st == [True, 'Set up your profile', 'Log in with EVE', 'off', '+ Add', 'Off', True, False, 'none', 5],
+          f'not set up: the silhouette, "Set up your profile", "Log in with EVE", EVE dark, Fit "+ Add", Intel "Off"; no "of 3", no data-p; four lamps and the power key (143) {st}')
     pg.click('#profileBtn'); pg.wait_for_selector('#profilePanel:not([hidden])')
     pan = pg.evaluate("""() => { const p = document.querySelector('#profilePanel'), h = p.querySelector('.pp-head'), x = h.lastElementChild.getBoundingClientRect(), hr = h.getBoundingClientRect();
       return [[...p.querySelectorAll('[role="tab"]')].map(t => t.querySelector('.pp-tt').textContent + ':' + t.tabIndex), h.lastElementChild.className, Math.round(x.width), Math.round(x.height),
@@ -223,12 +222,12 @@ def run_main(b):
         if w > 1100: okw = okw and g['name'] is True and g['fit'] is True
         check(okw, f'{w} px: long names cut with an ellipsis where shown, the whole name in the titles, the control on screen, no sideways scroll {g}')
     pg.set_viewport_size({'width': 1440, 'height': 900}); pg.wait_for_timeout(200)
-    # ---- the Intel card's head: the switch, the gear, the info button at the top right ----
+    # ---- the Intel map's top right: the gear, the info button ----
     for w in (1280, 860, 390):
         pg.set_viewport_size({'width': w, 'height': 800}); pg.wait_for_timeout(300); pg.evaluate("() => { switchTab('intel'); itRender(true); }"); pg.wait_for_timeout(150)
         h = pg.evaluate(HEAD)
-        check(h[0] < h[1] < h[2] < h[3] and h[5] - h[4] <= 2 and h[1] - h[0] > (100 if w > 600 else 30),
-              f'{w} px: the Intel card\'s head: the title, then at the top right the switch, the gear, the info button {h}')
+        check(h[0] < h[1] and 0 < h[3] - h[2] <= 14 and 0 <= h[4] <= 14 and h[5] == 0,
+              f'{w} px: 143: on the Intel map\'s top right the gear, then the info button; no title, no switch of its own {h}')
     pg.set_viewport_size({'width': 1280, 'height': 800}); pg.wait_for_timeout(300)
     # ---- "My Fit" ----
     names = pg.evaluate("() => [CARD_NAMES.myshippage, CARD_NAMES['perspective.mine']]")
@@ -245,11 +244,11 @@ def run_main(b):
     sheet = pg.evaluate("() => { const r = document.querySelector('#profilePanel').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.bottom)]; }")
     tabs = pg.evaluate("() => [...document.querySelectorAll('#profileTabs [role=\"tab\"]')].map(t => Math.round(t.getBoundingClientRect().height))")
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
-    ph = pg.evaluate("""() => { const p = document.querySelector('#profile').getBoundingClientRect(), t = document.querySelector('.tab-btn').getBoundingClientRect(), vis = (id) => document.getElementById(id).checkVisibility();
-      return [Math.round(p.bottom) <= Math.round(t.top) + 1, ['profileEve', 'profileBtn', 'profileFitL', 'intelNear'].map(vis), vis('profileName'),
+    ph = pg.evaluate("""() => { const p = document.querySelector('#profile').getBoundingClientRect(), t = document.querySelector('.tab-btn.active').getBoundingClientRect(), vis = (id) => document.getElementById(id).checkVisibility();
+      return [p.left >= t.right && Math.abs(p.top + p.bottom - t.top - t.bottom) <= 12, ['profileEve', 'profileBtn', 'profileFitL', 'intelNear'].map(vis), vis('profileName'),
         ['profileEve', 'profileBtn', 'intelNear'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().height)), document.documentElement.scrollWidth]; }""")
     check(sheet == [0, 390, 800] and ph[0] and ph[1] == [True, True, False, True] and not ph[2] and min(ph[3]) >= 44 and min(tabs) >= 44 and ph[4] <= 390,
-          f'390 px: above the tabs, the EVE lamp, the portrait and Intel (44 px), no name line and no Fit lamp; tabs 44 px; the panel a sheet from the bottom {sheet} {ph} {tabs}')
+          f'390 px: in the tab\'s row (143), the EVE lamp, the portrait and Intel (44 px), no name line and no Fit lamp; tabs 44 px; the panel a sheet from the bottom {sheet} {ph} {tabs}')
     check(not errs, f'390 px: no page errors {errs[:3]}')
     ctx.close()
 

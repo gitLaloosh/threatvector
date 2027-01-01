@@ -189,6 +189,7 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - #208 "Missing" read as 1 turns never into always: an NPC's EWAR with a chance of 0 was drawn as landing every cycle. Read a field's default from CCP's own attribute, and test the 0 and the missing apart. See also #63.
 - #209 A helper that rebuilds the engine's call by hand drops the options added since: pass a changed input through the page's own option builder (chgEngineOptions), and test it on a fit that uses every option. See also #134.
 - #211 A cost that should be zero most of the time needs a case where it is zero: run the model with the thing and without it over every record, and compare where nothing should change. See also #163, #165.
+- #214 A size that never changed starts to change: look for what starts over when it does (the map's view), and for a guard that asks whether the thing it paints can be seen (an emptied label was never written again). See also #120, #176.
 
 **Checks and test machinery**
 
@@ -3470,3 +3471,15 @@ comments point at them); `tools/check_lessons_index.py` (a chain step) checks ev
 - **How it was caught:** planning the Drifter, whose neuts make that rule the whole answer: the owner's own way of fighting it came out as a loss, so the rule was run on a pasted fit.
 - **Do this instead:** when a function reads a field of something another function builds, at least one case goes through the real builder (a pasted fit, the parser, the engine), and
   its mutant drops the field there. Keep the made-up entry for the arithmetic. See also #37, #211.
+
+## 214. A size that never changed starts to change
+
+- **What happened (build queue 143, 2027-01-01, before delivery):** both maps were made to fill what the header, the amber bar and the footer leave, so a line coming or going
+  in the bar now changes a map's height. Until then only the window's width did, and Intel's map answered a new size by laying itself out again and going back to its start view.
+  So every line in the bar would have thrown away where you had zoomed and dragged to. In the same change the label on the map was written only while it could be seen
+  (`offsetParent`), to save work; an empty label takes no room, so once emptied it never counted as seen and stayed empty for good.
+- **How it was caught:** the first by a check that looked for a picked system in the middle of the map while a line in the strip went away; the second by setting every state one after another on one
+  page, not each on a fresh one.
+- **Do this instead:** when something starts to depend on a size that used to be fixed, list what runs when it changes and what each of them forgets; keep what the user set (here
+  `itMapHold`, `itMapHeld`). A guard for "can't be seen" asks about the container, never about the element it is about to fill. Walk a page through its states in a row, and back.
+  See also #120, #176.

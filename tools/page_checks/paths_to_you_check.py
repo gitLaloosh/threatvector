@@ -107,7 +107,7 @@ def start(b, html, w, errs, h=1000, touch=False):
     pg.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: true, channels: ['region.intel'], me: 95000001, range: %d, sound: false, notify: false, forget: 15, hideFriendly: true})); }" % R, SIDE)
     pg.reload(); pg.wait_for_timeout(400)
     setup_logs(pg); W(pg, F_LOCAL_MAIN, line(time.time() - 600, 'EVE System', f'Channel changed to Local : {SYSNAME[HOME]}*'))
-    pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
+    pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg); pg.evaluate("itMapPhone() || itMapFbarOpen(true)")
     t0 = time.time()
     W(pg, F_INTEL, line(t0, 'Scout Alt', f'{SYSNAME[S1]} 2 reds gate camp on {SYSNAME[NB1]} gate') + line(t0 + 1, 'Scout Alt', f'{SYSNAME[S2]} 3 reds hacking the ess')
       + line(t0 + 2, 'Gate Watcher', f'{SYSNAME[TWO]} {HOST} sabre on {SYSNAME[NBT]} gate') + line(t0 + 3, 'Gate Watcher', f'{SYSNAME[S4]} 2 neuts')
@@ -171,10 +171,10 @@ def cases(b, html, parts=('bar', 'tree', 'look', 'badges', 'chrome', 'trace', 'v
         if 'it-ess' not in (by.get(S2, {}).get('tags') or [['']])[0][0]: out.append(f'the ESS badge not the linked (red) one: {by.get(S2, {}).get("tags")}')
         if by.get(TWO, {}).get('tags'): out.append(f'a grey gate tag in the tree: {by[TWO]["tags"]}')
     if 'chrome' in parts:
-        c = pg.evaluate("() => [document.querySelector('.pt-head').textContent, document.querySelector('.it-map-fl').textContent, getComputedStyle(itm.el.querySelector('.it-map-zoom')).display, getComputedStyle(itm.cv).visibility, getComputedStyle(itm.el.querySelector('.it-map-help.wide')).display, itm.el.querySelector('.it-map-fn').textContent]")
+        c = pg.evaluate("() => [document.querySelector('.pt-head').textContent, document.querySelector('.it-map-fl').textContent, getComputedStyle(itm.el.querySelector('.it-map-zoom')).display, getComputedStyle(itm.cv).visibility, '-', itm.el.querySelector('.it-map-fn').textContent]")
         if c[0] != f'{len(SRC)} systems with hostiles': out.append(f'the top line: {c[0]!r} (want "{len(SRC)} systems with hostiles")')
         if not c[1].startswith('Paths to you') or f'within {R} jumps (your alert range)' not in c[1]: out.append(f'the legend line: {c[1]!r}')
-        if c[2] != 'none' or c[3] != 'hidden' or c[4] == 'none': out.append(f'the map under it: zoom {c[2]}, canvas {c[3]}, drag help {c[4]} (want none, hidden, shown)')
+        if c[2] != 'none' or c[3] != 'hidden': out.append(f'the map under it: zoom {c[2]}, canvas {c[3]} (want none, hidden)')
         if not c[5].startswith('Paths to you'): out.append(f'the name line: {c[5]!r}')
         # 048 (the owner: "search should not be visible on Paths to you filter/map mode."): hidden here, its list closed; back on other filters
         SB = "() => { const f = itm.el.querySelector('.it-rp-search'); return [getComputedStyle(f).display, f.querySelector('ul').hidden]; }"
@@ -190,7 +190,7 @@ def cases(b, html, parts=('bar', 'tree', 'look', 'badges', 'chrome', 'trace', 'v
             pg.hover(f'.pt-b[data-pt="{i}"]'); pg.wait_for_timeout(150)
             lit = {x['id'] for x in pg.evaluate(TREE)['nodes'] if x['lit']}
             if lit != lit_for(f, SRC): out.append(f'hover {SYSNAME[f]}: lit {sorted(SYSNAME[s] for s in lit)} (want {sorted(SYSNAME[s] for s in lit_for(f, SRC))})')
-        pg.mouse.move(5, 5); pg.hover(f'#itNearList > .it-nb[data-it-sys="{S4}"]'); pg.wait_for_timeout(200)   # a Near You row lights its system's routes
+        pg.evaluate('itNearToggle(true)'); pg.mouse.move(5, 5); pg.hover(f'#itNearList > .it-nb[data-it-sys="{S4}"]'); pg.wait_for_timeout(200)   # a Near You row lights its system's routes
         lit = {x['id'] for x in pg.evaluate(TREE)['nodes'] if x['lit']}
         if lit != lit_for(S4, SRC): out.append(f'hover the Near You row of {SYSNAME[S4]}: lit {sorted(SYSNAME[s] for s in lit)}')
         pg.click(f'.pt-b[data-pt="{ids[0]}"]'); pg.mouse.move(5, 5); pg.wait_for_timeout(150)

@@ -73,7 +73,7 @@ def start(b, html, w, errs, h=1000, touch=False):
     pg = ctx.new_page(); pg.goto('file://' + html)
     pg.evaluate("([s]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: false, channels: ['region.intel'], me: 95000001, range: 3, nearRange: 8, mapReach: 10, sound: false, notify: false, forget: 15, hideFriendly: true})); }", [SIDE])
     pg.reload(); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg); pg.evaluate("itMapPhone() || itMapFbarOpen(true)")
     tick(pg, 2500)
     pg.evaluate("() => document.querySelector('#intelPanel .it-map-box').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(200)
     return ctx, pg
@@ -185,7 +185,7 @@ def run(b, html, w):
         pg.reload(); pg.wait_for_timeout(500)
         if pg.evaluate("() => [itMapSt().act, itMapSt().only.act]") != [{'k': 'sp', 'j': 50, 'sp': 5, 'npc': 200}, True]: out.append(f'{w}: not kept across a reload')
         setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(300)
-        if not pg.evaluate("() => !!(itm.el && itm.el.isConnected)"): it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
+        if not pg.evaluate("() => !!(itm.el && itm.el.isConnected)"): it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg); pg.evaluate("itMapPhone() || itMapFbarOpen(true)")
         pg.evaluate("() => document.querySelector('#intelPanel .it-map-box').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(150)
         # ---- the panel on this width
         pg.evaluate("() => itMpOpen('act')"); pg.wait_for_timeout(250)

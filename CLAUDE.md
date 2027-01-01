@@ -332,8 +332,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
 - **Tag** (chips, pills, labels): 3-4px corners, never round; a faint fill (`--tag-fill`), no visible border at rest;
   hover/open `--tag-fill-hover` with `--accent-edge`; pressed `--tag-on`. Empty states: the same fill, dim text, no dashes.
   Cyan is the one accent.
-- **Switch** (`.dmg-sw`, `input.mys-sw`): 36x20 track, 3px corners, square 14px knob; off faint, on `#1f6f80`. One named exception
-  (v2026.10.30.2, the owner): the Intel switch (`#intelSw`) off is amber and breathes (none with reduced motion), so new users find it.
+- **Switch** (`.dmg-sw`, `input.mys-sw`): 36x20 track, 3px corners, square 14px knob; off faint, on `#1f6f80`. No exception since build queue 143: Intel's switch
+  is the header's power key (`#intelSw`, a `role="switch"` button), drawn lit and dark exactly as the EVE lamp.
 - **Slider**: the global `input[type=range]` style, a 4px track filled cyan to an upright 10x18 handle. The fill is
   `--p`, set by `rangeFillSet` (input events, new sliders, and code that sets `.value`/`.max` calls it). No local slider CSS.
 - **Text field** (text, search, select, textarea): `--bg` fill, `--field-border`, 4px corners; hover
@@ -482,9 +482,9 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   log gave (`itLineKey`); lines older than the last look are history. `intel_logs_check.py`.
 - **Intel in one tab at a time** (v2026.11.08.3, build queue 026; Project doc roadmap/intel-one-tab-plan.md): a Web Lock (`IT_LOCK`,
   `tv-intel`) is held exactly while Intel runs (`itLockTake`, `itLockFree` in `itStop`); the switch asks for it only when free, and
-  another tab's card says "Intel is on in another tab." with **Move Intel here** (`itMoveHere`: the folder permission from the press
-  first, then `steal`); its switch is greyed out (the owner: the button is the only way). The tab that loses the lock stops
-  (`itLockLost`: "Intel moved to another tab.", Move Intel back here). A BroadcastChannel (same name) carries the running tab's mark
+  another tab's bar says "Intel is running in another tab." with **Move Intel to this tab** (`itMoveHere`: the folder permission from the press
+  first, then `steal`); since 143 a press of its power key does the same. The tab that loses the lock stops
+  (`itLockLost`: "Intel moved to another tab.", Move Intel back to this tab). A BroadcastChannel (same name) carries the running tab's mark
   only when it changes (`itLockState` from `itHeaderSync`), "stopped" and "closed" (pagehide); a tab shown again asks and checks
   `locks.query()` (a crashed tab). Nothing starts by itself (the owner: "there is a switch for a reason"). No `navigator.locks`:
   as before. `itR2Fetch` drops a request that waited at the gate for a reader that stopped (LESSON #148). A catch-up after a gap waits
@@ -546,6 +546,26 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   A refused file's warning (INTEL-09/10) goes at the slot's next press (v2026.11.11.1, build queue 033): a built-in chosen, the list
   pressed or opened from the keys, "Your own file…", ▶ Test; taken off the page in place (`itSndMsgDrop`, `it.lastHtml = null`), never
   by a redraw, which would replace the list under the pointer (LESSON #152).
+- **One layout for the header, the footer and both map tabs** (build queue 143; roadmap/map-tabs-layout-plan.md, its section 2a the newest; mockup `Claude
+  outputs/map_tabs_mockup.html`; the owner: "the new design should support whatever width the user resizes to"). Where a line below says otherwise (052's
+  rail on the right and Feed below the map, 110's setup line and INTEL OFF tag, 017's example under the map, 026's greyed switch), this is how it is now:
+  - **The header is one row at every width and measures itself** (`tmLayout`, `HD_STEPS`, `hdFits`: the first step where nothing overlaps; the steps are body
+    classes `hd-…`): things leave it in that order, tabs into More from the right, at the tightest only the tab in front with an arrow. Never a media query
+    for what is in the row. The version, Refresh and (when they leave the row) the budgets are in the footer, so they are always on the page. Anything new in
+    the header gets a step; `map_tabs_layout_check.py` measures 12 widths with the longest names and Fleet open.
+  - **The footer stands at the window's foot on every tab**; the other tabs' content is centred, at most 1400 px wide, in the maps' frame.
+  - **Both maps fill what is left** (`mapHeight`, `mapsFit`): same place, same size, no page scroll; 400 px at least. What opens over a map never moves it.
+  - **Nothing stands above a map.** What needs the user is a line in the amber bar under the header (`itBarLines`, `itBarHtml`; both map tabs, 3 at most, the
+    most important first); what only says how things are is the label on the map (`itStState`, `.it-lab`). A new state goes in one of them, never both. The
+    bar's one closable line is the browser that can't run Intel (`tvIntelNoFs`); every other strip line goes when its cause does.
+  - **Down the left of Intel's map:** Favorites, Filters, Near You (`itMapRailHtml`), Filters and Near You one at a time. **The Feed is a drawer at the map's
+    foot** (`itFeedColHtml`, `itFeedPlace`): its line shows the newest row; pressed or pulled up it opens (`feedOpen`, `feedH`), right of what is open at the
+    left, or taking turns where there is no room (`.it-top.tt`). A redraw keeps the row being read in place (`itFeedKeep`, `itFeedBack`). Centring uses the
+    part above it (`itMapMidY`). The example (017) is in it until something real arrives.
+  - **The top centre** (`mapTopPlace`): the match count with an arrow each side (`itMapMtGo`), and under it the note of a send (`plHtml`): a sent one goes by
+    itself (`PL_MS`, waiting under the pointer), a problem stays until closed.
+  - The filters' name line follows the pointer or the keyboard focus, then the filter just pressed (`itMapFnKey`). The legend is behind its button on both
+    maps (`legBtnHtml`). "Map: within" is in Intel's settings. On a phone one finger moves a map and two zoom it, on both.
 - **The Intel tab's layout** (v2026.11.15.3, build queue 052, part 1 of the Project doc roadmap/intel-layout-sov-plan.md; mockup `Claude
   outputs/intel_layout_mockup.html`; the owner's picks: layout A, filters "Down the left", the feed icon, "cyan tick"): the map full width
   and taller (wide `min(720, max(520, w·0.5))`, phone `min(600, max(440, w·1.45))`), the Feed below. Near You is a panel inside the map
@@ -745,7 +765,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   from your chain's k-space entrance). `INTEL_WH` (its own block after the INTEL TABLES, written only by `tools/jump_table_update.py` from CCP's SDE:
   names, class from the system / constellation / region, effect from mapSecondarySuns): `whTable`. The map (`whPaint` compares a key, LESSON #120;
   `whDraw` on interactions), its corner buttons the Intel map's (D33), the System panel (`whSumHtml`), + Add (`itWhTyOrCls`, `itWhOptHtml`), "Add a system here" on right-click.
-  Phones: the More menu (`tm*`, D21). `wormhole_tab_check.py`.
+  The More menu (`tm*`, D21; since 143 at any width, above). `wormhole_tab_check.py`.
   Build queue 056 (v2026.11.17.1; roadmap/wormholes-panels-plan.md, mockup `Claude outputs/wormholes_panels_mockup.html`; the owner: "Top left, where
   panels are now", "Only working panels", "Yes, a click opens it", "As you left it", "Sheet beside the rail"): the panels sit behind map controls in a
   rail at the map's top left (`whRailHtml`: `.it-map-rail.wh-rail`, rule A by reuse; under the "you're in" line; hidden while the map is empty, the
@@ -1095,8 +1115,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   `budget_gauge_check.py`.
 - **What's down, on every tab** (v2026.11.06.1, build queue 016; Project doc roadmap/outage-notices-plan.md section 7; mockup
   `Claude outputs/outage_notices_mockup.html`, scene "Kill feed can't be read"): the strip under the header (`#sysStrip`,
-  `sysStripPaint`, `sysSituations`: one line per situation, the most important first, written only when its text changes; no close
-  button, it goes when the cause does). 016 has one situation: zKillboard's kill feed can't be read (`itFeedDown`, INTEL-06): 3
+  `sysStripPaint`, `sysSituations`: one line per situation, the most important first, written only when its text changes; no close button, it goes when the cause does (143: one line in Intel's bar has one)). 016 has one situation: zKillboard's kill feed can't be read (`itFeedDown`, INTEL-06): 3
   counted reads in a row with nothing the browser may read (`kf.blk`: sequence.json, or a read back's published kill; never a live
   kill file, LESSON #89), Intel on, the browser online; any readable answer clears it; never read since the page opened adds "or
   something in this browser blocking it". It also shows as Intel's Feed note (`.it-why`), "Kills down" in the gauge and on Intel's

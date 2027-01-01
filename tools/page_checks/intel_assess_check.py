@@ -52,7 +52,7 @@ with sync_playwright() as p:
         ctx.add_init_script(FS); route(ctx); ctx.grant_permissions(['clipboard-read', 'clipboard-write']); return ctx
     def start(w):
         ctx = new_ctx(w); pg = ctx.new_page(); pg.goto('file://' + HTML)
-        pg.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: true, channels: ['region.intel'], me: 95000001, range: 3, sound: false, notify: false, forget: 15, hideFriendly: true})); localStorage.removeItem('dscanSaSize'); }", SIDE)
+        pg.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: true, feedOpen: true, channels: ['region.intel'], me: 95000001, range: 3, sound: false, notify: false, forget: 15, hideFriendly: true})); localStorage.removeItem('dscanSaSize'); }", SIDE)
         pg.reload(); pg.wait_for_timeout(400)
         setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
         return ctx, pg
@@ -141,8 +141,8 @@ with sync_playwright() as p:
     # ---- the Feed keeps the time set (the owner: "drop entries older than 15 minutes") ----
     n0 = pg.evaluate("() => document.querySelectorAll('#intelPanel .it-fd').length")
     pg.evaluate("() => { const e = it.feed.find(x => x.raw === 'D-W7F0 Marrek Ketter vedmak x2'); e.t -= 16 * 60000; itRender(true); }")
-    feed = pg.evaluate("() => [document.querySelectorAll('#intelPanel .it-fd').length, [...document.querySelectorAll('#intelPanel .it-fd .raw')].some(r => r.textContent.endsWith('D-W7F0 Marrek Ketter vedmak x2')), document.querySelector('#intelPanel .it-feedcol .it-h .ctx').textContent]")
-    check(feed == [n0 - 1, False, 'last 15 min, reports and kills'], f'the Feed drops a line older than 15 minutes {feed} (was {n0})')
+    feed = pg.evaluate("() => [document.querySelectorAll('#intelPanel .it-fd').length, [...document.querySelectorAll('#intelPanel .it-fd .raw')].some(r => r.textContent.endsWith('D-W7F0 Marrek Ketter vedmak x2')), document.querySelector('#intelPanel .it-tk .d').textContent]")
+    check(feed == [n0 - 1, False, 'last 15 min'], f'the Feed drops a line older than 15 minutes {feed} (was {n0})')
     W(pg, F_INTEL, line(time.time(), 'Scout Alt', 'T5ZI-S Kirra Longtail')); tick(pg)
     check(pg.evaluate("() => !it.feed.some(x => x.raw === 'D-W7F0 Marrek Ketter vedmak x2')"), 'and lets it go from memory with the next line')
     # ---- copy shape ----

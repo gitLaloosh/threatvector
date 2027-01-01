@@ -190,7 +190,7 @@ def cases(b, html, parts=ALL, phone=False):
             pg.keyboard.press('Escape'); nap(80)
             if ev(MENU) or not ev(POP): bad(f'Esc shuts the menu, the list stays ({t})')
             more(f'[data-fv-go="{F}"]'); cl('.it-rp-menu [data-it-rp-go="eve"]'); nap(300); r = [ev("() => SENT"), ev(POP), ev(NOTE)]
-            if r[0] != [F] or r[1] or 'Destination set: Mk Far' not in r[2]: bad(f'sent from the list on {t}, the list gone, the note there: {r}')
+            if r[0] != [F] or r[1] or 'destination set mk far' not in r[2].lower(): bad(f'sent from the list on {t}, the list gone, the note there: {r}')
             shut()
         setl(); op('wh'); more(f'[data-fv-go="{B}"]'); m = ev(MENU)
         if not m or m['off'] != [False, False] or 'your way into the chain' not in m['t'] or 'Avoid' in m['t'] or 'Home' in m['t']: bad(f'a J-space row: by the way in, no Avoid or Home: {m}')
@@ -242,7 +242,7 @@ def cases(b, html, parts=ALL, phone=False):
         if 'From Mk Entry: 20 jumps by gate' not in m['t']: bad(f'the menu says where it counts from: {m["t"][:160]}')
         if ev(MENU):
             cl('.ctx-menu [data-it-rp-go="eve"]'); nap(300); r = [ev("() => SENT"), ev(NOTE), ev("() => { const e = document.querySelector('body > .it-rp-note'), q = e && e.getBoundingClientRect(); return !!q && q.bottom <= innerHeight && q.left >= 0 && q.right <= innerWidth && q.height > 20; }")]
-            if r[0] != [F] or 'Destination set: Mk Far' not in r[1] or not r[2]: bad(f'sent from a dossier: the note at the foot of the window: {r}')
+            if r[0] != [F] or 'destination set mk far' not in r[1].lower() or not r[2]: bad(f'sent from a dossier: the note at the foot of the window: {r}')
             cl('body > .it-rp-note .x-close'); nap(60)
             if ev(NOTE): bad('its close button')
         shut(); ev("() => { ASKED.length = 0; chTrkPump(); }"); nap(6500)
