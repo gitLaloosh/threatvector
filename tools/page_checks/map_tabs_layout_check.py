@@ -214,6 +214,10 @@ def s_filters(b, html):
     if not f['t'].startswith('Security'): out.append(f'by keyboard {f}')
     b0 = pg.evaluate("() => { const b = document.querySelector('.it-map-fcur'); return [b.getAttribute('aria-pressed'), (b.querySelector('.it-map-fbd') || {}).textContent, b.title]; }")
     if b0[0] != 'true' or b0[1] != '1' or '1 Only filter on' not in b0[2]: out.append(f'the Filters button: pressed, how many Only filters are on {b0}')
+    # the search box's suggestions lie over the left column's buttons, not under them
+    pg.fill('.it-rp-search input', 'QX'); pg.wait_for_timeout(200); c = pg.evaluate("() => [...document.querySelectorAll('.it-rp-search li')].slice(0, 4).map(l => { const r = l.getBoundingClientRect(), e = document.elementFromPoint(r.left + 20, r.top + r.height / 2); return !!e && l.contains(e); })")
+    if not c or not all(c): out.append(f'the search box: each suggestion can be pressed at its left end {c}')
+    pg.keyboard.press('Escape'); pg.fill('.it-rp-search input', ''); pg.evaluate("document.activeElement.blur()")
     # the match count
     mt = "() => [document.querySelector('.it-map-mt').innerText.replace(/\\s+/g, ' ').trim(), itm.mtStep, itm.mt.list.length]"
     s0 = pg.evaluate(mt); A = [box(pg, '[data-it-mts="-1"]'), box(pg, '[data-it-mts="1"]')]; n = s0[2]; seen = []
@@ -286,6 +290,7 @@ MUTANTS = [
     ('no turns where there is no room', "tt = W - (ph ? 60 : 372) - 8 < 480", "tt = false", 'feed'),
     ('the legend always shown', "open = !l.classList.contains('on')", "open = true", 'feed'),
     ('a note shown under the pointer goes', "type: 'shown'", "type: 'pointerleave'", 'note'),
+    ('the suggestions under the buttons', ".it-rp-search{position:absolute; left:8px; top:8px; z-index:7;", ".it-rp-search{position:absolute; left:8px; top:8px; z-index:4;", 'filters'),
     ('the maps ignore the footer', "- 12 - (f ? f.getBoundingClientRect().height : 0)))", "- 12))", 'states'),
     ('the bar holds every line', "const IT_BAR_MAX = 3;", "const IT_BAR_MAX = 9;", 'states'),
     ('an error shows no bar', "  if(!it.err) return '';\n  return itBarHtml(", "  return '';\n  return itBarHtml(", 'states'),

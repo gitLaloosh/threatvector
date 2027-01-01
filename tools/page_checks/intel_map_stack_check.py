@@ -249,6 +249,7 @@ def cases(b, html, parts=('col', 'soft', 'ex', 'colour', 'kills', 'rings', 'glow
                 st = pg.evaluate("(k) => { const x = document.querySelector('.it-mpp'); return {open: !!x && !x.hidden && !!itMapPanel() && itMapPanel().k === k, on: !!itMapSt().only[k]}; }", fk)
                 if not (st['open'] and not st['on']): out.append(f'the {fk} settings button pressed with its filter off: {st} (want the settings open, the filter still off)')
                 pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+            if not pg.evaluate('itMapFbShown()'): pg.click('.it-map-fcur')
             pg.hover('.it-map-fbtns [data-im-f="sov"]'); pg.wait_for_timeout(700)
             if not pg.evaluate(VIS_PB, 'sov'): out.append('no Sov settings button on hover while it is off (057)')
             pg.mouse.move(700, 900)

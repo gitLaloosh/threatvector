@@ -294,7 +294,7 @@ def cases(b, html, phone=True):
     if pg.evaluate("window.__wpMax") != 1: out.append(f'never two waypoint requests at once: {pg.evaluate("window.__wpMax")}')
     if 'Still setting this destination' not in busy: out.append(f'a press while sending should be refused, the line kept: {busy!r}')
     nt = ' '.join(pg.inner_text('.it-rp-note').lower().split())
-    if not nt.startswith(f'destination set {nm.lower()}') or f'{len(path)} jump' not in nt: out.append(f"Threat Vector's route: the note {pg.inner_text('.it-rp-note')!r}")
+    if not nt.startswith(f'route sent {nm.lower()}') or f'{len(path)} jump' not in nt: out.append(f"Threat Vector's route: the note {pg.inner_text('.it-rp-note')!r}")
     if "can't read your game's avoidance list" not in pg.inner_text('.it-rp-note'): out.append(f"Threat Vector's route: the note should say it can't read the game's avoidance list (the hand test): {pg.inner_text('.it-rp-note')!r}")
     # a failure stops the rest; 403 and 401
     if len(path) >= 3:
@@ -369,12 +369,12 @@ def send_to(pg, d, out, login):
     tv = pg.evaluate("() => itRp.menu.querySelector('[data-it-rp-go=\"tv\"]').disabled")
     wreset(); pg.evaluate("(i) => { itRpGo('eve', i); }", d['i']); pg.wait_for_function("!itRp.busy", timeout=8000)
     auths = sorted(w['h'].get('authorization') for w in WREQ)
-    if not tv or auths != sorted(['Bearer madeUpAccessToken', f'Bearer madeUpToken{B7}']) or 'Destination set for 2 characters' not in pg.inner_text('.it-rp-note'):
+    if not tv or auths != sorted(['Bearer madeUpAccessToken', f'Bearer madeUpToken{B7}']) or 'for 2 characters:' not in pg.inner_text('.it-rp-note'):
         out.append(f"107 C10: All online: Threat Vector's route off; one EVE's-route request each with its own token, the note names them: {tv} {auths} {pg.inner_text('.it-rp-note')!r}")
     # C11: a 401 for one character stops that one only
     wreset(fail_at=2, fail=401); pg.evaluate("(i) => { itRpGo('eve', i); }", d['i']); pg.wait_for_function("!itRp.busy", timeout=8000)
     nt = pg.inner_text('.it-rp-note'); stop = pg.evaluate("[itRp.stop, [...itRp.cstop.keys()]]")
-    if len(WREQ) != 2 or 'SSO-08' not in nt or 'Destination set for 1 character' not in nt or stop != ['', [B7]]: out.append(f'107 C11: a 401 for Bravo: the other still gets it, Bravo alone stopped: {len(WREQ)} {stop} {nt!r}')
+    if len(WREQ) != 2 or 'SSO-08' not in nt or 'for 1 character:' not in nt or stop != ['', [B7]]: out.append(f'107 C11: a 401 for Bravo: the other still gets it, Bravo alone stopped: {len(WREQ)} {stop} {nt!r}')
     wreset(); pg.evaluate("(i) => { itRpGo('eve', i); }", d['i']); pg.wait_for_function("!itRp.busy", timeout=8000)
     if [w['h'].get('authorization') for w in WREQ] != ['Bearer madeUpAccessToken']: out.append(f'107 C11: after its 401, Bravo is skipped until it logs in again; you still get it: {[w["h"].get("authorization") for w in WREQ]}')
     pg.evaluate("() => { itRp.to = 0; itRp.cstop.clear(); itRpMenuClose(false); itRpNote(null); }")

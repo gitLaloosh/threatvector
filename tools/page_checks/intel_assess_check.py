@@ -162,7 +162,7 @@ with sync_playwright() as p:
     ctx.close()
     # ---- phone ----
     ctx, pg = start(390)
-    W(pg, F_INTEL, line(time.time(), 'Scout Alt', LONG)); tick(pg, 3200)
+    W(pg, F_INTEL, line(time.time(), 'Scout Alt', LONG)); tick(pg, 3200); it_feed(pg)
     pg.click('#itFeedList [data-it-raw]'); pg.wait_for_timeout(200)   # v.100: the copy button is in the strip a toggle opens
     sz = pg.evaluate("() => { const a = document.querySelector('[data-it-assess]').getBoundingClientRect(), t = document.querySelector('#itFeedList [data-it-raw]').getBoundingClientRect(), b = document.querySelector('#itFeedList .it-fd.open [data-it-shape]'), s = b.getBoundingClientRect(); return [Math.round(a.height), Math.round(t.width), Math.round(t.height), Math.round(s.width), Math.round(s.height), +getComputedStyle(b).opacity >= 0.6]; }")
     check(sz[0] >= 32 and sz[1] >= 32 and sz[2] >= 32 and sz[3] >= 36 and sz[4] >= 36 and sz[5], f'390 px: the analyze icon 32 px (v2026.10.31.6, was Assess 40 px; the owner: "a 32 px touch target"), the toggle 32 x 32 px (v2026.10.31.7, was 36: it shares the jump column with the icon), the copy button 36 px and shown {sz}')

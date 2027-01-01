@@ -149,7 +149,7 @@ LABELS = ('Friendly lost', 'Hostile killed', 'Neutral killed')
 # v2026.10.30.1: the jump count has its own column (.fj) before the system; 'sys' keeps the old "8WA-Z6 1 Jump" form for the checks
 ROWS = """() => [...document.querySelectorAll('#intelPanel #itFeedList .it-fd')].map(r => ({ty: (r.querySelector('.it-ty') || {}).textContent, sys: [((r.querySelector('.it-chip.sys') || {}).textContent || '').trim(), ((r.querySelector('.fj') || {}).textContent || '').trim()].filter(Boolean).join(' ') || null, cls: r.className,
   lines: [...r.querySelectorAll(':scope > .it-chips')].map(c => [...c.children].filter(x => !x.classList.contains('it-fl')).map(x => x.classList.contains('it-chip') ? (x.querySelector('.nm') || x).textContent.trim() : x.classList.contains('fsz') ? x.title : x.textContent.trim()))}))"""   # v2026.10.31.6: the fleet size by its hover
-NOTE = "() => (document.querySelector('[data-it-kfnote]') || {}).textContent || ''"
+NOTE = "() => (document.querySelector('#itNotes .it-kfn .it-bt') || {}).textContent || ''"
 def jof(t):
     m = re.search(r'(\d+) Jumps?$', t or ''); return int(m.group(1)) if m else 0 if (t or '').endswith('In system') else None
 def per_s_page(pg):   # v2026.10.29.5: the most R2Z2 requests the page started in any one second

@@ -148,7 +148,7 @@ def cases(b, html, parts=ALL, phone=False):
         ev("() => { itRp.to = 'all'; whMenuOpen(S.T, 40, 40); }")
         if ev("() => document.querySelector('.wh-smenu [data-it-rp-go=\"tv\"]').disabled") is not True: bad('All online: EVE\'s route only')
         item(pg, 'eve'); r = sent(pg)
-        if sorted(x[2] for x in r) != [95000001, 95000002] or 'Destination set for 2 characters' not in ev(NOTE): bad(f'All online in the wormhole: both: {r}, {ev(NOTE)!r}')
+        if sorted(x[2] for x in r) != [95000001, 95000002] or 'for 2 characters:' not in ev(NOTE): bad(f'All online in the wormhole: both: {r}, {ev(NOTE)!r}')
         ev("() => { itRp.to = 0; delete whS.st.sys[S.T]; whPaint(true); }")
     if 'guard' in parts:
         def tryit(setup, words, n=0):
