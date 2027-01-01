@@ -1037,11 +1037,12 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   map's Hide all routes moves over for the house. `intel_home_check.py`.
 - **EVE-Scout's Thera and Turnur holes** (v2026.12.31.2, build queue 138; roadmap/eve-scout-plan.md, its 5a and 5b the newest, mockup `Claude outputs/eve_scout_mockup.html`; the
   owner: "whatever map the user has in front, track their jumps there ... as long as it's not the read-only eve-scout map"): code `evs…`, after FAVORITES.
-  **Asked never by a timer:** only `evsAsk` (from `evsWant`: a press, a jump a shown route needs; or its map opened) calls `evsFetch`, 5 minutes apart whatever happens (`tvScout`,
+  **Asked never by a timer:** only `evsAsk` (from `evsWant`: a press, a jump a shown route needs; its map opened; a system added, `whAddSys`, or one on your map entered) calls `evsFetch`, 5 minutes apart whatever happens (`tvScout`,
   shared by the tabs). `evsHole` names every field needed; most of a list failing is WH-10, no answer WH-09, the last copy stays. Routes take them from
   `whRtGraph` (`evsRtHoles`: the switch, the ship, an hour left; yours wins); **`whRtGraph(true)` is your chain alone** (stranded, one Home). With the switch on Intel's
   map routes by `whWay` in k-space too (`itWayOn`); its jump counts, alerts and Near You never do. A link of theirs has `es` (the entry): read its ends, life and
-  size through `whEnd` / `whLifeOf`, never save it.
+  size through `whEnd` / `whLifeOf`, never save it. The T on a card (v2027.01.01.1, `evsHubs`, lilac Thera, gold Turnur, right of the padlock) is drawn from the list only, never saved or shared. Adding a
+  system asks for the list, so a page check that adds one aborts `api.eve-scout.com` (the shared route helpers do).
   **Its map is in front of the map in front:** `evs.front`, with that map in `evs.base` and `sh.front` unchanged, so it stays connected. "Your chain" is
   `evsChain()`, never `whS.st`; anything that records, or takes what a server sent, goes through `evsOnBase`; the five saves ask `shHeld()` first (an edit is put
   back). A new button that edits the map says no there (`EVS_NO`, `EVS_RO`). `tvWhFront` keeps the map behind it, `tvScoutUse.front` this one.

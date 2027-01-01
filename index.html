@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7HBuFHOTwq/JQZjBwbD3yxDdK3fn4nPhkA6NMqtSbGM='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vtcLCNe3VhlOsjZWvCtDKvtSgJ9XUUCifBpDiriBkIo='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -2424,7 +2424,7 @@
   /* v2026.10.14.96 Intel (roadmap/intel-plan.md): the Intel card, the header slider, the settings */
   :root{--it-clear:#3fb950;}
   :root{--it-bridge:#00a800;}   /* build queue 041: jump bridges on the map, the game's own green (measured from the owner's in-game screenshot); 057: 70% of it (the owner) */
-  :root{--it-wh:#a98bd8; --it-wh-drifter:#ff5fbf; --wh-c1:#8fd3c7; --wh-c2:#6fb8e6; --wh-c3:#5b8fe6; --wh-c4:#7e76e1; --wh-c5:#ad5af2; --wh-c6:#da2bee;}   /* build queue 040: wormholes on the map, the badge and the list; 045: Drifter hot pink (044 D15, the owner) */
+  :root{--it-wh:#a98bd8; --it-wh-drifter:#ff5fbf; --it-turnur:#f2b33d; --wh-c1:#8fd3c7; --wh-c2:#6fb8e6; --wh-c3:#5b8fe6; --wh-c4:#7e76e1; --wh-c5:#ad5af2; --wh-c6:#da2bee;}   /* build queue 040: wormholes on the map, the badge and the list; 045: Drifter hot pink (044 D15, the owner) */
   .it-whtip{color:var(--it-wh); font-weight:600;} .it-whtip.dr{color:var(--it-wh-drifter);}
   /* v.97 (the owner): the "N near" pill is its own button beside
      the slider, outside its label, and opens the Intel tab */
@@ -3644,7 +3644,7 @@
          budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
     <div class="bg-wrap">
       <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2026.12.31.2</span>
+      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2027.01.01.1</span>
       <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
       <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
         <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
@@ -4120,9 +4120,9 @@ const CARD_INFO = {
   "[What's kept] The chain, labels, notes, signatures, layout and list, on Threat Vector's server until an Admin deletes it (bookmarks: 24 hours); Remove all can be undone until the next one."
  ],
  "whmap#scout": [
-  "The wormholes EVE-Scout's volunteers scan from Thera and Turnur, public and read-only. Turn on EVE-Scout's holes and routes on both maps may use them. Right-click a system to send it to EVE or add its hole to your map.",
+  "The wormholes EVE-Scout's volunteers scan from Thera and Turnur, public and read-only. Turn on EVE-Scout's holes and routes on both maps may use them. Right-click a system to send it to EVE or add its hole to your map. On your maps a T marks a system with one of these holes: lilac to Thera, gold to Turnur.",
   "[Which holes] Routes skip a hole your ship doesn't fit (a size not known counts as small) and one with under an hour left; under 4 hours it's flagged. Your ship filters only these holes, not your chain's.",
-  "[How sure] Times are estimates and mass isn't known, so a hole can close early. The list can run 15 minutes behind. The page asks for it only when you use it, at most once in 5 minutes.",
+  "[How sure] Times are estimates and mass isn't known, so a hole can close early. The list can run 15 minutes behind. The page asks for it only when you use it or a system is added or entered, at most once in 5 minutes.",
   "[Your jumps] They go on the map you had open before this one. A jump that matches a listed hole gets its signature IDs, type, size and time where yours are empty.",
   "[Privacy] The request says nothing about you. The scouts' names aren't kept."
  ],
@@ -36605,6 +36605,13 @@ function evsRtKey(st){ return evs.on ? evsRtHoles(st).map(h => h.h + h.hs + whHo
 function evsK(){ return evs.on && !itWhAside && !!(whS && sh); }
 // Intel's map takes its routes from the one search (whWay) in a wormhole, and in k-space while the switch is on: with these holes and your chain (E10)
 function itWayOn(){ return itInJ() || (evsK() && !itm.noYou && itm.home >= 0 && itGraphGet().ids[itm.home] === whS.last); }
+// the T on a system of your own or a shared map that one of their holes leads to: lilac to Thera, gold to Turnur, Thera's at the right (the owner)
+function evsHubHoles(n){ const k = Number(n); return evs.front ? [] : evsLive().filter(h => h.f === k); }
+function evsHubs(n){ return [...new Set(evsHubHoles(n).map(h => h.h))].sort((a, b) => (a === EVS_TURNUR) - (b === EVS_TURNUR)); }
+function evsHubKey(){ return evs.front ? '' : evsLive().filter(h => whS.st.sys[h.f]).map(h => h.h + ':' + h.f).join(); }   // in the map's draw key: a new list, a hole's time running out
+function evsBadge(c, C, font, hub, x, y){ c.fillStyle = hub === EVS_TURNUR ? C.tu : C.sp; c.beginPath(); c.roundRect(x, y, 13, 13, 3); c.fill(); c.fillStyle = C.bg; c.font = `800 10px ${font}`; c.textAlign = 'center'; c.fillText('T', x + 6.5, y + 10); c.textAlign = 'start'; }
+function evsHubKvHtml(n){ return evsHubHoles(n).map(h => whKvHtml('EVE-Scout', `hole to ${whName(h.h)}`, `warp to ${h.fs} · ${evsEnd(h, h.f).type} · ${evsSizeTxt(h)} · ${evsLeftTxt(h)}`)).join(''); }
+function evsHubBoxHtml(n){ return evsHubs(n).length ? `<div class="wh-kv">${evsHubKvHtml(n)}</div>` : ''; }   // the System panel's
 function evsKnows(id){ return evsLive().some(h => h.h === id || h.f === id); }
 // ---- words
 function evsAge(){ const m = Math.round((Date.now() - evs.at) / 60000); return !evs.at ? 'not read yet' : m < 1 ? 'just now' : m < 120 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; }
@@ -36756,8 +36763,8 @@ function evsClick(ev){
   const b = ev.target.closest && ev.target.closest('[data-evs-open], [data-evs-undo], [data-evs-undox]'); if(!b) return false; const d = b.dataset;
   if('evsOpen' in d){ if(evs.front) whPopClose(); else evsOpen(); } else if('evsUndo' in d) evsUndoGo(); else { evs.undo = null; shMissPaint(); } return true;
 }
-function evsMoved(){   // you changed system: asked again when a route on the screen takes one of their holes
-  if(!evs.on) return; const uses = (r) => !!r && !!r.hops && r.hops.some(h => h.l && h.l.es), R = whS.open === 'rt' && whTabNow() === 'wh' ? whRtRows() : null;
+function evsMoved(){   // you changed system: asked again when it is on your map (its T), or a route on the screen takes one of their holes
+  if(evsChain().st.sys[whS.last]) return evsAsk(); if(!evs.on) return; const uses = (r) => !!r && !!r.hops && r.hops.some(h => h.l && h.l.es), R = whS.open === 'rt' && whTabNow() === 'wh' ? whRtRows() : null;
   if(!evsLive().length ? itm.pinned.size || (R && R.out && R.out.length) : [...itm.pinned].some(id => uses(whWay(id))) || (R && R.out && R.out.some(uses))) evsAsk();   // none left to use: a new list may have one
 }
 evsSetRead();
@@ -37848,7 +37855,7 @@ function whBmPaste(r){
   return true;
 }
 function whBmPut(n, e){ if(e) whS.bm[n] = e; else delete whS.bm[n]; whBmSave(); whS.drawKey = ''; whPaint(true); }
-function whAddSys(id, t = Date.now()){ const st = whState().st; if(!st.sys[id] && Object.keys(st.sys).length < WH_SYS_MAX) st.sys[id] = {cls: null, statics: '', who: '', notes: '', t, u: t, src: 'you'}; return !!st.sys[id]; }
+function whAddSys(id, t = Date.now()){ const st = whState().st; if(!st.sys[id] && Object.keys(st.sys).length < WH_SYS_MAX){ st.sys[id] = {cls: null, statics: '', who: '', notes: '', t, u: t, src: 'you'}; queueMicrotask(evsAsk); } return !!st.sys[id]; }   // EVE-Scout's list for its T, after whatever adds it is done
 function whAddLink(a, b, t = Date.now()){
   const st = whState().st, l = whLinkOf(a, b); if(l){ l.seen = t; return l; }
   if(st.links.length >= WH_LINK_MAX || !st.sys[a] || !st.sys[b]) return null;
@@ -37906,7 +37913,7 @@ function whSeen(id, t, docked, who, cut, from){
   const hm = off ? '' : whHomeOne(); if(hm) whMsg(hm, true);   // 063: two Homes saved before: settled once where you are is known
   const kind = j ? 'j' : 'k', was = S.kind; S.kind = kind;
   if(was !== null && was !== kind) whSpace(kind);
-  whMark(); whPaint(); itHereSync(); if(evs.on) queueMicrotask(evsMoved);
+  whMark(); whPaint(); itHereSync(); queueMicrotask(evsMoved);
 }
 // D2: entering J-space switches to Wormholes only from the Intel tab (other tabs aren't interrupted: the button gets the mark); leaving to k-space
 // while on the Wormholes tab goes back to Intel; the first reading after a load never switches
@@ -38168,7 +38175,7 @@ function whPaint(force){
   const phone = box.clientWidth < 600, top = Math.round(box.getBoundingClientRect().top + scrollY), H = Math.round(Math.max(phone ? 420 : 520, innerHeight - top - (phone ? 8 : 12)));
   if(box.style.getPropertyValue('--whH') !== H + 'px') box.style.setProperty('--whH', H + 'px');
   if(!n){ box.querySelector('.wh-mini').hidden = true; return; }
-  const key = JSON.stringify([S.st.sys, S.st.links, S.st.pos, S.mk, S.last, whFocus(), box.clientWidth, phone, innerHeight, top, !!it.names, S.st.links.map(l => whLifeNow(l.life, l.lt)).join(), whSnapOn(), whLifeKey(S.st.links), whBmKey()]);   // 095 (D10): the count-down moves a line's look only when its value now changes
+  const key = JSON.stringify([S.st.sys, S.st.links, S.st.pos, S.mk, S.last, whFocus(), box.clientWidth, phone, innerHeight, top, !!it.names, S.st.links.map(l => whLifeNow(l.life, l.lt)).join(), whSnapOn(), whLifeKey(S.st.links), whBmKey(), evsHubKey()]);   // 095 (D10): the count-down moves a line's look only when its value now changes
   if(!force && key === S.drawKey) return;
   S.drawKey = key; M.phone = phone;
   const bw = box.clientWidth, dpr = window.devicePixelRatio || 1;
@@ -38188,7 +38195,7 @@ function whPaint(force){
 // 099 (roadmap/wh-map-look-plan.md, mockup Claude outputs/wh_map_look_mockup.html; the owner): the map's look. J-space cards are neutral, the class a word in its ramp colour (D1, D12); k-space
 // and the special classes (C13, Thera, Drifter, shattered C1-C6) a 4 px bar on the left (D1, D14); a status washes the card with its icon (D6); pilots on a
 // tab above the card (D4); a gauge on each connection's middle (D7). A default life (D8) and size (D15) are worked out when drawn, never stored.
-function whCols(){ const c = (n, d) => itMapCol(n, d); return {lo: c('--cyan', '#4fc3d9'), mid: c('--amber', '#d99a3c'), hi: c('--danger', '#c65b4e'), sp: c('--it-wh', '#a98bd8'), dr: c('--it-wh-drifter', '#ff5fbf'), k: c('--text-dim', '#7c8a94'),
+function whCols(){ const c = (n, d) => itMapCol(n, d); return {lo: c('--cyan', '#4fc3d9'), mid: c('--amber', '#d99a3c'), hi: c('--danger', '#c65b4e'), sp: c('--it-wh', '#a98bd8'), dr: c('--it-wh-drifter', '#ff5fbf'), tu: c('--it-turnur', '#f2b33d'), k: c('--text-dim', '#7c8a94'),
   text: c('--heading', '#eef2f4'), dim: c('--text-dim', '#7c8a94'), panel: c('--panel-2', '#161c22'), line: c('--field-border-hover', '#5b6773'), bg: c('--bg', '#0a0d10'), on: c('--st-online', '#1fae4a'),
   cls: Object.fromEntries(WH_CLS_INK.map(([k, d]) => [k, c('--wh-' + k, d)])),   // D12: the class ramp, harder = deeper
   st: Object.fromEntries(WH_ST.map(([k, , d]) => [k, c('--wh-st-' + k, d)]))}; }
@@ -38304,13 +38311,14 @@ function whCardDraw(c, n, p, C, font, far, s, me, fo){
     return; }
   if(n === fo){ const x0 = p.x - 6, y0 = p.y - 6, x1 = p.x + W + 6, y1 = p.y + H + 6, Lb = 9; c.strokeStyle = C.text; c.lineWidth = 1.6; c.beginPath();
     for(const [x, y, dx, dy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]){ c.moveTo(x + dx * Lb, y); c.lineTo(x, y); c.lineTo(x, y + dy * Lb); } c.stroke(); }
-  const X = p.x + (tint ? 9 : 6), R = p.x + W - 6, Y1 = p.y + 14.5, Y2 = p.y + 33, tg = mk.tag ? mk.tag.toUpperCase() : '', r2 = mk.lock ? R - 14 : R;
-  if(mk.lock){ const lx = R - 9, ly = p.y + H - 18; c.save(); c.globalAlpha = 0.85; c.strokeStyle = C.text; c.fillStyle = C.text; c.lineWidth = 1.6;   // the owner: the lock inside, bottom right
+  const X = p.x + (tint ? 9 : 6), R = p.x + W - 6, Y1 = p.y + 14.5, Y2 = p.y + 33, tg = mk.tag ? mk.tag.toUpperCase() : '', hub = evsHubs(n), hw = hub.length * 15, r2 = R - hw - (mk.lock ? 14 : 0);
+  hub.forEach((h, i) => evsBadge(c, C, font, h, R - 13 - i * 15, p.y + H - 18));   // EVE-Scout's T: right of the padlock (the owner)
+  if(mk.lock){ const lx = R - 9 - hw, ly = p.y + H - 18; c.save(); c.globalAlpha = 0.85; c.strokeStyle = C.text; c.fillStyle = C.text; c.lineWidth = 1.6;   // the owner: the lock inside, bottom right
     c.beginPath(); c.arc(lx + 4.5, ly + 4.5, 3, Math.PI, 0); c.lineTo(lx + 7.5, ly + 6); c.moveTo(lx + 1.5, ly + 4.5); c.lineTo(lx + 1.5, ly + 6); c.stroke();
     c.beginPath(); c.roundRect(lx, ly + 6, 9, 7, 1.5); c.fill(); c.restore(); c.fillStyle = C.panel; c.fillRect(lx + 3.9, ly + 8.3, 1.3, 2.6); }
   if(tg){   // your tag (the owner at the build review: it sits across the card's edge)
     c.font = `800 9px ${font}`; const tw = c.measureText(tg).width + 10, ty = p.y + H - 6, col = sc || C.dim, ex = whExits(n, p), hit = (x0) => ex.some(q => q.x > x0 - 10 && q.x < x0 + tw + 10 && q.y > ty - 10);
-    const rx = p.x + W - tw - (mk.lock ? 24 : 8), tx = hit(rx) && !hit(p.x + 8) ? p.x + 8 : rx;
+    const rx = p.x + W - tw - (mk.lock ? 24 : 8) - hw, tx = hit(rx) && !hit(p.x + 8) ? p.x + 8 : rx;
     c.fillStyle = C.panel; c.beginPath(); c.roundRect(tx, ty, tw, 12, 3); c.fill(); c.fillStyle = whRgba(col, 0.22); c.fill(); c.strokeStyle = whRgba(col, 0.9); c.lineWidth = 1; c.stroke();
     c.fillStyle = sc || C.text; c.fillText(tg, tx + 5, ty + 9); }
   const bm = whBmView(n); if(bm && bm.left) whBmTab(c, p, C, font, bm.left);   // 111 (D3)
@@ -38440,7 +38448,7 @@ function whSysCardHtml(n){
   return `<div class="sh-pilh">${escapeHtml(whName(n) + (L.length ? ' · ' + shPilCountTxt(L) : ''))}</div><div class="wh-kv">`
     + `${whKvHtml(k ? 'Security' : 'Class', k ? whSecTxt(n) : whClsName(cl) + (whShattered(n) ? ' · shattered' : ''), whShLine(n))}${whKvHtml('Effect', k ? '' : whEff(n))}`
     + `${whKvHtml('Statics', k ? '' : whStcSort(whStcOf(n).codes))}${whKvHtml('Status', [whStLabel(mk.st), mk.tag || ''].filter(Boolean).join(' · '))}${whKvHtml('Locked', mk.lock ? 'can’t be moved or removed' : '')}`
-    + `${whKvHtml('From Home', fh)}${whKvHtml('Holes', holes)}</div>${whBmCardHtml(n)}${whPilsHtml(L)}<div class="sh-pilf">Click to focus it · right-click (hold on a phone) for its menu</div>`;
+    + `${whKvHtml('From Home', fh)}${whKvHtml('Holes', holes)}${evsHubKvHtml(n)}</div>${whBmCardHtml(n)}${whPilsHtml(L)}<div class="sh-pilf">Click to focus it · right-click (hold on a phone) for its menu</div>`;
 }
 function whLnCardHtml(m){
   if(m.l.es) return `<div class="sh-pilh">EVE-Scout · ${escapeHtml(evsAge())}</div>${evsHoleHtml(evsHoleTxt(m.l.es))}`;   // 138
@@ -38505,7 +38513,7 @@ function whSumHtml(n){
     + shPilSecHtml(n)   // 090 (D3a): Pilots here
     + `<div class="wh-kv"><span>${escapeHtml(k ? 'Region' : 'Constellation / region')}</span><b>${escapeHtml(whPlace(n) || 'not known')}</b></div>${whShRowHtml(n)}`
     + (k ? `<div class="wh-kv"><span>Security</span><b>${escapeHtml(whSecTxt(n))}</b></div>` : `<div class="wh-kv"><span>Effect</span><b>${escapeHtml(eff || 'none')}</b></div>${whEffKvHtml(n)}`)
-    + `<div class="wh-kv"><span>Kept</span><b>until you remove it</b></div>${whLockKvHtml(n)}`
+    + `<div class="wh-kv"><span>Kept</span><b>until you remove it</b></div>${whLockKvHtml(n)}${evsHubBoxHtml(n)}`
     // 059 (P1): Class and Statics first (the owner), then Connections and Signatures, used together while scanning
     + (k ? '' : `<div class="wh-ed" data-wh-ed="${Number(n)}"><label>Class<select data-f="cls">${whOptsHtml(WH_CLS_OPT, whCls(n))}</select><span class="wh-note">${escapeHtml(own ? 'changed by you' : 'from CCP’s data')}</span></label>`
       + `<label>Statics<input type="text" data-f="statics" value="${escapeHtml(s.statics)}" placeholder="e.g. D845 U210" maxlength="40" autocomplete="off"><span class="wh-stc" data-wh-stc>${whStcsHtml(so.codes)}</span>${whStcNoteHtml(so.src)}<span class="wh-note" data-wh-bad hidden>Codes are a letter and three digits, e.g. U210</span></label></div>`)

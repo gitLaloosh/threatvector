@@ -164,7 +164,7 @@ def start(b, html, w, errs, h=900, esi=True, data=None, my=True):
             if re.search(r'/universe/(ids|types|groups)/', r.request.url): hits['esi'] += 1   # the fit's own lookups (the tab also asks /universe/names/ for itself)
             return r.fulfill(status=503, body='down')
         pg.route(re.compile(r'https://esi\.evetech\.net/.*'), down); pg.route(re.compile(r'https://images\.evetech\.net/.*'), lambda r: r.fulfill(status=404, body=''))
-    pg.route(f'{ORIGIN}/**', route)
+    pg.route('https://api.eve-scout.com/**', lambda r: r.abort()); pg.route(f'{ORIGIN}/**', route)
     pg.goto(f'{ORIGIN}/{os.path.basename(html)}'); pg.evaluate("localStorage.clear()")
     if my: pg.evaluate(f"localStorage.setItem('dscanMyShips', {json.dumps(json.dumps(MY))}); localStorage.setItem('tvWhCsDps', JSON.stringify({{v: 1, c3: 777}}))")
     pg.reload(); pg.wait_for_timeout(400)

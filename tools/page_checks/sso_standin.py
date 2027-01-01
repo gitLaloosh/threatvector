@@ -105,7 +105,7 @@ class StandIn:
 
     def hits(self, path): return [x for x in self.LOG if x[0] == path]
 
-    def route(self, ctx): ctx.route(re.compile(r'https://login\.eveonline\.com/.*'), self.handle)
+    def route(self, ctx): ctx.route('https://api.eve-scout.com/**', lambda r: r.abort()); ctx.route(re.compile(r'https://login\.eveonline\.com/.*'), self.handle)
 
     def _tok(self, cid, char, scopes):
         return jwt(claims(cid, char, self.chars.get(char, f'Mk Pilot {char}'), scopes, self.S['life'], **self.S['claims']), self.S['alg'], self.S['kid'], self.S['key'])

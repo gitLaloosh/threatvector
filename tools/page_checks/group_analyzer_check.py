@@ -260,6 +260,7 @@ def esi(route):
     return esi_sde(route)
 def img(route): return route.fulfill(status=404, body='')
 def routes(ctx):
+    ctx.route('https://api.eve-scout.com/**', lambda r: r.abort())
     ctx.route(re.compile(r'https://zkillboard\.com/.*'), zkb)
     ctx.route(re.compile(r'https://esi\.evetech\.net/.*'), esi)
     ctx.route(re.compile(r'https://images\.evetech\.net/.*'), img)

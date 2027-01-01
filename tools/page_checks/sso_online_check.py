@@ -70,6 +70,7 @@ with sync_playwright() as p:
         c.on('page', lambda pg: pg.on('pageerror', lambda e: errs.append(str(e))))
         c.add_init_script(FS); c.add_init_script(EXTRA); route(c)
         c.route(re.compile(r'https://esi\.evetech\.net/.*'), esi_on)
+        c.route('https://api.eve-scout.com/**', lambda r: r.abort())
         c.route(re.compile(r'https://login\.eveonline\.com/.*'), sso)
         c.route(re.compile(r'^http://localhost:8000/.*'), serve)
         return c

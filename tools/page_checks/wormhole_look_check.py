@@ -234,7 +234,7 @@ MUTANTS = [
     ('C5 and C6 un-nudged', "const WH_CLS_INK = [['c1', '#8fd3c7'], ['c2', '#6fb8e6'], ['c3', '#5b8fe6'], ['c4', '#7e76e1'], ['c5', '#ad5af2'], ['c6', '#da2bee']];", "const WH_CLS_INK = [['c1', '#8fd3c7'], ['c2', '#6fb8e6'], ['c3', '#5b8fe6'], ['c4', '#7e76e1'], ['c5-', '#9b5fd6'], ['c6-', '#c14fc4']];"),
     ('statics as solid pills', "c.fillStyle = whRgba(dc, 0.2); c.beginPath(); c.roundRect(sx, Y2 - 9.5, tw, 12.5, 3); c.fill(); c.fillStyle = dc;", "c.fillStyle = dc; c.beginPath(); c.roundRect(sx, Y2 - 9.5, tw, 12.5, 3); c.fill(); c.fillStyle = C.bg;"),
     ('a Drifter\'s full name on row 1', "ct = dr ? (WH_DR_SHORT[n] || whName(n)) : cl ? whClsName(cl) : '?'", "ct = dr ? whName(n) : cl ? whClsName(cl) : '?'"),
-    ('a status tab drawn', "tg = mk.tag ? mk.tag.toUpperCase() : '', r2 = mk.lock ? R - 14 : R;", "tg = mk.tag ? mk.tag.toUpperCase() : st.toUpperCase(), r2 = mk.lock ? R - 14 : R;"),
+    ('a status tab drawn', "tg = mk.tag ? mk.tag.toUpperCase() : '', hub = evsHubs(n)", "tg = mk.tag ? mk.tag.toUpperCase() : st.toUpperCase(), hub = evsHubs(n)"),
     ('the tag on the occupied half', "tx = hit(rx) && !hit(p.x + 8) ? p.x + 8 : rx;", "tx = rx;"),
     ('green for you', "c.fillStyle = you ? C.lo : C.on;", "c.fillStyle = C.on;"),
     ('a ring of 48 h', "f: hrs === null ? null : Math.min(1, hrs / 24)", "f: hrs === null ? null : Math.min(1, hrs / 48)"),

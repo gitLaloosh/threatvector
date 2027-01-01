@@ -803,13 +803,14 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
 - **Remove all** (059): every system not locked, with its connections, marks, signatures and end IDs, after a question; Select all puts every
   system in the group.
 - **EVE-Scout's holes** (v2026.12.31.2, build queue 138): EVE-Scout's volunteers publish the wormholes out of Thera and Turnur. The page reads that list
-  straight from them, only when you use it and at most once in 5 minutes; the request carries nothing about you. The list can itself run 15 minutes behind,
+  straight from them, only when you use it or a system is added to your map or entered, and at most once in 5 minutes; the request carries nothing about you. The list can itself run 15 minutes behind,
   so "3 min ago" is when the page asked. An entry missing a field the page needs, or naming a system it doesn't know, is left out.
   With EVE-Scout's holes on (Routes, Intel settings → Routes, or their map's panel; off at first), routes on both maps search gates, the bridges you can use,
   your chain and these holes together. A hole your ship doesn't fit is skipped (small: frigates and destroyers; medium: up to battlecruisers; large: up to
   battleships; extra large: freighters; capital; a size not known counts as small), and so is one with under an hour left, since their times can run an hour
   long. The same connection on your own map wins. Mass isn't in the list. Jump counts, alerts and Near You don't use them, and they never count as a
-  way home when the page says who would be stranded. Their map (in Maps) is read-only; your jumps go on the map that was in front before it.
+  way home when the page says who would be stranded. On your own and shared maps a T marks a system one of their holes leads to (lilac: Thera, gold: Turnur;
+  v2027.01.01.1), until that hole's time runs out or it leaves the list. Their map (in Maps) is read-only; your jumps go on the map that was in front before it.
 - **Turnur and other k-space holes** (138): a jump into or out of Turnur is recorded as a hole when no stargate joins the two systems, whether EVE-Scout lists
   it or not; any other pair of k-space systems only when they list it. The page must have seen both ends itself: the first reading after a gap adds nothing,
   nor does one EVE says is docked. Dying, a clone jump or a cyno can look the same in the Local log, so one that isn't on their list comes with Undo.
