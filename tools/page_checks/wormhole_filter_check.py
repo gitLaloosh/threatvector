@@ -312,7 +312,7 @@ def cases(b, html, parts=('take', 'store', 'badge', 'filter', 'stand', 'key', 't
         if not pg.evaluate("document.activeElement && document.activeElement.matches('.it-map-fcur')"): out.append('390 px: × doesn\'t put focus back on the filter button')
         pg.evaluate("__whOn()"); pg.wait_for_timeout(200)
         CH = pg.evaluate("""() => { const b = itm.mtb, r = b.getBoundingClientRect(), shown = getComputedStyle(b).display !== 'none'; itMapFbarOpen(true);
-          const hid = getComputedStyle(b).display === 'none'; itMapFbarOpen(false); return [shown, Math.round(r.height), hid]; }""")
+          const hid = !b.offsetWidth; itMapFbarOpen(false); return [shown, Math.round(r.height), hid]; }""")
         if CH != [True, 44, True]: out.append(f'390 px: the chip {CH} (want shown, 44 px tall, hidden while the filter row is open)')
         ctx.close()
     return out, errs

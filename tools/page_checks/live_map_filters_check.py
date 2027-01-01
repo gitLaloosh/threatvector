@@ -352,7 +352,7 @@ MUTANTS = [
     ('Region pick not opening its list', "    else if(k === 'regpick' && !s.regions.length) open = 'regpick';", "", ('region',)),
     ('the phone column not by group', "    .it-map-fbtns .it-map-fg-only{grid-column:2; grid-row:1 / span 2;", "    .it-map-fbtns .it-map-fg-only{grid-column:1; grid-row:3;", ('phone',)),
     ('no wrap on a short phone map', "grid-template-rows:repeat(var(--it-flr, 12), auto); grid-auto-columns:92px;", "grid-template-rows:none; grid-auto-flow:row; grid-auto-columns:92px;", ('phone',)),
-    ('the rows counted from the group wrappers', "set('--it-flr', itMapFlRows(H, top, false, itMapFbN(bs)));", "set('--it-flr', itMapFlRows(H, top, false, bs.children.length));", ('column',)),
+    ('the rows counted from the group wrappers', "set('--it-flr', itMapFlRows(H, top, false, itMapFbN(bs), bs.querySelectorAll('.it-map-fsep').length));", "set('--it-flr', itMapFlRows(H, top, false, bs.children.length));", ('column',)),
     ('soft colour back to 55%', "const IT_MAP_SOFT = 0.8,", "const IT_MAP_SOFT = 0.55,", ('sov',)),
     ('your alliance not green per alliance', "const c = Array.from(k, (v, g) => g === g0 ? IT_MAP_SOV_MINE : P[v]);", "const c = Array.from(k, (v, g) => P[Math.max(0, v)]);", ('sov',)),
     ('another alliance green per alliance', "IT_MAP_SOV_PAL = IT_MAP_REGION.filter(c => c !== '#5fbf7f' && c !== '#9fbf4f');", "IT_MAP_SOV_PAL = IT_MAP_REGION;", ('sov',)),

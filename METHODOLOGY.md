@@ -564,10 +564,10 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
   kills by who died (build queue 066): after the amber ✕, friendlies lost (blue), hostiles killed (red) and neutrals killed (grey), in
   that order, a standing with none left out, within "forget reports after" (a victim whose side isn't known counts as neutral, as in
   Near You's badges); the hover says it in words. Hover a system, or a row in Near You or the Feed, for its route to you; press it to keep the route (past the
-  map's reach too). Drag or two
-  fingers move it, the wheel or a pinch zooms it (over the map the wheel zooms instead of scrolling the page). The filters
-  are a column down the map's left side; a filter with a panel (Wormholes' list, Sov upgrades) has its own button beside it, and one such panel is open at a time. Near You
-  is a panel inside the map, behind the feed button under the zoom buttons (its count turns amber when a system is in
+  map's reach too). Drag or one
+  finger moves it, the wheel or a pinch zooms it (over the map the wheel zooms instead of scrolling the page). The filters
+  open from the funnel button at the map's left; a filter with a panel (Wormholes' list, Sov upgrades) has its own button beside it, and one such panel is open at a time. Near You
+  is a panel inside the map, behind the radar button at the left (its count turns amber when a system is in
   your alert range); it stays open or shut as you left it, and centring the map uses the part no panel covers. Near You's range (Intel settings): from your alert range to
   the Feed's kill range, alert + 5 unless you set it. Map: within, in Intel settings: from Near You's range up to the Feed's
   largest kill range (30); it follows the Feed's range until you change it, and reports and names show only within it.

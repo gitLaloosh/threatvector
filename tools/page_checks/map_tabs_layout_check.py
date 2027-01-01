@@ -10,7 +10,7 @@ Uses intel_check.py's made-up folder, mocks and names (you in 1DQ1-A, made-up pi
   * both maps in the same place, above the footer, and no page scroll, with 0, 1 and 3 lines in the amber bar; the bar holds three lines and "+N more";
   * the power key: lit and dark exactly as the EVE lamp; pressed on another tab with nothing set up it opens Intel's settings; in a browser that can't run
     Intel there is none, the bar says so, its close button lasts over a reload and the label remains;
-  * every state has its one place: the bar (another tab, an error with its button, the folder's OK, no system, logged off, sound, a note) or the label (running,
+  * every state has its one place: the bar (another tab, an error with its button, no system, no character picked, logged off, sound, a note) or the label (running, the folder's OK,
     off, not set up, closed, moved here, a wormhole), never both, on both map tabs;
   * the Feed: one line with its newest row; a press, a drag, the arrow keys, the reset button, a reload; a redraw keeps the row you are reading in place; the
     drag never moves the map; right of Filters or Near You while one is open, and taking turns with them where there is no room;
@@ -76,6 +76,14 @@ def s_header(b, html):
         if c['cls'] != fresh[(w, 'fit')] or not c['ok']: out.append(f'resized to {w} px: {c["cls"]!r}, a fresh page {fresh[(w, "fit")]!r}')
     pg.set_viewport_size({'width': 900, 'height': 800}); pg.wait_for_timeout(200); pg.click('.tab-more'); pg.click('.tab-more-panel [data-tm="tabBtnPilot"]'); pg.wait_for_timeout(200); r = pg.evaluate(ROW)
     if pg.evaluate('TL.front') != 'pilot' or not r['ok'] or not pg.is_visible('#tabBtnPilot'): out.append(f'a tab picked from More is in front and in the row {r}')
+    # what makes the row wider without a resize: a tab's dot, Refresh's words
+    DOT = "(s) => { document.getElementById('tabBtnIntel').dataset.s = s; document.getElementById('tabBtnWh').dataset.s = s; }"
+    for w in range(1900, 1000, -60):
+        pg.set_viewport_size({'width': w, 'height': 800}); pg.evaluate(DOT, ''); pg.wait_for_timeout(120); pg.evaluate(DOT, 'in'); pg.wait_for_timeout(120); a = pg.evaluate(ROW)
+        pg.evaluate("heroRefreshStatus('Cleared — next analysis will re-fetch from ESI.')"); pg.wait_for_timeout(120); z = pg.evaluate(ROW); pg.evaluate("() => { const e = document.getElementById('cacheStatus'); e.hidden = true; e.textContent = ''; document.querySelector('.build-tag').hidden = false; }")
+        if not a['ok'] or not z['ok'] or z['sw'] > 0: out.append(f'{w} px: the tabs\' dots {a["ok"]}, Refresh\'s words {z["ok"]} ({z["cls"]}, {z["sw"]})')
+    pg.set_viewport_size({'width': 700, 'height': 800}); pg.evaluate("switchTab('fit')"); pg.wait_for_timeout(200); pg.click('.bg-gauge'); pg.wait_for_timeout(150); B = box(pg, '#bgPop')
+    if not B or B[0] < 0 or B[2] > 700 or B[1] < 0: out.append(f'700 px: the lookup budgets open inside the window {B}')
     ctx.close(); return out, errs
 
 LAMP = "(q) => { const e = document.querySelector(q), c = getComputedStyle(e), g = getComputedStyle(e.querySelector('svg')); return [c.backgroundImage, c.boxShadow, c.color, c.height, c.width, g.filter]; }"
@@ -105,7 +113,7 @@ STATES = [
     ('not set up', OFF + "it.set.channels = [];", '', '', 'Intel isn’t set up', 'Set up'), ('the folder needs the OK', OFF + "it.perm = 'prompt';", '', '', 'Intel off', 'Turn on'),
     ('another tab', OFF + "it.other = true;", 'Intel is running in another tab.', 'Move Intel to this tab', '', ''), ('moved away', OFF + "it.other = true; it.lockWhy = 'moved';", 'Intel moved to another tab.', 'Move Intel back to this tab', '', ''), ('paused', OFF + "it.lockWhy = 'away';", 'Intel is paused', 'Move Intel to this tab', '', ''),
     ('refused', OFF + "it.perm = 'prompt'; it.err = 'Refused. (INTEL-02)';", 'Intel isn’t running.', 'Allow reading', '', ''), ('the folder lost', OFF + "it.err = 'Lost. (INTEL-02)';", 'Intel isn’t running.', 'Choose the folder again', '', ''), ('another error', OFF + "it.err = 'Names. (INTEL-03)';", 'Intel isn’t running.', '', '', ''),
-    ('no system', "it.me = Object.assign({}, it.me, {sys: ''});", 'No jumps and no alerts yet.', '', '', ''), ('sound', "it.note = IT_WAKE_NOTE;", 'Intel’s sound is off.', 'Turn sound on', '1DQ1-A', '')]
+    ('no character', "it.me = null; it.read = true;", 'No jumps and no alerts yet. Pick which character', 'Open Intel settings', '', ''), ('no system', "it.me = Object.assign({}, it.me, {sys: ''});", 'No jumps and no alerts yet.', '', '', ''), ('sound', "it.note = IT_WAKE_NOTE;", 'Intel’s sound is off.', 'Turn sound on', '1DQ1-A', '')]
 SAY = """(t) => { const n = document.getElementById('itNotes'), q = (s) => [...document.querySelectorAll(s)].filter(e => e.checkVisibility() && e.offsetWidth), L = q('.it-lab')[0];
   return {bar: n.hidden ? '' : n.innerText.replace(/\\s+/g, ' ').trim(), n: n.querySelectorAll('.sys-l').length, bb: q('#itNotes button').map(b => b.textContent.trim()).join('|'), lab: L ? [...L.querySelectorAll('[data-it-st="more"]')].map(x => x.innerText.replace(/\\s+/g, ' ').trim()).join('') : '', lb: L ? [...L.querySelectorAll('[data-it-st="go"]')].map(x => x.textContent).join('') : ''}; }"""
 def s_states(b, html):
@@ -116,7 +124,10 @@ def s_states(b, html):
         for t in ('intel', 'wh'):
             pg.evaluate("(t) => { switchTab(t); itHeaderSync(); }", t); pg.wait_for_timeout(90); s = pg.evaluate(SAY, t)
             if not (s['bar'].startswith(bar) and bool(s['bar']) == bool(bar) and s['bb'] == bb and s['lab'].startswith(lab) and bool(s['lab']) == bool(lab) and s['lb'] == lb): out.append(f'{nm} on {t}: {s}, want the bar {bar!r} [{bb}], the label {lab!r} [{lb}]')
-    pg.evaluate("switchTab('fit')"); pg.evaluate("() => { it.err = 'x'; itHeaderSync(); }"); pg.wait_for_timeout(60)
+    # the label's age moves, its button doesn't: a press begun before is still a press
+    pg.evaluate("() => { switchTab('intel'); it.err = ''; it.note = ''; it.me = __k.me; it.on = true; it.lastLine = Date.now() - 4000; itRender(true); itHeaderSync(); }"); L = box(pg, '#intelPanel .it-lab button'); pg.mouse.move(L[0] + 20, L[1] + 12); pg.mouse.down(); a = pg.inner_text('#intelPanel .it-lab .d'); pg.evaluate("() => { it.lastLine -= 2000; itStPaint(); }"); z = pg.inner_text('#intelPanel .it-lab .d'); pg.mouse.up(); pg.wait_for_timeout(60)
+    if a == z or not pg.is_visible('#intelPanel .it-labp'): out.append(f'the label pressed while its age changes ({a} -> {z}): its details open')
+    pg.keyboard.press('Escape'); pg.evaluate("switchTab('fit')"); pg.evaluate("() => { it.err = 'x'; itHeaderSync(); }"); pg.wait_for_timeout(60)
     if not pg.evaluate("document.getElementById('itNotes').hidden"): out.append('the bar is on the two map tabs only')
     # both maps in one place, no scroll, 0 to 4 lines
     for w, h in ((2560, 1300), (1920, 911), (1280, 800), (700, 900), (390, 780)):
@@ -236,7 +247,7 @@ def s_note(b, html):
     pg.evaluate("switchTab('intel')"); pg.evaluate(sent % ''); pg.wait_for_timeout(300)
     pg.wait_for_function("!document.querySelector('.it-map-box > .it-rp-note.go')", timeout=9000); pg.evaluate("itRender(true)"); pg.evaluate("() => { it.feed = it.feed.slice(1); itRender(true); }"); an = pg.evaluate("document.querySelector('.it-map-box > .it-rp-note').getAnimations({subtree: true}).length")
     if an: out.append(f'the card drawn again: the note played once, not again ({an} animations)')
-    r = box(pg, '.it-map-box > .it-rp-note'); pg.mouse.move((r[0] + r[2]) / 2, (r[1] + r[3]) / 2); pg.wait_for_timeout(8200)
+    r = box(pg, '.it-map-box > .it-rp-note'); pg.mouse.move((r[0] + r[2]) / 2, (r[1] + r[3]) / 2); pg.wait_for_timeout(200); pg.evaluate(sent % ''); pg.wait_for_timeout(8200)   # shown under a pointer that is there already
     if not pg.evaluate(NOTE): out.append('the pointer on it: it waits')
     pg.mouse.move(900, 700); pg.wait_for_timeout(8200)
     if pg.evaluate(NOTE): out.append('a sent one goes by itself')
@@ -268,6 +279,13 @@ MUTANTS = [
     ('the header is never measured', "  for(const st of HD_STEPS){ hdSet(st); if(hdFits()) break; }", "  hdSet(HD_STEPS[0]);", 'header'),
     ('the key keeps its light', "  const l = it.on ? 'lit' : 'off', t = itSwTitle();", "  const l = 'lit', t = itSwTitle();", 'key'),
     ('the key does nothing when not set up', "  if(!other && !itReady()){ closeProfile(false);", "  if(!other && !itReady()) return; if(false){ closeProfile(false);", 'key'),
+    ('no word when no character is picked', "if(it.on && it.read && !it.me &&", "if(false &&", 'states'),
+    ('the label\'s button written again at each age', "const k = x && !itStOpen ?", "const k = false ?", 'states'),
+    ('no label', "function itStHtml(x){ return !x ?", "function itStHtml(x){ return true ?", 'states'),
+    ('the dots never measured', "'#heroTools', '#tabBtnIntel', '#tabBtnWh'", "'#heroTools'", 'header'),
+    ('no turns where there is no room', "tt = W - (ph ? 60 : 372) - 8 < 480", "tt = false", 'feed'),
+    ('the legend always shown', "open = !l.classList.contains('on')", "open = true", 'feed'),
+    ('a note shown under the pointer goes', "type: 'shown'", "type: 'pointerleave'", 'note'),
     ('the maps ignore the footer', "- 12 - (f ? f.getBoundingClientRect().height : 0)))", "- 12))", 'states'),
     ('the bar holds every line', "const IT_BAR_MAX = 3;", "const IT_BAR_MAX = 9;", 'states'),
     ('an error shows no bar', "  if(!it.err) return '';\n  return itBarHtml(", "  return '';\n  return itBarHtml(", 'states'),

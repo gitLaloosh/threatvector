@@ -224,6 +224,7 @@ def cases(b, html, parts=('bar', 'tree', 'look', 'badges', 'chrome', 'trace', 'v
         srcs = [s for s in SRC + [NEW, FAR] if dj[s] <= R]   # FAR may be inside the alert range from there
         n4, w4 = {x['id'] for x in T4['nodes']}, expect(srcs, dj, J)[0]
         if T4['home'] != J or n4 != w4: out.append(f'after a jump to {SYSNAME[J]}: home {SYSNAME.get(T4["home"])}, systems differ {sorted(SYSNAME.get(s, s) for s in n4 ^ w4)}')
+        if not pg.evaluate('itMapFbShown()'): pg.click('.it-map-fcur')
         pg.click('[data-im-f="sec"]'); pg.wait_for_timeout(200)
         s = pg.evaluate("[itPt.ov.hidden, getComputedStyle(itm.cv).visibility, itm.el.classList.contains('pt-on')]")
         if s != [True, 'visible', False]: out.append(f'Security: the tree hidden, the map back {s}')
