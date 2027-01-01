@@ -100,6 +100,7 @@ WANT_EXAMPLE = """() => { const T = itMapTable(), mt = itMapMatch(), ix = sovInd
     if(want !== !!mt.m[i]) bad.push(i); if(mt.m[i]){ n++; if(itm.D[i] > itm.reach) far++; } if(t3) tda++; if(t3 && want) inR++; }
   return {n, tda, inR, bad: bad.length, list: mt.list.length, far}; }"""
 def pb_click(pg, k, out):   # 057: a settings button shows on hover; one that doesn't is a failure here, not a 30 s stall
+    if not pg.evaluate('itMapFbShown()'): pg.click('.it-map-fcur'); pg.wait_for_timeout(150)   # 143: the column is behind its button
     pg.hover(f'.it-map-fbtns [data-im-f="{k}"]')
     try: pg.click(f'[data-it-mpn="{k}"]', timeout=3000)
     except Exception: out.append(f'the {k} settings button can\'t be pressed while its filter is hovered')

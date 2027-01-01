@@ -167,7 +167,7 @@ def jspace(pg, w):
     out = []
     J = pg.evaluate("() => { const T = whTable(), i = T.names.findIndex(n => /^J\\d{6}$/.test(n)); return [T.ids[i], T.names[i]]; }")
     pg.evaluate("""(j) => { it.set.nearShown = true; window.__glKeep = itGlSys; window.itGlSys = () => j; const S = whState(); window.__whLast = S.last; S.last = j; itMapRefresh(true); itRender(true); }""", J[0]); pg.wait_for_timeout(400)
-    I = pg.evaluate("() => [itNoSysWarnHtml(), (() => { const d = document.createElement('div'); d.innerHTML = itStatusHtml(); return d.textContent; })(), itm.el.querySelector('.it-map-msg').hidden]")
+    I = pg.evaluate("() => [(itStState() || {}).p || '', (() => { const d = document.createElement('div'); d.innerHTML = itStatusHtml(); return d.textContent; })(), itm.el.querySelector('.it-map-msg').hidden]")
     if f'You’re in {J[1]}, a wormhole: alerts,' not in I[0] or not I[2]: out.append(f"{w}: Intel's line in J-space, the map still there: {I[0][:200]!r}, {I[2]}")
     if f' in {J[1]}' not in I[1] or str(J[0]) in I[1]: out.append(f"{w}: the status line names {J[1]}: {I[1][:160]!r}")
     pg.evaluate("() => { window.__tb = itMapTable; window.itMapTable = () => null; window.itGlSys = window.__glKeep; whState().last = window.__whLast; itRender(true); itMapRefresh(true); }"); pg.wait_for_timeout(300)
@@ -182,7 +182,7 @@ def jspace(pg, w):
     if sa != {'id': J[0], 'name': J[1], 'from': 'me'}: out.append(f"{w}: the Systems tab's My location in J-space is the hole (084, D3): {sa}")
     pg.evaluate("() => { window.itMapTable = window.__tb; window.itGlSys = window.__glKeep; whState().last = window.__whLast; itMapRefresh(true); itRender(true); }"); pg.wait_for_timeout(500)
     B = pg.evaluate("() => { const fb = itm.el.querySelector('.it-map-fb'), bs = fb.querySelector('.it-map-fbtns'); return [itm.box.classList.contains('nomap'), getComputedStyle(fb).display, Number(bs.style.getPropertyValue('--it-flr')), getComputedStyle(itm.cv).display, getComputedStyle(document.getElementById('itNearCol')).display]; }")
-    if B[0] or B[1] == 'none' or B[3] == 'none' or B[4] == 'none': out.append(f'{w}: back in k-space the filter column, the map and Near You are shown: {B}')
+    if B[0] or B[3] == 'none' or B[4] == 'none': out.append(f'{w}: back in k-space the map and Near You are shown: {B}')
     if w >= 600 and B[2] < 6: out.append(f'{w}: the filter column\'s rows {B[2]} with the map back (want one column)')
     if pg.evaluate("itNoSysJ()") != '': out.append(f'{w}: out of J-space, no J-space line')
     return out

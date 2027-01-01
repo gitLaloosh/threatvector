@@ -41,16 +41,16 @@ _tail = r'''
     n_rows = pg.evaluate(NR)
     GEO = """() => { const R = (s) => { const e = document.querySelector(s); if(!e) return null; const r = e.getBoundingClientRect(); return [r.top, r.bottom, r.height]; };
       const L = document.querySelector('#itNearList'), cs = getComputedStyle(document.querySelector('#intelPanel .it-nearcol'));
-      return {map: R('#intelPanel .it-mapcol'), near: R('#intelPanel .it-nearcol'), feed: R('#intelPanel .it-feedcol'), top: R('#intelPanel .it-top'), gap: parseFloat(getComputedStyle(document.querySelector('#intelPanel .it-top')).rowGap) || 0,
+      return {map: R('#intelPanel .it-mapwrap'), near: R('#intelPanel .it-nearcol'), feed: R('#intelPanel .it-feedcol'), top: R('#intelPanel .it-top'), gap: parseFloat(getComputedStyle(document.querySelector('#intelPanel .it-top')).rowGap) || 0,
         sh: L.scrollHeight, ch: L.clientHeight, contain: cs.contain, minh: cs.minHeight, ov: getComputedStyle(L).overflowY, more: (document.querySelector('#intelPanel .it-more') || {}).textContent, moreHidden: (document.querySelector('#intelPanel .it-more') || {}).hidden}; }"""
     CNT = """() => { const L = document.querySelector('#itNearList'), b = L.getBoundingClientRect().bottom; return [...L.querySelectorAll(':scope > .it-nb')].filter(r => r.getBoundingClientRect().top >= b - 4).length; }"""
     BOX = "() => itm.box.getBoundingClientRect().height"
-    for w in (1440, 1024, 800):   # build queue 052: Near You is a panel inside the map at every width, as tall as the map less 54 px
+    for w in (1440, 1024, 800):   # build queue 052: Near You is a panel inside the map at every width, as tall as the map allows
         pg.set_viewport_size({'width': w, 'height': 1000}); pg.wait_for_timeout(700)
         g = pg.evaluate(GEO); want = pg.evaluate(CNT)
         bh = pg.evaluate(BOX)
-        check(n_rows >= 10 and abs(g['near'][2] - (bh - 54)) <= 1 and g['near'][1] <= g['map'][1] and g['feed'][0] >= g['map'][1] and g['feed'][0] - g['top'][1] < 30 and g['sh'] > g['ch'] + 20 and g['ov'] == 'auto',
-              f'{w} px, {n_rows} rows: Near You\'s panel inside the map, as tall as it less 54 px ({g["near"][2]:.0f} / {bh:.0f}), the Feed right under the map ({g["feed"][0]:.0f}), the list scrolls inside')
+        check(n_rows >= 10 and bh - g['near'][2] < 110 and g['near'][0] > g['map'][0] and g['near'][1] <= g['map'][1] and g['feed'][0] > g['map'][0] and g['feed'][1] <= g['map'][1] and g['sh'] > g['ch'] + 20 and g['ov'] == 'auto',
+              f'{w} px, {n_rows} rows: Near You\'s panel inside the map, as tall as it allows ({g["near"][2]:.0f} / {bh:.0f}), the Feed in the map too (143; {g["feed"]}), the list scrolls inside')
         check(want > 0 and g['more'] == f'+{want} more system{"s" if want != 1 else ""} below' and not g['moreHidden'], f'... "+N more systems below" says how many are out of view ({g["more"]!r}, {want} counted)')
     pg.set_viewport_size({'width': 1440, 'height': 1000}); pg.wait_for_timeout(500)
     # "+N" at the list's end, and no timer

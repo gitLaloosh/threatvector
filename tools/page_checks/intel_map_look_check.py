@@ -70,7 +70,7 @@ def start(b, html, w, errs, h=1000, touch=False):
     pg = ctx.new_page(); pg.goto('file://' + html)
     pg.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: true, channels: ['region.intel'], me: 95000001, range: 3, sound: false, notify: false, forget: 15, hideFriendly: true})); }", SIDE)
     pg.reload(); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg); pg.evaluate("itMapPhone() || itMapFbarOpen(true)")
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg); pg.evaluate("() => { itNearToggle(false); itMapStartView(); itMapDraw(); itMapPhone() || itMapFbarOpen(true); }")
     near = sorted((s for s, v in D0.items() if 1 <= v <= 3), key=lambda s: (D0[s], s))
     W(pg, F_INTEL, line(T0, 'Scout Alt', f'{SYSNAME[near[0]]} {HOST[0]} {HOST[1]} {HOST[2]} sabre muninn loki +12 camp on gate bubble')
       + line(T0 + 1, 'Gate Watcher', f'{SYSNAME[near[1]]} {HOST[0]} hurricane +3')); tick(pg, 3200)
@@ -207,6 +207,7 @@ def layout_cases(b, html, out, errs, parts=('layout', 'look', 'filters', 'bar', 
             ctx, pg = start(b, html, w, errs)
             # 058 (Q14, the owner: "Second line"): an Only filter adds the legend's second line, so the column grows by it; Near You's panel takes
             # its height from the map box (052), so it never moves: the column for each colour and the view, Near You's panel for every filter
+            pg.evaluate("itNearToggle(true)"); pg.click('#intelPanel [data-it-lg]')   # 143: the legend behind its button
             r = pg.evaluate("""() => { const hs = [], ny = [], s = itMapSt(), H = () => Math.round(document.querySelector('#intelPanel #itNearCol').getBoundingClientRect().height * 10) / 10;
               for(const f of ['sec', 'jumps', 'region', 'paths']){ for(const k of IT_MAP_ONLY) s.only[k] = false; s.colour = f === 'paths' ? 'sec' : f; s.view = f === 'paths' ? 'paths' : 'map'; itMapRefresh(true); itMapLegend(); hs.push(Math.round(document.querySelector('#intelPanel .it-mapwrap').getBoundingClientRect().height * 10) / 10); ny.push(H()); }
               s.view = 'map'; for(const f of ['reports', 'kills', 'wh']){ for(const k of IT_MAP_ONLY) s.only[k] = k === f; itMapRefresh(true); itMapLegend(); ny.push(H()); }
@@ -218,7 +219,7 @@ def layout_cases(b, html, out, errs, parts=('layout', 'look', 'filters', 'bar', 
             ctx.close()
     if 'phone' in parts:
         ctx, pg = start(b, html, 390, errs, h=844, touch=True)
-        ph = pg.evaluate("""() => { const c = itm.box.querySelector('.it-map-fcur'), r = c.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), getComputedStyle(itm.box.querySelector('.it-map-fbtns')).display]; }""")
+        ph = pg.evaluate("""() => { const c = itm.box.querySelector('.it-map-fcur'), r = c.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), itMapFbShown() ? 'shown' : 'none']; }""")
         if ph != [44, 44, 'none']: out.append(f'390 px: one 44 px button, the row hidden {ph}')
         pg.tap('#intelPanel .it-map-fcur'); pg.wait_for_timeout(150)
         op = pg.evaluate("() => [itm.box.querySelector('.it-map-fb').classList.contains('open'), [...itm.box.querySelectorAll('[data-im-f]')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })]")
@@ -242,13 +243,14 @@ MUTANTS = [
     ('your region\'s name grey', "c.fillStyle = rg === mine ? '#ffffff' : '#8f9ba5';", "c.fillStyle = '#8f9ba5';", ('look',)),
     ('a long legend allowed to wrap', [(".it-map-leg .it-map-fl{flex:1 0 100%; display:flex; align-items:center; gap:6px; height:16px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;}",
      ".it-map-leg .it-map-fl{flex:1 0 100%; display:flex; flex-wrap:wrap; align-items:center; gap:6px;}"), ("10+ · grey: no gate route`", "10+ · grey: no gate route to you, by any stargate from where you are now in New Eden, whatever the route, the region, the security status, the jump bridges or the wormholes you may know about, and whatever the map's reach is set to under Map: within`")], ('near',)),
-    ('Escape not closing the phone\'s row', "if(e.key === 'Escape' && itm.el.querySelector('.it-map-fb.open'))", "if(e.key === 'Esc' && itm.el.querySelector('.it-map-fb.open'))", ('phone',)),
+    ('Escape not closing the phone\'s row', "if(e.key === 'Escape' && itMapFbShown())", "if(e.key === 'Esc' && itMapFbShown())", ('phone',)),
 ]
 
 with sync_playwright() as p:
     b = p.chromium.launch()
     errs = []
     out = []; layout_cases(b, HTML, out, errs)
+    for o in out: check(False, o)
     check(not out, "the map like EVE's 2D map: the whole galaxy at CCP's places, one scale, 12 px apart in the reach, opening on you; zoom stages, dotted gates between regions, region names; the fifteen filters and their column; routes past the reach; Near You beside it unmoved by the filters at 905-1200 px; the phone's one button" + ''.join(f'\n      {o}' for o in out))
     tmp = tempfile.mkdtemp(prefix='maplook_mut_')
     for name_, a_, *rest in MUTANTS:
