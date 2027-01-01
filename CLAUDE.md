@@ -1041,7 +1041,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   shared by the tabs). `evsHole` names every field needed; most of a list failing is WH-10, no answer WH-09, the last copy stays. Routes take them from
   `whRtGraph` (`evsRtHoles`: the switch, the ship, an hour left; yours wins); **`whRtGraph(true)` is your chain alone** (stranded, one Home). With the switch on Intel's
   map routes by `whWay` in k-space too (`itWayOn`); its jump counts, alerts and Near You never do. A link of theirs has `es` (the entry): read its ends, life and
-  size through `whEnd` / `whLifeOf`, never save it. The T on a card (v2027.01.01.1, `evsHubs`, lilac Thera, gold Turnur, right of the padlock) is drawn from the list only, never saved or shared.
+  size through `whEnd` / `whLifeOf`, never save it. The T on a card (v2027.01.01.1, `evsHubs`, lilac Thera, gold Turnur, right of the padlock) is drawn from the list only, never saved or shared. Adding a
+  system asks for the list, so a page check that adds one aborts `api.eve-scout.com` (the shared route helpers do).
   **Its map is in front of the map in front:** `evs.front`, with that map in `evs.base` and `sh.front` unchanged, so it stays connected. "Your chain" is
   `evsChain()`, never `whS.st`; anything that records, or takes what a server sent, goes through `evsOnBase`; the five saves ask `shHeld()` first (an edit is put
   back). A new button that edits the map says no there (`EVS_NO`, `EVS_RO`). `tvWhFront` keeps the map behind it, `tvScoutUse.front` this one.

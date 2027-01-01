@@ -48,6 +48,7 @@ with sync_playwright() as p:
         c.on('page', lambda pg: pg.on('pageerror', lambda e: errs.append(str(e)[:300]) if html is PAGE else None))
         if init: c.add_init_script(init)
         c.add_init_script(FS); c.add_init_script(EXTRA); route(c)
+        c.route('https://api.eve-scout.com/**', lambda r: r.abort())
         c.route(re.compile(r'https://login\.eveonline\.com/.*'), sso)
         c.route(re.compile(r'^http://localhost:8000/.*'), lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html) if urllib.parse.urlsplit(r.request.url).path == '/' else r.fulfill(status=404, body=''))
         return c

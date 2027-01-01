@@ -191,6 +191,7 @@ def page(b, char=A, w=1440, h=1000, touch=False, store=None, errs=None, url='htt
     ctx.add_init_script(FS)
     if store: ctx.add_init_script("(s) => { if(!sessionStorage.getItem('__seeded')){ sessionStorage.setItem('__seeded', '1'); for(const [k, v] of Object.entries(s)) localStorage.setItem(k, v); } }".replace('(s) =>', '((s) =>') + ')(' + json.dumps(store) + ')')
     ctx.route(re.compile(r'^http://localhost:8000/.*'), serve)
+    ctx.route('https://api.eve-scout.com/**', lambda r: r.abort())   # never the live list
     ctx.route(HOST_RX, on_http)
     ctx.route_web_socket(WSS_RX, on_ws)
     ctx.route(re.compile(r'^https://esi\.evetech\.net/.*'), esi)

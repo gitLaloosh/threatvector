@@ -134,6 +134,7 @@ def esi(route):
         return route.fulfill(status=200, content_type='application/json', body=json.dumps({'players': 1, 'server_version': STATUS['v'], 'start_time': '2026-10-27T11:00:00Z'}))
     return M.esi(route)
 def route(ctx):
+    ctx.route('https://api.eve-scout.com/**', lambda r: r.abort())   # a system added asks EVE-Scout for its list: never the live one
     ctx.route(re.compile(r'https://esi\.evetech\.net/.*'), esi)
     ctx.route(re.compile(r'https://zkillboard\.com/.*'), M.zkb)
     ctx.route(re.compile(r'https://(images\.evetech\.net|fonts\.).*'), lambda r: r.fulfill(status=404, body=''))

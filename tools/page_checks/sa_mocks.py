@@ -422,6 +422,7 @@ def zkb(route):
     if m and int(m.group(2)) in HIST: return stubs(HIST[int(m.group(2))][m.group(1)])
     return route.fulfill(status=200, content_type='application/json', headers=cors, body='[]')
 def route(ctx):
+    ctx.route('https://api.eve-scout.com/**', lambda r: r.abort())   # a system added asks EVE-Scout for its list: never the live one
     ctx.route(re.compile(r'https://esi\.evetech\.net/.*'), esi)
     ctx.route(re.compile(r'https://zkillboard\.com/.*'), zkb)
     ctx.route(re.compile(r'https://(images\.evetech\.net|fonts\.).*'), lambda r: r.fulfill(status=404, body=''))
