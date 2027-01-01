@@ -1,0 +1,164 @@
+@media (min-width:0){
+  body{padding-top:0 !important; padding-bottom:0 !important;} .wrap{max-width:none !important; display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:22px; align-items:center;}
+  .wrap > *{grid-column:1/-1;} .wrap > header.hero{grid-column:1; margin:0 !important; padding:0 !important; border:0 !important; min-height:0;} .wrap > .tabs{grid-column:2; grid-row:1; margin:0 !important; border:0 !important; align-items:center !important; flex-wrap:nowrap !important; min-height:64px;}
+  .wrap > .sys-strip{grid-row:2;} header.hero > p, header.hero .hero-sweep, header.hero::before, header.hero::after{display:none !important;} .hero-title-row{margin:0 !important;} header.hero h1{font-size:19px !important; margin:0 !important; white-space:nowrap;} header.hero .hero-logo{width:30px !important; height:30px !important;}
+  .tabs .tab-btn{white-space:nowrap; align-self:stretch; margin:0 !important;} .tabs .bg-wrap{position:relative; top:auto; right:auto; left:auto; margin-left:auto; flex:none; width:auto;} .tabs #myShipBar{margin-left:12px !important; flex:none; padding:0 !important;}
+  .tabs .hero-refresh{width:26px; height:26px; min-height:26px;} .bg-pop{right:0; top:34px;}
+  .wrap > .tab-panel:not(#tabIntel):not(#tabWh), .wrap > .site-foot{width:100%; max-width:1440px; margin-left:auto !important; margin-right:auto !important; box-sizing:border-box;}
+}
+body.hd2{ .tabs .build-tag, .tabs .hero-refresh{display:none;} .tabs button.bg-gauge .ly-lb{display:none;} .tabs .tab-btn{padding-left:7px !important; padding-right:7px !important;} .wrap{column-gap:12px;} }
+.pf-lamp.ly-sw[hidden]{display:none;} .pf[data-sw="power"] .pf-intel, .pf[data-sw="rocker"] .pf-intel{border-top-right-radius:0; border-bottom-right-radius:0;} button.pf-lamp.ly-sw{margin-left:-3px; flex:none; border-top-left-radius:0; border-bottom-left-radius:0;}
+.pf[data-sw="rocker"] .ly-sw{width:46px; padding:3px; flex-direction:column; gap:2px;} .ly-sw .r{flex:1; display:flex; align-items:center; justify-content:center; border-radius:2px; font:700 9.5px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--pf-dark);} .pf[data-on2="1"] .ly-sw .r.on{color:var(--pf-ink); background:color-mix(in srgb, var(--cyan) 28%, var(--pf-lamp)); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--cyan) 45%, var(--pf-rim)); text-shadow:0 0 6px var(--cyan);} .pf[data-on2="0"] .ly-sw .r.of{color:var(--text); background:color-mix(in srgb, var(--text) 12%, var(--pf-lamp)); box-shadow:inset 0 0 0 1px var(--pf-rim);}
+.pf[data-sw="lamp"][data-on2="0"] .pf-intel .pf-v{color:var(--pf-ink);}
+@media (min-width:0){
+  #intelPanel, #tabWh > section.panel, #whPanel{padding:0 !important; border:0 !important; background:none !important; margin:0 0 12px !important; box-shadow:none !important;} #intelPanel::before, #intelPanel::after, #tabWh > section.panel::before{display:none !important;}
+  #intelPanel .it-card{padding:0 !important; border:0 !important; margin:0 !important; background:none; position:relative;}
+  #intelPanel .it-head{position:absolute; top:8px; right:8px; z-index:6; margin:0; padding:0; border:0; width:auto;} #intelPanel .it-head h2, #intelPanel #intelSwLabel{display:none;} #intelPanel .it-head .it-sw{gap:4px;}
+  #intelPanel .it-head .it-gear, #intelPanel .it-head summary.info-btn{width:30px !important; height:30px !important; min-height:30px !important; box-sizing:border-box; border-radius:4px !important; border:1px solid var(--line) !important; background:rgba(18,23,28,.9) !important;}
+  #intelPanel .it-card > .it-sub, #intelPanel .it-card > .it-warn, #intelPanel .it-mapcol > .it-h, #intelPanel .it-map-rs, #intelPanel .it-card > .it-ex{display:none !important;} #intelPanel .it-top{margin:0;} #intelPanel .it-pop{top:46px; right:8px;}
+  #intelPanel .it-map-zoom{right:80px;} #intelPanel .it-map-box button.it-map-clr{right:224px !important;}
+  #intelPanel .it-map-rail{left:8px; right:auto; top:46px;} #intelPanel .it-map-fb{left:44px; top:46px;} #intelPanel .it-map-box:not(.ly-fo) .it-map-fb{display:none;} #intelPanel .it-nearcol{left:44px; right:auto; top:46px; height:calc(var(--it-mh, 520px) - 54px);}
+  #intelPanel .it-map-rail .fv-b{position:static;} #intelPanel .fv-pop{left:44px !important; right:auto !important; top:46px !important;}
+  .it-map-leg.ly-leg, .ly-wleg{position:absolute; left:8px; bottom:46px; z-index:6; width:min(460px, calc(100% - 16px)); box-sizing:border-box; margin:0; padding:10px 12px; background:var(--panel); border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.5);} .ly-leg:not(.on), .ly-wleg:not(.on){display:none !important;}
+  button.ly-lb2{position:absolute; left:8px; bottom:8px; z-index:5; width:30px; height:30px; min-height:30px; padding:0; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:4px; background:rgba(18,23,28,.9); color:var(--text);} button.ly-lb2[aria-expanded="true"]{background:var(--tag-on); color:var(--heading);}
+}
+.ly-pill{display:inline-flex; align-items:center; gap:8px; height:32px; min-height:32px; padding:0 11px; border:1px solid var(--line); border-radius:6px; background:rgba(18,23,28,.9); color:var(--text); font:600 12.5px var(--sans); cursor:pointer; pointer-events:auto; white-space:nowrap;} .ly-pill:hover, .ly-pill[aria-expanded="true"]{border-color:var(--cyan);} .ly-pill i{width:8px; height:8px; border-radius:50%; background:var(--it-clear, #3fb950);} .ly-pill.off i{background:transparent; border:2px solid var(--text-dim); width:6px; height:6px;} .ly-pill .d{color:var(--text-dim); font-weight:400;} .ly-pill.off{color:var(--text-dim);}
+.it-map-box > .ly-st{position:absolute; left:230px; top:8px; z-index:4;}
+.ly-st{display:inline-flex; gap:6px; pointer-events:auto;} .ly-on{height:32px; min-height:32px; padding:0 12px; border:1px solid var(--accent-edge); border-radius:6px; background:rgba(18,23,28,.9); color:var(--cyan); font:700 12.5px var(--sans);}
+body[data-ly-bar="bottom"] .it-map-box > .ly-st{left:46px; top:auto; bottom:8px;} body[data-ly-bar="bottom"][data-ly-feed="in"] #intelPanel .it-map-box > .ly-st{bottom:56px; left:8px;} body[data-ly-bar="bottom"] .wh-box > .ly-st{position:absolute; left:46px; bottom:8px; z-index:5;}
+.ly-more{position:absolute; z-index:8; width:320px; padding:12px 14px; box-sizing:border-box; background:var(--panel); border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.5); font:400 12.5px/1.5 var(--sans); color:var(--text);} .ly-more .wh-kv{margin:0;} .ly-more[hidden]{display:none;}
+.ly-tick{display:none;}
+@media (min-width:0){
+  body[data-ly-feed="in"] #intelPanel .it-feedcol{position:absolute; left:46px; right:8px; bottom:8px; z-index:5; max-width:1440px; margin:0; box-sizing:border-box; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line); border-radius:6px; overflow:hidden;}
+  body[data-ly-feed="in"] #intelPanel .it-feedcol.op{height:var(--fh, 340px); box-shadow:0 -8px 24px rgba(0,0,0,.45);} body[data-ly-feed="in"] #intelPanel .it-feedcol > .it-h{display:none;}
+  body[data-ly-feed="in"] #intelPanel .it-feedcol:not(.op) > .it-fbar, body[data-ly-feed="in"] #intelPanel .it-feedcol:not(.op) > #itFeedList, body[data-ly-feed="in"] #intelPanel .it-feedcol:not(.op) > .it-fchips{display:none;}
+  body[data-ly-feed="in"] .ly-tick{display:flex; align-items:center; gap:10px; flex:none; width:100%; min-height:32px; height:32px; padding:0 12px; border:0; border-radius:0; background:transparent; color:var(--text); font:400 12.5px var(--sans); text-align:left; cursor:pointer; white-space:nowrap; overflow:hidden;} .ly-tick:hover{background:var(--panel-2);} .op > .ly-tick{cursor:ns-resize; border-bottom:1px solid var(--line) !important;}
+  .ly-tick b{color:var(--heading);} .ly-tick .d{color:var(--text-dim);} .ly-tick .al{color:var(--amber);} .ly-tick .x{margin-left:auto; display:inline-flex; gap:10px; align-items:center;} .ly-tick .grip{width:36px; height:4px; border-radius:2px; background:var(--line); position:absolute; left:50%; margin-left:-18px; top:3px;} .it-feedcol:not(.op) .grip{display:none;}
+  body[data-ly-feed="in"] #intelPanel .it-feedcol > .it-fbar{flex:none; margin:8px 12px;} body[data-ly-feed="in"] #intelPanel .it-feedcol > #itFeedList{flex:1 1 0; min-height:0; overflow-y:auto; padding:0 12px 8px;}
+  body[data-ly-feed="below"] #intelPanel .it-feedcol{max-width:1440px; margin:10px auto 0;}
+}
+body.hd2{ .tabs button.bg-gauge .bg-seg{font-size:0 !important; padding:0 3px !important; margin:0 !important; border:0 !important; gap:0 !important;} .tabs button.bg-gauge .bg-seg *{font-size:0 !important;} .tabs button.bg-gauge{padding:0 6px;} .tabs .tab-btn{font-size:13px;} .tabs #myShipBar{margin-left:8px !important;} }
+body.hd3{ .hero-brand h1, header.hero h1{font-size:0 !important;} }
+body.hd4{ .tabs .pf-radar, .tabs .pf-sub{display:none;} .tabs .pf-pilot .pf-name{max-width:96px;} .tabs .pf-lamp{padding-left:8px; padding-right:8px; min-width:0;} }
+button.ly-rz{position:absolute; top:4px; right:66px; width:24px; height:24px; min-height:24px; padding:0; display:flex; align-items:center; justify-content:center; border:0; border-radius:4px; background:transparent; color:var(--text-dim); cursor:pointer;} button.ly-rz:hover{background:var(--panel-2); color:var(--heading);} button.ly-rz[hidden]{display:none;}
+/* the logo centred on the title by alignment, not by a nudge made for one title size */
+/* the logo's box and the title share a baseline; the title then goes up by half of what the logo is taller than a capital: centred on the capitals in any font, and the logo alone stays centred in the row. .015em: the TV mark sits that much low in its box */
+.hero-brand{align-items:baseline !important;} header.hero .hero-logo{margin-top:0 !important;} header.hero .hero-brand h1{position:relative; top:calc((1cap - 1.6em) / 2 + .012em);}
+@media (min-width:0){ header.hero .hero-brand{font-size:19px !important;} header.hero .hero-logo{width:1.6em !important; height:1.6em !important;} header.hero .hero-brand h1{line-height:1 !important;} }
+body.hd3{ header.hero .hero-brand h1{position:absolute !important; width:1px; height:1px; overflow:hidden;} }
+.ly-warn{display:flex !important; align-items:center; gap:14px; margin:0 0 8px !important;} .ly-warn[hidden]{display:none !important;} .ly-warn button{margin-left:auto; flex:none; min-height:30px; padding:4px 12px;} @media (min-width:0){ .wrap > .ly-warn{grid-row:auto;} .wrap > .sys-strip{margin-bottom:8px;} }
+/* Intel's states in the label */
+@media (min-width:0){ #intelPanel .it-card > .it-why, #intelPanel .it-card > .it-nofs, #intelPanel .it-lock{display:none !important;} #intelPanel .it-pop{z-index:9; max-height:calc(100vh - 128px); overflow-y:auto; box-sizing:border-box;} }
+.it-feedcol .itx-h, .it-feedcol .itx > button{display:none !important;}
+.ly-pill.warn i{width:auto; height:auto; border:0; border-radius:0; background:none; color:var(--amber); font:700 12px/1 var(--sans); font-style:normal;} .ly-pill.warn i::before{content:'\26A0';} .ly-more .tx{margin:0 0 8px;} .ly-more .tx:last-child{margin:0;}
+.it-feedcol .itx{margin:0 !important; border:0 !important; padding:10px 12px !important; flex:1 1 0; min-height:0; overflow-y:auto;} .it-feedcol:not(.op) .itx{display:none;} #intelPanel .it-card > .itx{display:none;} .ly-tick .ex{padding:1px 6px; border:1px solid var(--amber); border-radius:3px; color:var(--amber); font:700 10px/1.4 var(--mono); letter-spacing:.08em;}
+#intelSwLabel{display:none !important;}
+.ly-st[hidden]{display:none !important;}
+@media (min-width:0){ #intelPanel, #tabWh > section.panel, #whPanel{margin-bottom:0 !important;} .it-map-row{display:none !important;} .wrap{padding-bottom:0 !important;}
+  .wrap > .site-foot.ly-foot{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 24px; max-width:none; margin:10px 0 0 !important; padding:6px 0; border:0; font-size:11px; line-height:1.5; min-height:28px; box-sizing:border-box;} body[data-ly-foot="tall"] .wrap > .site-foot.ly-foot{min-height:64px;} .ly-foot .lk{white-space:nowrap;} }
+@media (min-width:0){ .tabs .pf-fitl .pf-v{max-width:90px;} .tabs .pf-pilot .pf-name, .tabs .pf-pilot .pf-sub{max-width:128px;} }
+body.hd4{ .tabs .pf-fitl .pf-v{max-width:60px;} .tabs .pf-pilot .pf-name{max-width:70px;} .tabs .pf-vw{min-width:13ch;} }
+
+/* ---- the build review's fixes ---- */
+body.hd5{ .tabs .pf-pilot .pf-txt{display:none;} .tabs .pf-pilot{padding:4px;} }
+@media (min-width:0){
+  #intelPanel .it-map-fb{z-index:6;} #intelPanel .it-map-box .it-whp{z-index:8;} #intelPanel .it-nearcol{z-index:6;}
+  body[data-ly-feed="in"] #intelPanel .it-feedcol{left:var(--fl, 46px);}
+  #intelPanel .it-map-leg.ly-leg{z-index:9;}
+  .ly-foot .build-tag{position:static; margin-left:14px;} .ly-foot .hero-refresh{width:22px; height:22px; min-height:22px; margin-left:8px; vertical-align:middle;} .ly-foot .hero-refresh svg{width:13px; height:13px;}
+}
+.ly-st.nb .ly-on{display:none;} .ly-st.nt .ly-pill{padding:0 10px; font-size:0; gap:0;} .ly-st.nt .ly-pill .d{display:none;}
+
+body.hd5 .tabs .pf-vw{min-width:0;} 
+body.hd6{ .tabs .bg-wrap{display:none;} .ly-foot .bg-wrap{position:relative; top:auto; right:auto; display:inline-flex; vertical-align:middle; margin-left:14px;} .ly-foot .bg-pop{top:auto; bottom:30px;} .tabs #myShipBar{margin-left:auto !important;} }
+body.hd7 .tabs .pf-fitl{display:none;}
+@media (min-width:700px) and (max-width:1279px){ .wh-topl .wh-mapb{max-width:180px;} }
+
+/* ---- one design at every width (the owner, 2027-01-01) ---- */
+@media (max-width:1079px){ .ly-foot .lk{white-space:normal !important;} .ly-foot button.bg-gauge{min-height:24px; font-size:10.5px;} }
+/* no room for two side by side: Near You, Filters and the open Feed take turns, each ending above the Feed's bar */
+#intelPanel.ly-tt .it-nearcol{height:calc(var(--it-mh, 520px) - var(--nt, 46px) - 56px) !important;}
+/* the Wormholes toolbar wraps and the name and label go under it */
+@media (max-width:1079px){ #tabWh .wh-ctl{left:8px; flex-wrap:wrap; justify-content:flex-end; pointer-events:none;} #tabWh .wh-ctl > *{pointer-events:auto;} }
+@media (min-width:600px) and (max-width:1079px){ #tabWh .wh-topl{top:var(--wt, 52px); right:8px;} #tabWh .wh-box .wh-rail, #tabWh .wh-pnl{top:calc(var(--wt, 52px) + 38px);} }
+@media (max-width:599px){
+  body{padding-left:6px !important; padding-right:6px !important;}
+  #intelPanel{--nt:112px;} .wrap > .site-foot.ly-foot{font-size:10px !important; line-height:1.4 !important; margin-top:6px !important; padding:4px 0 !important;} .ly-foot .hero-refresh{width:32px !important; height:28px !important; min-height:28px !important;} .ly-foot .build-tag{margin-left:8px;}
+  #intelPanel .it-head .it-gear, #intelPanel .it-head summary.info-btn{width:44px !important; height:44px !important; min-height:44px !important;}
+  #intelPanel .it-map-zoom{right:104px; top:8px;} #intelPanel .it-map-zoom [data-im-z="in"], #intelPanel .it-map-zoom [data-im-z="out"]{display:none;}
+  #intelPanel .it-map-box > .it-rp-search{left:8px; right:8px; top:60px; width:auto;}
+  #intelPanel .it-map-rail{top:112px; left:8px;} #intelPanel .it-map-fb{top:112px; left:60px;} #intelPanel .it-map-fb button.it-map-fcur{display:none !important;} #intelPanel .it-map-box.ly-fo .it-map-fbtns{display:grid !important;}
+  #intelPanel .it-nearcol{left:60px; right:8px; top:112px; width:auto;}
+  #intelPanel .fv-pop{left:60px !important; right:8px !important; top:112px !important;}
+  .it-map-box > .ly-st{left:8px; top:8px;} .ly-pill, .ly-on{height:44px; min-height:44px;}
+  button.ly-lb2{width:44px; height:44px; min-height:44px;} .it-map-leg.ly-leg, .ly-wleg{bottom:58px;} body[data-ly-feed="in"] .ly-tick{height:42px; min-height:42px;} button.ly-rz{top:0; right:60px; width:40px; height:42px;}
+  #intelPanel .it-pop{position:fixed; left:0; right:0; top:auto; bottom:0; width:auto; max-height:85vh;}
+  #tabWh .wh-topl{bottom:60px;}
+}
+
+.ly-tick > svg{flex:none;}
+@media (max-width:599px){ .ly-tick .x .d{display:none;} .ly-tick{gap:7px !important; padding:0 8px !important;} #tabWh .wh-topl{flex-direction:row; flex-wrap:wrap; right:150px;} #tabWh .wh-topl .sh-priv{display:none;} #tabWh .wh-topl .wh-mapb{max-width:160px;} }
+
+/* tabs that don't fit go into the page's own More menu, at any width; at the tightest the tab in front and the arrow */
+.tabs .tm-hide{display:none !important;} .tabs .tab-more{display:inline-flex; align-items:center; gap:4px; position:relative;} .tabs .tab-more[hidden]{display:none !important;} .tabs .tab-btn{flex:none;}
+.tabs{position:relative;} .tab-more-panel{position:absolute; z-index:40; top:58px; left:var(--tml, 0px); min-width:190px; padding:6px; background:var(--panel); border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.5);} .tab-more-panel[hidden]{display:none;} .tm-row{display:flex; align-items:center;}
+.tm-row [data-tm]{flex:1 1 auto; text-align:left; min-height:40px; padding:0 12px; border:0; background:transparent; color:var(--text); font:600 14px var(--sans); border-radius:4px;} .tm-row [data-tm]:hover, .tm-row [data-tm]:focus-visible{background:color-mix(in srgb, var(--cyan) 14%, transparent); color:var(--heading);} .tm-x{min-width:40px; min-height:40px; border:0; background:transparent; color:var(--text-dim);}
+.tab-more[aria-expanded="true"] svg{transform:rotate(180deg);} .tab-more .tm-dot{position:absolute; top:16px; right:-1px; width:7px; height:7px; border-radius:50%; background:var(--amber);} .tab-more .tm-dot[hidden]{display:none;}
+body.tm-one .tab-more{font-size:0 !important; gap:0; padding:0 8px !important; margin-left:-4px !important;}
+@media (max-width:599px){ .tabs{min-height:56px !important;} .wrap{column-gap:8px !important;} .tabs #myShipBar{margin-left:auto !important;} .tm-row [data-tm], .tm-x{min-height:44px;} }
+body.hd8 .tabs .pf-radar{display:none;} body.hd8 .tabs button.pf-intel{padding-right:10px !important; min-width:0;}
+
+@media (max-width:599px){ .wrap > .tabs{display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; min-width:0;} .tabs > *{order:0 !important;} .tabs > #myShipBar{order:9 !important; width:auto !important; flex:none !important;} .tabs .tab-btn{padding:8px 6px !important;} .tabs .pf{gap:3px; padding:3px;} .tabs button.pf-lamp.pf-sw{width:30px;} }
+
+/* the logo as tall as the profile bar (the owner, 2027-01-01), the title centred on it by its capitals */
+header.hero .hero-brand{align-items:center !important; gap:12px !important; font-size:22px !important;} header.hero .hero-logo{height:54px !important; width:76px !important; margin:0 !important; overflow:visible;}
+header.hero .hero-brand h1{top:0 !important; font-size:22px !important; line-height:1 !important; text-box:trim-both cap alphabetic;}
+body.hd3 header.hero .hero-brand{gap:0 !important;}
+@media (max-width:599px){ header.hero .hero-logo{height:44px !important; width:62px !important;} }
+@media (max-width:599px){ .tabs #myShipBar{position:relative; top:2px;} }
+@media (max-width:379px){ header.hero .hero-logo{height:36px !important; width:51px !important;} .tabs .pf{gap:2px;} .tabs button.pf-pilot{padding:4px 2px !important;} }
+
+body.hd9 header.hero .hero-logo{height:36px !important; width:51px !important;} body.hd9 .tabs #profileSw{display:none;} body.hd9 .tabs .pf{gap:2px;} body.hd9 .tabs button.pf-pilot{padding:4px 2px !important;}
+body.hd9 .tabs .tab-btn:not(.tab-more){font-size:12.5px !important; padding:8px 2px !important; letter-spacing:-.1px;} body.hd9 .tabs button.pf-intel{padding-left:6px !important; padding-right:6px !important;} body.hd9 .wrap{column-gap:3px !important;}
+@media (max-width:379px){ body.hd9 .tabs button.pf-pilot .pf-av, body.hd9 .tabs button.pf-pilot .pf-avw{width:30px; height:30px;} body.hd9 .tabs button.pf-eve{width:40px;} }
+
+/* the match count at the top, centred on the map you can see; the sent-to-EVE note under it, in the upper third (the owner, 2027-01-01) */
+.ly-mt{position:absolute; left:var(--mx, 50%); top:var(--my, 8px); transform:translateX(-50%); z-index:5; display:flex; height:32px; border:1px solid color-mix(in srgb, var(--cyan) 50%, var(--line)); border-radius:6px; background:rgba(18,23,28,.95); overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.4);} .ly-mt:has(> button.it-map-mt[hidden]){display:none;}
+#intelPanel .ly-mt > button{position:static !important; flex:none; height:30px; min-height:30px; margin:0; border:0; border-radius:0; background:transparent; color:var(--heading); cursor:pointer;} #intelPanel .ly-mt > button:hover:not(:disabled){background:var(--tag-fill-hover);} #intelPanel .ly-mt > button:focus-visible{outline:2px solid var(--cyan); outline-offset:-2px;}
+#intelPanel .ly-mt > .ar{width:38px; padding:0; display:flex; align-items:center; justify-content:center; color:var(--cyan); background:color-mix(in srgb, var(--cyan) 12%, transparent);} #intelPanel .ly-mt > .ar:first-child{border-right:1px solid var(--line);} #intelPanel .ly-mt > .ar:last-child{border-left:1px solid var(--line);} #intelPanel .ly-mt > .ar:disabled{color:var(--text-faint); background:transparent; cursor:default;}
+#intelPanel .ly-mt > button.it-map-mt{width:190px; padding:0 8px; font:700 12.5px var(--sans); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;} .ly-mt .d{color:var(--text-dim); font-weight:400; margin-left:6px;}
+@media (max-width:599px){ .ly-mt{height:44px;} #intelPanel .ly-mt > button{height:42px; min-height:42px;} #intelPanel .ly-mt > .ar{width:46px;} #intelPanel .ly-mt > button.it-map-mt{width:160px;} }
+#intelPanel .it-map-box > .it-rp-note, #tabWh .wh-box > .it-rp-note{left:var(--mx, 50%) !important; right:auto !important; top:var(--ny, 110px); bottom:auto !important; transform:translateX(-50%); width:max-content; max-width:min(560px, var(--mw, 100%)) !important; box-sizing:border-box; z-index:7;}
+@media (max-width:599px){ body.hd9 .tabs .pf-intel .pf-v{font-size:10px; letter-spacing:0;} body.hd9 .tabs .pf-vw{min-width:0 !important;} }
+
+/* ---- every tab in the same frame as the maps, the footer always at the window's foot (the owner, 2027-01-01) ---- */
+.wrap{min-height:100vh; grid-template-rows:auto auto auto 1fr auto !important; align-content:stretch; box-sizing:border-box;}
+.wrap > header.hero, .wrap > .tabs{grid-row:1 !important;} .wrap > #sysStrip{grid-row:2 !important;} .wrap > .ly-warn{grid-row:3 !important;} .wrap > .tab-panel{grid-row:4; align-self:stretch;} .wrap > .site-foot.ly-foot{grid-row:5; align-self:end;}
+.wrap > .tab-panel:not(#tabIntel):not(#tabWh){max-width:none !important; margin:0 !important; min-width:0;}
+.wrap > .tab-panel:not(#tabIntel):not(#tabWh):not([style*="none"]){display:flex !important; flex-direction:column;}
+.wrap > .tab-panel:not(#tabIntel):not(#tabWh) > section.panel{flex:1 0 auto; margin:0 !important; border-radius:6px; box-sizing:border-box; width:100%;}
+body[data-ly-w="mid"] .wrap > .tab-panel:not(#tabIntel):not(#tabWh) > section.panel{padding-left:max(20px, calc((100% - 1400px) / 2)) !important; padding-right:max(20px, calc((100% - 1400px) / 2)) !important;}
+/* the logo as tall as the buttons in the bar, with their margin */
+header.hero .hero-logo{height:44px !important; width:62px !important;}
+@media (max-width:599px){ header.hero .hero-logo{height:40px !important; width:56px !important;} }
+
+/* ---- the sent-to-EVE note as an announcement (the owner, 2027-01-01): a plate between two orbit arcs, the route as a line of stars ---- */
+.it-map-box > .it-rp-note.pl, #tabWh .wh-box > .it-rp-note.pl{--pc:var(--cyan); display:block; width:min(440px, calc(var(--mw, 440px) - 8px)) !important; max-width:none !important; height:auto; padding:13px 62px 12px; border:0 !important; border-radius:0; text-align:center; color:var(--text); background:linear-gradient(90deg, transparent, rgba(6,10,13,.94) 16%, rgba(6,10,13,.94) 84%, transparent) !important; isolation:isolate;}
+.it-rp-note.pl[hidden]{display:none !important;} .it-rp-note.pl.warn{--pc:var(--amber);}
+.it-rp-note.pl::before{content:''; position:absolute; z-index:-1; inset:0 12%; background:radial-gradient(60% 120% at 50% 0%, color-mix(in srgb, var(--pc) 22%, transparent), transparent 70%);}
+.it-rp-note.pl::after{content:''; position:absolute; z-index:-1; left:12%; right:12%; top:0; bottom:0; border-top:1px solid; border-bottom:1px solid; border-image:linear-gradient(90deg, transparent, var(--pc) 30%, var(--pc) 70%, transparent) 1; opacity:.55;}
+.pl-arc{position:absolute; top:50%; width:46px; height:88px; margin-top:-44px; color:var(--pc); overflow:visible; filter:drop-shadow(0 0 5px color-mix(in srgb, var(--pc) 60%, transparent));} .pl-arc.l{left:4px;} .pl-arc.r{right:4px; transform:scaleX(-1);}
+.pl-t{font:700 15px/1.2 var(--mono); letter-spacing:.22em; margin-right:-.22em; text-transform:uppercase; color:var(--heading); text-shadow:0 0 12px color-mix(in srgb, var(--pc) 70%, transparent);}
+.pl-s{margin-top:4px; font:600 15px/1.3 var(--sans); color:var(--pc); letter-spacing:.04em;} .pl-d{margin-top:3px; font:400 12px/1.35 var(--sans); color:var(--text-dim);} .pl-b{margin-top:8px;} .pl-b button{min-height:30px; padding:4px 14px;}
+.pl-r{display:block; width:220px; max-width:100%; height:14px; margin:6px auto 0; overflow:visible;}
+.it-rp-note.pl button.x-close{right:58px !important; top:6px !important; width:24px; height:24px; min-height:24px; opacity:.5; z-index:1;} .it-rp-note.pl:hover button.x-close, .it-rp-note.pl button.x-close:focus-visible{opacity:1;}
+@media (max-width:599px){ .it-map-box > .it-rp-note.pl, #tabWh .wh-box > .it-rp-note.pl{padding:12px 44px 10px;} .pl-t{font-size:12.5px; letter-spacing:.14em; margin-right:-.14em;} .pl-arc{width:36px;} .it-rp-note.pl button.x-close{width:40px; height:40px; right:0 !important; top:0 !important;} }
+@keyframes plIn{from{opacity:0; transform:translateX(-50%) scaleX(.55);} to{opacity:1; transform:translateX(-50%) scaleX(1);}} @keyframes plL{from{transform:translateX(70px); opacity:0;} to{transform:none; opacity:1;}} @keyframes plR{from{transform:translateX(-70px) scaleX(-1); opacity:0;} to{transform:scaleX(-1); opacity:1;}} @keyframes plF{from{opacity:0;} to{opacity:1;}} @keyframes plOut{to{opacity:0;}} @keyframes plGo{from{transform:translateX(0); opacity:1;} 90%{opacity:1;} to{transform:translateX(200px); opacity:0;}} @keyframes plStar{from{opacity:0; transform:scale(3);} to{opacity:1; transform:scale(1);}}
+.it-rp-note.pl.go{animation:plIn .35s cubic-bezier(.2,.8,.2,1) both;} .pl.go .pl-arc.l{animation:plL .5s .1s cubic-bezier(.2,.8,.2,1) both;} .pl.go .pl-arc.r{animation:plR .5s .1s cubic-bezier(.2,.8,.2,1) both;} .pl.go .pl-t{animation:plF .35s .3s both;} .pl.go .pl-s, .pl.go .pl-d, .pl.go .pl-b, .pl.go .pl-r{animation:plF .4s .5s both;} .pl.go .pl-go{animation:plGo 1.1s .7s ease-in-out both;} .pl.go .pl-end{transform-box:fill-box; transform-origin:center; animation:plStar .4s 1.7s both;}
+.it-rp-note.pl.bye{animation:plOut .5s both;} .pl-go{opacity:0;}
+@media (prefers-reduced-motion:reduce){ .it-rp-note.pl, .it-rp-note.pl *{animation:none !important;} }
+/* one amber line: the tab in front; a hovered tab gets a faint grey one. Fleet's as low as the rest */
+.tabs .tab-btn:not(.active):hover{border-bottom-color:var(--field-border-hover) !important;}
+.tabs > .tab-fleet:not([hidden]){display:inline-flex; align-self:stretch; align-items:stretch; flex:none;} .tabs > .tab-fleet .tab-x{align-self:center;}
+
+.mk-on > :not(.mk-snap){display:none !important;} .tab-panel:not(.mk-on) > .mk-snap{display:none !important;}

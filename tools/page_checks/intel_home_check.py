@@ -51,7 +51,7 @@ def start(b, html, w, errs, h=1000, touch=False):
     pg = ctx.new_page(); pg.set_default_timeout(8000); pg.goto('file://' + html)
     pg.evaluate("([s]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({channels: ['region.intel'], me: 95000001, range: 3, nearRange: 15, mapReach: 15, sound: false, notify: false, forget: 15, hideFriendly: true})); }", [SIDE])
     pg.reload(); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
     pg.evaluate("() => document.querySelector('#intelPanel .it-map-box').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(200)
     return ctx, pg
 

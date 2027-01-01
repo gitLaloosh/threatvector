@@ -71,7 +71,7 @@ def start(b, html, w, errs, h=1000, touch=False):
     # a saved setting from before 041: no bridges, no bridgesOn
     pg.evaluate("([s]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: true, channels: ['region.intel'], me: 95000001, range: 3, nearRange: 15, mapReach: 15, sound: false, notify: false, forget: 15, hideFriendly: true})); }", [SIDE])
     pg.reload(); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
     W(pg, F_INTEL, line(T0, 'Scout Alt', f'{nm(FAR)} 2 red') + line(T0 + 1, 'Scout Alt', f'{nm(at(2, 1))} 3 red'))
     tick(pg, 3200)
     pg.evaluate("() => document.querySelector('#intelPanel .it-map-box').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(200)

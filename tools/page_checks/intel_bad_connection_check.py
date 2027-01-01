@@ -248,7 +248,7 @@ def part2():
         ctx.add_init_script(ns['FS']); ctx.add_init_script(STALL); ns['route'](ctx); ctx.route(re.compile(r'https://(esi\.evetech\.net|r2z2\.zkillboard\.com)/.*'), any_req)
         net.update(mode='ok', status=0, held=[]); pg = ctx.new_page(); f = 'file://' + put(text); pg.goto(f)
         pg.evaluate("(s) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({channels: ['region.intel'], me: 95000001, range: 3, killRange: 3, sound: false, notify: false, forget: 15, hideFriendly: true})); }", ns['SIDE'])
-        pg.reload(); pg.wait_for_timeout(400); ns['setup_logs'](pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); ns['it_folder'](pg); pg.wait_for_timeout(300); pg.click('#intelSwLabel')
+        pg.reload(); pg.wait_for_timeout(400); ns['setup_logs'](pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); ns['it_folder'](pg); pg.wait_for_timeout(300); pg.click('#intelSw')
         pg.wait_for_function("() => it.on && it.names && !it.busy && it.feed.length > 0", timeout=30000); pg.wait_for_timeout(500); return ctx, pg
     import time
     AGE = "() => { const r = [...document.querySelectorAll('#itFeedList .it-fd')].find(x => x.textContent.includes('Kirra Longtail')); return r ? r.textContent.match(/\\d+ ?(s|min)( \\d+ ?s)?/g).join('|') : ''; }"

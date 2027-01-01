@@ -96,7 +96,7 @@ with sync_playwright() as p:
     def prof(pg): pg.evaluate("() => { openProfile('eve'); renderSidePanel(); }"); pg.wait_for_timeout(150)   # 032: the switch is on the profile's EVE tab
     def remove(pg, id_=MAIN):   # 097: the trash button on the character's row, then Remove and revoke (Log out is gone)
         pg.evaluate("() => openProfile('eve')"); pg.wait_for_timeout(120); pg.click(f'#eveTab [data-chc="rm"][data-id="{id_}"]'); pg.wait_for_timeout(100); pg.click('#eveTab [data-chc="yes"]'); pg.wait_for_timeout(500)
-    def intel_on(pg): pg.click('#intelSwLabel'); pg.wait_for_function("it.on", timeout=8000); pg.wait_for_timeout(300)
+    def intel_on(pg): pg.click('#intelSw'); pg.wait_for_function("it.on", timeout=8000); pg.wait_for_timeout(300)
     def hide(pg, h):
         pg.evaluate("(h) => { Object.defineProperty(document, 'hidden', {value: h, configurable: true}); Object.defineProperty(document, 'visibilityState', {value: h ? 'hidden' : 'visible', configurable: true}); document.dispatchEvent(new Event('visibilitychange')); }", h)
     sto = lambda pg: pg.evaluate(STO)
@@ -201,7 +201,7 @@ with sync_playwright() as p:
     check(pg.evaluate("() => it.me && Number(it.me.id)") == MAIN and 'Your character is logged off in EVE.' in s['notes'], f"054: the switch on, another character picked: You follows the login, so the line shows for it ({s['notes'][:60]!r})")
     pg.evaluate("() => itGlToggle({checked: false})"); pg.wait_for_timeout(300)
     check('logged off in EVE' not in sto(pg)['notes'] and pg.evaluate("() => it.me && Number(it.me.id)") == ALT, '054: the switch off: the pick is You again, no line')
-    pg.click('#intelSwLabel'); pg.wait_for_timeout(300)
+    pg.click('#intelSw'); pg.wait_for_timeout(300)
     # 390 px: Stop Intel's height
     gear(pg); pg.check(f'[data-it-me="{MAIN}"]'); pg.evaluate("() => { it.pop = false; itRender(true); }"); pg.set_viewport_size({'width': 390, 'height': 900}); intel_on(pg); pg.wait_for_timeout(500)
     hh = pg.evaluate("() => { const x = document.querySelector('#itNotes [data-it-act=\"on-stop\"]'); return x ? x.getBoundingClientRect().height : 0; }"); s = sto(pg)
@@ -232,7 +232,7 @@ with sync_playwright() as p:
     check(toks()[n0:] == ['Bearer madeUpTokenA'], f'then only it asks ({toks()[n0:]})')
     hide(A, True); A.wait_for_timeout(800)
     check(sto(A)['held'], 'hidden while it runs Intel: it keeps asking')
-    hide(A, False); A.click('#intelSwLabel'); A.wait_for_timeout(500)
+    hide(A, False); A.click('#intelSw'); A.wait_for_timeout(500)
     # A leaves for EVE's page: it lets go first, so B takes over at once
     reset(nav=False); A.evaluate("() => { chTrk.held || chTrkTake(false); }"); A.wait_for_timeout(300)
     # let go before the page leaves (a page kept in the browser's cache may keep its lock): noted only when not from pagehide

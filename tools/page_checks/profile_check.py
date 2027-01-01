@@ -65,8 +65,8 @@ def check(ok, msg):
 
 LAMPS = {'eve': 'profileEve', 'pilot': 'profileBtn', 'fit': 'profileFitL', 'intel': 'intelNear'}
 HEAD = """() => { const h = document.querySelector('#intelPanel .it-head'), R = (s) => h.querySelector(s).getBoundingClientRect();
-  const t = R('h2'), w = R('#intelSwLabel'), g = R('.it-gear'), i = R('.info-btn'), hr = h.getBoundingClientRect();
-  return [Math.round(t.right), Math.round(w.left), Math.round(g.left), Math.round(i.left), Math.round(i.right), Math.round(hr.right), Math.round(hr.width)]; }"""
+  const t = R('h2'), g = R('.it-gear'), i = R('.info-btn'), hr = h.getBoundingClientRect();
+  return [Math.round(t.right), Math.round(g.left), Math.round(i.left), Math.round(i.right), Math.round(hr.right), Math.round(hr.width)]; }"""
 LAMP = """() => { const b = document.querySelector('#intelNear'), sw = getComputedStyle(b.querySelector('.pf-radar .sw'));
   return {s: document.querySelector('#profile').dataset.s, t: b.querySelector('.pf-vw').textContent, n: b.querySelector('.pf-vn').textContent, title: b.title,
     bg: getComputedStyle(b).backgroundImage, sweep: sw.animationName, pulse: getComputedStyle(document.querySelector('#profile'), '::before').animationName,

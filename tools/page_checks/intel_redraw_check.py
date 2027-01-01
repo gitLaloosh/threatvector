@@ -85,7 +85,7 @@ _tail = r'''
     ring = [a for a in an0 if a['name'] == 'pfring']
     bad0 = [a for a in an0 if (a['iter'] in (None, float('inf')) or str(a['iter']) == 'Infinity') and set(a['props']) - {'opacity', 'transform'}]
     check(ring and ring[0]['props'] == ['opacity'] and not bad0, f'Intel on, a hostile in your system: the profile\'s ring pulses by opacity; no endless animation on anything else {ring} {bad0}')
-    pg.click('#intelSwLabel'); tick(pg, 800)
+    pg.click('#intelSw'); tick(pg, 800)
     an = pg.evaluate(AN)
     sweep = [a for a in an if a['name'] == 'sweep']
     endless = [a for a in an if a['iter'] in (None, float('inf')) or str(a['iter']) == 'Infinity']

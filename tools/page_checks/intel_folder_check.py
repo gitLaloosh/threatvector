@@ -135,7 +135,7 @@ with sync_playwright() as p:
     d0 = pg.evaluate("window.__draws"); pg.wait_for_timeout(16500); d1 = pg.evaluate("[window.__draws, window.__builds]")
     check(d1 == [d0, 0], f'nothing new: the look-again neither redraws nor rebuilds the card ({d0} -> {d1})')
     # ---- Intel on, the permission taken back ----
-    pg.click('#intelSwLabel'); pg.wait_for_timeout(2600)
+    pg.click('#intelSw'); pg.wait_for_timeout(2600)
     on = pg.evaluate("it.on")
     perm(pg, 'prompt'); pg.evaluate("() => window.dispatchEvent(new Event('focus'))"); pg.wait_for_timeout(600)
     s = pg.evaluate(ST)

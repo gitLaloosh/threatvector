@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vtcLCNe3VhlOsjZWvCtDKvtSgJ9XUUCifBpDiriBkIo='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pKOfh9qLCZihr3dl9D+UDmkejNoJRpblv2JpP9RaBdY='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -130,7 +130,7 @@
     background:var(--bg);
     color:var(--text);
     font-family:var(--sans);
-    padding:32px 20px 80px;
+    padding:0 20px;   /* 143: the header is one row at the top, the footer at the window's foot */
     /* v2026.10.14.17: a long word with no spaces (an unrecognized line in a pasted fit, a ship name typed
        without spaces) breaks at the edge of its box instead of running out of it. On a phone one such word
        made the browser zoom the whole page out to ~980px. break-word, not anywhere: it leaves min-content
@@ -140,22 +140,13 @@
   /* v2026.10.14.15 (layout Phase 1, EVE Workbench-style): wider page so a fit's results can sit in three
      columns on a desktop (how to beat it | the fit | stats); phones get one column (see .fit-layout and the
      @media rules at the end of this stylesheet). Was 980px. */
-  .wrap{max-width:1440px;margin:0 auto;}
+  /* build queue 143 (roadmap/map-tabs-layout-plan.md section 2a; mockup Claude outputs/map_tabs_mockup.html): one frame on every tab, at every width:
+     the header in one row, the strips, the tab in front down to the footer, the footer at the window's foot (at the page's end when the tab is taller) */
+  .wrap{min-height:100vh; min-height:100dvh; box-sizing:border-box; display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:auto auto auto 1fr auto; column-gap:22px; align-items:center;}
+  .wrap > *{grid-column:1/-1;}
+  .wrap > header.hero{grid-column:1; grid-row:1;} .wrap > .tabs{grid-column:2; grid-row:1;}
+  .wrap > .tab-panel{grid-row:4; align-self:stretch; min-width:0;} .wrap > .site-foot{grid-row:5; align-self:end;}
 
-  header.hero{
-    position:relative;
-    padding:28px 0 24px;
-    border-bottom:1px solid var(--line);
-    margin-bottom:28px;
-    overflow:hidden;
-  }
-  header.hero .scanline{
-    position:absolute; left:0; right:0; height:1px;
-    background:linear-gradient(90deg, transparent, var(--amber), transparent);
-    top:0;
-    animation:sweep 5s linear 3 both;   /* v2026.11.01.4: three passes when the page opens, then still (an endless one kept the page drawing every frame) */
-    opacity:0.7;
-  }
   /* Version tag (2026-10-13, the owner).
      Format: YYYY.MM.DD.N -- N is a same-day sequence number, starting at 1
      each new calendar date (so same-day fixes stay disambiguable, which
@@ -166,32 +157,15 @@
      execution -- bump this literal string by hand on every future delivery
      that changes index.html, per this convention.  */
   .build-tag{
-    position:absolute; top:10px; right:0;
     font-family:var(--mono); font-size:10.5px; color:var(--text-dim);
     letter-spacing:0.3px; cursor:default;
   }
-  @keyframes sweep{
-    0%{transform:translateY(0); opacity:0;}
-    10%{opacity:0.8;}
-    90%{opacity:0.8;}
-    100%{transform:translateY(140px); opacity:0;}
-  }
   /* Tier 1 — page title */
-  header.hero h1{
-    font-size:26px;
-    font-weight:600;
-    letter-spacing:0.3px;
-    margin:0 0 6px;
-    color:var(--heading);
-  }
-  /* v2026.10.14.63: the name's row holds the refresh icon at its right; the icon's status shows where the version tag is */
-  .hero-title-row{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 6px;}
-  .hero-title-row h1{margin:0;}
-  /* v2026.11.07.4 (build queue 022): the logo left of the title, sized and offset in em of the title, so the top of the logo's T meets the
-     top of the title's T at every width (the owner);
-     colours are the page's tokens; no tile (the owner, 2026-11-07): the halo and the dot's ring are the background */
-  .hero-brand{display:flex; align-items:flex-start; gap:0.42em; min-width:0; font-size:26px;}
-  .hero-logo{flex:none; width:1.6em; height:1.6em; display:block; margin-top:var(--logo-nudge, -0.19em);}
+  header.hero h1{margin:0; font-size:22px; line-height:1; font-weight:600; letter-spacing:0.3px; white-space:nowrap; color:var(--heading); text-box:trim-both cap alphabetic;}
+  /* the logo as tall as the profile bar's buttons, level with them (143, the owner), the title centred on it by its capitals; its viewBox is the drawing without the
+     empty room round it. Colours are the page's tokens; no tile (v2026.11.07.4, the owner): the halo and the dot's ring are the background */
+  .hero-brand{display:flex; align-items:center; gap:12px;}
+  .hero-logo{flex:none; width:62px; height:44px; display:block; overflow:visible;}
   .hero-logo .lg-orbit{fill:none; stroke:var(--cyan); stroke-width:3.2;}
   .hero-logo .lg-halo{fill:var(--bg); stroke:var(--bg); stroke-width:7; stroke-linejoin:round;}
   .hero-logo .lg-v, .hero-logo .lg-dot{fill:var(--amber);}
@@ -203,16 +177,12 @@
   button.hero-refresh:hover{border-color:var(--cyan); color:var(--cyan); background:#0f2a31;}
   button.hero-refresh:focus-visible{outline:2px solid var(--cyan); outline-offset:2px;}
   button.hero-refresh svg{display:block;}
-  .hero-status{position:absolute; top:10px; right:0; font-size:11.5px; color:var(--text-dim); white-space:nowrap;}
+  .hero-status{font-size:11.5px; color:var(--text-dim); white-space:nowrap;}
   .hero-status[hidden], .build-tag[hidden]{display:none;}
+  .hero-tools{flex:none; display:inline-flex; align-items:center; gap:12px;} .tabs .hero-tools{margin-left:12px;} .tabs .hero-refresh{width:26px; height:26px; min-height:26px;}
   /* v2026.11.04.4 (build queue 012, roadmap/budget-gauge-plan.md; the mockup the owner approved): the lookup budgets beside the version
-     tag. The header lets the panel out (overflow visible); the opening sweep keeps its own clipped box. Status colours: dim, the
-     clear cyan dot, amber when near, full, paused or stopped (never the Hostile red). */
-  header.hero{overflow:visible;}
-  .hero-sweep{position:absolute; inset:0; overflow:hidden; pointer-events:none;}
-  .bg-wrap{position:absolute; top:2px; right:0; display:flex; align-items:center; gap:12px; z-index:20;}
-  .bg-wrap .build-tag, .bg-wrap .hero-status{position:static;}
-  .bg-wrap .hero-status{flex:0 1 auto; min-width:0; white-space:normal; text-align:right; line-height:1.25;}   /* Refresh item data's note wraps beside the gauge, never over it */
+     tag. Status colours: dim, the clear cyan dot, amber when near, full, paused or stopped (never the Hostile red). */
+  .bg-wrap{position:relative; flex:none; display:flex; align-items:center; z-index:20;} .tabs .bg-wrap{margin-left:auto;}
   button.bg-gauge{flex:none;}
   button.bg-gauge{display:inline-flex; align-items:center; min-height:24px; padding:0 10px; border:1px solid var(--line); border-radius:4px; background:transparent;
     font:500 11px var(--mono); letter-spacing:0; color:var(--text-dim); cursor:pointer; white-space:nowrap;}
@@ -255,33 +225,13 @@
   .it-why.ok{border-left-color:var(--cyan);}
   .bg-note{margin-top:6px; padding:7px 9px; border-left:2px solid var(--amber); background:color-mix(in srgb, var(--amber) 7%, transparent); font-size:12px;}
   @media (max-width: 599px){
-    .bg-wrap{top:0; left:0; justify-content:space-between;}
-    button.bg-gauge{min-height:44px; padding:0 7px; font-size:10px;}
     .bg-dot{margin-right:4px;} .bg-seg + .bg-seg::before{margin:0 5px;}
-    .bg-wrap .build-tag{font-size:9.5px;}
-    .bg-pop{left:0; right:0; width:auto; max-width:none;}
+    .site-foot .bg-pop{position:fixed; left:6px; right:6px; bottom:44px; width:auto; max-width:none;}
   }
   @media (max-width: 479px){ .bg-lg{display:none;} .bg-sh{display:inline;} }
   @media (max-width: 379px){ .bg-xw{display:none;} }
-  @media (max-width: 599px){
-    button.hero-refresh{width:44px; height:44px;}
-    .hero-title-row{gap:8px;}
-    header.hero .hero-title-row h1{font-size:clamp(20px, 6.2vw, 26px);}
-    .hero-brand{font-size:clamp(20px, 6.2vw, 26px); gap:0.32em; --logo-nudge:-0.16em;}   /* v2026.11.07.4: the logo follows the title's size */   /* the name stays on one line beside the 44 px icon, down to 320 px */
-  }
-  header.hero p{
-    margin:0;
-    color:var(--text-dim);
-    font-size:14px;
-    max-width:560px;
-    line-height:1.5;
-  }
 
-  .tabs{
-    display:flex; gap:4px;
-    border-bottom:1px solid var(--line);
-    margin-bottom:24px;
-  }
+  .tabs{display:flex; flex-wrap:nowrap; align-items:center; gap:4px; min-width:0; min-height:64px; position:relative;}
   .tab-btn{
     background:transparent;
     border:none;
@@ -291,11 +241,15 @@
     font-size:14px;
     font-weight:600;
     padding:10px 4px;
-    margin-right:20px;
+    margin:0;
+    flex:none;
+    align-self:stretch;
+    white-space:nowrap;
     cursor:pointer;
     border-radius:0;
   }
   .tab-btn:hover{background:transparent; color:var(--text);}
+  .tabs .tab-btn:not(.active):hover{border-bottom-color:var(--field-border-hover);}   /* 143: the amber line is only the tab in front's */
   .tab-btn.active{
     color:var(--amber);
     border-bottom-color:var(--amber);
@@ -1061,7 +1015,7 @@
      From 900px up the fit column is sticky, so it stays in view while the stats scroll, and a state
      change can no longer move it (bug list: "Changing a module's state makes the page jump").
      Layout only: no number changes. */
-  header.hero p, section.panel .sub{max-width:860px;}
+  section.panel .sub{max-width:860px;}
   /* v2026.10.14.37: grid-template-columns / -rows / -areas per width are written from FIT_LAYOUT
      (fitLayoutGridCss, <style id="fitLayoutGrid">); the rules here are everything else. */
   /* v2026.11.04.3 (build queue 008, roadmap/game-data-update-plan.md section 3; approved from the mockup): a fit or hull that changed in
@@ -1303,10 +1257,8 @@
      "Use in assessments" switch at the right end of the tab row, on every tab; the chip opens a panel
      (a popover, a sheet from the bottom on a phone). Classes are mys-*: ms-* already means "module state".
      Colours: my ship cyan, the threat amber. Presentation only: no number changes. */
-  .tabs{align-items:flex-end; flex-wrap:wrap;}
-  .mys-bar{margin-left:auto; display:flex; align-items:center; gap:14px; padding-bottom:7px; position:relative;}
+  .mys-bar{flex:none; margin-left:12px; display:flex; align-items:center; position:relative;}
   label.mys-use{display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--text); cursor:pointer; white-space:nowrap;}
-  label.mys-use.is-off{color:var(--text-faint); cursor:default;}   /* faint: disabled control */
   .mys-use-short{display:none;}
   input.mys-sw{appearance:none; -webkit-appearance:none; margin:0; width:36px; height:20px; border-radius:3px; background:#1a2229; border:1px solid #2c3842; position:relative; cursor:pointer; flex:none;}
   input.mys-sw::after{content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:2px; background:var(--text-faint); transition:left 0.12s;}
@@ -1749,7 +1701,6 @@
   .mys-mine-view[hidden], .mys-threat-view[hidden]{display:none;}
   .mys-mine-view .status{margin-top:0;}
   @media (max-width: 599px){
-    .mys-bar{order:-1; width:100%; margin:0 0 4px; padding:0; justify-content:space-between; gap:10px;}
     .mys-use-long{display:none;}
     .mys-use-short{display:inline;}
     label.mys-use{min-height:44px; font-size:13px;}
@@ -1785,11 +1736,9 @@
   }
   /* Phones: less padding around everything so the cards get the width. */
   @media (max-width: 599px){
-    body{padding:14px 10px 60px;}
-    header.hero{padding:52px 0 16px; margin-bottom:18px;}   /* v.60: the longer name runs under the version tag; v2026.11.04.4: the lookup budgets' 44 px row above the name (was 30 px) */
+    body{padding:0 6px;}
     section.panel{padding:14px 12px; margin-bottom:16px;}
     .fit-summary{padding:12px 12px;}
-    .tab-btn{padding-left:8px; padding-right:8px;}
     /* finger-sized state buttons and drone squares */
     button.ms-state{min-height:34px; min-width:84px;}
     button.ds-pip{width:22px; height:22px;}
@@ -2192,7 +2141,7 @@
     button#saGear{width:44px; height:44px;}
   }
   /* v.94: the Fleet tab */
-  .tab-fleet{display:inline-flex; align-items:center;} .tab-fleet[hidden]{display:none;}
+  .tab-fleet{flex:none; align-self:stretch; display:inline-flex; align-items:center;} .tab-fleet[hidden]{display:none;}
   .tab-x{min-height:0; width:24px; height:24px; padding:0; margin-left:-6px; border:none; background:transparent; color:var(--text-dim); font:400 15px var(--sans); border-radius:4px;}
   .tab-x:hover{color:var(--heading); background:var(--panel-2);}
   .fk-panel > .card{margin-top:14px;} .fk-panel > .card:first-child{margin-top:0;}
@@ -2428,19 +2377,8 @@
   .it-whtip{color:var(--it-wh); font-weight:600;} .it-whtip.dr{color:var(--it-wh-drifter);}
   /* v.97 (the owner): the "N near" pill is its own button beside
      the slider, outside its label, and opens the Intel tab */
-  /* v2026.10.29.1: the switch moved to the card (beside the gear); the pill stays in the header on its own */
-  label.it-onoff{min-height:32px;} label.it-onoff span{min-width:22px; color:var(--text-dim);} label.it-onoff input:checked + span{color:var(--heading);}
-  /* v2026.10.30.2 (new users didn't find it; the owner chose option 2 of the mockup):
-     the one switch whose off state asks for attention (CLAUDE.md "UI rules", its named
-     exception): an amber edge, knob and "Off", breathing slowly; none of the motion when the system asks for reduced motion */
-  /* v2026.11.01.4: the breathing is a ring that fades in and out (opacity, which the compositor animates on its own) instead of a
-     growing box-shadow, which made the page repaint every frame while the switch was off */
-  #intelSw:not(:checked):not(:disabled){border-color:var(--amber);}
-  #intelSw:not(:checked):not(:disabled)::before{content:''; position:absolute; inset:-1px; border-radius:3px; box-shadow:0 0 0 4px rgba(217,154,60,0.28); opacity:0; pointer-events:none; animation:itSwBreathe 2.4s ease-in-out infinite;}
-  #intelSw:not(:checked):not(:disabled)::after{background:var(--amber);}
-  #intelSw:not(:checked):not(:disabled) + span{color:var(--amber); font-weight:600;}
-  @keyframes itSwBreathe{0%,100%{opacity:0;} 50%{opacity:1;}}
-  @media (prefers-reduced-motion: reduce){ #intelSw, #intelSw::before{animation:none !important;} }
+  /* 143 (the owner): the switch is the header's power key, the EVE lamp's own look and states, joined to the Intel lamp */
+  #intelNear:has(+ .pf-key:not([hidden])){border-top-right-radius:0; border-bottom-right-radius:0;} button.pf-key{margin-left:-3px; border-top-left-radius:0; border-bottom-left-radius:0;} button.pf-key[hidden]{display:none;}
   .it-card{position:relative; padding:14px 16px;}
   .it-head{display:flex; gap:10px 12px; align-items:center; flex-wrap:wrap;} .it-head h2{margin:0; font:600 18px var(--sans); color:var(--heading);}
   .it-sw{display:inline-flex; align-items:center; gap:10px; margin-left:auto;}
@@ -3117,7 +3055,6 @@
      red for a hostile in system, dark off. The mockup's own colours are these tokens (the plan: "colour tokens only"). */
   :root{--pf-face:#14181b; --pf-lamp:#1b2125; --pf-rim:#0a0c0e; --pf-edge:#2a3137; --pf-ink:#e9f3f6; --pf-ink-dark:#1a1206; --pf-ink-warn:#fff3df;
     --pf-k:#6f7c85; --pf-dark:#4d575e; --pf-label:#8b98a1; --pf-screw:#2b3238; --pf-led-off:#3a444b;}
-  .pf-bar{gap:10px;}
   .pf{position:relative; display:inline-flex; align-items:stretch; gap:4px; padding:4px; border-radius:4px; background:var(--pf-face); border:1px solid var(--pf-edge); box-shadow:inset 0 1px 0 rgba(255,255,255,.04);}
   button.pf-lamp{position:relative; display:flex; min-height:44px; min-width:0; margin:0; padding:6px 14px; border:0; border-radius:3px; background:var(--pf-lamp); box-shadow:inset 0 0 0 1px var(--pf-rim), inset 0 2px 3px rgba(0,0,0,.6); color:var(--text); font:inherit; text-align:left; cursor:pointer;}
   button.pf-lamp:hover{filter:brightness(1.14);}
@@ -3182,9 +3119,6 @@
   .pf[data-s="in"]::before{content:''; position:absolute; inset:0; border-radius:4px; box-shadow:0 0 0 4px color-mix(in srgb, var(--st-in) 25%, transparent); opacity:0; pointer-events:none; animation:pfring 1.6s ease-in-out infinite;}
   @keyframes pfring{50%{opacity:1;}}
   @media (prefers-reduced-motion: reduce){ .pf[data-s="in"]::before, .pf .pf-radar .sw{animation:none !important;} }
-  /* between a phone and a wide window the header may crowd: the pilot's line goes first, then the fit's name (its lamp stays) */
-  @media (min-width:600px) and (max-width:1100px){ .pf-sub{display:none;} .pf-pilot .pf-name{max-width:120px;} }
-  @media (min-width:600px) and (max-width:860px){ .pf-fitl .pf-v{display:none;} button.pf-fitl{min-width:44px;} }
   /* the Intel tab's dot, the same kind of mark, no text */
   #tabBtnIntel .tb{display:none; margin-left:7px; vertical-align:1px;}
   #tabBtnIntel[data-s="clear"] .tb, #tabBtnIntel[data-s="broken"] .tb, #tabBtnIntel[data-s="near"] .tb, #tabBtnIntel[data-s="in"] .tb{display:inline-block;}
@@ -3274,8 +3208,7 @@
   .pp .side-panel{padding:0;}
   @media (max-width: 599px){
     /* a phone (032): the EVE lamp, the portrait and the Intel lamp (its count alone) stay; the pilot's words and the Fit lamp are in the panel */
-    .pf-bar{justify-content:flex-end;}
-    .pf-txt, button.pf-fitl{display:none;}
+    .pf-txt, button.pf-fitl{display:none;} .pf{gap:3px; padding:3px;}
     button.pf-pilot{padding:4px;}
     button.pf-intel{min-width:0; padding:6px 42px 6px 10px;}
     .pf-v:has(.pf-vn:not(:empty)) .pf-vw{display:none;} .pf-vn{display:inline;} .pf-vw{min-width:0;}
@@ -3286,8 +3219,15 @@
     .pp{position:fixed; left:0; right:0; bottom:0; top:auto; width:auto; max-height:85vh; border-radius:14px 14px 0 0; z-index:61;}
   }
   /* v2026.11.01.4: the footer: the license and CCP's notice, small and dim; its links in the outside-the-site cyan */
-  .site-foot{margin:40px 0 24px; padding-top:14px; border-top:1px solid var(--line); font:400 11.5px/1.55 var(--sans); color:var(--text-dim);}
-  .site-foot p{margin:0 0 6px; max-width:900px;}
+  /* 143: one line at the window's foot (two in a narrower window); the version, the refresh button and the budgets come here when the header has no room */
+  .site-foot{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 24px; min-height:28px; margin:10px 0 0; padding:6px 0; box-sizing:border-box; font:400 11px/1.5 var(--sans); color:var(--text-dim);}
+  .sf-r{display:inline-flex; flex-wrap:wrap; align-items:center; gap:2px 14px;} .site-foot .hero-tools{gap:8px;}
+  .site-foot .hero-refresh{width:22px; height:22px; min-height:22px;} .site-foot .hero-refresh svg{width:13px; height:13px;} .site-foot .bg-pop{top:auto; bottom:calc(100% + 6px);}
+  @media (max-width:599px){ .site-foot{margin-top:6px; padding:4px 0; font-size:10px; line-height:1.4;} .site-foot .hero-refresh{width:32px; height:28px; min-height:28px;} }
+  /* every tab but the two maps: the maps' frame, its content centred, 1400 px at most (the owner) */
+  .tab-panel > section.panel{min-height:100%; margin:0; box-sizing:border-box; border-radius:6px;}
+  .tab-panel:not(#tabIntel):not(#tabWh) > section.panel{padding-left:max(20px, calc((100% - 1400px) / 2)); padding-right:max(20px, calc((100% - 1400px) / 2));}
+  @media (max-width:599px){ .tab-panel:not(#tabIntel):not(#tabWh) > section.panel{padding-left:12px; padding-right:12px;} }
   .site-foot a{color:var(--cyan); text-decoration:none;} .site-foot a:hover, .site-foot a:focus-visible{text-decoration:underline;}
   /* build queue 048: the Wormholes tab (roadmap/wormhole-mapping-plan.md part 1; mockup Claude outputs/wormholes_tab_mockup.html). The map is the
      tab (D22); its corner buttons are the Intel map's own (.it-map-zoom, .it-map-clr) and the cards' gear and ⓘ (D33); the page's tag (.it-gtag). */
@@ -3622,51 +3562,37 @@
     .hm-pop .hm-tabs .subtab-btn{min-height:44px;} .hm-pop .hm-rr button.hm-rx{width:36px; min-height:44px;} .hm-pop button.mys-x.hm-epin{width:44px; height:44px; margin:-10px -8px -10px 0;}   /* 088 */
     .wh-lt.cn .wh-lr{grid-template-columns:18px 58px minmax(0, 1fr) 30px 44px;} .wh-lt.cn .ag{display:none;} button.wh-lgo{min-width:44px;}   /* Age in the hover */
     .wh-le input, .wh-le select{min-height:44px;} .wh-ty-list button.wh-sc, .wh-ty-list select{min-height:44px;} .wh-ty-li > .wh-sc{line-height:44px; padding-top:0; padding-bottom:0;}   /* 083 */ .wh-here button, .wh-pop .wh-addf button[type="submit"]{min-height:44px;}
-    /* D21: the More menu */
-    body.tm-on .tabs{position:relative;} body.tm-on .tabs .tm-hide{display:none !important;}
-    body.tm-on .tabs .tab-btn{flex:0 1 auto; white-space:nowrap; min-height:44px; margin-right:12px; padding-left:6px; padding-right:6px;}
-    body.tm-on .tabs .tab-more{margin-right:0; display:inline-flex; align-items:center; gap:4px; position:relative; border-bottom-color:transparent;} body.tm-on .tabs .tab-more[aria-expanded="true"]{color:var(--heading);}   /* never looks like the tab in front */
-    .tab-more[aria-expanded="true"] svg{transform:rotate(180deg);} .tab-more .tm-dot{position:absolute; top:10px; right:-1px; width:7px; height:7px; border-radius:50%; background:var(--amber);} .tab-more .tm-dot[hidden]{display:none;}
-    .tab-more-panel{position:absolute; left:0; top:100%; z-index:50; min-width:200px; margin-top:4px; padding:4px; border:1px solid var(--line); border-radius:6px; background:var(--panel-2); box-shadow:0 8px 24px rgba(0,0,0,.5);}
-    .tab-more-panel[hidden]{display:none;} .tm-row{display:flex; align-items:center;}
-    .tm-row [data-tm]{flex:1 1 auto; text-align:left; min-height:44px; padding:0 12px; border:0; background:transparent; color:var(--text); font:600 14px var(--sans); border-radius:4px;}
-    .tm-row [data-tm]:hover, .tm-row [data-tm]:focus-visible{background:color-mix(in srgb, var(--cyan) 14%, transparent); color:var(--heading);} .tm-x{min-width:44px; min-height:44px; border:0; background:transparent; color:var(--text-dim); font-size:18px;}
   }
+  /* the More menu: a phone's (048, D21), at every width since 143 */
+  .tabs .tm-hide{display:none;} .tabs .tab-more{display:inline-flex; align-items:center; gap:4px; position:relative; border-bottom-color:transparent;} .tabs .tab-more[aria-expanded="true"]{color:var(--heading);}   /* never looks like the tab in front */
+  .tab-more[aria-expanded="true"] svg{transform:rotate(180deg);} .tab-more .tm-dot{position:absolute; top:16px; right:-1px; width:7px; height:7px; border-radius:50%; background:var(--amber);} .tab-more .tm-dot[hidden]{display:none;}
+  .tab-more-panel{position:absolute; left:var(--tml, 0px); top:calc(100% - 6px); z-index:50; min-width:200px; padding:4px; border:1px solid var(--line); border-radius:6px; background:var(--panel-2); box-shadow:0 8px 24px rgba(0,0,0,.5);}
+  .tm-row{display:flex; align-items:center;}
+  .tm-row [data-tm]{flex:1 1 auto; text-align:left; min-height:44px; padding:0 12px; border:0; background:transparent; color:var(--text); font:600 14px var(--sans); border-radius:4px;}
+  .tm-row [data-tm]:hover, .tm-row [data-tm]:focus-visible{background:color-mix(in srgb, var(--cyan) 14%, transparent); color:var(--heading);} .tm-x{min-width:44px; min-height:44px; border:0; background:transparent; color:var(--text-dim); font-size:18px;}
+  /* 143: the header measures itself (tmLayout): the first of these that lets everything stand in one row. hd-foot: the version and refresh in the footer, the
+     budgets as three dots; hd-nt: no title; then tabs go into More; hd-sh: shorter words in the profile; hd-bg: the budgets in the footer too; hd-one: only the
+     tab in front, with an arrow; hd-nn: no pilot's name; hd-nf: no Fit; hd-nr: no radar; hd-xs: the smallest phones */
+  @media (min-width:600px){ .pf-pilot .pf-name, .pf-sub{max-width:128px;} .pf-fitl .pf-v{max-width:90px;} }
+  body.hd-foot{ .wrap{column-gap:12px;} .tabs .tab-btn{padding-left:7px; padding-right:7px; font-size:13px;} .mys-bar{margin-left:8px;}
+    .tabs .bg-gauge{padding:0 6px;} .tabs .bg-gauge .bg-seg, .tabs .bg-gauge .bg-seg *{font-size:0;} .tabs .bg-gauge .bg-seg{padding:0 3px;} .tabs .bg-gauge .bg-seg::before{content:none;} .tabs .bg-gauge .bg-dot{margin:0;} }
+  body.hd-nt{ .hero-brand{gap:0;} header.hero h1{position:absolute; width:1px; height:1px; overflow:hidden;} }
+  body.hd-sh{ .pf-radar, .pf-sub{display:none;} .pf-pilot .pf-name{max-width:70px;} .pf-lamp:not(.pf-eve){padding-left:8px; padding-right:8px; min-width:0;} .pf-fitl .pf-v{max-width:60px;} .pf-vw{min-width:13ch;} }
+  body.hd-bg .mys-bar{margin-left:auto;}
+  body.hd-one .tabs .tab-more{font-size:0; gap:0; padding:0 8px; margin-left:-4px;}
+  body.hd-nn{ .pf-pilot .pf-txt{display:none;} .pf-lamp.pf-pilot{padding:4px;} .pf-vw{min-width:0;} }
+  body.hd-nf .pf-fitl, body.hd-nr .pf-radar{display:none;}
+  @media (max-width:599px){ .wrap, body.hd-foot .wrap{column-gap:8px;} .tabs{min-height:56px;} .hero-logo{width:56px; height:40px;} .tabs .tab-btn, body.hd-foot .tabs .tab-btn{padding-left:6px; padding-right:6px;} button.pf-lamp.pf-sw{width:30px;} }
+  body.hd-xs{ .wrap{column-gap:3px;} .hero-logo{width:51px; height:36px;} #profileSw{display:none;} .pf{gap:2px;} .pf-lamp.pf-pilot{padding:4px 2px;} .tabs .tab-btn:not(.tab-more){font-size:12.5px; padding-left:2px; padding-right:2px;} .pf-lamp.pf-intel{padding-left:6px; padding-right:6px;} .pf-intel .pf-v{font-size:10px; letter-spacing:0;} }
   .tab-more[hidden], .tab-more-panel[hidden]{display:none;}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <header class="hero">
-    <div class="hero-sweep" aria-hidden="true"><div class="scanline"></div></div>
-    <!-- v2026.11.04.4 (build queue 012, roadmap/budget-gauge-plan.md; the owner): the lookup
-         budgets beside the version tag; Refresh item data's status still takes the tag's place, never the gauge's. -->
-    <div class="bg-wrap">
-      <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
-      <span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2027.01.01.1</span>
-      <span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span>
-      <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
-        <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
-        <div class="bg-body" id="bgBody"></div>
-        <div class="bg-foot">Counts are this browser's (all its tabs). zKillboard's limit is the page's own, to stay polite; ESI's are CCP's.</div>
-      </div>
-    </div>
-    <!-- v2026.10.14.60 (the owner 2026-10-25: renamed "EVE Threat Assessment",
-         tagline A, tab title with "(ETA)"). Only what users see: saved-data keys (dscanMyShip ...), the cache
-         database (dscan-tool-cache), the repo and file names stay, so nothing saved is lost. The D-Scan tab keeps its name. -->
-    <!-- v2026.11.06.2 (build queue 013, Project doc roadmap/threatvector-move-plan.md; the owner 2026-11-04): renamed "Threat Vector", at
-         threatvector.space, the repository renamed threatvector. Title B and tagline B, his picks from the mockup. Saved-data keys (dscan...,
-         eta-...), the database names and dscan-tool-history/ keep their old names on purpose: users never see them. -->
-    <!-- v2026.10.14.63 (the owner 2026-10-25, option A: the refresh button no longer takes a row of its own):
-         an icon button at the right of the name's row; its short status briefly takes the version tag's place (heroRefreshStatus). -->
-    <div class="hero-title-row">
-      <span class="hero-brand"><!-- v2026.11.07.4 (build queue 022; roadmap/logo-header-plan.md): the R37 logo, decoration only; the h1 carries the name --><svg class="hero-logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><ellipse class="lg-orbit" rx="42" ry="14" transform="translate(50 52) rotate(-30)"/><ellipse class="lg-orbit" rx="42" ry="14" transform="translate(50 52) rotate(30)"/><g class="lg-halo" transform="translate(50 50) scale(.9) translate(-50 -57)"><path d="M24 41 H38 L50 70 L62 41 H76 L50 86 Z"/><path d="M12 28 H88 L76 46 L69 38 H55 V54 L50 60 L45 54 V38 H31 L24 46 Z"/></g><g transform="translate(50 50) scale(.9) translate(-50 -57)"><path class="lg-v" d="M24 41 H38 L50 70 L62 41 H76 L50 86 Z"/><path class="lg-shade" d="M50 70 L62 41 H76 L50 86 Z"/><path class="lg-t" d="M12 28 H88 L76 46 L69 38 H55 V54 L50 60 L45 54 V38 H31 L24 46 Z"/></g><circle class="lg-dot" r="5" transform="translate(50 52) rotate(30) translate(38 5.9)"/></svg><h1>Threat Vector</h1></span>
-      <button type="button" id="refreshCacheBtn" class="hero-refresh" aria-label="Refresh item data" title="Refresh item data. Item data comes live from ESI and is kept in your browser for a week. This fetches it again."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg></button>
-    </div>
-    <p>For EVE Online: who's in system, what they fly, and how to beat them.</p>
-  </header>
-  <div class="sys-strip" id="sysStrip" role="status"></div><!-- v2026.11.06.1: what's down right now, on every tab (sysStripPaint) -->
+  <!-- v2026.11.06.2 (build queue 013; the owner): "Threat Vector" at threatvector.space. Saved-data keys (dscan..., eta-...), the database names and
+       dscan-tool-history/ keep their old names on purpose: users never see them. 143: the header is this and the tabs' row beside it, one row. -->
+  <header class="hero"><span class="hero-brand"><!-- v2026.11.07.4 (build queue 022; roadmap/logo-header-plan.md): the R37 logo, decoration only; the h1 carries the name --><svg class="hero-logo" viewBox="12 23 76 54" aria-hidden="true" focusable="false"><ellipse class="lg-orbit" rx="42" ry="14" transform="translate(50 52) rotate(-30)"/><ellipse class="lg-orbit" rx="42" ry="14" transform="translate(50 52) rotate(30)"/><g class="lg-halo" transform="translate(50 50) scale(.9) translate(-50 -57)"><path d="M24 41 H38 L50 70 L62 41 H76 L50 86 Z"/><path d="M12 28 H88 L76 46 L69 38 H55 V54 L50 60 L45 54 V38 H31 L24 46 Z"/></g><g transform="translate(50 50) scale(.9) translate(-50 -57)"><path class="lg-v" d="M24 41 H38 L50 70 L62 41 H76 L50 86 Z"/><path class="lg-shade" d="M50 70 L62 41 H76 L50 86 Z"/><path class="lg-t" d="M12 28 H88 L76 46 L69 38 H55 V54 L50 60 L45 54 V38 H31 L24 46 Z"/></g><circle class="lg-dot" r="5" transform="translate(50 52) rotate(30) translate(38 5.9)"/></svg><h1>Threat Vector</h1></span></header>
 
   <div class="tabs">
     <!-- v2026.10.14.62 (the owner 2026-10-25 as the
@@ -3686,6 +3612,17 @@
     <button type="button" class="tab-btn" id="tabBtnFit">Fit Analyzer</button>
     <!-- v2026.10.14.94: the Fleet tab, shown only while a fleet from a kill is open (roadmap/fleet-from-kill-plan.md) -->
     <span class="tab-fleet" id="fleetTabWrap" hidden><button type="button" class="tab-btn" id="tabBtnFleet" data-card="fleet"></button><button type="button" class="tab-x" id="fleetCloseBtn" aria-label="Close the Fleet tab" title="Close the Fleet tab">×</button></span>
+    <!-- v2026.11.04.4 (build queue 012): the lookup budgets, then the version tag (Refresh item data's status takes its place for a moment) and the refresh
+         button; 143: both move to the footer (#sfR) when the row has no room -->
+    <div class="bg-wrap" id="bgWrap">
+      <button type="button" class="bg-gauge" id="bgGauge" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgPop" title="How much of zKillboard's and ESI's allowance this browser has used. Press for who used it."><span class="bg-segs" id="bgSegs"></span></button>
+      <div class="bg-pop" id="bgPop" role="dialog" aria-label="Lookup budgets" hidden>
+        <div class="bg-head"><h4>Lookup budgets</h4><button type="button" class="x-close" aria-label="Close" title="Close (Esc)">×</button></div>
+        <div class="bg-body" id="bgBody"></div>
+        <div class="bg-foot">Counts are this browser's (all its tabs). zKillboard's limit is the page's own, to stay polite; ESI's are CCP's.</div>
+      </div>
+    </div>
+    <span class="hero-tools" id="heroTools"><span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2027.01.01.1</span><span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span><button type="button" id="refreshCacheBtn" class="hero-refresh" aria-label="Refresh item data" title="Refresh item data. Item data comes live from ESI and is kept in your browser for a week. This fetches it again."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg></button></span>
     <div class="mys-bar pf-bar" id="myShipBar">
       <!-- v2026.11.01.1 (the owner); redesigned
            v2026.11.10.1 (build queue 032, roadmap/profile-redesign-plan.md, Claude outputs/profile_redesign_mockup.html, look 9 "Annunciator"):
@@ -3697,6 +3634,7 @@
         <button type="button" class="pf-lamp pf-sw" id="profileSw" aria-haspopup="menu" aria-expanded="false" aria-label="Switch character" title="Switch character" hidden></button>
         <button type="button" class="pf-lamp pf-fitl" id="profileFitL" data-pf-go="fit" data-l="off" aria-haspopup="dialog" aria-expanded="false" aria-controls="profilePanel"><span class="pf-k">Fit</span><span class="pf-v" id="profileFitV"></span></button>
         <button type="button" class="pf-lamp pf-intel" id="intelNear" data-pf-go="intel" aria-haspopup="dialog" aria-expanded="false" aria-controls="profilePanel"><span class="pf-k">Intel</span><span class="pf-v" id="intelNearN"><span class="pf-vw">Off</span><span class="pf-vn"></span></span><span class="pf-radar" aria-hidden="true"><i class="sw"></i><i class="bl b0"></i><i class="bl b1"></i><i class="bl b2"></i></span></button>
+        <button type="button" class="pf-lamp pf-eve pf-key" id="intelSw" role="switch" aria-checked="false" aria-label="Intel" data-l="off"><svg class="pf-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v7.5"/><path d="M7.4 7.2a7 7 0 1 0 9.2 0"/></svg></button>
       </div>
       <div class="side-backdrop" id="sideBackdrop" hidden></div>
       <div class="pp" id="profilePanel" role="dialog" aria-label="Your profile" hidden>
@@ -3711,6 +3649,7 @@
     </div>
   </div>
 
+  <div class="sys-strip" id="sysStrip" role="status"></div><!-- v2026.11.06.1: what's down right now, on every tab (sysStripPaint) -->
   <div id="tabDscan" class="tab-panel" style="display:none;">
   <!-- v2026.10.14.81 (roadmap/local-and-fleet-plan.md, D1; the owner): the
        D-Scan tab is now the System Analyzer, in its place (last): Local (everyone in system) and D-Scan (ships within
@@ -3814,8 +3753,8 @@
        (section 7.1) words it; LICENSE and NOTICE.md in the repository. v2026.11.06.2: the source link is written in (the owner, 2026-11-04; since build queue 126 the public copy of the source, tools/export_public.py): the page has its own domain now, so it can't be built from the address any more. Its links leave the site as every link does: asked first (leaveAsk),
        then a new tab; zKillboard is named, not linked (its links are the zK icon). -->
   <footer class="site-foot" id="siteFoot">
-    <p>Threat Vector is free software under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License v3</a> or later; the <a href="https://github.com/gitLaloosh/threatvector-source">source is on GitHub</a>. Its fitting calculations follow <a href="https://github.com/pyfa-org/Pyfa">pyfa</a> (GPL v3). Not made, endorsed or supported by CCP hf.</p>
-    <p>© CCP hf. All rights reserved. “EVE”, “EVE Online”, “CCP”, and all related logos and images are trademarks or registered trademarks of CCP hf. Killmails and kill statistics from zKillboard.</p>
+    <span>© CCP hf. All rights reserved. “EVE”, “EVE Online”, “CCP”, and all related logos and images are trademarks or registered trademarks of CCP hf. Not made, endorsed or supported by CCP hf.</span>
+    <span class="sf-r" id="sfR"><span>Free software: <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL v3</a> or later · <a href="https://github.com/gitLaloosh/threatvector-source">Source</a> · Fits follow <a href="https://github.com/pyfa-org/Pyfa">pyfa</a> · Kills from zKillboard</span></span>
   </footer>
 
 </div>
@@ -4496,7 +4435,7 @@ const ERROR_CODES = {
   "title": "The chat logs folder can't be read",
   "where": "{card:intel} tab",
   "trigger": "The browser didn't allow reading the chosen folder (Allow not pressed after a restart), took a one-time permission back (Chrome may, while the tab is in the background), or the folder was moved or deleted while watching.",
-  "check": "Press Allow reading (or the slider) and choose Allow on every visit in Chrome's box, so it isn't asked again; or choose the folder again under the gear.",
+  "check": "Press Allow reading (or the power button at the top) and choose Allow on every visit in Chrome's box, so it isn't asked again; or choose the folder again under the gear.",
   "why": "",
   "since": "2026-10-28 (v2026.10.14.96)",
   "doc": "2026-10-28_intel-feed.html"
@@ -4505,7 +4444,7 @@ const ERROR_CODES = {
   "title": "The system names didn't load",
   "where": "{card:intel} tab, turning it on",
   "trigger": "ESI's /universe/names/ failed for the stargate table's systems (asked once, then kept in the browser), or named fewer than 90% of them.",
-  "check": "ESI status, the connection; turn the slider on again.",
+  "check": "ESI status, the connection; turn Intel on again.",
   "why": "",
   "since": "2026-10-28 (v2026.10.14.96)",
   "doc": "2026-10-28_intel-feed.html"
@@ -11351,7 +11290,7 @@ async function analyzeChunks(items, worker, concurrency){
 // v2026.10.14.63: the status shows in the version tag's place for a few seconds, then the tag comes back.
 let heroRefreshTimer = null;
 function heroRefreshStatus(msg, hideAfterMs){
-  const el = document.getElementById('cacheStatus'), tag = document.querySelector('header.hero .build-tag');
+  const el = document.getElementById('cacheStatus'), tag = document.querySelector('.build-tag');
   clearTimeout(heroRefreshTimer);
   setStatus(el, msg); el.hidden = false; if(tag) tag.hidden = true;
   if(hideAfterMs) heroRefreshTimer = setTimeout(() => { el.hidden = true; setStatus(el, ''); if(tag) tag.hidden = false; }, hideAfterMs);
@@ -23634,7 +23573,7 @@ function profileFit(){
 // what it says changed (itHeaderSync; LESSON #120).
 function pfIntelBtnsHtml(){
   const nm = cardName('intel');
-  return (it.on || it.other ? '' : itSwLocked() ? `<button type="button" class="mys-primary" data-pf-act="intel-on" disabled title="${escapeHtml(itSwTitle())}">Turn Intel on</button>` : '<button type="button" class="mys-primary" data-pf-act="intel-on">Turn Intel on</button>')
+  return (it.on || it.other || !it.supported ? '' : '<button type="button" class="mys-primary" data-pf-act="intel-on">Turn Intel on</button>')
     + (it.perm === 'prompt' ? '<button type="button" class="mys-primary" data-pf-act="intel-allow">Give the folder OK</button>' : '')
     + `<button type="button" class="mys-quiet" data-pf-act="intel-open">Open ${escapeHtml(nm)}</button><button type="button" class="mys-quiet" data-pf-act="intel-gear">${escapeHtml(nm)} settings</button>`;
 }
@@ -26996,7 +26935,7 @@ async function sideTagForPilot(charId){
     const a = e.target.closest('[data-pf-act]');
     if(!a || a.disabled) return;
     const k = a.dataset.pfAct;
-    if(k === 'intel-on'){ itToggle(true); return; }   // the same as Intel's switch (a click: the folder's OK may be asked)
+    if(k === 'intel-on'){ itKeyPress(); return; }   // the power key's own press (a click: the folder's OK may be asked)
     if(k === 'intel-allow'){ itAllowRead(); return; }   // 025: from the click itself
     closeProfile(false);
     try{ switchTab('intel'); }catch(err){ }
@@ -31104,7 +31043,7 @@ async function itStart(move){   // move (v2026.11.08.3, 026): Move Intel here ta
     let p = it.dir.queryPermission ? await it.dir.queryPermission({mode: 'read'}) : 'granted';
     if(p !== 'granted' && it.dir.requestPermission) p = await it.dir.requestPermission({mode: 'read'});
     it.perm = p;   // v2026.11.08.2 (025)
-    if(p !== 'granted'){ it.err = withCode(`The browser didn't allow reading “${it.dirName}”. Press the slider again and choose Allow on every visit (or Allow this time).`, 'INTEL-02'); itRender(); return; }
+    if(p !== 'granted'){ it.err = withCode(`The browser didn't allow reading “${it.dirName}”. Press the power button again and choose Allow on every visit (or Allow this time).`, 'INTEL-02'); itRender(); return; }
   }catch(e){ it.err = withCode(`The page can't read “${it.dirName}” (${e.message}). Choose the folder again under the gear.`, 'INTEL-02'); itRender(); return; }
   // v2026.11.08.3 (build queue 026): one tab runs Intel. The switch asks only for a free lock; Move Intel here takes it over.
   if(!(await itLockTake(!!move))){ it.other = true; it.lockWhy = ''; itLockPost({ask: true}); itRender(true); return; }
@@ -32395,18 +32334,12 @@ function itExPlace(f){
   const kl = f.querySelector('.itx-near .it-kl');
   if(kl) at(4, kl, kl.getBoundingClientRect().width + 16, 7); else at(4, null);   // the mockup's place: just past the badge's right end
 }
-// v2026.11.07.8 (the owner):
-// the switch can't be pressed until both are done (or in a browser that can't read the folder); its hover says what's missing. Intel
-// already on stays pressable, so it can always be turned off.
-function itSwLocked(){ return !it.on && (!it.supported || !itReady() || !!it.other); }   // v2026.11.08.3 (026): greyed while another tab runs Intel (the owner)
-function itSwLockHtml(what){ return itSwLocked() ? escapeHtml(what) : ''; }   // ' disabled' / ' is-off' (fixed words)
-function itSwTitle(){
-  if(it.on) return it.set.channels.length ? `Watching ${it.set.channels.length} intel channel${it.set.channels.length === 1 ? '' : 's'} (named under the gear)` : 'Watching no channel yet';
-  if(!it.supported) return 'Intel needs Chrome or Edge on a computer';
-  if(it.other) return 'Intel is running in another tab. Use Move Intel here to run it in this tab.';   // v2026.11.08.3 (026)
-  if(!it.dir) return 'Set up Intel in its settings (the gear): choose the Chatlogs folder (1), then tick an intel channel (2), to turn Intel on';
-  if(!it.set.channels.length) return 'Tick an intel channel in Intel’s settings (the gear, 2) to turn Intel on';
-  return 'Intel is off';
+function itSwTitle(){   // the power key's hover
+  if(it.on) return `Turn Intel off, for the whole site (${it.set.channels.length ? `watching ${it.set.channels.length} intel channel${it.set.channels.length === 1 ? '' : 's'}, named under the gear` : 'watching no channel yet'})`;
+  if(it.other || it.lockWhy === 'away') return 'Intel is running in another tab: run it in this tab instead';
+  if(!it.dir) return 'Set up Intel: choose the Chatlogs folder (1), then tick an intel channel (2)';
+  if(!it.set.channels.length) return 'Set up Intel: tick an intel channel in its settings (2)';
+  return 'Turn Intel on, for the whole site';
 }
 // ---- build queue 110 (Project doc roadmap/map-intel-off-plan.md, mockup Claude outputs/map_intel_off_mockup.html; the owner): the map with Intel off. The card is the
 // map, then the example; the setup steps are only in Intel's settings, and the gear is amber until they're done (the owner).
@@ -32420,9 +32353,9 @@ function itSetupDue(){ return !!it.loaded && it.supported && !it.on && !it.other
 function itGearTitle(){ return !itSetupDue() ? 'Intel settings' : itReady() ? 'Intel settings: the browser needs your OK to read the chat logs folder this visit' : 'Intel settings: set up Intel here (a chat logs folder and an intel channel)'; }
 // what's left to do, as a line at the top of the settings (inPop) or under the card's intro, where its link opens them
 function itSetupLineHtml(inPop){
-  if(inPop && it.supported && !it.on && !it.other && itReady() && it.perm === 'granted') return !it.me && it.chars.size ? '<div class="it-why">Pick your character under You; then the switch beside the gear turns Intel on.</div>' : '<div class="it-why ok">Ready: the switch beside the gear turns Intel on.</div>';
+  if(inPop && it.supported && !it.on && !it.other && itReady() && it.perm === 'granted') return !it.me && it.chars.size ? '<div class="it-why">Pick your character under You; then the power button at the top turns Intel on.</div>' : '<div class="it-why ok">Ready: the power button at the top turns Intel on.</div>';
   if(!itSetupDue()) return '';
-  if(inPop) return itReady() ? '<div class="it-why">The browser needs your OK to read the folder this visit: Allow reading (1).</div>' : '<div class="it-why">Pick the chat logs folder (1) and an intel channel (2); then the switch beside the gear turns Intel on.</div>';
+  if(inPop) return itReady() ? '<div class="it-why">The browser needs your OK to read the folder this visit: Allow reading (1).</div>' : '<div class="it-why">Pick the chat logs folder (1) and an intel channel (2); then the power button at the top turns Intel on.</div>';
   return itReady() ? `<div class="it-why">The browser needs your OK to read the chat logs folder this visit: Allow reading in ${IT_GEAR_LINK} (the gear).</div>` : `<div class="it-why">Set up Intel in ${IT_GEAR_LINK} (the gear): a chat logs folder and an intel channel.</div>`;
 }
 const IT_GEAR_LINK = '<button type="button" class="sa-link" data-it-act="gear">Intel’s settings</button>';
@@ -32523,21 +32456,16 @@ function itRender(force){   // force: a press that changes what is open (the gea
   if(!force && !it.stale && qk === it.lastKey && it.drawNow && Date.now() - it.drawNow < itAgePeriod()){ itStatusPaint(el); return; }
   it.lastKey = qk;
   const make = () => {
-  // v2026.10.14.97 (the owner): one on/off switch. v2026.10.29.1 (the
-  // owner, from other users): that switch is here, beside the
-  // gear (#intelSw); the header keeps only the "N near" pill
-  const onoff = `<label class="mys-use it-onoff${itSwLockHtml(' is-off')}" id="intelSwLabel" title="${escapeHtml(itSwTitle())}"><input type="checkbox" class="mys-sw" id="intelSw" aria-label="Watch the intel channels"${it.on ? ' checked' : ''}${itSwLockHtml(' disabled')}><span>${it.on ? 'On' : 'Off'}</span></label>`;
-  // v2026.11.01.1 (the owner, then B: the switch, the gear, the
-  // info button, as every other card ends its head with its info button), at the top right at every width
-  const sw = `<span class="it-sw">${onoff}<button type="button" class="it-gear${itOnHtml(itSetupDue(), 'due')}" data-it-act="gear" aria-label="${escapeHtml(itGearTitle())}" title="${escapeHtml(itGearTitle())}" aria-expanded="${it.pop ? 'true' : 'false'}">${IT_GEAR}</button>${infoBtnHtml('intel')}</span>`;
+  // v2026.11.01.1 (the owner): the gear, then the info button, as every other card ends its head. 143: the switch is the header's power key
+  const sw = `<span class="it-sw"><button type="button" class="it-gear${itOnHtml(itSetupDue(), 'due')}" data-it-act="gear" aria-label="${escapeHtml(itGearTitle())}" title="${escapeHtml(itGearTitle())}" aria-expanded="${it.pop ? 'true' : 'false'}">${IT_GEAR}</button>${infoBtnHtml('intel')}</span>`;
   const setup = itOffCard();   // 110: the map first; the setup steps are in the settings (the gear)
   itExMarkGone();   // v2026.11.07.7
   let body = '';
   if(setup){
-    body = `<div class="it-sub">Reads your intel channels’ chat logs as EVE writes them. Nothing leaves your browser except the names the page looks up on ESI. The switch beside the gear starts and stops it; closing the page stops it too. While it runs, a mark on your profile at the top shows from any tab: cyan when all is clear, an amber “N near” when a hostile is within your alert range, red “In system” in your own system.</div>${itNoFsHtml()}${itSetupLineHtml(false)}${itMapTopHtml()}${itExampleHtml()}`;
+    body = `<div class="it-sub">Reads your intel channels’ chat logs as EVE writes them. Nothing leaves your browser except the names the page looks up on ESI. The power button at the top starts and stops it; closing the page stops it too. While it runs, a mark on your profile at the top shows from any tab: cyan when all is clear, an amber “N near” when a hostile is within your alert range, red “In system” in your own system.</div>${itNoFsHtml()}${itSetupLineHtml(false)}${itMapTopHtml()}${itExampleHtml()}`;
   } else {
     // v.98 (the owner): the Feed keeps the same time as Near You
-    body = `${it.on ? `<div class="it-sub" data-it-status></div>` : `<div class="it-sub">Stopped. The switch beside the gear starts it again.</div>`}
+    body = `${it.on ? `<div class="it-sub" data-it-status></div>` : `<div class="it-sub">Stopped. The power button at the top starts it again.</div>`}
       ${itNoSysWarnHtml()}
       ${itMapTopHtml()}
       <div class="it-feedcol"><div class="it-h"><h3>${escapeHtml(cardName('itfeed'))}</h3>${ctxHtml(`last ${it.set.forget} min, reports and kills`)}</div>${itFeedBarHtml()}<div id="itFeedList">${itFeedListHtml()}</div></div>${itExampleHtml()}`;
@@ -32692,15 +32620,27 @@ function itHeaderSync(){
   }
   // the profile's Intel tab and the tabs' words, while the panel is open (each written only when it changed)
   if(profileIsOpen()){ const k = `${s}|${w.t}|${sum.h}|${sum.sys}|${sum.j}|${sum.in}|${it.other}|${it.perm}`; if(k !== pf.pane){ pf.pane = k; pfRenderPanel(); renderIntelPane(); } }
+  itSwSync();
   itLockState(s, sum);   // v2026.11.08.3 (026): the other tabs see this mark (posted only when it changed)
 }
-function itToggle(on){ Promise.resolve(on ? itStart() : itStop()).then(itSwSync, itSwSync); }
-// v2026.11.07.8: the box always shows whether Intel is on (a press that didn't start it, a folder the browser refused, could leave it
-// ticked when the card's text came out the same and wasn't redrawn)
+function itToggle(on){ return Promise.resolve(on ? itStart() : itStop()).then(itSwSync, itSwSync); }
+// 143: the power key's press, from any tab (the profile's Turn Intel on too). Never greyed: what is missing is opened. One function, so a later change to what
+// Intel needs is made here
+async function itKeyPress(){
+  if(it.on){ itToggle(false); return; }
+  if(!it.supported) return;
+  const other = it.other || it.lockWhy === 'away';
+  if(!other && !itReady()){ closeProfile(false); if(whTabNow() !== 'intel') switchTab('intel'); itOffGo('setup'); return; }
+  await (other ? itMoveHere() : itToggle(true));
+  if(!it.on && it.err && whTabNow() !== 'intel' && whTabNow() !== 'wh') switchTab('intel');   // it didn't start: why is said there
+}
+// the key shows whether Intel runs in this tab (dark while another tab runs it); none in a browser that can't run it. Written only when it changed
 function itSwSync(){
-  const sw = typeof document !== 'undefined' && document.getElementById && document.getElementById('intelSw');
-  if(!sw || sw.checked === it.on) return;
-  sw.checked = it.on; if(sw.nextElementSibling) sw.nextElementSibling.textContent = it.on ? 'On' : 'Off';
+  const b = typeof document !== 'undefined' && document.getElementById && document.getElementById('intelSw'); if(!b || !b.dataset) return;
+  const l = it.on ? 'lit' : 'off', t = itSwTitle();
+  if(b.dataset.l !== l){ b.dataset.l = l; b.setAttribute('aria-checked', String(it.on)); }
+  if(b.title !== t) b.title = t;
+  if(b.hidden !== !it.supported) b.hidden = !it.supported;
 }
 // ---- v2026.11.02.4: the Intel map (roadmap/intel-map-plan.md; the owner chose layout B, then mockup v3 Claude outputs/intel_map_mockup_v3.html)
 // The systems around you on one canvas, laid out from CCP's flat map (INTEL_MAP, derived by tools/jump_table_update.py) and spread apart
@@ -33125,6 +33065,8 @@ function itJbBtnPaint(){
   if(b.getAttribute('aria-pressed') !== String(shown)) b.setAttribute('aria-pressed', String(shown));
   if(b.title !== t) b.title = t;
 }
+// 143: both maps end above the footer, so their tabs never scroll; 400 px at least (the owner). top: where the map starts on the page
+function mapHeight(top){ const f = document.getElementById('siteFoot'); return Math.max(400, Math.floor(innerHeight - top - 12 - (f ? f.getBoundingClientRect().height : 0))); }
 function itMapRowHtml(){ return '<div class="it-map-row"><span class="it-map-rs"></span><span class="it-map-help wide">drag to move · wheel to zoom</span><span class="it-map-help phone">two fingers move and zoom the map; one finger scrolls the page</span></div>'; }
 // 055: the live map's height (052: full width and taller), and the filter column's rows for a map that tall (a second column when it's too
 // short)
@@ -37076,7 +37018,7 @@ function rsBind(root){
   document.getElementById('tabBtnIntel').textContent = cardName('intel');
   itHeaderSync();   // v2026.11.01.1: the tab's dot and the profile's mark
   document.getElementById('tabBtnIntel').addEventListener('click', () => switchTab('intel'));
-  el.addEventListener('change', (e) => { if(e.target && e.target.id === 'intelSw') itToggle(e.target.checked); });   // v2026.10.29.1: the switch on the card
+  { const k = document.getElementById('intelSw'); if(k) k.addEventListener('click', () => itKeyPress()); }   // 143
   // v2026.11.02.4: the map's links with the rows, the range steppers, and the phone's List | Map
   itMapRowEvents(el); rsBind(el); itRpBind(el);   // 047: the Routes box, the map's menu, buttons and note
   // build queue 052: the phone's List | Map switch is gone (the map always shows; Near You is a panel inside it); nearView stays stored
@@ -38172,10 +38114,10 @@ function whPaint(force){
   whPanels(); whTyFollow();   // 083: the Types lookup's lit row follows the focus while it's open
   // D22: the map is the tab, as tall from where it starts to the bottom of the screen; worked out before the empty map returns, so the empty map is
   // as tall as the full one and the first system resizes nothing (051, the owner)
-  const phone = box.clientWidth < 600, top = Math.round(box.getBoundingClientRect().top + scrollY), H = Math.round(Math.max(phone ? 420 : 520, innerHeight - top - (phone ? 8 : 12)));
+  const phone = box.clientWidth < 600, top = Math.round(box.getBoundingClientRect().top + scrollY), H = mapHeight(top);
   if(box.style.getPropertyValue('--whH') !== H + 'px') box.style.setProperty('--whH', H + 'px');
   if(!n){ box.querySelector('.wh-mini').hidden = true; return; }
-  const key = JSON.stringify([S.st.sys, S.st.links, S.st.pos, S.mk, S.last, whFocus(), box.clientWidth, phone, innerHeight, top, !!it.names, S.st.links.map(l => whLifeNow(l.life, l.lt)).join(), whSnapOn(), whLifeKey(S.st.links), whBmKey(), evsHubKey()]);   // 095 (D10): the count-down moves a line's look only when its value now changes
+  const key = JSON.stringify([S.st.sys, S.st.links, S.st.pos, S.mk, S.last, whFocus(), box.clientWidth, phone, H, top, !!it.names, S.st.links.map(l => whLifeNow(l.life, l.lt)).join(), whSnapOn(), whLifeKey(S.st.links), whBmKey(), evsHubKey()]);   // 095 (D10): the count-down moves a line's look only when its value now changes
   if(!force && key === S.drawKey) return;
   S.drawKey = key; M.phone = phone;
   const bw = box.clientWidth, dpr = window.devicePixelRatio || 1;
@@ -43282,12 +43224,16 @@ function whWireMap(el){
   mc.addEventListener('wheel', (ev) => { ev.preventDefault(); whZoom(Math.exp(-ev.deltaY * 0.0015)); }, {passive: false});
   if(typeof ResizeObserver === 'function') new ResizeObserver(() => { if(el.offsetParent){ whS.drawKey = ''; whPaint(true); } }).observe(box);
 }
-// ---- phones: the More menu (D21; the owner). Below 600 px the row shows Intel, Wormholes and the tab in front (an analyzer by its short name),
-// then "More ▾": the rest by their full names, Fleet with its × when a kill has opened it; a dot on More while Fleet is open but not in front
+// ---- build queue 143 (roadmap/map-tabs-layout-plan.md 2a, R1; the owner): the header in one row at every width. The page measures it: the first of HD_STEPS that
+// lets everything stand in the row (the classes' CSS says what each does). Tabs that don't fit go into "More" (048's menu, a phone's until then) from the right,
+// Intel, Wormholes and the tab in front stay; at the tightest only the tab in front is left, with an arrow. Fleet in the menu has its ×, and a dot on
+// More while it is open but not in front. Measured again when the row's width or its words change (one ResizeObserver, tmInit), never on a timer.
+const HD_A = ['hd-foot', 'hd-nt'], HD_B = [...HD_A, 'hd-sh'], HD_C = [...HD_B, 'hd-bg'], HD_D = [...HD_C, 'hd-one'];
+const HD_STEPS = [[[]], [['hd-foot']], [HD_A], [HD_A, 1], [HD_A, 2], [HD_A, 3], [HD_A, 4], [HD_A, 5], [HD_B, 5], [HD_C, 5], [HD_D], [[...HD_D, 'hd-nn']], [[...HD_D, 'hd-nn', 'hd-nf']], [[...HD_D, 'hd-nn', 'hd-nf', 'hd-nr']], [[...HD_D, 'hd-nn', 'hd-nf', 'hd-nr', 'hd-xs']]];   // [classes, tabs in More]
+const HD_ALL = [...new Set(HD_STEPS.flatMap(x => x[0]))];
 const TM_IDS = ['tabBtnIntel', 'tabBtnWh', 'tabBtnDscan', 'tabBtnGroup', 'tabBtnPilot', 'tabBtnFit', 'tabBtnFleet'];
 const TM_SHORT = {tabBtnDscan: 'System', tabBtnGroup: 'Group', tabBtnPilot: 'Pilot', tabBtnFit: 'Fit'};   // 075: Group (plan D1)
-var tm = {btn: null, panel: null, html: ''};   // var: see whT
-function tmPhone(){ return typeof matchMedia === 'function' && matchMedia('(max-width: 599px)').matches; }
+var tm = {btn: null, panel: null, html: '', key: ''};   // var: see whT
 function tmName(id){ const e = document.getElementById(id); if(!e) return ''; if(id === 'tabBtnWh') return cardName('whmap'); const tn = [...e.childNodes].find(n => n.nodeType === 3 && n.nodeValue.trim()); return (e.dataset.long || (tn ? tn.nodeValue : e.textContent)).trim(); }
 function tmXHtml(id){ return id === 'tabBtnFleet' ? '<button type="button" class="tm-x" data-tm-close aria-label="Close the Fleet tab" title="Close the Fleet tab">×</button>' : ''; }
 function tmPanelHtml(ids){ return ids.map(id => `<div class="tm-row"><button type="button" role="menuitem" data-tm="${escapeHtml(id)}">${escapeHtml(tmName(id))}</button>${tmXHtml(id)}</div>`).join(''); }
@@ -43296,29 +43242,39 @@ function tmPanel(open, back = true){
   pn.hidden = !open; b.setAttribute('aria-expanded', String(open));
   if(open){ const f = pn.querySelector('[data-tm]'); if(f) f.focus(); } else if(back) b.focus();
 }
-function tmLayout(){
-  const tabsEl = document.querySelector('.tabs'); if(!tm.btn || !tabsEl) return;
-  const on = tmPhone(), fleetOpen = !document.getElementById('fleetTabWrap').hidden;
-  document.body.classList.toggle('tm-on', on);
-  const act = TM_IDS.find(id => { const e = document.getElementById(id); return e && e.classList.contains('active'); });
-  const keep = new Set(['tabBtnIntel', 'tabBtnWh', act]), inMenu = [];
-  for(const id of TM_IDS){
-    const e = document.getElementById(id); if(!e) continue;
-    const host = id === 'tabBtnFleet' ? document.getElementById('fleetTabWrap') : e, hide = on && !keep.has(id) && !(id === 'tabBtnFleet' && !fleetOpen);
-    host.classList.toggle('tm-hide', hide);
-    if(hide) inMenu.push(id);
-  }
-  for(const id of Object.keys(TM_SHORT)){   // the analyzer in front by its short name, so the row stays one line; full names in the panel
-    const e = document.getElementById(id); if(!e) continue;
-    const tn = [...e.childNodes].find(n => n.nodeType === 3 && n.nodeValue.trim()); if(!tn) continue;
+function hdSet([on, hide = 0]){
+  const $ = (id) => document.getElementById(id), B = document.body.classList, one = on.includes('hd-one');
+  for(const k of HD_ALL) B.toggle(k, on.includes(k));
+  const bg = $('bgWrap'), tl = $('heroTools'), R = $('sfR'), bar = $('myShipBar'), put = (e, to, before) => { if(e.parentNode !== to) to.insertBefore(e, before); };
+  put(tl, on.includes('hd-foot') ? R : bar.parentNode, on.includes('hd-foot') ? null : bar);
+  put(bg, on.includes('hd-bg') ? R : bar.parentNode, on.includes('hd-bg') ? null : tl.parentNode === bar.parentNode ? tl : bar);
+  const act = TM_IDS.find(id => $(id).classList.contains('active')), open = !$('fleetTabWrap').hidden;
+  const can = TM_IDS.filter(id => id !== act && (id !== 'tabBtnFleet' || open) && (one || (id !== 'tabBtnIntel' && id !== 'tabBtnWh'))), inM = one ? can : hide ? can.slice(-hide) : [];
+  for(const id of TM_IDS) (id === 'tabBtnFleet' ? $('fleetTabWrap') : $(id)).classList.toggle('tm-hide', inM.includes(id));
+  for(const id of Object.keys(TM_SHORT)){   // on a phone the analyzer in front by its short name; full names in the panel
+    const e = $(id), tn = [...e.childNodes].find(n => n.nodeType === 3 && n.nodeValue.trim()); if(!tn) continue;
     if(!e.dataset.long) e.dataset.long = tn.nodeValue;
-    const want = on ? TM_SHORT[id] : e.dataset.long; if(tn.nodeValue !== want) tn.nodeValue = want;
+    const want = one ? TM_SHORT[id] : e.dataset.long; if(tn.nodeValue !== want) tn.nodeValue = want;
   }
-  tm.btn.hidden = !on;
-  if(!on){ tmPanel(false, false); return; }
-  const html = tmPanelHtml(inMenu);
-  if(tm.html !== html){ tm.html = html; tm.panel.innerHTML = tmPanelHtml(inMenu); }
-  const dot = inMenu.includes('tabBtnFleet'); tm.btn.querySelector('.tm-dot').hidden = !dot; tm.btn.title = dot ? 'More tabs: the Fleet tab is open' : 'More tabs';
+  const b = tm.btn, dot = inM.includes('tabBtnFleet'); b.hidden = !inM.length; b.querySelector('.tm-dot').hidden = !dot;
+  b.title = dot ? 'More tabs: the Fleet tab is open' : one ? 'Other tabs' : 'More tabs'; b.setAttribute('aria-label', b.title);
+  const html = tmPanelHtml(inM); if(tm.html !== html){ tm.html = html; tm.panel.innerHTML = tmPanelHtml(inM); }
+  tm.panel.style.setProperty('--tml', `${Math.max(0, Math.min(b.offsetLeft, b.parentNode.clientWidth - 208))}px`);
+}
+function hdFits(){   // nothing in the row past its right edge, nothing over its neighbour
+  const t = document.querySelector('.tabs'), r = t.getBoundingClientRect().right + 1;
+  const k = [...t.children].filter(e => e.offsetWidth && e !== tm.panel).map(e => e.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+  return k.every((x, i) => x.right <= r && (!i || x.left >= k[i - 1].right - 1)) && document.getElementById('profile').getBoundingClientRect().right <= r;
+}
+function tmLayout(force){
+  const t = document.querySelector('.tabs'); if(!tm.btn || !t || !t.offsetWidth) return;
+  const $ = (id) => document.getElementById(id), key = [document.querySelector('.wrap').clientWidth, $('profile').textContent, $('profileSw').hidden, $('intelSw').hidden, $('fleetTabWrap').hidden, TM_IDS.find(id => $(id).classList.contains('active')), $('bgSegs').textContent.length, $('cacheStatus').hidden].join('|');
+  if(force !== true && key === tm.key) return;
+  tm.key = key; tmPanel(false, false);
+  const a = document.activeElement;
+  for(const st of HD_STEPS){ hdSet(st); if(hdFits()) break; }
+  if(a && a !== document.activeElement && a.isConnected && a.offsetWidth) a.focus({preventScroll: true});   // moved to or from the footer
+  profileFit();
 }
 function tmInit(){
   const tabsEl = document.querySelector('.tabs'); if(!tabsEl || tm.btn) return;
@@ -43333,8 +43289,9 @@ function tmInit(){
   document.addEventListener('pointerdown', (ev) => { if(!pn.hidden && !pn.contains(ev.target) && !b.contains(ev.target)) tmPanel(false, false); }, true);
   document.addEventListener('keydown', (ev) => { if(ev.key === 'Escape' && !pn.hidden){ ev.preventDefault(); tmPanel(false); } }, true);
   tabsEl.insertBefore(b, document.getElementById('myShipBar')); tabsEl.insertBefore(pn, document.getElementById('myShipBar'));
-  if(typeof MutationObserver === 'function') new MutationObserver(tmLayout).observe(document.getElementById('fleetTabWrap'), {attributes: true, attributeFilter: ['hidden']});
-  if(typeof matchMedia === 'function'){ const mq = matchMedia('(max-width: 599px)'); if(mq.addEventListener) mq.addEventListener('change', tmLayout); }
+  if(typeof MutationObserver === 'function') new MutationObserver(() => tmLayout()).observe(document.getElementById('fleetTabWrap'), {attributes: true, attributeFilter: ['hidden']});
+  if(typeof ResizeObserver === 'function'){ const ro = new ResizeObserver(() => tmLayout()); for(const e of [document.querySelector('.wrap'), document.getElementById('profile'), document.getElementById('bgGauge')]) ro.observe(e); }
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => tmLayout(true));
   tmLayout();
 }
 // a switch of tab: the mark, the More row, the tab's own draw and location reads

@@ -167,7 +167,7 @@ _tail = r'''
       return {on: s.checked, edge: c.borderTopColor, knob: k.backgroundColor, label: l.color, anim: getComputedStyle(s, '::before').animationName, use}; }"""
     on = pg.evaluate(SW)
     check(on['on'] and on['edge'] == 'rgb(31, 111, 128)' and on['anim'] == 'none', f'the Intel switch on: the usual teal, still {on}')
-    pg.click('#intelSwLabel'); pg.wait_for_timeout(400)
+    pg.click('#intelSw'); pg.wait_for_timeout(400)
     off = pg.evaluate(SW); amber = 'rgb(217, 154, 60)'
     check(not off['on'] and off['edge'] == amber and off['knob'] == amber and off['label'] == amber and off['anim'] == 'itSwBreathe',
           f'off: an amber edge, knob and "Off", breathing (users: "the intel on/off blends in too much") {off}')

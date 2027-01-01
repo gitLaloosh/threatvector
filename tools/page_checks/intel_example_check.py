@@ -145,7 +145,7 @@ with sync_playwright() as p:
     # v2026.11.07.8 (the owner: "disable the on/off switch until a folder is chosen and at least one channel is checked")
     SW = "() => { const s = document.querySelector('#intelSw'), l = document.querySelector('#intelSwLabel'); return [it.on, s.checked, s.disabled, l.title, l.classList.contains('is-off')]; }"
     pg = fresh(ctx); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(300)
-    s0 = pg.evaluate(SW); pg.click('#intelSwLabel', force=True); pg.wait_for_timeout(400); s0b = pg.evaluate(SW)
+    s0 = pg.evaluate(SW); pg.click('#intelSw', force=True); pg.wait_for_timeout(400); s0b = pg.evaluate(SW)
     check(s0[:3] == [False, False, True] and 'choose the Chatlogs folder' in s0[3] and s0[4] and s0b[:3] == [False, False, True],
           f'no folder: the switch is disabled (dimmed), its hover says what to do, a press does nothing {s0} {s0b[:3]}')
     setup_logs(pg); it_folder(pg); pg.wait_for_timeout(500)
@@ -157,10 +157,10 @@ with sync_playwright() as p:
     pg.check('[data-it-chan="region.intel"]'); pg.check(f'[data-it-me="{MAIN}"]'); pg.wait_for_timeout(100)
     en = pg.evaluate(SW)
     check(en[:3] == [False, False, False] and en[3] == 'Intel is off' and not en[4], f'a channel ticked: the switch can be pressed {en}')
-    pg.evaluate("() => { __fs.perm = 'denied'; }"); pg.click('#intelSwLabel'); pg.wait_for_timeout(800)
+    pg.evaluate("() => { __fs.perm = 'denied'; }"); pg.click('#intelSw'); pg.wait_for_timeout(800)
     dn = pg.evaluate(SW); pg.evaluate("() => { __fs.perm = 'granted'; }")
     check(dn[:2] == [False, False] and pg.inner_text('#intelSwLabel span').strip() == 'Off', f'pressed, the browser refuses the folder: Intel stays off and the box shows it (not left ticked) {dn}')
-    pg.click('#intelSwLabel'); pg.wait_for_timeout(2500)
+    pg.click('#intelSw'); pg.wait_for_timeout(2500)
     on = pg.evaluate("() => it.on")
     pg.click('[data-it-act="gear"]'); pg.wait_for_timeout(300); pg.evaluate("() => document.querySelector('.it-pop [data-it-chan=\"region.intel\"]').click()"); pg.wait_for_timeout(500)   # a click: the box is redrawn away as it stops
     st = pg.evaluate("() => [it.on, document.querySelector('#itNotes').textContent, document.querySelector('#intelSw').disabled]")
@@ -173,7 +173,7 @@ with sync_playwright() as p:
     W(pg, F_INTEL, header('region.intel', 'Your Main', NOW - 7000) + line(NOW - 6990, 'EVE System', 'Channel MOTD: hi'))
     it_folder(pg); pg.wait_for_timeout(500)
     pg.check('[data-it-chan="region.intel"]'); pg.check(f'[data-it-me="{MAIN}"]'); pg.wait_for_timeout(100)
-    pg.click('#intelSwLabel'); pg.wait_for_timeout(3000)
+    pg.click('#intelSw'); pg.wait_for_timeout(3000)
     q = pg.evaluate("() => { const f = document.querySelector('#intelPanel .itx'), l = document.querySelector('#itFeedList'); return [it.on, it.feed.length, !!f, !!f && !!l && !!(l.compareDocumentPosition(f) & 4), !!f && !!f.querySelector('button.x-close')]; }")
     check(q == [True, 0, True, True, False], f'a quiet start (on, nothing reported): the empty lists on top and the example below them, no close button {q}')
     # drawn again with Intel on (the example's alert-range rows would alert if they were live): no sound, notice or alert state; Standings back

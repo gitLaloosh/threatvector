@@ -38,7 +38,7 @@ def start(b, html, w, errs, intel=True):
     pg.reload(); pg.wait_for_timeout(400)
     pg.evaluate("() => { window.PLAYED = 0; window.itPlaySound = () => { PLAYED++; return true; }; window.whSpace = () => {}; }")
     if intel:
-        setup_logs(pg); pg.click('#tabBtnIntel'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
+        setup_logs(pg); pg.click('#tabBtnIntel'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
     else: pg.click('#tabBtnIntel'); pg.wait_for_timeout(300)
     return ctx, pg
 

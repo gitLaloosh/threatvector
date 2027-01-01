@@ -1,0 +1,814 @@
+
+  <!-- v2026.10.14.81 (roadmap/local-and-fleet-plan.md, D1; the owner): the
+       D-Scan tab is now the System Analyzer, in its place (last): Local (everyone in system) and D-Scan (ships within
+       ~14 AU) side by side, one Analyze. With only a scan pasted it does what the D-Scan tab did. Element ids kept
+       (tabDscan, dscanInput, analyzeBtn) so the scan code and its checks are unchanged. v2026.11.02.2: the per-type cards
+       (resultsWrap) became the scan rail beside Local's results (scanRail, roadmap/scan-rail-plan.md). -->
+  <section class="panel">
+    <div class="sa-head sd-head"><h2 data-card="sysan">System Analyzer</h2><form class="sd-form" id="sdForm" autocomplete="off"><span class="sys-cb" data-scope="all"><input type="text" id="sdIn" name="sys" placeholder="System, or its zKillboard link" aria-label="System" maxlength="80" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" value=""><ul class="it-rp-sug" role="listbox" aria-label="Systems" hidden=""></ul></span><button type="submit">Open system</button></form><span class="sd-me" id="sdMe"></span><span class="sa-sp"></span><button type="button" class="it-gear" id="saGear" aria-expanded="false" aria-label="System Analyzer settings" title="System Analyzer settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button><span id="saInfo"><details class="info-pop" data-info="sysan"><summary class="info-btn" aria-label="How System Analyzer works" title="How System Analyzer works"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5v.5"></path></svg></summary>
+    <div class="info-body" role="dialog" aria-label="How System Analyzer works"><div class="info-head"><span>How System Analyzer works</span><button type="button" class="x-close info-close" aria-label="Close" title="Close (Esc)">×</button></div>
+    <p>Local lists everyone in the system, in space or docked (in wormholes, only pilots who spoke); your D-Scan only the ships near you. So who is here comes from Local, and the scan only says what is near you now.</p><p>Names are sorted by your Standings; one ESI doesn't know (a typo, a renamed pilot) is listed as not found. Up to your “pilot rows up to” number (System Analyzer settings) is a small gang, one row per pilot; more is shown by group.</p><details class="info-more"><summary>Here now and History</summary><p>Here now is what you paste; History is any system's past 90 days, picked in the box at the top. The one you used last stays open.</p></details><details class="info-more"><summary>Kills and losses</summary><p>Where you are (or an Intel Assess's system): ▲ kills a row was on, ▼ its losses, in the hours chosen in System Analyzer settings (24 unless you change it), each with the whole kill's ISK, so totals across rows don't add up; NPCs count for nobody. The numbers link to zKillboard, whose pages show all time.</p></details><details class="info-more"><summary>Ships on Scan</summary><p>With a D-Scan pasted: the hulls on scan by role.</p></details></div></details></span>
+      <div class="sa-pop" id="saPop" hidden=""></div></div>
+    <!-- v2026.10.14.98: Intel delivery 2: a system sent from Intel (Assess) -->
+    <div class="from-intel" id="saFromIntel" hidden=""></div>
+    <div class="sd-sec" id="sdNow"><div id="sdNowH"><div class="wh-sech"><button type="button" class="it-whp-xb wh-sect" data-sd-sec="now" aria-expanded="true" aria-controls="sdNowB"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Here now</span></button><span class="wh-note wh-secn" title=""></span></div></div><div class="sd-bd" id="sdNowB">
+    <div class="sa-inputs">
+      <div class="sa-in"><label for="localInput">Local</label><span class="ctx">Everyone in system: select all, Ctrl+C</span>
+        <textarea id="localInput" placeholder="Paste the Local member list here (one pilot per line)" spellcheck="false">Ari Aldane
+Bex Aldane
+Cato Aldane
+Dara Aldane
+Eli Aldane
+Fen Aldane
+Gia Aldane
+Hale Aldane
+Ivo Aldane
+Juno Aldane
+Kip Aldane
+Lyle Aldane
+Maro Aldane
+Nia Aldane
+Oto Aldane
+Pia Aldane
+Rook Aldane
+Sana Aldane
+Teo Aldane
+Uma Aldane
+Vale Aldane
+Wyn Aldane
+Xan Aldane
+Yara Aldane
+Zed Aldane
+Ari Bricker
+Bex Bricker
+Cato Bricker
+Dara Bricker
+Eli Bricker
+Fen Bricker
+Gia Bricker
+Hale Bricker
+Ivo Bricker
+Juno Bricker
+Kip Bricker
+Lyle Bricker
+Maro Bricker
+Nia Bricker
+Oto Bricker
+Pia Bricker
+Rook Bricker
+Sana Bricker
+Teo Bricker
+Uma Bricker
+Vale Bricker
+Wyn Bricker
+Xan Bricker
+Yara Bricker
+Zed Bricker
+Ari Coldwell
+Bex Coldwell
+Cato Coldwell
+Dara Coldwell
+Eli Coldwell
+Fen Coldwell
+Gia Coldwell
+Hale Coldwell
+Ivo Coldwell
+Juno Coldwell
+Kip Coldwell
+Lyle Coldwell
+Maro Coldwell
+Nia Coldwell
+Oto Coldwell
+Pia Coldwell
+Rook Coldwell
+Sana Coldwell
+Teo Coldwell
+Uma Coldwell
+Vale Coldwell
+Wyn Coldwell
+Xan Coldwell
+Yara Coldwell
+Zed Coldwell
+Ari Dunmore
+Bex Dunmore
+Cato Dunmore
+Dara Dunmore
+Eli Dunmore
+Fen Dunmore
+Gia Dunmore
+Hale Dunmore
+Ivo Dunmore
+Juno Dunmore
+Kip Dunmore
+Lyle Dunmore
+Maro Dunmore
+Nia Dunmore
+Oto Dunmore
+Pia Dunmore
+Rook Dunmore
+Sana Dunmore
+Teo Dunmore
+Uma Dunmore
+Vale Dunmore
+Wyn Dunmore
+Xan Dunmore
+Yara Dunmore
+Zed Dunmore
+Ari Easton
+Bex Easton
+Cato Easton
+Dara Easton
+Eli Easton
+Fen Easton
+Gia Easton
+Hale Easton
+Ivo Easton
+Juno Easton
+Kip Easton
+Lyle Easton
+Maro Easton
+Nia Easton
+Oto Easton
+Pia Easton
+Rook Easton
+Sana Easton
+Teo Easton
+Uma Easton
+Vale Easton
+Wyn Easton
+Xan Easton
+Yara Easton
+Zed Easton
+Ari Fairlow
+Bex Fairlow
+Cato Fairlow
+Dara Fairlow
+Eli Fairlow
+Fen Fairlow
+Gia Fairlow
+Hale Fairlow
+Ivo Fairlow
+Juno Fairlow
+Kip Fairlow
+Lyle Fairlow
+Maro Fairlow
+Nia Fairlow
+Oto Fairlow
+Pia Fairlow
+Rook Fairlow
+Sana Fairlow
+Teo Fairlow
+Uma Fairlow
+Vale Fairlow
+Wyn Fairlow
+Xan Fairlow
+Yara Fairlow
+Zed Fairlow
+Ari Greer
+Bex Greer
+Cato Greer
+Dara Greer
+Eli Greer
+Fen Greer
+Gia Greer
+Hale Greer
+Ivo Greer
+Juno Greer
+Kip Greer
+Lyle Greer
+Maro Greer
+Nia Greer
+Oto Greer
+Pia Greer
+Rook Greer
+Sana Greer
+Teo Greer
+Uma Greer
+Vale Greer
+Wyn Greer
+Xan Greer
+Yara Greer
+Zed Greer
+Ari Hawke
+Bex Hawke
+Cato Hawke
+Dara Hawke
+Eli Hawke
+Fen Hawke
+Gia Hawke
+Hale Hawke
+Ivo Hawke
+Juno Hawke
+Kip Hawke
+Lyle Hawke
+Maro Hawke
+Nia Hawke
+Oto Hawke
+Pia Hawke
+Rook Hawke
+Sana Hawke
+Teo Hawke
+Uma Hawke
+Vale Hawke
+Wyn Hawke
+Xan Hawke
+Yara Hawke
+Zed Hawke
+Ari Inglis
+Bex Inglis
+Cato Inglis
+Dara Inglis
+Eli Inglis
+Fen Inglis
+Gia Inglis
+Hale Inglis
+Ivo Inglis
+Juno Inglis
+Kip Inglis
+Lyle Inglis
+Maro Inglis
+Nia Inglis
+Oto Inglis
+Pia Inglis
+Rook Inglis
+Sana Inglis
+Teo Inglis
+Uma Inglis
+Vale Inglis</textarea></div>
+      <div class="sa-in"><label for="dscanInput">D-Scan</label><span class="ctx">Ships within ~14 AU: Ctrl+A, Ctrl+C</span>
+        <textarea id="dscanInput" placeholder="Paste your D-Scan window here, or type a ship name like &quot;Purifier&quot;" spellcheck="false">16227	Someone's Ferox	Ferox	5,900 m
+11985	Someone's Basilisk	Basilisk	7,300 m
+11985	Someone's Basilisk	Basilisk	10.4 AU
+11985	Someone's Basilisk	Basilisk	9.6 AU
+11985	Someone's Basilisk	Basilisk	5,900 m
+11985	Someone's Basilisk	Basilisk	6.6 AU
+11985	Someone's Basilisk	Basilisk	7.5 AU
+11985	Someone's Basilisk	Basilisk	2,500 m
+11985	Someone's Basilisk	Basilisk	9.8 AU
+11978	Someone's Scimitar	Scimitar	6,200 m
+11978	Someone's Scimitar	Scimitar	7.9 AU
+11978	Someone's Scimitar	Scimitar	9.7 AU
+12015	Someone's Muninn	Muninn	1,400 m
+12015	Someone's Muninn	Muninn	5.9 AU
+12015	Someone's Muninn	Muninn	2.6 AU
+12015	Someone's Muninn	Muninn	7,000 m
+12015	Someone's Muninn	Muninn	9.9 AU
+12015	Someone's Muninn	Muninn	8.6 AU
+12015	Someone's Muninn	Muninn	700 m
+12015	Someone's Muninn	Muninn	7.5 AU
+12015	Someone's Muninn	Muninn	5.4 AU
+12015	Someone's Muninn	Muninn	5,900 m
+11993	Someone's Cerberus	Cerberus	8,500 m
+11993	Someone's Cerberus	Cerberus	9.1 AU
+11993	Someone's Cerberus	Cerberus	8.2 AU
+11993	Someone's Cerberus	Cerberus	8,100 m
+11993	Someone's Cerberus	Cerberus	1.2 AU
+12011	Someone's Eagle	Eagle	6,900 m
+12011	Someone's Eagle	Eagle	1.7 AU
+12011	Someone's Eagle	Eagle	1.4 AU
+12011	Someone's Eagle	Eagle	3,200 m
+12011	Someone's Eagle	Eagle	7.6 AU
+12011	Someone's Eagle	Eagle	9.6 AU
+12011	Someone's Eagle	Eagle	4,300 m
+12011	Someone's Eagle	Eagle	5.8 AU
+12011	Someone's Eagle	Eagle	10.3 AU
+12011	Someone's Eagle	Eagle	6,800 m
+12011	Someone's Eagle	Eagle	3.6 AU
+12011	Someone's Eagle	Eagle	4.2 AU
+12003	Someone's Zealot	Zealot	200 m
+12003	Someone's Zealot	Zealot	8.3 AU
+12003	Someone's Zealot	Zealot	6.0 AU
+12003	Someone's Zealot	Zealot	3,700 m
+12003	Someone's Zealot	Zealot	5.5 AU
+12003	Someone's Zealot	Zealot	7.1 AU
+12003	Someone's Zealot	Zealot	1,200 m
+12019	Someone's Sacrilege	Sacrilege	3,400 m
+12019	Someone's Sacrilege	Sacrilege	4.5 AU
+12005	Someone's Ishtar	Ishtar	3,100 m
+12005	Someone's Ishtar	Ishtar	6.6 AU
+12005	Someone's Ishtar	Ishtar	1.3 AU
+12005	Someone's Ishtar	Ishtar	7,400 m
+12005	Someone's Ishtar	Ishtar	9.4 AU
+12005	Someone's Ishtar	Ishtar	5.4 AU
+12005	Someone's Ishtar	Ishtar	3,900 m
+12005	Someone's Ishtar	Ishtar	5.3 AU
+12005	Someone's Ishtar	Ishtar	11.5 AU
+11999	Someone's Vagabond	Vagabond	8,900 m
+11999	Someone's Vagabond	Vagabond	1.0 AU
+11999	Someone's Vagabond	Vagabond	3.3 AU
+11999	Someone's Vagabond	Vagabond	800 m
+11961	Someone's Huginn	Huginn	6,200 m
+11961	Someone's Huginn	Huginn	5.1 AU
+11961	Someone's Huginn	Huginn	8.8 AU
+11961	Someone's Huginn	Huginn	5,500 m
+11961	Someone's Huginn	Huginn	1.8 AU
+11961	Someone's Huginn	Huginn	7.9 AU
+11961	Someone's Huginn	Huginn	8,800 m
+11961	Someone's Huginn	Huginn	4.0 AU
+11961	Someone's Huginn	Huginn	2.0 AU
+11961	Someone's Huginn	Huginn	4,400 m
+11961	Someone's Huginn	Huginn	1.2 AU
+11971	Someone's Lachesis	Lachesis	5,400 m
+11971	Someone's Lachesis	Lachesis	9.3 AU
+11971	Someone's Lachesis	Lachesis	2.3 AU
+11971	Someone's Lachesis	Lachesis	3,300 m
+11971	Someone's Lachesis	Lachesis	8.8 AU
+11971	Someone's Lachesis	Lachesis	1.1 AU
+11963	Someone's Rapier	Rapier	6,100 m
+11969	Someone's Arazu	Arazu	6,400 m
+11969	Someone's Arazu	Arazu	3.0 AU
+11969	Someone's Arazu	Arazu	7.2 AU
+11969	Someone's Arazu	Arazu	5,900 m
+11969	Someone's Arazu	Arazu	6.6 AU
+11969	Someone's Arazu	Arazu	11.8 AU
+11969	Someone's Arazu	Arazu	1,800 m
+11969	Someone's Arazu	Arazu	5.6 AU
+11957	Someone's Falcon	Falcon	5,100 m
+11957	Someone's Falcon	Falcon	2.3 AU
+11957	Someone's Falcon	Falcon	5.6 AU
+20125	Someone's Curse	Curse	2,900 m
+20125	Someone's Curse	Curse	1.0 AU
+20125	Someone's Curse	Curse	10.5 AU
+20125	Someone's Curse	Curse	7,700 m
+20125	Someone's Curse	Curse	4.3 AU
+20125	Someone's Curse	Curse	10.7 AU
+20125	Someone's Curse	Curse	2,800 m
+20125	Someone's Curse	Curse	3.1 AU
+20125	Someone's Curse	Curse	12.0 AU
+20125	Someone's Curse	Curse	7,900 m
+22456	Someone's Sabre	Sabre	8,400 m
+22456	Someone's Sabre	Sabre	7.3 AU
+22456	Someone's Sabre	Sabre	1.5 AU
+22456	Someone's Sabre	Sabre	2,000 m
+22456	Someone's Sabre	Sabre	3.3 AU
+22464	Someone's Flycatcher	Flycatcher	3,500 m
+22464	Someone's Flycatcher	Flycatcher	1.1 AU
+22464	Someone's Flycatcher	Flycatcher	7.7 AU
+22464	Someone's Flycatcher	Flycatcher	3,900 m
+22464	Someone's Flycatcher	Flycatcher	5.2 AU
+22464	Someone's Flycatcher	Flycatcher	1.8 AU
+22464	Someone's Flycatcher	Flycatcher	2,800 m
+22464	Someone's Flycatcher	Flycatcher	7.4 AU
+22464	Someone's Flycatcher	Flycatcher	3.7 AU
+22464	Someone's Flycatcher	Flycatcher	7,800 m
+22464	Someone's Flycatcher	Flycatcher	5.1 AU
+22464	Someone's Flycatcher	Flycatcher	7.8 AU
+22452	Someone's Heretic	Heretic	1,800 m
+22452	Someone's Heretic	Heretic	11.6 AU
+22452	Someone's Heretic	Heretic	6.3 AU
+22452	Someone's Heretic	Heretic	7,500 m
+22452	Someone's Heretic	Heretic	2.5 AU
+22452	Someone's Heretic	Heretic	5.2 AU
+22452	Someone's Heretic	Heretic	8,200 m
+22460	Someone's Eris	Eris	2,100 m
+22460	Someone's Eris	Eris	4.4 AU
+11198	Someone's Stiletto	Stiletto	3,100 m
+11198	Someone's Stiletto	Stiletto	10.0 AU
+11198	Someone's Stiletto	Stiletto	3.7 AU
+11198	Someone's Stiletto	Stiletto	2,600 m
+11198	Someone's Stiletto	Stiletto	2.7 AU
+11198	Someone's Stiletto	Stiletto	7.9 AU
+11198	Someone's Stiletto	Stiletto	7,200 m
+11198	Someone's Stiletto	Stiletto	3.2 AU
+11198	Someone's Stiletto	Stiletto	11.5 AU
+11186	Someone's Malediction	Malediction	6,300 m
+11186	Someone's Malediction	Malediction	7.6 AU
+11186	Someone's Malediction	Malediction	5.6 AU
+11186	Someone's Malediction	Malediction	1,500 m
+11176	Someone's Crow	Crow	1,500 m
+11176	Someone's Crow	Crow	1.4 AU
+11176	Someone's Crow	Crow	11.6 AU
+11176	Someone's Crow	Crow	3,200 m
+11176	Someone's Crow	Crow	9.1 AU
+11176	Someone's Crow	Crow	5.3 AU
+11176	Someone's Crow	Crow	5,500 m
+11176	Someone's Crow	Crow	10.1 AU
+11176	Someone's Crow	Crow	7.6 AU
+11176	Someone's Crow	Crow	3,900 m
+11176	Someone's Crow	Crow	6.7 AU
+11202	Someone's Ares	Ares	1,000 m
+11202	Someone's Ares	Ares	2.4 AU
+11202	Someone's Ares	Ares	6.3 AU
+11202	Someone's Ares	Ares	8,500 m
+11202	Someone's Ares	Ares	10.4 AU
+11202	Someone's Ares	Ares	7.8 AU
+12034	Someone's Hound	Hound	3,700 m
+12032	Someone's Manticore	Manticore	2,900 m
+12032	Someone's Manticore	Manticore	11.1 AU
+12032	Someone's Manticore	Manticore	3.2 AU
+12032	Someone's Manticore	Manticore	400 m
+12032	Someone's Manticore	Manticore	1.8 AU
+12032	Someone's Manticore	Manticore	5.5 AU
+12032	Someone's Manticore	Manticore	3,300 m
+12032	Someone's Manticore	Manticore	1.7 AU
+12038	Someone's Purifier	Purifier	2,400 m
+12038	Someone's Purifier	Purifier	4.1 AU
+12038	Someone's Purifier	Purifier	6.8 AU
+11377	Someone's Nemesis	Nemesis	1,800 m
+11377	Someone's Nemesis	Nemesis	2.0 AU
+11377	Someone's Nemesis	Nemesis	2.5 AU
+11377	Someone's Nemesis	Nemesis	5,900 m
+11377	Someone's Nemesis	Nemesis	11.8 AU
+11377	Someone's Nemesis	Nemesis	8.2 AU
+11377	Someone's Nemesis	Nemesis	9,000 m
+11377	Someone's Nemesis	Nemesis	6.7 AU
+11377	Someone's Nemesis	Nemesis	11.4 AU
+11377	Someone's Nemesis	Nemesis	7,700 m
+22446	Someone's Vulture	Vulture	600 m
+22446	Someone's Vulture	Vulture	11.2 AU
+22446	Someone's Vulture	Vulture	6.2 AU
+22446	Someone's Vulture	Vulture	4,700 m
+22446	Someone's Vulture	Vulture	8.7 AU
+22468	Someone's Claymore	Claymore	600 m
+22468	Someone's Claymore	Claymore	1.2 AU
+22468	Someone's Claymore	Claymore	8.0 AU
+22468	Someone's Claymore	Claymore	6,300 m
+22468	Someone's Claymore	Claymore	1.7 AU
+22468	Someone's Claymore	Claymore	4.4 AU
+22468	Someone's Claymore	Claymore	1,900 m
+22468	Someone's Claymore	Claymore	12.0 AU
+22468	Someone's Claymore	Claymore	1.8 AU
+22468	Someone's Claymore	Claymore	7,100 m
+22468	Someone's Claymore	Claymore	5.0 AU
+22468	Someone's Claymore	Claymore	1.5 AU
+22474	Someone's Damnation	Damnation	1,800 m
+22474	Someone's Damnation	Damnation	9.7 AU
+22474	Someone's Damnation	Damnation	11.1 AU
+22474	Someone's Damnation	Damnation	4,700 m
+22474	Someone's Damnation	Damnation	1.9 AU
+22474	Someone's Damnation	Damnation	6.2 AU
+22474	Someone's Damnation	Damnation	1,100 m
+22470	Someone's Nighthawk	Nighthawk	5,500 m
+22470	Someone's Nighthawk	Nighthawk	11.4 AU
+24702	Someone's Hurricane	Hurricane	500 m
+24702	Someone's Hurricane	Hurricane	10.5 AU
+24702	Someone's Hurricane	Hurricane	7.3 AU
+24702	Someone's Hurricane	Hurricane	8,100 m
+24702	Someone's Hurricane	Hurricane	8.3 AU
+24702	Someone's Hurricane	Hurricane	5.2 AU
+24702	Someone's Hurricane	Hurricane	300 m
+24702	Someone's Hurricane	Hurricane	7.7 AU
+24702	Someone's Hurricane	Hurricane	1.9 AU
+24698	Someone's Drake	Drake	8,300 m
+24698	Someone's Drake	Drake	2.3 AU
+24698	Someone's Drake	Drake	3.8 AU
+24698	Someone's Drake	Drake	5,500 m
+16229	Someone's Brutix	Brutix	4,400 m
+16229	Someone's Brutix	Brutix	5.3 AU
+16229	Someone's Brutix	Brutix	9.1 AU
+16229	Someone's Brutix	Brutix	7,600 m
+16229	Someone's Brutix	Brutix	6.0 AU
+16229	Someone's Brutix	Brutix	6.1 AU
+16229	Someone's Brutix	Brutix	7,100 m
+16229	Someone's Brutix	Brutix	1.9 AU
+16229	Someone's Brutix	Brutix	9.3 AU
+16229	Someone's Brutix	Brutix	500 m
+16229	Someone's Brutix	Brutix	4.4 AU
+24696	Someone's Harbinger	Harbinger	1,300 m
+24696	Someone's Harbinger	Harbinger	6.3 AU
+24696	Someone's Harbinger	Harbinger	3.5 AU
+24696	Someone's Harbinger	Harbinger	1,600 m
+24696	Someone's Harbinger	Harbinger	6.5 AU
+24696	Someone's Harbinger	Harbinger	7.8 AU
+641	Someone's Megathron	Megathron	6,400 m
+644	Someone's Typhoon	Typhoon	3,400 m
+644	Someone's Typhoon	Typhoon	10.9 AU
+644	Someone's Typhoon	Typhoon	5.0 AU
+644	Someone's Typhoon	Typhoon	2,000 m
+644	Someone's Typhoon	Typhoon	8.5 AU
+644	Someone's Typhoon	Typhoon	3.2 AU
+644	Someone's Typhoon	Typhoon	2,300 m
+644	Someone's Typhoon	Typhoon	9.3 AU
+642	Someone's Apocalypse	Apocalypse	4,500 m
+642	Someone's Apocalypse	Apocalypse	8.3 AU
+642	Someone's Apocalypse	Apocalypse	5.9 AU
+24688	Someone's Rokh	Rokh	3,200 m
+24688	Someone's Rokh	Rokh	4.6 AU
+24688	Someone's Rokh	Rokh	8.3 AU
+24688	Someone's Rokh	Rokh	2,700 m
+24688	Someone's Rokh	Rokh	8.0 AU
+24688	Someone's Rokh	Rokh	9.8 AU
+24688	Someone's Rokh	Rokh	2,700 m
+24688	Someone's Rokh	Rokh	10.7 AU
+24688	Someone's Rokh	Rokh	5.2 AU
+24688	Someone's Rokh	Rokh	7,600 m
+11987	Someone's Guardian	Guardian	4,200 m
+11987	Someone's Guardian	Guardian	3.3 AU
+11987	Someone's Guardian	Guardian	2.5 AU
+11987	Someone's Guardian	Guardian	4,600 m
+11987	Someone's Guardian	Guardian	10.2 AU
+11989	Someone's Oneiros	Oneiros	700 m
+11989	Someone's Oneiros	Oneiros	8.8 AU
+11989	Someone's Oneiros	Oneiros	11.5 AU
+11989	Someone's Oneiros	Oneiros	3,700 m
+11989	Someone's Oneiros	Oneiros	10.0 AU
+11989	Someone's Oneiros	Oneiros	2.2 AU
+11989	Someone's Oneiros	Oneiros	6,200 m
+11989	Someone's Oneiros	Oneiros	4.0 AU
+11989	Someone's Oneiros	Oneiros	3.4 AU
+11989	Someone's Oneiros	Oneiros	5,400 m
+11989	Someone's Oneiros	Oneiros	5.2 AU
+11989	Someone's Oneiros	Oneiros	6.7 AU
+49710	Someone's Kikimora	Kikimora	8,800 m
+49710	Someone's Kikimora	Kikimora	4.5 AU
+49710	Someone's Kikimora	Kikimora	10.2 AU
+49710	Someone's Kikimora	Kikimora	8,100 m
+49710	Someone's Kikimora	Kikimora	6.0 AU
+49710	Someone's Kikimora	Kikimora	1.8 AU
+49710	Someone's Kikimora	Kikimora	600 m
+34562	Someone's Svipul	Svipul	3,700 m
+34562	Someone's Svipul	Svipul	10.6 AU
+34828	Someone's Jackdaw	Jackdaw	700 m
+34828	Someone's Jackdaw	Jackdaw	8.5 AU
+34828	Someone's Jackdaw	Jackdaw	4.1 AU
+34828	Someone's Jackdaw	Jackdaw	4,700 m
+34828	Someone's Jackdaw	Jackdaw	4.4 AU
+34828	Someone's Jackdaw	Jackdaw	9.7 AU
+34828	Someone's Jackdaw	Jackdaw	400 m
+34828	Someone's Jackdaw	Jackdaw	8.1 AU
+34828	Someone's Jackdaw	Jackdaw	5.5 AU
+35683	Someone's Hecate	Hecate	2,600 m
+35683	Someone's Hecate	Hecate	1.3 AU
+35683	Someone's Hecate	Hecate	10.1 AU
+35683	Someone's Hecate	Hecate	3,200 m</textarea></div>
+    </div>
+    <div class="row" style="margin-top:12px;">
+      <button id="analyzeBtn" class="">Analyze</button>
+      <button id="saClearBtn" type="button" style="border-color:var(--line); color:var(--text-dim);">Clear</button>
+      <button id="debugToggle" type="button" style="border-color:var(--line); color:var(--text-dim);">Show parsed rows</button>
+    </div>
+    <div class="sa-status"><div class="status" id="localStatus">221 name(s): 221 pilot(s) found. Evidence: 4 of your side's losses in 7 days.</div><div class="status" id="scanStatus">Done — 46 contact type(s) recognized from 295 line(s).</div></div>
+    <div class="fit-hint" id="dscanFitHint" style="display:none;"></div>
+    <div id="debugRows" style="display:none; margin-top:14px; padding-top:12px; border-top:1px solid var(--line-soft);">
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "16227", "Someone's Ferox", "Ferox" · distance: "5,900 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11985", "Someone's Basilisk", "Basilisk" · distance: "7,300 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11985", "Someone's Basilisk", "Basilisk" · distance: "10.4 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11985", "Someone's Basilisk", "Basilisk" · distance: "9.6 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11985", "Someone's Basilisk", "Basilisk" · distance: "5,900 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11985", "Someone's Basilisk", "Basilisk" · distance: "6.6 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11985", "Someone's Basilisk", "Basilisk" · distance: "7.5 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11985", "Someone's Basilisk", "Basilisk" · distance: "2,500 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11985", "Someone's Basilisk", "Basilisk" · distance: "9.8 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11978", "Someone's Scimitar", "Scimitar" · distance: "6,200 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11978", "Someone's Scimitar", "Scimitar" · distance: "7.9 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11978", "Someone's Scimitar", "Scimitar" · distance: "9.7 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12015", "Someone's Muninn", "Muninn" · distance: "1,400 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12015", "Someone's Muninn", "Muninn" · distance: "5.9 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12015", "Someone's Muninn", "Muninn" · distance: "2.6 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12015", "Someone's Muninn", "Muninn" · distance: "7,000 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12015", "Someone's Muninn", "Muninn" · distance: "9.9 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12015", "Someone's Muninn", "Muninn" · distance: "8.6 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12015", "Someone's Muninn", "Muninn" · distance: "700 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12015", "Someone's Muninn", "Muninn" · distance: "7.5 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12015", "Someone's Muninn", "Muninn" · distance: "5.4 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12015", "Someone's Muninn", "Muninn" · distance: "5,900 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11993", "Someone's Cerberus", "Cerberus" · distance: "8,500 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11993", "Someone's Cerberus", "Cerberus" · distance: "9.1 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11993", "Someone's Cerberus", "Cerberus" · distance: "8.2 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11993", "Someone's Cerberus", "Cerberus" · distance: "8,100 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11993", "Someone's Cerberus", "Cerberus" · distance: "1.2 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12011", "Someone's Eagle", "Eagle" · distance: "6,900 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12011", "Someone's Eagle", "Eagle" · distance: "1.7 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12011", "Someone's Eagle", "Eagle" · distance: "1.4 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12011", "Someone's Eagle", "Eagle" · distance: "3,200 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12011", "Someone's Eagle", "Eagle" · distance: "7.6 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12011", "Someone's Eagle", "Eagle" · distance: "9.6 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12011", "Someone's Eagle", "Eagle" · distance: "4,300 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12011", "Someone's Eagle", "Eagle" · distance: "5.8 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12011", "Someone's Eagle", "Eagle" · distance: "10.3 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12011", "Someone's Eagle", "Eagle" · distance: "6,800 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12011", "Someone's Eagle", "Eagle" · distance: "3.6 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12011", "Someone's Eagle", "Eagle" · distance: "4.2 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12003", "Someone's Zealot", "Zealot" · distance: "200 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12003", "Someone's Zealot", "Zealot" · distance: "8.3 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12003", "Someone's Zealot", "Zealot" · distance: "6.0 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12003", "Someone's Zealot", "Zealot" · distance: "3,700 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12003", "Someone's Zealot", "Zealot" · distance: "5.5 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12003", "Someone's Zealot", "Zealot" · distance: "7.1 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12003", "Someone's Zealot", "Zealot" · distance: "1,200 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12019", "Someone's Sacrilege", "Sacrilege" · distance: "3,400 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12019", "Someone's Sacrilege", "Sacrilege" · distance: "4.5 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12005", "Someone's Ishtar", "Ishtar" · distance: "3,100 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12005", "Someone's Ishtar", "Ishtar" · distance: "6.6 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12005", "Someone's Ishtar", "Ishtar" · distance: "1.3 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12005", "Someone's Ishtar", "Ishtar" · distance: "7,400 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12005", "Someone's Ishtar", "Ishtar" · distance: "9.4 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12005", "Someone's Ishtar", "Ishtar" · distance: "5.4 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12005", "Someone's Ishtar", "Ishtar" · distance: "3,900 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12005", "Someone's Ishtar", "Ishtar" · distance: "5.3 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "12005", "Someone's Ishtar", "Ishtar" · distance: "11.5 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11999", "Someone's Vagabond", "Vagabond" · distance: "8,900 m"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11999", "Someone's Vagabond", "Vagabond" · distance: "1.0 AU"</span>
+    </div>
+    <div class="lossrow" style="font-family:var(--mono);">
+      <span style="color:var(--text-dim)">[tab]</span>
+      <span>candidates: "11999", "Someone's Vagabond", "Vagabond" · distance: "3.3 AU"</span>
+    </div><div class="cmeta">…and 235 more rows not shown.</div></div>
+    <div class="busy-bar" id="saBusy" role="status" aria-live="polite" hidden=""><span class="busy-spin" aria-hidden="true"></span><span class="busy-label">Checking Local…</span><span class="busy-detail">221 name(s): 221 pilot(s) found. Evidence: 4 of your side's losses in 7 days.</span></div>
+    <!-- v2026.11.02.2: the scan rail (Ships on Scan) on the left, Local's results on the right; D-Scan alone: the rail, full width -->
+    <div class="sa-act" id="saAct" role="status" aria-live="polite" hidden=""></div>
+    <div class="sa-out rail" id="saOut"><aside class="card sr-rail" id="scanRail"><div class="sr-head"><h3>Ships on Scan</h3><span class="sa-sp"></span><details class="info-pop" data-info="onscan"><summary class="info-btn" aria-label="How Ships on Scan works" title="How Ships on Scan works"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5v.5"></path></svg></summary>
+    <div class="info-body" role="dialog" aria-label="How Ships on Scan works"><div class="info-head"><span>How Ships on Scan works</span><button type="button" class="x-close info-close" aria-label="Close" title="Close (Esc)">×</button></div>
+    <p>The ships your D-Scan sees, by hull and by role. D-Scan shows hulls, not fits or pilots, so nothing here is tied to a name in Local.</p><details class="info-more"><summary>Roles</summary><p>From each hull's group: Logistics, Tackle (interceptors, interdictors, heavy interdictors), EWAR (recons, electronic attack ships), Command, Bombers, Capitals, DPS for every other combat hull, Cyno Capable, Non-combat (mining, hauling, freighters, shuttles, capsules, rookie ships).</p></details><details class="info-more"><summary>Cyno</summary><p>From CCP's fitting rules (regular, covert or industrial cyno). Cyno Capable: hulls that would otherwise be DPS or Non-combat, such as haulers, Blockade Runners, Deep Space Transports, Covert Ops and the Venture. A combat hull that can fit one keeps its role with a cyno tag. D-Scan can't say whether one is fitted.</p></details><details class="info-more"><summary>On grid</summary><p>Within 10,000 km; AU is off grid. A contact shown with “-” has no reading and counts on its own; typed names show no grid counts.</p></details><details class="info-more"><summary>Each hull</summary><p>Its resists weighted by shield, armor and hull HP (higher % = less resisted), its weakest damage type and the next, a charge for each weapon system and the best drone for its size.</p></details></div></details></div>
+    <div class="sr-top"><span class="sr-total">295</span><span class="sr-total-l">ships on scan</span></div>
+    <div class="sr-sub">46 hulls · 114 on grid · 181 off grid</div><div class="sr-bar" role="img" aria-label="Logistics 28, Tackle 56, EWAR 39, Command 26, Bombers 22, DPS 124"><i style="flex:28;background:var(--it-clear)"></i><i style="flex:56;background:var(--amber)"></i><i style="flex:39;background:var(--drain)"></i><i style="flex:26;background:var(--cyan)"></i><i style="flex:22;background:var(--em)"></i><i style="flex:124;background:var(--text)"></i></div>
+    <div class="sr-leg"><span><i style="background:var(--it-clear)"></i>Logistics <b>28</b></span><span><i style="background:var(--amber)"></i>Tackle <b>56</b></span><span><i style="background:var(--drain)"></i>EWAR <b>39</b></span><span><i style="background:var(--cyan)"></i>Command <b>26</b></span><span><i style="background:var(--em)"></i>Bombers <b>22</b></span><span><i style="background:var(--text)"></i>DPS <b>124</b></span></div>
+    <div class="sr-groups"><div class="sr-grp"><div class="sr-rh"><i style="background:var(--it-clear)"></i>Logistics <b>28</b></div><div class="sr-r"><button type="button" class="sr-row" data-sr="11989" aria-expanded="false" title="Oneiros: 12 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/11989/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Oneiros</span></span><span class="dmg-badge exp sr-wb" title="Weakest to Explosive">Exp</span><span class="sr-og">4 on grid</span><span class="sr-n">12</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="11985" aria-expanded="false" title="Basilisk: 8 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/11985/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Basilisk</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">3 on grid</span><span class="sr-n">8</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="11987" aria-expanded="false" title="Guardian: 5 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/11987/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Guardian</span></span><span class="dmg-badge therm sr-wb" title="Weakest to Thermal">Therm</span><span class="sr-og">2 on grid</span><span class="sr-n">5</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="11978" aria-expanded="false" title="Scimitar: 3 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/11978/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Scimitar</span></span><span class="dmg-badge exp sr-wb" title="Weakest to Explosive">Exp</span><span class="sr-og">1 on grid</span><span class="sr-n">3</span></button></div></div><div class="sr-grp"><div class="sr-rh"><i style="background:var(--amber)"></i>Tackle <b>56</b></div><div class="sr-r"><button type="button" class="sr-row" data-sr="22464" aria-expanded="false" title="Flycatcher: 12 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/22464/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Flycatcher</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">4 on grid</span><span class="sr-n">12</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="11176" aria-expanded="false" title="Crow: 11 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/11176/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Crow</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">4 on grid</span><span class="sr-n">11</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="11198" aria-expanded="false" title="Stiletto: 9 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/11198/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Stiletto</span></span><span class="dmg-badge therm sr-wb" title="Weakest to Thermal">Therm</span><span class="sr-og">3 on grid</span><span class="sr-n">9</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="22452" aria-expanded="false" title="Heretic: 7 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/22452/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Heretic</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">3 on grid</span><span class="sr-n">7</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="11202" aria-expanded="false" title="Ares: 6 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/11202/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Ares</span></span><span class="dmg-badge exp sr-wb" title="Weakest to Explosive">Exp</span><span class="sr-og">2 on grid</span><span class="sr-n">6</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="22456" aria-expanded="false" title="Sabre: 5 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/22456/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Sabre</span></span><span class="dmg-badge exp sr-wb" title="Weakest to Explosive">Exp</span><span class="sr-og">2 on grid</span><span class="sr-n">5</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="11186" aria-expanded="false" title="Malediction: 4 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/11186/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Malediction</span></span><span class="dmg-badge therm sr-wb" title="Weakest to Thermal">Therm</span><span class="sr-og">2 on grid</span><span class="sr-n">4</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="22460" aria-expanded="false" title="Eris: 2 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/22460/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Eris</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">1 on grid</span><span class="sr-n">2</span></button></div></div><div class="sr-grp"><div class="sr-rh"><i style="background:var(--drain)"></i>EWAR <b>39</b></div><div class="sr-r"><button type="button" class="sr-row" data-sr="11961" aria-expanded="false" title="Huginn: 11 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/11961/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Huginn</span></span><span class="dmg-badge exp sr-wb" title="Weakest to Explosive">Exp</span><span class="sr-og">4 on grid</span><span class="sr-n">11</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="20125" aria-expanded="false" title="Curse: 10 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/20125/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Curse</span></span><span class="dmg-badge therm sr-wb" title="Weakest to Thermal">Therm</span><span class="sr-og">4 on grid</span><span class="sr-n">10</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="11969" aria-expanded="false" title="Arazu: 8 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/11969/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Arazu</span><span class="sr-cy">cyno</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">3 on grid</span><span class="sr-n">8</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="11971" aria-expanded="false" title="Lachesis: 6 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/11971/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Lachesis</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">2 on grid</span><span class="sr-n">6</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="11957" aria-expanded="false" title="Falcon: 3 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/11957/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Falcon</span><span class="sr-cy">cyno</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">1 on grid</span><span class="sr-n">3</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="11963" aria-expanded="false" title="Rapier: 1 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/11963/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Rapier</span><span class="sr-cy">cyno</span></span><span class="dmg-badge exp sr-wb" title="Weakest to Explosive">Exp</span><span class="sr-og">1 on grid</span><span class="sr-n">1</span></button></div></div><div class="sr-grp"><div class="sr-rh"><i style="background:var(--cyan)"></i>Command <b>26</b></div><div class="sr-r"><button type="button" class="sr-row" data-sr="22468" aria-expanded="false" title="Claymore: 12 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/22468/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Claymore</span></span><span class="dmg-badge exp sr-wb" title="Weakest to Explosive">Exp</span><span class="sr-og">4 on grid</span><span class="sr-n">12</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="22474" aria-expanded="false" title="Damnation: 7 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/22474/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Damnation</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">3 on grid</span><span class="sr-n">7</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="22446" aria-expanded="false" title="Vulture: 5 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/22446/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Vulture</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">2 on grid</span><span class="sr-n">5</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="22470" aria-expanded="false" title="Nighthawk: 2 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/22470/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Nighthawk</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">1 on grid</span><span class="sr-n">2</span></button></div></div><div class="sr-grp"><div class="sr-rh"><i style="background:var(--em)"></i>Bombers <b>22</b></div><div class="sr-r"><button type="button" class="sr-row" data-sr="11377" aria-expanded="false" title="Nemesis: 10 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/11377/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Nemesis</span><span class="sr-cy">cyno</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">4 on grid</span><span class="sr-n">10</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="12032" aria-expanded="false" title="Manticore: 8 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/12032/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Manticore</span><span class="sr-cy">cyno</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">3 on grid</span><span class="sr-n">8</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="12038" aria-expanded="false" title="Purifier: 3 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/12038/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Purifier</span><span class="sr-cy">cyno</span></span><span class="dmg-badge therm sr-wb" title="Weakest to Thermal">Therm</span><span class="sr-og">1 on grid</span><span class="sr-n">3</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="12034" aria-expanded="false" title="Hound: 1 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/12034/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Hound</span><span class="sr-cy">cyno</span></span><span class="dmg-badge exp sr-wb" title="Weakest to Explosive">Exp</span><span class="sr-og">1 on grid</span><span class="sr-n">1</span></button></div></div><div class="sr-grp"><div class="sr-rh"><i style="background:var(--text)"></i>DPS <b>124</b></div><div class="sr-r"><button type="button" class="sr-row" data-sr="12011" aria-expanded="false" title="Eagle: 12 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/12011/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Eagle</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">4 on grid</span><span class="sr-n">12</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="16229" aria-expanded="false" title="Brutix: 11 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/16229/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Brutix</span></span><span class="dmg-badge exp sr-wb" title="Weakest to Explosive">Exp</span><span class="sr-og">4 on grid</span><span class="sr-n">11</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="12015" aria-expanded="false" title="Muninn: 10 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/12015/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Muninn</span></span><span class="dmg-badge exp sr-wb" title="Weakest to Explosive">Exp</span><span class="sr-og">4 on grid</span><span class="sr-n">10</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="24688" aria-expanded="false" title="Rokh: 10 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/24688/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Rokh</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">4 on grid</span><span class="sr-n">10</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="24702" aria-expanded="false" title="Hurricane: 9 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/24702/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Hurricane</span></span><span class="dmg-badge therm sr-wb" title="Weakest to Thermal">Therm</span><span class="sr-og">3 on grid</span><span class="sr-n">9</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="12005" aria-expanded="false" title="Ishtar: 9 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/12005/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Ishtar</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">3 on grid</span><span class="sr-n">9</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="34828" aria-expanded="false" title="Jackdaw: 9 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/34828/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Jackdaw</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">3 on grid</span><span class="sr-n">9</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="644" aria-expanded="false" title="Typhoon: 8 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/644/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Typhoon</span></span><span class="dmg-badge therm sr-wb" title="Weakest to Thermal">Therm</span><span class="sr-og">3 on grid</span><span class="sr-n">8</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="49710" aria-expanded="false" title="Kikimora: 7 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/49710/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Kikimora</span></span><span class="dmg-badge exp sr-wb" title="Weakest to Explosive">Exp</span><span class="sr-og">3 on grid</span><span class="sr-n">7</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="12003" aria-expanded="false" title="Zealot: 7 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/12003/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Zealot</span></span><span class="dmg-badge therm sr-wb" title="Weakest to Thermal">Therm</span><span class="sr-og">3 on grid</span><span class="sr-n">7</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="24696" aria-expanded="false" title="Harbinger: 6 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/24696/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Harbinger</span></span><span class="dmg-badge therm sr-wb" title="Weakest to Thermal">Therm</span><span class="sr-og">2 on grid</span><span class="sr-n">6</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="11993" aria-expanded="false" title="Cerberus: 5 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/11993/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Cerberus</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">2 on grid</span><span class="sr-n">5</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="24698" aria-expanded="false" title="Drake: 4 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/24698/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Drake</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">2 on grid</span><span class="sr-n">4</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="35683" aria-expanded="false" title="Hecate: 4 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/35683/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Hecate</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">2 on grid</span><span class="sr-n">4</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="11999" aria-expanded="false" title="Vagabond: 4 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/11999/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Vagabond</span></span><span class="dmg-badge exp sr-wb" title="Weakest to Explosive">Exp</span><span class="sr-og">2 on grid</span><span class="sr-n">4</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="642" aria-expanded="false" title="Apocalypse: 3 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/642/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Apocalypse</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">1 on grid</span><span class="sr-n">3</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="12019" aria-expanded="false" title="Sacrilege: 2 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/12019/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Sacrilege</span></span><span class="dmg-badge therm sr-wb" title="Weakest to Thermal">Therm</span><span class="sr-og">1 on grid</span><span class="sr-n">2</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="34562" aria-expanded="false" title="Svipul: 2 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/34562/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Svipul</span></span><span class="dmg-badge exp sr-wb" title="Weakest to Explosive">Exp</span><span class="sr-og">1 on grid</span><span class="sr-n">2</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="16227" aria-expanded="false" title="Ferox: 1 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/16227/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Ferox</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">1 on grid</span><span class="sr-n">1</span></button></div><div class="sr-r"><button type="button" class="sr-row" data-sr="641" aria-expanded="false" title="Megathron: 1 on scan; hover, focus or press for its resists, ammo and drones"><img class="sr-ico" src="https://images.evetech.net/types/641/icon?size=32" alt="" loading="lazy" data-imgfail="hide"><span class="sr-nm"><span class="nm">Megathron</span></span><span class="dmg-badge em sr-wb" title="Weakest to EM">EM</span><span class="sr-og">1 on grid</span><span class="sr-n">1</span></button></div></div></div>
+    </aside><div id="saResults" class="">
+    <div class="sa-sum">
+      <div class="sa-sum-top"><span class="sa-total">221</span><span class="sa-total-l">in local</span></div>
+      <div class="sa-bar" role="img" aria-label="92 hostile, 129 neutral, 0 friendly"><i class="h" style="flex:92"></i><i class="n" style="flex:129"></i></div>
+      <div class="sa-keys"><span class="sa-key"><svg class="it-st bad sa-mark h" viewBox="0 0 12 12" aria-hidden="true"><rect x=".5" y=".5" width="11" height="11" rx="1.5"></rect><g class="sh" transform="translate(.6 .6)"><path d="M2.5 5h7v2h-7z"></path></g><g class="gl"><path d="M2.5 5h7v2h-7z"></path></g></svg>Hostile <b>92</b></span><span class="sa-key"><svg class="it-st neu sa-mark n" viewBox="0 0 12 12" aria-hidden="true"><rect x=".5" y=".5" width="11" height="11" rx="1.5"></rect><g class="sh" transform="translate(.6 .6)"><path d="M2.5 3.6h7v1.7h-7zM2.5 6.7h7v1.7h-7z"></path></g><g class="gl"><path d="M2.5 3.6h7v1.7h-7zM2.5 6.7h7v1.7h-7z"></path></g></svg>Neutral <b>129</b></span><span class="sa-key"><svg class="it-st good sa-mark f" viewBox="0 0 12 12" aria-hidden="true"><rect x=".5" y=".5" width="11" height="11" rx="1.5"></rect><g class="sh" transform="translate(.6 .6)"><path d="M5 2.5h2v2.5h2.5v2H7v2.5H5V7H2.5V5H5z"></path></g><g class="gl"><path d="M5 2.5h2v2.5h2.5v2H7v2.5H5V7H2.5V5H5z"></path></g></svg>Friendly <b>0</b></span></div>
+      <div class="sa-mode"><span class="sa-pill">221 hostile + neutral</span><span class="ctx" title="over 15: shown by group">over 15: shown by group</span><span class="ctx" title="zKillboard: your side's losses in the past 7 days, kept for an hour">evidence just now</span><button type="button" class="sa-link" data-sa-act="refresh">Refresh</button></div>
+      
+    </div>
+    <div class="sa-cols"><div class="card sa-col" data-sa-col="h"><div class="card-head"><svg class="it-st bad sa-mark h" viewBox="0 0 12 12" aria-hidden="true"><rect x=".5" y=".5" width="11" height="11" rx="1.5"></rect><g class="sh" transform="translate(.6 .6)"><path d="M2.5 5h7v2h-7z"></path></g><g class="gl"><path d="M2.5 5h7v2h-7z"></path></g></svg><h3>Hostile</h3><span class="sa-n">92</span><details class="info-pop" data-info="hostile"><summary class="info-btn" aria-label="How Hostile works" title="How Hostile works"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5v.5"></path></svg></summary>
+    <div class="info-body" role="dialog" aria-label="How Hostile works"><div class="info-head"><span>How Hostile works</span><button type="button" class="x-close info-close" aria-label="Close" title="Close (Esc)">×</button></div>
+    <p>With your corporation's and alliance's EVE standings in use, hostile is a negative standing there and nothing else; otherwise: pilots in an alliance or corporation on your hostile list, then groups that killed your side lately (your alliance's, or corporation's, losses on zKillboard in the past 7 days, the newest 50 read). Your lists win: a group you list as friendly is never hostile.</p><p>Grouped by alliance, then corporation (a corporation with no alliance stands alone), largest first.</p><details class="info-more"><summary>Open a group</summary><p>An opened group's first line, and each corporation's name, open it in the Group Analyzer.</p></details></div></details></div>
+    <details class="sa-g" data-sa-g="h:a99100001" open=""><summary><span class="sa-logo" aria-hidden="true"><span data-tk-for="alliance:99100001">GRB</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(247 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Grand Red Bloc <span class="tk" data-org-tk="alliance:99100001" data-filled="1">&lt;GRB&gt;</span></span><span class="sa-why list" title="Your hostile list">Your hostile list</span></span><span class="sa-gn">49</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="alliance:99100001" data-gd-nm="Grand Red Bloc">Open Grand Red Bloc in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98200001" data-gd-nm="Red Bastion Dawn" title="Open Red Bastion Dawn in the Group Analyzer">Red Bastion Dawn <span class="tk" data-org-tk="corporation:98200001" data-filled="1">[R01]</span></button></span><span class="c">5</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Gia Fairlow" title="Gia Fairlow: open in the Pilot Analyzer">Gia Fairlow</button><button type="button" class="sa-pilot" data-pilot="Hale Fairlow" title="Hale Fairlow: open in the Pilot Analyzer">Hale Fairlow</button><button type="button" class="sa-pilot" data-pilot="Ivo Fairlow" title="Ivo Fairlow: open in the Pilot Analyzer">Ivo Fairlow</button><button type="button" class="sa-pilot" data-pilot="Juno Fairlow" title="Juno Fairlow: open in the Pilot Analyzer">Juno Fairlow</button><button type="button" class="sa-pilot" data-pilot="Kip Fairlow" title="Kip Fairlow: open in the Pilot Analyzer">Kip Fairlow</button></div><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98200005" data-gd-nm="Red Forge Pale" title="Open Red Forge Pale in the Group Analyzer">Red Forge Pale <span class="tk" data-org-tk="corporation:98200005" data-filled="1">[R05]</span></button></span><span class="c">5</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Vale Fairlow" title="Vale Fairlow: open in the Pilot Analyzer">Vale Fairlow</button><button type="button" class="sa-pilot" data-pilot="Wyn Fairlow" title="Wyn Fairlow: open in the Pilot Analyzer">Wyn Fairlow</button><button type="button" class="sa-pilot" data-pilot="Xan Fairlow" title="Xan Fairlow: open in the Pilot Analyzer">Xan Fairlow</button><button type="button" class="sa-pilot" data-pilot="Yara Fairlow" title="Yara Fairlow: open in the Pilot Analyzer">Yara Fairlow</button><button type="button" class="sa-pilot" data-pilot="Zed Fairlow" title="Zed Fairlow: open in the Pilot Analyzer">Zed Fairlow</button></div><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98200009" data-gd-nm="Red Junction Hollow" title="Open Red Junction Hollow in the Group Analyzer">Red Junction Hollow <span class="tk" data-org-tk="corporation:98200009" data-filled="1">[R09]</span></button></span><span class="c">5</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Juno Greer" title="Juno Greer: open in the Pilot Analyzer">Juno Greer</button><button type="button" class="sa-pilot" data-pilot="Kip Greer" title="Kip Greer: open in the Pilot Analyzer">Kip Greer</button><button type="button" class="sa-pilot" data-pilot="Lyle Greer" title="Lyle Greer: open in the Pilot Analyzer">Lyle Greer</button><button type="button" class="sa-pilot" data-pilot="Maro Greer" title="Maro Greer: open in the Pilot Analyzer">Maro Greer</button><button type="button" class="sa-pilot" data-pilot="Nia Greer" title="Nia Greer: open in the Pilot Analyzer">Nia Greer</button></div><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98200013" data-gd-nm="Red Orchard Thorn" title="Open Red Orchard Thorn in the Group Analyzer">Red Orchard Thorn <span class="tk" data-org-tk="corporation:98200013" data-filled="1">[R13]</span></button></span><span class="c">5</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Ari Hawke" title="Ari Hawke: open in the Pilot Analyzer">Ari Hawke</button><button type="button" class="sa-pilot" data-pilot="Bex Hawke" title="Bex Hawke: open in the Pilot Analyzer">Bex Hawke</button><button type="button" class="sa-pilot" data-pilot="Cato Hawke" title="Cato Hawke: open in the Pilot Analyzer">Cato Hawke</button><button type="button" class="sa-pilot" data-pilot="Yara Greer" title="Yara Greer: open in the Pilot Analyzer">Yara Greer</button><button type="button" class="sa-pilot" data-pilot="Zed Greer" title="Zed Greer: open in the Pilot Analyzer">Zed Greer</button></div><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98200002" data-gd-nm="Red Circle Gilded" title="Open Red Circle Gilded in the Group Analyzer">Red Circle Gilded <span class="tk" data-org-tk="corporation:98200002" data-filled="1">[R02]</span></button></span><span class="c">4</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Lyle Fairlow" title="Lyle Fairlow: open in the Pilot Analyzer">Lyle Fairlow</button><button type="button" class="sa-pilot" data-pilot="Maro Fairlow" title="Maro Fairlow: open in the Pilot Analyzer">Maro Fairlow</button><button type="button" class="sa-pilot" data-pilot="Nia Fairlow" title="Nia Fairlow: open in the Pilot Analyzer">Nia Fairlow</button><button type="button" class="sa-pilot" data-pilot="Oto Fairlow" title="Oto Fairlow: open in the Pilot Analyzer">Oto Fairlow</button></div><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98200006" data-gd-nm="Red Grove Salt" title="Open Red Grove Salt in the Group Analyzer">Red Grove Salt <span class="tk" data-org-tk="corporation:98200006" data-filled="1">[R06]</span></button></span><span class="c">4</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Ari Greer" title="Ari Greer: open in the Pilot Analyzer">Ari Greer</button><button type="button" class="sa-pilot" data-pilot="Bex Greer" title="Bex Greer: open in the Pilot Analyzer">Bex Greer</button><button type="button" class="sa-pilot" data-pilot="Cato Greer" title="Cato Greer: open in the Pilot Analyzer">Cato Greer</button><button type="button" class="sa-pilot" data-pilot="Dara Greer" title="Dara Greer: open in the Pilot Analyzer">Dara Greer</button></div><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98200010" data-gd-nm="Red Keep Keen" title="Open Red Keep Keen in the Group Analyzer">Red Keep Keen <span class="tk" data-org-tk="corporation:98200010" data-filled="1">[R10]</span></button></span><span class="c">4</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Oto Greer" title="Oto Greer: open in the Pilot Analyzer">Oto Greer</button><button type="button" class="sa-pilot" data-pilot="Pia Greer" title="Pia Greer: open in the Pilot Analyzer">Pia Greer</button><button type="button" class="sa-pilot" data-pilot="Rook Greer" title="Rook Greer: open in the Pilot Analyzer">Rook Greer</button><button type="button" class="sa-pilot" data-pilot="Sana Greer" title="Sana Greer: open in the Pilot Analyzer">Sana Greer</button></div><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98200003" data-gd-nm="Red Drift Jade" title="Open Red Drift Jade in the Group Analyzer">Red Drift Jade <span class="tk" data-org-tk="corporation:98200003" data-filled="1">[R03]</span></button></span><span class="c">3</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Pia Fairlow" title="Pia Fairlow: open in the Pilot Analyzer">Pia Fairlow</button><button type="button" class="sa-pilot" data-pilot="Rook Fairlow" title="Rook Fairlow: open in the Pilot Analyzer">Rook Fairlow</button><button type="button" class="sa-pilot" data-pilot="Sana Fairlow" title="Sana Fairlow: open in the Pilot Analyzer">Sana Fairlow</button></div><div class="sa-cmore"><button type="button" data-sa-corps="h:a99100001" aria-expanded="false">Show 6 more corporations</button><span class="ctx">14 pilots</span></div></div></details><details class="sa-g" data-sa-g="h:a99200004"><summary><span class="sa-logo" aria-hidden="true"><span data-tk-for="alliance:99200004">H04</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(228 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Night Echo Pact <span class="tk" data-org-tk="alliance:99200004" data-filled="1">&lt;H04&gt;</span></span><span class="sa-why list" title="Your hostile list">Your hostile list</span></span><span class="sa-gn">7</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="alliance:99200004" data-gd-nm="Night Echo Pact">Open Night Echo Pact in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98300004" data-gd-nm="Night Wing 4" title="Open Night Wing 4 in the Group Analyzer">Night Wing 4 <span class="tk" data-org-tk="corporation:98300004" data-filled="1">[HW04]</span></button></span><span class="c">7</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Ari Inglis" title="Ari Inglis: open in the Pilot Analyzer">Ari Inglis</button><button type="button" class="sa-pilot" data-pilot="Bex Inglis" title="Bex Inglis: open in the Pilot Analyzer">Bex Inglis</button><button type="button" class="sa-pilot" data-pilot="Cato Inglis" title="Cato Inglis: open in the Pilot Analyzer">Cato Inglis</button><button type="button" class="sa-pilot" data-pilot="Wyn Hawke" title="Wyn Hawke: open in the Pilot Analyzer">Wyn Hawke</button><button type="button" class="sa-pilot" data-pilot="Xan Hawke" title="Xan Hawke: open in the Pilot Analyzer">Xan Hawke</button><button type="button" class="sa-pilot" data-pilot="Yara Hawke" title="Yara Hawke: open in the Pilot Analyzer">Yara Hawke</button><button type="button" class="sa-link" data-more="h:a99200004|98300004">+1 more</button></div></div></details><details class="sa-g" data-sa-g="h:a99200008"><summary><span class="sa-logo" aria-hidden="true"><span data-tk-for="alliance:99200008">H08</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(56 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Frost Isle Pact <span class="tk" data-org-tk="alliance:99200008" data-filled="1">&lt;H08&gt;</span></span><span class="sa-why list" title="Your hostile list">Your hostile list</span></span><span class="sa-gn">6</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="alliance:99200008" data-gd-nm="Frost Isle Pact">Open Frost Isle Pact in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98300008" data-gd-nm="Frost Wing 8" title="Open Frost Wing 8 in the Group Analyzer">Frost Wing 8 <span class="tk" data-org-tk="corporation:98300008" data-filled="1">[HW08]</span></button></span><span class="c">6</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Pia Inglis" title="Pia Inglis: open in the Pilot Analyzer">Pia Inglis</button><button type="button" class="sa-pilot" data-pilot="Rook Inglis" title="Rook Inglis: open in the Pilot Analyzer">Rook Inglis</button><button type="button" class="sa-pilot" data-pilot="Sana Inglis" title="Sana Inglis: open in the Pilot Analyzer">Sana Inglis</button><button type="button" class="sa-pilot" data-pilot="Teo Inglis" title="Teo Inglis: open in the Pilot Analyzer">Teo Inglis</button><button type="button" class="sa-pilot" data-pilot="Uma Inglis" title="Uma Inglis: open in the Pilot Analyzer">Uma Inglis</button><button type="button" class="sa-pilot" data-pilot="Vale Inglis" title="Vale Inglis: open in the Pilot Analyzer">Vale Inglis</button></div></div></details><details class="sa-g" data-sa-g="h:a99200003"><summary><span class="sa-logo" aria-hidden="true"><span data-tk-for="alliance:99200003">H03</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(181 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Keen Reach Pact <span class="tk" data-org-tk="alliance:99200003" data-filled="1">&lt;H03&gt;</span></span><span class="sa-why list" title="Your hostile list">Your hostile list</span></span><span class="sa-gn">6</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="alliance:99200003" data-gd-nm="Keen Reach Pact">Open Keen Reach Pact in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98300003" data-gd-nm="Keen Wing 3" title="Open Keen Wing 3 in the Group Analyzer">Keen Wing 3 <span class="tk" data-org-tk="corporation:98300003" data-filled="1">[HW03]</span></button></span><span class="c">6</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Pia Hawke" title="Pia Hawke: open in the Pilot Analyzer">Pia Hawke</button><button type="button" class="sa-pilot" data-pilot="Rook Hawke" title="Rook Hawke: open in the Pilot Analyzer">Rook Hawke</button><button type="button" class="sa-pilot" data-pilot="Sana Hawke" title="Sana Hawke: open in the Pilot Analyzer">Sana Hawke</button><button type="button" class="sa-pilot" data-pilot="Teo Hawke" title="Teo Hawke: open in the Pilot Analyzer">Teo Hawke</button><button type="button" class="sa-pilot" data-pilot="Uma Hawke" title="Uma Hawke: open in the Pilot Analyzer">Uma Hawke</button><button type="button" class="sa-pilot" data-pilot="Vale Hawke" title="Vale Hawke: open in the Pilot Analyzer">Vale Hawke</button></div></div></details><details class="sa-g" data-sa-g="h:a99200007"><summary><span class="sa-logo" aria-hidden="true"><span data-tk-for="alliance:99200007">H07</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(9 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Cold Drift Pact <span class="tk" data-org-tk="alliance:99200007" data-filled="1">&lt;H07&gt;</span></span><span class="sa-why list" title="Your hostile list">Your hostile list</span></span><span class="sa-gn">5</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="alliance:99200007" data-gd-nm="Cold Drift Pact">Open Cold Drift Pact in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98300007" data-gd-nm="Cold Wing 7" title="Open Cold Wing 7 in the Group Analyzer">Cold Wing 7 <span class="tk" data-org-tk="corporation:98300007" data-filled="1">[HW07]</span></button></span><span class="c">5</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Kip Inglis" title="Kip Inglis: open in the Pilot Analyzer">Kip Inglis</button><button type="button" class="sa-pilot" data-pilot="Lyle Inglis" title="Lyle Inglis: open in the Pilot Analyzer">Lyle Inglis</button><button type="button" class="sa-pilot" data-pilot="Maro Inglis" title="Maro Inglis: open in the Pilot Analyzer">Maro Inglis</button><button type="button" class="sa-pilot" data-pilot="Nia Inglis" title="Nia Inglis: open in the Pilot Analyzer">Nia Inglis</button><button type="button" class="sa-pilot" data-pilot="Oto Inglis" title="Oto Inglis: open in the Pilot Analyzer">Oto Inglis</button></div></div></details><details class="sa-g" data-sa-g="h:a99200002"><summary><span class="sa-logo" aria-hidden="true"><span data-tk-for="alliance:99200002">H02</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(134 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Hollow Keep Pact <span class="tk" data-org-tk="alliance:99200002" data-filled="1">&lt;H02&gt;</span></span><span class="sa-why list" title="Your hostile list">Your hostile list</span></span><span class="sa-gn">5</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="alliance:99200002" data-gd-nm="Hollow Keep Pact">Open Hollow Keep Pact in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98300002" data-gd-nm="Hollow Wing 2" title="Open Hollow Wing 2 in the Group Analyzer">Hollow Wing 2 <span class="tk" data-org-tk="corporation:98300002" data-filled="1">[HW02]</span></button></span><span class="c">5</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Kip Hawke" title="Kip Hawke: open in the Pilot Analyzer">Kip Hawke</button><button type="button" class="sa-pilot" data-pilot="Lyle Hawke" title="Lyle Hawke: open in the Pilot Analyzer">Lyle Hawke</button><button type="button" class="sa-pilot" data-pilot="Maro Hawke" title="Maro Hawke: open in the Pilot Analyzer">Maro Hawke</button><button type="button" class="sa-pilot" data-pilot="Nia Hawke" title="Nia Hawke: open in the Pilot Analyzer">Nia Hawke</button><button type="button" class="sa-pilot" data-pilot="Oto Hawke" title="Oto Hawke: open in the Pilot Analyzer">Oto Hawke</button></div></div></details><details class="sa-g" data-sa-g="h:a99200001"><summary><span class="sa-logo" aria-hidden="true"><span data-tk-for="alliance:99200001">H01</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(87 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Ember Forge Pact <span class="tk" data-org-tk="alliance:99200001" data-filled="1">&lt;H01&gt;</span></span><span class="sa-why list" title="Your hostile list">Your hostile list</span></span><span class="sa-gn">4</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="alliance:99200001" data-gd-nm="Ember Forge Pact">Open Ember Forge Pact in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98300001" data-gd-nm="Ember Wing 1" title="Open Ember Wing 1 in the Group Analyzer">Ember Wing 1 <span class="tk" data-org-tk="corporation:98300001" data-filled="1">[HW01]</span></button></span><span class="c">4</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Gia Hawke" title="Gia Hawke: open in the Pilot Analyzer">Gia Hawke</button><button type="button" class="sa-pilot" data-pilot="Hale Hawke" title="Hale Hawke: open in the Pilot Analyzer">Hale Hawke</button><button type="button" class="sa-pilot" data-pilot="Ivo Hawke" title="Ivo Hawke: open in the Pilot Analyzer">Ivo Hawke</button><button type="button" class="sa-pilot" data-pilot="Juno Hawke" title="Juno Hawke: open in the Pilot Analyzer">Juno Hawke</button></div></div></details><details class="sa-g" data-sa-g="h:a99200006"><summary><span class="sa-logo" aria-hidden="true"><span data-tk-for="alliance:99200006">H06</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(322 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Thorn Point Pact <span class="tk" data-org-tk="alliance:99200006" data-filled="1">&lt;H06&gt;</span></span><span class="sa-why list" title="Your hostile list">Your hostile list</span></span><span class="sa-gn">4</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="alliance:99200006" data-gd-nm="Thorn Point Pact">Open Thorn Point Pact in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98300006" data-gd-nm="Thorn Wing 6" title="Open Thorn Wing 6 in the Group Analyzer">Thorn Wing 6 <span class="tk" data-org-tk="corporation:98300006" data-filled="1">[HW06]</span></button></span><span class="c">4</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Gia Inglis" title="Gia Inglis: open in the Pilot Analyzer">Gia Inglis</button><button type="button" class="sa-pilot" data-pilot="Hale Inglis" title="Hale Inglis: open in the Pilot Analyzer">Hale Inglis</button><button type="button" class="sa-pilot" data-pilot="Ivo Inglis" title="Ivo Inglis: open in the Pilot Analyzer">Ivo Inglis</button><button type="button" class="sa-pilot" data-pilot="Juno Inglis" title="Juno Inglis: open in the Pilot Analyzer">Juno Inglis</button></div></div></details><details class="sa-g" data-sa-g="h:a99200000"><summary><span class="sa-logo" aria-hidden="true"><span data-tk-for="alliance:99200000">H00</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(40 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Bright Anchor Pact <span class="tk" data-org-tk="alliance:99200000" data-filled="1">&lt;H00&gt;</span></span><span class="sa-why list" title="Your hostile list">Your hostile list</span></span><span class="sa-gn">3</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="alliance:99200000" data-gd-nm="Bright Anchor Pact">Open Bright Anchor Pact in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98300000" data-gd-nm="Bright Wing 0" title="Open Bright Wing 0 in the Group Analyzer">Bright Wing 0 <span class="tk" data-org-tk="corporation:98300000" data-filled="1">[HW00]</span></button></span><span class="c">3</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Dara Hawke" title="Dara Hawke: open in the Pilot Analyzer">Dara Hawke</button><button type="button" class="sa-pilot" data-pilot="Eli Hawke" title="Eli Hawke: open in the Pilot Analyzer">Eli Hawke</button><button type="button" class="sa-pilot" data-pilot="Fen Hawke" title="Fen Hawke: open in the Pilot Analyzer">Fen Hawke</button></div></div></details><details class="sa-g" data-sa-g="h:a99200005"><summary><span class="sa-logo" aria-hidden="true"><span data-tk-for="alliance:99200005">H05</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(275 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Quiet Junction Pact <span class="tk" data-org-tk="alliance:99200005" data-filled="1">&lt;H05&gt;</span></span><span class="sa-why list" title="Your hostile list">Your hostile list</span></span><span class="sa-gn">3</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="alliance:99200005" data-gd-nm="Quiet Junction Pact">Open Quiet Junction Pact in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98300005" data-gd-nm="Quiet Wing 5" title="Open Quiet Wing 5 in the Group Analyzer">Quiet Wing 5 <span class="tk" data-org-tk="corporation:98300005" data-filled="1">[HW05]</span></button></span><span class="c">3</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Dara Inglis" title="Dara Inglis: open in the Pilot Analyzer">Dara Inglis</button><button type="button" class="sa-pilot" data-pilot="Eli Inglis" title="Eli Inglis: open in the Pilot Analyzer">Eli Inglis</button><button type="button" class="sa-pilot" data-pilot="Fen Inglis" title="Fen Inglis: open in the Pilot Analyzer">Fen Inglis</button></div></div></details><div class="sa-more" hidden=""></div></div><div class="card sa-col" data-sa-col="n"><div class="card-head"><svg class="it-st neu sa-mark n" viewBox="0 0 12 12" aria-hidden="true"><rect x=".5" y=".5" width="11" height="11" rx="1.5"></rect><g class="sh" transform="translate(.6 .6)"><path d="M2.5 3.6h7v1.7h-7zM2.5 6.7h7v1.7h-7z"></path></g><g class="gl"><path d="M2.5 3.6h7v1.7h-7zM2.5 6.7h7v1.7h-7z"></path></g></svg><h3>Neutral</h3><span class="sa-n">129</span><details class="info-pop" data-info="neutral"><summary class="info-btn" aria-label="How Neutral works" title="How Neutral works"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5v.5"></path></svg></summary>
+    <div class="info-body" role="dialog" aria-label="How Neutral works"><div class="info-head"><span>How Neutral works</span><button type="button" class="x-close info-close" aria-label="Close" title="Close (Esc)">×</button></div>
+    <p>Neutral: everyone in Local who isn't friendly or hostile. Pilots in NPC corporations (starter corporations, often new pilots and alts) are one group. With more than 6 groups, the groups of 1 or 2 pilots share one row.</p><details class="info-more"><summary>Open a group</summary><p>An opened group's first line, and each group's or corporation's name, open it in the Group Analyzer (not the NPC group's).</p></details></div></details></div>
+    <details class="sa-g" data-sa-g="n:c98100004" open=""><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100004">N04</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(188 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Ember Mesa Co <span class="tk" data-org-tk="corporation:98100004" data-filled="1">[N04]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">9</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100004" data-gd-nm="Ember Mesa Co">Open Ember Mesa Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100004" data-gd-nm="Ember Mesa Co" title="Open Ember Mesa Co in the Group Analyzer">Ember Mesa Co <span class="tk" data-org-tk="corporation:98100004" data-filled="1">[N04]</span></button></span><span class="c">9</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Ari Bricker" title="Ari Bricker: open in the Pilot Analyzer">Ari Bricker</button><button type="button" class="sa-pilot" data-pilot="Bex Bricker" title="Bex Bricker: open in the Pilot Analyzer">Bex Bricker</button><button type="button" class="sa-pilot" data-pilot="Cato Bricker" title="Cato Bricker: open in the Pilot Analyzer">Cato Bricker</button><button type="button" class="sa-pilot" data-pilot="Dara Bricker" title="Dara Bricker: open in the Pilot Analyzer">Dara Bricker</button><button type="button" class="sa-pilot" data-pilot="Eli Bricker" title="Eli Bricker: open in the Pilot Analyzer">Eli Bricker</button><button type="button" class="sa-pilot" data-pilot="Wyn Aldane" title="Wyn Aldane: open in the Pilot Analyzer">Wyn Aldane</button><button type="button" class="sa-link" data-more="n:c98100004|98100004">+3 more</button></div></div></details><details class="sa-g" data-sa-g="n:c98100011"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100011">N11</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(157 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Lone Orchard Co <span class="tk" data-org-tk="corporation:98100011" data-filled="1">[N11]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">9</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100011" data-gd-nm="Lone Orchard Co">Open Lone Orchard Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100011" data-gd-nm="Lone Orchard Co" title="Open Lone Orchard Co in the Group Analyzer">Lone Orchard Co <span class="tk" data-org-tk="corporation:98100011" data-filled="1">[N11]</span></button></span><span class="c">9</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Nia Coldwell" title="Nia Coldwell: open in the Pilot Analyzer">Nia Coldwell</button><button type="button" class="sa-pilot" data-pilot="Oto Coldwell" title="Oto Coldwell: open in the Pilot Analyzer">Oto Coldwell</button><button type="button" class="sa-pilot" data-pilot="Pia Coldwell" title="Pia Coldwell: open in the Pilot Analyzer">Pia Coldwell</button><button type="button" class="sa-pilot" data-pilot="Rook Coldwell" title="Rook Coldwell: open in the Pilot Analyzer">Rook Coldwell</button><button type="button" class="sa-pilot" data-pilot="Sana Coldwell" title="Sana Coldwell: open in the Pilot Analyzer">Sana Coldwell</button><button type="button" class="sa-pilot" data-pilot="Teo Coldwell" title="Teo Coldwell: open in the Pilot Analyzer">Teo Coldwell</button><button type="button" class="sa-link" data-more="n:c98100011|98100011">+3 more</button></div></div></details><details class="sa-g" data-sa-g="n:c98100018"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100018">N18</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(126 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Salt Point Co <span class="tk" data-org-tk="corporation:98100018" data-filled="1">[N18]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">9</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100018" data-gd-nm="Salt Point Co">Open Salt Point Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100018" data-gd-nm="Salt Point Co" title="Open Salt Point Co in the Group Analyzer">Salt Point Co <span class="tk" data-org-tk="corporation:98100018" data-filled="1">[N18]</span></button></span><span class="c">9</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Fen Easton" title="Fen Easton: open in the Pilot Analyzer">Fen Easton</button><button type="button" class="sa-pilot" data-pilot="Gia Easton" title="Gia Easton: open in the Pilot Analyzer">Gia Easton</button><button type="button" class="sa-pilot" data-pilot="Hale Easton" title="Hale Easton: open in the Pilot Analyzer">Hale Easton</button><button type="button" class="sa-pilot" data-pilot="Ivo Easton" title="Ivo Easton: open in the Pilot Analyzer">Ivo Easton</button><button type="button" class="sa-pilot" data-pilot="Juno Easton" title="Juno Easton: open in the Pilot Analyzer">Juno Easton</button><button type="button" class="sa-pilot" data-pilot="Kip Easton" title="Kip Easton: open in the Pilot Analyzer">Kip Easton</button><button type="button" class="sa-link" data-more="n:c98100018|98100018">+3 more</button></div></div></details><details class="sa-g" data-sa-g="n:c98100001"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100001">N01</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(47 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Bright Harbor Co <span class="tk" data-org-tk="corporation:98100001" data-filled="1">[N01]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">8</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100001" data-gd-nm="Bright Harbor Co">Open Bright Harbor Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100001" data-gd-nm="Bright Harbor Co" title="Open Bright Harbor Co in the Group Analyzer">Bright Harbor Co <span class="tk" data-org-tk="corporation:98100001" data-filled="1">[N01]</span></button></span><span class="c">8</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Dara Aldane" title="Dara Aldane: open in the Pilot Analyzer">Dara Aldane</button><button type="button" class="sa-pilot" data-pilot="Eli Aldane" title="Eli Aldane: open in the Pilot Analyzer">Eli Aldane</button><button type="button" class="sa-pilot" data-pilot="Fen Aldane" title="Fen Aldane: open in the Pilot Analyzer">Fen Aldane</button><button type="button" class="sa-pilot" data-pilot="Gia Aldane" title="Gia Aldane: open in the Pilot Analyzer">Gia Aldane</button><button type="button" class="sa-pilot" data-pilot="Hale Aldane" title="Hale Aldane: open in the Pilot Analyzer">Hale Aldane</button><button type="button" class="sa-pilot" data-pilot="Ivo Aldane" title="Ivo Aldane: open in the Pilot Analyzer">Ivo Aldane</button><button type="button" class="sa-link" data-more="n:c98100001|98100001">+2 more</button></div></div></details><details class="sa-g" data-sa-g="n:c98100008"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100008">N08</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(16 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Iron Isle Co <span class="tk" data-org-tk="corporation:98100008" data-filled="1">[N08]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">8</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100008" data-gd-nm="Iron Isle Co">Open Iron Isle Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100008" data-gd-nm="Iron Isle Co" title="Open Iron Isle Co in the Group Analyzer">Iron Isle Co <span class="tk" data-org-tk="corporation:98100008" data-filled="1">[N08]</span></button></span><span class="c">8</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Ari Coldwell" title="Ari Coldwell: open in the Pilot Analyzer">Ari Coldwell</button><button type="button" class="sa-pilot" data-pilot="Bex Coldwell" title="Bex Coldwell: open in the Pilot Analyzer">Bex Coldwell</button><button type="button" class="sa-pilot" data-pilot="Cato Coldwell" title="Cato Coldwell: open in the Pilot Analyzer">Cato Coldwell</button><button type="button" class="sa-pilot" data-pilot="Vale Bricker" title="Vale Bricker: open in the Pilot Analyzer">Vale Bricker</button><button type="button" class="sa-pilot" data-pilot="Wyn Bricker" title="Wyn Bricker: open in the Pilot Analyzer">Wyn Bricker</button><button type="button" class="sa-pilot" data-pilot="Xan Bricker" title="Xan Bricker: open in the Pilot Analyzer">Xan Bricker</button><button type="button" class="sa-link" data-more="n:c98100008|98100008">+2 more</button></div></div></details><details class="sa-g" data-sa-g="n:c98100015"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100015">N15</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(345 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Pale Junction Co <span class="tk" data-org-tk="corporation:98100015" data-filled="1">[N15]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">8</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100015" data-gd-nm="Pale Junction Co">Open Pale Junction Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100015" data-gd-nm="Pale Junction Co" title="Open Pale Junction Co in the Group Analyzer">Pale Junction Co <span class="tk" data-org-tk="corporation:98100015" data-filled="1">[N15]</span></button></span><span class="c">8</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Maro Dunmore" title="Maro Dunmore: open in the Pilot Analyzer">Maro Dunmore</button><button type="button" class="sa-pilot" data-pilot="Nia Dunmore" title="Nia Dunmore: open in the Pilot Analyzer">Nia Dunmore</button><button type="button" class="sa-pilot" data-pilot="Oto Dunmore" title="Oto Dunmore: open in the Pilot Analyzer">Oto Dunmore</button><button type="button" class="sa-pilot" data-pilot="Pia Dunmore" title="Pia Dunmore: open in the Pilot Analyzer">Pia Dunmore</button><button type="button" class="sa-pilot" data-pilot="Rook Dunmore" title="Rook Dunmore: open in the Pilot Analyzer">Rook Dunmore</button><button type="button" class="sa-pilot" data-pilot="Sana Dunmore" title="Sana Dunmore: open in the Pilot Analyzer">Sana Dunmore</button><button type="button" class="sa-link" data-more="n:c98100015|98100015">+2 more</button></div></div></details><details class="sa-g" data-sa-g="n:c98100005"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100005">N05</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(235 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Frost Drift Co <span class="tk" data-org-tk="corporation:98100005" data-filled="1">[N05]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">7</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100005" data-gd-nm="Frost Drift Co">Open Frost Drift Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100005" data-gd-nm="Frost Drift Co" title="Open Frost Drift Co in the Group Analyzer">Frost Drift Co <span class="tk" data-org-tk="corporation:98100005" data-filled="1">[N05]</span></button></span><span class="c">7</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Fen Bricker" title="Fen Bricker: open in the Pilot Analyzer">Fen Bricker</button><button type="button" class="sa-pilot" data-pilot="Gia Bricker" title="Gia Bricker: open in the Pilot Analyzer">Gia Bricker</button><button type="button" class="sa-pilot" data-pilot="Hale Bricker" title="Hale Bricker: open in the Pilot Analyzer">Hale Bricker</button><button type="button" class="sa-pilot" data-pilot="Ivo Bricker" title="Ivo Bricker: open in the Pilot Analyzer">Ivo Bricker</button><button type="button" class="sa-pilot" data-pilot="Juno Bricker" title="Juno Bricker: open in the Pilot Analyzer">Juno Bricker</button><button type="button" class="sa-pilot" data-pilot="Kip Bricker" title="Kip Bricker: open in the Pilot Analyzer">Kip Bricker</button><button type="button" class="sa-link" data-more="n:c98100005|98100005">+1 more</button></div></div></details><details class="sa-g" data-sa-g="n:c98100012"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100012">N12</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(204 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Mist Echo Co <span class="tk" data-org-tk="corporation:98100012" data-filled="1">[N12]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">7</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100012" data-gd-nm="Mist Echo Co">Open Mist Echo Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100012" data-gd-nm="Mist Echo Co" title="Open Mist Echo Co in the Group Analyzer">Mist Echo Co <span class="tk" data-org-tk="corporation:98100012" data-filled="1">[N12]</span></button></span><span class="c">7</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Ari Dunmore" title="Ari Dunmore: open in the Pilot Analyzer">Ari Dunmore</button><button type="button" class="sa-pilot" data-pilot="Bex Dunmore" title="Bex Dunmore: open in the Pilot Analyzer">Bex Dunmore</button><button type="button" class="sa-pilot" data-pilot="Cato Dunmore" title="Cato Dunmore: open in the Pilot Analyzer">Cato Dunmore</button><button type="button" class="sa-pilot" data-pilot="Dara Dunmore" title="Dara Dunmore: open in the Pilot Analyzer">Dara Dunmore</button><button type="button" class="sa-pilot" data-pilot="Xan Coldwell" title="Xan Coldwell: open in the Pilot Analyzer">Xan Coldwell</button><button type="button" class="sa-pilot" data-pilot="Yara Coldwell" title="Yara Coldwell: open in the Pilot Analyzer">Yara Coldwell</button><button type="button" class="sa-link" data-more="n:c98100012|98100012">+1 more</button></div></div></details><details class="sa-g" data-sa-g="n:c98100019"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100019">N19</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(173 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Thorn Forge Co <span class="tk" data-org-tk="corporation:98100019" data-filled="1">[N19]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">7</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100019" data-gd-nm="Thorn Forge Co">Open Thorn Forge Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100019" data-gd-nm="Thorn Forge Co" title="Open Thorn Forge Co in the Group Analyzer">Thorn Forge Co <span class="tk" data-org-tk="corporation:98100019" data-filled="1">[N19]</span></button></span><span class="c">7</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Oto Easton" title="Oto Easton: open in the Pilot Analyzer">Oto Easton</button><button type="button" class="sa-pilot" data-pilot="Pia Easton" title="Pia Easton: open in the Pilot Analyzer">Pia Easton</button><button type="button" class="sa-pilot" data-pilot="Rook Easton" title="Rook Easton: open in the Pilot Analyzer">Rook Easton</button><button type="button" class="sa-pilot" data-pilot="Sana Easton" title="Sana Easton: open in the Pilot Analyzer">Sana Easton</button><button type="button" class="sa-pilot" data-pilot="Teo Easton" title="Teo Easton: open in the Pilot Analyzer">Teo Easton</button><button type="button" class="sa-pilot" data-pilot="Uma Easton" title="Uma Easton: open in the Pilot Analyzer">Uma Easton</button><button type="button" class="sa-link" data-more="n:c98100019|98100019">+1 more</button></div></div></details><details class="sa-g" data-sa-g="n:c98100002"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100002">N02</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(94 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Cold Point Co <span class="tk" data-org-tk="corporation:98100002" data-filled="1">[N02]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">6</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100002" data-gd-nm="Cold Point Co">Open Cold Point Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100002" data-gd-nm="Cold Point Co" title="Open Cold Point Co in the Group Analyzer">Cold Point Co <span class="tk" data-org-tk="corporation:98100002" data-filled="1">[N02]</span></button></span><span class="c">6</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Lyle Aldane" title="Lyle Aldane: open in the Pilot Analyzer">Lyle Aldane</button><button type="button" class="sa-pilot" data-pilot="Maro Aldane" title="Maro Aldane: open in the Pilot Analyzer">Maro Aldane</button><button type="button" class="sa-pilot" data-pilot="Nia Aldane" title="Nia Aldane: open in the Pilot Analyzer">Nia Aldane</button><button type="button" class="sa-pilot" data-pilot="Oto Aldane" title="Oto Aldane: open in the Pilot Analyzer">Oto Aldane</button><button type="button" class="sa-pilot" data-pilot="Pia Aldane" title="Pia Aldane: open in the Pilot Analyzer">Pia Aldane</button><button type="button" class="sa-pilot" data-pilot="Rook Aldane" title="Rook Aldane: open in the Pilot Analyzer">Rook Aldane</button></div></div></details><details class="sa-g" data-sa-g="n:c98100009"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100009">N09</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(63 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Jade Reach Co <span class="tk" data-org-tk="corporation:98100009" data-filled="1">[N09]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">6</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100009" data-gd-nm="Jade Reach Co">Open Jade Reach Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100009" data-gd-nm="Jade Reach Co" title="Open Jade Reach Co in the Group Analyzer">Jade Reach Co <span class="tk" data-org-tk="corporation:98100009" data-filled="1">[N09]</span></button></span><span class="c">6</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Dara Coldwell" title="Dara Coldwell: open in the Pilot Analyzer">Dara Coldwell</button><button type="button" class="sa-pilot" data-pilot="Eli Coldwell" title="Eli Coldwell: open in the Pilot Analyzer">Eli Coldwell</button><button type="button" class="sa-pilot" data-pilot="Fen Coldwell" title="Fen Coldwell: open in the Pilot Analyzer">Fen Coldwell</button><button type="button" class="sa-pilot" data-pilot="Gia Coldwell" title="Gia Coldwell: open in the Pilot Analyzer">Gia Coldwell</button><button type="button" class="sa-pilot" data-pilot="Hale Coldwell" title="Hale Coldwell: open in the Pilot Analyzer">Hale Coldwell</button><button type="button" class="sa-pilot" data-pilot="Ivo Coldwell" title="Ivo Coldwell: open in the Pilot Analyzer">Ivo Coldwell</button></div></div></details><details class="sa-g" data-sa-g="n:c98100016"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100016">N16</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(32 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Quiet Anchor Co <span class="tk" data-org-tk="corporation:98100016" data-filled="1">[N16]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">6</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100016" data-gd-nm="Quiet Anchor Co">Open Quiet Anchor Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100016" data-gd-nm="Quiet Anchor Co" title="Open Quiet Anchor Co in the Group Analyzer">Quiet Anchor Co <span class="tk" data-org-tk="corporation:98100016" data-filled="1">[N16]</span></button></span><span class="c">6</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Ari Easton" title="Ari Easton: open in the Pilot Analyzer">Ari Easton</button><button type="button" class="sa-pilot" data-pilot="Vale Dunmore" title="Vale Dunmore: open in the Pilot Analyzer">Vale Dunmore</button><button type="button" class="sa-pilot" data-pilot="Wyn Dunmore" title="Wyn Dunmore: open in the Pilot Analyzer">Wyn Dunmore</button><button type="button" class="sa-pilot" data-pilot="Xan Dunmore" title="Xan Dunmore: open in the Pilot Analyzer">Xan Dunmore</button><button type="button" class="sa-pilot" data-pilot="Yara Dunmore" title="Yara Dunmore: open in the Pilot Analyzer">Yara Dunmore</button><button type="button" class="sa-pilot" data-pilot="Zed Dunmore" title="Zed Dunmore: open in the Pilot Analyzer">Zed Dunmore</button></div></div></details><details class="sa-g" data-sa-g="n:c98100020"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100020">N20</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(220 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Ash Mesa Co <span class="tk" data-org-tk="corporation:98100020" data-filled="1">[N20]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">5</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100020" data-gd-nm="Ash Mesa Co">Open Ash Mesa Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100020" data-gd-nm="Ash Mesa Co" title="Open Ash Mesa Co in the Group Analyzer">Ash Mesa Co <span class="tk" data-org-tk="corporation:98100020" data-filled="1">[N20]</span></button></span><span class="c">5</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Ari Fairlow" title="Ari Fairlow: open in the Pilot Analyzer">Ari Fairlow</button><button type="button" class="sa-pilot" data-pilot="Wyn Easton" title="Wyn Easton: open in the Pilot Analyzer">Wyn Easton</button><button type="button" class="sa-pilot" data-pilot="Xan Easton" title="Xan Easton: open in the Pilot Analyzer">Xan Easton</button><button type="button" class="sa-pilot" data-pilot="Yara Easton" title="Yara Easton: open in the Pilot Analyzer">Yara Easton</button><button type="button" class="sa-pilot" data-pilot="Zed Easton" title="Zed Easton: open in the Pilot Analyzer">Zed Easton</button></div></div></details><details class="sa-g" data-sa-g="n:c98100006"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100006">N06</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(282 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Gilded Keep Co <span class="tk" data-org-tk="corporation:98100006" data-filled="1">[N06]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">5</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100006" data-gd-nm="Gilded Keep Co">Open Gilded Keep Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100006" data-gd-nm="Gilded Keep Co" title="Open Gilded Keep Co in the Group Analyzer">Gilded Keep Co <span class="tk" data-org-tk="corporation:98100006" data-filled="1">[N06]</span></button></span><span class="c">5</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Maro Bricker" title="Maro Bricker: open in the Pilot Analyzer">Maro Bricker</button><button type="button" class="sa-pilot" data-pilot="Nia Bricker" title="Nia Bricker: open in the Pilot Analyzer">Nia Bricker</button><button type="button" class="sa-pilot" data-pilot="Oto Bricker" title="Oto Bricker: open in the Pilot Analyzer">Oto Bricker</button><button type="button" class="sa-pilot" data-pilot="Pia Bricker" title="Pia Bricker: open in the Pilot Analyzer">Pia Bricker</button><button type="button" class="sa-pilot" data-pilot="Rook Bricker" title="Rook Bricker: open in the Pilot Analyzer">Rook Bricker</button></div></div></details><details class="sa-g" data-sa-g="n:c98100013"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100013">N13</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(251 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Night Lantern Co <span class="tk" data-org-tk="corporation:98100013" data-filled="1">[N13]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">5</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100013" data-gd-nm="Night Lantern Co">Open Night Lantern Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100013" data-gd-nm="Night Lantern Co" title="Open Night Lantern Co in the Group Analyzer">Night Lantern Co <span class="tk" data-org-tk="corporation:98100013" data-filled="1">[N13]</span></button></span><span class="c">5</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Eli Dunmore" title="Eli Dunmore: open in the Pilot Analyzer">Eli Dunmore</button><button type="button" class="sa-pilot" data-pilot="Fen Dunmore" title="Fen Dunmore: open in the Pilot Analyzer">Fen Dunmore</button><button type="button" class="sa-pilot" data-pilot="Gia Dunmore" title="Gia Dunmore: open in the Pilot Analyzer">Gia Dunmore</button><button type="button" class="sa-pilot" data-pilot="Hale Dunmore" title="Hale Dunmore: open in the Pilot Analyzer">Hale Dunmore</button><button type="button" class="sa-pilot" data-pilot="Ivo Dunmore" title="Ivo Dunmore: open in the Pilot Analyzer">Ivo Dunmore</button></div></div></details><details class="sa-g" data-sa-g="n:c98100003"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100003">N03</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(141 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Dawn Forge Co <span class="tk" data-org-tk="corporation:98100003" data-filled="1">[N03]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">4</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100003" data-gd-nm="Dawn Forge Co">Open Dawn Forge Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100003" data-gd-nm="Dawn Forge Co" title="Open Dawn Forge Co in the Group Analyzer">Dawn Forge Co <span class="tk" data-org-tk="corporation:98100003" data-filled="1">[N03]</span></button></span><span class="c">4</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Sana Aldane" title="Sana Aldane: open in the Pilot Analyzer">Sana Aldane</button><button type="button" class="sa-pilot" data-pilot="Teo Aldane" title="Teo Aldane: open in the Pilot Analyzer">Teo Aldane</button><button type="button" class="sa-pilot" data-pilot="Uma Aldane" title="Uma Aldane: open in the Pilot Analyzer">Uma Aldane</button><button type="button" class="sa-pilot" data-pilot="Vale Aldane" title="Vale Aldane: open in the Pilot Analyzer">Vale Aldane</button></div></div></details><details class="sa-g" data-sa-g="n:c98100010"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100010">N10</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(110 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Keen Grove Co <span class="tk" data-org-tk="corporation:98100010" data-filled="1">[N10]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">4</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100010" data-gd-nm="Keen Grove Co">Open Keen Grove Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100010" data-gd-nm="Keen Grove Co" title="Open Keen Grove Co in the Group Analyzer">Keen Grove Co <span class="tk" data-org-tk="corporation:98100010" data-filled="1">[N10]</span></button></span><span class="c">4</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Juno Coldwell" title="Juno Coldwell: open in the Pilot Analyzer">Juno Coldwell</button><button type="button" class="sa-pilot" data-pilot="Kip Coldwell" title="Kip Coldwell: open in the Pilot Analyzer">Kip Coldwell</button><button type="button" class="sa-pilot" data-pilot="Lyle Coldwell" title="Lyle Coldwell: open in the Pilot Analyzer">Lyle Coldwell</button><button type="button" class="sa-pilot" data-pilot="Maro Coldwell" title="Maro Coldwell: open in the Pilot Analyzer">Maro Coldwell</button></div></div></details><details class="sa-g" data-sa-g="n:c98100017"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100017">N17</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(79 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Rust Harbor Co <span class="tk" data-org-tk="corporation:98100017" data-filled="1">[N17]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">4</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100017" data-gd-nm="Rust Harbor Co">Open Rust Harbor Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100017" data-gd-nm="Rust Harbor Co" title="Open Rust Harbor Co in the Group Analyzer">Rust Harbor Co <span class="tk" data-org-tk="corporation:98100017" data-filled="1">[N17]</span></button></span><span class="c">4</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Bex Easton" title="Bex Easton: open in the Pilot Analyzer">Bex Easton</button><button type="button" class="sa-pilot" data-pilot="Cato Easton" title="Cato Easton: open in the Pilot Analyzer">Cato Easton</button><button type="button" class="sa-pilot" data-pilot="Dara Easton" title="Dara Easton: open in the Pilot Analyzer">Dara Easton</button><button type="button" class="sa-pilot" data-pilot="Eli Easton" title="Eli Easton: open in the Pilot Analyzer">Eli Easton</button></div></div></details><details class="sa-g" data-sa-g="n:c98100000"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100000">N00</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(0 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Ash Anchor Co <span class="tk" data-org-tk="corporation:98100000" data-filled="1">[N00]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">3</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100000" data-gd-nm="Ash Anchor Co">Open Ash Anchor Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100000" data-gd-nm="Ash Anchor Co" title="Open Ash Anchor Co in the Group Analyzer">Ash Anchor Co <span class="tk" data-org-tk="corporation:98100000" data-filled="1">[N00]</span></button></span><span class="c">3</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Ari Aldane" title="Ari Aldane: open in the Pilot Analyzer">Ari Aldane</button><button type="button" class="sa-pilot" data-pilot="Bex Aldane" title="Bex Aldane: open in the Pilot Analyzer">Bex Aldane</button><button type="button" class="sa-pilot" data-pilot="Cato Aldane" title="Cato Aldane: open in the Pilot Analyzer">Cato Aldane</button></div></div></details><details class="sa-g" data-sa-g="n:c98100021"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100021">N21</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(267 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Bright Drift Co <span class="tk" data-org-tk="corporation:98100021" data-filled="1">[N21]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">3</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100021" data-gd-nm="Bright Drift Co">Open Bright Drift Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100021" data-gd-nm="Bright Drift Co" title="Open Bright Drift Co in the Group Analyzer">Bright Drift Co <span class="tk" data-org-tk="corporation:98100021" data-filled="1">[N21]</span></button></span><span class="c">3</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Bex Fairlow" title="Bex Fairlow: open in the Pilot Analyzer">Bex Fairlow</button><button type="button" class="sa-pilot" data-pilot="Cato Fairlow" title="Cato Fairlow: open in the Pilot Analyzer">Cato Fairlow</button><button type="button" class="sa-pilot" data-pilot="Dara Fairlow" title="Dara Fairlow: open in the Pilot Analyzer">Dara Fairlow</button></div></div></details><details class="sa-g" data-sa-g="n:c98100007"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100007">N07</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(329 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Hollow Bastion Co <span class="tk" data-org-tk="corporation:98100007" data-filled="1">[N07]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">3</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100007" data-gd-nm="Hollow Bastion Co">Open Hollow Bastion Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100007" data-gd-nm="Hollow Bastion Co" title="Open Hollow Bastion Co in the Group Analyzer">Hollow Bastion Co <span class="tk" data-org-tk="corporation:98100007" data-filled="1">[N07]</span></button></span><span class="c">3</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Sana Bricker" title="Sana Bricker: open in the Pilot Analyzer">Sana Bricker</button><button type="button" class="sa-pilot" data-pilot="Teo Bricker" title="Teo Bricker: open in the Pilot Analyzer">Teo Bricker</button><button type="button" class="sa-pilot" data-pilot="Uma Bricker" title="Uma Bricker: open in the Pilot Analyzer">Uma Bricker</button></div></div></details><details class="sa-g" data-sa-g="n:c98100014"><summary><span class="sa-logo corp" aria-hidden="true"><span data-tk-for="corporation:98100014">N14</span><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2830'/%3E%3Cpath d='M16 5 27 16 16 27 5 16z' fill='hsl(298 45%25 55%25)'/%3E%3C/svg%3E" alt="" loading="lazy" data-imgfail="remove"></span><span class="sa-gname"><span class="nm">Onyx Circle Co <span class="tk" data-org-tk="corporation:98100014" data-filled="1">[N14]</span></span><span class="ctx" title="no alliance">no alliance</span></span><span class="sa-gn">3</span><span class="sa-chev" aria-hidden="true">▶</span></summary><div class="sa-gbody"><button type="button" class="sa-link" data-gd-go="corporation:98100014" data-gd-nm="Onyx Circle Co">Open Onyx Circle Co in the Group Analyzer ›</button><div class="sa-corp"><span><button type="button" class="gd-go" data-gd-go="corporation:98100014" data-gd-nm="Onyx Circle Co" title="Open Onyx Circle Co in the Group Analyzer">Onyx Circle Co <span class="tk" data-org-tk="corporation:98100014" data-filled="1">[N14]</span></button></span><span class="c">3</span></div><div class="sa-pilots"><button type="button" class="sa-pilot" data-pilot="Juno Dunmore" title="Juno Dunmore: open in the Pilot Analyzer">Juno Dunmore</button><button type="button" class="sa-pilot" data-pilot="Kip Dunmore" title="Kip Dunmore: open in the Pilot Analyzer">Kip Dunmore</button><button type="button" class="sa-pilot" data-pilot="Lyle Dunmore" title="Lyle Dunmore: open in the Pilot Analyzer">Lyle Dunmore</button></div></div></details><div class="sa-more" hidden=""></div></div></div>
+    <details class="sa-g sa-friendly" data-sa-g="friendly"><summary><svg class="it-st good sa-mark f" viewBox="0 0 12 12" role="img" aria-label="Friendly"><title>Friendly</title><rect x=".5" y=".5" width="11" height="11" rx="1.5"></rect><g class="sh" transform="translate(.6 .6)"><path d="M5 2.5h2v2.5h2.5v2H7v2.5H5V7H2.5V5H5z"></path></g><g class="gl"><path d="M5 2.5h2v2.5h2.5v2H7v2.5H5V7H2.5V5H5z"></path></g></svg><span class="sa-gname"><span class="nm">Friendly</span><span class="ctx sa-ftk"></span></span><span class="sa-gn">0</span><span class="sa-chev" aria-hidden="true">▶</span></summary>
+      <div class="sa-friendly-body"><div class="sa-empty">None in local.</div></div></details></div><div class="sr-card" id="scanCard" role="tooltip" hidden=""></div></div>
+    </div></div>
+    <div class="sd-sec" id="sdHist"><div id="sdHistH"><div class="wh-sech"><button type="button" class="it-whp-xb wh-sect" data-sd-sec="hist" aria-expanded="true" aria-controls="sdHistB"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>History</span></button><span class="wh-note wh-secn" title="Type a system above, or right-click one on a map">Type a system above, or right-click one on a map</span></div></div><div class="sd-bd" id="sdHistB">
+      <div id="sdBody"><div class="status" id="sdStatus"></div><div class="gd-strip-w" id="sdStrip" hidden=""></div><div class="card pd-card gd-card" id="sdCard" hidden=""></div></div></div></div>
+  </section>
+  

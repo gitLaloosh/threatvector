@@ -93,7 +93,7 @@ with sync_playwright() as p:
     # ---- 1. at load, the header doubled; 390 px ----
     MODE['acao'] = 'double'; HITS.clear()
     ctx, pg = start(390)
-    pg.click('#intelSwLabel'); pg.wait_for_timeout(1500); settle(pg)
+    pg.click('#intelSw'); pg.wait_for_timeout(1500); settle(pg)
     s1 = pg.evaluate(STATE); h1 = len(HITS)
     skip(pg); s2 = pg.evaluate(STATE); h2 = len(HITS)
     check(s1['blk'] == 1 and not s1['strip'] and not s1['why'] and 'down' not in s1['gauge'] and s2['blk'] == 2 and not s2['strip'] and not s2['why'] and not s1['kfnote'],
@@ -131,7 +131,7 @@ with sync_playwright() as p:
     # ---- 3. live, then the header missing ----
     MODE['acao'] = 'ok'; HITS.clear(); NEWEST['seq'] = 7000
     ctx, pg = start(1440)
-    pg.click('#intelSwLabel')
+    pg.click('#intelSw')
     for _ in range(240):
         if pg.evaluate("() => it.kf && it.kf.head && !it.kf.busy"): break
         pg.wait_for_timeout(500)
@@ -153,14 +153,14 @@ with sync_playwright() as p:
     MODE['acao'] = 'none'
     for _ in range(3): skip(pg, live_seq=True)
     was = pg.evaluate(STRIP)
-    pg.click('#intelSwLabel'); pg.wait_for_timeout(500); n0 = len(HITS); pg.wait_for_timeout(4000)
+    pg.click('#intelSw'); pg.wait_for_timeout(500); n0 = len(HITS); pg.wait_for_timeout(4000)
     check(bool(was) and not pg.evaluate(STRIP) and len(HITS) == n0, f'Intel off: the strip goes, no requests ({bool(was)}, {len(HITS) - n0})')
     ctx.close()
 
     # ---- 4. reading back when the header breaks: published kills that can't be read count ----
     MODE['acao'] = 'ok'; HITS.clear()
     ctx, pg = start(1440)
-    pg.click('#intelSwLabel')
+    pg.click('#intelSw')
     for _ in range(40):
         if pg.evaluate("() => it.kf && it.kf.seq !== null && !it.kf.head"): break
         pg.wait_for_timeout(250)

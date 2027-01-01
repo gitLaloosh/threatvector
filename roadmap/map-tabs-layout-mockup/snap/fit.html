@@ -1,0 +1,408 @@
+
+  <section class="panel">
+    <h2>Fit Analyzer</h2>
+    <p class="sub">Paste a fit copied from the EVE client's fitting window (Ctrl+A, Ctrl+C in the Fitting window) or exported from pyfa as EFT format. Shows the same cards as the Pilot Analyzer, just for any fit you give it directly instead of a specific killmail.</p>
+    <textarea id="fitAnalyzerInput" placeholder="[Ship Name, Fit Name]
+Module 1
+Module 2
+...
+
+paste the whole thing, including the [Ship, Fit] header line">[Vexor, Brawl]
+Damage Control II
+Medium Armor Repairer II
+Multispectrum Energized Membrane II
+Drone Damage Amplifier II
+
+50MN Microwarpdrive II
+Warp Scrambler II
+Stasis Webifier II
+
+Heavy Neutron Blaster II, Void M
+Heavy Neutron Blaster II, Void M
+Heavy Neutron Blaster II, Void M
+
+Medium Auxiliary Nano Pump I
+Medium Auxiliary Nano Pump I
+Medium Nanobot Accelerator I
+
+Hammerhead II x5
+</textarea>
+    <div class="row" style="margin-top:12px;">
+      <button id="fitAnalyzerBtn" class="">Analyze fit</button>
+      <span class="status" id="fitAnalyzerStatus">Showing fit for Vexor ("Brawl").</span>
+    </div>
+    <div class="busy-bar" id="fitAnalyzerBusy" role="status" aria-live="polite" hidden=""><span class="busy-spin" aria-hidden="true"></span><span class="busy-label">Analyzing fit…</span><span class="busy-detail">Showing fit for Vexor ("Brawl").</span></div>
+    <div id="fitAnalyzerResults" class="" data-mys-scope="1" data-mys-view="threat">
+    <div class="assess-box assess-solo">
+      <div class="mys-fa-head"><div class="cmeta">Vexor <span class="hull-cls" data-hull-cls="626" data-filled="1">Cruiser</span> — Brawl</div><span class="mys-set-slot"><button type="button" class="mys-set" title="Saves this fit to My Fits (1 of 20) and uses it, with its current module states"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l7-6h8l3 6-3 6h-8z"></path><path d="M10 6v12"></path></svg> Set as my fit</button></span></div>
+      <div class="mys-switch-host" data-threat="Vexor · Brawl" data-threat-type="626" data-threat-ship="Vexor" data-view="threat" hidden=""></div>
+      <div class="mys-threat-view">
+      <div class="fit-layout-wrap" id="fit-analyzer-layout-wrap">
+    <div class="fit-layout">
+      <div class="fl-dmg"><div class="fit-summary dmg-card">
+      <div class="dmg-top"><button type="button" class="cc-toggle fit-subsection-label" data-card="dmg" aria-expanded="true" title="Collapse"><svg class="cc-chev" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5 L7 9 L11 5" fill="none" stroke-width="1.6"></path></svg>Damage Application</button><span class="dmg-vs"><span>applied to a typical cruiser</span></span><span class="card-tools"><button type="button" class="dmg-reset" disabled="" aria-label="Reset" title="Reset (already at the defaults)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></button><details class="info-pop" data-info="dmg"><summary class="info-btn" aria-label="How Damage Application works" title="How Damage Application works"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5v.5"></path></svg></summary>
+    <div class="info-body" role="dialog" aria-label="How Damage Application works"><div class="info-head"><span>How Damage Application works</span><button type="button" class="x-close info-close" aria-label="Close" title="Close (Esc)">×</button></div>
+    <p><b>The big number:</b> the DPS that lands on you at the range and movement set under Adjust, as pyfa's damage graph: their webs, target painters and scram applied, and your disruptors on their weapons; resists not counted, their lock range ignored.</p><p><b>On the chart:</b> their EWAR that reaches you is shaded out to its range with the EWAR / Misc card's letters (T scram and web, D painters and disruptors, C neuts and nosferatu), darker where two reach. Numbered pins: their lock and drone range.</p><details class="info-more"><summary>Drones</summary><p>Their drones hit fully when faster than you; otherwise they track like turrets from their ship, out to their drone control range.</p></details><details class="info-more"><summary>Keep at Range</summary><p>That ship moves straight away at the other's closing speed, up to its own top speed, so the distance holds. It isn't offered inside the other ship's scram or web range, or when the other closes faster than it can fly; chosen and then no longer possible, it's marked amber.</p></details><details class="info-more"><summary>Wrecking hits</summary><p>A close, perfect hit chance averages 1.5% above raw DPS, as in pyfa.</p></details></div></details></span></div>
+      <div class="dmg-body">
+      <div class="dmg-presets"><span class="dmg-faint">No ship of yours is in use. Charting against a typical:</span>
+      <div class="dmg-chips"><button type="button" class="dmg-chip" data-preset="frigate" aria-pressed="false">Frigate</button><button type="button" class="dmg-chip" data-preset="destroyer" aria-pressed="false">Destroyer</button><button type="button" class="dmg-chip" data-preset="cruiser" aria-pressed="true">Cruiser</button><button type="button" class="dmg-chip" data-preset="battlecruiser" aria-pressed="false">Battlecruiser</button><button type="button" class="dmg-chip" data-preset="battleship" aria-pressed="false">Battleship</button></div>
+      <div class="dmg-faint">Caracal with a 50MN Microwarpdrive II, nothing else fitted (the hull nearest the class median of MWD speed and signature).</div>
+      <button type="button" class="dmg-link" data-act="dmg-set-ship">Set my fit for exact numbers</button></div>
+      <div class="dmg-grid">
+        <div class="dmg-main">
+          <div class="dmg-head"><span class="dmg-big num-box" data-out="head" style="min-width:3ch;">521</span><span class="dmg-head-t" data-out="headText">DPS applied at 3.4 km</span></div>
+          <span class="ctx dmg-head-sub" data-out="headSub" title="521 DPS applied at 3.4 km, you orbiting at 1,913 m/s; 539 if you sit still; 531 raw (before range, speed and signature).">539 if you sit still · 531 raw</span>
+          
+          <div class="dmg-legend" data-out="legend"><span class="dmg-key"><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" class="dmg-line dmg-still"></line></svg>You still</span><span class="dmg-key"><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" class="dmg-line dmg-move"></line></svg><span class="dmg-key-t" title="You orbiting, 1,913 m/s">You orbiting, 1,913 m/s</span></span></div>
+          <div class="dmg-chart"><div data-out="chart"><svg class="dmg-svg" width="632" height="280" viewBox="0 0 632 280" role="img" aria-label="DPS applied to you across distance, surface to surface, you still and you orbiting, 1,913 m/s. Headline 521 DPS; their scram (your mwd off) 9 km, their web 10 km, their drone range 60 km, their lock range 65.6 km."><rect x="46" y="30" width="64.6" height="224" class="dmg-zone tackle"></rect><rect x="46" y="30" width="71.8" height="224" class="dmg-zone tackle"></rect><line x1="46" y1="254.0" x2="620" y2="254.0" class="dmg-axis"></line><text x="40" y="258.0" class="dmg-tick" text-anchor="end">0</text><line x1="46" y1="198.0" x2="620" y2="198.0" class="dmg-gridline"></line><text x="40" y="202.0" class="dmg-tick" text-anchor="end">150</text><line x1="46" y1="142.0" x2="620" y2="142.0" class="dmg-gridline"></line><text x="40" y="146.0" class="dmg-tick" text-anchor="end">300</text><line x1="46" y1="86.0" x2="620" y2="86.0" class="dmg-gridline"></line><text x="40" y="90.0" class="dmg-tick" text-anchor="end">450</text><line x1="46" y1="30.0" x2="620" y2="30.0" class="dmg-gridline"></line><text x="40" y="34.0" class="dmg-tick" text-anchor="end">600</text><text x="189.5" y="272" class="dmg-tick" text-anchor="middle">20</text><text x="333.0" y="272" class="dmg-tick" text-anchor="middle">40</text><text x="476.5" y="272" class="dmg-tick" text-anchor="middle">60</text><text x="620.0" y="272" class="dmg-tick" text-anchor="end">80 km</text><line x1="70.4" y1="254" x2="70.4" y2="259" class="dmg-xstub eng"></line><text x="70.4" y="272" class="dmg-xlab eng" text-anchor="middle">3.4</text><line x1="110.6" y1="254" x2="110.6" y2="259" class="dmg-xstub tackle"></line><text x="110.6" y="272" class="dmg-xlab tackle" text-anchor="middle">9</text><line x1="117.8" y1="254" x2="117.8" y2="259" class="dmg-xstub tackle"></line><text x="124.6" y="272" class="dmg-xlab tackle" text-anchor="middle">10</text><line x1="110.6" y1="30" x2="110.6" y2="254" class="dmg-marker dmg-zline tackle"></line><g class="dmg-badge ic tackle" data-dmg-z="0"><title>Warp Scrambler II · Their scram (your MWD off): 9 km</title><rect x="100.6" y="9" width="20" height="20" rx="3"></rect><text x="110.6" y="22.5" text-anchor="middle">T</text><image href="https://images.evetech.net/types/448/icon?size=32" x="101.6" y="10" width="18" height="18"></image></g><line x1="117.8" y1="30" x2="117.8" y2="254" class="dmg-marker dmg-zline tackle"></line><line x1="117.8" y1="30" x2="132.6" y2="27" class="dmg-lead"></line><g class="dmg-badge ic tackle" data-dmg-z="1"><title>Stasis Webifier II · Their web: 10 km</title><rect x="122.6" y="9" width="20" height="20" rx="3"></rect><text x="132.6" y="22.5" text-anchor="middle">T</text><image href="https://images.evetech.net/types/527/icon?size=32" x="123.6" y="10" width="18" height="18"></image></g><line x1="476.5" y1="30" x2="476.5" y2="254" class="dmg-marker"></line><g class="dmg-pin"><title>Their drone range: 60 km</title><circle cx="476.5" cy="19" r="8"></circle><text x="476.5" y="22.5" text-anchor="middle">1</text></g><line x1="516.9" y1="30" x2="516.9" y2="254" class="dmg-marker"></line><g class="dmg-pin"><title>Their lock range: 65.6 km</title><circle cx="516.9" cy="19" r="8"></circle><text x="516.9" y="22.5" text-anchor="middle">2</text></g><line x1="70.4" y1="30" x2="70.4" y2="254" class="dmg-eng"></line><line x1="46" y1="52.7" x2="70.4" y2="52.7" class="dmg-guide still"></line><line x1="41" y1="52.7" x2="46" y2="52.7" class="dmg-ystub still"></line><text x="37" y="56.7" class="dmg-ylab still" text-anchor="end">539</text><line x1="46" y1="59.6" x2="70.4" y2="59.6" class="dmg-guide move"></line><line x1="41" y1="59.6" x2="46" y2="59.6" class="dmg-ystub move"></line><path d="M41 59.6 L38 64.7" class="dmg-lead move"></path><text x="37" y="68.7" class="dmg-ylab move" text-anchor="end">521</text><polyline points="46.0,52.7 50.8,52.7 55.6,52.7 60.4,52.7 65.1,52.7 69.9,52.7 74.7,56.4 79.5,67.3 84.3,82.6 89.0,98.6 93.8,112.6 98.6,123.5 103.4,131.2 108.2,136.2 113.0,139.3 117.8,141.1 122.5,142.2 127.3,142.7 132.1,144.1 136.9,144.9 141.7,145.3 146.4,145.4 151.2,145.5 156.0,145.5 160.8,145.5 165.6,145.5 170.4,145.5 175.2,145.5 179.9,145.5 184.7,145.5 189.5,145.5 194.3,145.5 199.1,145.5 203.9,145.5 208.6,145.5 213.4,145.5 218.2,145.5 223.0,145.5 227.8,145.5 232.6,145.5 237.3,145.5 242.1,145.5 246.9,145.5 251.7,145.5 256.5,145.5 261.3,145.5 266.0,145.5 270.8,145.5 275.6,145.5 280.4,145.5 285.2,145.5 289.9,145.5 294.7,145.5 299.5,145.5 304.3,145.5 309.1,145.5 313.9,145.5 318.6,145.5 323.4,145.5 328.2,145.5 333.0,145.5 337.8,145.5 342.6,145.5 347.4,145.5 352.1,145.5 356.9,145.5 361.7,145.5 366.5,145.5 371.3,145.5 376.0,145.5 380.8,145.5 385.6,145.5 390.4,145.5 395.2,145.5 400.0,145.5 404.8,145.5 409.5,145.5 414.3,145.5 419.1,145.5 423.9,145.5 428.7,145.5 433.5,145.5 438.2,145.5 443.0,145.5 447.8,145.5 452.6,145.5 457.4,145.5 462.1,145.5 466.9,145.5 471.7,145.5 476.5,145.5 481.3,254.0 486.1,254.0 490.9,254.0 495.6,254.0 500.4,254.0 505.2,254.0 510.0,254.0 514.8,254.0 519.5,254.0 524.3,254.0 529.1,254.0 533.9,254.0 538.7,254.0 543.5,254.0 548.3,254.0 553.0,254.0 557.8,254.0 562.6,254.0 567.4,254.0 572.2,254.0 577.0,254.0 581.7,254.0 586.5,254.0 591.3,254.0 596.1,254.0 600.9,254.0 605.6,254.0 610.4,254.0 615.2,254.0 620.0,254.0" class="dmg-line dmg-still"></polyline><polyline points="46.0,145.3 50.8,112.1 55.6,82.2 60.4,69.2 65.1,63.1 69.9,59.8 74.7,61.3 79.5,70.5 84.3,84.5 89.0,99.7 93.8,113.2 98.6,123.8 103.4,131.4 108.2,136.3 113.0,139.4 117.8,141.2 122.5,142.2 127.3,142.7 132.1,144.2 136.9,144.9 141.7,145.3 146.4,145.4 151.2,145.5 156.0,145.5 160.8,145.5 165.6,145.5 170.4,145.5 175.2,145.5 179.9,145.5 184.7,145.5 189.5,145.5 194.3,145.5 199.1,145.5 203.9,145.5 208.6,145.5 213.4,145.5 218.2,145.5 223.0,145.5 227.8,145.5 232.6,145.5 237.3,145.5 242.1,145.5 246.9,145.5 251.7,145.5 256.5,145.5 261.3,145.5 266.0,145.5 270.8,145.5 275.6,145.5 280.4,145.5 285.2,145.5 289.9,145.5 294.7,145.5 299.5,145.5 304.3,145.5 309.1,145.5 313.9,145.5 318.6,145.5 323.4,145.5 328.2,145.5 333.0,145.5 337.8,145.5 342.6,145.5 347.4,145.5 352.1,145.5 356.9,145.5 361.7,145.5 366.5,145.5 371.3,145.5 376.0,145.5 380.8,145.5 385.6,145.5 390.4,145.5 395.2,145.5 400.0,145.5 404.8,145.5 409.5,145.5 414.3,145.5 419.1,145.5 423.9,145.5 428.7,145.5 433.5,145.5 438.2,145.5 443.0,145.5 447.8,145.5 452.6,145.5 457.4,145.5 462.1,145.5 466.9,145.5 471.7,145.5 476.5,145.5 481.3,254.0 486.1,254.0 490.9,254.0 495.6,254.0 500.4,254.0 505.2,254.0 510.0,254.0 514.8,254.0 519.5,254.0 524.3,254.0 529.1,254.0 533.9,254.0 538.7,254.0 543.5,254.0 548.3,254.0 553.0,254.0 557.8,254.0 562.6,254.0 567.4,254.0 572.2,254.0 577.0,254.0 581.7,254.0 586.5,254.0 591.3,254.0 596.1,254.0 600.9,254.0 605.6,254.0 610.4,254.0 615.2,254.0 620.0,254.0" class="dmg-line dmg-move"></polyline><circle cx="70.4" cy="52.7" r="4" class="dmg-dot dmg-still"></circle><circle cx="70.4" cy="59.6" r="4" class="dmg-dot dmg-move"></circle><rect x="46" y="30" width="574" height="224" class="dmg-hit"></rect></svg></div><div class="dmg-tip" hidden=""></div><div class="dmg-ckey" data-out="ckey"><div class="dmg-ck-rows"><div class="dmg-ck-row" data-dmg-z="0"><span class="ewar-badge ic tackle">T<img src="https://images.evetech.net/types/448/icon?size=32" alt="" loading="lazy" data-imgfail="hide"></span><span class="dmg-ck-sw tackle"></span><span class="dmg-ck-l" title="Warp Scrambler II · Their scram (your MWD off)">Their scram (your MWD off)</span><span class="dmg-ck-km">9 km</span></div><div class="dmg-ck-row" data-dmg-z="1"><span class="ewar-badge ic tackle">T<img src="https://images.evetech.net/types/527/icon?size=32" alt="" loading="lazy" data-imgfail="hide"></span><span class="dmg-ck-sw tackle"></span><span class="dmg-ck-l" title="Stasis Webifier II · Their web">Their web</span><span class="dmg-ck-km">10 km</span></div><div class="dmg-ck-row"><span class="dmg-ck-pin">1</span><span class="dmg-ck-l" title="Their drone range">Their drone range</span><span class="dmg-ck-km">60 km</span></div><div class="dmg-ck-row"><span class="dmg-ck-pin">2</span><span class="dmg-ck-l" title="Their lock range">Their lock range</span><span class="dmg-ck-km">65.6 km</span></div></div><span class="ctx dmg-ck-note" title="Shaded: inside their EWAR range (letters as on EWAR / Misc: T tackle, D disrupt, C cap drain), darker where two reach. Numbered: range limits that aren't EWAR.">Shaded: inside their range</span></div></div>
+          
+          <details class="dmg-values"><summary>Show values</summary><div data-out="table"><table class="dmg-table"><thead><tr><th scope="col">Distance</th><th scope="col">You still</th><th scope="col">You orbiting</th></tr></thead><tbody><tr><td>0 km</td><td>539</td><td>291</td></tr><tr><td>13.3 km</td><td>291</td><td>291</td></tr><tr><td>26.7 km</td><td>291</td><td>291</td></tr><tr><td>40 km</td><td>291</td><td>291</td></tr><tr><td>53.3 km</td><td>291</td><td>291</td></tr><tr><td>66.7 km</td><td>0</td><td>0</td></tr><tr><td>80 km</td><td>0</td><td>0</td></tr></tbody></table></div></details>
+        </div>
+        <details class="dmg-adjust" open=""><summary>Adjust</summary><div class="dmg-controls">
+      <label class="dmg-ctl"><span class="dmg-ctl-row"><span>Engagement range</span><span class="dmg-num" data-out="range">3.4 km</span></span>
+        <input type="range" data-in="range" min="0" max="80000" step="100" value="3400" style="--p: 4.25%;"></label>
+      <div class="dmg-ctl"><span class="dmg-ctl-row"><span>You</span></span><div class="dmg-seg" role="group" aria-label="You"><button type="button" data-seg="You" data-v="still" aria-pressed="false">Stopped</button><button type="button" data-seg="You" data-v="straight" aria-pressed="false">Approach</button><button type="button" data-seg="You" data-v="orbit" aria-pressed="true">Orbit</button><button type="button" data-seg="You" data-v="keep" aria-pressed="false" disabled="" title="Can't keep range: inside their scram (9 km) and web (10 km)">Keep at Range</button></div></div>
+      <label class="dmg-ctl"><span class="dmg-ctl-row"><span>Your speed</span><span class="dmg-num" data-out="speed">1,913 m/s · 100%</span></span>
+        <input type="range" data-in="speedPct" min="0" max="100" step="1" value="100" style="--p: 100%;"></label>
+      <label class="dmg-ctl dmg-ctl-sw"><span>Your MWD <span class="dmg-faint">(50MN Microwarpdrive II)</span></span><input type="checkbox" class="dmg-sw" data-in="prop" checked=""></label>
+      <label class="dmg-ctl"><span class="dmg-ctl-row"><span>Your signature</span><span class="dmg-num" data-out="sig">719 m · from the fit</span></span>
+        <input type="range" data-in="sigPct" min="25" max="300" step="5" value="100" style="--p: 27.27%;"></label>
+      <div class="dmg-ctl"><span class="dmg-ctl-row"><span>Them</span></span><div class="dmg-seg" role="group" aria-label="Them"><button type="button" data-seg="Them" data-v="still" aria-pressed="true">Stopped</button><button type="button" data-seg="Them" data-v="toward" aria-pressed="false">Approach</button><button type="button" data-seg="Them" data-v="orbit" aria-pressed="false">Orbit</button><button type="button" data-seg="Them" data-v="keep" aria-pressed="false" title="They hold this range, moving straight away from you">Keep at Range</button></div></div>
+      <label class="dmg-ctl"><span class="dmg-ctl-row"><span>Their speed</span><span class="dmg-num" data-out="their">stopped</span></span>
+        <input type="range" data-in="theirPct" min="0" max="100" step="1" value="100" disabled="" style="--p: 100%;"></label>
+      <div class="dmg-ctl"><span class="dmg-ctl-row"><span>Chart across</span></span><div class="dmg-seg" role="group" aria-label="Chart across"><button type="button" data-seg="Chart across" data-v="distance" aria-pressed="true">Distance</button><button type="button" data-seg="Chart across" data-v="speed" aria-pressed="false">Your speed</button><button type="button" data-seg="Chart across" data-v="sig" aria-pressed="false">Your signature</button></div></div></div></details>
+      </div></div>
+    </div></div>
+      <div class="fl-beat">
+    
+    
+    <div class="fit-summary">
+      <div class="weak-head"><button type="button" class="cc-toggle fit-subsection-label" data-card="weak" aria-expanded="true" title="Collapse"><svg class="cc-chev" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5 L7 9 L11 5" fill="none" stroke-width="1.6"></path></svg><span class="cc-name"><span class="wk-who wk-threat">Threat</span><span class="wk-who wk-mine">Your</span> Weaknesses</span></button><span class="card-tools"><details class="info-pop" data-info="weak"><summary class="info-btn" aria-label="How Weaknesses works" title="How Weaknesses works"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5v.5"></path></svg></summary>
+    <div class="info-body" role="dialog" aria-label="How Weaknesses works"><div class="info-head"><span>How Weaknesses works</span><button type="button" class="x-close info-close" aria-label="Close" title="Close (Esc)">×</button></div>
+    <p><b>Least resisted:</b> the damage type that gets through its resists best, averaged over shield, armor and hull by their hit points (resists as fitted, skills at V).</p><p><b>Capacitor drains:</b> it runs out with every running module cycling, even at best case, or only its nosferatu keeps it up. The ring is how long it lasts.</p><p><b>Without your ship:</b> the ammo and drones for each weapon system that hit that weakness hardest; a turret that can't deal it falls back to the next type.</p><details class="info-more"><summary>Missiles and fighters</summary><p>How much of each launcher's or fighter's damage lands on this ship's signature and speed, MWD (or afterburner) off and on, with skills at V; your rigs, modules and carrier bonus aren't known. Under 50% is amber; the tile counts those landing 95% or more. Open a tile for each launcher or fighter class.</p></details><details class="info-more"><summary>With your ship</summary><p>With your fit saved and Use in assessments on: your own ammo, drones and fighters against it, best first by how long it lasts with that loaded; only what's aboard counts. The DPS is at the range and movement set on Damage Application. Hover a pick for the next best. In My Fit Perspective, the same for their ammo against you.</p></details></div></details></span></div>
+      <div class="weakness-highlight">
+        <div class="weakness-badge-row">
+          <span class="dmg-badge lg exp">Explosive</span>
+          <span class="weak-least"><span class="ctx" title="least resisted overall (52% resist)">least resisted overall (52% resist)</span></span>
+        </div>
+        <div class="weak-picks" aria-live="polite"></div>
+        <div class="rec-grid weak-generic">
+          <div class="rec-stat">
+            <span class="rec-label">Drone</span>
+            <span class="rec-value" title="Valkyrie (medium)">Valkyrie (medium)</span>
+            
+          </div>
+          
+          <div class="rec-stat rec-stat-missile rec-multi" data-rec="missile">
+            <span class="rec-label" title="Missile: Nova, the best ammo for each launcher. Your All V skills; your rigs and modules aren't known."><button type="button" class="rec-tog" data-rec="missile" aria-expanded="false" title="Show the rows"><svg class="cc-chev" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5 L7 9 L11 5" fill="none" stroke-width="1.6"></path></svg><span>Missile · Nova</span></button></span>
+            <span class="rec-value rec-sum">6 launchers</span>
+            <span class="ctx rec-sub rec-sum" title="4 of 6 launchers' best ammo lands 95% or more of its damage with their MWD off. Open for each launcher.">4 of 6 land 95% or more</span>
+            <div class="mis-rows has-prop">
+              <div class="mis-row mis-head" aria-hidden="true"><span></span><span class="mis-h">MWD</span><span class="mis-h">off</span><span class="mis-h">on</span></div>
+              <div class="mis-row" data-launcher="Rocket" title="Nova Rage Rocket: 100% of its damage lands with their MWD off, 100% with it on."><span class="mis-k">Rocket</span><span class="mis-v">Rage</span><span class="mis-p">100%</span><span class="mis-b"><span class="mis-bp">100%</span></span></div><div class="mis-row" data-launcher="Light Missile" title="Nova Fury Light Missile: 100% of its damage lands with their MWD off, 100% with it on."><span class="mis-k">Light</span><span class="mis-v">Fury</span><span class="mis-p">100%</span><span class="mis-b"><span class="mis-bp">100%</span></span></div><div class="mis-row" data-launcher="Heavy Assault Missile" title="Nova Heavy Assault Missile: 96.6% of its damage lands with their MWD off, 81.8% with it on."><span class="mis-k">HAM</span><span class="mis-v">T1</span><span class="mis-p">97%</span><span class="mis-b"><span class="mis-bp">82%</span></span></div><div class="mis-row" data-launcher="Heavy Missile" title="Nova Precision Heavy Missile: 98.3% of its damage lands with their MWD off, 88.1% with it on."><span class="mis-k">Heavy</span><span class="mis-v">Precision</span><span class="mis-p">98%</span><span class="mis-b"><span class="mis-bp">88%</span></span></div><div class="mis-row" data-launcher="Torpedo" title="Nova Torpedo: 24.9% of its damage lands with their MWD off, 20.8% with it on. Under half lands: turrets or drones may do better."><span class="mis-k">Torpedo</span><span class="mis-v">T1</span><span class="mis-p is-low">25%</span><span class="mis-b"><span class="mis-bp is-low">21%</span></span></div><div class="mis-row" data-launcher="Cruise Missile" title="Nova Precision Cruise Missile: 44.5% of its damage lands with their MWD off, 38.8% with it on. Under half lands: turrets or drones may do better."><span class="mis-k">Cruise</span><span class="mis-v">Precision</span><span class="mis-p is-low">45%</span><span class="mis-b"><span class="mis-bp is-low">39%</span></span></div>
+            </div>
+          </div>
+          
+          <div class="rec-stat rec-stat-fighter rec-multi" data-rec="fighter">
+            <span class="rec-label" title="Fighter: Minmatar, the T2 light, heavy and bomber squadron of that damage. How much of its damage lands at this ship, with your skills at V and no carrier bonus; the bomber's bomb is counted."><button type="button" class="rec-tog" data-rec="fighter" aria-expanded="false" title="Show the rows"><svg class="cc-chev" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5 L7 9 L11 5" fill="none" stroke-width="1.6"></path></svg><span>Fighter · Minmatar</span></button></span>
+            <span class="rec-value rec-sum" title="Einherji II, Tyrfing II, Gungnir II">Einherji · Tyrfing · Gungnir</span>
+            <span class="ctx rec-sub rec-sum" title="How much lands with their MWD off: Einherji II 34.7%, Tyrfing II 0.4%, Gungnir II 12.6%. Open for each class.">light 35% · heavy 0% · bomber 13%</span>
+            <div class="mis-rows has-prop">
+              <div class="mis-row mis-head" aria-hidden="true"><span></span><span class="mis-h">MWD</span><span class="mis-h">off</span><span class="mis-h">on</span></div>
+              <div class="mis-row" data-class="light" title="Einherji II: 34.7% of its damage lands with their MWD off, 30.5% with it on. Under half lands."><span class="mis-k">Light</span><span class="mis-v">Einherji</span><span class="mis-p is-low">35%</span><span class="mis-b"><span class="mis-bp is-low">31%</span></span></div><div class="mis-row" data-class="heavy" title="Tyrfing II: 0.4% of its damage lands with their MWD off, 0.4% with it on. Under half lands."><span class="mis-k">Heavy</span><span class="mis-v">Tyrfing</span><span class="mis-p is-low">0%</span><span class="mis-b"><span class="mis-bp is-low">0%</span></span></div><div class="mis-row" data-class="bomber" title="Gungnir II (its attack and its bomb): 12.6% of its damage lands with their MWD off, 18.2% with it on. Under half lands."><span class="mis-k">Bomber</span><span class="mis-v">Gungnir</span><span class="mis-p is-low">13%</span><span class="mis-b"><span class="mis-bp is-low">18%</span></span></div>
+            </div>
+          </div>
+          
+          <div class="rec-stat rec-stat-fallback">
+            <span class="rec-label">Laser</span>
+            <span class="rec-value" title="Radio">Radio</span>
+            <span class="ctx rec-sub rec-fallback-tag" title="Fallback — can't hit Explosive, next-best is EM; 100% EM, zero Thermal">no Explosive: next best EM</span>
+          </div>
+          
+          <div class="rec-stat">
+            <span class="rec-label">Hybrid</span>
+            <span class="rec-value">No answer</span><span class="ctx rec-sub" title="this target's weakest resists (Explosive/EM) aren't damage types this weapon system can produce">can't deal Explosive or EM</span>
+          </div>
+          
+          <div class="rec-stat">
+            <span class="rec-label">Projectile</span>
+            <span class="rec-value" title="Fusion">Fusion</span>
+            <span class="ctx rec-sub" title="pure Explosive">pure Explosive</span>
+          </div>
+        </div>
+        <div class="weak-cap">
+        <div class="weakness-badge-row cap-weak-row" style="margin-top:8px;">
+          <div class="cap-gauge" title="Capacitor would drain in 40s with every running cap-using module cycling at once -- already unstable without any outside help, and any neut/nos pressure speeds up the bleed-out">
+            <svg viewBox="0 0 50 50">
+              <circle class="cap-gauge-track" cx="25" cy="25" r="20"></circle>
+              <circle class="cap-gauge-fill" cx="25" cy="25" r="20" stroke-dasharray="125.66" stroke-dashoffset="0"></circle>
+            </svg>
+            <span class="cap-gauge-value">40s</span>
+          </div>
+          <div class="cap-gauge-caption">
+            <span class="warn-title">Capacitor drains</span>
+            <span class="ctx" title="with every running module cycling — unstable with no outside help">with every running module cycling</span>
+          </div>
+        </div></div>
+      </div>
+    </div>
+    
+    <div class="ewar-card">
+      <div class="ewar-card-header">
+        <button type="button" class="cc-toggle ewar-card-title" data-card="ewar" aria-expanded="true" title="Collapse"><svg class="cc-chev" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5 L7 9 L11 5" fill="none" stroke-width="1.6"></path></svg>EWAR / Misc</button>
+        <span class="card-tools"><span class="ewar-card-count">2 modules, 2 types</span><details class="info-pop" data-info="ewar"><summary class="info-btn" aria-label="How EWAR / Misc works" title="How EWAR / Misc works"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5v.5"></path></svg></summary>
+    <div class="info-body" role="dialog" aria-label="How EWAR / Misc works"><div class="info-head"><span>How EWAR / Misc works</span><button type="button" class="x-close info-close" aria-label="Close" title="Close (Esc)">×</button></div>
+    <p>Each chip is one module type: T tackle (scrams, points, webs, bubbles), D disruption (ECM, dampeners, weapon disruptors, target painters, burst jammers), C capacitor warfare (neutralizers, nosferatu), B command bursts. Ranges are optimal + falloff, skills at V, with hull, subsystem and rig bonuses.</p><p><b>Misc (!):</b> what changes the fight outside its stats: a cynosural field, Micro Jump Drives and Field Generators, an Interdiction Nullifier, a PANIC.</p><details class="info-more"><summary>Support fighters</summary><p>One chip per squadron type (a Dromi's web, a Siren's warp disruption, a Cenobite's neutralizer, a Scarab's ECM), with the carrier's bonuses; the web counts in Damage Application, the neutralizer in the times, as in pyfa.</p></details></div></details></span>
+      </div>
+      <div class="ewar-chip-row">
+      <span class="ewar-chip">
+        <span class="ewar-badge tackle">T</span>
+        <span class="chip-name">Stasis Webifier II</span>
+        <span class="chip-detail" title="10 km · -60% speed">10 km · -60% speed</span>
+      </span>
+      <span class="ewar-chip">
+        <span class="ewar-badge tackle">T</span>
+        <span class="chip-name">Warp Scrambler II</span>
+        <span class="chip-detail" title="9 km · scramble strength 2">9 km · scramble strength 2</span>
+      </span></div>
+    </div></div>
+      <div class="fl-fit fl-pin">
+    <div class="fit-summary">
+      <div class="fit-card-head"><button type="button" class="cc-toggle fit-subsection-label" data-card="fit" aria-expanded="true" title="Collapse"><svg class="cc-chev" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5 L7 9 L11 5" fill="none" stroke-width="1.6"></path></svg>Fit</button><div class="ms-head-right"><div class="fit-view-controls"><button type="button" class="chg-btn" aria-expanded="false" title="Every charge your modules can load, with what it changes">Charges</button><button type="button" class="ms-reset fit-reset-btn" title="Every module, drone and fighter is in its default state, with the fit's own charges" aria-label="Every module, drone and fighter is in its default state, with the fit's own charges" disabled=""><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8.2a5.2 5.2 0 1 1-1.6-3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path><path d="M12.2 1.9v2.9h-2.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><div class="fit-view-switch" role="group" aria-label="Fit view"><button type="button" class="fit-view-btn on" data-view="ring" aria-pressed="true">Ring</button><button type="button" class="fit-view-btn" data-view="list" aria-pressed="false">List</button></div></div><details class="info-pop" data-info="fit"><summary class="info-btn" aria-label="How Fit works" title="How Fit works"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5v.5"></path></svg></summary>
+    <div class="info-body" role="dialog" aria-label="How Fit works"><div class="info-head"><span>How Fit works</span><button type="button" class="x-close info-close" aria-label="Close" title="Close (Esc)">×</button></div>
+    <p>A killmail doesn't say what was running, so every module starts running if the game allows it (one propulsion module, the fastest; only as many Command Bursts as the hull permits), except cloaks, Micro Jump Drives and Field Generators, a Signature Suppressor's burst, Entosis Links, Capital Sensor Arrays, an Assault Damage Control's burst, a cynosural field and a Heavy Interdictor's Zero-Point Mass Entangler, which start online.</p><p><b>Ring:</b> filled dot active, hollow online, dashed off; click one to change it.</p><details class="info-more"><summary>Charges</summary><p>Hover a module that takes charges (hold a finger on a phone) to unload it or open its charges; a rack's ⋯ sets the whole rack. A charge the fit doesn't have is marked not on board.</p></details><details class="info-more"><summary>Implants and boosters</summary><p>Implants and boosters are in every number, as in pyfa; booster side effects are off (pyfa's default).</p></details></div></details></div></div>
+      
+      
+      <div class="fit-ring" style="--tile:10.70%;--band-in:76.5%;--band-out:100.0%;--ship:75.5%"><div class="fit-ring-ship"><img src="https://images.evetech.net/types/626/render?size=512" alt="Vexor" loading="lazy" data-imgfail="none"></div><button type="button" class="ms-state ms-tile ms-active has-charge" style="left:31.70%;top:8.89%;--turn:-24.0deg;--fit:0.757;" data-type-id="3146" data-charge-id="12789" data-copy="0" data-from="active" data-to="offline" title="Heavy Neutron Blaster II · Void M: Active. Click to set offline." aria-label="Heavy Neutron Blaster II · Void M: Active. Click to set offline."><img src="https://images.evetech.net/types/12789/icon?size=64" alt="" loading="lazy" data-imgfail="next-block"><span class="ms-tile-abbr">VM</span><span class="ms-dot"></span></button><button type="button" class="ms-state ms-tile ms-active has-charge" style="left:43.74%;top:5.44%;--turn:-8.0deg;--fit:0.885;" data-type-id="3146" data-charge-id="12789" data-copy="1" data-from="active" data-to="offline" title="Heavy Neutron Blaster II · Void M: Active. Click to set offline." aria-label="Heavy Neutron Blaster II · Void M: Active. Click to set offline."><img src="https://images.evetech.net/types/12789/icon?size=64" alt="" loading="lazy" data-imgfail="next-block"><span class="ms-tile-abbr">VM</span><span class="ms-dot"></span></button><button type="button" class="ms-state ms-tile ms-active has-charge" style="left:56.26%;top:5.44%;--turn:8.0deg;--fit:0.885;" data-type-id="3146" data-charge-id="12789" data-copy="2" data-from="active" data-to="offline" title="Heavy Neutron Blaster II · Void M: Active. Click to set offline." aria-label="Heavy Neutron Blaster II · Void M: Active. Click to set offline."><img src="https://images.evetech.net/types/12789/icon?size=64" alt="" loading="lazy" data-imgfail="next-block"><span class="ms-tile-abbr">VM</span><span class="ms-dot"></span></button><span class="fr-empty" style="left:68.30%;top:8.89%;--turn:24.0deg;" title="Empty high slot" aria-hidden="true"></span><button type="button" class="ms-state ms-tile ms-active" style="left:91.11%;top:31.70%;--turn:66.0deg;--fit:0.757;" data-type-id="12076" data-copy="0" data-from="active" data-to="offline" title="50MN Microwarpdrive II: Active. Click to set offline." aria-label="50MN Microwarpdrive II: Active. Click to set offline."><img src="https://images.evetech.net/types/12076/icon?size=64" alt="" loading="lazy" data-imgfail="next-block"><span class="ms-tile-abbr">50MI</span><span class="ms-dot"></span></button><button type="button" class="ms-state ms-tile ms-active" style="left:94.56%;top:43.74%;--turn:82.0deg;--fit:0.885;" data-type-id="527" data-copy="0" data-from="active" data-to="offline" title="Stasis Webifier II: Active. Click to set offline." aria-label="Stasis Webifier II: Active. Click to set offline."><img src="https://images.evetech.net/types/527/icon?size=64" alt="" loading="lazy" data-imgfail="next-block"><span class="ms-tile-abbr">SWI</span><span class="ms-dot"></span></button><button type="button" class="ms-state ms-tile ms-active" style="left:94.56%;top:56.26%;--turn:-82.0deg;--fit:0.885;" data-type-id="448" data-copy="0" data-from="active" data-to="offline" title="Warp Scrambler II: Active. Click to set offline." aria-label="Warp Scrambler II: Active. Click to set offline."><img src="https://images.evetech.net/types/448/icon?size=64" alt="" loading="lazy" data-imgfail="next-block"><span class="ms-tile-abbr">WSI</span><span class="ms-dot"></span></button><span class="fr-empty" style="left:91.11%;top:68.30%;--turn:-66.0deg;" title="Empty mid slot" aria-hidden="true"></span><button type="button" class="ms-state ms-tile ms-online" style="left:73.85%;top:88.16%;--turn:-32.0deg;--fit:0.726;" data-type-id="2048" data-copy="0" data-from="online" data-to="offline" title="Damage Control II: Online. Click to set offline. Can't be active: has no active function." aria-label="Damage Control II: Online. Click to set offline. Can't be active: has no active function."><img src="https://images.evetech.net/types/2048/icon?size=64" alt="" loading="lazy" data-imgfail="next-block"><span class="ms-tile-abbr">DCI</span><span class="ms-dot"></span></button><button type="button" class="ms-state ms-tile ms-online" style="left:62.40%;top:93.26%;--turn:-16.0deg;--fit:0.808;" data-type-id="4405" data-copy="0" data-from="online" data-to="offline" title="Drone Damage Amplifier II: Online. Click to set offline. Can't be active: has no active function." aria-label="Drone Damage Amplifier II: Online. Click to set offline. Can't be active: has no active function."><img src="https://images.evetech.net/types/4405/icon?size=64" alt="" loading="lazy" data-imgfail="next-block"><span class="ms-tile-abbr">DDA</span><span class="ms-dot"></span></button><button type="button" class="ms-state ms-tile ms-active" style="left:50.00%;top:95.00%;--turn:0.0deg;--fit:1.000;" data-type-id="3530" data-copy="0" data-from="active" data-to="offline" title="Medium Armor Repairer II: Active. Click to set offline." aria-label="Medium Armor Repairer II: Active. Click to set offline."><img src="https://images.evetech.net/types/3530/icon?size=64" alt="" loading="lazy" data-imgfail="next-block"><span class="ms-tile-abbr">MAR</span><span class="ms-dot"></span></button><button type="button" class="ms-state ms-tile ms-online" style="left:37.60%;top:93.26%;--turn:16.0deg;--fit:0.808;" data-type-id="11269" data-copy="0" data-from="online" data-to="offline" title="Multispectrum Energized Membrane II: Online. Click to set offline. Can't be active: has no active function." aria-label="Multispectrum Energized Membrane II: Online. Click to set offline. Can't be active: has no active function."><img src="https://images.evetech.net/types/11269/icon?size=64" alt="" loading="lazy" data-imgfail="next-block"><span class="ms-tile-abbr">MEM</span><span class="ms-dot"></span></button><span class="fr-empty" style="left:26.15%;top:88.16%;--turn:32.0deg;" title="Empty low slot" aria-hidden="true"></span><span class="ms-state ms-tile ms-online ms-fixed" style="left:6.74%;top:62.40%;--turn:74.0deg;--fit:0.808;" data-type-id="31047" data-copy="0" title="Medium Auxiliary Nano Pump I: Online (rigs are always online)" role="img" aria-label="Medium Auxiliary Nano Pump I: Online (rigs are always online)"><img src="https://images.evetech.net/types/31047/icon?size=64" alt="" loading="lazy" data-imgfail="next-block"><span class="ms-tile-abbr">MAN</span><span class="ms-dot"></span></span><span class="ms-state ms-tile ms-online ms-fixed" style="left:5.00%;top:50.00%;--turn:-90.0deg;--fit:1.000;" data-type-id="31047" data-copy="1" title="Medium Auxiliary Nano Pump I: Online (rigs are always online)" role="img" aria-label="Medium Auxiliary Nano Pump I: Online (rigs are always online)"><img src="https://images.evetech.net/types/31047/icon?size=64" alt="" loading="lazy" data-imgfail="next-block"><span class="ms-tile-abbr">MAN</span><span class="ms-dot"></span></span><span class="ms-state ms-tile ms-online ms-fixed" style="left:6.74%;top:37.60%;--turn:-74.0deg;--fit:0.808;" data-type-id="31065" data-copy="0" title="Medium Nanobot Accelerator I: Online (rigs are always online)" role="img" aria-label="Medium Nanobot Accelerator I: Online (rigs are always online)"><img src="https://images.evetech.net/types/31065/icon?size=64" alt="" loading="lazy" data-imgfail="next-block"><span class="ms-tile-abbr">MNA</span><span class="ms-dot"></span></span><button type="button" class="rack-btn" data-rack="high" style="left:30.78%;top:23.54%" aria-haspopup="menu" aria-expanded="false" title="High slots: set every module's state" aria-label="High slots: set every module's state"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.5" fill="currentColor"></circle><circle cx="8" cy="8" r="1.5" fill="currentColor"></circle><circle cx="12.5" cy="8" r="1.5" fill="currentColor"></circle></svg></button><button type="button" class="rack-btn" data-rack="mid" style="left:76.46%;top:30.78%" aria-haspopup="menu" aria-expanded="false" title="Mid slots: set every module's state" aria-label="Mid slots: set every module's state"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.5" fill="currentColor"></circle><circle cx="8" cy="8" r="1.5" fill="currentColor"></circle><circle cx="12.5" cy="8" r="1.5" fill="currentColor"></circle></svg></button><button type="button" class="rack-btn" data-rack="low" style="left:72.72%;top:73.52%" aria-haspopup="menu" aria-expanded="false" title="Low slots: set every module's state" aria-label="Low slots: set every module's state"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.5" fill="currentColor"></circle><circle cx="8" cy="8" r="1.5" fill="currentColor"></circle><circle cx="12.5" cy="8" r="1.5" fill="currentColor"></circle></svg></button></div><div class="fit-ring-loaded"><span>Loaded</span> Void M ×3</div><div class="fitgroup"><div class="ds-head"><button type="button" class="cc-toggle bay-toggle" data-card="bay:drone" aria-expanded="true" title="Collapse"><svg class="cc-chev" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5 L7 9 L11 5" fill="none" stroke-width="1.6"></path></svg>Drone bay</button><span class="ds-budget">Bandwidth <b>50</b> / 75 Mbit/s · <b>5</b> / 5 in space</span></div><div class="ds-bar" title="Drone bandwidth used"><i style="width:66.7%"></i></div><div class="fititem ds-row"><img class="ms-icon" src="https://images.evetech.net/types/2185/icon?size=32" width="20" height="20" alt="" loading="lazy" data-imgfail="hide"><span class="ms-name">Hammerhead II</span><span class="ctx ds-meta" title="5 in space · 5 in bay · 10 Mbit/s each · 57.3 DPS each">5 in bay · 10 Mbit/s · 57.3 DPS each</span><span class="ds-pips" style="--pips:5"><button type="button" class="ds-pip on" data-type-id="2185" data-target="1" title="Put 1 in space" aria-label="Hammerhead II: Put 1 in space"></button><button type="button" class="ds-pip on" data-type-id="2185" data-target="2" title="Put 2 in space" aria-label="Hammerhead II: Put 2 in space"></button><button type="button" class="ds-pip on" data-type-id="2185" data-target="3" title="Put 3 in space" aria-label="Hammerhead II: Put 3 in space"></button><button type="button" class="ds-pip on" data-type-id="2185" data-target="4" title="Put 4 in space" aria-label="Hammerhead II: Put 4 in space"></button><button type="button" class="ds-pip on" data-type-id="2185" data-target="4" title="Take one back (4 in space)" aria-label="Hammerhead II: Take one back (4 in space)"></button></span></div></div>
+    </div></div>
+      <div class="fl-stats">
+    
+    <div class="fit-summary">
+      <div class="card-head"><button type="button" class="cc-toggle fit-subsection-label" data-card="fp" aria-expanded="true" title="Collapse"><svg class="cc-chev" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5 L7 9 L11 5" fill="none" stroke-width="1.6"></path></svg>Firepower</button><span class="card-tools"><details class="info-pop" data-info="fp"><summary class="info-btn" aria-label="How Firepower works" title="How Firepower works"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5v.5"></path></svg></summary>
+    <div class="info-body" role="dialog" aria-label="How Firepower works"><div class="info-head"><span>How Firepower works</span><button type="button" class="x-close info-close" aria-label="Close" title="Close (Esc)">×</button></div>
+    <p><b>Total DPS:</b> every turret and launcher with its loaded charge, bombs, the drones in space and fighters, at max skills (V), with the fit's modules, rigs and hull bonuses, as pyfa. Every number is a ceiling: a less-trained pilot hits softer.</p><p><b>No charge loaded:</b> estimated from compatible ammo in cargo, shown as a range from the weakest to the strongest (listed at the bottom of the card).</p><details class="info-more"><summary>Volley and range</summary><p>Volley: one shot from everything at once, not a sustained rate. Range: optimal + falloff for turrets, the average flight for missiles; how much lands at a distance is on Damage Application.</p></details><details class="info-more"><summary>Drones and fighters</summary><p>Only as many drones as the hull can have in space (max drones and bandwidth), hardest-hitting first; fighters only as many squadrons as the tubes and class limits allow.</p></details></div></details></span></div>
+      <div class="estimate-box">
+        <div class="estimate-stat">
+          <span class="estimate-label">Total DPS</span>
+          <span class="estimate-value">531</span>
+          <span class="ctx estimate-sub" title="3 turret/launchers confirmed">3 weapons confirmed</span>
+        </div>
+        <div class="estimate-stat">
+          <span class="estimate-label">Weapon DPS</span>
+          <span class="estimate-value">245</span>
+        </div>
+        <div class="estimate-stat">
+          <span class="estimate-label">Drone DPS</span>
+          <span class="estimate-value">286</span>
+          <span class="ctx estimate-sub" title="all 5 bay drones deployable at once">all 5 in space at once</span>
+        </div>
+        <div class="estimate-stat">
+          <span class="estimate-label">Volley</span>
+          <span class="estimate-value">2,071</span>
+          <span class="ctx estimate-sub" title="One-shot damage from every confirmed weapon, drone and fighter firing at once, not sustained over time.">all at once</span>
+        </div>
+      </div>
+      <div class="dmg-fp-slot"><button type="button" class="dmg-link" data-act="dmg-jump">521 DPS applied to a typical cruiser at 3.4 km ↑</button></div>
+      <div class="firepower-strip">
+      <div class="firepower-row">
+        <span class="eve-icon-wrap fp-eve-icon" title="Heavy Neutron Blaster II"><img class="eve-icon" src="https://images.evetech.net/types/3146/icon?size=64" alt="Heavy Neutron Blaster II" loading="lazy" data-imgfail="next"><svg style="display:none" class="fp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"></circle><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><circle cx="12" cy="12" r="2" fill="currentColor"></circle></svg></span>
+        <span class="fp-name"><span class="fp-name-t" title="Void M">Void M</span><span class="ctx fp-sub" title="Heavy Neutron Blaster II: optimal 3.4 km · falloff 3.1 km">Heavy Neutron Blaster II · 3.4 + 3.1 km</span></span>
+        <span class="fp-dps">245</span>
+      </div>
+      <div class="firepower-row">
+        <span class="eve-icon-wrap fp-eve-icon" title="Hammerhead II"><img class="eve-icon" src="https://images.evetech.net/types/2185/icon?size=64" alt="Hammerhead II" loading="lazy" data-imgfail="next"><svg style="display:none" class="fp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"></circle><circle cx="5" cy="6" r="2"></circle><circle cx="19" cy="6" r="2"></circle><circle cx="5" cy="18" r="2"></circle><circle cx="19" cy="18" r="2"></circle><line x1="9" y1="9.5" x2="6.3" y2="7.3"></line><line x1="15" y1="9.5" x2="17.7" y2="7.3"></line><line x1="9" y1="14.5" x2="6.3" y2="16.7"></line><line x1="15" y1="14.5" x2="17.7" y2="16.7"></line></svg></span>
+        <span class="fp-name"><span class="fp-name-t" title="Hammerhead II">Hammerhead II ×5</span><span class="ctx fp-sub" title="A drone or fighter engages at whatever range its pilot sends it to; not tracked.">range set by its pilot</span></span>
+        <span class="fp-dps">286</span>
+      </div></div>
+      
+    </div>
+    
+    <div class="fit-summary">
+      <div class="resistance-head">
+        <button type="button" class="cc-toggle fit-subsection-label" data-card="rs" aria-expanded="true" title="Collapse" style="margin:0;"><svg class="cc-chev" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5 L7 9 L11 5" fill="none" stroke-width="1.6"></path></svg>Resistance</button>
+        <span class="card-tools"><span class="resistance-total">Total <b>14,196 ehp</b></span><details class="info-pop" data-info="rs"><summary class="info-btn" aria-label="How Resistance works" title="How Resistance works"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5v.5"></path></svg></summary>
+    <div class="info-body" role="dialog" aria-label="How Resistance works"><div class="info-head"><span>How Resistance works</span><button type="button" class="x-close info-close" aria-label="Close" title="Close (Esc)">×</button></div>
+    <p>Resists per layer and damage type, with everything pyfa applies: hardeners, Damage Control, rigs, skills at V, hull bonuses, a mode, and a reactive hardener (armor or shield) against an even mix. EHP: hit points against an even mix of the four damage types.</p><p><b>Break Point:</b> the DPS an attacker must sustain to outpace that layer's repair or regen. A dash means no repair module (pure buffer).</p><details class="info-more"><summary>Repairs</summary><p>What each layer gets back per second: passive shield regen at its peak (near 25% shield), boosters and repairers, with cycle times from skills, rigs and hull bonuses. An Ancillary Armor Repairer also shows its burst with paste aboard (none seen on a killmail: a full clip assumed).</p></details></div></details></span>
+      </div>
+      <div class="resistance-collabels">
+        <span></span><span></span>
+        <div class="resistance-collabels-cells">
+          <span class="resistance-collabel" style="color:var(--em);">EM</span><span class="resistance-collabel" style="color:var(--therm);">Therm</span><span class="resistance-collabel" style="color:var(--kin);">Kin</span><span class="resistance-collabel" style="color:var(--exp);">Exp</span>
+        </div>
+        <span class="resistance-collabel">EHP</span>
+      </div>
+      
+      <div class="resistance-row">
+        <span class="eve-icon-wrap layer-eve-icon c-shield" title="Shield"><img class="eve-icon" src="https://images.evetech.net/types/3841/icon?size=64" alt="Shield" loading="lazy" data-imgfail="next"><svg style="display:none" class="layer-icon c-shield" title="Shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><title>Shield</title><rect width="24" height="24" fill="transparent" stroke="none"></rect><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z"></path></svg></span>
+        <span class="resistance-row-label c-shield">Shield</span>
+        <div class="resistance-bars">
+        <div class="resistance-cell"><div class="resistance-cell-track"><div class="resistance-cell-fill" style="width:12%; background:var(--em);"></div></div><span class="resistance-cell-pct">12%</span></div>
+        <div class="resistance-cell"><div class="resistance-cell-track"><div class="resistance-cell-fill" style="width:30%; background:var(--therm);"></div></div><span class="resistance-cell-pct">30%</span></div>
+        <div class="resistance-cell"><div class="resistance-cell-track"><div class="resistance-cell-fill" style="width:48%; background:var(--kin);"></div></div><span class="resistance-cell-pct">48%</span></div>
+        <div class="resistance-cell"><div class="resistance-cell-track"><div class="resistance-cell-fill" style="width:56%; background:var(--exp);"></div></div><span class="resistance-cell-pct">56%</span></div>
+        </div>
+        <span class="resistance-row-ehp">2,167</span>
+      </div>
+      <div class="resistance-row">
+        <span class="eve-icon-wrap layer-eve-icon c-armor" title="Armor"><img class="eve-icon" src="https://images.evetech.net/types/20353/icon?size=64" alt="Armor" loading="lazy" data-imgfail="next"><svg style="display:none" class="layer-icon c-armor" title="Armor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><title>Armor</title><rect width="24" height="24" fill="transparent" stroke="none"></rect><rect x="4" y="4" width="16" height="4" rx="1"></rect><rect x="4" y="10" width="16" height="4" rx="1"></rect><rect x="4" y="16" width="16" height="4" rx="1"></rect></svg></span>
+        <span class="resistance-row-label c-armor">Armor</span>
+        <div class="resistance-bars">
+        <div class="resistance-cell"><div class="resistance-cell-track"><div class="resistance-cell-fill" style="width:68%; background:var(--em);"></div></div><span class="resistance-cell-pct">68%</span></div>
+        <div class="resistance-cell"><div class="resistance-cell-track"><div class="resistance-cell-fill" style="width:59%; background:var(--therm);"></div></div><span class="resistance-cell-pct">59%</span></div>
+        <div class="resistance-cell"><div class="resistance-cell-track"><div class="resistance-cell-fill" style="width:59%; background:var(--kin);"></div></div><span class="resistance-cell-pct">59%</span></div>
+        <div class="resistance-cell"><div class="resistance-cell-track"><div class="resistance-cell-fill" style="width:43%; background:var(--exp);"></div></div><span class="resistance-cell-pct">43%</span></div>
+        </div>
+        <span class="resistance-row-ehp">5,810</span>
+      </div>
+      <div class="resistance-row">
+        <span class="eve-icon-wrap layer-eve-icon c-hull" title="Hull"><img class="eve-icon" src="https://images.evetech.net/types/1335/icon?size=64" alt="Hull" loading="lazy" data-imgfail="next"><svg style="display:none" class="layer-icon c-hull" title="Hull" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><title>Hull</title><rect width="24" height="24" fill="transparent" stroke="none"></rect><polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5"></polygon></svg></span>
+        <span class="resistance-row-label c-hull">Hull</span>
+        <div class="resistance-bars">
+        <div class="resistance-cell"><div class="resistance-cell-track"><div class="resistance-cell-fill" style="width:60%; background:var(--em);"></div></div><span class="resistance-cell-pct">60%</span></div>
+        <div class="resistance-cell"><div class="resistance-cell-track"><div class="resistance-cell-fill" style="width:60%; background:var(--therm);"></div></div><span class="resistance-cell-pct">60%</span></div>
+        <div class="resistance-cell"><div class="resistance-cell-track"><div class="resistance-cell-fill" style="width:60%; background:var(--kin);"></div></div><span class="resistance-cell-pct">60%</span></div>
+        <div class="resistance-cell"><div class="resistance-cell-track"><div class="resistance-cell-fill" style="width:60%; background:var(--exp);"></div></div><span class="resistance-cell-pct">60%</span></div>
+        </div>
+        <span class="resistance-row-ehp">6,219</span>
+      </div>
+      
+      <div class="repairs-strip">
+        <div class="repairs-head">
+          <span class="repairs-section-label">Repairs</span>
+          <div class="repairs-icons"><span class="eve-icon-wrap rep-head-icon c-shield" title="Passive shield regen"><img class="eve-icon" src="https://images.evetech.net/types/394/icon?size=64" alt="Passive shield regen" loading="lazy" data-imgfail="next"><svg style="display:none" class="c-shield" title="Passive shield regen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><title>Passive shield regen</title><rect width="24" height="24" fill="transparent" stroke="none"></rect><path d="M3 12a9 9 0 0 1 15-6.7M21 12a9 9 0 0 1-15 6.7"></path><polyline points="18 2 18 6 14 6"></polyline><polyline points="6 22 6 18 10 18"></polyline></svg></span><span class="eve-icon-wrap rep-head-icon c-shield" title="Active boost (Shield Booster)"><img class="eve-icon" src="https://images.evetech.net/types/10850/icon?size=64" alt="Active boost (Shield Booster)" loading="lazy" data-imgfail="next"><svg style="display:none" class="c-shield" title="Active boost (Shield Booster)" viewBox="0 0 24 24" fill="currentColor" stroke="none"><title>Active boost (Shield Booster)</title><rect width="24" height="24" fill="transparent" stroke="none"></rect><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"></path></svg></span><span class="eve-icon-wrap rep-head-icon c-armor" title="Armor repair"><img class="eve-icon" src="https://images.evetech.net/types/3530/icon?size=64" alt="Armor repair" loading="lazy" data-imgfail="next"><svg style="display:none" class="c-armor" title="Armor repair" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><title>Armor repair</title><rect width="24" height="24" fill="transparent" stroke="none"></rect><rect x="4" y="4" width="16" height="4" rx="1"></rect><rect x="4" y="10" width="16" height="4" rx="1"></rect><rect x="4" y="16" width="16" height="4" rx="1"></rect></svg></span><span class="eve-icon-wrap rep-head-icon c-hull" title="Hull repair"><img class="eve-icon" src="https://images.evetech.net/types/3655/icon?size=64" alt="Hull repair" loading="lazy" data-imgfail="next"><svg style="display:none" class="c-hull" title="Hull repair" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><title>Hull repair</title><rect width="24" height="24" fill="transparent" stroke="none"></rect><polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5"></polygon></svg></span></div>
+          <svg class="bp-head-icon" title="Break Point — sustained DPS an attacker needs to out-race this layer’s repair/regen" viewBox="0 0 24 24" fill="currentColor" stroke="none"><title>Break Point — sustained DPS an attacker needs to out-race this layer’s repair/regen</title><rect width="24" height="24" fill="transparent" stroke="none"></rect><rect x="2" y="10.5" width="9" height="3" rx="1.5"></rect><path d="M11 9.8 L17.5 12 L11 14.2 Z"></path><rect x="14.5" y="2" width="3" height="6.5" rx="1"></rect><rect x="14.5" y="15.5" width="3" height="6.5" rx="1"></rect><polygon points="15,9.6 20,4 16.5,10"></polygon><polygon points="15,14.4 20,20 16.5,14"></polygon></svg>
+        </div>
+        
+        <div class="repairs-row">
+          <span class="eve-icon-wrap layer-eve-icon c-shield" title="Shield"><img class="eve-icon" src="https://images.evetech.net/types/3841/icon?size=64" alt="Shield" loading="lazy" data-imgfail="next"><svg style="display:none" class="layer-icon c-shield" title="Shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><title>Shield</title><rect width="24" height="24" fill="transparent" stroke="none"></rect><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z"></path></svg></span>
+          <span class="repairs-layer-name c-shield">Shield</span>
+          <div class="repairs-values">
+            <span class="repairs-cell c-shield">4</span>
+            <span class="repairs-cell c-shield empty">—</span>
+            <span class="repairs-cell c-armor empty">—</span>
+            <span class="repairs-cell c-hull empty">—</span>
+          </div>
+          <span class="repairs-bp" title="Passive regen only (no Shield Booster fitted) — this is the curve's peak, reached only near 25% shield HP">
+            <span><span class="repairs-bp-val">4</span><span class="repairs-bp-unit">dps</span></span>
+            
+          </span>
+        </div>
+        <div class="repairs-row">
+          <span class="eve-icon-wrap layer-eve-icon c-armor" title="Armor"><img class="eve-icon" src="https://images.evetech.net/types/20353/icon?size=64" alt="Armor" loading="lazy" data-imgfail="next"><svg style="display:none" class="layer-icon c-armor" title="Armor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><title>Armor</title><rect width="24" height="24" fill="transparent" stroke="none"></rect><rect x="4" y="4" width="16" height="4" rx="1"></rect><rect x="4" y="10" width="16" height="4" rx="1"></rect><rect x="4" y="16" width="16" height="4" rx="1"></rect></svg></span>
+          <span class="repairs-layer-name c-armor">Armor</span>
+          <div class="repairs-values">
+            <span class="repairs-cell c-shield empty">—</span>
+            <span class="repairs-cell c-shield empty">—</span>
+            <span class="repairs-cell c-armor">63</span>
+            <span class="repairs-cell c-hull empty">—</span>
+          </div>
+          <span class="repairs-bp">
+            <span><span class="repairs-bp-val">63</span><span class="repairs-bp-unit">dps</span></span>
+            
+          </span>
+        </div>
+        <div class="repairs-row">
+          <span class="eve-icon-wrap layer-eve-icon c-hull" title="Hull"><img class="eve-icon" src="https://images.evetech.net/types/1335/icon?size=64" alt="Hull" loading="lazy" data-imgfail="next"><svg style="display:none" class="layer-icon c-hull" title="Hull" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><title>Hull</title><rect width="24" height="24" fill="transparent" stroke="none"></rect><polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5"></polygon></svg></span>
+          <span class="repairs-layer-name c-hull">Hull</span>
+          <div class="repairs-values">
+            <span class="repairs-cell c-shield empty">—</span>
+            <span class="repairs-cell c-shield empty">—</span>
+            <span class="repairs-cell c-armor empty">—</span>
+            <span class="repairs-cell c-hull empty">—</span>
+          </div>
+          <span class="repairs-bp empty" title="No repair module fitted on this layer — pure buffer, no sustained regen to race against">
+            <span><span class="repairs-bp-val">—</span></span>
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="fit-summary">
+      <div class="card-head"><button type="button" class="cc-toggle fit-subsection-label" data-card="nav" aria-expanded="true" title="Collapse"><svg class="cc-chev" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5 L7 9 L11 5" fill="none" stroke-width="1.6"></path></svg>Navigation &amp; Targeting</button><span class="card-tools"><details class="info-pop" data-info="nav"><summary class="info-btn" aria-label="How Navigation &amp; Targeting works" title="How Navigation &amp; Targeting works"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5v.5"></path></svg></summary>
+    <div class="info-body" role="dialog" aria-label="How Navigation &amp; Targeting works"><div class="info-head"><span>How Navigation &amp; Targeting works</span><button type="button" class="x-close info-close" aria-label="Close" title="Close (Esc)">×</button></div>
+    <p><b>Speed and align:</b> with the fastest propulsion module running, as in a fight; the line under each is with it off.</p><p><b>Signature:</b> without the MWD; the line under it with the MWD's bloom.</p><p><b>Drone control range, targeting, scan resolution, sensor strength:</b> skills at V and the fitted modules; hover a line for the parts.</p></div></details></span></div>
+      <div class="estimate-box">
+        <div class="estimate-stat">
+          <span class="estimate-label">Speed</span>
+          <span class="estimate-value"><span class="nav-badge">MWD</span>1,691 m/s</span>
+          <span class="ctx estimate-sub" title="244 m/s with prop mod off">244 m/s without MWD</span>
+        </div>
+        <div class="estimate-stat">
+          <span class="estimate-label">Align time</span>
+          <span class="estimate-value">5.8 s</span>
+          <span class="ctx estimate-sub" title="8.4 s with the MWD on">8.4 s with MWD on</span>
+        </div>
+      </div>
+      <div class="estimate-box">
+        <div class="estimate-stat">
+          <span class="estimate-label">Targeting range</span>
+          <span class="estimate-value">65.6 km</span>
+        </div>
+        <div class="estimate-stat">
+          <span class="estimate-label">Drone control range</span>
+          <span class="estimate-value">60 km</span>
+          <span class="ctx estimate-sub" title="20 km base + 40 km skills (Drone Avionics/Adv. Drone Avionics, V)">20 base + 40 skills</span>
+        </div>
+      </div>
+      <div class="estimate-box">
+        <div class="estimate-stat">
+          <span class="estimate-label">Scan resolution</span>
+          <span class="estimate-value">350 mm</span>
+        </div>
+        <div class="estimate-stat">
+          <span class="estimate-label">Signature radius</span>
+          <span class="estimate-value">145 m</span>
+          <span class="ctx estimate-sub" title="834 m with MWD active (assumed) — bloated by the fitted MWD's own signature penalty">834 m with MWD on</span>
+        </div>
+        <div class="estimate-stat">
+          <span class="estimate-label">Sensor strength</span>
+          <span class="estimate-value">19.2</span>
+          <span class="ctx estimate-sub" title="Magnetometric">Magnetometric</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="fit-summary">
+      <div class="card-head"><button type="button" class="cc-toggle fit-subsection-label" data-card="cp" aria-expanded="true" title="Collapse"><svg class="cc-chev" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5 L7 9 L11 5" fill="none" stroke-width="1.6"></path></svg>Capacitor</button><span class="card-tools"><details class="info-pop" data-info="cp"><summary class="info-btn" aria-label="How Capacitor works" title="How Capacitor works"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6"></path><path d="M12 7.5v.5"></path></svg></summary>
+    <div class="info-body" role="dialog" aria-label="How Capacitor works"><div class="info-head"><span>How Capacitor works</span><button type="button" class="x-close info-close" aria-label="Close" title="Close (Esc)">×</button></div>
+    <p><b>State:</b> pyfa's capacitor simulation, every running module on its real cycle. Stable shows the % it settles at; otherwise how long until it's empty. A running nosferatu adds its amount every cycle, as pyfa does; the ring's hover says how it does without.</p><p><b>Best case:</b> a running Capacitor Booster injects and a running Ancillary Shield Booster has charges; click the Ancillary Shield Booster's icon for out of charges. A pasted fit with no charges anywhere gets none.</p><details class="info-more"><summary>Ring and rates</summary><p>Green from 50% through amber to red when it runs out; hover it for the in-game fitting window's figure. Net cap rate is a simple average, so it can disagree with the state. Drain resistance: a Capacitor Battery cuts incoming neutralizers and nosferatu by that much.</p></details></div></details></span></div>
+      <div class="estimate-box">
+        <div class="estimate-stat">
+          <span class="estimate-label">Capacitor state</span>
+          <div class="cap-ring-row">
+            <div class="cap-ring-wrap" title="pyfa capacitor simulation (6 h, modules staggered, Capacitor Boosters injecting when needed) — the in-game fitting window's formula (pyfa's &quot;EVE stability value&quot;) gives unstable">
+              
+            <svg viewBox="0 0 64 64">
+              <circle class="cap-ring-track" cx="32" cy="32" r="24"></circle>
+              <circle class="cap-ring-fill is-critical" cx="32" cy="32" r="24" stroke-dasharray="150.8 0" stroke-dashoffset="0"></circle>
+            </svg>
+            <span class="cap-ring-value">40s</span>
+            </div>
+            <div class="cap-gauge-caption">
+              <span class="cap-state-t">Drains in 40s</span>
+              <span class="ctx" title="with every running cap-using module cycling at once — no fitted booster to offset the drain">no booster to offset the drain</span>
+            </div>
+          </div>
+        </div>
+        <div class="estimate-stat">
+          <span class="estimate-label">Net cap rate</span>
+          <span class="estimate-value" style="color:#ff8a8a">-27.9 GJ/s</span>
+          <span class="ctx estimate-sub" title="10 GJ/s peak recharge − 37.9 GJ/s active drain — the average behind the state above. The state itself comes from pyfa's own capacitor simulation (every module firing on its real cycle, boosters injecting when needed), so it can differ from what this average suggests">10 recharge − 37.9 drain</span>
+        </div>
+        <div class="estimate-stat">
+          <span class="estimate-label">Capacitor capacity</span>
+          <span class="estimate-value">1,450 GJ</span>
+        </div>
+        
+      </div>
+    </div></div>
+    </div></div>
+      
+      
+      </div>
+      <div class="mys-mine-view" hidden=""></div>
+    </div>
+  </div>
+  </section>
+  

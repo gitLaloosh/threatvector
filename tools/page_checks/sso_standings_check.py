@@ -322,7 +322,7 @@ with sync_playwright() as p:
     setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(400)
     if not pg.is_checked('[data-it-chan="region.intel"]'): pg.check('[data-it-chan="region.intel"]')
     if not pg.is_checked(f'[data-it-me="{MAIN}"]'): pg.check(f'[data-it-me="{MAIN}"]')
-    pg.click('#intelSwLabel'); pg.wait_for_function("it.on", timeout=8000); pg.wait_for_timeout(1500)
+    pg.click('#intelSw'); pg.wait_for_function("it.on", timeout=8000); pg.wait_for_timeout(1500)
     name = M.PILOTS[M.pick(98000003, 2)][0]
     pg.evaluate("([n, t]) => __fs.write(n, t)", [F_INTEL, line(time.time(), 'Gate Watcher', f'8WA-Z6 {name}')]); pg.wait_for_timeout(4500)
     ship = pg.evaluate("() => Object.keys(INTEL_SHIPS)[0]")

@@ -233,7 +233,7 @@ with sync_playwright() as p:
     st = pg.evaluate("() => JSON.parse(localStorage.getItem('dscanIntel'))")
     check(st['channels'] == ['region.intel'] and st['me'] == MAIN and st['range'] == 3 and st['notify'] and st['sound'], f'settings kept {st}')
     # ---- on, from the card's switch ----
-    pg.click('#intelSwLabel'); tick(pg)
+    pg.click('#intelSw'); tick(pg)
     on = pg.evaluate("() => [document.querySelector('#intelSw').checked, document.querySelectorAll('input.mys-sw[aria-label=\"Watch the intel channels\"]').length, document.querySelector('#intelSwLabel').textContent.trim(), it.ticker && it.ticker.kind]")
     check(on == [True, 1, 'On', 'worker'], f'the switch on the card turns it on ("On"), still one switch, a worker ticks {on}')
     check(NAMES_CALLS[-(len(ids) // 1000 + 1):] == [1000] * (len(ids) // 1000) + [len(ids) % 1000], f'the system names asked once (110: by the map, before Intel is on; the page loaded before the reload above may have begun): {len(NAMES_CALLS)} requests {NAMES_CALLS}')
@@ -376,21 +376,21 @@ with sync_playwright() as p:
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     check(pg.evaluate("() => !document.querySelector('.it-pop')"), 'Escape closes the settings')
     # ---- off ----
-    pg.click('#intelSwLabel'); pg.wait_for_timeout(300)
+    pg.click('#intelSw'); pg.wait_for_timeout(300)
     off = pg.evaluate("() => [document.querySelector('#intelSw').checked, it.on, it.ticker, document.querySelector('#intelNear .pf-vw').textContent]")   # 032: the lamp stays, saying Off
     stopped = pg.inner_text('#intelPanel .it-sub')
     check(off == [False, False, None, 'Off'] and stopped == 'Stopped. The switch beside the gear starts it again.', f'the switch on the card turns it off; the pill goes {off} ({stopped!r})')
     n0 = len(pg.evaluate(FEED))
     W(pg, F2, line(time.time(), 'Scout Alt', '4X0-8B Marrek Ketter')); tick(pg)
     check(len(pg.evaluate(FEED)) == n0, 'off: no more reading')
-    NAMES_CALLS.clear(); pg.click('#intelSwLabel'); tick(pg)
+    NAMES_CALLS.clear(); pg.click('#intelSw'); tick(pg)
     check(NAMES_CALLS == [] and pg.evaluate("() => it.on"), 'on again: the system names not asked again')
-    pg.click('#intelSwLabel'); pg.wait_for_timeout(200)
+    pg.click('#intelSw'); pg.wait_for_timeout(200)
     # ---- v2026.10.29.5: no build warning ----
     STATUS['v'] = str(J['build'] + 1); pg.reload(); pg.wait_for_timeout(300); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()')
     STATUS['asked'] = 0   # v2026.11.04.3: the page's own /status/ as it loads (item data after a patch, game_data_check.py) is not Intel's
     setup_logs(pg); it_folder(pg); pg.wait_for_timeout(300)   # the made-up folder can't be kept in IndexedDB: chosen again
-    pg.click('#intelSwLabel'); tick(pg)
+    pg.click('#intelSw'); tick(pg)
     warn = pg.evaluate("() => [...document.querySelectorAll('#intelPanel .it-warn')].map(e => e.textContent)")
     info = pg.evaluate("() => CARD_INFO.intel.join(' ')")
     # v2026.10.29.5 (the owner: "is there a way to automate the update so the user never has to see it?"): EVE on a newer build
@@ -417,11 +417,11 @@ with sync_playwright() as p:
     ctx = new_ctx(390); pg = ctx.new_page(); pg.goto('file://' + HTML); pg.wait_for_timeout(300)
     pg.evaluate("(s) => localStorage.setItem('dscanSide', JSON.stringify(s))", SIDE); pg.reload(); pg.wait_for_timeout(300)
     setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300)
-    pg.check('[data-it-chan="region.intel"]'); pg.check(f'[data-it-me="{MAIN}"]'); pg.click('#intelSwLabel'); tick(pg)
+    pg.check('[data-it-chan="region.intel"]'); pg.check(f'[data-it-me="{MAIN}"]'); pg.click('#intelSw'); tick(pg)
     e = pg.inner_text('#intelPanel .pr-msg.err')
     check(e.endswith('(INTEL-03)') and not pg.evaluate("() => it.on"), f'the system names fail: INTEL-03, off ({e!r})')
     STATUS['names_fail'] = False
-    pg.click('#intelSwLabel'); tick(pg)
+    pg.click('#intelSw'); tick(pg)
     W(pg, F_INTEL, line(time.time(), 'Scout Alt', '8WA-Z6 Marrek Ketter sabre')); tick(pg)
     over = pg.evaluate("() => [document.documentElement.scrollWidth, [...document.querySelectorAll('#intelPanel *, .tabs *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map(e => e.className || e.tagName).slice(0, 5)]")
     check(over[0] <= 390 and not over[1], f'390 px: nothing off the page {over}')

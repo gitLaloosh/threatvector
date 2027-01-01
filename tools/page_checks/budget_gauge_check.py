@@ -85,7 +85,8 @@ with sync_playwright() as p:
         seed(pg, 37, ['System Analyzer'] * 20 + ['Pilot Analyzer'] * 11 + ['Fleet tab'] * 6); pg.reload(); pg.wait_for_timeout(500)
         s0 = segs(pg)
         check(s0.startswith('zKill 37/100') and 'ESI ok' in s0 and 'Kills' not in s0, f'the gauge from 37 kept spends, Intel off ({s0!r})')
-        tag = pg.evaluate("() => { const g = document.getElementById('bgGauge').getBoundingClientRect(), t = document.querySelector('header.hero .build-tag').getBoundingClientRect(); return [g.right <= t.left, Math.abs((g.top + g.bottom) / 2 - (t.top + t.bottom) / 2) < 6]; }")
+        pg.set_viewport_size({'width': 1920, 'height': 900}); pg.wait_for_timeout(300)   # 143: at 1440 the version is in the footer and the gauge three dots
+        tag = pg.evaluate("() => { const g = document.getElementById('bgGauge').getBoundingClientRect(), t = document.querySelector('.build-tag').getBoundingClientRect(); return [g.right <= t.left, Math.abs((g.top + g.bottom) / 2 - (t.top + t.bottom) / 2) < 6]; }")
         check(tag == [True, True], f'the gauge sits beside the version tag, on its line {tag}')
         pg.click('#bgGauge'); pg.wait_for_timeout(200)
         by = pg.evaluate("() => [...document.querySelectorAll('#bgBody .bg-by')][0].innerText.replace(/\\s+/g, ' ')")
@@ -221,19 +222,18 @@ with sync_playwright() as p:
             ctx, pg, errs = ctx_page(b, W)
             pg.evaluate("() => { const now = Date.now(); localStorage.setItem('dscanZkbPause', JSON.stringify({until: now + 599000, streak: 4})); localStorage.setItem('dscanR2Stop', JSON.stringify({until: now + 3599000, why: 'x'})); localStorage.setItem('dscanEsiUse', JSON.stringify({m: {}, err: null, grp: {}, wait: now + 59000})); }")
             pg.reload(); pg.wait_for_timeout(400); pg.evaluate("() => { it.on = true; bgPaint(); }"); pg.wait_for_timeout(200)
-            r = pg.evaluate("""() => { const g = document.getElementById('bgGauge').getBoundingClientRect(), t = document.querySelector('header.hero .build-tag').getBoundingClientRect(), h = document.querySelector('header.hero').getBoundingClientRect(), n = document.querySelector('header.hero h1').getBoundingClientRect();
-                return {gap: t.left - g.right, inside: t.right <= h.right + 0.5 && g.left >= h.left - 0.5, h: g.height, sw: document.documentElement.scrollWidth, overName: g.bottom > n.top && g.left < n.right}; }""")
-            check(r['gap'] > 0 and r['inside'] and r['sw'] <= W and not r['overName'] and (W >= 600 or abs(r['h'] - 44) < 1), f'{W}: paused, wait and stopped at once fit beside the tag ({r}; {segs(pg)!r})')
+            r = pg.evaluate("""() => { const g = document.getElementById('bgGauge').getBoundingClientRect(), t = document.querySelector('.build-tag').getBoundingClientRect(), d = document.documentElement;
+                return {apart: g.right <= t.left || t.right <= g.left || g.bottom <= t.top || t.bottom <= g.top, inside: g.left >= 0 && g.right <= d.clientWidth && t.right <= d.clientWidth, sw: d.scrollWidth, foot: !!document.getElementById('bgGauge').closest('#siteFoot')}; }""")
+            check(r['apart'] and r['inside'] and r['sw'] <= W and r['foot'] == (W < 600), f'{W}: paused, wait and stopped at once fit beside the tag ({r}; {segs(pg)!r})')
             if W < 600:
                 # the profile's sheet closes on the press: that tap's click must not open the panel under it (the gauge sits there on a phone)
                 pg.evaluate("() => { localStorage.removeItem('dscanZkbPause'); localStorage.removeItem('dscanR2Stop'); }"); pg.reload(); pg.wait_for_timeout(400)
                 pg.tap('#profileBtn'); pg.tap('#ppTab-fit'); pg.wait_for_timeout(300)
-                gb = pg.evaluate("() => { const r = document.getElementById('bgGauge').getBoundingClientRect(); return [r.left + 10, r.top + r.height / 2]; }")
-                pg.tap('#sideBackdrop', position={'x': gb[0], 'y': gb[1]}); pg.wait_for_timeout(300)
+                pg.tap('#sideBackdrop', position={'x': 20, 'y': 80}); pg.wait_for_timeout(300)   # 143: the gauge is in the footer, under the profile's sheet
                 st = pg.evaluate("() => [document.getElementById('profilePanel').hidden, document.getElementById('bgPop').hidden]")
                 pg.tap('#bgGauge'); pg.wait_for_timeout(200); t1 = pg.evaluate("() => document.getElementById('bgPop').hidden")
                 pg.keyboard.press('Escape'); pg.focus('#bgGauge'); pg.keyboard.press('Enter'); pg.wait_for_timeout(200); k1 = pg.evaluate("() => document.getElementById('bgPop').hidden")
-                check(st == [True, True] and t1 is False and k1 is False, f'{W}: a tap that closes the profile over the gauge closes only the profile; a tap or Enter on the gauge opens it {st} {t1} {k1}')
+                check(st == [True, True] and t1 is False and k1 is False, f'{W}: closing the profile opens nothing else; a tap or Enter on the gauge opens it {st} {t1} {k1}')
             check(not errs, f'{W}: no page errors {errs}')
             ctx.close()
     for fn, what in ((section_1, 'the zKillboard count, who used it, kept across reloads and tabs'), (section_2, 'the pause'), (section_3, "ESI's numbers"), (section_4, 'the worst case at three widths'),):

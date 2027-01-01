@@ -130,7 +130,7 @@ with sync_playwright() as p:
     F = pg.evaluate("() => { const f = document.getElementById('siteFoot'); return f ? [f.textContent.replace(/\\s+/g, ' ').trim(), [...f.querySelectorAll('a')].map(a => a.getAttribute('href')), f.checkVisibility()] : null; }")
     pg.evaluate("() => window.scrollTo(0, document.body.scrollHeight)"); pg.click('#siteFoot a[href*="gnu.org"]'); pg.wait_for_timeout(200)
     fb = pg.evaluate("() => { const b = document.getElementById('leaveBox'); return b ? b.querySelector('b').textContent : null; }")
-    check(F and F[2] and 'GNU General Public License v3 or later' in F[0] and '© CCP hf. All rights reserved.' in F[0] and 'trademarks or registered trademarks of CCP hf.' in F[0]
+    check(F and F[2] and 'GPL v3 or later' in F[0] and '© CCP hf. All rights reserved.' in F[0] and 'trademarks or registered trademarks of CCP hf.' in F[0]
           and 'Not made, endorsed or supported by CCP hf.' in F[0] and not any('zkillboard' in h for h in F[1]) and fb == 'Open www.gnu.org?' and len(ctx.pages) == 1
           and not any('METHODOLOGY' in h for h in F[1]) and 'How the numbers are worked out' not in F[0],   # build queue 037: 036's METHODOLOGY.md link taken out (the owner)
           f'the footer: the GPL v3, CCP\'s notice, not CCP\'s; zKillboard named, not linked; no METHODOLOGY.md link (037); its links asked first {F} {fb}')

@@ -83,7 +83,7 @@ try:
         pg.evaluate("() => openMyShipPanel(undefined, {})"); pg.wait_for_timeout(600); pg.keyboard.press('Escape')
         # Intel: made-up logs, its timer worker running, reports read
         pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); setup_logs(pg); it_folder(pg); pg.wait_for_timeout(500)
-        pg.check('[data-it-chan="region.intel"]'); pg.check(f'[data-it-me="{MAIN}"]'); pg.click('#intelSwLabel'); pg.wait_for_timeout(4000)
+        pg.check('[data-it-chan="region.intel"]'); pg.check(f'[data-it-me="{MAIN}"]'); pg.click('#intelSw'); pg.wait_for_timeout(4000)
         intel = pg.evaluate("() => [it.on, it.ticker && it.ticker.kind, document.querySelectorAll('#intelPanel .it-fd').length]")
         v = pg.evaluate("() => window.__csp")
         check(fitok and intel[0] and intel[1] == 'worker' and intel[2] >= 1 and not v and not errs,

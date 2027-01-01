@@ -223,7 +223,7 @@ with sync_playwright() as p:
         prof(pg); pg.click(f'#eveTab [data-chc="rm"][data-id="{id_}"]'); pg.wait_for_timeout(100); pg.click('#eveTab [data-chc="yes"]'); pg.wait_for_timeout(500)
     EXPIRE = "async (ms) => { const r = await chGet(sso.who.id); await chPut(sso.who.id, {rt: r.rt, at: r.at, exp: Date.now() + ms}); sso.exp = Date.now() + ms; }"   # 097: the stored token too
     def on(pg):
-        pg.evaluate('closeProfile(false)'); pg.click('#intelSwLabel'); pg.wait_for_function("it.on", timeout=8000); pg.wait_for_timeout(300)
+        pg.evaluate('closeProfile(false)'); pg.click('#intelSw'); pg.wait_for_function("it.on", timeout=8000); pg.wait_for_timeout(300)
     def gl_on(pg): pg.evaluate("() => itGlToggle({checked: true})")   # the switch's own path (054: it ends in renderSidePanel, where You is decided)
     st = lambda pg: pg.evaluate(ST)
     def prof(pg): pg.evaluate("() => openProfile('eve')"); pg.wait_for_timeout(150)   # 032: the login and the switch are on the profile's EVE tab
@@ -236,7 +236,7 @@ with sync_playwright() as p:
     check(not s['sound'] and not s['notify'] and bx == [False, False], f'a new user: sound and desktop notification unchecked {bx}')
     on(pg)
     check(pg.evaluate("__fs.nask") == 0, f'pressing Intel\'s switch asks the browser for no notification permission ({pg.evaluate("__fs.nask")})')
-    pg.evaluate('closeProfile(false)'); pg.click('#intelSwLabel'); pg.wait_for_timeout(300)
+    pg.evaluate('closeProfile(false)'); pg.click('#intelSw'); pg.wait_for_timeout(300)
     # ---- box 3 ----
     gear(pg); s = st(pg)
     check(s['cb'] is False and 'Use my game location' in s['box'] and 'Not asked for' in s['box'] and 'Game location:' not in s['box'] and "Set on your profile's EVE tab" not in s['box'] and s['radios'] and not s['row'],
@@ -420,7 +420,7 @@ with sync_playwright() as p:
     stc = pg.evaluate("() => (chOf(%d) || {}).st" % MAIN)
     check(not s['who'] and stc == 'login' and not any(x[0] == '/v2/oauth/revoke' for x in LOG) and '(SSO-06)' in s['box'] and 'Log in again' in s['box'] and len(LREQ) == n0,
           f"invalid_grant: SSO-06, the login ends (its row: log in again; 097, bug 1: nothing revoked), Log in again; nothing asked of ESI ({stc}; {s['box'][-100:]!r})")
-    pg.evaluate('closeProfile(false)'); pg.click('#intelSwLabel'); pg.wait_for_timeout(300); pg.close(); c.close()
+    pg.evaluate('closeProfile(false)'); pg.click('#intelSw'); pg.wait_for_timeout(300); pg.close(); c.close()
 
     # ---- 054: You follows the login while Use my game location is on ----
     THIRD = 95000003   # made-up, with no Local log in the folder
@@ -442,7 +442,7 @@ with sync_playwright() as p:
         need(LREQ and {x['id'] for x in LREQ} == {MAIN} and 'Your Main in 8WA-Z6' in s['status'], f"Intel follows the login: requests for it, its system ({len(LREQ)}; {s['status'][:40]!r})")
         A.evaluate("() => { ssoLost(); }"); n0 = len(LREQ); A.wait_for_timeout(3000); gear(A); s = st(A)
         need(s['row'] and 'Paused: log in again' in s['ibox'] and s['me'] == MAIN and s['radios'] == 0 and len(LREQ) == n0, f"the login ended: the row stays, \"Paused: log in again\", no requests ({len(LREQ) - n0}; {s['ibox'][:80]!r})")
-        login(A); A.evaluate('closeProfile(false)'); A.click('#intelSwLabel'); A.wait_for_timeout(300)
+        login(A); A.evaluate('closeProfile(false)'); A.click('#intelSw'); A.wait_for_timeout(300)
         remove(A); s = st(A)
         need(s['me'] == ALT and s['radios'] and s['checked'] == str(ALT) and not s['row'], f"Remove (the last character): the radios and the old pick back at once (me {s['me']}, checked {s['checked']})")
         L['mode'] = '429'; L['ra'] = 3; n0 = len(LREQ)   # 110: EVE is asked as soon as the login is there, the Intel tab in front
@@ -457,7 +457,7 @@ with sync_playwright() as p:
         except Exception: pass
         s = st(A)
         need(s['my'] == SYSID['8WA-Z6'] and 'Your Third in 8WA-Z6' in s['status'] and THIRD in {x['id'] for x in LREQ[n0:]}, f"the stand-in takes the game's system ({s['my']}; {s['status'][:40]!r})")
-        A.evaluate('closeProfile(false)'); A.click('#intelSwLabel'); A.wait_for_timeout(300); prof(A); A.click('#ppSw-loc'); A.wait_for_timeout(200); gear(A); s = st(A)
+        A.evaluate('closeProfile(false)'); A.click('#intelSw'); A.wait_for_timeout(300); prof(A); A.click('#ppSw-loc'); A.wait_for_timeout(200); gear(A); s = st(A)
         need(not s['gl'] and s['radios'] and not s['row'] and s['me'] == ALT, f"the switch off: the radios back, You the pick ({s['me']})")
         A.close(); c.close()
         return out
@@ -485,7 +485,7 @@ with sync_playwright() as p:
     B = page(c, first=False); login(B, tab='madeUpTabId0029', tok='madeUpAccessTokenB'); B.evaluate("() => { it.set.gameLoc = true; itGlReset(); }"); B.wait_for_timeout(3000)
     toks = {x['h'].get('authorization') for x in LREQ}
     check(LREQ and st(B)['other'] and not st(B)['on'] and 'Bearer madeUpAccessTokenB' not in toks, f'the tab without the lock: no request from it ({len(LREQ)} requests, all from the running tab: {sorted(toks)})')
-    A.evaluate('closeProfile(false)'); A.click('#intelSwLabel'); A.wait_for_timeout(300)
+    A.evaluate('closeProfile(false)'); A.click('#intelSw'); A.wait_for_timeout(300)
     for pg_ in (A, B): pg_.evaluate("() => switchTab('pilot')")   # 110: with Intel off EVE is asked only while the Intel (or Wormholes) tab is in front
     A.wait_for_timeout(1500); n0 = len(LREQ); A.wait_for_timeout(8000)
     check(len(LREQ) == n0, f'Intel off and another tab of the page in front: no more requests ({len(LREQ) - n0})')
@@ -585,7 +585,7 @@ with sync_playwright() as p:
         c.close()
     c = ctx_new(); pg = page(c, intel={'sound': True, 'soundNear': 'triple', 'soundHere': 'chime'}); on(pg); pg.wait_for_timeout(2500)
     pg.evaluate("() => { window.__k = []; for(const k of Object.keys(IT_SYNTH)){ const f = IT_SYNTH[k]; IT_SYNTH[k] = function(){ window.__k.push(k); return f.apply(this, arguments); }; } }")
-    pg.evaluate('closeProfile(false)'); pg.click('#intelSwLabel'); pg.wait_for_timeout(500)
+    pg.evaluate('closeProfile(false)'); pg.click('#intelSw'); pg.wait_for_timeout(500)
     check(pg.evaluate("() => window.__k") == [], 'a stop by hand: no sound')
     on(pg); pg.wait_for_timeout(2500); pg.evaluate("() => { window.__k = []; __fs.block = true; it.lastScan = 0; }"); pg.wait_for_timeout(3500); k = pg.evaluate("() => window.__k")
     check(len(k) == 1 and k[0] not in ('triple', 'chime'), f"with Triple beep in use, another built-in sound: neither Near You's nor In system's ({k})")

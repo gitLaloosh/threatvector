@@ -69,7 +69,7 @@ def start(b, html, w, errs, h=1000, touch=False, stack=None):
     pg.evaluate("([s, w, st]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify({nearShown: false, channels: ['region.intel'], me: 95000001, range: 3, sound: false, notify: false, forget: 15, hideFriendly: true}));"
                 " localStorage.setItem('tvWormholes', JSON.stringify(w)); if(st !== null) localStorage.setItem('tvMapStack', st); }", [SIDE, wh_seed(time.time()), stack])
     pg.reload(); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
     W(pg, F_INTEL, line(T0, 'Scout Alt', f'{SYSNAME[near[0]]} {HOST} sabre') + line(T0 + 1, 'Scout Alt', f'{SYSNAME[near[2]]} 3 red') + line(T0 + 2, 'Gate Watcher', f'{SYSNAME[near[4]]} 2 neut'))
     tick(pg, 3200)
     pg.evaluate(SOV_SEED); pg.wait_for_timeout(200)

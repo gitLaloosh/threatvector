@@ -51,7 +51,7 @@ def start(b, html, errs, w, seed=None):
     st.update(seed or {})
     pg.evaluate("([s, i]) => { localStorage.setItem('dscanSide', JSON.stringify(s)); localStorage.setItem('dscanIntel', JSON.stringify(i)); }", [SIDE, st])
     pg.reload(); pg.wait_for_timeout(400)
-    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSwLabel'); tick(pg)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
     return ctx, pg
 
 def report(pg, n=4, t=None, start_at=0):
@@ -113,7 +113,7 @@ def case_wide(b, html, w, out, errs):
     pg.reload(); pg.wait_for_timeout(400); setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(300)
     if pg.evaluate("!it.on"):
         it_folder(pg); pg.wait_for_timeout(300)
-        pg.click('#intelSwLabel'); tick(pg)
+        pg.click('#intelSw'); tick(pg)
     if pg.evaluate(SHUT): out.append(f'{w}: Near You open isn\'t remembered across a reload')
     # the Wormholes list
     pg.evaluate("itMapFilterSet('wh')"); pg.wait_for_timeout(200)

@@ -70,7 +70,7 @@ with sync_playwright() as p:
 
     c = ctx_new()
     A = page(c, 'A', first=True); B = page(c, 'B')
-    t0 = time.time(); A.click('#intelSwLabel'); A.wait_for_function("it.on && it.kf && it.kf.seq !== null", timeout=8000); first_read = time.time() - t0
+    t0 = time.time(); A.click('#intelSw'); A.wait_for_function("it.on && it.kf && it.kf.seq !== null", timeout=8000); first_read = time.time() - t0
     A.wait_for_timeout(2500); B.wait_for_timeout(300)
     a, s = st(A), st(B)
     check(a['on'] and not s['on'] and s['other'], f'A runs Intel; B knows another tab does {a["on"]} {s["on"]} {s["other"]}')
@@ -130,7 +130,7 @@ with sync_playwright() as p:
 
     # a crash: A runs, C watches; A crashes without pagehide; C notices when shown again
     C = page(c, 'C')
-    A.click('#intelSwLabel'); A.wait_for_function("it.on", timeout=8000); C.wait_for_timeout(800)
+    A.click('#intelSw'); A.wait_for_function("it.on", timeout=8000); C.wait_for_timeout(800)
     check(st(C)['other'], 'C sees A running')
     # a message missed: C, shown again, finds the lock held by itself
     C.evaluate("() => { it.other = false; it.remote = null; itRender(true); }"); C.wait_for_timeout(200)
@@ -146,7 +146,7 @@ with sync_playwright() as p:
           f'a crashed running tab: C notices when shown again, nothing starts {cs}')
 
     # staggered catch-up: a gap makes the next read-back wait 0-10 s first
-    C.click('#intelSwLabel'); C.wait_for_function("it.on && it.kf && it.kf.seq !== null", timeout=8000); C.wait_for_timeout(1500)
+    C.click('#intelSw'); C.wait_for_function("it.on && it.kf && it.kf.seq !== null", timeout=8000); C.wait_for_timeout(1500)
     waits = C.evaluate("""async () => { const out = []; const real = itKillSeq;
       for(let i = 0; i < 6; i++){
         const kf = it.kf; await new Promise(r => { const w = () => kf.busy ? setTimeout(w, 50) : r(); w(); });
@@ -159,10 +159,10 @@ with sync_playwright() as p:
     # at most 10 s after the pump set it; under load the pump's awaits add their own time (it failed once at 10,182 ms, 2026-11-09)
     ok_w = all(h is False and 0 <= w <= 10000 + d + 50 for h, w, d in waits) and len({w // 1000 for h, w, d in waits}) > 1 and any(w > 0 for h, w, d in waits)
     check(ok_w, f'a catch-up after a gap waits a random 0-10 s first [head, wait ms] {waits}')
-    C.click('#intelSwLabel'); C.wait_for_timeout(300)
+    C.click('#intelSw'); C.wait_for_timeout(300)
 
     # the Intel map: resizes give no ResizeObserver loop error, and the map follows
-    C.click('#intelSwLabel'); C.wait_for_function("it.on", timeout=8000); C.wait_for_timeout(1500)
+    C.click('#intelSw'); C.wait_for_function("it.on", timeout=8000); C.wait_for_timeout(1500)
     shown = C.evaluate("() => !!(itm.box && itm.box.isConnected && itm.box.clientWidth > 0)")
     C.evaluate("() => { window.__roErr = 0; }")
     widths = []
@@ -172,14 +172,14 @@ with sync_playwright() as p:
     ro = C.evaluate("() => window.__roErr")
     follows = all(abs(w - W) <= 2 for w, W in widths) and len({w for w, W in widths}) > 1
     check(shown and ro == 0 and follows, f'the Intel map: 6 resizes, no "ResizeObserver loop" error ({ro}); the map follows the new size {widths}')
-    C.click('#intelSwLabel'); C.wait_for_timeout(300)
+    C.click('#intelSw'); C.wait_for_timeout(300)
     c.close()
 
     # no navigator.locks: Intel runs as before, with no line
     c2 = ctx_new(nolocks=True)
     D = page(c2, 'D', first=True); E = page(c2, 'E')
-    D.click('#intelSwLabel'); D.wait_for_function("it.on", timeout=8000)
-    E.click('#intelSwLabel'); E.wait_for_function("it.on", timeout=8000); E.wait_for_timeout(500)
+    D.click('#intelSw'); D.wait_for_function("it.on", timeout=8000)
+    E.click('#intelSw'); E.wait_for_function("it.on", timeout=8000); E.wait_for_timeout(500)
     d, e = st(D), st(E)
     check(d['on'] and e['on'] and not d['other'] and not e['other'] and 'another tab' not in d['notes'] + e['notes'],
           f'no navigator.locks: Intel runs in each tab as before, with no line {d["on"]} {e["on"]} {d["notes"]!r}')
@@ -188,7 +188,7 @@ with sync_playwright() as p:
     # 390 px: the button's size, no sideways scroll
     c3 = ctx_new(w=390)
     F = page(c3, 'F', first=True); G = page(c3, 'G')
-    F.click('#intelSwLabel'); F.wait_for_function("it.on", timeout=8000); G.wait_for_timeout(800)
+    F.click('#intelSw'); F.wait_for_function("it.on", timeout=8000); G.wait_for_timeout(800)
     g = st(G)
     check(g['other'] and g['moveH'] >= 44 and g['sw'] <= g['vw'], f'390 px: Move Intel here {g["moveH"]:.0f} px tall, no sideways scroll ({g["sw"]} <= {g["vw"]})')
     c3.close()
