@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pKOfh9qLCZihr3dl9D+UDmkejNoJRpblv2JpP9RaBdY='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h0kw1+nypliryEE9oMI7LTQWHkm1/NbjfhC5dprv4Ew='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -218,7 +218,10 @@
      Empty: nothing drawn. Intel's Feed note (.it-why) in the same amber-edge look. */
   .sys-strip{display:block; margin:0 0 14px; padding:9px 12px; border-left:3px solid var(--amber); background:var(--tag-fill); color:var(--text); font:400 13px/1.45 var(--sans); border-radius:3px;}
   .sys-strip:empty{display:none;}
-  .sys-strip .sys-l + .sys-l{margin-top:4px;}
+  .sys-strip .sys-l + .sys-l{margin-top:4px;} .wrap > .sys-strip{margin-bottom:8px;} .wrap > #sysStrip{grid-row:2;} .wrap > #itNotes{grid-row:3;}
+  /* 143 (the owner): Intel's own problems, the same strip under it, on the two map tabs: a line each, at most one button */
+  #itNotes[hidden]{display:none;} .it-bl{display:flex; align-items:center; gap:6px 14px;} .it-bl .it-bt{flex:1 1 auto; min-width:0;} .it-bl button:not(.x-close){flex:none; min-height:30px; padding:4px 12px;} .it-bl code{overflow-wrap:anywhere;}
+  @media (max-width:599px){ .it-bl{flex-wrap:wrap;} .it-bl button:not(.x-close){min-height:44px;} }
   .sys-strip b{color:var(--amber); font-weight:600; margin-right:6px;}
   .it-why{margin:6px 0 10px; padding:8px 10px; border-left:3px solid var(--amber); background:var(--tag-fill); color:var(--text); font:400 12.5px/1.45 var(--sans); border-radius:3px;}
   .it-why b{color:var(--amber); font-weight:600;}
@@ -2379,23 +2382,20 @@
      the slider, outside its label, and opens the Intel tab */
   /* 143 (the owner): the switch is the header's power key, the EVE lamp's own look and states, joined to the Intel lamp */
   #intelNear:has(+ .pf-key:not([hidden])){border-top-right-radius:0; border-bottom-right-radius:0;} button.pf-key{margin-left:-3px; border-top-left-radius:0; border-bottom-left-radius:0;} button.pf-key[hidden]{display:none;}
-  .it-card{position:relative; padding:14px 16px;}
-  .it-head{display:flex; gap:10px 12px; align-items:center; flex-wrap:wrap;} .it-head h2{margin:0; font:600 18px var(--sans); color:var(--heading);}
-  .it-sw{display:inline-flex; align-items:center; gap:10px; margin-left:auto;}
-  button.it-gear{width:34px; height:34px; min-height:0; padding:0; border:1px solid var(--line); border-radius:4px; background:transparent; color:var(--text-dim); display:inline-flex; align-items:center; justify-content:center; letter-spacing:0;}
+  #intelPanel, #whPanel{padding:0; border:0; background:none;} #intelPanel::before, #whPanel::before{content:none;} .it-card{position:relative; margin:0; padding:0; border:0; background:none;}   /* 143: the map is the tab */
+  .it-head{position:absolute; top:9px; right:9px; z-index:6; display:flex; gap:4px;}
+  .it-head summary.info-btn{width:30px; height:30px; min-height:30px; box-sizing:border-box; border:1px solid var(--line); border-radius:4px; background:rgba(18,23,28,.9);}
+  button.it-gear{width:30px; height:30px; min-height:0; padding:0; border:1px solid var(--line); border-radius:4px; background:rgba(18,23,28,.9); color:var(--text-dim); display:inline-flex; align-items:center; justify-content:center; letter-spacing:0;}
   button.it-gear:hover, button.it-gear[aria-expanded="true"]{color:var(--heading); border-color:var(--text-dim);}
   /* build queue 110: Intel isn't set up yet, or its folder needs your OK this visit */
   button.it-gear.due, button.it-gear.due:hover, button.it-gear.due[aria-expanded="true"]{color:var(--amber); border-color:var(--amber); background:color-mix(in srgb, var(--amber) 12%, transparent);}
   .it-sub{color:var(--text-dim); font:400 12.5px var(--sans); margin-top:8px;} .it-sub b{color:var(--text); font-weight:600;}
   .it-warn{color:var(--amber);}
-  .pr-msg.it-wake{padding:8px 10px; border-radius:4px; border:1px solid var(--amber); background:color-mix(in srgb, var(--amber) 12%, transparent); color:var(--amber); font:600 13px var(--sans); flex-wrap:wrap;}
-  .it-wake-t{flex:1 1 220px;}
-  @media (max-width:599px){ .pr-msg.it-wake button{min-height:44px;} }
   /* v2026.11.07.7 (build queue 017; roadmap/intel-example-plan.md): a browser without the folder picker is told before the steps */
   .it-nofs{margin-top:12px; padding:8px 12px; border-left:3px solid var(--amber); border-radius:0 4px 4px 0; background:rgba(217,154,60,.07); font:400 12.5px var(--sans); color:var(--text);}
   .it-nofs b{color:var(--amber); font-weight:600;} .it-nofs code{font:500 12px var(--mono); color:var(--heading); overflow-wrap:anywhere; user-select:all;}
   /* the example of Intel at work: the page's own rows from IT_EXAMPLE, inert, four numbered markers and their notes */
-  .itx{position:relative; margin-top:16px; border:1px dashed var(--line); border-radius:8px; padding:14px 16px 12px;}
+  .itx{position:relative; padding:10px 12px;} #itFeedList:not(:empty) + .itx{border-top:1px solid var(--line-soft);}   /* 143: in the Feed's drawer */
   .itx-h{display:flex; align-items:center; gap:6px 10px; flex-wrap:wrap; margin-bottom:12px; padding-right:36px;}
   .itx-tag{display:inline-block; padding:1px 7px; border-radius:3px; background:var(--tag-fill); color:var(--cyan); font:700 10.5px/17px var(--sans); letter-spacing:.6px;}
   .itx-t{font:600 15px var(--sans); color:var(--heading);}
@@ -2410,7 +2410,7 @@
   .itx-notes li{display:flex; gap:8px; align-items:flex-start;} .itx-notes b{color:var(--heading); font-weight:600;}
   .itx-notes .n{flex:none; width:18px; height:18px; border-radius:50%; background:var(--cyan); color:#0b0f13; font:700 10.5px/18px var(--sans); text-align:center; margin-top:1px;}
   .itx-foot{margin-top:10px; font:400 12px var(--sans); color:var(--text-dim);}
-  @media (max-width:599px){ .itx{padding:12px;} .itx-notes{grid-template-columns:1fr;} }
+  @media (max-width:599px){ .itx-notes{grid-template-columns:1fr;} }
   .info-body .info-ex{margin-top:10px;}
   .it-kslow{color:var(--amber);}   /* v2026.10.29.4: no kill read for 5 minutes */
   .it-setup{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px; margin-top:14px;}
@@ -2434,7 +2434,7 @@
   .it-box button.it-snd-x{margin-top:0; min-height:24px; padding:0 7px;}
   .it-snd-e{margin-left:80px; font:400 12px var(--sans); color:#f08b7e;}   /* v.97: Windows draws the open list with the option's colours: a transparent select left light text on white */
   .it-dim{color:var(--text-dim); font-size:11.5px;}
-  .it-pop{position:absolute; right:16px; top:58px; z-index:5; width:min(760px, calc(100% - 32px)); background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 32px rgba(0,0,0,.45); padding:12px 16px 16px;}
+  .it-pop{position:absolute; right:8px; top:46px; z-index:9; width:min(760px, calc(100% - 16px)); max-height:calc(var(--it-mh, 520px) - 54px); overflow-y:auto; box-sizing:border-box; background:var(--panel); border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.5); padding:10px 12px 12px;}
   .it-pop .it-setup{grid-template-columns:repeat(2, minmax(0,1fr)); margin-top:8px;}
   .it-h{display:flex; align-items:baseline; gap:8px; margin:14px 0 6px;} .it-h h3{margin:0; font:600 14px var(--sans); color:var(--heading);}
   .it-pop .it-h{margin-top:0;}
@@ -2554,30 +2554,28 @@
   }
   @media (max-width: 900px){
     .it-setup, .it-pop .it-setup{grid-template-columns:1fr 1fr;}
-    .it-pop{position:fixed; left:8px; right:8px; top:auto; bottom:8px; width:auto; max-height:80vh; overflow:auto;}
-    button.it-gear{width:44px; height:44px; border-radius:4px;} .it-box label{min-height:36px;}
+    .it-box label{min-height:36px;}
   }
-  @media (max-width: 599px){ .it-setup, .it-pop .it-setup{grid-template-columns:1fr;} }
+  @media (max-width: 599px){ .it-pop{position:fixed; left:0; right:0; top:auto; bottom:0; width:auto; max-height:85vh; z-index:61;} button.it-gear, .it-head summary.info-btn{width:44px; height:44px; min-height:44px;} .it-setup, .it-pop .it-setup{grid-template-columns:1fr;} }
 
   /* ---- v2026.11.02.4: the Intel map beside Near You, the Feed below (layout B; a List | Map switch on a phone), and the range steppers
      (roadmap/intel-map-plan.md; mockup Claude outputs/intel_map_mockup_v3.html) ---- */
-  /* build queue 052 (Project doc roadmap/intel-layout-sov-plan.md, part 1; mockup Claude outputs/intel_layout_mockup.html): the map full
-     width and taller, the Feed below; Near You a panel inside the map behind its button in the rail under the zoom buttons (shut by default,
-     remembered as nearShown); the filters a column down the map's left edge. The map box's height is --it-mh (itMapRefresh), so the panel
-     stops 8 px above the map's foot whatever the legend under it holds. */
-  .it-top{display:block;}
+  /* build queue 143 (roadmap/map-tabs-layout-plan.md; mockup Claude outputs/map_tabs_mockup.html): the map is the tab, as on Wormholes. Down its left: Favorites,
+     Filters, Near You (052's panel, moved; Filters and Near You take turns); the search and the state label at the top, the zoom, gear and info buttons at the
+     right; the legend behind a button and the Feed's drawer at the foot. The map's height is --it-mh (itMapRefresh). */
   .it-mapwrap{position:relative;}
-  .it-top .it-nearcol{position:absolute; z-index:4; top:46px; right:44px; width:320px; height:calc(var(--it-mh, 520px) - 54px); display:flex; flex-direction:column; box-sizing:border-box;
+  .it-top .it-nearcol{position:absolute; z-index:6; top:46px; left:44px; width:320px; height:calc(var(--it-mh, 520px) - 54px); display:flex; flex-direction:column; box-sizing:border-box;
     padding:10px 12px 8px; background:var(--panel); border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.5); overflow:hidden;}   /* rule B: panels over the map */
   .it-top:not(.ny-open) .it-nearcol{display:none;}
-  .it-top .it-nearcol > .it-h{flex:none; display:flex; align-items:center; gap:8px; flex-wrap:nowrap;} .it-top .it-nearcol > .it-h h3{font:700 14px var(--sans); color:var(--heading); margin:0;}
+  .it-top .it-nearcol > .it-h{flex:none; display:flex; align-items:center; gap:8px; flex-wrap:nowrap; margin:0 0 6px;} .it-top .it-nearcol > .it-h h3{font:700 14px var(--sans); color:var(--heading); margin:0;}
   .it-top .it-nearcol > .it-h .ctx{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
   .it-top .it-nearcol > #itNearList{flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:auto; scrollbar-gutter:stable; padding-right:2px;}
   .it-top .it-nearcol > .it-more{display:block; flex:none; padding:5px 2px 0; font:400 11.5px var(--sans); color:var(--text-dim); border-top:1px solid var(--line-soft);}
   .it-top .it-nearcol > .it-more[hidden]{display:none;}
+  .it-top.tt .it-nearcol{height:calc(var(--it-mh, 520px) - 102px);}   /* 143: taking turns with the Feed: it ends above the Feed's line */
   .it-nearcol .it-nb, .it-nearcol .it-nb.alert{background:var(--panel-2);}   /* rule B: rows inside a panel are the site's card colour */
-  /* the rail of map panel buttons under + − ⤢ ⌖ (Near You now; the Routes list later), in the map control style (rule A) */
-  .it-map-rail{position:absolute; z-index:5; top:46px; right:8px; display:flex; flex-direction:column; gap:4px;}
+  /* the rail of the map's panel buttons, in the map control style (rule A) */
+  .it-map-rail{position:absolute; z-index:5; top:46px; left:8px; display:flex; flex-direction:column; gap:4px;}
   .it-map-rail button{position:relative; display:flex; align-items:center; justify-content:center; width:30px; height:30px; min-height:30px; margin:0; padding:0; border-radius:4px; border:1px solid var(--line);
     background:rgba(18,23,28,.9); color:var(--text); cursor:pointer;}
   .it-map-rail button:hover{border-color:color-mix(in srgb, var(--cyan) 55%, transparent);} .it-map-rail button[aria-pressed="true"]{background:var(--tag-on); color:var(--heading);}
@@ -2588,9 +2586,9 @@
   .it-map.pt-on .it-map-rail{z-index:3;}
   .it-map{position:relative; min-width:0;}
   .it-map-box{position:relative; border:1px solid var(--line); border-radius:6px; background:#0c1014; overflow:hidden;}
-  .it-map-box canvas{display:block; width:100%; cursor:grab; touch-action:pan-x pan-y;}
+  .it-map-box canvas{display:block; width:100%; cursor:grab; touch-action:none;}
   .it-map-msg{padding:28px 16px; font:400 12.5px var(--sans); color:var(--text-dim);} .it-map-msg[hidden]{display:none;}
-  .it-map-zoom{position:absolute; right:8px; top:8px; display:flex; gap:4px; z-index:2;}
+  .it-map-zoom{position:absolute; right:80px; top:8px; display:flex; gap:4px; z-index:2;}
   .it-map-zoom button, button.it-map-clr{min-height:30px; border-radius:4px; border:1px solid var(--line); background:rgba(18,23,28,.9); color:var(--text); font:600 13px var(--sans); cursor:pointer;}
   .it-map-zoom button{width:30px; padding:0;} .it-map-zoom button[hidden]{display:none;}
   .it-map-zoom button svg{display:block; margin:auto;}
@@ -2617,9 +2615,9 @@
   .sys-cb > .it-rp-sug{position:absolute; left:0; right:0; top:100%; z-index:8; min-width:200px;}   /* laid over what's below, so the form keeps its shape */
   .it-rp-sug li{padding:5px 9px; font:400 12px/1.3 var(--sans); cursor:pointer; color:var(--text);} .it-rp-sug li.on, .it-rp-sug li:hover{background:#1d2731;}
   .it-rp-sug li .d, .it-rp-menu .d, .it-rp-note .d, .it-rp-box .d{color:var(--text-dim);}
-  .it-map-box button.it-map-clr{top:8px; left:auto; right:148px;}   /* 052: left of the zoom buttons (the filter column is under the search box) */
-  @media (min-width: 600px){ .it-map-box:has(.it-map-zoom [data-im-z="jb"]:not([hidden])) button.it-map-clr{right:182px;} }   /* 059: one more zoom-column button while bridges are on (a phone: since 071 under the rail) */
-  @media (min-width: 600px){ .it-map-box:has(.it-map-zoom [data-im-z="home"]:not([hidden])) button.it-map-clr{right:182px;} .it-map-box:has(.it-map-zoom [data-im-z="home"]:not([hidden])):has(.it-map-zoom [data-im-z="jb"]:not([hidden])) button.it-map-clr{right:216px;} }   /* 071: and Home's house */
+  .it-map-box button.it-map-clr{top:8px; left:auto; right:220px;}   /* left of the zoom buttons */
+  @media (min-width: 600px){ .it-map-box:has(.it-map-zoom [data-im-z="jb"]:not([hidden])) button.it-map-clr{right:254px;} }   /* 059: one more zoom-column button while bridges are on (a phone: since 071 under the rail) */
+  @media (min-width: 600px){ .it-map-box:has(.it-map-zoom [data-im-z="home"]:not([hidden])) button.it-map-clr{right:254px;} .it-map-box:has(.it-map-zoom [data-im-z="home"]:not([hidden])):has(.it-map-zoom [data-im-z="jb"]:not([hidden])) button.it-map-clr{right:288px;} }   /* 071: and Home's house */
   .it-map-box > button.it-map-clr > svg{display:none;}   /* 071: words on a wide map; a phone shows the icon (the Wormholes tab's toolbar pattern, .wh-tb) */
   .it-map-tip .it-ho, .it-map-leg .it-ho{color:var(--wh-st-home); display:inline-flex; gap:3px; align-items:center;} .it-ho svg{display:inline-block; flex:none;} .it-map-leg i.ln.it-ho-ln{background:var(--wh-st-home);}   /* 071: Home, in the house colour */
   .it-map-zoom button[data-im-z="jb"][aria-pressed="true"]{border-color:var(--cyan); color:var(--cyan); background:var(--tag-on);}   /* 059: on (rule A's pressed look, as the Wormholes tab's Select) */
@@ -2634,14 +2632,13 @@
   /* build queue 076 (D17): the shared menu (ctxMenuOpen), the map menu's look laid over the page at the press */
   .it-map-box > .it-rp-menu{z-index:8;}   /* 139: over Favorites */
   .ctx-both{width:288px; max-width:100%; min-height:0; overflow-y:auto; overscroll-behavior:contain;} .ctx-menu .ctx-both .it-rp-sec, .ctx-menu .ctx-both .it-rp-btns{overflow:visible;} .ctx-both > .it-rp-btns button{border-top:1px solid var(--line); border-radius:0 0 4px 4px;}   /* 139: send items and a list in one menu */
-  .it-rp-note.it-rp-pg{position:fixed; z-index:60; left:50%; right:auto; transform:translateX(-50%); width:max-content; max-width:min(560px, calc(100vw - 16px)); box-sizing:border-box; box-shadow:0 8px 24px rgba(0,0,0,.5);}   /* 139: sent from a tab with no map */
   /* 139: Favorites: a map control (rule A) and its list (rule B) on both maps */
   .fv-b, .it-map-rail button.fv-b{display:flex; align-items:center; justify-content:center; width:30px; height:30px; min-height:30px; margin:0; padding:0; box-sizing:border-box; border:1px solid var(--line); border-radius:4px; background:rgba(18,23,28,.9); color:var(--text); cursor:pointer;}
   .fv-b:hover{border-color:color-mix(in srgb, var(--cyan) 55%, transparent);} .fv-b[aria-expanded="true"], .it-map-rail button.fv-b[aria-expanded="true"]{border-color:var(--cyan); color:var(--cyan); background:var(--tag-on);}
   .it-map-rail button[hidden]{display:none;}   /* LESSON #176 */
-  .it-map-box > .fv-b{position:absolute; left:222px; top:8px; width:32px; height:32px; z-index:4;} .it-map.pt-on .fv-b, .it-map.pt-on .fv-pop{display:none;}
+  .it-map.pt-on .fv-b, .it-map.pt-on .fv-pop{display:none;}
   .fv-pop{position:absolute; z-index:7; width:340px; max-width:calc(100% - 16px); box-sizing:border-box; display:flex; flex-direction:column; gap:8px; max-height:60%; padding:10px 6px 8px 12px; background:var(--panel); border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.5); font:12px/1.35 var(--sans); color:var(--text);}
-  .fv-pop:focus{outline:none;} .fv-pop h3{margin:0; flex:none; font:700 14px var(--sans); color:var(--heading);} .fv-it{left:222px; top:44px;} .fv-wh{left:44px; top:46px;}
+  .fv-pop:focus{outline:none;} .fv-pop h3{margin:0; flex:none; font:700 14px var(--sans); color:var(--heading);} .fv-it, .fv-wh{left:44px; top:46px;}
   .fv-list{position:relative; min-height:0; overflow-y:auto; scrollbar-width:thin; padding-right:6px; display:flex; flex-direction:column; gap:2px;}
   .fv-g{position:sticky; top:0; z-index:1; flex:none; padding:4px 0; background:var(--panel); font:600 11px var(--sans); color:var(--text-dim);} .fv-g span{font-weight:400;}
   .fv-r{flex:none; display:flex; align-items:stretch; background:var(--panel-2); border-radius:4px;} .fv-r b{font-weight:600;}
@@ -2652,9 +2649,9 @@
   .fv-r.off .fv-go, .fv-r.gone .fv-go{opacity:.45;} .fv-r.off .fv-go{cursor:default;} .fv-r.gone .fv-go{text-decoration:line-through;}
   .fv-r button.sh-ico{flex:none; width:30px; height:auto; min-height:32px; border-color:transparent; color:var(--text-dim);} .fv-r button.fv-s[aria-pressed="true"]{color:var(--text);} .fv-r button.sh-ico:hover, .fv-r button.sh-ico:focus-visible{color:var(--cyan);}
   .fv-f{flex-wrap:wrap; align-items:center; gap:6px; padding:5px 8px;} .fv-f > b{width:100%;} .fv-f input{flex:1; min-width:0;}
-  @media (max-width:899px){ .fv-wh{top:90px;} }
-  @media (max-width:599px){ .fv-b, .it-map-rail button.fv-b, .it-map-box > .fv-b{width:44px; height:44px; min-height:44px;} .it-map-box > .fv-b{left:auto; right:8px; top:60px;} .it-map-box > .it-rp-search{right:56px;}
-    .fv-pop{width:auto; right:8px; max-width:none; max-height:70%;} .fv-it{left:8px; top:108px;} .fv-wh{left:60px; top:var(--whCtlB, 60px);} button.fv-go, .fv-r button.sh-ico, .fv-f input, .fv-f button{min-height:44px;} .fv-r button.sh-ico{width:40px;} .it-rp-note.it-rp-pg{left:8px; right:8px; transform:none; width:auto; max-width:none;} }
+  @media (max-width:1079px){ .fv-wh{top:calc(var(--whCtlB, 46px) + 38px);} }
+  @media (max-width:599px){ .fv-b, .it-map-rail button.fv-b{width:44px; height:44px; min-height:44px;}
+    .fv-pop{width:auto; right:8px; max-width:none; max-height:70%;} .fv-it{left:60px; top:112px;} .fv-wh{left:60px; top:var(--whCtlB, 60px);} button.fv-go, .fv-r button.sh-ico, .fv-f input, .fv-f button{min-height:44px;} .fv-r button.sh-ico{width:40px;} }
   .it-rp-menu.ctx-menu{position:fixed; z-index:70; max-width:calc(100vw - 8px); display:flex; flex-direction:column; max-height:calc(100vh - 8px); max-height:calc(100dvh - 8px);}
   /* 109 (ridden on 106): a shared menu no taller than the window, only its list scrolls (the owner); a
      heading with tools (the switcher's Add / Manage icons, button.sh-ico) lays them out on the right: .ctx-mt / .ctx-tl, no menu heading had buttons before */
@@ -2671,12 +2668,26 @@
   /* 137: the send items by the way from where you are: in the Wormholes system menu, a Routes row's menu and Intel's */
   .it-rp-sec{padding-bottom:4px; margin-bottom:4px; border-bottom:1px solid var(--line); font:400 12px/1.35 var(--sans);} .ctx-menu .it-rp-sec{min-height:0; overflow-y:auto; overscroll-behavior:contain; border-bottom:0; margin:0;}
   .it-rp-way{padding:2px 8px 4px;} .it-rp-way.d{color:var(--text-dim);} .wh-smenu:has(.it-rp-sec){width:300px; max-width:calc(100% - 8px);}
-  .wh-box .it-rp-note{left:44px; right:auto; max-width:min(560px, calc(100% - 60px)); z-index:7;} .wh-box:has(.wh-pnl:not([hidden])) .it-rp-note{left:392px; max-width:calc(100% - 400px);}
-  @media (max-width:599px){ .it-rp-sec .it-rp-btns button{min-height:44px;} .wh-box .it-rp-note, .wh-box:has(.wh-pnl:not([hidden])) .it-rp-note{left:8px; right:8px; max-width:none;} }
+  @media (max-width:599px){ .it-rp-sec .it-rp-btns button{min-height:44px;} }
   .it-rp-w{color:var(--amber);} .it-rp-n b{color:var(--heading);}
-  .it-rp-note{position:absolute; left:8px; right:8px; bottom:8px; z-index:5; padding:8px 40px 8px 10px; border:1px solid var(--cyan); border-radius:6px; background:rgba(18,23,28,.96); font:400 12px/1.4 var(--sans); color:var(--text);}
-  .it-rp-note.warn{border-color:var(--amber);} .it-rp-note[hidden]{display:none;} .it-rp-note b{color:var(--heading);}
-  .it-rp-note button.x-close{position:absolute; right:4px; top:4px;} .it-rp-nb{margin-top:6px;}
+  /* 143 (the owner: as an achievement in EVE; our own drawing): the note of a send: a plate that fades out at both ends between two orbit arcs, the route as a line
+     of stars one light runs along once. Under the match control, in the upper third (--mx, --ny, --mw: mapTopPlace); sent from another tab, at the window's foot */
+  .it-rp-note{--pc:var(--cyan); position:absolute; left:var(--mx, 50%); top:var(--ny, 110px); transform:translateX(-50%); z-index:7; width:min(440px, calc(var(--mw, 440px) - 8px)); box-sizing:border-box; padding:13px 62px 12px; text-align:center; isolation:isolate;
+    background:linear-gradient(90deg, transparent, rgba(6,10,13,.94) 16%, rgba(6,10,13,.94) 84%, transparent); font:400 12px/1.35 var(--sans); color:var(--text);}
+  .it-rp-note.warn{--pc:var(--amber);} .it-rp-note[hidden]{display:none;} .it-rp-note.it-rp-pg{position:fixed; z-index:60; left:50%; top:auto; bottom:48px; --mw:calc(100vw - 8px);}
+  .it-rp-note::before{content:''; position:absolute; z-index:-1; inset:0 12%; background:radial-gradient(60% 120% at 50% 0%, color-mix(in srgb, var(--pc) 22%, transparent), transparent 70%);}
+  .it-rp-note::after{content:''; position:absolute; z-index:-1; left:12%; right:12%; top:0; bottom:0; border-top:1px solid; border-bottom:1px solid; border-image:linear-gradient(90deg, transparent, var(--pc) 30%, var(--pc) 70%, transparent) 1; opacity:.55;}
+  .pl-arc{position:absolute; top:50%; left:4px; width:46px; height:88px; margin-top:-44px; color:var(--pc); overflow:visible; filter:drop-shadow(0 0 5px color-mix(in srgb, var(--pc) 60%, transparent));} .pl-arc.r{left:auto; right:4px; transform:scaleX(-1);}
+  .pl-t{font:700 15px/1.2 var(--mono); letter-spacing:.22em; margin-right:-.22em; text-transform:uppercase; color:var(--heading); text-shadow:0 0 12px color-mix(in srgb, var(--pc) 70%, transparent);}
+  .pl-s{margin-top:4px; font:600 15px/1.3 var(--sans); color:var(--pc); letter-spacing:.04em;} .it-rp-note .d{margin-top:3px;} .it-rp-nb{margin-top:8px;} .it-rp-nb button{min-height:30px; padding:4px 14px;}
+  .pl-r{display:block; width:220px; max-width:100%; height:14px; margin:6px auto 0; overflow:visible;} .pl-go{opacity:0;}
+  .it-rp-note button.x-close{position:absolute; right:58px; top:6px; z-index:1; width:24px; height:24px; min-height:24px; opacity:.5;} .it-rp-note:hover button.x-close, .it-rp-note button.x-close:focus-visible{opacity:1;}
+  @keyframes plIn{from{opacity:0; transform:translateX(-50%) scaleX(.55);} to{opacity:1; transform:translateX(-50%) scaleX(1);}} @keyframes plL{from{transform:translateX(70px); opacity:0;} to{transform:none; opacity:1;}} @keyframes plR{from{transform:translateX(-70px) scaleX(-1); opacity:0;} to{transform:scaleX(-1); opacity:1;}}
+  @keyframes plF{from{opacity:0;} to{opacity:1;}} @keyframes plOut{to{opacity:0;}} @keyframes plGo{from{transform:translateX(0); opacity:1;} 90%{opacity:1;} to{transform:translateX(200px); opacity:0;}}
+  .it-rp-note.go{animation:plIn .35s cubic-bezier(.2,.8,.2,1) both;} .go > .pl-arc{animation:plL .5s .1s cubic-bezier(.2,.8,.2,1) both;} .go > .pl-arc.r{animation-name:plR;} .go > .pl-t{animation:plF .35s .3s both;} .go > .pl-s, .go > .d, .go > .pl-r, .go > .it-rp-nb{animation:plF .4s .5s both;} .go .pl-go{animation:plGo 1.1s .7s ease-in-out both;}
+  .it-rp-note.bye{animation:plOut .5s both;}
+  @media (max-width:599px){ .it-rp-note{padding:12px 44px 10px;} .pl-t{font-size:12.5px; letter-spacing:.14em; margin-right:-.14em;} .pl-arc{width:36px;} .it-rp-note button.x-close{width:40px; height:40px; right:0; top:0;} .it-rp-nb button{min-height:44px;} }
+  @media (prefers-reduced-motion:reduce){ .it-rp-note, .it-rp-note *{animation:none !important;} }
   .it-rp-box .it-rp-pref{display:flex; flex-wrap:wrap; gap:4px 12px;} .it-rp-avk{margin-top:6px; color:var(--text-dim); font-size:12px;}
   .it-rp-pen{display:flex; align-items:center; gap:8px;} .it-rp-pen input[type=range]{flex:0 1 160px; min-width:80px;} .it-rp-pen output{min-width:3ch; font-weight:600;}
   .it-rp-list{list-style:none; margin:6px 0; padding:0;} .it-rp-list li{display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:12px; min-height:28px;}
@@ -2684,55 +2695,62 @@
   @media (max-width: 599px){
     .it-rp-search{top:60px; right:8px; width:auto;} .it-rp-search input{height:44px; min-height:44px; font-size:16px;}
     .it-rp-sug li{display:flex; align-items:center; gap:4px; min-height:44px; box-sizing:border-box;}   /* 064: 44 px rows on a phone (the map's search and the System Analyzer's) */
-    /* 071 (the owner; measured on main at 390 px: a 310 px map, "Hide all routes" over the + button): the top row holds
-       only + − ⤢ ⌂ ⌖; the bridge lines button and Hide all routes (an icon, its name in the title) go down the rail's column, under Near You's button.
+    /* 071, 143: the top row holds the label, ⤢ ⌂ ⌖, the gear and the info button; the bridge lines button and Hide all routes (an icon) go down the right edge.
        LESSON #179: what is placed against the top row moves with it */
-    .it-map-zoom button[data-im-z="jb"]{position:absolute; top:152px; right:0;}   /* the box's 160 px: the rail's 112, its 44 px button and 4 px gap (the bar is at 8) */
-    .it-map-box:has(.it-map-zoom [data-im-z="jb"]:not([hidden])) > button.it-map-clr{top:208px;}
+    .it-map-zoom{right:104px;} .it-map-zoom [data-im-z="in"], .it-map-zoom [data-im-z="out"]{display:none;} .it-map-zoom button[data-im-z="jb"]{position:absolute; top:104px; right:-96px;}
     .it-map-box > button.it-map-clr > svg{display:block; margin:auto;} .it-map-box > button.it-map-clr > span{display:none;}
-    .it-map-box button.it-map-clr{top:160px; left:auto; right:8px; width:44px; height:44px; min-height:44px; padding:0;} .it-rp-note{bottom:8px;} .it-rp-list li{min-height:44px;} .it-rp-list li button, .it-rp-add button, .it-rp-add input{min-height:44px;}
+    .it-map-box button.it-map-clr{top:112px; left:auto; right:8px; width:44px; height:44px; min-height:44px; padding:0;} .it-map-box:has(.it-map-zoom [data-im-z="jb"]:not([hidden])) > button.it-map-clr{top:160px;}
+    .it-rp-list li{min-height:44px;} .it-rp-list li button, .it-rp-add button, .it-rp-add input{min-height:44px;}
   }
-  .it-map-hint{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); padding:8px 12px; border-radius:6px; background:rgba(10,13,16,.85); color:var(--heading); font:600 13px var(--sans); opacity:0; transition:opacity .2s; pointer-events:none;}
-  .it-map-hint.on{opacity:1;}
-  @media (prefers-reduced-motion: reduce){ .it-map-hint{transition:none;} }
-  .it-map-leg{display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; margin-top:6px; font:400 11.5px var(--sans); color:var(--text-dim);}
+  /* 143: the legend, a panel over the map (rule B) behind its button at the bottom left, on both maps; shut until pressed */
+  .it-map-leg{position:absolute; left:8px; bottom:46px; z-index:9; display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; width:min(460px, calc(100% - 16px)); max-height:calc(100% - 100px); overflow-y:auto; box-sizing:border-box; padding:10px 12px; background:var(--panel); border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.5); font:400 11.5px var(--sans); color:var(--text-dim);} .it-map-leg:not(.on){display:none;}
+  button.it-lgb{position:absolute; left:8px; bottom:8px; z-index:5; display:flex; align-items:center; justify-content:center; width:30px; height:30px; min-height:30px; padding:0; border:1px solid var(--line); border-radius:4px; background:rgba(18,23,28,.9); color:var(--text);} button.it-lgb:hover{border-color:color-mix(in srgb, var(--cyan) 55%, transparent);} button.it-lgb[aria-expanded="true"]{background:var(--tag-on); color:var(--heading);}
+  /* the state label, on both maps: a dot and a few words, the details behind a press; the one button that fixes it */
+  .it-lab{display:inline-flex; gap:6px; pointer-events:auto;} .it-lab:empty{display:none;} .it-map-box > .it-lab{position:absolute; left:226px; top:8px; z-index:5;} .it-lab > .it-labw{position:relative; display:inline-flex;}
+  .it-lab button{display:inline-flex; align-items:center; gap:8px; height:32px; min-height:32px; padding:0 11px; border:1px solid var(--line); border-radius:6px; background:rgba(18,23,28,.9); color:var(--text); font:600 12.5px var(--sans); white-space:nowrap;} .it-lab button:hover, .it-lab button[aria-expanded="true"]{border-color:var(--cyan);}
+  .it-lab i{width:8px; height:8px; box-sizing:border-box; border-radius:50%; background:var(--it-clear);} .it-lab .off i{background:transparent; border:2px solid var(--text-dim);} .it-lab .off, .it-lab .d{color:var(--text-dim);} .it-lab .d{font-weight:400;} .it-lab .d:empty{display:none;} .it-lab button.it-labg{color:var(--cyan); border-color:var(--accent-edge); font-weight:700;}
+  .it-labp{position:absolute; left:0; top:38px; z-index:9; width:320px; max-width:calc(100vw - 24px); box-sizing:border-box; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.5); font:400 12.5px/1.5 var(--sans); color:var(--text); white-space:normal;} .it-labp p{margin:0;} .it-labp .wh-kv{margin:0;}
+  .it-lab.nb .it-labg{display:none;} .it-lab.nt .it-labw > button{padding:0 10px; font-size:0; gap:0;} .it-lab.nt .it-labw > button .d{display:none;}
+  /* the Feed: one line at the map's foot, its newest row; pressed or pulled up it is a drawer (--it-fh), right of Filters or Near You while one is open (--it-fl) */
+  .it-feedcol{position:absolute; left:var(--it-fl, 46px); right:8px; bottom:8px; z-index:5; max-width:1440px; box-sizing:border-box; display:flex; flex-direction:column; overflow:hidden; background:var(--panel); border:1px solid var(--line); border-radius:6px;} .it-feedcol.op{height:var(--it-fh, 340px); box-shadow:0 -8px 24px rgba(0,0,0,.45);}
+  button.it-tk{flex:none; display:flex; align-items:center; gap:10px; width:100%; min-height:32px; height:32px; padding:0 12px; border:0; border-radius:0; background:transparent; color:var(--text); font:400 12.5px var(--sans); text-align:left; white-space:nowrap; overflow:hidden; touch-action:none;} button.it-tk:hover{background:var(--panel-2);} button.it-tk:focus-visible{outline:2px solid var(--cyan); outline-offset:-2px;}
+  .op > button.it-tk{cursor:ns-resize; border-bottom:1px solid var(--line);} .it-tk svg{flex:none;} .it-tk b{color:var(--heading);} .it-tk .d{color:var(--text-dim);} .it-tk .x{margin-left:auto; display:inline-flex; gap:10px; align-items:center;} .it-tk .x svg{transform:rotate(180deg);} .op .it-tk .x svg{transform:none;}
+  .it-tk .ho{color:#f08b7e;} .it-tk .ne{color:#b9c3ca;} .it-tk .fr{color:var(--side-friendly);} .it-tk .clr{color:var(--it-clear);}
+  .op > .it-tk::before{content:''; position:absolute; left:50%; top:3px; width:36px; height:4px; margin-left:-18px; border-radius:2px; background:var(--line);}
+  button.it-rz{position:absolute; top:4px; right:66px; width:24px; height:24px; min-height:24px; padding:0; display:flex; align-items:center; justify-content:center; border:0; background:transparent; color:var(--text-dim);} button.it-rz:hover{background:var(--panel-2); color:var(--heading);} button.it-rz[hidden]{display:none;}
+  .it-fbody{flex:1 1 0; min-height:0; overflow-y:auto; overflow-anchor:none; padding:8px 12px;} .it-feedcol:not(.op) > .it-fbody{display:none;}
+  @media (max-width:599px){ .it-map-box > .it-lab{left:8px;} .it-lab button{height:44px; min-height:44px;} .it-labp{top:50px;} button.it-lgb{width:44px; height:44px; min-height:44px;} .it-map-leg{bottom:58px;} .it-feedcol{left:var(--it-fl, 60px);} button.it-tk{height:42px; min-height:42px; gap:7px; padding:0 8px;} .it-tk .x .d{display:none;} button.it-rz{top:0; right:34px; width:40px; height:42px;} }
   .it-map-leg .it-ex{padding:0 4px; border:1.5px solid var(--it-wh); border-radius:3px; font-size:10px; color:var(--it-wh);}   /* 113 (E9) */
   .it-map-leg span{display:inline-flex; align-items:center; gap:5px;} .it-map-leg .sz{gap:4px;}
   .it-map-leg i.ring{display:inline-block; box-sizing:border-box; border:2px solid; border-radius:50%;}
   .it-map-leg i.ln{display:inline-block; width:14px; height:3px; border-radius:2px; background:var(--danger);}
   .it-map-leg i.trk{display:inline-block; box-sizing:border-box; width:10px; height:10px; margin:0 2px; border:2px solid var(--cyan); transform:rotate(45deg);}   /* 110 */
   .it-map-leg i.dot{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--amber); opacity:.5;}
-  .it-map-row{display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; margin-top:8px;}
   /* build queue 039 (roadmap/map-look-plan.md): the filter bar, bottom centre inside the map like the game's; its name line fades (one
      timeout per change, opacity only); on a phone one 44 px button opens the row. The legend's filter line: always one line, the same
      height for every filter (Near You beside the map is as tall as the map's column) */
   /* build queue 052: the filters a column down the map's left edge, 8 px under the search box (it keeps its place on Paths to you, where the
      search box is hidden), wrapping into a second column when the map is too short (--it-flr, itMapCtlPlace); the name line to the right of
      the panel buttons, level with the filter that is on (placed by itMapCtlPlace), hidden while a filter's panel is open (.pop) */
-  .it-map-fb{position:absolute; left:8px; top:48px; z-index:3; display:flex; flex-direction:column; align-items:flex-start; gap:4px; pointer-events:none;} .it-map-box.nomap > :not(.it-map-msg){display:none !important;} .it-top:has(.it-map-box.nomap) .it-nearcol{display:none !important;}   /* and Near You (no jumps to count; its panel is moved into the map's wrapper on a phone) */   /* 064: no map, only its message (no filters, search, zoom or rail over it; the canvas's [hidden] lost to display:block, so an old map stayed under the message) */
+  .it-map-fb{position:absolute; left:44px; top:46px; z-index:6; display:flex; flex-direction:column; align-items:flex-start; gap:4px; pointer-events:none;} .it-map-box.nomap > :not(.it-map-msg){display:none !important;} .it-top:has(.it-map-box.nomap) .it-nearcol{display:none !important;}   /* and Near You (no jumps to count; its panel is moved into the map's wrapper on a phone) */   /* 064: no map, only its message (no filters, search, zoom or rail over it; the canvas's [hidden] lost to display:block, so an old map stayed under the message) */
   .it-map-box.pop .it-map-fn{visibility:hidden;}
-  .it-map-fb > button, .it-map-fbtns{pointer-events:auto;}
+  .it-map-fbtns{pointer-events:auto;} .it-map-fb:not(.open){display:none;}
   .it-map-fn{position:absolute; left:0; top:0; width:max-content; max-width:340px; box-sizing:border-box; transform:translateY(-50%); padding:3px 8px; border:1px solid var(--line); border-left:3px solid var(--cyan); border-radius:4px; background:rgba(12,16,20,.9); font:400 11.5px/1.35 var(--sans); color:var(--text-dim); text-align:left; opacity:0; transition:opacity .3s;}
   .it-map-fn.under{transform:none;}
   .it-map-fn b{color:var(--heading); font-weight:700;}
   .it-map-fb.named .it-map-fn, .it-map-fb:hover .it-map-fn, .it-map-fb:has(:focus-visible) .it-map-fn{opacity:1;}   /* keyboard focus only: a clicked button keeps focus */
   .it-map-fbtns{display:grid; grid-auto-flow:column; grid-template-rows:repeat(var(--it-flr, 12), auto); justify-items:start; align-content:start; gap:2px; padding:3px; border:1px solid var(--line); border-radius:6px; background:rgba(12,16,20,.92);}
-  .it-map-fbtns button, button.it-map-fcur{display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; min-height:32px; margin:0; padding:0; border:0; border-radius:4px; background:transparent; color:var(--text-dim); cursor:pointer;}
-  .it-map-fbtns button:hover, button.it-map-fcur:hover{color:var(--heading); background:var(--tag-fill-hover);}
+  .it-map-fbtns button{display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; min-height:32px; margin:0; padding:0; border:0; border-radius:4px; background:transparent; color:var(--text-dim); cursor:pointer;}
+  .it-map-fbtns button:hover{color:var(--heading); background:var(--tag-fill-hover);}
   .it-map-fbtns button[aria-pressed="true"]{color:var(--heading); background:var(--tag-on);}
   .it-map-fbtns button[aria-disabled="true"], .it-map-rail button[aria-disabled="true"]{color:var(--text-faint);}   /* faint: disabled (build queue 110: it needs Intel, or your system; still pressable, its panel says how) */
-  .it-map-fbtns button:focus-visible, button.it-map-fcur:focus-visible{outline:2px solid var(--cyan); outline-offset:-2px;}
-  .it-map-fbtns svg, button.it-map-fcur svg{display:block;}
-  button.it-map-fcur{display:none;}
+  .it-map-fbtns button:focus-visible{outline:2px solid var(--cyan); outline-offset:-2px;}
+  .it-map-fbtns svg{display:block;}
   .it-map-leg .it-map-fl{flex:1 0 100%; display:flex; align-items:center; gap:6px; height:16px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;}
   .it-map-leg .it-map-fl b{color:var(--text); font-weight:600;}
   .it-map-leg .it-map-fl .sw{display:inline-flex; gap:1px;} .it-map-leg .it-map-fl .sw i{display:inline-block; width:9px; height:9px; border-radius:2px;}
   @media (prefers-reduced-motion: reduce){ .it-map-fn{transition:none;} }
-  @media (max-width: 599px){
-    .it-map-fbtns button, button.it-map-fcur{width:44px; height:44px; min-height:44px;}
-    button.it-map-fcur{display:inline-flex; border:1px solid var(--line); border-radius:6px; background:rgba(12,16,20,.92); color:var(--heading);}
-    .it-map-fb:not(.open) .it-map-fbtns{display:none;} .it-map-fb.open button.it-map-fcur{display:none;}
-  }
+  @media (max-width: 599px){ .it-map-fbtns button{width:44px; height:44px; min-height:44px;} }
   /* build queue 040, moved in 052: a filter with a panel (Wormholes' list now, Sov upgrades later) and its panel button share a box
      (.it-map-fw); the button floats right of the column, level with its filter: shown while the filter is hovered (on or off) or has keyboard
      focus, and while its panel is open; a filter that is on no longer keeps it up (057, the owner; it replaces 058's "never on hover while off"). On
@@ -2746,7 +2764,6 @@
   .it-map-fw:hover > button.it-map-pb, .it-map-fw:has(:focus-visible) > button.it-map-pb, button.it-map-pb[aria-expanded="true"]{visibility:visible; opacity:1; transition-delay:0s;}
   /* 058: the line between the column's groups (colour, only, view); the folded phone button's count of the Only filters that are on (neutral, rule A) */
   .it-map-fbtns .it-map-fsep{display:block; width:24px; height:1px; margin:4px; background:var(--line);}
-  button.it-map-fcur{position:relative;}
   .it-map-fbd{position:absolute; top:-5px; right:-5px; min-width:16px; height:16px; box-sizing:border-box; padding:0 4px; border-radius:8px; border:1px solid var(--line); background:var(--tag-on); color:var(--heading); font:700 10px/14px var(--sans); text-align:center;}
   /* 058 (4.5): Security range's and Within N jumps' panel (.it-whp, rule B) */
   .it-mpp.need p{margin:0 0 8px; line-height:1.45;}
@@ -2835,27 +2852,28 @@
   .it-map-whp i{position:absolute; box-sizing:border-box; border:2px solid var(--it-wh); border-radius:50%; opacity:0; animation:it-whp 2.2s ease-out infinite;} .it-map-whp i.dr{border-color:var(--it-wh-drifter);}
   @keyframes it-whp{0%{transform:scale(1); opacity:.75;} 100%{transform:scale(var(--s, 2.5)); opacity:0;}}
   @media (prefers-reduced-motion: reduce){ .it-map-whp{display:none;} }
-  /* 058: the match chip (045's wormholes chip made general), a map control (rule A): neutral, cyan border on hover */
-  button.it-map-mt{position:absolute; left:8px; bottom:8px; z-index:3; min-height:32px; padding:0 12px; border-radius:6px; border:1px solid var(--line); background:rgba(18,23,28,.9); color:var(--heading); font:700 12px var(--sans); cursor:pointer;}
-  button.it-map-mt:hover:not(:disabled){border-color:color-mix(in srgb, var(--cyan) 55%, transparent);} button.it-map-mt:disabled{color:var(--text-dim); cursor:default;} button.it-map-mt[hidden]{display:none;} button.it-map-mt.up{left:var(--it-mt-l, 60px);}
-  button.it-map-mt:focus-visible{outline:2px solid var(--cyan); outline-offset:2px;}
-  @media (max-width: 599px){ button.it-map-mt{min-height:44px;} .it-map-box.fb-open button.it-map-mt{display:none;} }
+  /* 058's match count, 143 (the owner): at the top, centred on the map no panel covers (--mx, --my: mapTopPlace); an arrow each side steps through the matches, and the
+     middle has one width, so the arrows never move under the pointer */
+  .it-map-mtw{position:absolute; left:var(--mx, 50%); top:var(--my, 8px); transform:translateX(-50%); z-index:5; display:flex; height:32px; box-sizing:border-box; border:1px solid color-mix(in srgb, var(--cyan) 50%, var(--line)); border-radius:6px; background:rgba(18,23,28,.95); overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.4);} .it-map-mtw[hidden]{display:none;}
+  .it-map-mtw button{flex:none; height:30px; min-height:30px; margin:0; border:0; border-radius:0; background:transparent; color:var(--heading);} .it-map-mtw button:hover:not(:disabled){background:var(--tag-fill-hover);} .it-map-mtw button:focus-visible{outline:2px solid var(--cyan); outline-offset:-2px;}
+  .it-map-mtw [data-it-mts]{width:38px; padding:0; display:flex; align-items:center; justify-content:center; color:var(--cyan); background:color-mix(in srgb, var(--cyan) 12%, transparent); border-left:1px solid var(--line);} .it-map-mtw [data-it-mts="-1"]{border-left:0; border-right:1px solid var(--line);} .it-map-mtw [data-it-mts]:disabled{color:var(--text-faint); background:transparent; cursor:default;}   /* faint: disabled */
+  .it-map-mtw button.it-map-mt{width:190px; padding:0 8px; font:700 12.5px var(--sans); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;} .it-map-mt .d{color:var(--text-dim); font-weight:400; margin-left:6px;} .it-map.pt-on .it-map-mtw{display:none;}
+  @media (max-width:599px){ .it-map-mtw{height:44px;} .it-map-mtw button{height:42px; min-height:42px;} .it-map-mtw [data-it-mts]{width:46px;} .it-map-mtw button.it-map-mt{width:160px;} }
   @media (max-width: 599px){
-    .it-map-fb{top:112px;}   /* 052: under the search box, which runs under the zoom row */
+    .it-map-fb{top:112px; left:60px;}
     .it-whp-j{min-width:0;} .it-whp-r button{padding:2px 8px;} .it-whp-r button.it-whp-go{min-height:44px; padding:0 4px;}
     .it-map-fw::before{display:none;} button.it-map-pb{position:static; display:none; width:44px; height:44px; min-height:44px; margin-left:2px; visibility:visible; opacity:1; transition:none;}
     .it-map-fw > [aria-pressed="true"] ~ button.it-map-pb{display:inline-flex;}   /* only the panel button of the filter that is on, in the column */
     .it-whp{left:8px !important; right:8px; width:auto !important; top:112px !important; bottom:8px; max-height:none !important;}   /* a sheet over the map under the top buttons */ .it-whp-r button, .it-whp-add button{min-height:44px;} .it-whp-add input[type=text]{min-height:44px; flex-basis:100px;}
     .it-whp-by{padding-left:0;}
   }
-  .it-map-help{font:400 11.5px var(--sans); color:var(--text-dim);} .it-map-help.phone{display:none;}
   /* build queue 043: Paths to you, a tree over the map's box (the galaxy's canvases hidden under it, its zoom buttons, "you" arrow, route
      button and tip too; the help line under the box stays, the owner at the build review). Plain: no box or border, the name centred in its
      security colour, what was reported and the badges under it, each line on the box's background so the gates pass behind the words. */
   .it-map.pt-on .it-map-box > canvas{visibility:hidden;}
   .it-map.pt-on .it-map-zoom, .it-map.pt-on .it-map-you, .it-map.pt-on .it-map-clr, .it-map.pt-on .it-map-tip, .it-map.pt-on .it-rp-search{display:none !important;}   /* 048: no search on Paths to you (the owner) */
   .pt-ov{position:absolute; inset:0; z-index:1;} .pt-ov[hidden]{display:none;}
-  .pt-vp{position:absolute; inset:0; overflow:hidden; touch-action:pan-y; cursor:grab; user-select:none; -webkit-user-select:none;} .pt-vp.drag, .pt-vp.drag button.pt-b{cursor:grabbing;}
+  .pt-vp{position:absolute; inset:0; overflow:hidden; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none;} .pt-vp.drag, .pt-vp.drag button.pt-b{cursor:grabbing;}
   .pt-in{position:relative; transform-origin:0 0;} .pt-svg{position:absolute; left:0; top:0; color:var(--danger); overflow:visible;}
   .pt-head{position:absolute; z-index:2; left:12px; top:8px; right:150px; pointer-events:none; font:400 12px var(--sans); color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;} .pt-head b{color:var(--heading);}
   .pt-z{position:absolute; z-index:2; right:8px; top:8px; display:flex; gap:4px;}
@@ -2909,10 +2927,9 @@
   @media (prefers-reduced-motion: reduce){ button.it-chip.ship{transition:none;} }
   @media (max-width: 599px){ .it-fc{min-height:36px;} button.it-fc-x{width:36px; height:36px;} button.it-fc-all{min-height:36px;} }
   @media (max-width: 599px){
-    .it-top .it-nearcol{top:164px; right:58px; width:calc(100% - 66px); height:calc(var(--it-mh, 440px) - 172px);}
+    .it-top .it-nearcol{top:112px; left:60px; right:8px; width:auto; height:calc(var(--it-mh, 440px) - 172px);} .it-top.tt .it-nearcol{height:calc(var(--it-mh, 440px) - 172px);}
     .it-top .it-nearcol{padding:8px 8px 6px;} .it-top .it-nearcol > #itNearList{scrollbar-gutter:auto; padding-right:0;}   /* a phone's scrollbars float: the rows get the room */   /* 052: the map's width less the rail, under the filter column's button (every control stays clickable) */
     .it-map-rail{top:112px;} .it-map-rail button{width:44px; height:44px; min-height:44px;}
-    .it-map-help.wide{display:none;} .it-map-help.phone{display:inline;}
     .it-box button.rs-b, button.rs-b{width:44px; height:44px; min-height:44px; font-size:18px;}
     .rs-v{width:4ch; font-size:15px;} .rs-l{flex:1 0 100%;}
     .it-map-zoom button{width:44px; height:44px; min-height:44px; font-size:18px;}
@@ -3233,11 +3250,11 @@
      tab (D22); its corner buttons are the Intel map's own (.it-map-zoom, .it-map-clr) and the cards' gear and ⓘ (D33); the page's tag (.it-gtag). */
   #tabBtnWh .tb{display:none; margin-left:7px; vertical-align:1px;}
   #tabBtnWh[data-s="in"] .tb{display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--it-wh); box-shadow:0 0 0 3px color-mix(in srgb, var(--it-wh) 35%, transparent);}
-  .wh-panel{padding:8px;}
   .wh{display:flex; flex-direction:column; gap:8px;}
   .wh-box{position:relative; overflow:hidden; outline:none; border:1px solid var(--line); border-radius:6px; background:var(--bg); min-height:var(--whH, 320px);}   /* 051: the empty map as tall as the full one (the owner) */
   .wh-box canvas{display:block; touch-action:none; cursor:grab;} .wh-box canvas[hidden]{display:none;}
   .wh-topl{position:absolute; top:8px; left:8px; right:300px; display:flex; gap:8px; align-items:center; pointer-events:none; z-index:3;}
+  .wh-box > .wh-leg2{bottom:46px;}
   .wh-ctl{position:absolute; top:8px; right:8px; z-index:4; display:flex; gap:6px; align-items:center;}
   .wh-ctl .wh-zoom{position:static;} .wh-ctl button.it-map-clr{position:static; display:inline-flex; align-items:center; gap:5px;} .wh-ctl button.wh-tb svg{display:block; flex:none;}
   .wh-ctl .wh-zoom [aria-pressed="true"], .wh-ctl button.it-map-clr[aria-expanded="true"]{border-color:var(--cyan); color:var(--cyan); background:var(--tag-on);}
@@ -3538,9 +3555,9 @@
     .wh-pop.sh-left{right:0; left:0; width:auto;} .wh-pop[data-pop="live"] button, .wh-pop[data-pop="maps"] button, .wh-pop[data-pop="live"] input:not([type="checkbox"]), .wh-pop[data-pop="maps"] input, .wh-pop[data-pop="live"] select{min-height:44px;}
     .sh-rbar button{padding:6px 0;} .sh-rbar span{font-size:10px;} .sh-add{flex-wrap:wrap;} .sh-add input{flex:1 1 100%;} .sh-add select{flex:1 1 auto; width:auto;}
   }
-  @media (max-width:899px){ .wh-topl{right:8px; top:52px;} .wh-box .wh-rail, .wh-pnl, .wh-gsel{top:90px;} }
+  @media (max-width:1079px){ .wh-ctl{left:8px; flex-wrap:wrap; justify-content:flex-end; pointer-events:none;} .wh-ctl > *{pointer-events:auto;} .wh-topl{right:8px; top:var(--whCtlB, 52px);} .wh-box .wh-rail, .wh-pnl, .wh-gsel{top:calc(var(--whCtlB, 52px) + 38px);} }   /* 143: the toolbar may wrap; the name and label go under it */
   @media (max-width:599px){
-    .wh-panel{padding:4px;} .wh-topl{top:auto; bottom:8px; right:150px; justify-content:flex-start; flex-direction:column; align-items:flex-start; gap:6px;}   /* 090: the map button over who's on, clear of the overview */
+    .wh-topl{top:auto; bottom:60px; right:150px; flex-wrap:wrap; gap:6px;} .wh-box > .wh-leg2{bottom:58px;}   /* 090: the map button over who's on, clear of the overview */
     .wh-box .wh-rail{top:60px; left:8px;} .wh-pnl{top:var(--whCtlB, 60px); left:60px; right:8px; bottom:8px; width:auto; padding:8px 10px 10px;}   /* 056: the sheet beside the rail (the owner) */
     .wh-box:has(.wh-pnl:not([hidden])) .wh-mini, .wh-box:has(.wh-pnl:not([hidden])) .wh-topl{display:none;}
     .wh-ctl{left:8px; right:8px; justify-content:flex-end; gap:6px; flex-wrap:wrap; pointer-events:none;} .wh-ctl > *{flex:none; pointer-events:auto;}   /* 070 (Q11, the owner): every control 44 x 44, two rows when they don't fit one */
@@ -3650,6 +3667,7 @@
   </div>
 
   <div class="sys-strip" id="sysStrip" role="status"></div><!-- v2026.11.06.1: what's down right now, on every tab (sysStripPaint) -->
+  <div class="sys-strip" id="itNotes" role="status" hidden></div><!-- 143: Intel's own problems, on the two map tabs (itBarPaint) -->
   <div id="tabDscan" class="tab-panel" style="display:none;">
   <!-- v2026.10.14.81 (roadmap/local-and-fleet-plan.md, D1; the owner): the
        D-Scan tab is now the System Analyzer, in its place (last): Local (everyone in system) and D-Scan (ships within
@@ -26354,7 +26372,7 @@ function ssoOnRedraw(){
 function ssoOnPaint(){ const v = ssoOnPortrait(); if(v === ssoOn.painted) return; ssoOn.painted = v; if(typeof renderProfile === 'function') renderProfile(); }
 function ssoOnIntelHtml(){
   if(!ssoOnHere() || ssoOnShown() !== false || !it.me || Number(it.me.id) !== sso.who.id) return '';
-  return '<div class="pr-msg it-offl" data-it-offl role="status"><span>Your character is logged off in EVE.</span><button type="button" data-it-act="on-stop">Stop Intel</button></div>';
+  return itBarHtml('Your character is logged off in EVE.', '', {a: 'on-stop', t: 'Stop Intel'}, 'it-offl');
 }
 function ssoOnNoteHtml(){ return (ssoOn.intel = ssoOnIntelHtml()); }   // Intel's line, kept to compare (ssoOnIntelPaint)
 function ssoOnIntelPaint(){ let h = ''; try{ h = ssoOnIntelHtml(); }catch(e){ h = ''; } if(h !== ssoOn.intel){ try{ itRender(true); }catch(e){ } } }   // ssoOnNoteHtml keeps ssoOn.intel
@@ -28867,7 +28885,6 @@ const IT_NEAR_EXTRA = 5;
 function itNearDefault(){ return Math.max(it.set.range, Math.min(itKillRange(), it.set.range + IT_NEAR_EXTRA)); }
 function itNearReach(){ return it.set.nearRange == null ? itNearDefault() : Math.max(it.set.range, Math.min(itKillRange(), it.set.nearRange)); }
 function itNearCtx(){ return itMySys() ? `last ${it.set.forget} min, within ${itNearReach()} jumps, nearest first` : `last ${it.set.forget} min, nearest first`; }
-function itMapCtx(){ if(itInJ()) return `you're in ${whName(whS.last)}, a wormhole: no jumps are counted · hover a system for your way there; press to keep it; right-click to send a destination to EVE`; if(itMapNoYou()) return `the whole galaxy · ${itNoSysWhy().t}`; return `around you, ${itMapReach()} jumps · hover a system${itOffCard() ? '' : ' or a row'} for its route to you; press to keep it; right-click to send a destination to EVE`; }   // 047
 const IT_ALERT_GAP_MS = 30000;               // one alert per system per 30 s
 // v2026.11.01.8 (the owner; plan: Project doc roadmap/alert-sound-plan.md): two slots, Near You (1 jump up to the alert range) and In system
 // (0 jumps, kills too; the owner), five sounds made in code,
@@ -28944,7 +28961,7 @@ const it = {
 function itKfNew(){ return {seq: null, busy: false, waitUntil: 0, head: false, fails: 0, blk: 0, seen: new Set(), reqs: 0, lastGot: 0, target: 0, seqAt: 0, halt: false, skipped: 0, allSkip: 0, ups: [], behind: false, behindOk: 0, skipMode: false, retrying: false, netRun: 0, stuckAt: 0, peeked: false}; }   // blk (v2026.11.06.1): counted reads in a row with nothing the browser may read (itFeedDown)   // seq = the next number to read; head = at the live end (101: set by the first number that isn't there yet; until then every kill is history, no alert); netRun = failed reads in a row; stuckAt, peeked = since when the next number is waited on, and whether the look ahead was made; lastGot = when a kill was last read; target = sequence.json's newest number (every one up to it is published); seqAt = when sequence.json was last read (v2026.10.29.8)
 // v2026.11.08.4 (028; the owner): sound and notify start off; a
 // saved setting keeps its value (itReadSet), so nobody's choice changes. gameLoc: Use my game location (box 3).
-function itDefaults(){ return {channels: [], me: null, range: 3, killRange: IT_KILL_RANGE_DEFAULT, nearRange: null, mapReach: null, nearView: 'list', nearShown: false, sound: false, notify: false, gameLoc: false, volume: IT_VOL_DEFAULT, soundNear: 'chime', soundHere: 'klaxon', sndPrev: {near: 'chime', here: 'klaxon'}, forget: 15, hideFriendly: true, feed: {types: 'all', dist: 0, sort: 'new'}, alias: '', bridges: '', bridgesOn: false}; }
+function itDefaults(){ return {channels: [], me: null, range: 3, killRange: IT_KILL_RANGE_DEFAULT, nearRange: null, mapReach: null, nearView: 'list', nearShown: false, feedOpen: false, feedH: null, sound: false, notify: false, gameLoc: false, volume: IT_VOL_DEFAULT, soundNear: 'chime', soundHere: 'klaxon', sndPrev: {near: 'chime', here: 'klaxon'}, forget: 15, hideFriendly: true, feed: {types: 'all', dist: 0, sort: 'new'}, alias: '', bridges: '', bridgesOn: false}; }
 function itReadSet(){
   const d = itDefaults();
   try{
@@ -28957,6 +28974,8 @@ function itReadSet(){
       // v2026.11.02.4: Near You's reach and the map's (null: the defaults), the phone's List | Map
       for(const k of ['nearRange', 'mapReach']) if(Number.isInteger(r[k]) && r[k] >= 1 && r[k] <= IT_MAP_MAX) d[k] = r[k];
       if(r.nearView === 'map') d.nearView = 'map';   // kept as it is since 052 (no List | Map switch now), so a reverted page still reads it
+      if(r.feedOpen === true) d.feedOpen = true;   // 143: the Feed's drawer open, and its height when it isn't the default (an older page drops both)
+      if(Number.isFinite(r.feedH) && r.feedH >= 140 && r.feedH <= 4000) d.feedH = Math.round(r.feedH);
       if(r.nearShown === true) d.nearShown = true;   // build queue 052: Near You's panel open or shut (the owner); missing = shut
       if(IT_FORGET.includes(Number(r.forget))) d.forget = Number(r.forget);
       for(const k of ['sound', 'notify', 'hideFriendly', 'gameLoc']) if(typeof r[k] === 'boolean') d[k] = r[k];
@@ -30097,10 +30116,7 @@ async function itLookAgain(){
 function itPermLostText(){ return withCode(`The page can't read “${it.dirName}” any more: the browser took back the permission. Press Allow reading (in Chrome's box, Allow on every visit keeps it).`, 'INTEL-02'); }
 function itMySys(){ return itInJ() ? null : itGlSys() || itLogSys(); }   // 113: in a wormhole none, whatever a wormhole map says (048's D14 counted from the way in)
 // 054 (the owner at the review): a You with no Local log hears its system from EVE, not from a log
-function itNoSysWarnHtml(){
-  if(it.on && itInJ()) return `<div class="it-sub">${escapeHtml(`${itNoSysJ()}: alerts, ${cardName('itnear')}, jump counts and new kills are paused until you’re back in k-space. Your channels are still read.`)}</div>`;   // 113
-  return it.on && it.me && !itMySys() ? `<div class="it-sub it-warn">${escapeHtml(itNoSysText())}, so no jumps and no alerts until then.</div>` : '';
-}
+function itNoSysWarnHtml(){ return it.on && !itInJ() && it.me && !itMySys() ? itBarHtml('No jumps and no alerts yet.', `${itNoSysText()}.`, null, 'it-warn') : ''; }   // 113: in a wormhole the label says paused
 // 113: where you are, in a wormhole; '' elsewhere
 function itNoSysJ(){ return itInJ() ? `You’re in ${whName(whS.last)}, a wormhole` : ''; }
 function itNoSysText(){ return it.me && it.me.noLog ? 'Your system isn’t known yet (it comes from EVE once it answers)' : 'Your system isn’t known yet (it’s read from your Local log when you jump)'; }
@@ -31150,23 +31166,17 @@ async function itMoveHere(){
     let p;
     try{ p = await it.dir.requestPermission({mode: 'read'}); }catch(e){ p = 'prompt'; }
     it.perm = p;
-    if(p !== 'granted'){ it.err = withCode(`The browser didn't allow reading “${it.dirName}”, so Intel stays in the other tab. Press Move Intel here again and choose Allow on every visit (or Allow this time).`, 'INTEL-02'); itRender(true); return; }
+    if(p !== 'granted'){ it.err = withCode(`The browser didn't allow reading “${it.dirName}”, so Intel stays in the other tab. Press Move Intel to this tab again and choose Allow on every visit (or Allow this time).`, 'INTEL-02'); itRender(true); return; }
   }
   it.err = '';
   await itStart(true);
   itSwSync();
 }
-function itLockHtml(){   // the card's line about the other tab (in #itNotes)
-  if(!itLk.ok) return '';
-  if(!it.on && it.other){
-    const back = it.lockWhy === 'moved';
-    return `<div class="pr-msg it-lock">${escapeHtml(back ? 'Intel moved to another tab.' : 'Intel is on in another tab.')} <button type="button" data-it-act="move">${escapeHtml(back ? 'Move Intel back here' : 'Move Intel here')}</button></div>`;
-  }
-  // 028 (the owner's choice b); Move Intel here too, in case that tab never comes back
-  if(!it.on && it.lockWhy === 'away') return '<div class="pr-msg it-lock">Intel is paused while the other tab logs in with EVE. <button type="button" data-it-act="move">Move Intel here</button></div>';
-  if(!it.on && it.lockWhy === 'closed') return '<div class="pr-msg it-lock">The tab running Intel was closed, so Intel is off.</div>';
-  if(it.on && it.lockWhy === 'here') return '<div class="pr-msg it-lock">Intel moved here. The other tab stopped it.</div>';
-  return '';
+function itLockHtml(){   // another tab runs Intel, or is at EVE's login page with it; "moved here" and "closed" are the label's (itStHtml)
+  if(!itLk.ok || it.on) return '';
+  const bt = (t) => ({a: 'move', t});
+  if(it.other) return itBarHtml(it.lockWhy === 'moved' ? 'Intel moved to another tab.' : 'Intel is running in another tab.', 'Only one tab can read your channels at a time.', bt(it.lockWhy === 'moved' ? 'Move Intel back to this tab' : 'Move Intel to this tab'));
+  return it.lockWhy === 'away' ? itBarHtml('Intel is paused', 'while the other tab logs in with EVE.', bt('Move Intel to this tab')) : '';   // 028 (the owner's choice b); the button too, in case that tab never comes back
 }
 function itLockInit(){
   if(!itLk.ok || typeof BroadcastChannel !== 'function') return;
@@ -31828,7 +31838,7 @@ function itFeedRowHtml(e){
     const l1 = `${itPilotChip(k.victim, e)}<span class="it-by">lost a</span>${k.victim.ship ? itShipChip({id: k.victim.ship.typeId, name: k.victim.ship.name, n: 1}) : '<span class="it-by">ship</span>'}${k.value ? `<span class="it-isk">${itIsk(k.value)} ISK</span>` : ''}`;
     const l2 = a ? `<span class="it-by">by</span>${itPilotChip(a, e)}${a.ship ? itShipChip({id: a.ship.typeId, name: a.ship.name, n: 1}) : ''}${fleetSizeHtml(k.players || 1)}${zkLinkHtml(k.href, 'This kill')}`
       : `<span class="it-by">by NPCs or a structure</span>${zkLinkHtml(k.href, 'This kill')}`;
-    return `<div class="it-fd fe two kill ${kw[0]}${inr ? ' inr' : ''}">${hd}<div class="it-chips c1">${l1}</div><div class="it-chips c2">${l2}</div></div>`;
+    return `<div data-it-fe="${Number(e.id)}" class="it-fd fe two kill ${kw[0]}${inr ? ' inr' : ''}">${hd}<div class="it-chips c1">${l1}</div><div class="it-chips c2">${l2}</div></div>`;
   }
   for(const x of e.pilots) chips.push(itPilotChip(x, e));
   if(e.p.extra) chips.push(`<span class="it-chip kw">+${e.p.extra}</span>`);
@@ -31840,7 +31850,7 @@ function itFeedRowHtml(e){
   if(left.length) chips.push(`<span class="it-left" title="Words the page couldn't place">${escapeHtml(left.join(' '))}</span>`);
   const toast = it.shape && it.shape.id === e.id ? `<div class="it-toast">${it.shape.ok ? 'Copied the shape' : 'The shape (copy it from here)'}: <code>${escapeHtml(it.shape.text)}</code><br>System and pilot names are replaced, so it's safe to share when a line is read wrong.</div>` : '';
   const raw = `<div class="it-raw"${open ? '' : ' hidden'}><span class="who">${escapeHtml(e.who)}</span><span class="gt">&gt;</span><span class="raw">${escapeHtml(e.raw)}</span><button type="button" class="it-shape" data-it-shape="${e.id}" aria-label="Copy this line's shape" title="Copy this line's shape: system and pilot names replaced, to report a line read wrong">${IT_COPY}</button></div>`;
-  return `<div class="it-fd fe ${kind}${chips.length ? '' : ' noc'}${open ? ' open' : ''}${inr ? ' inr' : ''}">${hd}${chips.length ? `<div class="it-chips c1">${chips.join('')}</div>` : ''}${toast}${raw}</div>`;
+  return `<div data-it-fe="${Number(e.id)}" class="it-fd fe ${kind}${chips.length ? '' : ' noc'}${open ? ' open' : ''}${inr ? ' inr' : ''}">${hd}${chips.length ? `<div class="it-chips c1">${chips.join('')}</div>` : ''}${toast}${raw}</div>`;
 }
 // v.99 (the owner): the Feed's filters: Types, Distance, Sort and Search
 // v2026.11.07.1 (build queue 010; Project doc roadmap/near-you-height-plan.md "Additions"; mockup Claude outputs/intel_filters_mockup.html;
@@ -31924,29 +31934,93 @@ function itFeedWhy(){   // v2026.11.06.6 (015): why no new kills come, the most 
 function itFeedListHtml(){ itAnCan = new Map(); const feed = itFeedShown(), why = itFeedWhy(); return (why ? `<div class="it-why" data-it-why>${why}</div>` : '') + (feed.length ? feed.map(itFeedRowHtml).join('') : `<div class="pr-msg">${escapeHtml(!it.on ? 'Nothing yet.' : it.q || it.fl.length || it.set.feed.types !== 'all' || (it.set.feed.dist && !itInJ()) ? 'Nothing matches the filters.' : 'Nothing in the last ' + it.set.forget + ' minutes.')}</div>`); }   // v2026.11.06.1: the Feed note first
 function itNearListHtml(){ if(itOffCard() || itInJ()) return ''; const near = itNearList(); return near.length ? near.map(itNearRowHtml).join('') : `<div class="pr-msg">${it.on ? 'Nothing reported in the last ' + it.set.forget + ' minutes.' : 'Nothing yet.'}</div>`; }
 // Redraw only the two lists (the filter bar in use keeps its focus and caret)
-function itAllowNoteHtml(){ return it.dir && it.perm === 'prompt' ? ' <button type="button" data-it-act="allow">Allow reading</button>' : ''; }   // v2026.11.08.2 (025)
 // v2026.11.08.4 (028; the owner): the wake line is a callout in
 // amber with its own button, so it is seen before an alert comes in silent; any press on the page still does the same
 function itNoteHtml(){
   if(!it.note) return '';
-  if(it.note === IT_WAKE_NOTE) return `<div class="pr-msg it-wake" role="status"><span class="it-wake-t">${escapeHtml(it.note)}</span><button type="button" class="mys-primary" data-it-act="wake">Turn sound on</button></div>`;
-  return `<div class="pr-msg">${escapeHtml(it.note)}</div>`;
+  return it.note === IT_WAKE_NOTE ? itBarHtml('Intel’s sound is off.', it.note, {a: 'wake', t: 'Turn sound on'}, 'it-wake') : itBarHtml('', it.note);
 }
-function itErrHtml(){ return it.err ? `<div class="pr-msg err">${escapeHtml(it.err)}${itAllowNoteHtml()}</div>` : ''; }
-function itPopErrHtml(){ return itOffCard() ? itErrHtml() : ''; }   // 110: the setup steps are in the settings, which lie over the card's own notes
-function itNotesHtml(){ return `${itLockHtml()}${itErrHtml()}${ssoOnNoteHtml()}${itNoteHtml()}${it.on && it.kfNote && !itInJ() ? `<div class="pr-msg" data-it-kfnote>${escapeHtml(it.kfNote)}</div>` : ''}`; }
+function itErrHtml(){   // the folder's button when it is the folder
+  if(!it.err) return '';
+  return itBarHtml(it.on ? 'Intel has a problem.' : 'Intel isn’t running.', it.err, !it.supported || !/\(INTEL-02\)$/.test(it.err) ? null : it.dir && it.perm !== 'granted' ? {a: 'allow', t: 'Allow reading'} : {a: 'folder', t: 'Choose the folder again'}, 'err');
+}
+function itPopErrHtml(){ return it.err ? `<div class="pr-msg err">${escapeHtml(it.err)}</div>` : ''; }   // 110: said in the settings too, which lie over the map
+// ---- build queue 143 (roadmap/map-tabs-layout-plan.md B6; the owner): nothing stands above the map any more. What needs you is a line in the amber bar under the
+// header, on both map tabs, the most important first, three at most; what only says how things are is the label on the map (itStHtml)
+const IT_BAR_MAX = 3;
+function itBarBtnHtml(x){ return !x ? '' : x === 'x' ? '<button type="button" class="x-close" data-it-act="nofsx" aria-label="Close" title="Close">×</button>' : `<button type="button" class="mys-primary" data-it-act="${escapeHtml(x.a)}">${escapeHtml(x.t)}</button>`; }   // x: {a: its data-it-act, t: its words}, or 'x'
+function itBarHtml(b, text, btn = null, cls = ''){ return `<div class="sys-l it-bl ${escapeHtml(cls)}"><span class="it-bt">${itBarHeadHtml(b)}${escapeHtml(text)}</span>${itBarBtnHtml(btn)}</div>`; }
+function itBarHeadHtml(b){ return b ? `<b>${escapeHtml(b)}</b>` : ''; }
+function itBarLines(){
+  const wh = whTabNow() === 'wh' && itInJ();
+  return [itLockHtml(), itErrHtml(), ssoOnNoteHtml(), wh ? '' : itNoSysWarnHtml(), itNoFsHtml(), itNoteHtml(), it.on && it.kfNote && !itInJ() ? itBarHtml('', it.kfNote, null, 'it-kfn') : ''].filter(Boolean);
+}
+function itNotesHtml(){ const L = itBarLines(); return L.slice(0, IT_BAR_MAX).join('') + (L.length > IT_BAR_MAX ? itBarHtml('', `+${L.length - IT_BAR_MAX} more`) : ''); }
+function itBarPaint(){   // written only when its text changes; the maps are measured again when it does
+  const el = typeof document !== 'undefined' && document.getElementById && document.getElementById('itNotes'); if(!el || !el.dataset) return;
+  const t = whTabNow(), h = t === 'intel' || t === 'wh' ? itNotesHtml() : '';
+  if(el._h === h) return;
+  el._h = h; el.innerHTML = h ? itNotesHtml() : ''; el.hidden = !h; mapsFit();
+}
+// both maps measured again when what is above or below them changed (the strips, the footer) or the window did
+let mapsFitRaf = 0;
+function mapsFit(){ if(mapsFitRaf || typeof requestAnimationFrame !== 'function') return; mapsFitRaf = requestAnimationFrame(() => { mapsFitRaf = 0; const t = whTabNow(); if(t === 'intel') itMapRefresh(); else if(t === 'wh' && whReady){ whS.drawKey = ''; whPaint(true); } }); }
+// the label on both maps (.it-lab): a few words, one button that fixes it, the details behind a press. None while the bar says it
+function itStState(){
+  if(itInJ() && it.on) return {c: '', t: whName(whS.last), d: 'paused', p: `You’re in ${whName(whS.last)}, a wormhole: alerts, ${cardName('itnear')}, jump counts and new kills are paused until you’re back in k-space. Your channels are still read.`};
+  if(it.on) return it.lockWhy === 'here' ? {t: 'Intel moved here', p: 'The other tab stopped it.'} : it.err || !itMySys() ? null : {t: (itGlSys() ? whName(itGlSys()) : it.me && it.me.sys) || '', d: it.lastLine ? itAgo(it.lastLine) : 'no lines yet', kv: true};
+  if(it.other || it.lockWhy === 'away' || it.err) return null;
+  if(!it.supported) return itNoFsShut() ? {c: 'off', t: itIsBrave() ? 'Intel needs a Brave setting' : 'Intel needs Chrome or Edge', p: itNoFsText()} : null;
+  if(!it.loaded) return {c: 'off', t: 'Intel off', p: 'Looking for your chat logs folder.'};
+  if(!itReady()) return {c: 'off', t: 'Intel isn’t set up', b: 'Set up', p: 'Intel reads your intel channels’ chat logs as EVE writes them. It needs a chat logs folder and an intel channel. Nothing leaves your browser except the names the page looks up on ESI.'};
+  return {c: 'off', t: 'Intel off', b: 'Turn on', p: it.lockWhy === 'closed' ? 'The tab running Intel was closed, so Intel is off.' : 'No new intel channel reports or kills while Intel is off. The power button at the top turns it on and off from any tab.'};
+}
+let itStOpen = false;
+function itStMoreHtml(x){ return !itStOpen ? '' : x.kv ? `<div class="it-labp"><div data-it-status>${itStatusHtml()}</div></div>` : `<div class="it-labp"><p>${escapeHtml(x.p)}</p></div>`; }
+function itStGoHtml(x){ return x.b ? `<button type="button" class="it-labg" data-it-st="go">${escapeHtml(x.b)}</button>` : ''; }
+function itStHtml(x){ return !x ? '' : `<span class="it-labw"><button type="button" class="${escapeHtml(x.c || '')}" data-it-st="more" aria-expanded="${escapeHtml(String(itStOpen))}"><i aria-hidden="true"></i>${escapeHtml(x.t)}<span class="d">${escapeHtml(x.d || '')}</span></button>${itStMoreHtml(x)}</span>${itStGoHtml(x)}`; }
+function itStPaint(){   // written only when its words change; a focused button keeps the focus
+  if(typeof document === 'undefined' || !document.querySelectorAll) return;
+  const L = document.querySelectorAll('.it-lab'); if(!L.length) return;
+  const x = itStState();
+  for(const w of L){
+    if(!w.offsetParent && w._h !== undefined) continue;
+    const h = itStHtml(x); if(w._h === h) continue;
+    const f = w.contains(document.activeElement) && document.activeElement.dataset.itSt; w._h = h; w.innerHTML = itStHtml(x);
+    if(f){ const b = w.querySelector(f === 'go' ? '[data-it-st="go"]' : '[data-it-st="more"]') || w.querySelector('button'); if(b) b.focus({preventScroll: true}); }
+    itStFit(w);
+  }
+}
+// on the Wormholes map its button goes, then its words, when they would reach the toolbar
+function itStFit(w){
+  w.classList.remove('nb', 'nt'); const box = w.closest('.wh-box'), c = box && box.querySelector('.wh-ctl'); if(!c || !w.offsetWidth) return;
+  const over = () => { const a = w.getBoundingClientRect(), b = c.getBoundingClientRect(); return a.top < b.bottom && a.right > b.left - 8; };
+  if(over()){ w.classList.add('nb'); if(over()) w.classList.add('nt'); }
+}
+function itStMount(t){ const el = whS.el; if(!el || !t) return; if(!el._st){ el._st = document.createElement('span'); el._st.className = 'it-lab'; } if(el._st.parentNode !== t || t.lastChild !== el._st) t.appendChild(el._st); itStPaint(); itStFit(el._st); }
+function itStShut(back){ if(!itStOpen) return; itStOpen = false; itStPaint(); if(back){ const b = [...document.querySelectorAll('[data-it-st="more"]')].find(x => x.offsetParent); if(b) b.focus({preventScroll: true}); } }
+function itStBind(){
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-it-st]');
+    if(!b){ if(itStOpen && !(e.target.closest && e.target.closest('.it-labp'))) itStShut(false); return; }
+    if(b.dataset.itSt === 'go'){ itStShut(false); itKeyPress(); return; }
+    itStOpen = !itStOpen; itStPaint();
+  });
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && itStOpen){ e.preventDefault(); itStShut(true); } });
+}
 function itRenderLists(){
   itHeaderSync();
   const el = typeof document !== 'undefined' && document.getElementById && document.getElementById('intelPanel');
   if(!el || !el.querySelector) return;
   if(!itShown()){ it.stale = true; return; }   // v2026.11.01.4: drawn when shown again
-  const n = el.querySelector('#itNearList'), f = el.querySelector('#itFeedList'), m = el.querySelector('#itNotes');
+  const n = el.querySelector('#itNearList'), f = el.querySelector('#itFeedList'), fk = itFeedKeep();
   // v2026.11.01.4: each part rewritten only when its text changed (a search typed, a row opened, a name or a security level arrived)
   let any = false;
   const put = (x, h) => { if(x && x._h !== h){ x.innerHTML = h; x._h = h; any = true; } };
   itFrozenNow = Date.now();
-  try{ put(m, itNotesHtml()); put(n, itNearListHtml()); put(f, itFeedListHtml()); }finally{ itFrozenNow = null; }
+  try{ put(n, itNearListHtml()); if(!itFeedExOnly()) put(f, itFeedListHtml()); itTickPaint(); }finally{ itFrozenNow = null; }
   if(!any) return;
+  itFeedBack(fk);
   it.lastHtml = null; it.drawNow = Date.now();   // the card no longer matches the last full build: the next itRender draws it whole
   itAfterDraw(el);
 }
@@ -32113,7 +32187,7 @@ function itSettingsHtml(numbered){
     <div class="it-box">${n(1, 'Chat logs folder')}<div class="v">${it.dir ? escapeHtml(it.dirName) : 'not chosen'}</div>${itFolderStateHtml()}</div>
     <div class="it-box${itWaitHtml('cls')}">${n(2, 'Intel channels')}${itWaitHtml('note')}${itChansHtml(chans)}</div>
     <div class="it-box">${n(3, 'You')}${itYouListHtml(chars)}<div class="it-gl" data-it-glbox>${itGlHtml()}</div></div>
-    <div class="it-box">${n(4, 'Range and alerts')}${rsHtml('killRange')}${rsHtml('nearRange')}${rsHtml('range')}<label><input type="checkbox" data-it-set="sound"${it.set.sound ? ' checked' : ''}> sound</label>${itSoundHtml()}<label><input type="checkbox" data-it-set="notify"${it.set.notify ? ' checked' : ''}> desktop notification${notifyNote}</label><label>forget reports after <select data-it-set="forget">${opts(IT_FORGET, it.set.forget, ' min')}</select></label><label title="How long a wormhole Intel reported (wh, wormhole, drifter) stays on the map’s Wormholes filter, kept in this browser; other reports go after “forget reports after”">keep wormhole reports for <select data-it-whkeep>${itWhKeepOptsHtml()}</select></label><label title="Jumping between k-space and a wormhole system adds that k-space system’s hole to the map’s Wormholes list, with the system it leads to (on the Local log or EVE location)"><input type="checkbox" data-it-whauto${itOnHtml(itWhStore().auto, 'checked')}> add a hole when you jump into or out of J-space</label><label><input type="checkbox" data-it-set="hideFriendly"${it.set.hideFriendly ? ' checked' : ''}> hide friendlies</label></div>
+    <div class="it-box">${n(4, 'Range and alerts')}${rsHtml('killRange')}${rsHtml('mapReach')}${rsHtml('nearRange')}${rsHtml('range')}<label><input type="checkbox" data-it-set="sound"${it.set.sound ? ' checked' : ''}> sound</label>${itSoundHtml()}<label><input type="checkbox" data-it-set="notify"${it.set.notify ? ' checked' : ''}> desktop notification${notifyNote}</label><label>forget reports after <select data-it-set="forget">${opts(IT_FORGET, it.set.forget, ' min')}</select></label><label title="How long a wormhole Intel reported (wh, wormhole, drifter) stays on the map’s Wormholes filter, kept in this browser; other reports go after “forget reports after”">keep wormhole reports for <select data-it-whkeep>${itWhKeepOptsHtml()}</select></label><label title="Jumping between k-space and a wormhole system adds that k-space system’s hole to the map’s Wormholes list, with the system it leads to (on the Local log or EVE location)"><input type="checkbox" data-it-whauto${itOnHtml(itWhStore().auto, 'checked')}> add a hole when you jump into or out of J-space</label><label><input type="checkbox" data-it-set="hideFriendly"${it.set.hideFriendly ? ' checked' : ''}> hide friendlies</label></div>
     ${itRpBoxHtml()}
     ${itBridgeBoxHtml()}
     ${itAliasBoxHtml()}
@@ -32142,7 +32216,7 @@ function itKillStatus(){
   if(ago < IT_KILL_SLOW_MS) return ` · last kill read ${itAgo(kf.lastGot)} ago`;
   return ` · <span class="it-kslow" title="No kill has come from zKillboard's live feed for ${escapeHtml(itAgo(kf.lastGot))}. The page asks for the next kill every 6 to 30 seconds (less often the longer it's quiet) and checks zKillboard's newest number every 5 minutes; zKillboard may be slow or down.">no kill read for ${itAgo(kf.lastGot)}</span>`;
 }
-function itStatusLine(){
+function itStatusHtml(){
   if(!it.on) return '';
   const mid = itGlSys() || itMySys(), mnm = (itGlSys() ? whName(itGlSys()) : it.me && it.me.sys) || '';   // 064: whName knows J-space names (was "in 31001414")
   const mrg = mnm && mid && itSysName(mid) === mnm ? sysBracket(mid) : '';   // build queue 038: "… in 1DQ1-A (Delve)"
@@ -32211,10 +32285,13 @@ function itNoFsText(){
   return itIsBrave() ? 'Brave turns off the folder picker Intel needs. To turn it on: open brave://flags/#file-system-access-api, set it to Enabled, and restart Brave.'
     : 'Intel reads EVE\'s chat log files, which needs Chrome or Edge on a computer (the File System Access API). This browser can\'t.';
 }
+// 143 (the owner): in the bar, with the one close button a strip line has; closed, it stays closed in this browser and the label on the map remains
+const IT_NOFS_KEY = 'tvIntelNoFs';
+function itNoFsShut(){ try{ return localStorage.getItem(IT_NOFS_KEY) === '1'; }catch(e){ return !!it.noFsX; } }
 function itNoFsHtml(){
-  if(it.supported) return '';
-  return itIsBrave() ? '<div class="it-nofs" role="note"><b>Brave turns off the folder picker Intel needs.</b> To turn it on: open <code>brave://flags/#file-system-access-api</code> (copy it into the address bar), set it to Enabled, and restart Brave. The map works without it; the example shows what you’d see.</div>'
-    : '<div class="it-nofs" role="note"><b>Intel needs Chrome or Edge on a computer.</b> This browser can’t read EVE’s chat log folder, so Intel can’t run here; the map still works. The example shows what you’d see.</div>';
+  if(it.supported || itNoFsShut()) return '';
+  return itIsBrave() ? itBarHtml('Brave turns off the folder picker Intel needs.', 'To turn it on: open brave://flags/#file-system-access-api (copy it into the address bar), set it to Enabled, and restart Brave. The map works without it.', 'x', 'it-nofs')
+    : itBarHtml('Intel can’t run in this browser.', 'It needs Chrome or Edge on a computer, to read EVE’s chat logs. The map still works.', 'x', 'it-nofs');
 }
 // Shown: nothing real yet (and not remembered as gone while the folder is linked), or asked for from the info panel
 function itExAuto(){ return !it.feed.length && !(itEx.gone && it.dir); }
@@ -32351,23 +32428,85 @@ function itOffCard(){ return !it.on && (!itReady() || !it.feed.length); }
 // before the folder kept from an earlier visit has been looked up
 function itSetupDue(){ return !!it.loaded && it.supported && !it.on && !it.other && (!itReady() || it.perm === 'prompt'); }
 function itGearTitle(){ return !itSetupDue() ? 'Intel settings' : itReady() ? 'Intel settings: the browser needs your OK to read the chat logs folder this visit' : 'Intel settings: set up Intel here (a chat logs folder and an intel channel)'; }
-// what's left to do, as a line at the top of the settings (inPop) or under the card's intro, where its link opens them
-function itSetupLineHtml(inPop){
-  if(inPop && it.supported && !it.on && !it.other && itReady() && it.perm === 'granted') return !it.me && it.chars.size ? '<div class="it-why">Pick your character under You; then the power button at the top turns Intel on.</div>' : '<div class="it-why ok">Ready: the power button at the top turns Intel on.</div>';
+// what's left to do, as a line at the top of the settings (on the map: the label)
+function itSetupLineHtml(){
+  if(it.supported && !it.on && !it.other && itReady() && it.perm === 'granted') return !it.me && it.chars.size ? '<div class="it-why">Pick your character under You; then the power button at the top turns Intel on.</div>' : '<div class="it-why ok">Ready: the power button at the top turns Intel on.</div>';
   if(!itSetupDue()) return '';
-  if(inPop) return itReady() ? '<div class="it-why">The browser needs your OK to read the folder this visit: Allow reading (1).</div>' : '<div class="it-why">Pick the chat logs folder (1) and an intel channel (2); then the power button at the top turns Intel on.</div>';
-  return itReady() ? `<div class="it-why">The browser needs your OK to read the chat logs folder this visit: Allow reading in ${IT_GEAR_LINK} (the gear).</div>` : `<div class="it-why">Set up Intel in ${IT_GEAR_LINK} (the gear): a chat logs folder and an intel channel.</div>`;
+  return itReady() ? '<div class="it-why">The browser needs your OK to read the folder this visit: Allow reading (1).</div>' : '<div class="it-why">Pick the chat logs folder (1) and an intel channel (2); then the power button at the top turns Intel on.</div>';
 }
-const IT_GEAR_LINK = '<button type="button" class="sa-link" data-it-act="gear">Intel’s settings</button>';
 function itLogChatHtml(){ return itReady() ? '' : '<div class="it-sub">In EVE: Settings → Chat → <b>Log Chat to File</b> must be on.</div>'; }
-function itOffTagHtml(){ return it.on ? '' : '<span class="it-gtag gt" title="No new intel channel reports or kills on the map while Intel is off">Intel off</span>'; }
 // the map and Near You's panel in it, for the running card and the card with Intel off
 function itMapTopHtml(){
-  return `<div class="it-top${itOnHtml(itNearShown(), 'ny-open')}">
-        <div class="it-mapcol"><div class="it-h"><h3>${escapeHtml(cardName('itmap'))}</h3><span class="ctx" data-it-mapctx>${escapeHtml(itMapCtx())}</span>${itOffTagHtml()}</div><div class="it-mapwrap"><div id="itMapSlot"></div>
-        <div class="it-nearcol" id="itNearCol"><div class="it-h"><h3>${escapeHtml(cardName('itnear'))}</h3><span class="ctx" data-it-nearctx title="${escapeHtml(itMySys() ? `Systems within ${itNearReach()} jumps (under the gear); farther reports are in the ${cardName('itfeed')}` : '')}">${escapeHtml(itNearCtx())}</span></div><div id="itNearList">${itNearListHtml()}</div><div class="it-more" hidden></div></div></div></div>
-      </div>`;
+  return `<div class="it-top${itOnHtml(itNearShown(), 'ny-open')}"><div class="it-mapwrap"><div id="itMapSlot"></div>
+        <div class="it-nearcol" id="itNearCol"><div class="it-h"><h3>${escapeHtml(cardName('itnear'))}</h3><span class="ctx" data-it-nearctx title="${escapeHtml(itMySys() ? `Systems within ${itNearReach()} jumps (under the gear); farther reports are in the ${cardName('itfeed')}` : '')}">${escapeHtml(itNearCtx())}</span></div><div id="itNearList">${itNearListHtml()}</div><div class="it-more" hidden></div></div>
+        ${itFeedColHtml()}</div></div>`;
 }
+// ---- 143: the Feed at the map's foot: one line, its newest row; pressed or pulled up, a drawer with the filters and the list (the owner: the wheel zooms the map,
+// so nothing can be below it). Open or shut and its height are remembered (feedOpen, feedH). On a first visit it holds the example
+const IT_FEED_H = 340, IT_FEED_HMIN = 140;
+function itFeedH(){ const top = (itm.H || 520) - 60; return Math.max(IT_FEED_HMIN, Math.min(top, it.set.feedH || IT_FEED_H)); }
+function itFeedExOnly(){ return itExShown() && !it.on && !it.feed.length; }
+function itFeedInHtml(ex, f){ return ex ? '' : f(); }   // the example stands alone on a first visit
+function itFeedColHtml(){
+  const op = !!it.set.feedOpen, ex = itFeedExOnly();
+  return `<div class="it-feedcol${itOnHtml(op, 'op')}"><button type="button" class="it-tk" data-it-tk aria-expanded="${escapeHtml(String(op))}">${itTickHtml()}</button><button type="button" class="it-rz" data-it-rz aria-label="Reset the ${escapeHtml(cardName('itfeed'))}’s height" title="Back to the default height"${itOnHtml(!op || !it.set.feedH, 'hidden')}><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.4 6a3.6 3.6 0 1 0 1.1-2.6"/><path d="M2.2 1.8v2.4h2.4"/></svg></button>`
+    + `<div class="it-fbody">${itFeedInHtml(ex, itFeedBarHtml)}<div id="itFeedList">${itFeedInHtml(ex, itFeedListHtml)}</div>${itExampleHtml()}</div></div>`;
+}
+function itTickEndHtml(t){ return `<span class="x"><span class="d">${escapeHtml(t)}</span>${IT_CHEV}</span>`; }
+function itTickHtml(){   // the shut line: where, who, in what, how far, how long ago; the count
+  if(itFeedExOnly()) return `<span class="itx-tag">EXAMPLE</span><span>What Intel looks like once it’s running</span>${itTickEndHtml('')}`;
+  const L = itFeedShown(), n = L.length;
+  if(it.set.feedOpen) return `${IT_FEED_ICON}<b>${escapeHtml(cardName('itfeed'))}</b> <span class="d">last ${Number(it.set.forget)} min</span>${itTickEndHtml(n ? String(n) : '')}`;
+  const e = L.reduce((a, b) => !a || b.t > a.t ? b : a, null);
+  if(!e) return `${IT_FEED_ICON}<span class="d">${escapeHtml(it.on ? `Nothing in the last ${it.set.forget} min` : 'Nothing yet')}</span>${itTickEndHtml('')}`;
+  const s0 = e.p.sys[0], j = s0 ? itJumps(itMySys(), s0.id) : null, w = itTickWord(e);
+  return `${IT_FEED_ICON}<b>${escapeHtml(s0 ? itSysName(s0.id) : '')}</b> <span class="${escapeHtml(w.c)}">${escapeHtml(w.t)}</span> <span>${escapeHtml(w.ship)}</span> <span class="d">${escapeHtml(`${j === null ? '' : j === 0 ? 'in system · ' : `${j} jump${j === 1 ? '' : 's'} · `}${itAgo(e.t)}`)}</span>${itTickEndHtml(`${n} in the ${cardName('itfeed')}`)}`;
+}
+function itTickWord(e){   // Near You's own words (itNearRowHtml)
+  if(e.kind === 'kill'){ const v = e.kill.victim; return {t: v.side === 'f' ? 'friendly lost' : v.side === 'h' ? 'hostile lost' : 'kill', c: v.side === 'f' ? 'fr' : v.side === 'h' ? 'ho' : 'ne', ship: v.ship ? v.ship.name : ''}; }
+  if(e.kind === 'clear') return {t: 'clear', c: 'clr', ship: ''};
+  const P = e.pilots, ho = P.some(x => x.side === 'h') || (!P.length && !(e.p.count && e.p.count.kind === 'neut')), fr = !!e.friendlyOnly && P.length > 0, n = Math.max(P.filter(x => fr || x.side !== 'f').length + (e.p.extra || 0), e.p.count ? e.p.count.n : 0);
+  return {t: `${n ? `${n} ` : ''}${fr ? 'friendly' : ho ? 'hostile' : 'neutral'}`, c: fr ? 'fr' : ho ? 'ho' : 'ne', ship: e.p.ships[0] ? e.p.ships[0].name : ''};
+}
+function itTickPaint(){ const b = document.querySelector('#intelPanel .it-tk'); if(!b) return; const h = itTickHtml(); if(b._h !== h){ b._h = h; b.innerHTML = itTickHtml(); } }
+// open or shut; where Near You or Filters and a 480 px Feed don't fit side by side they take turns
+function itFeedTurn(){ const t = document.querySelector('#intelPanel .it-top'); return !!t && t.classList.contains('tt'); }
+function itFeedOpen(open){
+  open = !!open; if(it.set.feedOpen !== open){ it.set.feedOpen = open; itWriteSet(); }
+  if(open && itFeedTurn()){ if(itNearShown()) itNearToggle(false); if(itMapFbShown()) itMapFbarOpen(false); }
+  const c = document.querySelector('#intelPanel .it-feedcol'); if(!c) return;
+  c.classList.toggle('op', open); const b = c.querySelector('.it-tk'); b.setAttribute('aria-expanded', String(open)); itTickPaint(); itFeedPlace();
+  if(open){ const el = document.getElementById('intelPanel'); itSysWidths(el); const x = el.querySelector('.itx'); if(x) itExFill(x); }   // measured only once it shows
+  it.lastHtml = null;
+}
+// where it starts (right of Filters or Near You while one is open) and its height; the match count and the note stand above it
+function itFeedPlace(){
+  const box = itm.box, top = document.querySelector('#intelPanel .it-top'), c = top && top.querySelector('.it-feedcol'); if(!box || !c || !box.clientWidth) return;
+  const ph = itMapPhone(), W = box.clientWidth, tt = W - (ph ? 60 : 372) - 8 < 480, set = (k, v) => { if(top.style.getPropertyValue(k) !== v) top.style.setProperty(k, v); };
+  if(top.classList.contains('tt') !== tt){ top.classList.toggle('tt', tt); if(tt && it.set.feedOpen && (itNearShown() || itMapFbShown())){ itFeedOpen(false); return; } }
+  const bx = box.getBoundingClientRect(), o = tt ? null : itMapFbShown() ? box.querySelector('.it-map-fbtns') : itNearShown() ? document.getElementById('itNearCol') : null, r = o && o.getBoundingClientRect();
+  set('--it-fl', `${r && r.width ? Math.round(r.right - bx.left + 8) : ph ? 60 : 46}px`); set('--it-fh', `${itFeedH()}px`);
+  const rz = c.querySelector('.it-rz'); if(rz) rz.hidden = !it.set.feedOpen || !it.set.feedH;
+  mapTopPlace();
+}
+function itFeedCover(){ const c = document.querySelector('#intelPanel .it-feedcol.op'); return c && c.offsetHeight ? c.offsetHeight + 8 : 0; }   // the map's foot under the open drawer
+// pressed: open or shut; dragged: its height (never moving the map); the arrow keys on it do the same
+function itFeedBind(el){
+  let d = null;
+  el.addEventListener('pointerdown', (e) => { const b = e.target.closest('.it-tk'); if(!b || e.button) return; const c = b.closest('.it-feedcol'); d = {y: e.clientY, h: it.set.feedOpen ? c.offsetHeight : 34, mv: false, id: e.pointerId}; try{ b.setPointerCapture(e.pointerId); }catch(x){ } });
+  el.addEventListener('pointermove', (e) => { if(!d || e.pointerId !== d.id) return; const y = d.y - e.clientY; if(!d.mv && Math.abs(y) < 5) return; d.mv = true; const h = d.h + y, open = h > 90; if(open) it.set.feedH = Math.max(IT_FEED_HMIN, Math.min(itm.H - 60, Math.round(h))); if(open !== !!it.set.feedOpen) itFeedOpen(open); else itFeedPlace(); });
+  const up = () => { if(!d) return; const mv = d.mv; d = null; if(mv){ itWriteSet(); itFeedDrag = true; setTimeout(() => { itFeedDrag = false; }, 0); itMapDraw(); } };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('click', (e) => {
+    if(e.target.closest('.it-tk')){ if(!itFeedDrag){ itFeedOpen(!it.set.feedOpen); itMapDraw(); } return; }
+    if(e.target.closest('.it-rz')){ it.set.feedH = null; itWriteSet(); itFeedPlace(); itMapDraw(); el.querySelector('.it-tk').focus({preventScroll: true}); }
+  });
+  el.addEventListener('keydown', (e) => { if(!e.target.closest('.it-tk') || !it.set.feedOpen || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return; e.preventDefault(); it.set.feedH = Math.max(IT_FEED_HMIN, Math.min(itm.H - 60, itFeedH() + (e.key === 'ArrowUp' ? 20 : -20))); itWriteSet(); itFeedPlace(); });
+}
+let itFeedDrag = false;
+// a redraw keeps what you are reading in place: new rows come in above it (the row at the list's top edge, by its own text key)
+function itFeedKeep(){ const B = document.querySelector('#intelPanel .it-fbody'); if(!B || B.scrollTop < 4) return null; const t = B.getBoundingClientRect().top; for(const r of B.querySelectorAll('#itFeedList > .it-fd')){ const q = r.getBoundingClientRect(); if(q.bottom > t) return {k: r.dataset.itFe, d: q.top - t, s: B.scrollTop}; } return {s: B.scrollTop}; }
+function itFeedBack(k){ const B = k && document.querySelector('#intelPanel .it-fbody'); if(!B) return; const r = k.k && B.querySelector(`[data-it-fe="${Number(k.k)}"]`); B.scrollTop = k.s; if(r) B.scrollTop += r.getBoundingClientRect().top - B.getBoundingClientRect().top - k.d; }
 // no system of yours to count from, with Intel on or off (113: in a wormhole too): the whole galaxy, nothing drawn for you. itm.noYou is what the map was last laid out for
 // (itMapRefresh); IT_OFF_CENTER only lays it out and must never read as you (itMapYou)
 const IT_OFF_CENTER = 30000142;
@@ -32405,8 +32544,8 @@ function itOffNeedHtml(k, need){
   if(need === 'loc' && itInJ()) return p(`${itNoSysJ()}, so there are no jumps to count.`) + p('It comes back by itself once you’re in k-space.');   // 113
   if(need === 'loc'){ const w = itNoSysWhy(); return p('Counts from your system, with Intel on or off.') + p(`${w.t.charAt(0).toUpperCase()}${w.t.slice(1)}.`) + (w.go ? itOffGoHtml('eve', 'Open the EVE settings') : ''); }
   const h = p(`${IT_OFF_WHAT[k]} That comes from Intel, which reads your intel channels’ chat logs.`);
-  if(!it.supported) return h + p(itIsBrave() ? 'Brave turns off the folder picker Intel needs: the note above the map says how to turn it on.' : 'Intel needs Chrome or Edge on a computer: this browser can’t read EVE’s chat log folder.');
-  if(it.other || it.lockWhy === 'away') return h + p('Intel is on in another tab.') + itOffGoHtml('move', 'Move Intel here');
+  if(!it.supported) return h + p(itIsBrave() ? 'Brave turns off the folder picker Intel needs: open brave://flags/#file-system-access-api, set it to Enabled, and restart Brave.' : 'Intel needs Chrome or Edge on a computer: this browser can’t read EVE’s chat log folder.');
+  if(it.other || it.lockWhy === 'away') return h + p('Intel is on in another tab.') + itOffGoHtml('move', 'Move Intel to this tab');
   return h + (itReady() ? itOffGoHtml('on', 'Turn Intel on') : p('Set it up in Intel’s settings (the gear): a chat logs folder and an intel channel.') + itOffGoHtml('setup', 'Set up Intel'));
 }
 function itOffGo(act){
@@ -32453,41 +32592,28 @@ function itRender(force){   // force: a press that changes what is open (the gea
   // v2026.11.01.4: a cheap look first: if none of what the card is drawn from changed since the last build and the ages aren't due,
   // nothing is built at all (building it to compare cost ~14 ms a tick); a change this key misses still shows at the next age refresh
   const qk = itQuickKey();
-  if(!force && !it.stale && qk === it.lastKey && it.drawNow && Date.now() - it.drawNow < itAgePeriod()){ itStatusPaint(el); return; }
+  if(!force && !it.stale && qk === it.lastKey && it.drawNow && Date.now() - it.drawNow < itAgePeriod()){ itStPaint(); return; }
   it.lastKey = qk;
   const make = () => {
   // v2026.11.01.1 (the owner): the gear, then the info button, as every other card ends its head. 143: the switch is the header's power key
-  const sw = `<span class="it-sw"><button type="button" class="it-gear${itOnHtml(itSetupDue(), 'due')}" data-it-act="gear" aria-label="${escapeHtml(itGearTitle())}" title="${escapeHtml(itGearTitle())}" aria-expanded="${it.pop ? 'true' : 'false'}">${IT_GEAR}</button>${infoBtnHtml('intel')}</span>`;
-  const setup = itOffCard();   // 110: the map first; the setup steps are in the settings (the gear)
+  const sw = `<button type="button" class="it-gear${itOnHtml(itSetupDue(), 'due')}" data-it-act="gear" aria-label="${escapeHtml(itGearTitle())}" title="${escapeHtml(itGearTitle())}" aria-expanded="${it.pop ? 'true' : 'false'}">${IT_GEAR}</button>${infoBtnHtml('intel')}`;
   itExMarkGone();   // v2026.11.07.7
-  let body = '';
-  if(setup){
-    body = `<div class="it-sub">Reads your intel channels’ chat logs as EVE writes them. Nothing leaves your browser except the names the page looks up on ESI. The power button at the top starts and stops it; closing the page stops it too. While it runs, a mark on your profile at the top shows from any tab: cyan when all is clear, an amber “N near” when a hostile is within your alert range, red “In system” in your own system.</div>${itNoFsHtml()}${itSetupLineHtml(false)}${itMapTopHtml()}${itExampleHtml()}`;
-  } else {
-    // v.98 (the owner): the Feed keeps the same time as Near You
-    body = `${it.on ? `<div class="it-sub" data-it-status></div>` : `<div class="it-sub">Stopped. The power button at the top starts it again.</div>`}
-      ${itNoSysWarnHtml()}
-      ${itMapTopHtml()}
-      <div class="it-feedcol"><div class="it-h"><h3>${escapeHtml(cardName('itfeed'))}</h3>${ctxHtml(`last ${it.set.forget} min, reports and kills`)}</div>${itFeedBarHtml()}<div id="itFeedList">${itFeedListHtml()}</div></div>${itExampleHtml()}`;
-  }
-  const pop = it.pop ? `<div class="it-pop" role="dialog" aria-label="Intel settings"><div class="it-h"><h3>Intel settings</h3><span class="sa-sp"></span><button type="button" class="x-close info-close" data-it-act="gear" aria-label="Close" title="Close (Esc)">×</button></div>${itSetupLineHtml(true)}${itPopErrHtml()}${itSettingsHtml(!itReady())}${itLogChatHtml()}</div>` : '';
-  return `<div class="card it-card"><div class="it-head"><h2>${escapeHtml(cardName('intel'))}</h2>${sw}</div>
-    <div id="itNotes">${itNotesHtml()}</div>
-    ${body}${pop}</div>`;
+  const pop = it.pop ? `<div class="it-pop" role="dialog" aria-label="Intel settings"><div class="it-h"><h3>Intel settings</h3><span class="sa-sp"></span><button type="button" class="x-close info-close" data-it-act="gear" aria-label="Close" title="Close (Esc)">×</button></div>${itSetupLineHtml()}${itPopErrHtml()}${itSettingsHtml(!itReady())}${itLogChatHtml()}</div>` : '';
+  return `<div class="it-card">${itMapTopHtml()}<div class="it-head">${sw}</div>${pop}</div>`;
   };
   // v2026.11.01.4: redrawn only when what it shows changed. The card is built against the clock of the last draw: the same text means
   // nothing new, so nothing is redrawn or measured (it was rebuilt and measured every 2 s, ~42 ms each); when the age timer is due or
   // something changed, it's built again against the clock now
   const now = Date.now(), due = force || it.stale || !it.drawNow || now - it.drawNow >= itAgePeriod();
   let html = itBuildAt(due ? now : it.drawNow, make);
-  if(!due && html === it.lastHtml){ itStatusPaint(el); return; }
+  if(!due && html === it.lastHtml){ itStPaint(); return; }
   if(!due){ html = itBuildAt(now, make); }
   it.drawNow = now; it.stale = false;
-  if(html === it.lastHtml && el.firstElementChild){ itStatusPaint(el); return; }
+  if(html === it.lastHtml && el.firstElementChild){ itStPaint(); return; }
   it.lastHtml = html;
   // v2026.11.01.3: a redraw (the lists, as lines and kills arrive) keeps the focus on the head's control that had it (the gear after its
   // panel closed, the switch, the info button), instead of dropping it to the page
-  const hf = act && el.contains(act) && act.closest('.it-head') ? (act.matches('.it-gear') ? '.it-head .it-gear' : act.matches('summary.info-btn') ? '.it-head summary.info-btn' : act.id ? `#${act.id}` : null) : null;
+  const hf = act && el.contains(act) && act.closest('.it-feedcol') && act.matches('.it-tk, .it-rz') ? '.it-tk' : act && el.contains(act) && act.closest('.it-head') ? (act.matches('.it-gear') ? '.it-head .it-gear' : act.matches('summary.info-btn') ? '.it-head summary.info-btn' : act.id ? `#${act.id}` : null) : null;
   const mf = act && itm.el && itm.el.contains(act) ? act : null;   // v2026.11.02.4: the map's own controls keep the focus across a redraw
   // v2026.11.07.1 (build queue 010, LESSON #119): Near You's list keeps where it was scrolled to, and a focused control in a list (a row's
   // toggle, a name, a ship, a chip) keeps the focus
@@ -32499,16 +32625,18 @@ function itRender(force){   // force: a press that changes what is open (the gea
   // 047, the owner's hand test: the page crept up at every feed refresh: with the map's box out of the
   // page for a moment, the browser's scroll anchoring moved the page 15 px a redraw. The map stays where it was on screen (else the page's
   // scroll stays)
+  const fk0 = itFeedKeep();
   const y0 = typeof window !== 'undefined' ? window.scrollY : 0, a0 = itm.el && itm.el.isConnected ? itm.el.getBoundingClientRect().top : null;
   itAnchorOff();
   el.innerHTML = html;
   const nl1 = el.querySelector('#itNearList'); if(nl1 && nTop) nl1.scrollTop = nTop;
   const pp1 = pTop ? el.querySelector('.it-pop') : null; if(pp1) pp1.scrollTop = pTop;
+  itFeedBack(fk0);
   if(lf){ const f = el.querySelector(lf); if(f) f.focus({preventScroll: true}); }
   itMapMount(el); rsPaint(el);
   if(whTop && pn0 && pn0.el.isConnected) pn0.el.scrollTop = whTop;
   itExMount(el);   // v2026.11.07.7
-  itStatusPaint(el, true);
+  itStPaint();
   if(hf){ const f = el.querySelector(hf); if(f) f.focus({preventScroll: true}); }
   if(mf && mf.isConnected) mf.focus({preventScroll: true});
   itAfterDraw(el);
@@ -32544,12 +32672,6 @@ function itQuickKey(){   // loaded (110): the amber gear and the setup line wait
     sz(it.rawOpen), sz(it.nearOpen), it.shape ? it.shape.id : 0, JSON.stringify(it.set), itGlKey(), itR2Stopped(), itInJ() ? whS.last : 0, it.sndRev || 0, itFeedDown() ? itR2EverRead + 1 : 0, itFeedWhy()].join('|');   // v2026.11.06.6: the Feed note's reason   // v2026.11.06.1   // v2026.11.01.8: your sound files
 }
 function itBuildAt(now, make){ itFrozenNow = now; try{ return make(); }finally{ itFrozenNow = null; } }
-// the status line ("last line 2 min ago · last kill read 3 s ago") is kept out of that comparison and written on its own, when its text changes
-function itStatusPaint(el, fresh){
-  const s = el.querySelector('[data-it-status]'); if(!s) return;
-  const h = itStatusLine();
-  if(fresh || s._h !== h){ s.innerHTML = h; s._h = h; }
-}
 function itShown(){
   if(typeof document === 'undefined' || !document.getElementById) return true;
   if(document.hidden) return false;
@@ -32620,7 +32742,7 @@ function itHeaderSync(){
   }
   // the profile's Intel tab and the tabs' words, while the panel is open (each written only when it changed)
   if(profileIsOpen()){ const k = `${s}|${w.t}|${sum.h}|${sum.sys}|${sum.j}|${sum.in}|${it.other}|${it.perm}`; if(k !== pf.pane){ pf.pane = k; pfRenderPanel(); renderIntelPane(); } }
-  itSwSync();
+  itSwSync(); itBarPaint(); itStPaint();
   itLockState(s, sum);   // v2026.11.08.3 (026): the other tabs see this mark (posted only when it changed)
 }
 function itToggle(on){ return Promise.resolve(on ? itStart() : itStop()).then(itSwSync, itSwSync); }
@@ -32732,7 +32854,7 @@ function itMapReach(){ return Math.max(itNearReach(), Math.min(IT_MAP_MAX, it.se
 // changes or the bar is hovered or focused, then faded (one timeout per change, CSS opacity; LESSON #120: no redraw); on a phone one
 // 44 px button showing the filter's icon opens the row, and picking one, Escape or a press outside closes it (the owner)
 function itMapFbarHtml(){
-  return `<div class="it-map-fb"><div class="it-map-fn" aria-hidden="true"></div><button type="button" class="it-map-fcur" aria-expanded="false" aria-haspopup="true"></button>`
+  return `<div class="it-map-fb"><div class="it-map-fn" aria-hidden="true"></div>`
     + `<div class="it-map-fbtns" role="toolbar" aria-label="Map filters">${itMapFbtnsHtml()}</div></div>`;
 }
 // 058: a thin line between the groups (colour, only, view). Build queue 065 (L6, 058's bug, the filter column on a phone was a jumble; the
@@ -32748,6 +32870,7 @@ function itMapFiltHtml(f){ return IT_MAP_PANEL_BTN[f.k] ? `<span class="it-map-f
 // the column's items (a filter, or a filter with its settings button, and the lines between groups): what its rows are counted from, not the wrappers
 function itMapFbN(bs){ return bs.querySelectorAll('.it-map-fg > *, .it-map-fsep').length; }
 function itMapFbtnHtml(f){ return `<button type="button" data-im-f="${escapeHtml(f.k)}" title="${escapeHtml(f.name)}: ${escapeHtml(itMapFNote(f))}" aria-label="${escapeHtml(f.name)}" aria-pressed="false">${itMapIconHtml(f.k)}</button>`; }
+function itMapIconHtml(k){ return (IT_MAP_FILTERS.find(f => f.k === k) || IT_MAP_FILTERS[0]).icon; }
 function itMapPanelBtnHtml(k){ return IT_MAP_PANEL_BTN[k](); }
 // build queue 040, moved beside its filter in 052: the filters with a panel and their panel buttons (Sov upgrades adds its own, 053)
 // 058: Security range's and Within N jumps' settings panels (itMp)
@@ -32767,9 +32890,9 @@ const IT_MP_KEYS = ['secr', 'near', 'sovh', 'killh', 'regpick', 'hub', 'act'];  
 // build queue 053 (the owner at its review): the filter panel that is open, one at a time (the Wormholes list or Sov
 // upgrades): its filter, its element, the room it needs beside Near You and the width it takes
 function itMapPanel(){
-  if(itWhListShown()) return {k: 'wh', el: itWhL.el, min: IT_MAP_PANEL_MIN, w: 400, room: 260};
-  if(typeof sovShown === 'function' && sovShown()) return {k: 'sov', el: sovP.el, min: SOV_PANEL_MIN, w: SOV_PANEL_W, room: 420};   // room: the height kept below its top (the Sov panel is taller)
-  if(itMpShown()) return {k: itMp.k, el: itMp.el, need: itMp.need, min: IT_MAP_PANEL_MIN, w: itMp.need ? 290 : 320, room: itMp.k === 'regpick' ? Math.min(420, Math.max(240, itm.H - 60)) : 240};   // 058: Security range or Within N jumps   // 065: Region pick's list is taller
+  if(itWhListShown()) return {k: 'wh', el: itWhL.el, w: 400, room: 260};
+  if(typeof sovShown === 'function' && sovShown()) return {k: 'sov', el: sovP.el, w: SOV_PANEL_W, room: 420};   // room: the height kept below its top (the Sov panel is taller)
+  if(itMpShown()) return {k: itMp.k, el: itMp.el, need: itMp.need, w: itMp.need ? 290 : 320, room: itMp.k === 'regpick' ? Math.min(420, Math.max(240, itm.H - 60)) : 240};   // 058: Security range or Within N jumps   // 065: Region pick's list is taller
   return null;
 }
 function itMapPanelClose(back){ itWhListOpen(false, back); sovOpen(false, back); itMpOpen('', back); }
@@ -32778,7 +32901,15 @@ function itMapPanelClose(back){ itWhListOpen(false, back); sovOpen(false, back);
 // range; pressed, its list opens beside the rail inside the map, every control staying where it is (remembered: nearShown).
 // A view, not a dialog: no close button, no Escape; the button shuts it.
 const IT_FEED_ICON = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="12.2" width="3.2" height="3.2" rx=".6" fill="currentColor" stroke="none"/><path d="M2.8 8.6a6.6 6.6 0 016.6 6.6M2.8 4.6a10.6 10.6 0 0110.6 10.6M2.8 .9a14.3 14.3 0 0114.3 14.3"/></svg>';
-function itMapRailHtml(){ return `<div class="it-map-rail" role="toolbar" aria-label="Map panels"><button type="button" data-it-ny aria-controls="itNearCol" aria-pressed="false">${IT_FEED_ICON}<span class="it-ny-badge" aria-hidden="true"></span></button></div>`; }
+const IT_RADAR_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="2.6"/><path d="M8 8l4.4-4.4"/></svg>';
+const IT_FUNNEL_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h12L9.5 8.5V13l-3-1.5v-3z"/></svg>';
+const IT_LEG_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="3" cy="4" r="1.4"/><circle cx="3" cy="8" r="1.4"/><circle cx="3" cy="12" r="1.4"/><path d="M7 4h7M7 8h7M7 12h7"/></svg>';
+// 143: the rail down the map's left, as on Wormholes: Favorites, Filters (the column behind one button: "on the fence", the owner; always shown is .it-map-fb's one
+// :not(.open) rule), Near You
+function itMapRailHtml(){ return `<div class="it-map-rail" role="toolbar" aria-label="Map panels">${fvOpenHtml('it')}<button type="button" class="it-map-fcur" aria-pressed="false"></button><button type="button" data-it-ny aria-controls="itNearCol" aria-pressed="false">${IT_RADAR_ICON}<span class="it-ny-badge" aria-hidden="true"></span></button></div>`; }
+function legBtnHtml(){ return `<button type="button" class="it-lgb" data-it-lg aria-expanded="false" aria-label="Legend" title="Legend">${IT_LEG_ICON}</button>`; }
+function legToggle(b){ const l = b.parentNode.querySelector('.it-map-leg'), open = !l.classList.contains('on'); l.classList.toggle('on', open); b.setAttribute('aria-expanded', String(open)); }   // the legend, behind its button on both maps
+function mtArrowHtml(d, t){ return `<button type="button" data-it-mts="${Number(d)}" title="${escapeHtml(t)}" aria-label="${escapeHtml(t)}"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${escapeHtml(d < 0 ? 'M10 3L5 8l5 5' : 'M6 3l5 5-5 5')}"/></svg></button>`; }
 function itMapPhone(){ return typeof matchMedia === 'function' && matchMedia('(max-width: 599px)').matches; }
 function itNearShown(){ return !!it.set.nearShown && !itOffCard() && !itInJ(); }   // 110: with Intel off there's no list to show; the saved pick stays
 function itNearBtnPaint(){   // written only when the count, the amber or the words change
@@ -32793,18 +32924,12 @@ function itNearBtnPaint(){   // written only when the count, the amber or the wo
   if(b.getAttribute('aria-pressed') !== String(on)) b.setAttribute('aria-pressed', String(on));
 }
 // the owner at the 052 review: Near You and a filter's panel side by side only when both fit; otherwise they take turns, as on a phone
-const IT_MAP_PANEL_MIN = 300;
-function itMapRoomForBoth(min = IT_MAP_PANEL_MIN){   // 053: the Sov panel asks for SOV_PANEL_MIN (the owner)
-  if(!itm.box || itMapPhone()) return false;
-  const bs = itm.box.querySelector('.it-map-fbtns'); if(!bs || !bs.offsetParent) return false;
-  const bx = itm.box.getBoundingClientRect(), L = bs.getBoundingClientRect().right - bx.left + 6 + 32 + 8, R = itm.box.clientWidth - 44 - 320 - 8;
-  return R - L >= min;
-}
 function itNearToggle(open){
   open = !!open;
   if(it.set.nearShown !== open){ it.set.nearShown = open; itWriteSet(); }
   const top = document.querySelector('#intelPanel .it-top'); if(top && top.classList.contains('ny-open') !== open) top.classList.toggle('ny-open', open);
-  if(open){ if(itMapPhone()) itMapFbarOpen(false); const pn = itMapPanel(); if(pn && !itMapRoomForBoth(pn.min)) itMapPanelClose(false); }
+  if(open){ itMapFbarOpen(false); itMapPanelClose(false); if(itFeedTurn() && it.set.feedOpen) itFeedOpen(false); }   // 143: one at a time down the left; the Feed too where there's no room beside it
+  itFeedPlace();
   itNearBtnPaint(); if(itm.box){ itm.ctlKey = null; itMapCtlPlace(); itMapYouArrow(); if(itPtLive()) itPtPaint(); }
   if(open){ const el = document.getElementById('intelPanel'); if(el){ itSysWidths(el); itNearFit(el); itNearCap(el); } itNearMoreSoon(); }   // measured only once it shows
 }
@@ -32815,17 +32940,14 @@ function itNearToggle(open){
 // its CSS makes)
 function itMapCtlPlace(){
   if(!itm.box || !itm.el || !itm.el.isConnected || itm.box.clientWidth <= 0 || itm.cv.parentNode !== itm.box) return;
-  const box = itm.box, fb = box.querySelector('.it-map-fb'), bs = fb && fb.querySelector('.it-map-fbtns'), fc = fb && fb.querySelector('.it-map-fcur'), fn = fb && fb.querySelector('.it-map-fn'); if(!bs) return;
-  const phone = itMapPhone(), pn = itMapPanel(), wl = !!pn, key = [box.clientWidth, itm.H, phone, itNearShown(), itMapStKey(), fb.classList.contains('open'), pn ? pn.k + (pn.need || '') : ''].join('|');   // 058: the stack
+  const box = itm.box, fb = box.querySelector('.it-map-fb'), bs = fb && fb.querySelector('.it-map-fbtns'), fc = box.querySelector('.it-map-fcur'), fn = fb && fb.querySelector('.it-map-fn'); if(!bs) return;
+  const phone = itMapPhone(), pn = itMapPanel(), wl = !!pn, key = [box.clientWidth, itm.H, phone, itNearShown(), itMapStKey(), fb.classList.contains('open'), pn ? pn.k + (pn.need || '') : '', itMapFnKey()].join('|');   // 058: the stack
   if(key === itm.ctlKey) return; itm.ctlKey = key;
-  if(box.classList.contains('pop') !== wl) box.classList.toggle('pop', wl);
+  if(box.classList.contains('pop') !== wl){ box.classList.toggle('pop', wl); itMapFnTitles(fb); }
   itMapFlSet(bs, itm.H, fb.offsetTop, phone);   // 065: the items, not the group wrappers; a phone's two columns
-  if(wl && itNearShown() && !itMapRoomForBoth(pn.min)) itNearToggle(false);   // the window got narrower with both open: the panel stays, Near You shuts
-  const bx = box.getBoundingClientRect(), rail = box.querySelector('.it-map-rail'), ny = itNearShown() && document.getElementById('itNearCol');
-  const stop = (ny && ny.offsetParent ? ny.getBoundingClientRect().left : rail ? rail.getBoundingClientRect().left : bx.right) - bx.left;   // Near You's list, else the rail
-  const shut = !bs.offsetParent, sr = (shut ? fc : bs).getBoundingClientRect(), fr = fb.getBoundingClientRect();
+  const bx = box.getBoundingClientRect(), stop = bx.width, shut = !bs.offsetParent, sr = (shut ? fc : bs).getBoundingClientRect(), fr = fb.getBoundingClientRect();
   if(fn){
-    const at = itMapPaths() ? 'paths' : itMapEf().colour || 'sec', cur = shut ? fc : [...bs.querySelectorAll('[data-im-f]')].find(x => x.dataset.imF === at), cr = cur && cur.getBoundingClientRect();   // 058: beside the colour that is on (no colour: Security's place)
+    const at = itMapFnKey(), cur = at && !shut ? [...bs.querySelectorAll('[data-im-f]')].find(x => x.dataset.imF === at) : null, cr = cur && cur.getBoundingClientRect();   // 143: level with the filter it names
     const x = sr.right - fr.left + 6 + (phone || shut ? 0 : 32 + 6), maxW = Math.min(340, stop - 8 - (fr.left - bx.left) - x);
     let css, under = false;
     if(!cr || !cr.width) css = 'display:none;';
@@ -32838,8 +32960,8 @@ function itMapCtlPlace(){
     const el = pn.el;
     if(phone) el.style.cssText = '';
     else {
-      const f = bs.querySelector(`[data-im-f="${escapeHtml(pn.k)}"]`), fy = f && f.offsetParent ? f.getBoundingClientRect().top - bx.top : 48;
-      const w0 = Math.round(sr.right - bx.left + 6 + 32 + 8), w = Math.round(Math.max(200, Math.min(pn.w, stop - 8 - w0))), L = pn.k === 'ny' ? Math.round(stop - 8 - w) : w0,   // 110: Near You's: left of its button
+      const f = pn.k === 'ny' ? box.querySelector('[data-it-ny]') : bs.querySelector(`[data-im-f="${escapeHtml(pn.k)}"]`), fy = f && f.offsetParent ? f.getBoundingClientRect().top - bx.top : 48;
+      const w0 = pn.k === 'ny' || shut ? 44 : Math.round(sr.right - bx.left + 6 + 32 + 8), w = Math.round(Math.max(200, Math.min(pn.w, stop - 8 - w0))), L = w0,
          top = Math.round(Math.max(8, Math.min(itm.H - 8 - pn.room, fy - 4)));
       el.style.cssText = `left:${L}px; top:${top}px; width:${w}px; max-height:${Math.max(160, itm.H - 8 - top)}px;`;
     }
@@ -32848,45 +32970,57 @@ function itMapCtlPlace(){
 // the owner at the 052 review: ⌖, your first view, a jump, a search pick, a Wormholes-list pick and ⤢ use the part of the map no open
 // panel covers (Near You's list on the right, a filter's panel on the left); the whole width when that part is narrower than 96 px (a phone with Near You open)
 function itMapFree(){
-  const W = itm.W; let a = 0, b = W;
+  const W = itm.W; let a = 0;
   if(!itm.box || !itm.cv || itm.cv.parentNode !== itm.box || !itm.box.isConnected) return [0, W];
-  const bx = itm.box.getBoundingClientRect(), ny = itNearShown() && document.getElementById('itNearCol');
-  if(ny && ny.offsetParent){ const r = ny.getBoundingClientRect(); if(r.width > 0) b = Math.min(b, r.left - bx.left - 4); }
-  const pn = itMapPanel(); if(pn && !pn.need){ const r = pn.el.getBoundingClientRect(); if(r.width > 0) a = Math.max(a, r.right - bx.left + 4); }   // 053: whichever filter panel is open
-  return b - a >= 96 ? [a, b] : [0, W];
+  const bx = itm.box.getBoundingClientRect(), ny = itNearShown() && document.getElementById('itNearCol'), pn = itMapPanel();
+  for(const e of [ny, pn && !pn.need ? pn.el : null]){ const r = e && e.offsetParent ? e.getBoundingClientRect() : null; if(r && r.width > 0) a = Math.max(a, r.right - bx.left + 4); }   // 143: both on the left
+  return W - a >= 96 ? [a, W] : [0, W];
 }
+function itMapMidY(){ const v = itm.H - itFeedCover(); return v >= 160 ? v / 2 : itm.H / 2; }   // 143: of the part above the open Feed; the whole map when under 160 px is left
 function itMapFreeX(){ const [a, b] = itMapFree(); return (a + b) / 2; }
-function itMapIconHtml(k){ return (IT_MAP_FILTERS.find(f => f.k === k) || IT_MAP_FILTERS[0]).icon; }
 // 058: pressed: the colour that is on, Paths to you while it shows, each Only filter that is on. The name line names the colour (or the view);
 // the phone's folded button shows the colour's icon and a neutral count of the Only filters that are on (rule A: never amber)
 // build queue 041: a filter's note; Jumps from you says so while your jump bridges are counted
 // 057 (the owner's hand test): Within N's hover said "stargate jumps" while your bridges counted (041 told only Jumps)
 function itMapFNote(f){ if(!itBridgeOn()) return f.note; return f.k === 'jumps' ? 'colour: jumps from your system, your jump bridges counted; zoomed in, the number' : f.k === 'near' ? 'only: systems within N jumps of you (jump bridges you can use counted), or N light years where a jump drive can land' : f.note; }   // 067: the build review
-function itMapFnameHtml(f){ return f ? `<b>${escapeHtml(f.name)}</b> <span>${escapeHtml(itMapFNote(f))}</span>` : '<b>No colour</b> <span>press a colour to colour the systems again</span>'; }
+function itMapFnameHtml(f){ if(!f) return ''; const need = itOffNeed(f.k); return `<b>${escapeHtml(f.name)}</b> <span>${escapeHtml(need ? itOffNeedTitle(f.k, need).slice(f.name.length + 2) : itMapFNote(f))}</span>`; }   // 110: a greyed one: what it needs
 // marks the filter column from a stack (the map's, itMapEf); 110: what needs Intel or your system greyed
 function itMapFbarMark(fb, s){
   const paths = s.view === 'paths', k0 = paths ? 'paths' : s.colour, f = IT_MAP_FILTERS.find(x => x.k === k0), n = IT_MAP_ONLY.filter(k => s.only[k]).length;
-  const fn = fb.querySelector('.it-map-fn'), fh = itMapFnameHtml(f);
-  if(fn.innerHTML !== fh) fn.innerHTML = itMapFnameHtml(f);
+  itMapFnPaint(fb);
   for(const b of fb.querySelectorAll('[data-im-f]')){ const k = b.dataset.imF, need = itOffNeed(k), bf = IT_MAP_FILTERS.find(x => x.k === k); itOffPaint(b, need, need ? itOffNeedTitle(k, need) : `${bf.name}: ${itMapFNote(bf)}`); const on = k === 'paths' ? paths : IT_MAP_COLOURS.includes(k) ? k === s.colour && !paths : !!s.only[k]; if(b.getAttribute('aria-pressed') !== String(on)) b.setAttribute('aria-pressed', String(on)); }
-  const cur = fb.querySelector('.it-map-fcur'), nm = f ? f.name : 'no colour', lab = `Map filters: ${nm}${n ? `, ${n} Only filter${n > 1 ? 's' : ''} on` : ''}`;
-  cur.innerHTML = itMapIconHtml(f ? f.k : 'sec') + (n ? `<span class="it-map-fbd" aria-hidden="true">${Number(n)}</span>` : ''); cur.title = lab; cur.setAttribute('aria-label', lab);
+  const cur = itm.el.querySelector('.it-map-fcur'), nm = f ? f.name : 'no colour', lab = `Map filters: ${nm}${n ? `, ${n} Only filter${n > 1 ? 's' : ''} on` : ''}`;
+  cur.innerHTML = IT_FUNNEL_ICON + (n ? `<span class="it-map-fbd" aria-hidden="true">${Number(n)}</span>` : ''); cur.title = lab; cur.setAttribute('aria-label', lab);
+}
+// 143 (R8, the owner): the name line follows the filter under the pointer or the keyboard's focus; after a press, the one just pressed for a moment. No tooltip says it a
+// second time meanwhile; screen readers keep the words (aria-description)
+function itMapFnKey(){ return itm.fnH || itm.fnP || ''; }
+function itMapFnPaint(fb){
+  const fn = fb.querySelector('.it-map-fn'), k = itMapFnKey(), f = IT_MAP_FILTERS.find(x => x.k === k), h = itMapFnameHtml(f);
+  if(fn._h !== h){ fn._h = h; fn.innerHTML = itMapFnameHtml(f); }
+  if(fb.classList.contains('named') !== !!f) fb.classList.toggle('named', !!f);
+}
+function itMapFnTitles(fb){ const pop = itm.box.classList.contains('pop'); for(const b of fb.querySelectorAll('[data-im-f], .it-map-pb')){ if(b.title){ b.setAttribute('aria-description', b.title); if(!pop) b.removeAttribute('title'); } else if(pop && b.getAttribute('aria-description')) b.title = b.getAttribute('aria-description'); } }
+function itMapFnBind(el){
+  const key = (t) => { const w = t && t.closest && t.closest('.it-map-fb [data-im-f], .it-map-fb .it-map-fw'), b = w && (w.matches('[data-im-f]') ? w : w.querySelector('[data-im-f]')); return b ? b.dataset.imF : ''; };
+  const set = (k) => { if((itm.fnH || '') === k) return; itm.fnH = k; if(k) itm.fnP = ''; const fb = el.querySelector('.it-map-fb'); itMapFnPaint(fb); itMapCtlPlace(); };
+  el.addEventListener('pointerover', (e) => { if(e.pointerType !== 'touch') set(key(e.target)); }); el.addEventListener('pointerleave', () => set(''));
+  el.addEventListener('focusin', (e) => set(e.target.matches(':focus-visible') ? key(e.target) : itm.fnH || '')); el.addEventListener('focusout', (e) => { if(!key(e.relatedTarget)) set(''); });
 }
 function itMapFbarPaint(changed){
   const fb = itm.el && itm.el.querySelector('.it-map-fb'); if(!fb) return;
-  itMapFbarMark(fb, itMapEf());
-  if(changed){ fb.classList.add('named'); clearTimeout(itm.fnT); itm.fnT = setTimeout(() => fb.classList.remove('named'), IT_MAP_NAME_MS); }
+  itMapFbarMark(fb, itMapEf()); itMapFnTitles(fb);
+  if(changed){ itm.fnP = String(changed); itMapFnPaint(fb); clearTimeout(itm.fnT); itm.fnT = setTimeout(() => { itm.fnP = ''; itMapFnPaint(fb); itMapCtlPlace(); }, IT_MAP_NAME_MS); }
   itMapCtlPlace();   // 052: the name line beside the filter that is on
 }
-function itMapFbarOpen(open){
-  const fb = itm.el && itm.el.querySelector('.it-map-fb'); if(!fb) return;
-  fb.classList.toggle('open', open); fb.querySelector('.it-map-fcur').setAttribute('aria-expanded', String(open));
-  if(open && itNearShown()) itNearToggle(false);   // 052: a phone: the filter column and Near You take turns
-  if(itm.box) itm.box.classList.toggle('fb-open', open);   // 045: the wormholes chip steps aside while the phone's row is open
+function itMapFbShown(){ return !!(itm.el && itm.el.querySelector('.it-map-fb.open')); }
+function itMapFbarOpen(open){   // 143: at every width behind the rail's Filters button; a phone shuts it on a press outside
+  const fb = itm.el && itm.el.querySelector('.it-map-fb'); if(!fb || fb.classList.contains('open') === !!open) return;
+  fb.classList.toggle('open', open); const fc = itm.el.querySelector('.it-map-fcur'); fc.setAttribute('aria-pressed', String(!!open));
+  if(open){ if(itNearShown()) itNearToggle(false); if(itFeedTurn() && it.set.feedOpen) itFeedOpen(false); } else itMapPanelClose(false);
   if(itm.fbOut){ document.removeEventListener('pointerdown', itm.fbOut, true); itm.fbOut = null; }
-  if(open){ itm.fbOut = (e) => { if(!fb.contains(e.target)) itMapFbarOpen(false); }; document.addEventListener('pointerdown', itm.fbOut, true);
-    const b = fb.querySelector('[aria-pressed="true"]'); if(b) b.focus(); }
-  itMapCtlPlace();
+  if(open && itMapPhone()){ itm.fbOut = (e) => { if(!fb.contains(e.target) && !fc.contains(e.target)) itMapFbarOpen(false); }; document.addEventListener('pointerdown', itm.fbOut, true); }
+  itm.ctlKey = null; itMapCtlPlace(); itFeedPlace(); if(itPtLive()) itPtPaint();
 }
 // 058: a colour turns on (the one that is on, pressed again: no colour; leaving Paths to you keeps the colour and the stack); Paths to you shows
 // or goes; an Only filter turns on or off. Switched on the first time, Security range and Within N jumps open their settings, and Sov
@@ -32907,7 +33041,7 @@ function itMapFilterSet(k){
     else if(k === 'regpick' && !s.regions.length) open = 'regpick';   // 065: as Sov upgrades with nothing picked
   }
   itMapStackSave(); itm.mtStep = -1;   // the chip counts from the nearest again (045's did on choosing Wormholes)
-  itMapFbarPaint(true); itMapLegend(); itMpPaint(); if(sovShown()) sovPaint(true);
+  itMapFbarPaint(k); itMapLegend(); itMpPaint(); if(sovShown()) sovPaint(true);
   if(itm.P && itm.home >= 0){ itMapDraw(); if(itm.rep && itm.D) itm.key = itMapKey(); }   // 040: the key follows the filters (what the wormholes show depends on them)
   if(open && live){ if(open.startsWith('sov')) sovOpen(true, false, open === 'sov-paste' ? 'paste' : ''); else itMpOpen(open); }
   if(f.g === 'colour' || k === 'hub' || k === 'act') itMapLvAsk();   // 065: a live colour's data, if it isn't held yet   // 068: Sov hubs' fights and windows   // 069: Activity's kind
@@ -33016,9 +33150,9 @@ function itMpOpen(k, back = true, need = ''){
   // do (057 shows the button on hover either way); opening them doesn't turn the filter on
   if(!itm.box || (!need && !IT_MP_KEYS.includes(k))) return;
   if(itMpShown()) itMpOpen('', false);
-  if(itm.el.querySelector('.it-map-fb.open')) itMapFbarOpen(false);
+  if(itMapPhone() && itMapFbShown()) itMapFbarOpen(false);
   itWhListOpen(false, false); sovOpen(false, false);   // one filter panel at a time
-  if(itNearShown() && !itMapRoomForBoth(IT_MAP_PANEL_MIN)) itNearToggle(false);
+  if(itNearShown()) itNearToggle(false);
   if(!itMp.el) itMpMake();
   if(itMp.el.parentNode !== itm.box) itm.box.appendChild(itMp.el);
   const name = itOffName(k);
@@ -33067,34 +33201,32 @@ function itJbBtnPaint(){
 }
 // 143: both maps end above the footer, so their tabs never scroll; 400 px at least (the owner). top: where the map starts on the page
 function mapHeight(top){ const f = document.getElementById('siteFoot'); return Math.max(400, Math.floor(innerHeight - top - 12 - (f ? f.getBoundingClientRect().height : 0))); }
-function itMapRowHtml(){ return '<div class="it-map-row"><span class="it-map-rs"></span><span class="it-map-help wide">drag to move · wheel to zoom</span><span class="it-map-help phone">two fingers move and zoom the map; one finger scrolls the page</span></div>'; }
 // 055: the live map's height (052: full width and taller), and the filter column's rows for a map that tall (a second column when it's too
 // short)
-function itMapH(w, phone){ return Math.round(phone ? Math.min(600, Math.max(440, w * 1.45)) : Math.min(720, Math.max(520, w * 0.5))); }
-function itMapFlRows(H, top, phone, n){ return Math.min(n, Math.max(3, Math.floor((H - 8 - top - 8) / (phone ? 46 : 34)))); }   // LESSON #184: a filter added here is counted at every common window size (a 661 px map holds 17 rows)
+function itMapH(){ return mapHeight(Math.round(itm.box.getBoundingClientRect().top + scrollY)); }   // 143
+function itMapFlRows(H, top, phone, n, seps = 0){ const room = H - 8 - top - 8, r = phone ? 46 : 34; return (n - seps) * r + seps * 11 <= room ? n : Math.min(n, Math.max(3, Math.floor(room / r))); }   // LESSON #184: a filter added here is counted at every common window size; 143: the lines between the groups at their own height
 // 065: the column's rows, written only when they change: a wide map one grid down the left (a second column when too short); a phone by group,
 // Only's rows (--it-flr) and Colour's above View (--it-flc), 44 px each, so a group taller than the map's room wraps into another column
 function itMapFlSet(bs, H, top, phone){
   const set = (k, v) => { v = String(v); if(bs.style.getPropertyValue(k) !== v) bs.style.setProperty(k, v); };
-  if(!phone){ set('--it-flr', itMapFlRows(H, top, false, itMapFbN(bs))); return; }
+  if(!phone){ set('--it-flr', itMapFlRows(H, top, false, itMapFbN(bs), bs.querySelectorAll('.it-map-fsep').length)); return; }
   const room = H - 8 - top - 8 - 8;   // the map's foot, the column's top, its padding and border
   set('--it-flr', Math.max(1, Math.floor(room / 44))); set('--it-flc', Math.max(1, Math.floor((room - 45) / 44)));   // View: a 44 px row and its 1 px line
 }
 // the map's markup as it is made, before anything is drawn
 function itMapMarkupHtml(){
   return `<div class="it-map-box">${itMapZoomHtml()}` + itMapRailHtml()
-    + itRpSearchHtml() + fvOpenHtml('it') + `<button type="button" class="it-map-clr" hidden title="Hide all routes" aria-label="Hide all routes">${IT_CLR_ICON}<span>Hide all routes</span></button><canvas role="img" aria-label="Map of the systems around you, with the reported pilots and their routes to you"></canvas><canvas class="it-map-fx" aria-hidden="true"></canvas><div class="it-map-whp" aria-hidden="true"></div><button type="button" class="it-map-mt" data-it-mt hidden></button>`
-    + `<button type="button" class="it-map-you" hidden title="You're off the map here: press to center on your system" aria-label="Center on your system"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>You</button><div class="it-map-tip" hidden></div><div class="it-map-hint" aria-hidden="true">Use two fingers to move the map</div><div class="it-map-msg" hidden></div>${itMapFbarHtml()}</div>`
-    + `<div class="it-map-leg"></div>${itMapRowHtml()}`;
+    + itRpSearchHtml() + `<span class="it-lab"></span><button type="button" class="it-map-clr" hidden title="Hide all routes" aria-label="Hide all routes">${IT_CLR_ICON}<span>Hide all routes</span></button><canvas role="img" aria-label="Map of the systems around you, with the reported pilots and their routes to you"></canvas><canvas class="it-map-fx" aria-hidden="true"></canvas><div class="it-map-whp" aria-hidden="true"></div><div class="it-map-mtw" role="group" aria-label="Systems that match" hidden>${mtArrowHtml(-1, 'Previous match')}<button type="button" class="it-map-mt" data-it-mt></button>${mtArrowHtml(1, 'Next match')}</div>`
+    + `<button type="button" class="it-map-you" hidden title="You're off the map here: press to center on your system" aria-label="Center on your system"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>You</button><div class="it-map-tip" hidden></div><div class="it-map-msg" hidden></div>${itMapFbarHtml()}${legBtnHtml()}<div class="it-map-leg" role="note"></div></div>`;
 }
 function itMapMake(){
   if(itm.el) return itm.el;
   const el = document.createElement('div'); el.className = 'it-map';
   el.innerHTML = itMapMarkupHtml();
-  itm.el = el; itm.box = el.querySelector('.it-map-box'); itm.cv = el.querySelector('canvas'); itm.tip = el.querySelector('.it-map-tip'); itm.hint = el.querySelector('.it-map-hint');
+  itm.el = el; itm.box = el.querySelector('.it-map-box'); itm.cv = el.querySelector('canvas'); itm.tip = el.querySelector('.it-map-tip');
   itm.fx = el.querySelector('canvas.it-map-fx'); itm.you = el.querySelector('.it-map-you');
-  itm.whp = el.querySelector('.it-map-whp'); itm.mtb = el.querySelector('.it-map-mt'); itm.mtb.addEventListener('click', itMapMtNext);   // 045, 058: the match chip
-  itMapBind(); itRpSearchBind();   // 047: the search box
+  itm.whp = el.querySelector('.it-map-whp'); itm.mtb = el.querySelector('.it-map-mt'); itm.mtw = el.querySelector('.it-map-mtw');   // 058: the match count; 143: between its arrows
+  itMapBind(); itMapFnBind(el); itRpSearchBind();   // 047: the search box
   // v2026.11.08.3 (026, plan section 5): on the next frame, once a frame; redrawing inside the observer's callback changed layout in the
   // same frame ("ResizeObserver loop completed with undelivered notifications"), as the Intel example's observer already avoids
   if(typeof ResizeObserver !== 'undefined'){ let raf = 0; new ResizeObserver(() => { if(raf) return; raf = requestAnimationFrame(() => { raf = 0; itMapRefresh(); }); }).observe(itm.box); }
@@ -33106,8 +33238,8 @@ function itMapMount(root){
   if(!slot || typeof document === 'undefined' || !document.createElement) return;
   const made = !!itm.el;
   slot.appendChild(itMapMake());
-  if(!made){ itm.el.querySelector('.it-map-rs').innerHTML = rsHtml('mapReach'); itMapFbarPaint(false); }
-  rsPaint(itm.el); itMapRefresh();   // moving the canvas keeps its picture: drawn again only if something changed
+  if(!made) itMapFbarPaint(false);
+  itMapRefresh(); itFeedPlace();   // moving the canvas keeps its picture: drawn again only if something changed
 }
 function itMapVisible(){ return !!(itm.el && itm.el.isConnected && itShown() && itm.box.clientWidth > 0); }
 // called after every draw of the card or its lists, on a resize, and by the map's own controls; cheap when nothing changed
@@ -33123,15 +33255,12 @@ function itMapRefresh(force){
   msg.hidden = !why; msg.textContent = why; itm.cv.hidden = !!why;
   if(itm.box.classList.contains('nomap') !== !!why) itm.box.classList.toggle('nomap', !!why);   // 064 (the owner's): no map, only the message: no filter column (it was laid out for a map of height 0), search, zoom or rail   // LESSON #176: itm.cv.hidden alone lost to the canvas's display:block
   itm.el.querySelector('[data-im-z="me"]').hidden = !!why || noYou;   // nothing to center on
-  itm.el.querySelector('.it-map-rs').hidden = noYou;   // 110: and no jumps from you for Map: within
   itMapOffPaint();
   itHoBtnPaint();   // 071: the house, while a Home is set (nomap is set above)
   itMapLegend();
-  const mc = document.querySelector('[data-it-mapctx]'); if(mc) mc.textContent = itMapCtx();
-  if(why){ itm.home = -1; itm.you.hidden = true; itPtHide(); itMapWhPulse([]); if(itm.mtb) itm.mtb.hidden = true; return; }
+  if(why){ itm.home = -1; itm.you.hidden = true; itPtHide(); itMapWhPulse([]); if(itm.mtw) itm.mtw.hidden = true; return; }
   itMapLvAsk();   // build queue 057: EVE's sovereignty, with your bridges on, once per its Expires   // 065: and the map's live colours (sov, jumps, kills)
-  const phone = typeof matchMedia === 'function' && matchMedia('(max-width: 599px)').matches;
-  const w = itm.box.clientWidth, h = itMapH(w, phone);   // 052: full width and taller
+  const w = itm.box.clientWidth, h = itMapH();
   { const top = itm.box.closest('.it-top'), mh = `${h + 2}px`; if(top && top.style.getPropertyValue('--it-mh') !== mh){ top.style.setProperty('--it-mh', mh); itNearMoreSoon(); } }   // the panel's height moved: "+N more" again   // Near You's panel ends 8 px above the map's foot
   const reach = itMapReach();
   let laid = false;
@@ -33183,7 +33312,7 @@ function itMapNames(){   // once; after a failure not again for a minute
 // slide the map so your system (071: or Home, i) is in the middle of the box, at the zoom you have (the owner)
 function itMapCenter(draw = true, i = itm.home){
   if(!itm.P || itm.home < 0 || i < 0) return;
-  const v = itm.view; v.tx = itMapFreeX() - itm.P[2 * i] * v.k; v.ty = itm.H / 2 - itm.P[2 * i + 1] * v.k;   // 052: in the part no panel covers
+  const v = itm.view; v.tx = itMapFreeX() - itm.P[2 * i] * v.k; v.ty = itMapMidY() - itm.P[2 * i + 1] * v.k;   // 052: in the part no panel covers
   if(draw){ itMapTip(-1); itMapDraw(); }
 }
 // three white rings spreading from your system over 1.6 s, then nothing: on their own canvas over the map, so the map itself isn't redrawn
@@ -33318,7 +33447,7 @@ function itMapStartSet(){
     return;
   }
   const k = Math.min(itm.kMax, Math.max(itm.kMin, IT_MAP_START_GATE / itm.G)), i = itm.home;
-  itm.view = {k, tx: itMapFreeX() - itm.P[2 * i] * k, ty: itm.H / 2 - itm.P[2 * i + 1] * k};   // 052: in the part no panel covers
+  itm.view = {k, tx: itMapFreeX() - itm.P[2 * i] * k, ty: itMapMidY() - itm.P[2 * i + 1] * k};   // 052: in the part no panel covers
 }
 // ⤢: every system within the reach in view (as before 039)
 function itMapFitView(){
@@ -34348,10 +34477,9 @@ function itPtApply(){ const v = itPt.v, inn = itPt.ov && itPt.ov.querySelector('
 function itPtFit(){
   const G = itPt.G; if(!G) return;
   // 052: the room between the filter column (left) and the rail or Near You's list (right); the bar at the foot is gone
-  const phone = itPtPhone(), W = itm.box.clientWidth, H = itm.H, top = phone ? 84 : 34, foot = 16, bx = itm.box.getBoundingClientRect();
-  const col = itm.box.querySelector('.it-map-fbtns'), fc = itm.box.querySelector('button.it-map-fcur'), cr = (col && col.offsetParent ? col : fc) ? (col && col.offsetParent ? col : fc).getBoundingClientRect() : null;
-  const ny = itNearShown() && document.getElementById('itNearCol'), rl = itm.box.querySelector('.it-map-rail'), rr = (ny && ny.offsetParent ? ny : rl) ? (ny && ny.offsetParent ? ny : rl).getBoundingClientRect() : null;
-  let x0 = cr && cr.width ? cr.right - bx.left + 8 : 8, x1 = rr && rr.width ? rr.left - bx.left - 8 : W - 8;
+  const phone = itPtPhone(), W = itm.box.clientWidth, H = itm.H - Math.max(44, itFeedCover()), top = phone ? 84 : 46, foot = 16, bx = itm.box.getBoundingClientRect();
+  const e = itNearShown() ? document.getElementById('itNearCol') : itMapFbShown() ? itm.box.querySelector('.it-map-fbtns') : itm.box.querySelector('.it-map-rail'), r = e && e.getBoundingClientRect();
+  let x0 = r && r.width ? r.right - bx.left + 8 : 8, x1 = W - 8;
   if(x1 - x0 < W * 0.35){ x0 = 8; x1 = W - 8; }   // a phone with Near You open: the whole width
   const room = x1 - x0, all = Math.min(1.2, room / G.cw, (H - top - foot) / G.ch);
   const k = Math.max(IT_PT_KMIN, phone ? Math.max(0.75, all) : all);   // on a phone no smaller than 0.75, centred on you (two fingers to look around)
@@ -34365,14 +34493,14 @@ function itPtBind(ov){
   vp.addEventListener('pointerdown', (e) => {
     if(e.pointerType === 'mouse' && e.button !== 0) return;
     pts.set(e.pointerId, at(e)); itPt.moved = false;
-    if(e.pointerType !== 'touch' || pts.size === 2) itPt.drag = {pts: new Map(pts), v: {...itPt.v}};
+    itPt.drag = {pts: new Map(pts), v: {...itPt.v}};
   });
   vp.addEventListener('pointermove', (e) => {
     if(!pts.has(e.pointerId) || !itPt.drag || !itPt.v) return;
     pts.set(e.pointerId, at(e));
     const a = [...itPt.drag.pts.values()], b = [...pts.values()], v0 = itPt.drag.v;
-    if(e.pointerType === 'touch'){
-      if(a.length < 2 || b.length < 2) return;
+    if(a.length >= 2){
+      if(b.length < 2) return;
       const m0 = [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2], m1 = [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2];
       const s = Math.hypot(b[0][0] - b[1][0], b[0][1] - b[1][1]) / Math.max(1, Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1])), k = Math.max(IT_PT_KMIN, Math.min(IT_PT_KMAX, v0.k * s));
       itPt.v = {k, tx: m1[0] - (m0[0] - v0.tx) * k / v0.k, ty: m1[1] - (m0[1] - v0.ty) * k / v0.k}; itPt.moved = true; itPt.hand = true; itPtApply(); e.preventDefault(); return;
@@ -35273,27 +35401,40 @@ function itMapWhPulse(list){
 // is on: "N match ›"; each press moves the view (same zoom) to the next match in the part of the map no panel covers, nearest by stargate
 // first, then the newest wormhole ("2 of 5 ›"); "No system matches" when none does. A map control (rule A)
 function itMapMtPaint(){
-  const b = itm.mtb; itm.chipBox = null; if(!b || !itm.box) return;
+  const b = itm.mtb, w = itm.mtw; itm.chipBox = null; if(!b || !itm.box) return;
   const mt = itm.mt && !itPtLive() ? itm.mt : null;
-  if(!mt){ if(!b.hidden) b.hidden = true; return; }
-  const L = mt.list, n = L.length, at = itm.mtStep >= 0 && itm.mtStep < n ? itm.mtStep : -1;
-  const txt = !n ? 'No system matches' : at < 0 ? `${n} match ›` : `${at + 1} of ${n} ›`;
-  const lab = !n ? 'No system on the map matches every Only filter that is on' : `${n} system${n === 1 ? '' : 's'} match every Only filter that is on: ${at < 0 ? 'show the nearest' : 'show the next'}`;
-  if(b.hidden) b.hidden = false;
-  if(b.textContent !== txt) b.textContent = txt;
+  if(!mt){ if(!w.hidden){ w.hidden = true; mapTopPlace(); } return; }
+  const L = mt.list, n = L.length, at = itm.mtStep >= 0 && itm.mtStep < n ? itm.mtStep : -1, nm = at < 0 ? '' : itSysName(itGraphGet().ids[L[at]]);
+  const t = !n ? ['No system matches', ''] : at < 0 ? [`${n} match${n === 1 ? '' : 'es'}`, 'nearest first'] : [nm, `${at + 1} of ${n}`], h = t.join('|');
+  const lab = !n ? 'No system on the map matches every Only filter that is on' : at < 0 ? `${n} system${n === 1 ? '' : 's'} match every Only filter that is on: show the nearest` : `${nm}, ${at + 1} of ${n} that match: back to it`;
+  if(w.hidden) w.hidden = false;
+  if(b._h !== h){ b._h = h; const d = document.createElement('span'); d.className = 'd'; d.textContent = t[1]; b.replaceChildren(t[0], d); }
   if(b.disabled !== !n) b.disabled = !n;
+  for(const a of w.querySelectorAll('[data-it-mts]')) if(a.disabled !== n < 2) a.disabled = n < 2;
   if(b.getAttribute('aria-label') !== lab){ b.setAttribute('aria-label', lab); b.title = lab; }
-  const bx = itm.box.getBoundingClientRect(), r0 = b.getBoundingClientRect(), fb = itm.fbBox;
-  // 052: the filter column runs down the same left edge: the chip steps right of it only when the column really reaches it (up and down too)
-  const up = !!(fb && r0.width > 0 && r0.bottom - bx.top + 4 > fb[1] && r0.top - bx.top - 4 < fb[3]), lx = fb ? `${Math.round(fb[2] + 4)}px` : '';
-  if(b.classList.contains('up') !== up) b.classList.toggle('up', up);
-  if(up && b.style.getPropertyValue('--it-mt-l') !== lx) b.style.setProperty('--it-mt-l', lx);
-  const r = b.getBoundingClientRect(); if(r.width > 0) itm.chipBox = [r.left - bx.left - 4, r.top - bx.top - 4, r.right - bx.left + 4, r.bottom - bx.top + 4];
+  mapTopPlace();
+  const bx = itm.box.getBoundingClientRect(), r = w.getBoundingClientRect(); if(r.width > 0) itm.chipBox = [r.left - bx.left - 4, r.top - bx.top - 4, r.right - bx.left + 4, r.bottom - bx.top + 4];
 }
-function itMapMtNext(){
-  const mt = itm.mt, L = mt ? mt.list : []; if(!L.length || !itm.P) return;
-  itm.mtStep = ((itm.mtStep >= 0 ? itm.mtStep : -1) + 1) % L.length;
-  const i = L[itm.mtStep], v = itm.view; v.tx = itMapFreeX() - itm.P[2 * i] * v.k; v.ty = itm.H / 2 - itm.P[2 * i + 1] * v.k;
+// 143 (the owner): where the match count and the note of a send stand: centred on the part of the map no panel covers. The count has priority: the top row between the
+// label and the buttons when it fits there, else the next free one; the note under it, about a seventh of the way down what shows above the Feed, in the upper third
+function mapTopPlace(box = whTabNow() === 'wh' ? whS.el && whS.el.querySelector('.wh-box') : itm.box){
+  if(!box || !box.offsetWidth) return;
+  const intel = box === itm.box, q = box.getBoundingClientRect(), R = (x) => { const e = box.querySelector(x) || (intel && x === '.it-head' ? document.querySelector('#intelPanel .it-head') : null); if(!e || !e.offsetWidth) return null; const r = e.getBoundingClientRect(); return [r.left - q.left, r.top - q.top, r.right - q.left, r.bottom - q.top]; };
+  let a = 0; const b = q.width, H = q.height - (intel ? itFeedCover() : 0);
+  if(intel) a = itMapFree()[0]; else { const p = R('.wh-pnl:not([hidden])'); if(p && b - p[2] > 260) a = p[2]; }
+  if(itMapPhone()) a = Math.max(a, 60);
+  const x = (a + b) / 2, mt = intel && itm.mtw && !itm.mtw.hidden ? itm.mtw : null, w = mt ? mt.offsetWidth / 2 + 10 : 0;
+  const tops = (intel ? ['.it-lab', '.it-rp-search', '.it-map-zoom', 'button.it-map-clr:not([hidden])', '.it-head'] : ['.wh-topl', '.wh-ctl']).map(R).filter(r => r && r[1] < Math.max(120, H / 3));
+  const clash = (y, h, half) => tops.some(r => x - half < r[2] && x + half > r[0] && y < r[3] + 4 && y + h > r[1] - 4);
+  let y = 8; if(mt) while(y < 220 && clash(y, mt.offsetHeight, w)) y += 2;
+  const n = box.querySelector(':scope > .it-rp-note'), on = n && !n.hidden; let ny = mt ? y + mt.offsetHeight + 8 : 8;
+  if(on){ ny = Math.max(ny, Math.min(H / 3 - n.offsetHeight, H * 0.14)); while(ny < 260 && clash(ny, n.offsetHeight, n.offsetWidth / 2)) ny += 2; }
+  for(const [k, v] of [['--mx', x], ['--my', y], ['--mw', b - a - 16], ...(on ? [['--ny', ny]] : [])]){ const t = `${Math.round(v)}px`; if(box.style.getPropertyValue(k) !== t) box.style.setProperty(k, t); }
+}
+function itMapMtGo(d){   // 1 the next match, -1 the one before (round both ways), 0 back to the one shown (the nearest when none is)
+  const mt = itm.mt, L = mt ? mt.list : [], n = L.length; if(!n || !itm.P) return;
+  const at = itm.mtStep >= 0 && itm.mtStep < n ? itm.mtStep : -1; itm.mtStep = d === 0 ? Math.max(0, at) : at < 0 ? (d > 0 ? 0 : n - 1) : (at + d + n) % n;
+  const i = L[itm.mtStep], v = itm.view; v.tx = itMapFreeX() - itm.P[2 * i] * v.k; v.ty = itMapMidY() - itm.P[2 * i + 1] * v.k;
   itMapTip(-1); itMapDraw();
 }
 // a label's age in whole minutes, then hours: it changes at most once a minute, so the map's key does too
@@ -35324,10 +35465,10 @@ function itWhListOpen(open, back = true){
     return;
   }
   if(!itm.box) return;
-  if(itm.el.querySelector('.it-map-fb.open')) itMapFbarOpen(false);   // a phone: the filter row closes as the list opens
+  if(itMapPhone() && itMapFbShown()) itMapFbarOpen(false);   // a phone: the filter row closes as the list opens
   if(typeof sovOpen === 'function') sovOpen(false, false);   // 053: one filter panel at a time
   itMpOpen('', false);   // 058
-  if(itNearShown() && !itMapRoomForBoth()) itNearToggle(false);   // 052: a phone, or no room beside Near You: one at a time (the owner)
+  if(itNearShown()) itNearToggle(false);   // 143: one at a time down the left
   if(!itWhL.el){
     const p = document.createElement('div');
     p.className = 'it-whp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Wormhole list'); p.hidden = true;
@@ -35390,7 +35531,7 @@ function itWhRowsHtml(){
 // At the build review: picked systems bright anywhere, past "Map: within" too; beside Near You only with SOV_PANEL_MIN
 // of room, else its picks in one column; a full storage said with INTEL-11; the system names loaded before
 // a paste is checked.
-const SOV_KEY = 'tvSov', SOV_MAX_LISTS = 10, SOV_MAX_CHARS = 100000, SOV_UNDO_MS = 6000, SOV_PANEL_MIN = 420, SOV_PANEL_W = 560;
+const SOV_KEY = 'tvSov', SOV_MAX_LISTS = 10, SOV_MAX_CHARS = 100000, SOV_UNDO_MS = 6000, SOV_PANEL_W = 560;
 const SOV_ALN = 'Advanced Logistics Network', SOV_CYNO = 'Cynosural Navigation';
 const SOV_SHOW = {[SOV_CYNO]: 'Cyno beacon', 'Cynosural Suppression': 'Cyno jammer', [SOV_ALN]: 'Jump bridge'};   // CCP's name in the hover
 // the page's own grouping, by kind name; a kind it doesn't know goes to Other (a new upgrade from CCP arrives with the table)
@@ -35505,9 +35646,9 @@ function sovOpen(open, back = true, at = ''){
     return;
   }
   if(!itm.box) return;
-  if(itm.el.querySelector('.it-map-fb.open')) itMapFbarOpen(false);
+  if(itMapPhone() && itMapFbShown()) itMapFbarOpen(false);
   itWhListOpen(false, false); itMpOpen('', false);   // one filter panel at a time
-  if(itNearShown() && !itMapRoomForBoth(SOV_PANEL_MIN)) itNearToggle(false);
+  if(itNearShown()) itNearToggle(false);
   if(!sovP.el) sovMake();
   if(sovP.el.parentNode !== itm.box) itm.box.appendChild(sovP.el);
   if(at === 'paste' || !sovStore().lists.length){ sovP.lists = true; sovP.paste = true; }
@@ -36044,23 +36185,45 @@ function itRpMenuKey(e){
   return false;
 }
 // ---- the note after a press (in the map box; its close button; role=status)
+// 143: every note of a send is an announcement: a title in capitals, its subject, the route's stars, the details (the owner)
+function plArcHtml(k){ return `<svg class="pl-arc ${escapeHtml(k)}" viewBox="0 0 46 88" fill="none" stroke="currentColor" aria-hidden="true"><path d="M40 4C16 16 8 30 8 44s8 28 32 40" stroke-width="2"/><path d="M44 20C30 27 24 35 24 44s6 17 20 24" stroke-width="1" opacity=".45"/><path d="M1 44h7M14 24l-5-3M14 64l-5 3" stroke-width="1.5" opacity=".7"/><circle cx="17" cy="20" r="2.6" fill="currentColor" stroke="none"/></svg>`; }
+function plStarHtml(i, m){ return `<circle cx="${Number(10 + 200 * i / m)}" cy="7" r="${Number(i ? 1.8 : 2.6)}" fill="${escapeHtml(i ? 'var(--pc)' : 'var(--heading)')}"/>`; }
+function plStarRowHtml(m){ let h = ''; for(let i = 0; i < m; i++) h += plStarHtml(i, m); return h; }
+function plStarsHtml(n){ return !n ? '' : `<svg class="pl-r" viewBox="0 0 220 14" aria-hidden="true"><path d="M10 7H210" stroke="var(--pc)" stroke-width="1" opacity=".4"/>${plStarRowHtml(Math.min(10, n))}<path d="M210 1.5l1.7 3.8 3.8 1.7-3.8 1.7-1.7 3.8-1.7-3.8-3.8-1.7 3.8-1.7z" fill="var(--heading)"/><circle class="pl-go" cx="10" cy="7" r="3.2" fill="var(--heading)"/></svg>`; }   // a star a jump, 10 at most; one light runs along once
+function plLineHtml([cls, x]){ return `<div class="d ${escapeHtml(cls)}">${escapeHtml(x)}</div>`; }
+function plHtml(t, sub, n, lines){ return plArcHtml('l') + plArcHtml('r') + `<div class="pl-t">${escapeHtml(t)}</div><div class="pl-s">${escapeHtml(sub)}</div>` + plStarsHtml(Number(n)) + lines.map(plLineHtml).join(''); }
+function itRpNoteBtnHtml(n){
+  if(n.offline) return `<div class="it-rp-nb"><button type="button" class="mys-primary" data-it-rp-force="${escapeHtml(n.mode === 'tv' ? 'tv' : 'eve')}" data-it-rp-i="${Number(n.i)}" data-it-rp-id="${Number(n.id || 0)}">Retry</button></div>`;
+  if(n.off) return '<div class="it-rp-nb"><button type="button" class="mys-primary" data-it-rp-on>Turn it on</button></div>';
+  return n.ask ? `<div class="it-rp-nb"><button type="button" class="mys-primary" data-it-rp-eve${itOnHtml(!ssoClientId() || sso.busy || sso.starting, 'disabled')}>Continue to EVE</button></div>` : '';
+}
 function itRpNoteHtml(){
   const n = itRp.note; if(!n) return '';
-  if(n.offline) return `<b>You're logged off in EVE.</b><br><span class="d">${escapeHtml(IT_RP_OFF_NOTE)} Log in to the game, then press Send destination to EVE again.</span><div class="it-rp-nb"><button type="button" data-it-rp-force="${escapeHtml(n.mode === 'tv' ? 'tv' : 'eve')}" data-it-rp-i="${Number(n.i)}" data-it-rp-id="${Number(n.id || 0)}">Retry</button></div>`;
-  if(n.off) return `<b>Set my destination in EVE is off.</b><br><span class="d">Turn it on to send destinations to EVE (your login already has the permission). Then press Send destination to EVE again.</span><div class="it-rp-nb"><button type="button" class="mys-primary" data-it-rp-on>Turn it on</button></div>`;
-  if(n.ask) return `<b>Setting your destination needs your EVE login with the Waypoints permission.</b><br><span class="d">${escapeHtml(`One trip to EVE: it asks for Waypoints${sso.who ? '' : ' and logs you in'}. Then press Send destination to EVE again.`)}</span><div class="it-rp-nb"><button type="button" class="mys-primary" data-it-rp-eve${itOnHtml(!ssoClientId() || sso.busy || sso.starting, 'disabled')}>Continue to EVE</button></div>`;
-  return `${n.head ? `<b>${escapeHtml(n.head)}</b>` : ''}${(n.lines || []).map(([cls, t]) => `<br><span class="${escapeHtml(cls)}">${escapeHtml(t)}</span>`).join('')}`;
+  const a = n.offline ? ['You’re logged off in EVE.', `${IT_RP_OFF_NOTE} Log in to the game, then press Send destination to EVE again.`]
+    : n.off ? ['Set my destination in EVE is off.', 'Turn it on to send destinations to EVE (your login already has the permission). Then press Send destination to EVE again.']
+    : n.ask ? ['Setting your destination needs your EVE login with the Waypoints permission.', `One trip to EVE: it asks for Waypoints${sso.who ? '' : ' and logs you in'}. Then press Send destination to EVE again.`] : null;
+  return (a ? plHtml('Not sent', a[0], 0, [['d', a[1]]]) : plHtml(n.t || (n.warn ? 'Not sent' : 'Destination'), n.head || '', n.n || 0, n.lines || [])) + itRpNoteBtnHtml(n);
 }
+// a sent one goes by itself after PL_MS (2 s more a line past the second), not while the pointer or the focus is on it; a problem stays until it is closed
+const PL_MS = 7000;
 function itRpNotePaint(){
   const wb = whS && whS.el ? whS.el.querySelector('.wh-box') : null, box = itRp.at === 'pg' ? document.body : itRp.at === 'wh' && wb ? wb : itm.box;   // 137 (S6): on the map it was sent from; 139: from any other tab, at the foot of the window
   for(const o of [wb, itm.box, document.body]){ const n = o && o !== box && o.querySelector(':scope > .it-rp-note'); if(n) n.hidden = true; }
-  if(!box) return;
-  let el = box.querySelector(':scope > .it-rp-note');
-  if(!itRp.note){ if(el) el.hidden = true; return; }
-  if(!el){ el = document.createElement('div'); el.className = 'it-rp-note'; el.setAttribute('role', 'status'); if(itRp.at === 'pg'){ el.classList.add('it-rp-pg'); el.addEventListener('click', itRpClick); } box.appendChild(el); }
-  el.classList.toggle('warn', !!itRp.note.warn);
+  clearTimeout(itRp.noteT); if(!box) return;
+  const N = itRp.note; let el = box.querySelector(':scope > .it-rp-note');
+  if(!N){ if(el) el.hidden = true; itRp.noteK = ''; return; }
+  if(!el){ el = document.createElement('div'); el.className = 'it-rp-note'; el.setAttribute('role', 'status'); if(itRp.at === 'pg'){ el.classList.add('it-rp-pg'); el.addEventListener('click', itRpClick); } for(const ev of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) el.addEventListener(ev, itRpNoteArm); box.appendChild(el); }
+  const warn = !!(N.warn || N.offline || N.off || N.ask); el.classList.toggle('warn', warn); el.classList.remove('bye');
   el.innerHTML = `${itRpNoteHtml()}<button type="button" class="x-close" data-it-rp-nx aria-label="Close" title="Close">×</button>`;
   el.hidden = false;
+  if(!itRp.prog){ el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); } else el.classList.remove('go');   // played once; the progress of a send in the same plate, still
+  if(itRp.at !== 'pg') mapTopPlace(box);
+  itRpNoteArm({currentTarget: el, type: 'pointerleave'});
+}
+function itRpNoteArm(e){
+  const el = e.currentTarget, N = itRp.note; clearTimeout(itRp.noteT); el.classList.remove('bye');
+  if(!N || !N.sent || N.warn || e.type === 'pointerenter' || e.type === 'focusin' || (e.type !== 'pointerleave' && el.matches(':hover')) || el.contains(e.relatedTarget)) return;
+  itRp.noteT = setTimeout(() => { el.classList.remove('go'); el.classList.add('bye'); itRp.noteT = setTimeout(() => { if(itRp.note === N) itRpNote(null); }, 500); }, PL_MS + 2000 * Math.max(0, (N.lines || []).length - 2));
 }
 function itRpAtNow(){ const t = whTabNow(); return t === 'wh' ? 'wh' : t === 'intel' ? 'it' : 'pg'; }
 function itRpNote(n){ itRp.note = n; itRpNotePaint(); }
@@ -36108,7 +36271,7 @@ async function itRpGo(mode, i, id = 0){
   if(mode === 'tv' && it.on && itInJ()) more.push(['d', 'New kills aren’t read in a wormhole, so a new camp may not be avoided.']);   // 113 (E5)
   const who = ids.filter(id => !stopOf(id)), many = ids.length > 1;
   let done = 0, err = null, n = 0;
-  itRp.prog = () => itRpNote({head: `Setting ${many ? `${who.length} characters’` : ids[0] === sel ? 'your' : nm(ids[0]) + '’s'} destination: ${name}…`, lines: [...(legs.length > 1 ? [['d', done ? `waypoint ${done} of ${legs.length}` : `${legs.length} waypoints, one after another`]] : []),
+  itRp.prog = () => itRpNote({t: 'Sending', head: `Setting ${many ? `${who.length} characters’` : ids[0] === sel ? 'your' : nm(ids[0]) + '’s'} destination: ${name}…`, lines: [...(legs.length > 1 ? [['d', done ? `waypoint ${done} of ${legs.length}` : `${legs.length} waypoints, one after another`]] : []),
     ...(many && n ? [['d', `${n} of ${who.length} done`]] : []), ...(itRp.wait ? [['it-rp-w', 'Still setting this destination: wait for it to finish, then press again.']] : [])]});
   itRp.busy = true; itRp.wait = false; itRp.prog();
   const got = [], failed = [];
@@ -36131,7 +36294,7 @@ async function itRpGo(mode, i, id = 0){
     for(const [cid, e] of failed) lines.push(['it-rp-w', `${nm(cid)}: ${e === 401 ? withCode('ESI refused its login; log in again on its row.', 'SSO-08') : e === 403 ? withCode('no Waypoints permission.', 'SSO-07') : e && e.code ? withCode(e.message, e.code) : withCode(`EVE didn't take it (${typeof e === 'number' ? `ESI answered ${e}` : 'ESI couldn\'t be reached'}).`, 'ROUTE-01')}`]);
     for(const cid of ids) if(stopOf(cid) && !failed.some(f => f[0] === cid)) lines.push(['it-rp-w', `${nm(cid)}: not sent: log in again on its row.`]);
     if(got.length) itRp.sends++;
-    itRpNote({head: got.length ? `Destination set for ${got.length} character${got.length === 1 ? '' : 's'}: ${got.map(nm).join(', ')}` : withCode('EVE didn\'t take the destination for any of them.', 'ROUTE-01'), lines, warn: !!failed.length || !got.length || !!old});
+    itRpNote({t: got.length ? 'Destination set' : 'Not sent', sent: true, head: got.length ? `${name} for ${got.length} character${got.length === 1 ? '' : 's'}: ${got.map(nm).join(', ')}` : withCode('EVE didn\'t take the destination for any of them.', 'ROUTE-01'), lines, warn: !!failed.length || !got.length || !!old});
     return;
   }
   const one = ids[0], whose = one === sel ? '' : ` for ${nm(one)}`;
@@ -36142,7 +36305,7 @@ async function itRpGo(mode, i, id = 0){
     const nj = mode !== 'tv' ? 0 : W ? W.legHops.filter(h => h.kind === 'bridge').length : itRpJbOn() ? itRpJbSteps(path).length : 0;   // 057 (D6): the game routes between two waypoints a bridge apart itself
     if(nj) lines.push(['d', `Your route takes ${nj} jump bridge${nj === 1 ? '' : 's'}: EVE uses them only with Include Jump Bridges in Route on (EVE's route settings).`]);
     if(onl !== true) lines.push(['d', IT_RP_OFF_NOTE]);   // not known to be in the game (or sent anyway): EVE says OK either way
-    itRpNote({head: mode === 'eve' ? `Destination set${whose}: ${name}` : `Destination set${whose}: ${name}, ${legs.length} jump${legs.length === 1 ? '' : 's'}`, lines, warn: w.length > 0 || !!old});
+    itRpNote({t: mode === 'eve' ? 'Destination set' : 'Route sent', sent: true, n: mode === 'eve' ? (W ? 1 : Math.max(1, itm.D ? itm.D[i] : 1)) : legs.length, head: mode === 'eve' ? `${name}${whose}` : `${name}${whose}, ${legs.length} jump${legs.length === 1 ? '' : 's'}`, lines, warn: w.length > 0 || !!old});
     return;
   }
   // what stopped it: the waypoints that went in stay in EVE
@@ -36780,7 +36943,7 @@ function itRpPick(id){
   const inp = itm.el.querySelector('.it-rp-search input'); if(inp) inp.value = itSysName(id);
   itRp.sel = i;
   const v = itm.view, gp = itMapGatePx(); if(gp < IT_RP_PICK_GATE) v.k = Math.min(itm.kMax, v.k * IT_RP_PICK_GATE / Math.max(1e-6, gp));
-  v.tx = itMapFreeX() - itm.P[2 * i] * v.k; v.ty = itm.H / 2 - itm.P[2 * i + 1] * v.k;   // 052: in the part no panel covers
+  v.tx = itMapFreeX() - itm.P[2 * i] * v.k; v.ty = itMapMidY() - itm.P[2 * i + 1] * v.k;   // 052: in the part no panel covers
   if(itMapHasRoute(i) && !itm.pinned.has(id)) itMapPin(id); else itMapDraw();
   itMapTip(i, itm.Q[2 * i], itm.Q[2 * i + 1]);
 }
@@ -36870,17 +37033,21 @@ function itMapBind(){
   cv.addEventListener('pointermove', (e) => { const d = itm.drag; if(!d) return; if(!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return; d.moved = true; cv.style.cursor = 'grabbing'; itm.view.tx += e.clientX - d.px; itm.view.ty += e.clientY - d.py; d.px = e.clientX; d.py = e.clientY; itMapTip(-1); itMapDraw(); });
   const end = () => { if(itm.drag){ itm.justDragged = itm.drag.moved; itm.drag = null; cv.style.cursor = ''; } };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-  // touch (the owner): one finger is the page's, so it scrolls past the map; two fingers move and pinch it
+  // touch: 143 (the owner): the map's tab never scrolls, so one finger moves the map; two move and pinch it
   const tp = (t) => { const r = cv.getBoundingClientRect(); return [t.clientX - r.left, t.clientY - r.top]; };
-  let hintT = 0;
-  cv.addEventListener('touchstart', (e) => { if(e.touches.length === 2){ e.preventDefault(); const [a, b] = [tp(e.touches[0]), tp(e.touches[1])]; itm.pinch = {mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, d: Math.hypot(a[0] - b[0], a[1] - b[1])}; itm.hint.classList.remove('on'); } }, {passive: false});
+  cv.addEventListener('touchstart', (e) => {
+    if(e.touches.length === 1){ const a = tp(e.touches[0]); itm.pan = {x: a[0], y: a[1], px: a[0], py: a[1], mv: false}; return; }
+    itm.pan = null; if(e.touches.length === 2){ e.preventDefault(); const [a, b] = [tp(e.touches[0]), tp(e.touches[1])]; itm.pinch = {mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, d: Math.hypot(a[0] - b[0], a[1] - b[1])}; }
+  }, {passive: false});
   cv.addEventListener('touchmove', (e) => {
     if(e.touches.length === 2 && itm.pinch){ e.preventDefault(); const [a, b] = [tp(e.touches[0]), tp(e.touches[1])], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, d = Math.hypot(a[0] - b[0], a[1] - b[1]), p = itm.pinch;
       itm.view.tx += mx - p.mx; itm.view.ty += my - p.my; itm.pinch = {mx, my, d}; itm.justDragged = true; if(p.d > 0 && d !== p.d) itMapZoom(mx, my, d / p.d); else { itMapTip(-1); itMapDraw(); } return; }
-    if(e.touches.length === 1){ itm.hint.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => itm.hint.classList.remove('on'), 1300); }
+    const p = itm.pan; if(e.touches.length !== 1 || !p) return;
+    const [x, y] = tp(e.touches[0]); if(!p.mv && Math.hypot(x - p.x, y - p.y) < 8) return;
+    e.preventDefault(); p.mv = true; itm.justDragged = true; itm.view.tx += x - p.px; itm.view.ty += y - p.py; p.px = x; p.py = y; itMapTip(-1); itMapDraw();
   }, {passive: false});
-  cv.addEventListener('touchend', (e) => { if(e.touches.length < 2) itm.pinch = null; if(!e.touches.length) setTimeout(() => { itm.justDragged = false; }, 350); });
-  el.addEventListener('keydown', (e) => { if(e.key === 'Escape' && itm.el.querySelector('.it-map-fb.open')){ e.stopPropagation(); itMapFbarOpen(false); itm.el.querySelector('.it-map-fcur').focus(); } });
+  cv.addEventListener('touchend', (e) => { itm.pan = null; if(e.touches.length < 2) itm.pinch = null; if(!e.touches.length) setTimeout(() => { itm.justDragged = false; }, 350); });
+  el.addEventListener('keydown', (e) => { if(e.key === 'Escape' && itMapFbShown()){ e.stopPropagation(); itMapFbarOpen(false); itm.el.querySelector('.it-map-fcur').focus(); } });
   el.addEventListener('click', (e) => {
     { const fb = e.target.closest('[data-fv-btn]'); if(fb){ fvPress('it'); return; } }   // 139
     if(e.target.closest('[data-it-whl]')){ itWhListOpen(!itWhListShown()); return; }   // build queue 040: the wormhole list
@@ -36888,8 +37055,10 @@ function itMapBind(){
     { const mp = e.target.closest('[data-it-mpn]'); if(mp){ itMpOpen(itMpShown() && itMp.k === mp.dataset.itMpn ? '' : mp.dataset.itMpn, true, itOffNeed(mp.dataset.itMpn)); return; } }   // 058: Security range's or Within N jumps' settings
     if(e.target.closest('[data-it-ny]')){ const need = itOffNeed('ny'); if(need) itMpOpen(itMpShown() && itMp.k === 'ny' ? '' : 'ny', true, need); else itNearToggle(!itNearShown()); return; }   // build queue 052: Near You's panel
     const fb = e.target.closest('[data-im-f]');
-    if(fb){ itMapFilterSet(fb.dataset.imF); if(itm.el.querySelector('.it-map-fb.open')){ itMapFbarOpen(false); itm.el.querySelector('.it-map-fcur').focus(); } return; }
-    if(e.target.closest('.it-map-fcur')){ itMapFbarOpen(!itm.el.querySelector('.it-map-fb.open')); return; }
+    if(fb){ itMapFilterSet(fb.dataset.imF); if(itMapPhone()){ itMapFbarOpen(false); itm.el.querySelector('.it-map-fcur').focus(); } return; }
+    if(e.target.closest('.it-map-fcur')){ itMapFbarOpen(!itMapFbShown()); return; }
+    { const lg = e.target.closest('[data-it-lg]'); if(lg){ legToggle(lg); return; } }
+    { const mt = e.target.closest('.it-map-mtw button'); if(mt){ itMapMtGo(mt.dataset.itMts ? Number(mt.dataset.itMts) : 0); return; } }
     const z = e.target.closest('[data-im-z]');
     if(z && z.dataset.imZ === 'jb'){ it.set.jbHide = !it.set.jbHide; itWriteSet(); itm.hoverJb = -1; itMapTip(-1); itMapDraw(); return; }   // 059: never read as a zoom
     if(z){ if(z.dataset.imZ === 'fit'){ itMapFitView(); itMapTip(-1); itMapDraw(); } else if(z.dataset.imZ === 'me') itMapCenter(); else if(z.dataset.imZ === 'home') itMapCenter(true, itHoIdx()); else itMapZoom(itm.W / 2, itm.H / 2, z.dataset.imZ === 'in' ? 1.5 : 1 / 1.5); return; }
@@ -37084,7 +37253,7 @@ function rsBind(root){
   el.addEventListener('pointermove', itGrpHoldMove, {passive: true});
   for(const t of ['pointerup', 'pointercancel']) el.addEventListener(t, itGrpHoldEnd);
   el.addEventListener('keydown', (e) => { const s = e.target.closest && e.target.closest('select[data-it-snd]'); if(s && !IT_SND_KEEP_KEYS.has(e.key)) itSndMsgDrop(s.dataset.itSnd, el); });
-  el.addEventListener('click', (e) => {
+  for(const x of [el, document.getElementById('itNotes')]) if(x && x.addEventListener) x.addEventListener('click', (e) => {   // 143: the bar's buttons are Intel's too
     const tst = e.target.closest('[data-it-test]');   // v2026.11.01.8: ▶ Test: that slot's sound at this volume (the press also wakes the audio)
     if(tst){ itSndMsgDrop(tst.dataset.itTest, el); itAudioWake(); itPlaySound(tst.dataset.itTest); return; }   // v2026.11.11.1 (033): the slot's old warning goes
     const sx = e.target.closest('[data-it-sndx]');
@@ -37103,8 +37272,7 @@ function rsBind(root){
       const sid = Number(fsh.dataset.itFship), near = !!fsh.closest('#itNearList');
       itFlToggle('ship', sid, fsh.dataset.itFsn || ''); itRender(true);
       const again = el.querySelector(`${near ? '#itNearList' : '#itFeedList'} [data-it-fship="${sid}"]`); if(again) again.focus({preventScroll: true});
-      const f = el.querySelector('#itFeedList');
-      if(near && f && typeof window !== 'undefined' && window.innerWidth < 600 && f.scrollIntoView) f.scrollIntoView({block: 'start', behavior: 'smooth'});
+      if(near) itFeedOpen(true);   // 143: the Feed may be shut: it opens on what was picked
       return;
     }
     const grp = e.target.closest('[data-it-grp]');   // v2026.11.01.2: a corporation or alliance on a chip: the Feed shows only it
@@ -37116,8 +37284,7 @@ function rsBind(root){
       itFlToggle('sys', sid, nm);   // v2026.11.07.1: a chip, not the search box
       itRender(true);
       const again = el.querySelector(`${near ? '#itNearList' : '#itFeedList'} [data-it-fsys="${nm.replace(/["\\]/g, '\\$&')}"]`); if(again) again.focus({preventScroll: true});
-      const f = el.querySelector('#itFeedList');   // a phone (the lists stacked): the Feed is below, so go to it (decided 2026-10-29)
-      if(near && f && typeof window !== 'undefined' && window.innerWidth < 600 && f.scrollIntoView) f.scrollIntoView({block: 'start', behavior: 'smooth'});
+      if(near) itFeedOpen(true);   // 143: the Feed may be shut: it opens on what was picked
       return;
     }
     const pl = e.target.closest('[data-it-pilot]');
@@ -37148,6 +37315,7 @@ function rsBind(root){
     if(!a) return;
     if(a.dataset.itAct === 'gl-again'){ ssoStart(ssoWant(), 'eve'); return; }   // 028: to EVE's page (032: for every feature on)
     if(a.dataset.itAct === 'on-stop'){ itToggle(false); return; }   // 029: logged off in EVE; Intel never stops by itself
+    if(a.dataset.itAct === 'nofsx'){ it.noFsX = true; try{ localStorage.setItem(IT_NOFS_KEY, '1'); }catch(e){ } itBarPaint(); itStPaint(); return; }   // 143
     if(a.dataset.itAct === 'wake'){ itAudioWake(); if(it.note === IT_WAKE_NOTE){ it.note = ''; itRender(true); } return; }   // the press itself wakes the audio
     if(a.dataset.itAct === 'gear'){ it.pop = !it.pop; itRender(true); if(!it.pop) itGearFocus(); return; }   // v2026.11.01.3: closed: the focus back on the gear
     if(a.dataset.itAct === 'leaveask'){ leaveSave([]); itRender(true); return; }   // v2026.10.31.3: links outside the site ask again
@@ -37156,8 +37324,9 @@ function rsBind(root){
     if(a.dataset.itAct === 'allow') itAllowRead();   // v2026.11.08.2 (025): from the click itself
     if(a.dataset.itAct === 'move') itMoveHere();   // v2026.11.08.3 (026): from the click itself (the folder permission first)
   });
+  itFeedBind(el); itStBind();
   document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && it.pop){ it.pop = false; itRender(true); itGearFocus(); } });
-  setInterval(() => { if(it.on && itShown()) itStatusPaint(el); }, 1000);   // v2026.11.01.4: only while it can be seen, and only when its text changed
+  setInterval(() => { if(it.on && !document.hidden) itStPaint(); }, 1000);   // v2026.11.01.4: only while it can be seen, and only when its text changed
   document.addEventListener('visibilitychange', itShowAgain);   // v2026.11.01.4: the browser tab shown again: draw what came in meanwhile
   // v2026.11.08.2 (025): the folder's permission can change while the tab is away; look again when it's shown, and while the setup card
   // shows (Intel off), every IT_RESCAN_MS; itLookAgain does nothing while hidden and redraws only on a change
@@ -37884,6 +38053,8 @@ function whLocArm(){
 }
 // ---- the tab
 // 099 (section 6): the ⓘ's colour key: the status icons and the effect icons drawn by the map's own functions into small canvases (whLegPaint, on opening)
+// 143: what the cards show, behind the map's legend button (every colour is in the info panel's key)
+const WH_LEG2_HTML = '<span><b style="color:var(--cyan)">Cyan</b> where you are</span><span><b>C1 to C6</b> class</span><span><b>Small tags</b> statics</span><span><b>?</b> type not set</span><span><b>Tab on top</b> pilots there</span>';
 function whLegIcoHtml(k){ return `<canvas class="wh-legi" data-wh-leg="${escapeHtml(k)}" width="32" height="32" aria-hidden="true"></canvas>`; }
 function whLegStHtml(){ return WH_ST.map(([k, l]) => whLegIcoHtml('st:' + k) + `<span class="it-gtag wh-st st-${escapeHtml(k)}">${escapeHtml(l)}</span>`).join(' '); }
 function whLegEffHtml(){ return Object.values(WH_EFF).map(e => whLegIcoHtml('eff:' + e) + escapeHtml(e)).join(' · '); }
@@ -37907,7 +38078,7 @@ function whOptsHtml(arr, v){ return arr.map(([k, l]) => `<option value="${escape
 const WH_EMPTY = 'Nothing mapped yet. Jump into a wormhole and each system you enter is added here, with the connection you came through. Or add one with + Add.';
 function whShellHtml(){
   return `<div class="wh-box" tabindex="-1"><canvas role="img" aria-label="Your wormhole chain; the System panel shows the system in focus"></canvas>`
-    + `<div class="wh-topl"></div>`   // 090: the map button and who's on (shPaintTop); D1a: the context line went
+    + `${legBtnHtml()}<div class="it-map-leg wh-leg2" role="note">${WH_LEG2_HTML}</div><div class="wh-topl"></div>`   // 090: the map button and who's on (shPaintTop); D1a: the context line went
     + `<div class="wh-ctl"><div class="it-map-zoom wh-zoom"><button type="button" data-wh-z="in" title="Zoom in (or the mouse wheel)" aria-label="Zoom in">+</button><button type="button" data-wh-z="out" title="Zoom out (or the mouse wheel)" aria-label="Zoom out">−</button><button type="button" data-wh-z="fit" title="Fit the whole chain in view" aria-label="Fit the chain">⤢</button><button type="button" data-wh-z="me" title="Center on your system" aria-label="Center on your system">${IT_MAP_CROSS}</button><button type="button" data-wh-z="sel" aria-pressed="false" title="Select a group: drag on empty space (or hold Shift)" aria-label="Select a group">${WH_SEL_SVG}</button></div>`
     + `<button type="button" class="it-map-clr wh-tb" data-wh-pop="add" aria-expanded="false" title="Add a system or a connection by hand" aria-label="Add a system">${WH_ADD_SVG}<span>Add</span></button>`
     + `<button type="button" class="it-map-clr wh-tb" data-wh-pop="mass" aria-expanded="false" title="Work out how to crit or roll a hole" aria-label="Crit or roll a hole">${WH_MASS_SVG}<span>Mass</span></button>`   // 070
@@ -38108,7 +38279,7 @@ function whPaint(force){
   const fm = shFront(); if(fm && fm.conn === 'off' && fm.why === 'login' && sso.who) shConnect(fm);   // logged in since: connect
   { const e = box.querySelector('.wh-empty'), t = evs.front ? evsEmptyTxt() : WH_EMPTY; e.hidden = n > 0; if(e.textContent !== t) e.textContent = t; } cv.hidden = !n;
   // 070: on a phone the toolbar can wrap to two rows; what opens under it (the panels' sheet, the message and selection lines) starts below it
-  const ctl = box.querySelector('.wh-ctl'), ctlB = ctl && box.clientWidth < 600 ? Math.max(60, Math.round(ctl.getBoundingClientRect().bottom - box.getBoundingClientRect().top + 8)) + 'px' : '';
+  const ctl = box.querySelector('.wh-ctl'), ctlB = ctl && innerWidth < 1080 ? Math.max(innerWidth < 600 ? 60 : 46, Math.round(ctl.getBoundingClientRect().bottom - box.getBoundingClientRect().top + 8)) + 'px' : '';
   if(box.style.getPropertyValue('--whCtlB') !== ctlB){ if(ctlB) box.style.setProperty('--whCtlB', ctlB); else box.style.removeProperty('--whCtlB'); }
   if(whStrSync()) force = true;   // 140: places, the chain or the step may have moved the count
   whPanels(); whTyFollow();   // 083: the Types lookup's lit row follows the focus while it's open
@@ -42266,6 +42437,7 @@ function shTopHtml(){
 function shPaintTop(){
   const el = whS && whS.el; if(!el || sh.swap || evs.swap) return; const t = el.querySelector('.wh-topl'); if(!t) return;
   const h = shTopHtml(); if(t.dataset.h !== h){ t.dataset.h = h; t.innerHTML = shTopHtml(); const o = [...el.querySelectorAll('.wh-pop')].find(p => !p.hidden); if(o){ const b = t.querySelector('[data-wh-pop="' + CSS.escape(o.dataset.pop) + '"]'); if(b) b.setAttribute('aria-expanded', 'true'); } }
+  itStMount(t);   // 143: the state label, as on Intel's map
   for(const k of ['add', 'mass', 'share']){ const a = el.querySelector('.wh-ctl [data-wh-pop="' + CSS.escape(k) + '"]'); if(!a.dataset.t) a.dataset.t = a.title;
     const ro = String(evs.front || (k === 'add' && shRo(shFront()))), tt = evs.front ? EVS_NO[k] : a.dataset.t; if((a.getAttribute('aria-disabled') || 'false') !== ro) a.setAttribute('aria-disabled', ro); if(a.title !== tt) a.title = tt; }
 }
@@ -42991,6 +43163,7 @@ function whWire(el){
   el.addEventListener('click', (ev) => {
     if(evsClick(ev) || shClick(ev)) return;   // 090: the shared maps' controls
     if(ev.target.closest('[data-fv-btn]')){ fvPress('wh'); return; }   // 139
+    { const lg = ev.target.closest('[data-it-lg]'); if(lg){ legToggle(lg); return; } }   // 143
     if(itRpClick(ev)) return;   // 137: sending a destination, and its note
     const b = ev.target.closest('button');
     if(!b){
@@ -43290,7 +43463,9 @@ function tmInit(){
   document.addEventListener('keydown', (ev) => { if(ev.key === 'Escape' && !pn.hidden){ ev.preventDefault(); tmPanel(false); } }, true);
   tabsEl.insertBefore(b, document.getElementById('myShipBar')); tabsEl.insertBefore(pn, document.getElementById('myShipBar'));
   if(typeof MutationObserver === 'function') new MutationObserver(() => tmLayout()).observe(document.getElementById('fleetTabWrap'), {attributes: true, attributeFilter: ['hidden']});
-  if(typeof ResizeObserver === 'function'){ const ro = new ResizeObserver(() => tmLayout()); for(const e of [document.querySelector('.wrap'), document.getElementById('profile'), document.getElementById('bgGauge')]) ro.observe(e); }
+  if(typeof ResizeObserver === 'function'){ const ro = new ResizeObserver(() => tmLayout()); for(const e of [document.querySelector('.wrap'), document.getElementById('profile'), document.getElementById('bgGauge')]) ro.observe(e);
+    const rm = new ResizeObserver(() => mapsFit()); for(const id of ['siteFoot', 'sysStrip']) rm.observe(document.getElementById(id)); }   // 143: both maps end above the footer and start under the strips
+  window.addEventListener('resize', mapsFit);
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => tmLayout(true));
   tmLayout();
 }
@@ -43298,7 +43473,7 @@ function tmInit(){
 function whOnSwitch(tab){
   if(!whReady) return;   // a switch at start-up, before this part of the script has run
   fvShut();
-  whMark(); tmLayout(); whLocArm(); chTrkPump();   // 110: what EVE is asked follows the tab in front, at once
+  whMark(); tmLayout(); itBarPaint(); itStPaint(); whLocArm(); chTrkPump();   // 110: what EVE is asked follows the tab in front, at once
   if(tab === 'wh'){ whMake(); whS.drawKey = ''; whS.pn = {}; whPaint(true); }
 }
 (function whInit(){
