@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.pat
 HTML = os.path.abspath(next((a for a in sys.argv[1:] if not a.startswith('--')), os.path.join(REPO, 'index.html')))
 SRC = open(HTML, encoding='utf-8').read()
 URL, API = 'http://localhost:8000/', 'https://api.eve-scout.com/v2/public/signatures'
-ALL = ('ask', 'answer', 'route', 'map', 'record', 'turnur', 'same')
+ALL = ('ask', 'answer', 'route', 'map', 'record', 'turnur', 'same', 'badge')
 THERA, TURNUR, JITA = 31000005, 30002086, 30000142
 
 # the made-up list, built from the page's own tables: near: 2 gates from Jita, far: 28 or more, tgt: 3 gates past far
@@ -86,7 +86,7 @@ def cases(b, html, parts, w=1440):
     return out, n0[0]
 
 def c_ask(R, S, ev, pg, ck, wait, wh, on, esmap):
-    A = R.asks; wh(); ev("(j) => { go(30000142); whAddSys(30000142); whSave(); whPnSet('rt'); itMapPin(j); whMenuOpen(30000142, 9, 9); whMenuClose(false); }", S['far']); wait(300)
+    A = R.asks; wh(); ev("() => go(30000142)"); wait(50); ev("(j) => { whS.st.sys[30000142] = {cls: null, statics: '', who: '', notes: '', t: 1, u: 1, src: 'you'}; whSave(); whPnSet('rt'); itMapPin(j); whMenuOpen(30000142, 9, 9); whMenuClose(false); }", S['far']); wait(300)
     ck(len(A) == 0, f'switch off, map shut: nothing is asked ({len(A)})')
     pg.click('#whPnRt [data-evs="on"]'); wait(300); ck(len(A) == 1, f'the switch turned on asks once ({len(A)})')
     h = A[0][1] if A else {}; ck(A and A[0][0] == API and 'cookie' not in h and 'referer' not in h and 'authorization' not in h, f'the plain address, no cookies or referrer ({A[:1]})')
@@ -110,6 +110,30 @@ def c_ask(R, S, ev, pg, ck, wait, wh, on, esmap):
     ev("() => { OFF += 301e3; switchTab('intel'); }"); wait(); n = len(A); wh(); wait(300); ck(len(A) == n + 1, f'the tab shown with Routes open asks ({len(A) - n})')
     ev("() => { whPnSet('rt'); evsSetKeep(); const o = JSON.parse(localStorage.getItem('tvScout')); o.at = o.asked = D0() - 6 * 3600e3; localStorage.setItem('tvScout', JSON.stringify(o)); }"); n = len(A); three = R.ctx.new_page(); three.goto(URL); three.wait_for_timeout(500); m = len(A) - n; three.evaluate("() => switchTab('wh')"); three.wait_for_timeout(400); ck(m == 0 and len(A) == n + 1, f'the first look at Wormholes after a load, Routes left open: asks ({m}, {len(A) - n})'); three.close()
     ev("() => { evs.on = false; whPnSet(''); evsOpen(); OFF += 301e3; switchTab('intel'); whSpace = (k) => { if(k === 'j') switchTab('wh'); }; }"); wait(); n = len(A); ev("(j) => go(j)", S['J'][16]); wait(400); ck(len(A) == n + 1, f'a jump that brings the tab forward with its map in front asks ({len(A) - n})')
+
+def c_badge(R, S, ev, pg, ck, wait, wh, on, esmap):
+    A = R.asks; wh(); a, b2, k1, k2, none = S['J'][0], S['J'][7], S['K'][0], S['K'][5], S['J'][16]; G = R.ans; both = a
+    R.ans = G + [hole(40, TURNUR, both, 'large')]; ev("(k) => go(k)", S['gate']); wait(250); ck(len(A) == 0, f'a k-space jump, the system not on the map: nothing is asked ({len(A)})')
+    ev("(x) => { whAddSys(x); whSave(); }", none); wait(300); ck(len(A) == 1 and not ev("() => evs.on"), f'a system added asks, the routes switch off ({len(A)})')
+    ev("(L) => { for(const x of L) whAddSys(x); whSave(); whPaint(true); }", [both, b2, k1, k2]); wait(300); ck(len(A) == 1, f'four more inside 5 minutes: no more asks ({len(A)})')
+    hubs = "(L) => L.map(x => evsHubs(x))"; h = ev(hubs, [both, b2, k1, k2, none]); ck(h == [[THERA, TURNUR], [TURNUR], [THERA], [TURNUR], []], f'which systems have a T, J-space and k-space ({h})')
+    DR = """([n, lock, tag]) => { whS.mk[n] = {lock, tag}; const o = [], T = [], K = [], box = []; let last = null; const c = new Proxy({}, {get: (t, k) => k === 'fillText' ? (s, x, y) => T.push([s, x, t.fillStyle]) : k === 'arc' ? (x, y) => K.push(x) : k === 'roundRect' ? (x, y, w, h) => { box.push([x, y, w, h]); last = [x, w, h]; }
+      : k === 'fill' ? () => { if(last && last[1] === 13 && last[2] === 13) o.push([t.fillStyle, last[0]]); last = null; } : k === 'measureText' ? (s) => ({width: s.length * 6}) : k in t ? t[k] : ['createLinearGradient'].includes(k) ? () => ({addColorStop(){}}) : () => {}, set: (t, k, v) => (t[k] = v, true)});
+      whCardDraw(c, n, {x: 0, y: 0}, whCols(), 'Arial', false, 1, null, null); const C = whCols(), b = o.map(q => [q[0] === C.sp ? 'th' : q[0] === C.tu ? 'tu' : q[0], q[1]]); delete whS.mk[n]; const g = tag ? T.find(q => q[0] === tag.toUpperCase()) : null;
+      return {b, lock: lock ? K[0] + 4.5 : 0, W: WH_NW, tag: g ? g[1] + tag.length * 6 + 5 : 0, st: Math.max(0, ...box.filter(q => q[3] === 12.5 || q[3] === 13 && q[2] !== 13).map(q => q[0] + q[2]))}; }"""
+    d = ev(DR, [both, True, '']); ck([x[0] for x in d['b']] == ['th', 'tu'] and d['W'] - 20 < d['b'][0][1] < d['W'] - 13 and d['b'][1][1] + 13 <= d['b'][0][1] and d['lock'] <= d['b'][1][1], f'lilac at the right, gold beside it, the padlock left of both ({d})')
+    d = ev(DR, [b2, False, '']); ck([x[0] for x in d['b']] == ['tu'] and d['b'][0][1] > d['W'] - 20 and d['st'] <= d['b'][0][1], f'one alone at the right, the statics end before it ({d})')
+    d = ev(DR, [both, True, 'abc']); ck(0 < d['tag'] <= d['b'][1][1], f'your tag keeps clear of them ({d})')
+    d = ev(DR, [none, True, '']); ck(d['b'] == [] and d['lock'] > d['W'] - 16, f'none: the padlock stays in its corner ({d})')
+    h = ev("(n) => whSysCardHtml(n)", b2); ck('hole to Turnur' in h and 'K162' in h and 'about' in h and ev("(n) => evsLive().find(h => h.f === n).fs", b2) in h, f'the hover card says where to warp ({h[-500:]!r})')
+    ev("(n) => { whPnSet('sum'); whSelect(n); }", b2); wait(); ck('hole to Turnur' in pg.evaluate("() => document.querySelector('#whPnSum').textContent"), 'so does the System panel'); ev("() => whPnSet('')")
+    ck('EVE-Scout' not in ev("(n) => whSysCardHtml(n)", none), 'a system with none says nothing')
+    ck('tvWhChain' and 'Turnur' not in ev("() => localStorage.getItem('tvWhChain') + (localStorage.getItem('tvWhMarks') || '')"), 'nothing of it is saved with your map')
+    k0 = ev("() => evsHubKey()"); ev("() => { window.N = 0; const o = evsBadge; evsBadge = function(...a){ N++; return o.apply(this, a); }; OFF += 301e3; }"); R.ans = [x for x in G if x['in_system_id'] != k2]
+    ev("(k) => go(k)", S['gate']); wait(200); n = len(A); ev("(k) => go(k)", k1); wait(300); ck(n == 1 and len(A) == 2, f'entering a system on the map asks after 5 minutes, a gate elsewhere doesn\'t ({n}, {len(A)})')
+    ck(ev(hubs, [both, k2]) == [[THERA], []] and ev("() => evsHubKey()") != k0 and ev("() => N") > 0, 'a hole gone from the list: its T goes, the map is drawn again')
+    ev("() => { evsOpen(); }"); wait(300); ck(ev(hubs, [both, b2]) == [[], []], 'no T on EVE-Scout\'s own map'); ev("() => evsLeave()")
+    R.status = 0; ev("() => { N = 0; OFF += 13 * 3600e3; whPaint(); }"); wait(200); ck(ev(hubs, [both, b2, k1]) == [[], [], []] and ev("() => evsHubKey()") == '', 'past their time: no T')
 
 def c_answer(R, S, ev, pg, ck, wait, wh, on, esmap):
     esmap(); G = R.ans
@@ -249,6 +273,10 @@ def c_same(R, S, ev, pg, ck, wait, wh, on, esmap):
 
 MUTANTS = [
     ('new times for the same holes missed', "[h.h, h.hs, h.f, h.fs, h.ty, h.sz, h.x].join('.')", "h.h + h.hs + h.f", ('answer',)),
+    ('no ask for a system added', "queueMicrotask(evsAsk); }", "}", ('badge',)), ('no ask for a system entered', "if(evsChain().st.sys[whS.last]) return evsAsk(); if", "if", ('badge',)), ('every jump asks', "if(evsChain().st.sys[whS.last]) return evsAsk();", "return evsAsk();", ('badge',)),
+    ('the T on their own map', "return evs.front ? [] : evsLive().filter(h => h.f === k)", "return evsLive().filter(h => h.f === k)", ('badge',)), ('gold for both', "hub === EVS_TURNUR ? C.tu : C.sp", "C.tu", ('badge',)), ('Turnur at the right', "(a === EVS_TURNUR) - (b === EVS_TURNUR)", "(b === EVS_TURNUR) - (a === EVS_TURNUR)", ('badge',)),
+    ('the padlock under the T', "const lx = R - 9 - hw,", "const lx = R - 9,", ('badge',)), ('the tag under the T', "(mk.lock ? 24 : 8) - hw, tx", "(mk.lock ? 24 : 8), tx", ('badge',)), ('the card silent', "${evsHubKvHtml(n)}</div>${whBmCardHtml", "</div>${whBmCardHtml", ('badge',)),
+    ('the panel silent', "${evsHubBoxHtml(n)}`", "`", ('badge',)), ('the hub\'s side of the type', "evsEnd(h, h.f).type", "evsEnd(h, h.h).type", ('badge',)),
     ('another tab keeps the old error', "if(asked && asked >= evs.asked){", "if(asked > evs.asked){", ('ask',)),
     ('no ask once every hole has gone', "if(!evsLive().length ? itm.pinned.size", "if(false ? itm.pinned.size", ('ask',)),
     ('no ask at the first look after a load', "(S.open || whPnRead()) === 'rt'", "S.open === 'rt'", ('ask',)),
