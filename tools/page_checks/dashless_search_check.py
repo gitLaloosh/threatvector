@@ -200,7 +200,7 @@ MUTANTS = [
     ('no map, the controls still shown', " .it-map-box.nomap > :not(.it-map-msg){display:none !important;}", " .it-map-box.nomap > .nothing{display:none !important;}"),
     ('no map, Near You still shown', " .it-top:has(.it-map-box.nomap) .it-nearcol{display:none !important;}", " .it-top:has(.nothing) .it-nearcol{display:none !important;}"),
     ('the status line by itSysName', "mnm = (itGlSys() ? whName(itGlSys()) : it.me && it.me.sys)", "mnm = (itGlSys() ? itSysName(itGlSys()) : it.me && it.me.sys)"),
-    ('no J-space line', "function itNoSysJ(){ return itInJ() ?", "function itNoSysJ(){ return false ?"),
+    ('no J-space line', "  if(itInJ() && it.on) return {c: ''", "  if(false) return {c: ''"),
     ("the Systems tab's location by Intel's rule", "whS && whInJ() ? whS.last : itMySys(); }", "false ? whS.last : itMySys(); }"),
 ]
 

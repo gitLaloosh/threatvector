@@ -6,8 +6,8 @@ Project doc roadmap/near-you-height-plan.md; mockups near_you_height_mockup.html
 The owner, 2026-11-03: "implement a max hight on the "near you" list to match the height of the map side. currently a longer "near you"
 list pushes the feed further down the page." 2026-11-06: "Chips beside the search", "1. yes, 2. OK, 3. yes, 4. yes, 5. yes". Runs
 intel_kills_check.py's start (made-up logs and kills, R2Z2 and ESI mocked; you in 1DQ1-A), adds made-up reports in 13 more systems, then:
-  * the height (since build queue 052): at 1440, 1024 and 800 Near You's panel inside the map, as tall as it less 54 px, the Feed right
-    under the map; the list scrolls inside;
+  * the height (since build queue 052): at 1440, 1024 and 800 Near You's panel inside the map, as tall as it allows, the Feed in the map too
+    (143); the list scrolls inside;
   * "+N more systems below": the right count, 0 and hidden at the list's end, kept right after a redraw that adds a row, hidden under
     900 px; written only after a draw or a scroll (no timer: nothing changes while nothing happens);
   * the wheel over the list scrolls the list, and at its end the page (not trapped, LESSON #96);
@@ -68,8 +68,8 @@ _tail = r'''
     pg.mouse.move(box[0], box[1]); pg.mouse.wheel(0, 200); pg.wait_for_timeout(400)
     w1 = pg.evaluate("() => [document.querySelector('#itNearList').scrollTop, scrollY]")
     for _ in range(12): pg.mouse.wheel(0, 400); pg.wait_for_timeout(120)
-    pg.wait_for_timeout(400); w2 = pg.evaluate("() => [document.querySelector('#itNearList').scrollTop, scrollY, document.querySelector('#itNearList').scrollHeight - document.querySelector('#itNearList').clientHeight]")
-    check(w1[0] > 0 and w1[1] == 0 and w2[1] > 0 and abs(w2[0] - w2[2]) <= 1, f'the wheel over the list scrolls the list ({w1}), at its end the page ({w2}): not trapped')
+    pg.wait_for_timeout(400); w2 = pg.evaluate("() => [document.querySelector('#itNearList').scrollTop, scrollY, document.querySelector('#itNearList').scrollHeight - document.querySelector('#itNearList').clientHeight, getComputedStyle(document.querySelector('#itNearList')).overscrollBehaviorY, document.documentElement.scrollHeight - innerHeight]")
+    check(w1[0] > 0 and w1[1] == 0 and (w2[1] > 0 or w2[4] <= 0) and w2[3] == 'auto' and abs(w2[0] - w2[2]) <= 1, f'the wheel over the list scrolls the list ({w1}), at its end the page if it can (143: it has nowhere to go) ({w2}): not trapped')
     pg.evaluate("() => { window.scrollTo(0, 0); document.querySelector('#itNearList').scrollTop = 0; }"); pg.wait_for_timeout(300)
     # a row opened low in the list
     sy0 = pg.evaluate("scrollY")
@@ -167,7 +167,7 @@ _tail = r'''
     pg.evaluate("() => { it.fl = []; itRender(true); }")
     # 390 px: three chips wrap, × 36 px, nothing off the page
     pg.evaluate("(g) => { it.fl = [{kind: 'sys', id: %d, label: '8WA-Z6'}, {kind: 'ship', id: %d, label: 'Vedmak'}, {kind: g.split(':')[0], id: Number(g.split(':')[1]), label: ''}]; itRender(true); }" % (SYSID['8WA-Z6'], VED), grp)
-    pg.set_viewport_size({'width': 390, 'height': 900}); pg.wait_for_timeout(700)
+    pg.set_viewport_size({'width': 390, 'height': 900}); pg.wait_for_timeout(700); it_feed(pg); pg.wait_for_timeout(200)
     ph = pg.evaluate("() => [document.documentElement.scrollWidth, [...document.querySelectorAll('#intelPanel .it-fc-x')].map(b => Math.round(b.getBoundingClientRect().height)), [...document.querySelectorAll('#intelPanel .it-fc')].map(c => Math.round(c.getBoundingClientRect().right))]")
     check(ph[0] <= 390 and ph[1] and set(ph[1]) == {36} and max(ph[2]) <= 390, f'390 px: three chips wrap, each × 36 px, nothing off the page {ph}')
     pg.set_viewport_size({'width': 1440, 'height': 1000}); pg.evaluate("() => { it.fl = []; itRender(true); }"); pg.wait_for_timeout(500)

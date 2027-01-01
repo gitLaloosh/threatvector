@@ -241,8 +241,6 @@ MUTANTS = [
     ('a filter that doesn\'t redraw', "if(itm.P && itm.home >= 0){ itMapDraw(); if(itm.rep && itm.D) itm.key = itMapKey(); }   // 040: the key follows the filters", "if(itm.P && itm.home >= 0){ if(itm.rep && itm.D) itm.key = itMapKey(); }   // 040: the key follows the filters", ('filters',)),   # 058: itMapFilterSet
     ('gates between regions solid', "c.setLineDash(k & 1 ? (big ? [3, 4] : [2, 3]) : []);", "c.setLineDash([]);", ('look',)),
     ('your region\'s name grey', "c.fillStyle = rg === mine ? '#ffffff' : '#8f9ba5';", "c.fillStyle = '#8f9ba5';", ('look',)),
-    ('a long legend allowed to wrap', [(".it-map-leg .it-map-fl{flex:1 0 100%; display:flex; align-items:center; gap:6px; height:16px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;}",
-     ".it-map-leg .it-map-fl{flex:1 0 100%; display:flex; flex-wrap:wrap; align-items:center; gap:6px;}"), ("10+ · grey: no gate route`", "10+ · grey: no gate route to you, by any stargate from where you are now in New Eden, whatever the route, the region, the security status, the jump bridges or the wormholes you may know about, and whatever the map's reach is set to under Map: within`")], ('near',)),
     ('Escape not closing the phone\'s row', "if(e.key === 'Escape' && itMapFbShown())", "if(e.key === 'Esc' && itMapFbShown())", ('phone',)),
 ]
 

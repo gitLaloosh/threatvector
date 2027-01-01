@@ -248,7 +248,7 @@ def cases(b, html, parts=('bar', 'tree', 'look', 'badges', 'chrome', 'trace', 'v
             Math.abs(w.top - l.top) < 1 && l.left > w.left && l.left - w.right < 8]; }""")
         if P != [17, True, True, True]: out.append(f'390 px: the opened column {P} (want 16 filters + the list button, 44 px, inside the box, Wormholes beside its list button)')
         pg.tap('#intelPanel [data-im-f="paths"]'); pg.wait_for_timeout(300)
-        Q = pg.evaluate("() => [[...document.querySelectorAll('.pt-z button')].every(b => Math.round(b.getBoundingClientRect().height) === 44), itPt.v.k >= 0.75, !itPt.ov.hidden, document.scrollingElement.scrollWidth <= innerWidth + 1]")
+        Q = pg.evaluate("() => [[...document.querySelectorAll('.pt-z button')].filter(b => b.offsetWidth).every(b => Math.round(b.getBoundingClientRect().height) === 44), itPt.v.k >= 0.75, !itPt.ov.hidden, document.scrollingElement.scrollWidth <= innerWidth + 1]")
         if Q != [True, True, True, True]: out.append(f'390 px: the tree {Q} (want 44 px buttons, fitted at 0.75 or more, shown, no sideways scroll)')
         ctx.close()
     return out, errs

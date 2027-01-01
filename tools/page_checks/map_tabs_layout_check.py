@@ -245,7 +245,7 @@ def s_note(b, html):
         q = ['.it-rp-search', '#intelPanel .it-lab', '.it-map-zoom', '.it-map-mtw'] if tab == 'intel' else ['.wh-topl', '.wh-ctl']; r = box(pg, '.it-map-box > .it-rp-note' if tab == 'intel' else '.wh-box > .it-rp-note')
         if any(not apart(r, box(pg, x)) for x in q): out.append(f'{tab}: the note is clear of the controls {r}')
     pg.evaluate("switchTab('intel')"); pg.evaluate(sent % ''); pg.wait_for_timeout(300)
-    pg.wait_for_function("!document.querySelector('.it-map-box > .it-rp-note.go')", timeout=9000); pg.evaluate("itRender(true)"); pg.evaluate("() => { it.feed = it.feed.slice(1); itRender(true); }"); an = pg.evaluate("document.querySelector('.it-map-box > .it-rp-note').getAnimations({subtree: true}).length")
+    pg.evaluate("() => { it.feed = it.feed.slice(1); itRender(true); }"); an = pg.evaluate("document.querySelector('.it-map-box > .it-rp-note').getAnimations({subtree: true}).length")
     if an: out.append(f'the card drawn again: the note played once, not again ({an} animations)')
     r = box(pg, '.it-map-box > .it-rp-note'); pg.mouse.move((r[0] + r[2]) / 2, (r[1] + r[3]) / 2); pg.wait_for_timeout(200); pg.evaluate(sent % ''); pg.wait_for_timeout(8200)   # shown under a pointer that is there already
     if not pg.evaluate(NOTE): out.append('the pointer on it: it waits')
