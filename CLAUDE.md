@@ -565,7 +565,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   - **The top centre** (`mapTopPlace`): the match count with an arrow each side (`itMapMtGo`), and under it the note of a send (`plHtml`): a sent one goes by
     itself (`PL_MS`, waiting under the pointer), a problem stays until closed.
   - The filters' name line follows the pointer or the keyboard focus, then the filter just pressed (`itMapFnKey`). The legend is behind its button on both
-    maps (`legBtnHtml`). "Map: within" is in Intel's settings. On a phone one finger moves a map and two zoom it, on both.
+    maps (`legBtnHtml`), beside an open panel (`legPlace`); the Wormholes one draws its samples with the map's own functions (`whLegDraw`): a new mark on that map gets a row. "Map: within" is in Intel's settings. On a phone one finger moves a map and two zoom it, on both.
 - **The Intel tab's layout** (v2026.11.15.3, build queue 052, part 1 of the Project doc roadmap/intel-layout-sov-plan.md; mockup `Claude
   outputs/intel_layout_mockup.html`; the owner's picks: layout A, filters "Down the left", the feed icon, "cyan tick"): the map full width
   and taller (wide `min(720, max(520, w·0.5))`, phone `min(600, max(440, w·1.45))`), the Feed below. Near You is a panel inside the map

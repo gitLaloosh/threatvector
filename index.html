@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n0/wXbu8fF8TEAWBCeH1axH67HkVRGcmKgWgtsct+So='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zYmqqZbe5rV/ksqwX//D05xtJxHNcbJLBM548RWBltY='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -3253,7 +3253,8 @@
   .wh-box{position:relative; overflow:hidden; outline:none; border:1px solid var(--line); border-radius:6px; background:var(--bg); min-height:var(--whH, 320px);}   /* 051: the empty map as tall as the full one (the owner) */
   .wh-box canvas{display:block; touch-action:none; cursor:grab;} .wh-box canvas[hidden]{display:none;}
   .wh-topl{position:absolute; top:8px; left:8px; right:300px; display:flex; gap:8px; align-items:center; pointer-events:none; z-index:3;}
-  .wh-box > .wh-leg2{bottom:46px;}
+  .wh-box > .wh-leg2{bottom:46px; font-size:12px;} .wh-box > .wh-leg2.on{display:block;} .wh-lkc{column-width:200px; column-gap:22px;} .wh-leg2 section{break-inside:avoid; margin:0 0 10px;} .wh-leg2 h4{margin:0 0 4px; font:600 12px var(--sans); color:var(--heading);}
+  .wh-lk{display:flex; align-items:center; gap:8px; min-height:22px; line-height:1.25;} .wh-lk > span:first-child{flex:none; display:flex; gap:3px; align-items:center; min-width:46px;}
   .wh-ctl{position:absolute; top:8px; right:8px; z-index:4; display:flex; gap:6px; align-items:center;}
   .wh-ctl .wh-zoom{position:static;} .wh-ctl button.it-map-clr{position:static; display:inline-flex; align-items:center; gap:5px;} .wh-ctl button.wh-tb svg{display:block; flex:none;}
   .wh-ctl .wh-zoom [aria-pressed="true"], .wh-ctl button.it-map-clr[aria-expanded="true"]{border-color:var(--cyan); color:var(--cyan); background:var(--tag-on);}
@@ -32924,7 +32925,7 @@ const IT_LEG_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"
 // :not(.open) rule), Near You
 function itMapRailHtml(){ return `<div class="it-map-rail" role="toolbar" aria-label="Map panels">${fvOpenHtml('it')}<button type="button" class="it-map-fcur" aria-pressed="false"></button><button type="button" data-it-ny aria-controls="itNearCol" aria-pressed="false">${IT_RADAR_ICON}<span class="it-ny-badge" aria-hidden="true"></span></button></div>`; }
 function legBtnHtml(){ return `<button type="button" class="it-lgb" data-it-lg aria-expanded="false" aria-label="Legend" title="Legend">${IT_LEG_ICON}</button>`; }
-function legToggle(b){ const l = b.parentNode.querySelector('.it-map-leg'), open = !l.classList.contains('on'); l.classList.toggle('on', open); b.setAttribute('aria-expanded', String(open)); legPlace(b.parentNode); }   // the legend, behind its button on both maps
+function legToggle(b){ const l = b.parentNode.querySelector('.it-map-leg'), open = !l.classList.contains('on'); l.classList.toggle('on', open); b.setAttribute('aria-expanded', String(open)); if(open && l.matches('.wh-leg2')) whLegDraw(l); legPlace(b.parentNode); }   // the legend, behind its button on both maps
 // 143 (the hand test): the open legend beside the open panel, above the Feed and clear of the overview map; over the panel only where there's no room beside it (a phone)
 function legPlace(box){
   const l = box && box.querySelector('.it-map-leg.on'); if(!l || !box.offsetWidth) return;
@@ -32933,7 +32934,7 @@ function legPlace(box){
   const mn = intel ? null : R(box.querySelector('.wh-mini:not([hidden])')), f = intel ? R(document.querySelector('#intelPanel .it-feedcol')) : null, end = mn ? mn.left - q.left - 8 : q.width - 8;
   let x = p ? p.right - q.left + 8 : 8; const by = end - x >= 240; if(!by) x = 8;
   let y = p && by && !f ? 8 : ph ? 58 : 46; if(f && q.bottom - f.top + 8 < q.height - 170) y = Math.max(y, q.bottom - f.top + 8);
-  for(const [k, v] of [['left', `${Math.round(x)}px`], ['bottom', `${Math.round(y)}px`], ['width', `${Math.round(Math.min(460, (by ? end : q.width - 8) - x))}px`], ['maxHeight', `${Math.round(q.height - y - 54)}px`]]) if(l.style[k] !== v) l.style[k] = v;
+  for(const [k, v] of [['left', `${Math.round(x)}px`], ['bottom', `${Math.round(y)}px`], ['width', `${Math.round(Math.min(intel ? 460 : 980, (by ? end : q.width - 8) - x))}px`], ['maxHeight', `${Math.round(q.height - y - 54)}px`]]) if(l.style[k] !== v) l.style[k] = v;
 }
 function mtArrowHtml(d, t){ return `<button type="button" data-it-mts="${Number(d)}" title="${escapeHtml(t)}" aria-label="${escapeHtml(t)}"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${escapeHtml(d < 0 ? 'M10 3L5 8l5 5' : 'M6 3l5 5-5 5')}"/></svg></button>`; }
 function itMapPhone(){ return typeof matchMedia === 'function' && matchMedia('(max-width: 599px)').matches; }
@@ -38092,7 +38093,37 @@ function whLocArm(){
 // ---- the tab
 // 099 (section 6): the ⓘ's colour key: the status icons and the effect icons drawn by the map's own functions into small canvases (whLegPaint, on opening)
 // 143: what the cards show, behind the map's legend button (every colour is in the info panel's key)
-const WH_LEG2_HTML = '<span><b style="color:var(--cyan)">Cyan</b> where you are</span><span><b>C1 to C6</b> class</span><span><b>Small tags</b> statics</span><span><b>?</b> type not set</span><span><b>Tab on top</b> pilots there</span>';
+// 143 (the hand test): the legend shows the map's own drawings (whLegDraw runs the map's functions on small canvases), never words alone
+function whLegendKeyHtml(){
+  const cv = (k, w = 20, h = 20) => `<canvas class="wh-legi" data-wh-leg="${escapeHtml(k)}" width="${Number(w) * 2}" height="${Number(h) * 2}" style="width:${Number(w)}px;height:${Number(h)}px" aria-hidden="true"></canvas>`;
+  const rowHtml = (pic, t) => ['<div class="wh-lk"><span>', pic, '</span>', escapeHtml(t), '</div>'].join('')   /* pic and x: this function's own markup, no outside text */, lnHtml = (k, t) => rowHtml(cv('ln:' + k, 46, 16), t), ggHtml = (k, t) => rowHtml(cv('gg:' + k, 28, 28), t);
+  const secHtml = (h, x) => ['<section><h4>', escapeHtml(h), '</h4>', x, '</section>'].join('');
+  return secHtml('Systems', rowHtml(cv('me', 30, 18), 'You, and who’s with you') + rowHtml(cv('pil', 30, 18), 'Other pilots') + rowHtml(cv('br', 30, 20), 'Selected')
+      + rowHtml(whLegClsHtml(), 'Class') + rowHtml('<span class="wh-sc it-sn s6">HS</span> <span class="wh-sc it-sn s3">LS</span> <span class="wh-sc it-sn s0">NS</span>', 'Static leads to')
+      + rowHtml(cv('bar', 30, 18), 'K-space, by security') + rowHtml(cv('barsp', 30, 18), 'Thera, Drifter, shattered') + rowHtml(cv('bm', 30, 18), 'More holes bookmarked') + rowHtml(cv('lock', 16, 18), 'Locked') + rowHtml(cv('evs', 34, 18), 'EVE-Scout: Thera, Turnur'))
+    + secHtml('Status', WH_ST.map(([k, l]) => rowHtml(cv('st:' + k), l)).join('')) + secHtml('Effect', Object.values(WH_EFF).map(e => rowHtml(cv('eff:' + e), e)).join(''))
+    + secHtml('Connection: time left', lnHtml('lt2d', 'Over a day, or not set') + lnHtml('lt1d', 'Under a day') + lnHtml('lt4h5', 'Under 4.5 hours') + lnHtml('lt1h', 'Under an hour') + lnHtml('gone', 'Probably gone'))
+    + secHtml('Connection: mass and size', lnHtml('lt2d:reduced', 'Reduced') + lnHtml('lt2d:critical', 'Critical') + lnHtml('size', 'Thicker: bigger ships') + lnHtml('path', 'The way from Home'))
+    + secHtml('The circle on it', ggHtml('20', 'Ring: time left') + ggHtml('12', 'Under 16 hours') + ggHtml('3', 'Under 4.5 hours') + ggHtml('', '? = ship size not set') + ggHtml('20::xl', 'Biggest ship: S, M, L, XL') + ggHtml('20:critical:large', 'Center: reduced or critical') + ggHtml('20::large:dr', 'Drifter hole'));
+}
+function whLegDraw(root){
+  const C = whCols(), font = getComputedStyle(document.body).fontFamily;
+  for(const cv of root.querySelectorAll('canvas[data-wh-leg]')){
+    const [k, v, mass = '', size = '', dr] = cv.dataset.whLeg.split(':'), c = cv.getContext('2d'), w = cv.width / 2, h = cv.height / 2, y = h / 2;
+    c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, w, h);
+    const card = (col, x0 = 3) => { c.fillStyle = C.panel; c.beginPath(); c.roundRect(x0, 3, w - 2 * x0, h - 6, 3); c.fill(); c.strokeStyle = C.line; c.lineWidth = 1; c.stroke(); if(col){ c.fillStyle = col; c.fillRect(x0, 3, 4, h - 6); } };
+    const line = (lf, ms, lw, on, yy = y) => whLineDraw(c, C, () => { c.beginPath(); c.moveTo(3, yy); c.lineTo(w - 3, yy); }, {mass: ms}, {lf}, lw, lf === 'gone' ? 0.6 : 1, lf === 'gone', on, false);
+    if(k === 'st') whStIcon(c, v, w / 2, y + 0.5, Math.min(w, h) * 0.38, C.st[v], 1.5);
+    else if(k === 'eff'){ c.translate(w / 2, y); c.scale(1.35, 1.35); whEffIcon(c, v, 0, 0, C.text); }
+    else if(k === 'ln'){ if(v === 'size') [['small', 2], ['medium', 6], ['large', 10.5]].forEach(([z, yy]) => { c.strokeStyle = C.dim; c.lineWidth = WH_LN_W[z]; c.beginPath(); c.moveTo(3, yy); c.lineTo(w - 3, yy); c.stroke(); }); else line(v === 'path' ? 'lt2d' : v, mass, 2.5, v === 'path'); }
+    else if(k === 'gg'){ const H = v ? Number(v) : null; whGaugeDraw(c, {q: {x: w / 2, y}, l: {mass, dr: !!dr}, L: {hrs: H, f: H === null ? null : Math.min(1, H / 24)}, gone: false, sz: {size}}, C, font, 1, false); }
+    else if(k === 'me' || k === 'pil'){ c.fillStyle = k === 'me' ? C.lo : C.on; whTabDraw(c, C, font, 1, '1', 0, 2, false); }
+    else if(k === 'br'){ card(null, 6); c.strokeStyle = C.text; c.lineWidth = 1.6; c.beginPath(); for(const [x, q, dx, dy] of [[1, 1, 1, 1], [w - 1, 1, -1, 1], [1, h - 1, 1, -1], [w - 1, h - 1, -1, -1]]){ c.moveTo(x + dx * 5, q); c.lineTo(x, q); c.lineTo(x, q + dy * 5); } c.stroke(); }
+    else if(k === 'bar') card(IT_MAP_SEC[9]); else if(k === 'barsp') card(C.sp);
+    else if(k === 'lock') whLockDraw(c, C, 3, 2); else if(k === 'evs'){ evsBadge(c, C, font, 't', 1, 2); evsBadge(c, C, font, EVS_TURNUR, 18, 2); }
+    else if(k === 'bm') whBmTab(c, {x: 36 - WH_NW, y: 16}, C, font, 2);
+  }
+}
 function whLegIcoHtml(k){ return `<canvas class="wh-legi" data-wh-leg="${escapeHtml(k)}" width="32" height="32" aria-hidden="true"></canvas>`; }
 function whLegStHtml(){ return WH_ST.map(([k, l]) => whLegIcoHtml('st:' + k) + `<span class="it-gtag wh-st st-${escapeHtml(k)}">${escapeHtml(l)}</span>`).join(' '); }
 function whLegEffHtml(){ return Object.values(WH_EFF).map(e => whLegIcoHtml('eff:' + e) + escapeHtml(e)).join(' · '); }
@@ -38106,17 +38137,13 @@ function whLegendHtml(){
     + `<br>The gauge on a line: the ring is the life left (full: a day or more, glowing past a day; red under 4.5 h, amber under 16 h, cyan more; grey: not set; faint: a default from the hole’s type or its two kinds of space, at most that); the letter the biggest ship (a faint S: a C13’s, no size set); its face amber, then red, as mass drops; a pink diamond: a Drifter hole.`
     + `<br>Effects: ${whLegEffHtml()}.</div>`;
 }
-function whLegPaint(ev){   // draws the key's icons when the Wormholes ⓘ opens
-  const d = ev && ev.target; if(!d || !d.matches || !d.open || !d.matches('details.info-pop[data-info="whmap"]')) return; const C = whCols();
-  for(const cv of d.querySelectorAll('canvas[data-wh-leg]')){ const [k, v] = cv.dataset.whLeg.split(':'), c = cv.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 16, 16);
-    if(k === 'st') whStIcon(c, v, 8, 8.5, 6.5, C.st[v], 1.5); else { c.translate(8, 8); c.scale(1.25, 1.25); whEffIcon(c, v, 0, 0, C.text); } }
-}
+function whLegPaint(ev){ const d = ev && ev.target; if(d && d.matches && d.open && d.matches('details.info-pop[data-info="whmap"]')) whLegDraw(d); }   // draws the key's icons when the Wormholes ⓘ opens
 if(typeof document !== 'undefined' && document.addEventListener) document.addEventListener('toggle', whLegPaint, true);   // toggle doesn't bubble: caught on the way down
 function whOptsHtml(arr, v){ return arr.map(([k, l]) => `<option value="${escapeHtml(k)}"${escapeHtml(String(k) === String(v) ? ' selected' : '')}>${escapeHtml(l)}</option>`).join(''); }
 const WH_EMPTY = 'Nothing mapped yet. Jump into a wormhole and each system you enter is added here, with the connection you came through. Or add one with + Add.';
 function whShellHtml(){
   return `<div class="wh-box" tabindex="-1"><canvas role="img" aria-label="Your wormhole chain; the System panel shows the system in focus"></canvas>`
-    + `${legBtnHtml()}<div class="it-map-leg wh-leg2" role="note">${WH_LEG2_HTML}</div><div class="wh-topl"></div>`   // 090: the map button and who's on (shPaintTop); D1a: the context line went
+    + `${legBtnHtml()}<div class="it-map-leg wh-leg2" role="note"><div class="wh-lkc">${whLegendKeyHtml()}</div></div><div class="wh-topl"></div>`   // 090: the map button and who's on (shPaintTop); D1a: the context line went
     + `<div class="wh-ctl"><div class="it-map-zoom wh-zoom"><button type="button" data-wh-z="in" title="Zoom in (or the mouse wheel)" aria-label="Zoom in">+</button><button type="button" data-wh-z="out" title="Zoom out (or the mouse wheel)" aria-label="Zoom out">−</button><button type="button" data-wh-z="fit" title="Fit the whole chain in view" aria-label="Fit the chain">⤢</button><button type="button" data-wh-z="me" title="Center on your system" aria-label="Center on your system">${IT_MAP_CROSS}</button><button type="button" data-wh-z="sel" aria-pressed="false" title="Select a group: drag on empty space (or hold Shift)" aria-label="Select a group">${WH_SEL_SVG}</button></div>`
     + `<button type="button" class="it-map-clr wh-tb" data-wh-pop="add" aria-expanded="false" title="Add a system or a connection by hand" aria-label="Add a system">${WH_ADD_SVG}<span>Add</span></button>`
     + `<button type="button" class="it-map-clr wh-tb" data-wh-pop="mass" aria-expanded="false" title="Work out how to crit or roll a hole" aria-label="Crit or roll a hole">${WH_MASS_SVG}<span>Mass</span></button>`   // 070
@@ -38442,6 +38469,9 @@ function whExits(n, p){
 }
 // one card (map units). D2: row 1 class · name · effect icon (k-space: the name), row 2 → statics (k-space: the security chip and its band); D3: the padlock
 // inside the bottom-right corner, your tag on a tab across the bottom edge; D5: four corner brackets round the system in focus; far out a tile you can read (D11)
+function whLockDraw(c, C, lx, ly){ c.save(); c.globalAlpha = 0.85; c.strokeStyle = C.text; c.fillStyle = C.text; c.lineWidth = 1.6;   // the owner: the lock inside, bottom right
+    c.beginPath(); c.arc(lx + 4.5, ly + 4.5, 3, Math.PI, 0); c.lineTo(lx + 7.5, ly + 6); c.moveTo(lx + 1.5, ly + 4.5); c.lineTo(lx + 1.5, ly + 6); c.stroke();
+    c.beginPath(); c.roundRect(lx, ly + 6, 9, 7, 1.5); c.fill(); c.restore(); c.fillStyle = C.panel; c.fillRect(lx + 3.9, ly + 8.3, 1.3, 2.6); }
 function whCardDraw(c, n, p, C, font, far, s, me, fo){
   const k = !whIsJ(n), cl = whCls(n), mk = whMk(n), st = mk.st || '', sc = st ? C.st[st] : null, W = WH_NW, H = WH_NH, sk = k ? whSecKey(n) : null;
   const kc = k ? (sk === null ? C.k : IT_MAP_SEC[sk]) : null, tint = k ? kc : ['c13', 'th', 'dr'].includes(cl) || whShattered(n) ? C.sp : null;   // the owner: a colour bar on the left edge
@@ -38464,9 +38494,7 @@ function whCardDraw(c, n, p, C, font, far, s, me, fo){
     for(const [x, y, dx, dy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]){ c.moveTo(x + dx * Lb, y); c.lineTo(x, y); c.lineTo(x, y + dy * Lb); } c.stroke(); }
   const X = p.x + (tint ? 9 : 6), R = p.x + W - 6, Y1 = p.y + 14.5, Y2 = p.y + 33, tg = mk.tag ? mk.tag.toUpperCase() : '', hub = evsHubs(n), hw = hub.length * 15, r2 = R - hw - (mk.lock ? 14 : 0);
   hub.forEach((h, i) => evsBadge(c, C, font, h, R - 13 - i * 15, p.y + H - 18));   // EVE-Scout's T: right of the padlock (the owner)
-  if(mk.lock){ const lx = R - 9 - hw, ly = p.y + H - 18; c.save(); c.globalAlpha = 0.85; c.strokeStyle = C.text; c.fillStyle = C.text; c.lineWidth = 1.6;   // the owner: the lock inside, bottom right
-    c.beginPath(); c.arc(lx + 4.5, ly + 4.5, 3, Math.PI, 0); c.lineTo(lx + 7.5, ly + 6); c.moveTo(lx + 1.5, ly + 4.5); c.lineTo(lx + 1.5, ly + 6); c.stroke();
-    c.beginPath(); c.roundRect(lx, ly + 6, 9, 7, 1.5); c.fill(); c.restore(); c.fillStyle = C.panel; c.fillRect(lx + 3.9, ly + 8.3, 1.3, 2.6); }
+  if(mk.lock){ const lx = R - 9 - hw, ly = p.y + H - 18; whLockDraw(c, C, lx, ly); }
   if(tg){   // your tag (the owner at the build review: it sits across the card's edge)
     c.font = `800 9px ${font}`; const tw = c.measureText(tg).width + 10, ty = p.y + H - 6, col = sc || C.dim, ex = whExits(n, p), hit = (x0) => ex.some(q => q.x > x0 - 10 && q.x < x0 + tw + 10 && q.y > ty - 10);
     const rx = p.x + W - tw - (mk.lock ? 24 : 8) - hw, tx = hit(rx) && !hit(p.x + 8) ? p.x + 8 : rx;
@@ -38520,6 +38548,32 @@ function whTabDraw(c, C, font, f, t, x, y, warn){
   x += z; c.beginPath(); c.arc(x + 8 * f, y + 5.2 * f, 2.3 * f, 0, 6.283); c.fill(); c.beginPath(); c.arc(x + 8 * f, y + 13.4 * f, 4.4 * f, Math.PI * 1.12, Math.PI * 1.88); c.fill();
   c.fillText(t, x + 15 * f, y + 11.2 * f);
 }
+function whLineDraw(c, C, path, l, L, lw, A, gone, onPath, edit){   // one connection's line along path (the map, and the legend's samples)
+  c.lineCap = 'round'; c.strokeStyle = C.bg; c.globalAlpha = A * 0.85; c.lineWidth = lw + 5; path(); c.stroke(); c.globalAlpha = A;
+  if(onPath){ c.strokeStyle = C.lo; c.globalAlpha = 0.28; c.lineWidth = lw + 8; path(); c.stroke(); c.globalAlpha = A; }
+  if(edit){ c.strokeStyle = C.lo; c.globalAlpha = 0.35; c.lineWidth = lw + 9; path(); c.stroke(); c.globalAlpha = A; }   // 095 (D6): the line being edited
+  if(l.mass === 'critical' && !gone){ c.strokeStyle = C.hi; c.globalAlpha = A * 0.22; c.lineWidth = lw + 6; path(); c.stroke(); c.globalAlpha = A; }   // a faint red halo
+  c.strokeStyle = l.mass === 'critical' ? C.hi : l.mass === 'reduced' ? C.mid : C.dim; c.lineWidth = L.lf === 'lt1h' ? Math.max(lw, 3) : lw;
+  c.setLineDash(gone ? [2, 5] : WH_LN_DASH[L.lf] || []); c.lineCap = L.lf === 'lt1h' && !gone ? 'round' : 'butt';   // 095 (D5): dots, short, long, solid (a default's too)
+  path(); c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; c.globalAlpha = 1;
+}
+function whGaugeDraw(c, m, C, font, s, far){   // D7: the gauge, under the boxes: life as a ring of 24 h (a glow past it), the ship size, mass as the face's tint, a Drifter's diamond
+    const {x, y} = m.q, k = Math.max(1, 0.9 / s), R = 10 * k, L = m.L, GA = m.gone ? 0.5 : 1, rc = (hr) => hr <= 4.5 ? C.hi : hr <= 16 ? C.mid : C.lo; c.globalAlpha = GA;
+    if(far){ const r = 4 / s; c.fillStyle = C.bg; c.beginPath(); c.arc(x, y, r + 1.5 / s, 0, 6.283); c.fill();   // far out: a dot in the ring's colour
+      if(L.long && !m.gone){ c.fillStyle = C.lo; c.globalAlpha = GA * 0.3; c.beginPath(); c.arc(x, y, r + 4 / s, 0, 6.283); c.fill(); c.globalAlpha = GA; }
+      c.fillStyle = L.over || m.gone ? C.dim : L.f === null ? C.line : rc(L.hrs); c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); c.globalAlpha = 1; return; }
+    c.fillStyle = C.bg; c.beginPath(); c.arc(x, y, R, 0, 6.283); c.fill();
+    if(m.l.mass === 'reduced' || m.l.mass === 'critical'){ c.fillStyle = whRgba(m.l.mass === 'critical' ? C.hi : C.mid, m.l.mass === 'critical' ? 0.45 : 0.3); c.beginPath(); c.arc(x, y, R - 3.2 * k, 0, 6.283); c.fill(); }
+    c.strokeStyle = C.line; c.globalAlpha = GA * 0.4; c.lineWidth = 2.5 * k; c.beginPath(); c.arc(x, y, R - 2 * k, 0, 6.283); c.stroke(); c.globalAlpha = GA;   // the track: grey, a full ring when not set
+    if(L.over || L.stale){ c.strokeStyle = C.hi; c.setLineDash([2 * k, 2.5 * k]); c.lineWidth = 1.6 * k; c.beginPath(); c.arc(x, y, R - 2 * k, 0, 6.283); c.stroke(); c.setLineDash([]); }   // probably gone
+    else if(L.f !== null){
+      if(L.long){ c.strokeStyle = C.lo; c.globalAlpha = GA * (L.dflt ? 0.12 : 0.25); c.lineWidth = 6 * k; c.beginPath(); c.arc(x, y, R + 1 * k, 0, 6.283); c.stroke(); c.globalAlpha = GA * 0.55; c.lineWidth = 1.2 * k; c.beginPath(); c.arc(x, y, R + 2.6 * k, 0, 6.283); c.stroke(); c.globalAlpha = GA; }   // more than 24 h left
+      c.strokeStyle = rc(L.hrs); c.lineWidth = 2.5 * k; c.lineCap = 'round'; if(L.dflt) c.globalAlpha = GA * 0.5;   // a default: half strength
+      c.beginPath(); c.arc(x, y, R - 2 * k, -Math.PI / 2, -Math.PI / 2 + Math.max(0.35, L.f * 6.283)); c.stroke(); c.globalAlpha = GA; c.lineCap = 'butt'; }
+    if(m.l.dr){ const d = 4.2 * k, dx = x + R * 0.72, dy = y - R * 0.72; c.fillStyle = C.dr; c.strokeStyle = C.bg; c.lineWidth = 1.5 * k; c.beginPath(); c.moveTo(dx, dy - d); c.lineTo(dx + d, dy); c.lineTo(dx, dy + d); c.lineTo(dx - d, dy); c.closePath(); c.fill(); c.stroke(); }   // the owner: a Drifter's diamond on the ring
+    const t = WH_SIZE_T[m.sz.size] || '?'; c.font = `800 ${(t.length > 1 ? 7.5 : 8.5) * k}px ${font}`; c.fillStyle = C.text; c.textAlign = 'center'; if(m.sz.dflt) c.globalAlpha = GA * 0.5;   // D15: a default S at half strength
+    c.fillText(t, x, y + 3 * k); c.textAlign = 'start'; c.globalAlpha = 1;
+}
 function whDraw(){
   const S = whS, M = S.M, box = S.el.querySelector('.wh-box'), cv = box.querySelector('canvas'); if(!M.cam || cv.hidden) return;
   const dpr = window.devicePixelRatio || 1, w = cv.width / dpr, h = cv.height / dpr, s = M.cam.s, st = S.st;
@@ -38535,33 +38589,11 @@ function whDraw(){
     if(!M.P.has(l.a) || !M.P.has(l.b)) continue;
     const a = ctr(l.a), b = ctr(l.b), key = whLinkKey(l.a, l.b), sz = whSizeOf(l), lw = WH_LN_W[sz.size] || 2.5, L = whLifeOf(l, now), gone = L.over || L.stale, onPath = !!PK && PK.has(key), A = gone ? 0.4 : PK && !onPath ? 0.6 : 1;
     const path = () => { c.beginPath(); c.moveTo(a.x, a.y); if(Math.abs(b.y - a.y) > Math.abs(b.x - a.x)) c.bezierCurveTo(a.x, (a.y + b.y) / 2, b.x, (a.y + b.y) / 2, b.x, b.y); else c.bezierCurveTo((a.x + b.x) / 2, a.y, (a.x + b.x) / 2, b.y, b.x, b.y); };
-    c.lineCap = 'round'; c.strokeStyle = C.bg; c.globalAlpha = A * 0.85; c.lineWidth = lw + 5; path(); c.stroke(); c.globalAlpha = A;
-    if(onPath){ c.strokeStyle = C.lo; c.globalAlpha = 0.28; c.lineWidth = lw + 8; path(); c.stroke(); c.globalAlpha = A; }
-    if(S.lnMenu === key){ c.strokeStyle = C.lo; c.globalAlpha = 0.35; c.lineWidth = lw + 9; path(); c.stroke(); c.globalAlpha = A; }   // 095 (D6): the line being edited
-    if(l.mass === 'critical' && !gone){ c.strokeStyle = C.hi; c.globalAlpha = A * 0.22; c.lineWidth = lw + 6; path(); c.stroke(); c.globalAlpha = A; }   // a faint red halo
-    c.strokeStyle = l.mass === 'critical' ? C.hi : l.mass === 'reduced' ? C.mid : C.dim; c.lineWidth = L.lf === 'lt1h' ? Math.max(lw, 3) : lw;
-    c.setLineDash(gone ? [2, 5] : WH_LN_DASH[L.lf] || []); c.lineCap = L.lf === 'lt1h' && !gone ? 'round' : 'butt';   // 095 (D5): dots, short, long, solid (a default's too)
-    path(); c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; c.globalAlpha = 1;
+    whLineDraw(c, C, path, l, L, lw, A, gone, onPath, S.lnMenu === key);
     mids.push({l, key, q: whCurve(a, b)(0.5), L, gone, sz});
   }
   M.gauges = mids;
-  for(const m of mids){   // D7: the gauge, under the boxes: life as a ring of 24 h (a glow past it), the ship size, mass as the face's tint, a Drifter's diamond
-    const {x, y} = m.q, k = Math.max(1, 0.9 / s), R = 10 * k, L = m.L, GA = m.gone ? 0.5 : 1, rc = (hr) => hr <= 4.5 ? C.hi : hr <= 16 ? C.mid : C.lo; c.globalAlpha = GA;
-    if(far){ const r = 4 / s; c.fillStyle = C.bg; c.beginPath(); c.arc(x, y, r + 1.5 / s, 0, 6.283); c.fill();   // far out: a dot in the ring's colour
-      if(L.long && !m.gone){ c.fillStyle = C.lo; c.globalAlpha = GA * 0.3; c.beginPath(); c.arc(x, y, r + 4 / s, 0, 6.283); c.fill(); c.globalAlpha = GA; }
-      c.fillStyle = L.over || m.gone ? C.dim : L.f === null ? C.line : rc(L.hrs); c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); c.globalAlpha = 1; continue; }
-    c.fillStyle = C.bg; c.beginPath(); c.arc(x, y, R, 0, 6.283); c.fill();
-    if(m.l.mass === 'reduced' || m.l.mass === 'critical'){ c.fillStyle = whRgba(m.l.mass === 'critical' ? C.hi : C.mid, m.l.mass === 'critical' ? 0.45 : 0.3); c.beginPath(); c.arc(x, y, R - 3.2 * k, 0, 6.283); c.fill(); }
-    c.strokeStyle = C.line; c.globalAlpha = GA * 0.4; c.lineWidth = 2.5 * k; c.beginPath(); c.arc(x, y, R - 2 * k, 0, 6.283); c.stroke(); c.globalAlpha = GA;   // the track: grey, a full ring when not set
-    if(L.over || L.stale){ c.strokeStyle = C.hi; c.setLineDash([2 * k, 2.5 * k]); c.lineWidth = 1.6 * k; c.beginPath(); c.arc(x, y, R - 2 * k, 0, 6.283); c.stroke(); c.setLineDash([]); }   // probably gone
-    else if(L.f !== null){
-      if(L.long){ c.strokeStyle = C.lo; c.globalAlpha = GA * (L.dflt ? 0.12 : 0.25); c.lineWidth = 6 * k; c.beginPath(); c.arc(x, y, R + 1 * k, 0, 6.283); c.stroke(); c.globalAlpha = GA * 0.55; c.lineWidth = 1.2 * k; c.beginPath(); c.arc(x, y, R + 2.6 * k, 0, 6.283); c.stroke(); c.globalAlpha = GA; }   // more than 24 h left
-      c.strokeStyle = rc(L.hrs); c.lineWidth = 2.5 * k; c.lineCap = 'round'; if(L.dflt) c.globalAlpha = GA * 0.5;   // a default: half strength
-      c.beginPath(); c.arc(x, y, R - 2 * k, -Math.PI / 2, -Math.PI / 2 + Math.max(0.35, L.f * 6.283)); c.stroke(); c.globalAlpha = GA; c.lineCap = 'butt'; }
-    if(m.l.dr){ const d = 4.2 * k, dx = x + R * 0.72, dy = y - R * 0.72; c.fillStyle = C.dr; c.strokeStyle = C.bg; c.lineWidth = 1.5 * k; c.beginPath(); c.moveTo(dx, dy - d); c.lineTo(dx + d, dy); c.lineTo(dx, dy + d); c.lineTo(dx - d, dy); c.closePath(); c.fill(); c.stroke(); }   // the owner: a Drifter's diamond on the ring
-    const t = WH_SIZE_T[m.sz.size] || '?'; c.font = `800 ${(t.length > 1 ? 7.5 : 8.5) * k}px ${font}`; c.fillStyle = C.text; c.textAlign = 'center'; if(m.sz.dflt) c.globalAlpha = GA * 0.5;   // D15: a default S at half strength
-    c.fillText(t, x, y + 3 * k); c.textAlign = 'start'; c.globalAlpha = 1;
-  }
+  for(const m of mids) whGaugeDraw(c, m, C, font, s, far);
   whRtGlow(c, ctr, C);   // 062 (R6): a hovered route's hole steps, under the boxes
   for(const [n, p] of M.P){
     if(M.group.has(n)){ c.strokeStyle = C.lo; c.lineWidth = 1.5; c.setLineDash([4, 3]); c.beginPath(); c.roundRect(p.x - 7, p.y - 7, WH_NW + 14, WH_NH + 14, 8); c.stroke(); c.setLineDash([]); }

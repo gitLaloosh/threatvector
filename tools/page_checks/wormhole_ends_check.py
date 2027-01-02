@@ -171,7 +171,7 @@ MUTANTS = [
     ('+ Add\'s ID on the new system\'s end', "if(sig || tc.type) whEndSet(l, to, sig, tc.type || '');", "if(sig || tc.type) whEndSet(l, id, sig, tc.type || '');", ('ends',)),
     ('a connection deleted without asking', "  if(a === 'del'){ if(!sel.size) return; P.ask = {k}; P.edit[k] = null;", "  if(a === 'del'){ if(!sel.size) return; P.ask = null; whAskAct(k + '-yes'); return;", ('list',)),
     ('the pencil on with several selected', "(one ? c.sel.size === 1 : c.sel.size)", "c.sel.size", ('list',)),
-    ('an ID written on the lines again', "    path(); c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; c.globalAlpha = 1;", "    path(); c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; c.globalAlpha = 1; { const sd = whSide(l, l.a); if(sd){ c.fillStyle = C.dim; c.fillText(sd.sig, a.x, a.y); } }", ('map',)),
+    ('an ID written on the lines again', "    whLineDraw(c, C, path, l, L, lw, A, gone, onPath, S.lnMenu === key);", "    whLineDraw(c, C, path, l, L, lw, A, gone, onPath, S.lnMenu === key); { const sd = whSide(l, l.a); if(sd){ c.fillStyle = C.dim; c.fillText(sd.sig, a.x, a.y); } }", ('map',)),
     ('the gauge card without the IDs', "${whKvHtml('In ' + whName(l.a), whSideTxt(l, l.a))}${whKvHtml('In ' + whName(l.b), whSideTxt(l, l.b))}", "", ('map',)),
     ('no tap on a gauge', "if(g){ whCardShow({g, tap: true}, {x: d.sx, y: d.sy}); return; }", "if(g && false){ whCardShow({g, tap: true}, {x: d.sx, y: d.sy}); return; }", ('map',)),
     ('no mark for an old single ID', "function whSide(l, n){ const e = whEnd(l, n); return e && e.sig ? {sig: e.sig, type: e.type || '', own: true, gone: e.gone || 0} : l.sig ?",

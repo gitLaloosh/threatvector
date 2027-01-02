@@ -222,7 +222,12 @@ def s_feed(b, html):
             if a: pg.click(a); pg.wait_for_timeout(150)
             L = box(pg, '#intelPanel .it-map-leg'); bad = [s for s in ('#itNearCol', '.it-map-fbtns', '.it-feedcol', '#intelPanel .it-lgb') if pg.is_visible(s) and hit(L, box(pg, s))]
             if not L or bad: out.append(f'{w} px, Intel, after {a}: the legend over {bad} {L}')
+        # ... and the Wormholes legend shows the map's own drawings, each in its colour, whole on the screen or scrolled
         pg.evaluate("() => { switchTab('wh'); whAddSys(31000005); whAddSys(30000142); whPaint(true); }"); pg.wait_for_timeout(200); pg.click('#whPanel [data-it-lg]')
+        G = pg.evaluate("""() => { const l = document.querySelector('#whPanel .it-map-leg'), px = (cv) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, n = {}; for(let i = 0; i < d.length; i += 4) if(d[i + 3] > 200){ const k = d[i] > d[i + 1] + 60 && d[i] > d[i + 2] + 60 ? 'red' : d[i + 2] > d[i] + 60 ? 'cyan' : 'x'; n[k] = (n[k] || 0) + 1; } return n; };
+          const A = [...l.querySelectorAll('canvas[data-wh-leg]')], q = (k) => px(A.find(c => c.dataset.whLeg === k)); return {n: A.length, blank: A.filter(c => !Object.keys(px(c)).length).map(c => c.dataset.whLeg), st: WH_ST.every(([k]) => A.some(c => c.dataset.whLeg === 'st:' + k)), eff: Object.values(WH_EFF).every(k => A.some(c => c.dataset.whLeg === 'eff:' + k)),
+            crit: q('ln:lt2d:critical').red || 0, plain: q('ln:lt2d').red || 0, ring: q('gg:20').cyan || 0, soon: q('gg:3').cyan || 0, sw: l.scrollWidth - l.clientWidth, t: l.innerText}; }""")
+        if G['blank'] or not G['st'] or not G['eff'] or not G['crit'] or G['plain'] or not G['ring'] or G['soon'] or G['sw'] > 1 or '? = ship size not set' not in G['t']: out.append(f'{w} px: the Wormholes legend drawn with the map\'s own samples {G}')
         for k in (None, 'rt', 'sum'):
             if k: pg.click(f'[data-wh-rp="{k}"]'); pg.wait_for_timeout(150)
             L = box(pg, '#whPanel .it-map-leg'); bad = [s for s in ('#whPnRt', '#whPnSum', '.wh-mini', '#whPanel .it-lgb') if pg.is_visible(s) and hit(L, box(pg, s))]
@@ -329,6 +334,7 @@ MUTANTS = [
     ('the budgets cut off at the left', "if(r.left < 6 && getComputedStyle(p)", "if(false && getComputedStyle(p)", 'header'),
     ('the Feed at the left', "Math.max(lo, Math.round((W - fw) / 2))", "lo", 'feed'),
     ('the legend over the panel', "let x = p ? p.right - q.left + 8 : 8;", "let x = 8;", 'feed'),
+    ('the legend\'s samples not drawn', "if(open && l.matches('.wh-leg2')) whLegDraw(l);", "", 'feed'),
     ('the dots never measured', "'#heroTools', '#tabBtnIntel', '#tabBtnWh'", "'#heroTools'", 'header'),
     ('no turns where there is no room', "tt = W - (ph ? 60 : 372) - 8 < 480", "tt = false", 'feed'),
     ('the legend always shown', "open = !l.classList.contains('on')", "open = true", 'feed'),
