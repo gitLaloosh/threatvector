@@ -48,7 +48,7 @@ def intel_on(pg):
 
 def jump(pg, name, t): W(pg, F_LOCAL_MAIN, line(t, 'EVE System', f'Channel changed to Local : {name}*')); tick(pg, 2800)
 
-BOX = "() => { const b = document.querySelector('.wh-box').getBoundingClientRect(); return [Math.round(b.height), Math.round(b.bottom), innerHeight]; }"
+BOX = "() => { const b = document.querySelector('.wh-box').getBoundingClientRect(); return [Math.round(b.height), Math.round(b.bottom), Math.round(document.querySelector('.site-foot').getBoundingClientRect().top)]; }"   # 143: down to the footer
 # a system's box on the screen, brought into the part of the map no panel covers first
 AT = """(id) => { const M = whS.M, cv = whCv(); if(!whInView(id)){ whCenter(id); whDraw(); }
   const at = () => { const p = M.P.get(id), c = M.cam, r = cv.getBoundingClientRect(); return {x: r.x + (p.x + 56 - c.x) * c.s, y: r.y + (p.y + 24 - c.y) * c.s, ex: r.x + (p.x - c.x) * c.s, ey: r.y + (p.y + 24 - c.y) * c.s, wx: p.x, wy: p.y}; };
@@ -94,7 +94,7 @@ def cases(b, html, parts=('empty', 'menu', 'lock', 'copy', 'store', 'all', 'phon
     if 'empty' in parts:
         e0 = pg.evaluate(BOX)
         if pg.evaluate("document.querySelector('.wh-empty').hidden"): out.append('the empty map should say nothing is mapped yet')
-        if e0[1] < e0[2] - 16: out.append(f'1440: the empty map should reach the bottom of the screen: height {e0[0]}, bottom {e0[1]} of {e0[2]}')
+        if e0[1] < e0[2] - 16: out.append(f'1440: the empty map should reach the footer: height {e0[0]}, bottom {e0[1]} of {e0[2]}')
     jump(pg, J[0], t + 1); jump(pg, J[1], t + 2); jump(pg, J[0], t + 3); jump(pg, J[2], t + 4)
     pg.eval_on_selector('#tabBtnWh', 'b => b.click()'); pg.wait_for_timeout(400)
     if 'empty' in parts:
@@ -267,7 +267,7 @@ def cases(b, html, parts=('empty', 'menu', 'lock', 'copy', 'store', 'all', 'phon
             pg.eval_on_selector('#tabBtnWh', 'b => b.click()'); pg.wait_for_timeout(500)
             hb = pg.evaluate(BOX)
             if 'empty' in parts:
-                if hb[1] < hb[2] - 12: out.append(f'390: the {"full" if full else "empty"} map should reach the bottom of the screen: {hb}')
+                if hb[1] < hb[2] - 12: out.append(f'390: the {"full" if full else "empty"} map should reach the footer: {hb}')
                 if not full: e390 = hb[0]
                 elif abs(hb[0] - e390) > 1: out.append(f'390: the empty and the full map differ in height: {e390} vs {hb[0]}')
             if full:

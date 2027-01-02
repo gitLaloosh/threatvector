@@ -58,7 +58,10 @@ def cases(b, html, w=1440, parts=('main', 'route', 'other')):
         J = ev("() => { const T = whTable(); return T.names.filter((n, i) => T.cls[i] === '3' && /^J\\d{6}$/.test(n)).slice(0, 3); }")
         jump(pg, '1DQ1-A'); say(pg, '8WA-Z6 Marrek Ketter'); a0 = ev("it.alerts || 0"); k0 = ev(SEE)
         if k0['my'] is None or not a0 or k0['ny'] or k0['pins'] != 1: bad(f'the start in k-space: {a0} alerts, {k0}')
-        jump(pg, J[0]); r = ev(SEE)
+        jump(pg, J[0])
+        try: pg.wait_for_function("() => !/Kills/.test((document.querySelector('#bgGauge') || {innerText: ''}).innerText)", timeout=8000)   # 143: the kill reader stops a moment after the jump
+        except Exception: pass
+        r = ev(SEE)
         if 'main' in parts:
             if r['my'] is not None or r['you'] != -1 or not r['whole'] or not r['msg']: bad(f"no system of yours, the whole galaxy: {[r['my'], r['you'], r['whole'], r['msg']]}")
             if r['pins'] or r['youTxt'] or r['beacons'] != k0['beacons']: bad(f"your pin, YOU or a beacon drawn: {[r['pins'], r['youTxt'], r['beacons']]}")

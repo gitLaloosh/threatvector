@@ -3239,7 +3239,7 @@
   .site-foot{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 24px; min-height:28px; margin:10px 0 0; padding:6px 0; box-sizing:border-box; font:400 11px/1.5 var(--sans); color:var(--text-dim);}
   .sf-r{display:inline-flex; flex-wrap:wrap; align-items:center; gap:2px 14px;} .site-foot .hero-tools{gap:8px;}
   .site-foot .hero-refresh{width:22px; height:22px; min-height:22px;} .site-foot .hero-refresh svg{width:13px; height:13px;} .site-foot .bg-pop{top:auto;} @media (min-width:861px){ .site-foot .bg-pop{bottom:calc(100% + 6px);} }
-  @media (max-width:599px){ .site-foot{margin-top:6px; padding:4px 0; font-size:10px; line-height:1.4;} .site-foot .hero-refresh{width:44px; height:44px; min-height:44px;} }
+  @media (max-width:599px){ .site-foot{margin-top:6px; padding:4px 0; font-size:10px; line-height:1.4;} .site-foot .hero-refresh{width:44px; height:44px; min-height:44px; margin-top:-13px; margin-bottom:-3px; border-color:transparent; background:none;} .site-foot .hero-refresh svg{position:relative; top:5px;} }
   /* every tab but the two maps: the maps' frame, its content centred, 1400 px at most (the owner) */
   .tab-panel > section.panel{min-height:100%; margin:0; box-sizing:border-box; border-radius:6px;}
   .tab-panel:not(#tabIntel):not(#tabWh) > section.panel{padding-left:max(20px, calc((100% - 1400px) / 2)); padding-right:max(20px, calc((100% - 1400px) / 2));}
@@ -3639,7 +3639,7 @@
         <div class="bg-foot">Counts are this browser's (all its tabs). zKillboard's limit is the page's own, to stay polite; ESI's are CCP's.</div>
       </div>
     </div>
-    <span class="hero-tools" id="heroTools"><span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2027.01.01.2</span><span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span><button type="button" id="refreshCacheBtn" class="hero-refresh" aria-label="Refresh item data" title="Refresh item data. Item data comes live from ESI and is kept in your browser for a week. This fetches it again."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg></button></span>
+    <span class="hero-tools" id="heroTools"><span class="build-tag" title="Tool version — reference this when troubleshooting or reporting an issue, so it's clear exactly which build is being discussed">v2027.01.02.1</span><span class="hero-status" id="cacheStatus" role="status" aria-live="polite" hidden></span><button type="button" id="refreshCacheBtn" class="hero-refresh" aria-label="Refresh item data" title="Refresh item data. Item data comes live from ESI and is kept in your browser for a week. This fetches it again."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg></button></span>
     <div class="mys-bar pf-bar" id="myShipBar">
       <!-- v2026.11.01.1 (the owner); redesigned
            v2026.11.10.1 (build queue 032, roadmap/profile-redesign-plan.md, Claude outputs/profile_redesign_mockup.html, look 9 "Annunciator"):
