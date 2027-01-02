@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TxONtM8WI7kLH09k8QOyWUzBA7b+5MUFLU97oywrt0c='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iopp6uJ0ZYfUwxuVJRf3i4sV8EU/iCgGwqFEMct6kz0='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -32561,7 +32561,7 @@ function itOffName(k){ return k === 'ny' ? cardName('itnear') : (IT_MAP_FILTERS.
 function itOffNeedTitle(k, need){ return `${itOffName(k)}: ${need === 'intel' ? 'needs Intel, which reads your intel channels (press for how)' : itInJ() ? 'paused in a wormhole' : 'needs your system, from your EVE login (press for how)'}`; }
 // a greyed control: pressable, so aria-disabled, never disabled
 function itOffPaint(b, need, t){
-  if(b.title !== t) b.title = t;
+  if(b.title !== t) b.title = t; rlKeep(b);
   if((b.getAttribute('aria-disabled') === 'true') !== !!need){ if(need) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); }
 }
 // the panel a greyed control opens (itMp, the filters' settings panel): what it does, what it needs, and the one button that gets it
@@ -32958,8 +32958,9 @@ function rlShow(b){
   rl.el.innerHTML = `<b>${escapeHtml(n)}</b> <span>${escapeHtml(t)}</span>`; if(rl.el.parentNode !== box) box.appendChild(rl.el);
   rl.el.style.cssText = `left:${Math.round(x)}px; top:${Math.round(r.top - q.top + r.height / 2)}px; max-width:${Math.round(Math.max(120, Math.min(340, q.width - x - 8)))}px;`; rl.el.hidden = false; rl.el.classList.toggle('dn', top);
   if(top){ const w = rl.el.offsetWidth; rl.el.style.left = `${Math.round(Math.max(8, Math.min(q.width - w - 8, r.left - q.left + r.width / 2 - w / 2)))}px`; rl.el.style.top = `${Math.round(r.bottom - q.top + 8)}px`; }
-  if(b.title){ b.dataset.rlT = b.title; b.removeAttribute('title'); }
+  rlKeep(b);
 }
+function rlKeep(b){ if(rl.b === b && b.title){ b.dataset.rlT = b.title; b.removeAttribute('title'); } }   // no browser tooltip beside the line, also when a repaint writes it again
 if(typeof document !== 'undefined' && typeof document.addEventListener === 'function'){
   const at = (e) => e.target && e.target.closest ? e.target.closest(RL_Q) : null;
   document.addEventListener('pointerover', (e) => { if(e.pointerType === 'touch') return; const b = at(e); if(b) rlShow(b); else if(rl.b) rlHide(); });
@@ -33062,7 +33063,7 @@ function itMapFbarMark(fb, s){
   itMapFnPaint(fb);
   for(const b of fb.querySelectorAll('[data-im-f]')){ const k = b.dataset.imF, need = itOffNeed(k), bf = IT_MAP_FILTERS.find(x => x.k === k); itOffPaint(b, need, need ? itOffNeedTitle(k, need) : `${bf.name}: ${itMapFNote(bf)}`); const on = k === 'paths' ? paths : IT_MAP_COLOURS.includes(k) ? k === s.colour && !paths : !!s.only[k]; if(b.getAttribute('aria-pressed') !== String(on)) b.setAttribute('aria-pressed', String(on)); }
   const cur = itm.el.querySelector('.it-map-fcur'), nm = f ? f.name : 'no colour', lab = `Map filters: ${nm}${n ? `, ${n} Only filter${n > 1 ? 's' : ''} on` : ''}`;
-  cur.innerHTML = IT_FUNNEL_ICON + (n ? `<span class="it-map-fbd" aria-hidden="true">${Number(n)}</span>` : ''); cur.title = lab; cur.setAttribute('aria-label', lab);
+  cur.innerHTML = IT_FUNNEL_ICON + (n ? `<span class="it-map-fbd" aria-hidden="true">${Number(n)}</span>` : ''); cur.title = lab; rlKeep(cur); cur.setAttribute('aria-label', lab);
 }
 // 143 (R8, the owner): the name line follows the filter under the pointer or the keyboard's focus; after a press, the one just pressed for a moment. No tooltip says it a
 // second time meanwhile; screen readers keep the words (aria-description)
@@ -37074,9 +37075,9 @@ function itMapGoSys(i){
 function itRpPick(id){
   const i = itGraphGet().at.get(id); if(i === undefined || !itm.P) return;
   const inp = itm.el.querySelector('.it-rp-search input'); if(inp) inp.value = itSysName(id);
-  itMapGoSys(i); itm.tipPick = i;
-  itMapTip(i, itm.Q[2 * i], itm.Q[2 * i + 1]);
+  itMapGoTip(i);
 }
+function itMapGoTip(i){ itMapGoSys(i); itm.tipPick = i; itMapTip(i, itm.Q[2 * i], itm.Q[2 * i + 1]); }
 // ---- Intel settings → Routes (after "Range and alerts")
 function itRpBoxHtml(){
   itSovNeed();   // 057: the box shows the zones' status: EVE's sovereignty if it is wanted and not held
@@ -37206,7 +37207,8 @@ function itMapRowEvents(el){
     if(e.target.closest('button, a, input, select, label, summary, details, .it-raw, .it-nbx')) return;
     const id = itMapRowSys(r), i = id ? itGraphGet().at.get(id) : undefined;
     if(i === undefined || itPtLive()) return;
-    if(itRpTouch()) itRpPick(id); else itMapGoSys(i);   // a phone: its tooltip too, with the buttons
+    if(itNearShown() && itMapPhone()) itNearToggle(false);   // the list covers the map there
+    if(itRpTouch()) itMapGoTip(i); else itMapGoSys(i);   // a phone: its tooltip too, with the buttons
   });
 }
 // ---- v2026.11.02.4: one range stepper (− N +) for the Feed's, Near You's and the alert range, and the map's Jumps shown (the owner). The buttons grey out at a limit and say why on hover; holding one keeps stepping; on a wide window the number can be typed

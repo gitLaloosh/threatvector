@@ -383,7 +383,7 @@ MUTANTS = [
     ('107: a 401 stops every character', "if(cid === sel) itRp.stop = 'SSO-08'; else itRp.cstop.set(cid, 'SSO-08');", "itRp.stop = 'SSO-08';"),
     ("107: Threat Vector's route for All online", "if(t === 'all') return 'one destination each: EVE plans every route';", "if(t === 'all') return '';"),
     ('107: a logged-off character offered', "const L = chLiveOf(c.id), off = !chDt() && !!L && L.on === false;", "const L = chLiveOf(c.id), off = false;"),
-    ("a pick keeps its route (143)", "  itMapGoSys(i); itm.tipPick = i;", "  itMapGoSys(i); if(!itm.pinned.has(id)) itMapPin(id); itm.tipPick = i;"),
+    ("a pick keeps its route (143)", "  itMapGoTip(i);\n}", "  itMapGoTip(i); if(!itm.pinned.has(id)) itMapPin(id);\n}"),
     ("the game's avoidance list not said (047, the hand test)", ", ['d', IT_RP_GAME_AVOID]];", "];"),
     ('sent while known logged off (047, the hand test)', "  if(onl === false && !force){", "  if(false){"),
     ('sending with the switch off (047, the hand test)', "  if(!itRpSendOn()){ itRpNote({off: true}); return; }", "  if(false){ itRpNote({off: true}); return; }"),

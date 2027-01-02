@@ -385,6 +385,12 @@ def s_phone(b, html):
     if not w[2] > v[2] * 1.5: out.append(f'two fingers zoom it {v} -> {w}')
     sm = pg.evaluate("() => [...document.querySelectorAll('#intelPanel .it-map-rail button, #intelPanel .it-head .it-gear, #intelPanel .it-head summary, .it-map-zoom button, .it-lgb, .it-lab button, .it-tk, .site-foot .hero-refresh')].filter(e => e.checkVisibility() && e.offsetWidth).map(e => [e.className || e.title, e.offsetWidth, e.offsetHeight]).filter(r => Math.min(r[1], r[2]) < 44)")
     if sm: out.append(f'controls under 44 px {sm}')
+    # a Near You row pressed: the list shuts, its system marked and its buttons in view, the search box as it was
+    pg.evaluate("() => { it.set.feedOpen = false; itNearToggle(true); itm.el.querySelector('.it-rp-search input').value = 'abc'; }"); pg.wait_for_timeout(200)
+    pg.evaluate("() => document.querySelector('#itNearList > .it-nb').click()"); pg.wait_for_timeout(200)
+    q = pg.evaluate("() => { const t = itm.tip, r = t.getBoundingClientRect(), b = t.querySelector('[data-it-rp-go]'), k = b && b.getBoundingClientRect(); return [itNearShown(), itm.ping >= 0, !!k && b.contains(document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2)), itm.el.querySelector('.it-rp-search input').value]; }")
+    if q != [False, True, True, 'abc']: out.append(f'a phone: a Near You row pressed shows its system {q}')
+    pg.evaluate("() => { itMapPing(-1); itMapTip(-1); }")
     pg.tap('.it-map-fcur'); pg.wait_for_timeout(150); pg.tap('[data-im-f="wh"]'); pg.wait_for_timeout(300)
     if pg.evaluate('itMapFbShown()') or not pg.evaluate("itMapSt().only.wh"): out.append('a phone: a filter pressed is on and the column shuts')
     ctx.close(); return out, errs
@@ -426,6 +432,7 @@ MUTANTS = [
     ('a sent note never goes', "  if(!N || !N.sent || N.warn ||", "  if(true ||", 'note'),
     ('a resize goes back to the start view', " else if(held) itMapHeld(held);", "", 'feed'),
     ('the note plays again at every redraw', "if(nt) nt.classList.remove('go');", "if(nt) nt.classList.add('go');", 'note'),
+    ('a phone\'s Near You left over the system pressed', "if(itNearShown() && itMapPhone()) itNearToggle(false);   // the list", "// the list", 'phone'),
     ('a phone\'s finger scrolls', "  cv.addEventListener('touchstart', (e) => {\n    if(e.touches.length === 1){", "  cv.addEventListener('touchstart', (e) => {\n    if(false){", 'phone'),
 ]
 
