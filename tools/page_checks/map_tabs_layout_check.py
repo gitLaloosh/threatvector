@@ -234,6 +234,12 @@ def s_feed(b, html):
             if k: pg.click(f'[data-wh-rp="{k}"]'); pg.wait_for_timeout(150)
             L = box(pg, '#whPanel .it-map-leg'); bad = [s for s in ('#whPnRt', '#whPnSum', '.wh-mini', '#whPanel .it-lgb') if pg.is_visible(s) and hit(L, box(pg, s))]
             if not L or bad or (k and not pg.is_visible('#whPnRt' if k == 'rt' else '#whPnSum')): out.append(f'{w} px, Wormholes, {k} open: the legend over {bad} {L}')
+        # a k-space system's menu shows it on Intel's map, marked; a wormhole's has no such item (the owner)
+        q = [pg.evaluate("(id) => { whMenuOpen(id, 500, 200); return !!document.querySelector('.wh-smenu [data-wh-m=\"show\"]'); }", i) for i in (31000005, 30000142)]
+        if q != [False, True]: out.append(f'{w} px: Show on the Intel map for a k-space system only {q}')
+        else:
+            pg.click('.wh-smenu [data-wh-m="show"]'); pg.wait_for_timeout(250); q = pg.evaluate("[TL.front, itm.ping === itGraphGet().at.get(30000142), document.querySelector('.it-map-ping').hidden]")
+            if q != ['intel', True, False]: out.append(f'{w} px: Show on the Intel map: there, marked {q}')
         ctx.close()
     # Paths to you: its own zoom buttons and the top line clear of the gear, the info button and the label; a phone shows only Fit
     for w in (1280, 390):
@@ -279,6 +285,14 @@ def s_filters(b, html):
     for _ in range(n + 1): pg.click('[data-it-mts="1"]'); pg.wait_for_timeout(40); seen.append(pg.evaluate(mt)[1])
     for _ in range(2): pg.click('[data-it-mts="-1"]'); pg.wait_for_timeout(40); seen.append(pg.evaluate(mt)[1])
     if seen != [*range(n), 0, n - 1, n - 2]: out.append(f'next {n + 1} times, then back twice: round both ways {seen}')
+    # the system just picked is marked: on it, zoomed in or dragged too, until the next pick or 30 s (the hand test)
+    PG = "() => { const e = document.querySelector('.it-map-ping'), r = e.getBoundingClientRect(), c = itm.cv.getBoundingClientRect(), i = itm.ping; return [!e.hidden, i, i >= 0 ? Math.hypot(r.left + r.width / 2 - c.left - itm.Q[2 * i], r.top + r.height / 2 - c.top - itm.Q[2 * i + 1]) : -1, r.width]; }"
+    g0 = pg.evaluate(PG); i0 = pg.evaluate("itm.mt.list[itm.mtStep]"); pg.evaluate("() => { itMapZoom(itm.W / 2 + 90, itm.H / 2, 1.7); itm.view.tx += 60; itMapDraw(); }"); g1 = pg.evaluate(PG)
+    pg.click('[data-it-mts="1"]'); g2 = pg.evaluate(PG); pg.evaluate("() => { const g = itGraphGet(); itRpPick(g.ids[itm.home]); }"); g3 = pg.evaluate(PG); ho = pg.evaluate('itm.home')
+    if not (g0[0] and g0[1] == i0 and g0[2] < 2 and g1[0] and g1[1] == i0 and g1[2] < 2 and g2[0] and g2[1] != i0 and g2[2] < 2 and g3[0] and g3[1] == ho and g3[2] < 2): out.append(f'the system just picked is marked, one at a time {g0} {g1} {g2} {g3} {i0} {ho}')
+    pg.evaluate("() => { const T = setTimeout; window.setTimeout = (f, ms, ...a) => T(f, ms === IT_MAP_PING_MS ? 300 : ms, ...a); }"); pg.click('[data-it-mts="1"]'); pg.wait_for_timeout(700); g4 = pg.evaluate(PG)
+    if g4[0] or pg.evaluate('IT_MAP_PING_MS') != 30000: out.append(f'the mark goes after 30 s {g4}')
+    while pg.evaluate('itm.mtStep') != n - 2: pg.click('[data-it-mts="1"]')
     s1 = pg.evaluate(mt); p = pg.evaluate("() => { const i = itm.mt.list[itm.mtStep], v = itm.view; return [v.tx + itm.P[2 * i] * v.k, itMapFreeX()]; }")
     if f'{n - 1} of {n}' not in s1[0] or abs(p[0] - p[1]) > 1: out.append(f'it names the system shown, in the middle {s1} {p}')
     if not (near(A[0], box(pg, '[data-it-mts="-1"]'), .6) and near(A[1], box(pg, '[data-it-mts="1"]'), .6)): out.append('its arrows moved')
@@ -354,6 +368,8 @@ MUTANTS = [
     ('the legend\'s samples not drawn', "if(open && l.matches('.wh-leg2')) whLegDraw(l);", "", 'feed'),
     ('the name line let through to the map', ".it-map-fb.named .it-map-fn{pointer-events:auto; cursor:pointer;}", "", 'filters'),
     ('the whole text in a sent note', "lines.map(brief ? plBriefHtml : plLineHtml)", "lines.map(plLineHtml)", 'note'),
+    ('the system picked not marked', "v = itm.view; itMapPing(i); v.tx", "v = itm.view; v.tx", 'filters'),
+    ('Show on the Intel map does nothing', "if(k === 'show'){ whMenuClose(false); sysShow(Number(n)); return; }", "if(k === 'show'){ whMenuClose(false); return; }", 'feed'),
     ('the dots never measured', "'#heroTools', '#tabBtnIntel', '#tabBtnWh'", "'#heroTools'", 'header'),
     ('no turns where there is no room', "tt = W - (ph ? 60 : 372) - 8 < 480", "tt = false", 'feed'),
     ('the legend always shown', "open = !l.classList.contains('on')", "open = true", 'feed'),

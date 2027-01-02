@@ -212,7 +212,7 @@ MUTANTS = [
     ('the route to Home coloured by its report', "    c.strokeStyle = i === hoR ? itMapCol('--wh-st-home', '#4fc3d9') : rp && rp.side !== 'clear' ? C[rp.side] : C.cyan;", "    c.strokeStyle = rp && rp.side !== 'clear' ? C[rp.side] : C.cyan;", ('wide',)),
     ('the route to Home not drawn', "if(hoR >= 0 && D[hoR] > 0) show.add(hoR);", "", ('wide',)),
     ('jumps counted from you, not Home', "q = [h]; D[h] = 0;", "q = [itm.home]; D[itm.home] = 0;", ('wide',)),
-    ('the house button centers on you', "else if(z.dataset.imZ === 'home') itMapCenter(true, itHoIdx());", "else if(z.dataset.imZ === 'home') itMapCenter();", ('wide',)),
+    ('the house button centers on you', "itMapPing(itHoIdx()); itMapCenter(true, itHoIdx()); }", "itMapPing(itHoIdx()); itMapCenter(); }", ('wide',)),
     ('the house button never shown', "const off = itHoIdx() < 0 || itm.box.classList.contains('nomap')", "const off = true", ('wide',)),
     ('no house drawn', "  itHoDraw(c, X, Y, big, r);   // 071", "  // 071", ('wide',)),
     ("Home's own menu offers Set as Home", "if(gid === itHo.id && itHoIdx() >= 0){", "if(false){", ('wide',)),

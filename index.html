@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5Kd8sOUcmlJyvyN4Yu71SyJ4JS6TGM9emPu0OlPYrbo='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nq69FouAixjUeNe8nISOnTmsUHmL2lkyi4Ywcm+5qeQ='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -2852,6 +2852,10 @@
   @media (prefers-reduced-motion: reduce){ button.it-map-pb{transition:none;} }
   /* build queue 045: the Wormholes filter's pulse (transform and opacity only, LESSON #120) and its "N wormholes" chip */
   .it-map-whp{position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:1;}
+  .it-map-ping{position:absolute; pointer-events:none; z-index:1; box-sizing:border-box; --k:linear-gradient(#fff 0 0); background:var(--k) 0 0/9px 2px, var(--k) 0 0/2px 9px, var(--k) 100% 0/9px 2px, var(--k) 100% 0/2px 9px, var(--k) 0 100%/9px 2px, var(--k) 0 100%/2px 9px, var(--k) 100% 100%/9px 2px, var(--k) 100% 100%/2px 9px; background-repeat:no-repeat;} .it-map-ping[hidden]{display:none;}
+  .it-map-ping i{position:absolute; inset:4px; border:2.5px solid var(--cyan); border-radius:50%; opacity:0; animation:it-png 2s ease-out infinite;} .it-map-ping i + i{animation-delay:1s;} @keyframes it-png{from{transform:scale(.7); opacity:1;} to{transform:scale(2.6); opacity:0;}}
+  .it-map-leg i.pk{position:static; width:15px; height:15px; background-size:5px 2px, 2px 5px, 5px 2px, 2px 5px, 5px 2px, 2px 5px, 5px 2px, 2px 5px;}
+  @media (prefers-reduced-motion: reduce){ .it-map-ping i{display:none;} }
   .it-map-whp i{position:absolute; box-sizing:border-box; border:2px solid var(--it-wh); border-radius:50%; opacity:0; animation:it-whp 2.2s ease-out infinite;} .it-map-whp i.dr{border-color:var(--it-wh-drifter);}
   @keyframes it-whp{0%{transform:scale(1); opacity:.75;} 100%{transform:scale(var(--s, 2.5)); opacity:0;}}
   @media (prefers-reduced-motion: reduce){ .it-map-whp{display:none;} }
@@ -33249,7 +33253,7 @@ function itMapFlSet(bs, H, top, phone){
 // the map's markup as it is made, before anything is drawn
 function itMapMarkupHtml(){
   return `<div class="it-map-box">${itMapZoomHtml()}` + itMapRailHtml()
-    + itRpSearchHtml() + `<span class="it-lab"></span><button type="button" class="it-map-clr" hidden title="Hide all routes" aria-label="Hide all routes">${IT_CLR_ICON}<span>Hide all routes</span></button><canvas role="img" aria-label="Map of the systems around you, with the reported pilots and their routes to you"></canvas><canvas class="it-map-fx" aria-hidden="true"></canvas><div class="it-map-whp" aria-hidden="true"></div><div class="it-map-mtw" role="group" aria-label="Systems that match" hidden>${mtArrowHtml(-1, 'Previous match')}<button type="button" class="it-map-mt" data-it-mt></button>${mtArrowHtml(1, 'Next match')}</div>`
+    + itRpSearchHtml() + `<span class="it-lab"></span><button type="button" class="it-map-clr" hidden title="Hide all routes" aria-label="Hide all routes">${IT_CLR_ICON}<span>Hide all routes</span></button><canvas role="img" aria-label="Map of the systems around you, with the reported pilots and their routes to you"></canvas><canvas class="it-map-fx" aria-hidden="true"></canvas><div class="it-map-whp" aria-hidden="true"></div><div class="it-map-ping" aria-hidden="true" hidden><i></i><i></i></div><div class="it-map-mtw" role="group" aria-label="Systems that match" hidden>${mtArrowHtml(-1, 'Previous match')}<button type="button" class="it-map-mt" data-it-mt></button>${mtArrowHtml(1, 'Next match')}</div>`
     + `<button type="button" class="it-map-you" hidden title="You're off the map here: press to center on your system" aria-label="Center on your system"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>You</button><div class="it-map-tip" hidden></div><div class="it-map-msg" hidden></div>${itMapFbarHtml()}${legBtnHtml()}<div class="it-map-leg" role="note"></div></div>`;
 }
 function itMapMake(){
@@ -33258,7 +33262,7 @@ function itMapMake(){
   el.innerHTML = itMapMarkupHtml();
   itm.el = el; itm.box = el.querySelector('.it-map-box'); itm.cv = el.querySelector('canvas'); itm.tip = el.querySelector('.it-map-tip');
   itm.fx = el.querySelector('canvas.it-map-fx'); itm.you = el.querySelector('.it-map-you');
-  itm.whp = el.querySelector('.it-map-whp'); itm.mtb = el.querySelector('.it-map-mt'); itm.mtw = el.querySelector('.it-map-mtw');   // 058: the match count; 143: between its arrows
+  itm.whp = el.querySelector('.it-map-whp'); itm.pg = el.querySelector('.it-map-ping'); itm.ping = -1; itm.mtb = el.querySelector('.it-map-mt'); itm.mtw = el.querySelector('.it-map-mtw');   // 058: the match count; 143: between its arrows
   itMapBind(); itMapFnBind(el); itRpSearchBind();   // 047: the search box
   // v2026.11.08.3 (026, plan section 5): on the next frame, once a frame; redrawing inside the observer's callback changed layout in the
   // same frame ("ResizeObserver loop completed with undelivered notifications"), as the Intel example's observer already avoids
@@ -33349,6 +33353,19 @@ function itMapCenter(draw = true, i = itm.home){
   if(!itm.P || itm.home < 0 || i < 0) return;
   const v = itm.view; v.tx = itMapFreeX() - itm.P[2 * i] * v.k; v.ty = itMapMidY() - itm.P[2 * i + 1] * v.k;   // 052: in the part no panel covers
   if(draw){ itMapTip(-1); itMapDraw(); }
+}
+// 143 (the hand test): the system just picked somewhere (the match arrows, a search, a list, Favorites, Home) is marked for IT_MAP_PING_MS or until
+// the next pick: four corner marks that stay and two rings that spread (CSS, opacity and transform only; the marks alone with reduced motion)
+const IT_MAP_PING_MS = 30000;
+function itMapPing(i){
+  clearTimeout(itm.pingT); itm.ping = i >= 0 ? i : -1;
+  if(i >= 0) itm.pingT = setTimeout(() => { itm.ping = -1; itMapPingPaint(); }, IT_MAP_PING_MS);
+}
+function itMapPingPaint(r = itm.pingR || 16){   // its place and size, after every draw
+  const e = itm.pg, i = itm.ping, on = i >= 0 && !!itm.Q && !itPtLive(); itm.pingR = r; if(!e) return;
+  if(e.hidden === on) e.hidden = !on; if(!on) return;
+  const css = `left:${Math.round(itm.Q[2 * i] + itm.cv.offsetLeft - r)}px; top:${Math.round(itm.Q[2 * i + 1] + itm.cv.offsetTop - r)}px; width:${Math.round(2 * r)}px; height:${Math.round(2 * r)}px;`;
+  if(e.style.cssText !== css) e.style.cssText = css;
 }
 // three white rings spreading from your system over 1.6 s, then nothing: on their own canvas over the map, so the map itself isn't redrawn
 // for it. None with reduced motion, in a hidden tab, or when the map can't be seen; nothing keeps running after it (LESSON #120).
@@ -34018,7 +34035,7 @@ function itMapDraw(){
   // that is on, worked out again only when its data or settings changed
   itMpCountPaint(); itMapLvPrep();
   if(!itm.lvAsk){ itm.lvAsk = true; Promise.resolve().then(() => { itm.lvAsk = false; itMapLvAsk(); }); }   // 065: its data, once per ESI's Expires (after the draw, never inside it)
-  if(itPtLive()){ itMapWhPulse([]); itMapMtPaint(); itPtPaint(); return; }   // build queue 043: the tree covers the map, so the galaxy under it isn't drawn
+  if(itPtLive()){ itMapPingPaint(); itMapWhPulse([]); itMapMtPaint(); itPtPaint(); return; }   // build queue 043: the tree covers the map, so the galaxy under it isn't drawn
   itPtHide();
   const T = itMapTable(), n = T.n, c = itm.cv.getContext('2d'), dpr = window.devicePixelRatio || 1, W = itm.W, H = itm.H, v = itm.view, P = itm.P, Q = itm.Q, D = itm.D, R = itm.reach, near = itNearReach();
   const Dg = itm.Dg || D;   // 041: the alert glow and the Near You fade stay by stargate (hostiles can't use your bridges)
@@ -34137,7 +34154,7 @@ function itMapDraw(){
     if(itMapWhBoldAt(i)){ itMapWhBold(c, x, y, w, big, r); if(now - w.t < IT_MAP_WH_FRESH_MS) pulse.push({x, y, r: big ? r + 9 : 10.5, dr: !!w.drifter}); continue; }   // 058 (Q21a): the holes that match
     itWhRingDraw(c, x, y, r1, w, []); itWhRingDraw(c, x, y, r2, w, [2.2, 1.8]);   // 044: split by kind (plain and Drifter holes in one system share the rings)
   }
-  itMapWhPulse(pulse);
+  itMapWhPulse(pulse); itMapPingPaint(big ? r + 15 : 17);
   const fq = itFlSys() !== undefined ? gr.at.get(itFlSys()) : undefined;   // v2026.11.07.1: the system chip
   if(fq !== undefined && on(fq)){ c.strokeStyle = C.cyan; c.lineWidth = 2; c.beginPath(); c.arc(X(fq), Y(fq), big ? r + 10 : 19, 0, 6.283); c.stroke(); }
   if(focus >= 0){ c.strokeStyle = C.cyan; c.lineWidth = 1.5; c.beginPath(); c.arc(X(focus), Y(focus), big ? r + 12 : 21, 0, 6.283); c.stroke(); }
@@ -34343,7 +34360,7 @@ function legSecHtml(h, rowsHtml){ return `<section><h4>${escapeHtml(h)}</h4>${ro
 function legRingHtml(col, r){ return `<i class="ring" style="width:${Number(r) * 2}px;height:${Number(r) * 2}px;border-color:${escapeHtml(col)}"></i>`; }
 const IT_LEG_PIN = '<svg class="pin" width="11" height="15" viewBox="-1 -1 16 22" aria-hidden="true"><path d="M7 20C5.5 16 0 12 0 7a7 7 0 0 1 14 0c0 5-5.5 9-7 13z" fill="#fff" stroke="#0c1014" stroke-width="2"/><circle cx="7" cy="7" r="2.6" fill="#0c1014"/></svg>';
 function itMapLegSysHtml(off, you){
-  return legSecHtml('Systems', () => (you ? legRowHtml(() => IT_LEG_PIN, 'you') : '') + itHoLegHtml() + (itm.trk && itm.trk.size ? legRowHtml(() => '<i class="trk"></i>', 'your tracked characters') : '') + legRowHtml(() => legRingHtml('var(--it-wh)', 6), 'wormhole (WH)')
+  return legSecHtml('Systems', () => (you ? legRowHtml(() => IT_LEG_PIN, 'you') : '') + itHoLegHtml() + (itm.trk && itm.trk.size ? legRowHtml(() => '<i class="trk"></i>', 'your tracked characters') : '') + legRowHtml(() => legRingHtml('var(--it-wh)', 6), 'wormhole (WH)') + legRowHtml(() => '<i class="it-map-ping pk"></i>', 'just picked (30 s)')
     + (!you && itInJ() ? legRowHtml(() => '<b class="it-ex">EXIT</b>', 'where your chain comes out') : '') + (it.on && you ? legRowHtml(() => '<i class="dot"></i>', `within your alert range (${it.set.range})`) : '') + (you ? itMapFadeLegHtml() : ''));
 }
 function itMapLegRepHtml(off){
@@ -35493,7 +35510,7 @@ function mapTopPlace(box = whTabNow() === 'wh' ? whS.el && whS.el.querySelector(
 function itMapMtGo(d){   // 1 the next match, -1 the one before (round both ways), 0 back to the one shown (the nearest when none is)
   const mt = itm.mt, L = mt ? mt.list : [], n = L.length; if(!n || !itm.P) return;
   const at = itm.mtStep >= 0 && itm.mtStep < n ? itm.mtStep : -1; itm.mtStep = d === 0 ? Math.max(0, at) : at < 0 ? (d > 0 ? 0 : n - 1) : (at + d + n) % n;
-  const i = L[itm.mtStep], v = itm.view; v.tx = itMapFreeX() - itm.P[2 * i] * v.k; v.ty = itMapMidY() - itm.P[2 * i + 1] * v.k;
+  const i = L[itm.mtStep], v = itm.view; itMapPing(i); v.tx = itMapFreeX() - itm.P[2 * i] * v.k; v.ty = itMapMidY() - itm.P[2 * i + 1] * v.k;
   itMapTip(-1); itMapDraw();
 }
 // a label's age in whole minutes, then hours: it changes at most once a minute, so the map's key does too
@@ -36890,7 +36907,7 @@ function evsHoleHtml(t){ return `<div><b>${escapeHtml(t[0])}</b><br><span class=
 function evsMenuHtml(n){
   const L = evsLive().filter(h => h.f === n), B = [...L.map(h => ['evsadd:' + h.h, L.length > 1 ? `Add the hole to ${whName(h.h)} to your map` : 'Add this hole to your map']),
     ['pin', whRtState().pins.includes(Number(n)) ? 'Unpin route' : 'Pin route'], ['route', 'Routes from here'], ['fav', fvTxt(Number(n))], ['sysd', `Open in the ${cardName('sysan')}`]];
-  return `<div class="wh-mh" role="none">${whNameHtml(n)}<button type="button" class="sh-ico" role="menuitem" data-wh-m="copy" title="Copy the name" aria-label="Copy the name">${whLIconHtml('copy')}</button></div>${evsMenuTopHtml(L, evsLive().filter(h => h.h === n).length)}${itRpSecHtml(Number(n), false)}${shJoinHtml(B, evsMiHtml)}`;
+  return `<div class="wh-mh" role="none">${whNameHtml(n)}<button type="button" class="sh-ico" role="menuitem" data-wh-m="copy" title="Copy the name" aria-label="Copy the name">${whLIconHtml('copy')}</button></div>${evsMenuTopHtml(L, evsLive().filter(h => h.h === n).length)}${itRpSecHtml(Number(n), false)}${whShowOnHtml(n)}${shJoinHtml(B, evsMiHtml)}`;
 }
 function evsMenuTopHtml(L, k){ return `<div class="evs-l">${evsHolesHtml(L)}${evsHubHtml(k)}</div>`; }
 function evsHubHtml(k){ return k ? `<div class="wh-note">${escapeHtml(`${whNum(k, 'hole')} from here: right-click a system at the other end for its own.`)}</div>` : ''; }   // a hub
@@ -37004,7 +37021,7 @@ if(typeof document !== 'undefined' && typeof document.addEventListener === 'func
 function itRpPick(id){
   const i = itGraphGet().at.get(id); if(i === undefined || !itm.P) return;
   const inp = itm.el.querySelector('.it-rp-search input'); if(inp) inp.value = itSysName(id);
-  itRp.sel = i;
+  itRp.sel = i; itMapPing(i);
   const v = itm.view, gp = itMapGatePx(); if(gp < IT_RP_PICK_GATE) v.k = Math.min(itm.kMax, v.k * IT_RP_PICK_GATE / Math.max(1e-6, gp));
   v.tx = itMapFreeX() - itm.P[2 * i] * v.k; v.ty = itMapMidY() - itm.P[2 * i + 1] * v.k;   // 052: in the part no panel covers
   if(itMapHasRoute(i) && !itm.pinned.has(id)) itMapPin(id); else itMapDraw();
@@ -37124,7 +37141,7 @@ function itMapBind(){
     { const mt = e.target.closest('.it-map-mtw button'); if(mt){ itMapMtGo(mt.dataset.itMts ? Number(mt.dataset.itMts) : 0); return; } }
     const z = e.target.closest('[data-im-z]');
     if(z && z.dataset.imZ === 'jb'){ it.set.jbHide = !it.set.jbHide; itWriteSet(); itm.hoverJb = -1; itMapTip(-1); itMapDraw(); return; }   // 059: never read as a zoom
-    if(z){ if(z.dataset.imZ === 'fit'){ itMapFitView(); itMapTip(-1); itMapDraw(); } else if(z.dataset.imZ === 'me') itMapCenter(); else if(z.dataset.imZ === 'home') itMapCenter(true, itHoIdx()); else itMapZoom(itm.W / 2, itm.H / 2, z.dataset.imZ === 'in' ? 1.5 : 1 / 1.5); return; }
+    if(z){ if(z.dataset.imZ === 'fit'){ itMapFitView(); itMapTip(-1); itMapDraw(); } else if(z.dataset.imZ === 'me') itMapCenter(); else if(z.dataset.imZ === 'home'){ itMapPing(itHoIdx()); itMapCenter(true, itHoIdx()); } else itMapZoom(itm.W / 2, itm.H / 2, z.dataset.imZ === 'in' ? 1.5 : 1 / 1.5); return; }
     if(e.target.closest('.it-map-you')){ itMapCenter(); return; }
     if(e.target.closest('.it-map-clr')){ itm.pinned.clear(); itm.via.clear(); itMapClrPaint(); itRenderLists(); itMapRefresh(true); }
   });
@@ -39390,10 +39407,12 @@ function whMenuRmHtml(n, m){
   return m.lock ? `<button type="button" class="wh-mi" role="menuitem" data-wh-m="del" aria-disabled="true" title="${escapeHtml(WH_LOCKED(whName(n)))}">Remove from the map <span class="wh-mnote">(unlock first)</span></button>`
     : '<button type="button" class="wh-mi wh-mdel" role="menuitem" data-wh-m="del">Remove from the map</button>';
 }
+// 143 (the owner): a k-space system's place on Intel's map, as a Favorites row's press
+function whShowOnHtml(n){ return !whIsJ(n) && sysShowable(Number(n)) ? `<button type="button" class="wh-mi" role="menuitem" data-wh-m="show">${escapeHtml(`Show on the ${cardName('intel')} map`)}</button>` : ''; }
 function whMenuHtml(n){
   const m = whMk(n);
   return `<div class="wh-mh" role="none">${whNameHtml(n)}<button type="button" class="sh-ico" role="menuitem" data-wh-m="copy" title="Copy the name" aria-label="Copy the name">${whLIconHtml('copy')}</button></div><div class="wh-mg" role="group" aria-label="Status">${whMenuStHtml(m)}</div>`
-    + `<div class="wh-mtag" role="none"><input type="text" maxlength="${WH_TAG_MAX}" value="${escapeHtml(m.tag || '')}" placeholder="Tag, e.g. A1" aria-label="Tag, up to 8 letters" spellcheck="false" autocomplete="off" data-wh-mtag><button type="button" class="wh-mi" role="menuitem" data-wh-m="tag">Set tag</button></div>${itRpSecHtml(Number(n), false)}`
+    + `<div class="wh-mtag" role="none"><input type="text" maxlength="${WH_TAG_MAX}" value="${escapeHtml(m.tag || '')}" placeholder="Tag, e.g. A1" aria-label="Tag, up to 8 letters" spellcheck="false" autocomplete="off" data-wh-mtag><button type="button" class="wh-mi" role="menuitem" data-wh-m="tag">Set tag</button></div>${itRpSecHtml(Number(n), false)}${whShowOnHtml(n)}`
     + `<button type="button" class="wh-mi" role="menuitem" data-wh-m="lock">${escapeHtml(m.lock ? 'Unlock' : 'Lock (can’t be moved or removed)')}</button>`
     + `<button type="button" class="wh-mi" role="menuitem" data-wh-m="pin">${escapeHtml(whRtState().pins.includes(Number(n)) ? 'Unpin route' : 'Pin route')}</button><button type="button" class="wh-mi" role="menuitem" data-wh-m="route">Routes from here</button><button type="button" class="wh-mi" role="menuitem" data-wh-m="fav">${escapeHtml(fvTxt(Number(n)))}</button>`   // 062 (R3, R4)
     + `<button type="button" class="wh-mi" role="menuitem" data-wh-m="sysd">${escapeHtml(`Open in the ${cardName('sysan')}`)}</button>${whMenuRmHtml(n, m)}`;
@@ -39577,6 +39596,7 @@ function whMenuAct(act){
   const S = whS, n = S.menu; if(n === null || !S.st.sys[n]){ whMenuClose(true); return; }
   const [k, v] = act.split(':'), nm = whName(n), m = S.mk[n] || (S.mk[n] = {});
   if(k === 'copy'){ whCopyName(n); return; }
+  if(k === 'show'){ whMenuClose(false); sysShow(Number(n)); return; }
   if(k === 'evsadd'){ whMenuClose(true); evsAdd(n, Number(v)); return; }   // 138 (E14)
   if(k === 'sysd'){ whMenuClose(false); sdOpen(n); return; }
   if(k === 'fav'){ whMenuClose(true); const on = !fvHas(n); if(fvToggle(n)) whMsg(`${nm} ${on ? 'added to' : 'removed from'} Favorites.`); return; }   // 139 (F1)
