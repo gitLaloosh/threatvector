@@ -83,7 +83,7 @@ def s_header(b, html):
         pg.evaluate("heroRefreshStatus('Words longer than the page now says, to be measured.')"); pg.wait_for_timeout(120); z = pg.evaluate(ROW); pg.evaluate("() => { const e = document.getElementById('cacheStatus'); e.hidden = true; e.textContent = ''; document.querySelector('.build-tag').hidden = false; }")
         if not a['ok'] or not z['ok'] or z['sw'] > 0: out.append(f'{w} px: the tabs\' dots {a["ok"]}, Refresh\'s words {z["ok"]} ({z["cls"]}, {z["sw"]})')
     ctx.close(); ctx, pg = new(b, html, 1390, 800, errs)   # its own page: the long names above would keep the budgets in the footer
-    pg.evaluate("() => { switchTab('fit'); it.on = true; bgPaintNow(); }")
+    pg.evaluate("() => { switchTab('wh'); it.on = true; bgPaintNow(); }")   # the shortest row of tabs
     BG = "() => { const f = document.getElementById('bgGauge').closest('.site-foot'); return f ? 'footer' : 'header'; }"; seen = set()
     for names in ('short', 'Some Pilot', 'long'):   # the gauge stands at another place in the row with each (the hand test: 820 px, the dots, the panel cut off at the left)
         if names == 'long': pg.evaluate(LONG)
