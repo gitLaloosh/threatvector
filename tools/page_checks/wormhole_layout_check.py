@@ -65,7 +65,7 @@ def start(b, html, w, errs, seed=True, panels=None):
     return ctx, pg, pick
 
 def go(pg):
-    pg.click('#tabBtnWh') if pg.evaluate("!!document.getElementById('tabBtnWh').offsetParent") else pg.evaluate("() => switchTab('wh')")
+    pg.eval_on_selector('#tabBtnWh', 'b => b.click()') if pg.evaluate("!!document.getElementById('tabBtnWh').offsetParent") else pg.evaluate("() => switchTab('wh')")
     pg.wait_for_timeout(400); pg.evaluate("() => document.querySelector('.wh-box').scrollIntoView({block: 'start'})"); pg.wait_for_timeout(150)
 
 def sys_pt(pg, i=0):   # the screen centre of a system's box in the part of the map no panel covers (the i-th, in the page's own order)

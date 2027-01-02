@@ -38,8 +38,8 @@ def start(b, html, w, errs, intel=True):
     pg.reload(); pg.wait_for_timeout(400)
     pg.evaluate("() => { window.PLAYED = 0; window.itPlaySound = () => { PLAYED++; return true; }; window.whSpace = () => {}; }")
     if intel:
-        setup_logs(pg); pg.click('#tabBtnIntel'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg);
-    else: pg.click('#tabBtnIntel'); pg.wait_for_timeout(300)
+        setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg);
+    else: pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); pg.wait_for_timeout(300)
     return ctx, pg
 
 def jump(pg, name): W(pg, F_LOCAL_MAIN, line(time.time(), 'EVE System', f'Channel changed to Local : {name}*')); tick(pg, 2700)

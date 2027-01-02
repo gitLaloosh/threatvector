@@ -95,23 +95,23 @@ _tail = r'''
     # ---- center on me ----
     k1 = pg.evaluate('itm.view.k'); pg.click('[data-im-z="in"]'); pg.click('[data-im-z="in"]'); tick(pg, 150)
     x, y = pg.evaluate(POS, HOME); pg.mouse.move(x + 30, y + 40); pg.mouse.down(); pg.mouse.move(x + 150, y + 110, steps=6); pg.mouse.up(); tick(pg, 200)
-    before = pg.evaluate("() => [itm.view.k, itm.Q[2 * itm.home] - itm.W / 2, itm.Q[2 * itm.home + 1] - itm.H / 2, itm.draws]")
+    before = pg.evaluate("() => [itm.view.k, itm.Q[2 * itm.home] - itm.W / 2, itm.Q[2 * itm.home + 1] - itMapMidY(), itm.draws]")
     pg.click('[data-im-z="me"]'); tick(pg, 200)
-    after = pg.evaluate("() => [itm.view.k, itm.Q[2 * itm.home] - itm.W / 2, itm.Q[2 * itm.home + 1] - itm.H / 2, itm.draws]")
+    after = pg.evaluate("() => [itm.view.k, itm.Q[2 * itm.home] - itm.W / 2, itm.Q[2 * itm.home + 1] - itMapMidY(), itm.draws]")
     check(abs(before[1]) > 50 and abs(after[1]) <= 1 and abs(after[2]) <= 1 and after[0] == before[0] and before[0] > k1 * 2 and after[3] == before[3] + 1,
           f'zoomed in ({before[0]:.2f}×) and dragged away, the crosshair: you in the middle (off by {after[1]:.1f}, {after[2]:.1f} px) at the same zoom, one draw {before} -> {after}')
     # the "You" arrow: only while you're out of view; points at you; a press centers
     ar0 = pg.evaluate('itm.you.hidden')
     pg.mouse.move(400, 300); x, y = pg.evaluate(POS, HOME)
     pg.mouse.move(x - 20, y - 20); pg.mouse.down(); pg.mouse.move(x - 20 + 700, y - 20 + 500, steps=10); pg.mouse.up(); tick(pg, 200)
-    ar = pg.evaluate("""() => { const b = itm.you, r = b.getBoundingClientRect(), box = itm.box.getBoundingClientRect(), cx = itm.W / 2, cy = itm.H / 2, hx = itm.Q[2 * itm.home], hy = itm.Q[2 * itm.home + 1];
+    ar = pg.evaluate("""() => { const b = itm.you, r = b.getBoundingClientRect(), box = itm.box.getBoundingClientRect(), cx = itm.W / 2, cy = (itm.H - itFeedCover()) / 2, hx = itm.Q[2 * itm.home], hy = itm.Q[2 * itm.home + 1];
       const bx = r.left + r.width / 2 - box.left, by = r.top + r.height / 2 - box.top, a1 = Math.atan2(hy - cy, hx - cx), a2 = Math.atan2(by - cy, bx - cx);
       const m = /rotate\\(([-\\d.e]+)rad\\)/.exec(b.querySelector('svg').style.transform), a3 = m ? Number(m[1]) : NaN;
       const dd = (p, q) => Math.abs(Math.atan2(Math.sin(p - q), Math.cos(p - q))) * 180 / Math.PI;
-      return [b.hidden, hx < 0 || hy < 0 || hx > itm.W || hy > itm.H, Math.round(dd(a1, a2) * 10) / 10, Math.round(dd(a1, a3) * 10) / 10, r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1]; }""")
+      return [b.hidden, hx < 0 || hy < 0 || hx > itm.W || hy > itm.H - itFeedCover(), Math.round(dd(a1, a2) * 10) / 10, Math.round(dd(a1, a3) * 10) / 10, r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1]; }""")
     check(ar0 and not ar[0] and ar[1] and ar[2] <= 5 and ar[3] <= 5 and ar[4], f'the "You" arrow: hidden while you\'re in view, shown once you\'re dragged out, inside the box, toward you (placed {ar[2]}°, pointing {ar[3]}° off) {ar}')
     pg.click('.it-map-you'); tick(pg, 200)
-    ac = pg.evaluate("() => [itm.you.hidden, Math.abs(itm.Q[2 * itm.home] - itm.W / 2) <= 1 && Math.abs(itm.Q[2 * itm.home + 1] - itm.H / 2) <= 1]")
+    ac = pg.evaluate("() => [itm.you.hidden, Math.abs(itm.Q[2 * itm.home] - itm.W / 2) <= 1 && Math.abs(itm.Q[2 * itm.home + 1] - itMapMidY()) <= 1]")
     check(ac == [True, True], f'pressing it centers on you, and it goes {ac}')
     pg.click('[data-im-z="fit"]'); tick(pg, 150)
     fit = pg.evaluate("() => { const out = itm.vis.filter(i => { const x = itm.Q[2 * i], y = itm.Q[2 * i + 1]; return x < 0 || y < 0 || x > itm.W || y > itm.H; }).length; return [itm.vis.length, out]; }")

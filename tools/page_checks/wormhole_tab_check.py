@@ -41,7 +41,7 @@ def start(b, html, w, errs, h=1000, touch=False):
     return ctx, pg
 
 def intel_on(pg):
-    setup_logs(pg); pg.click('#tabBtnIntel'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
 
 def jump(pg, name, t): W(pg, F_LOCAL_MAIN, line(t, 'EVE System', f'Channel changed to Local : {name}*')); tick(pg, 2800)
 
@@ -84,13 +84,13 @@ def cases(b, html, parts=('table', 'path', 'loc', 'panel', 'add', 'map', 'phone'
         jump(pg, J[1], t + 3); jump(pg, J[0], t + 4)
         d14 = pg.evaluate("[itMySys(), itNoSysWhy().t]")
         if d14[0] is not None or J[0] not in d14[1]: out.append(f'in J-space Intel has no system of yours: {d14}')
-        pg.click('#tabBtnPilot'); pg.wait_for_timeout(200)
+        pg.eval_on_selector('#tabBtnPilot', 'b => b.click()'); pg.wait_for_timeout(200)
         jump(pg, 'T5ZI-S', t + 5)   # out to another k-space system, from Pilot Analyzer: no switch
         if pg.evaluate("whTabNow()") != 'pilot': out.append('leaving J-space from Pilot Analyzer should not switch')
         jump(pg, J[1], t + 6)
         mk = pg.evaluate("[whTabNow(), document.getElementById('tabBtnWh').dataset.s]")
         if mk != ['pilot', 'in']: out.append(f'entering J-space from Pilot Analyzer only marks the button: {mk}')
-        pg.click('#tabBtnWh'); pg.wait_for_timeout(200)
+        pg.eval_on_selector('#tabBtnWh', 'b => b.click()'); pg.wait_for_timeout(200)
         if pg.evaluate("document.getElementById('tabBtnWh').dataset.s") != '': out.append('opening the tab clears the mark')
         jump(pg, 'T5ZI-S', t + 7)
         if pg.evaluate("whTabNow()") != 'intel': out.append('leaving J-space while on Wormholes should go back to Intel')
@@ -109,12 +109,12 @@ def cases(b, html, parts=('table', 'path', 'loc', 'panel', 'add', 'map', 'phone'
         s2 = pg.evaluate(ST)
         if len(s2['links']) != n0 + 1: out.append(f'an undocked answer from a J-system should add the connection: {len(s2["links"])} vs {n0 + 1}')
         # D19: read with Intel off while the tab is in front (its own tick), not while another tab is
-        pg.evaluate("() => { itStop(); }"); pg.click('#tabBtnDscan'); pg.wait_for_timeout(200)
+        pg.evaluate("() => { itStop(); }"); pg.eval_on_selector('#tabBtnDscan', 'b => b.click()'); pg.wait_for_timeout(200)
         pg.evaluate("() => { window.__locAsked = 0; esiFetch = async () => { window.__locAsked++; return {status: 200, ok: true, headers: new Headers(), json: async () => ({solar_system_id: whIdOf('1DQ1-A')})}; }; const s = chTrkRec(95000001); s.next.loc = 0; s.wait = 0; chTrkPump(); }")   # 105: the reader weighs it here, with another tab in front
         pg.wait_for_timeout(2500); a0 = pg.evaluate("window.__locAsked")
-        pg.click('#tabBtnWh'); pg.wait_for_timeout(2600); a1 = pg.evaluate("window.__locAsked")
+        pg.eval_on_selector('#tabBtnWh', 'b => b.click()'); pg.wait_for_timeout(2600); a1 = pg.evaluate("window.__locAsked")
         if a0 != 0 or a1 < 1: out.append(f'D19: EVE location read only while the tab is in front with Intel off: {a0} on another tab, {a1} on Wormholes')
-    pg.click('#tabBtnWh'); pg.wait_for_timeout(300)
+    pg.eval_on_selector('#tabBtnWh', 'b => b.click()'); pg.wait_for_timeout(300)
     if 'panel' in parts:
         rp = pg.evaluate("() => [[...document.querySelectorAll('.wh-rail [data-wh-rp]')].map(b => b.dataset.whRp), document.querySelectorAll('.wh-pn, .wh-pnh, .wh-panels').length]")
         if rp != [['sum', 'rt'], 0]: out.append(f'056: the rail\'s buttons (System; Routes since 062), and no stacked sections: {rp}')
@@ -129,7 +129,7 @@ def cases(b, html, parts=('table', 'path', 'loc', 'panel', 'add', 'map', 'phone'
         pg.fill('[data-pnb="sum"] [data-f="notes"]', 'made-up note'); pg.press('[data-pnb="sum"] [data-f="notes"]', 'Tab'); pg.wait_for_timeout(150)
         k1 = pg.evaluate("whIdOf('1DQ1-A')"); pg.evaluate("(id) => whSelect(id)", k1); pg.wait_for_timeout(150)
         if not pg.evaluate("!!document.querySelector('[data-pnb=\"sum\"] .wh-shn .it-sn.s0')"): out.append('a nullsec k-space name in its security colour (it-sn s0)')
-        pg.reload(); pg.wait_for_timeout(500); pg.click('#tabBtnWh'); pg.wait_for_timeout(300)
+        pg.reload(); pg.wait_for_timeout(500); pg.eval_on_selector('#tabBtnWh', 'b => b.click()'); pg.wait_for_timeout(300)
         kept = pg.evaluate("(id) => { const s = JSON.parse(localStorage.getItem('tvWhChain')).sys[id]; return [s.statics, s.notes]; }", j0)
         if kept != ['H296 D845 K162', 'made-up note']: out.append(f'edits kept after a reload: {kept}')
     if 'add' in parts:

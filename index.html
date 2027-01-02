@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2hCLHJatjtaQ4Ad/Asgi7O5pxz51170dr4w/j2dp8nQ='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nTgTHiekrYP+6rBaj7njVi7wCUYn+pVweCDy2n/1tLY='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -33349,7 +33349,7 @@ function itMapBeacon(){
 // the white "You" arrow on the box's edge, toward your system, while it is out of view (a press centers on it)
 function itMapYouArrow(){
   const b = itm.you; if(!b) return;
-  const i = itMapYou(), W = itm.W, H = itm.H, x = itm.Q[2 * i], y = itm.Q[2 * i + 1];
+  const fc = itFeedCover(), i = itMapYou(), W = itm.W, H = itm.H - (fc && itm.H - fc >= 160 ? fc : 50), x = itm.Q[2 * i], y = itm.Q[2 * i + 1];   // 143: above the Feed
   if(i < 0 || (x >= 6 && x <= W - 6 && y >= 6 && y <= H - 6)){ b.hidden = true; return; }
   const cx = W / 2, cy = H / 2, dx = x - cx, dy = y - cy, s = Math.min((W / 2 - 34) / Math.max(1e-9, Math.abs(dx)), (H / 2 - 24) / Math.max(1e-9, Math.abs(dy)));
   let ax = cx + dx * s, ay = cy + dy * s;

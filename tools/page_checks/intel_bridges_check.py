@@ -190,7 +190,7 @@ def cases(b, html, parts=('list', 'counts', 'lines', 'ui', 'phone')):
         r = pg.evaluate(f"([far]) => [{BTN}.getAttribute('aria-pressed'), {BTN}.title.startsWith('Jump bridge lines: off'), itm.D[itGraphGet().at.get(far)], !!itm.jbKey, itm.view.k, JSON.parse(localStorage.getItem('dscanIntel')).jbHide]", [FAR])
         if r != ['false', True, 2, True, k0, True]: out.append(f'lines: off: the button off, the bridges still counted (2 jumps), no zoom, kept: {r}')
         if any(c == '#00a800' for c in pg.evaluate(DRAW)['qc']): out.append('lines: off: a green curve still drawn')
-        if pg.evaluate("() => { const [a, b] = itBridges().edges[0], x = (itm.Q[2 * a] + itm.Q[2 * b]) / 2, y = (itm.Q[2 * a + 1] + itm.Q[2 * b + 1]) / 2; return itMapPickBridge(x, y, true); }") != -1: out.append("lines: off: a bridge's hover still answers")
+        if pg.evaluate("() => { const [a, b] = itBridges().edges[0], x = (itm.Q[2 * a] + itm.Q[2 * b]) / 2 - (itm.Q[2 * b + 1] - itm.Q[2 * a + 1]) * 0.11, y = (itm.Q[2 * a + 1] + itm.Q[2 * b + 1]) / 2 + (itm.Q[2 * b] - itm.Q[2 * a]) * 0.11; return itMapPickBridge(x, y, true); }") != -1: out.append("lines: off: a bridge's hover still answers")
         q = pg.evaluate(ROUTE_Q, [FAR])
         if q < 1: out.append('lines: off: a route over a bridge lost its bridge step')
         pg.evaluate("() => { it.set = {...it.set, jbHide: false}; it.set = itReadSet(); itMapDraw(); }")   # read back from what was saved

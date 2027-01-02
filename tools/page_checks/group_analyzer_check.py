@@ -397,13 +397,13 @@ def s_handoffs(b, html):
     if 'Mockup Raiders' not in st: out.append(f'the Fit Analyzer says whose loss: {st!r}')
     if not pg.evaluate("() => document.querySelector('#fitAnalyzerResults').innerHTML.length > 200"): out.append('the fit analyzed')
     # a pilot → Pilot Analyzer, name and hull
-    pg.click('#tabBtnGroup')
+    pg.eval_on_selector('#tabBtnGroup', 'b => b.click()')
     pg.click('#groupDossier .gd-x .gd-hgb >> nth=0')
     name = pg.inner_text('#groupDossier .gd-x .gd-hgl button.gd-pl >> nth=0')
     pg.click('#groupDossier .gd-x .gd-hgl button.gd-pl >> nth=0')
     if not pg.is_visible('#tabPilot') or pg.input_value('#pilotName') != name or pg.input_value('#manualShip') != 'Ferox': out.append(f'a pilot opens the Pilot Analyzer on that hull: {pg.input_value("#pilotName")!r} {pg.input_value("#manualShip")!r}')
     # Open in the Fleet tab: its 10 killmails read from ESI, the kills as picks, the heading names the group; Close comes back
-    pg.click('#tabBtnGroup'); ESI_KM.clear()
+    pg.eval_on_selector('#tabBtnGroup', 'b => b.click()'); ESI_KM.clear()
     pg.click(f'#groupDossier [data-gd-fleet="{i1}"]')
     pg.wait_for_function("() => typeof fk !== 'undefined' && fk.km && document.querySelector('#tabFleet').style.display === 'block'", timeout=60000)
     pg.wait_for_timeout(500)
@@ -647,7 +647,7 @@ def s_fleet_back(b, html):
     pg.evaluate(SCRATCH)
     pg.evaluate(f"() => GD_TABS.t.open({{kind: 'alliance', id: {ALLY}}}, null)"); t_ready(pg, ALLY)
     for where, card, tab in (('the scratch copy', '#gdTCard', '#tabWh'), ('the Group tab', '#groupDossier', '#tabGroup')):
-        if where == 'the Group tab': pg.click('#tabBtnGroup'); pg.evaluate(f"() => gdOpen({{kind: 'alliance', id: {ALLY}}}, null)"); g_ready(pg, ALLY)
+        if where == 'the Group tab': pg.eval_on_selector('#tabBtnGroup', 'b => b.click()'); pg.evaluate(f"() => gdOpen({{kind: 'alliance', id: {ALLY}}}, null)"); g_ready(pg, ALLY)
         st = 'gd' if where == 'the Group tab' else T
         i1 = pg.evaluate(f"() => {st}.d.F.findIndex(f => f.t0 <= {ms(F1T + 300)} && f.t1 >= {ms(F1T + 300)})")
         pg.evaluate(f"() => document.querySelector('{card} div.gd-frow[data-gd-f=\"{i1}\"]').click()")

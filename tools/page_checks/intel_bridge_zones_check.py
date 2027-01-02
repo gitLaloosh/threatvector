@@ -163,7 +163,7 @@ def cases(b, html, parts=('zones', 'map', 'read', 'ui', 'phone')):
             if d_after[k] <= bs[k][4] + 1: out.append(f'with the answer: b{k + 1} (left out) still counted on the map: D {d_after[k]} (want more than {bs[k][4] + 1})')
         if not re.search(r'\|x:', pg.evaluate("() => itm.jbKey || ''")): out.append('itm.jbKey lacks the bridges left out (the map not told to search again)')
         # the owner's hand test: Within N's hover said "stargate jumps" while the bridges counted
-        t = pg.evaluate("() => (itm.el.querySelector('[data-im-f=\"near\"]') || {}).title || ''")
+        t = pg.evaluate("() => (itm.el.querySelector('[data-im-f=\"near\"]') || document.body).getAttribute('aria-description') || ''")
         if 'jump bridges you can use counted' not in t: out.append(f'Within N\'s hover with bridges on: {t!r} (want "jump bridges you can use counted")')
         e = pg.evaluate("() => sovBridgeEnds().length")
         if e != 10: out.append(f'sovBridgeEnds: {e} (want 10: every counted bridge, whatever its use)')

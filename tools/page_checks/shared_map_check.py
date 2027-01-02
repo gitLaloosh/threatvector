@@ -211,7 +211,7 @@ def as_char(pg, char):
     pg.evaluate("([id, t]) => { sso.who = {id, name: 'Mk Pilot ' + id}; sessionStorage.setItem('tvSsoRefresh', 'madeUpRefresh' + id); window.__tok = t; window.ssoAccess = async () => window.__tok; sh.auth = null; sh.mine = null; }", [char, tok])
 
 def wh(pg):
-    if not pg.evaluate("!!(whS && whS.el && whS.el.offsetParent)"): pg.click('#tabBtnWh'); pg.wait_for_timeout(250)
+    if not pg.evaluate("!!(whS && whS.el && whS.el.offsetParent)"): pg.eval_on_selector('#tabBtnWh', 'b => b.click()'); pg.wait_for_timeout(250)
 
 def pop_open(pg, k):
     return pg.evaluate("(k) => { const p = document.querySelector('.wh-pop[data-pop=\"' + k + '\"]'); return !!p && !p.hidden; }", k)

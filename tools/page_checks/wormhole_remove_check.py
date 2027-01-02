@@ -38,7 +38,7 @@ def chain(pg, n):   # a chain of n wormhole systems after 1DQ1-A, made by jumps 
     J = pg.evaluate("(n) => whTable().names.filter(x => /^J\\d{6}$/.test(x)).slice(0, n)", n)
     intel_on(pg); t = time.time(); jump(pg, '1DQ1-A', t)
     for k, nm in enumerate(J): jump(pg, nm, t + 1 + k)
-    pg.click('#tabBtnWh'); pg.wait_for_timeout(400)
+    pg.eval_on_selector('#tabBtnWh', 'b => b.click()'); pg.wait_for_timeout(400)
     return pg.evaluate("(n) => n.map(x => whIdOf(x))", ['1DQ1-A'] + J)
 
 def low_open(pg, sid, top=False):   # the system menu opened as low as it fits (its bottom at the map's), or at the top

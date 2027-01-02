@@ -198,7 +198,7 @@ _tail = r'''
     nh = pg.evaluate("() => Math.max(...[...document.querySelectorAll('#itFeedList .it-chip .nm')].map(n => Math.round(n.getBoundingClientRect().height / (parseFloat(getComputedStyle(n).fontSize) * 1.25))))   // lines (a flex item's text gives one rect however many lines)")
     check(p1[:2] == ['', True] and p1[2] != 'rgba(0, 0, 0, 0)' and pr[0] and pr[1] != 'rgba(0, 0, 0, 0)' and p2 == '[RLH]' and p3 == ['', 0] and ow <= 390 and nh == 1,
           f'without hover: the first tap shows the parts only, the second filters, a tap elsewhere puts it back; 390 px fits, every name on one line (the groups wrap instead) {p1} {pr} {p2!r} {p3} {ow} {nh}')
-    pg.evaluate("() => { window.itNoHover = window.__nh; }"); pg.set_viewport_size({'width': 1440, 'height': 1000}); pg.evaluate("() => itRenderLists()"); tick(pg, 300)
+    pg.evaluate("() => { window.itNoHover = window.__nh; }"); pg.set_viewport_size({'width': 1440, 'height': 1000}); pg.evaluate("() => itRenderLists()"); it_feed(pg); tick(pg, 300)
     # the name: the Pilot Analyzer
     pg.click(sel(P_BLDF, 'nmb')); tick(pg, 800)
     pa = pg.evaluate("() => [document.getElementById('tabPilot').style.display !== 'none', document.getElementById('tabIntel').style.display === 'none']")

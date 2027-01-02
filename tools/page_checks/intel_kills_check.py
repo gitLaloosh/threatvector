@@ -446,7 +446,7 @@ with sync_playwright() as p:
     check(per_s <= 6 and took < 90, f'a hidden tab (timers every 2 s, together): at most {per_s} requests in any second (v.100: 28 at once), and the read-back still done in {took:.0f} s')
     ctx.close()
     # ---- phone ----
-    REQS.clear(); ctx, pg = start(390); pg.wait_for_timeout(20000)
+    REQS.clear(); ctx, pg = start(390); pg.wait_for_timeout(20000); it_feed(pg)
     over = pg.evaluate("() => [document.documentElement.scrollWidth, [...document.querySelectorAll('#intelPanel *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map(e => e.className || e.tagName).slice(0, 5), Math.min(...[...document.querySelectorAll('.it-fbar select, .it-fbar input')].map(e => e.getBoundingClientRect().height))]")
     check(over[0] <= 390 and not over[1] and over[2] >= 40, f'390 px: nothing off the page, the bar 40 px {over}')
     pg.screenshot(path='/tmp/intel100_390.png', full_page=True)

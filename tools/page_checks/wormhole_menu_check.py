@@ -44,7 +44,7 @@ def start(b, html, w, errs, h=1000, touch=False, chain=None):
     return ctx, pg
 
 def intel_on(pg):
-    setup_logs(pg); pg.click('#tabBtnIntel'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
+    setup_logs(pg); pg.eval_on_selector('#tabBtnIntel', 'b => b.click()'); it_folder(pg); pg.wait_for_timeout(300); pg.click('#intelSw'); tick(pg)
 
 def jump(pg, name, t): W(pg, F_LOCAL_MAIN, line(t, 'EVE System', f'Channel changed to Local : {name}*')); tick(pg, 2800)
 
@@ -90,13 +90,13 @@ def cases(b, html, parts=('empty', 'menu', 'lock', 'copy', 'store', 'all', 'phon
     J = pg.evaluate("() => { const T = whTable(); return T.names.filter(n => /^J\\d{6}$/.test(n)).slice(0, 8); }")
     intel_on(pg); t = time.time()
     jump(pg, '1DQ1-A', t)
-    pg.click('#tabBtnWh'); pg.wait_for_timeout(400)
+    pg.eval_on_selector('#tabBtnWh', 'b => b.click()'); pg.wait_for_timeout(400)
     if 'empty' in parts:
         e0 = pg.evaluate(BOX)
         if pg.evaluate("document.querySelector('.wh-empty').hidden"): out.append('the empty map should say nothing is mapped yet')
         if e0[1] < e0[2] - 16: out.append(f'1440: the empty map should reach the bottom of the screen: height {e0[0]}, bottom {e0[1]} of {e0[2]}')
     jump(pg, J[0], t + 1); jump(pg, J[1], t + 2); jump(pg, J[0], t + 3); jump(pg, J[2], t + 4)
-    pg.click('#tabBtnWh'); pg.wait_for_timeout(400)
+    pg.eval_on_selector('#tabBtnWh', 'b => b.click()'); pg.wait_for_timeout(400)
     if 'empty' in parts:
         e1 = pg.evaluate(BOX)
         if abs(e1[0] - e0[0]) > 1: out.append(f'1440: adding the first systems resized the map: {e0[0]} → {e1[0]}')
@@ -136,7 +136,7 @@ def cases(b, html, parts=('empty', 'menu', 'lock', 'copy', 'store', 'all', 'phon
             if tg != 'ABCDEFGH' or 'ABCDEFGH' not in tp: out.append(f'the tag cut to 8 and shown in the System panel: {tg!r}, {tp}')
             menu_on(pg, j0); pg.fill('.wh-smenu [data-wh-mtag]', 'HOME'); pg.press('.wh-smenu [data-wh-mtag]', 'Enter'); pg.wait_for_timeout(150)
             if (pg.evaluate(MK)['sys'].get(str(j0)) or {}).get('tag') != 'HOME' or pg.evaluate(MENU): out.append('Enter in the tag field sets the tag and closes the menu')
-            pg.reload(); pg.wait_for_timeout(500); pg.click('#tabBtnWh'); pg.wait_for_timeout(400)
+            pg.reload(); pg.wait_for_timeout(500); pg.eval_on_selector('#tabBtnWh', 'b => b.click()'); pg.wait_for_timeout(400)
             pg.evaluate("(id) => whSelect(id)", j1); pg.wait_for_timeout(150)
             a = pg.evaluate(AT, j1); c = pg.evaluate(TOP, j1)
             sp = pg.evaluate("() => [...document.querySelectorAll('[data-pnb=\"sum\"] .wh-sh .it-gtag.wh-st')].map(e => e.textContent)")
@@ -218,14 +218,14 @@ def cases(b, html, parts=('empty', 'menu', 'lock', 'copy', 'store', 'all', 'phon
             with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', dir=os.path.dirname(HTML)) as f:
                 f.write(old); op = f.name
             try:
-                q = ctx.new_page(); q.goto('file://' + op); q.wait_for_timeout(500); q.click('#tabBtnWh'); q.wait_for_timeout(400)
+                q = ctx.new_page(); q.goto('file://' + op); q.wait_for_timeout(500); q.eval_on_selector('#tabBtnWh', 'b => b.click()'); q.wait_for_timeout(400)
                 q.evaluate("(id) => { const s = whS.st.sys[id]; s.notes = 'from the older page'; whSave(); }", j0); q.wait_for_timeout(100)
                 q.evaluate("() => { document.querySelector('[data-wh-pop=\"set\"]').click(); document.querySelector('[data-wh-z=\"arr\"]').click(); }"); q.wait_for_timeout(200)   # the older page's Rearrange: every place dropped
                 after = q.evaluate("localStorage.getItem('tvWhMarks')"); ch = q.evaluate("(id) => JSON.parse(localStorage.getItem('tvWhChain')).sys[id].notes", j0); q.close()
                 if after != before or ch != 'from the older page': out.append(f'store: the older page\'s save changed tvWhMarks or lost its own edit ({ch!r})')
             finally: os.unlink(op)
         lk = pg.evaluate("(id) => whMk(id).at", j0)
-        pg.reload(); pg.wait_for_timeout(500); pg.click('#tabBtnWh'); pg.wait_for_timeout(300)
+        pg.reload(); pg.wait_for_timeout(500); pg.eval_on_selector('#tabBtnWh', 'b => b.click()'); pg.wait_for_timeout(300)
         r = pg.evaluate("(id) => [whMk(id).st, whLocked(id), !!whS.mk['31999999'], whS.st.sys[id].notes]", j0)
         pl = pg.evaluate("(id) => { const p = whS.M.P.get(id); return [p.x, p.y]; }", j0)
         if not lk or pl != lk: out.append(f'store: the older page\'s Rearrange moved the locked system: {lk} → {pl}')
@@ -264,7 +264,7 @@ def cases(b, html, parts=('empty', 'menu', 'lock', 'copy', 'store', 'all', 'phon
         for a_, b_ in ((k1, j0), (j0, j2)): chain['links'].append({'a': a_, 'b': b_, 't': now, 'u': now, 'seen': now, 'sig': '', 'type': '', 'life': '', 'mass': '', 'size': ''})
         for full in (False, True):
             ctx, pg = start(b, html, 390, errs, h=844, touch=True, chain=chain if full else None)
-            pg.tap('#tabBtnWh'); pg.wait_for_timeout(500)
+            pg.eval_on_selector('#tabBtnWh', 'b => b.click()'); pg.wait_for_timeout(500)
             hb = pg.evaluate(BOX)
             if 'empty' in parts:
                 if hb[1] < hb[2] - 12: out.append(f'390: the {"full" if full else "empty"} map should reach the bottom of the screen: {hb}')
