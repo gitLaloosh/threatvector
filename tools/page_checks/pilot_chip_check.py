@@ -184,7 +184,7 @@ _tail = r'''
     pg.emulate_media(reduced_motion='no-preference')
     check(all(set(x.split(', ')) == {'0s'} for x in rm), f'reduced motion: no transitions {rm}')
     # without hover: first tap shows the parts, the second acts, elsewhere puts it back
-    pg.set_viewport_size({'width': 390, 'height': 900}); pg.evaluate("() => { window.__nh = itNoHover; window.itNoHover = () => true; itRenderLists(); }"); tick(pg, 300)
+    pg.set_viewport_size({'width': 390, 'height': 900}); pg.evaluate("() => { window.__nh = itNoHover; window.itNoHover = () => true; itRenderLists(); }"); tick(pg, 300); it_feed(pg); tick(pg, 200)
     pg.click(sel(P_RLH, 'co')); tick(pg, 300)
     p1 = pg.evaluate("(name) => [[...document.querySelectorAll('#intelPanel .it-fchips .it-fc .tk')].map(t => t.textContent).join(' '), [...document.querySelectorAll('#itFeedList .it-chip.p')].find(x => x.querySelector('.nm').textContent === name).classList.contains('armed'), getComputedStyle([...document.querySelectorAll('#itFeedList .it-chip.p')].find(x => x.querySelector('.nm').textContent === name)).outlineColor]", P_RLH)
     pg.evaluate("() => itRenderLists()"); tick(pg, 200)   # the lists redraw as lines arrive: the chip stays shown

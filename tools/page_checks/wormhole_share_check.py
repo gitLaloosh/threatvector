@@ -161,6 +161,8 @@ def cases(b, html, phone=True):
     pa.click('.it-whp-add input[name=sys]'); pa.keyboard.type('Ta')
     pa.evaluate("() => { itWhL.el.scrollTop = 350; }"); top0 = pa.evaluate("itWhL.el.scrollTop")
     # 047, the owner's hand test ("it's like the page is slowly creeping up every time the feed refreshes"): the page scrolled into the map
+    vp0 = pa.viewport_size; pa.set_viewport_size({'width': vp0['width'], 'height': 300}); pa.wait_for_timeout(500)   # 143: only a window shorter than the smallest map scrolls
+    pa.evaluate("() => { itWhL.el.scrollTop = 350; }"); top0 = pa.evaluate('itWhL.el.scrollTop')
     pa.evaluate("() => { const r = itm.el.getBoundingClientRect(); window.scrollTo(0, scrollY + r.top + 120); }"); y0 = pa.evaluate("scrollY")
     draws = pa.evaluate("window.__d = 0; const f = itRender; itRender = function(){ window.__d++; return f.apply(this, arguments); }; 0")
     W(pa, F_INTEL, body + line(time.time(), 'Gate Watcher', f'{SYSNAME[near[0]]} Seren Ketter sabre')); tick(pa, 3200)

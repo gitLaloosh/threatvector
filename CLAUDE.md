@@ -578,10 +578,10 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   (`.it-map-fw`, `button.it-map-pb`, `IT_MAP_PANEL_BTN`), shown while its filter is hovered, on or off, or has keyboard focus, and while its panel is open; a
   filter that is on doesn't keep it up (057, the owner: "hover should show settings button even when off or on. it doesn't need to stick when on"; it
   replaced 058's "never on hover while off"); on a phone, beside the filters that are on; the
-  name line to the right of the panel buttons, level with the filter that is on, hidden while a panel is open (`.pop`); a filter's panel
+  name line to the right of the panel buttons, level with the filter pointed at (143), hidden while a panel is open (`.pop`); a filter's panel
   opens right of the panel buttons, level with its filter, inside the map and clear of Near You; on a phone the column is shut behind its
-  one button and takes turns with Near You, a panel is a sheet that shuts Near You; on a wide map with no room for both side by side they
-  take turns too (`itMapRoomForBoth`, the owner: "sure"). Placed by `itMapCtlPlace` (a key: the map's size, the filter, Near You, the
+  one button and takes turns with Near You, a panel is a sheet that shuts Near You; since 143 they take turns
+  at every width. Placed by `itMapCtlPlace` (a key: the map's size, the filter, Near You, the
   panel; no timers). ⌖, your first view, a jump, a search pick, a Wormholes-list pick and ⤢ use the part of the map no panel covers
   (`itMapFree`, the owner: "yes"; the whole width when that part is under 96 px). Hide all routes sits left of the zoom buttons (a phone: since 071 an icon down the rail's column, with the bridge lines button). `intel_map_layout_check.py`.
 - **Sov upgrades** (v2026.11.16.1, build queue 053, part 2 of the Project doc roadmap/intel-layout-sov-plan.md, now `roadmap/`; mockup `Claude

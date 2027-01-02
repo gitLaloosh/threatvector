@@ -129,7 +129,7 @@ _tail = r'''
     while time.time() - t_start < 3:
         if pg.evaluate('itm.beacon') == 0: dur = time.time() - t_start; break
         tick(pg, 50)
-    j1 = pg.evaluate("() => [itSysName(itMySys()), itm.view.k, Math.round((itm.Q[2 * itm.home] - itm.W / 2) * 10) / 10, Math.round((itm.Q[2 * itm.home + 1] - itm.H / 2) * 10) / 10, itm.beacons, itm.draws]")
+    j1 = pg.evaluate("() => [itSysName(itMySys()), itm.view.k, Math.round((itm.Q[2 * itm.home] - itm.W / 2) * 10) / 10, Math.round((itm.Q[2 * itm.home + 1] - itMapMidY()) * 10) / 10, itm.beacons, itm.draws]")
     check(j1[0] == '8WA-Z6' and j1[1] == j0[2] and abs(j1[2]) <= 1 and abs(j1[3]) <= 1, f'a jump at {j0[2]:.2f}×: centered on the new system (8WA-Z6), the zoom kept {j1[:4]}')
     r0 = pg.evaluate('window.__raf'); tick(pg, 600); r1 = pg.evaluate('window.__raf')
     clear = pg.evaluate("() => { const c = itm.fx, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let a = 0; for(let k = 3; k < d.length; k += 4) a += d[k]; return a; }")
@@ -172,7 +172,7 @@ _tail = r'''
     m.eval_on_selector('#tabBtnIntel', 'b => b.click()'); setup_logs(m); it_folder(m); m.wait_for_timeout(500); m.click('#intelSw'); tick(m, 3000)
     if m.query_selector('[data-it-nv="map"]'): m.click('[data-it-nv="map"]'); tick(m, 600)   # before 052 (no List | Map switch since)
     m.evaluate("() => document.querySelector('.it-map-box').scrollIntoView({block: 'center'})"); tick(m, 300)
-    bs = m.evaluate("() => [...document.querySelectorAll('.it-map-zoom button:not([hidden])')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })")
+    bs = m.evaluate("() => [...document.querySelectorAll('[data-im-z]:not([hidden]), #intelPanel .it-head .it-gear, #intelPanel .it-head .info-btn')].filter(b => b.offsetWidth).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })")
     m.evaluate("(id) => { const i = itGraphGet().at.get(id); itm.view.tx = itm.W / 2 - itm.P[2 * i] * itm.view.k; itm.view.ty = itm.H / 3 - itm.P[2 * i + 1] * itm.view.k; itMapDraw(); }", SYSID['E-VKJV'])   # 039: zoomed in on you, it may sit under the filter button
     x, y = m.evaluate("(id) => { const i = itGraphGet().at.get(id), r = itm.cv.getBoundingClientRect(); return [r.left + itm.Q[2 * i], r.top + itm.Q[2 * i + 1]]; }", SYSID['E-VKJV'])
     m.mouse.move(x, y)   # 110: a phone has no mouse: the one Playwright left on the switch, over the tabs now, took the hover back after the tap
