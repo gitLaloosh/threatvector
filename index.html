@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rmGYuxuB7lqw5R3mhRDFoBZzZKT+jNJgVDBPy65/F2s='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n0/wXbu8fF8TEAWBCeH1axH67HkVRGcmKgWgtsct+So='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -32924,7 +32924,17 @@ const IT_LEG_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"
 // :not(.open) rule), Near You
 function itMapRailHtml(){ return `<div class="it-map-rail" role="toolbar" aria-label="Map panels">${fvOpenHtml('it')}<button type="button" class="it-map-fcur" aria-pressed="false"></button><button type="button" data-it-ny aria-controls="itNearCol" aria-pressed="false">${IT_RADAR_ICON}<span class="it-ny-badge" aria-hidden="true"></span></button></div>`; }
 function legBtnHtml(){ return `<button type="button" class="it-lgb" data-it-lg aria-expanded="false" aria-label="Legend" title="Legend">${IT_LEG_ICON}</button>`; }
-function legToggle(b){ const l = b.parentNode.querySelector('.it-map-leg'), open = !l.classList.contains('on'); l.classList.toggle('on', open); b.setAttribute('aria-expanded', String(open)); }   // the legend, behind its button on both maps
+function legToggle(b){ const l = b.parentNode.querySelector('.it-map-leg'), open = !l.classList.contains('on'); l.classList.toggle('on', open); b.setAttribute('aria-expanded', String(open)); legPlace(b.parentNode); }   // the legend, behind its button on both maps
+// 143 (the hand test): the open legend beside the open panel, above the Feed and clear of the overview map; over the panel only where there's no room beside it (a phone)
+function legPlace(box){
+  const l = box && box.querySelector('.it-map-leg.on'); if(!l || !box.offsetWidth) return;
+  const intel = box === itm.box, ph = itMapPhone(), q = box.getBoundingClientRect(), R = (e) => { const r = e && e.getBoundingClientRect(); return r && r.width ? r : null; };
+  const p = R(intel ? (itMapFbShown() ? box.querySelector('.it-map-fbtns') : itNearShown() ? document.getElementById('itNearCol') : null) : box.querySelector('.wh-pnl:not([hidden])'));
+  const mn = intel ? null : R(box.querySelector('.wh-mini:not([hidden])')), f = intel ? R(document.querySelector('#intelPanel .it-feedcol')) : null, end = mn ? mn.left - q.left - 8 : q.width - 8;
+  let x = p ? p.right - q.left + 8 : 8; const by = end - x >= 240; if(!by) x = 8;
+  let y = p && by && !f ? 8 : ph ? 58 : 46; if(f && q.bottom - f.top + 8 < q.height - 170) y = Math.max(y, q.bottom - f.top + 8);
+  for(const [k, v] of [['left', `${Math.round(x)}px`], ['bottom', `${Math.round(y)}px`], ['width', `${Math.round(Math.min(460, (by ? end : q.width - 8) - x))}px`], ['maxHeight', `${Math.round(q.height - y - 54)}px`]]) if(l.style[k] !== v) l.style[k] = v;
+}
 function mtArrowHtml(d, t){ return `<button type="button" data-it-mts="${Number(d)}" title="${escapeHtml(t)}" aria-label="${escapeHtml(t)}"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${escapeHtml(d < 0 ? 'M10 3L5 8l5 5' : 'M6 3l5 5-5 5')}"/></svg></button>`; }
 function itMapPhone(){ return typeof matchMedia === 'function' && matchMedia('(max-width: 599px)').matches; }
 function itNearShown(){ return !!it.set.nearShown && !itOffCard() && !itInJ(); }   // 110: with Intel off there's no list to show; the saved pick stays
@@ -35445,6 +35455,7 @@ function itMapMtPaint(){
 // label and the buttons when it fits there, else the next free one; the note under it, about a seventh of the way down what shows above the Feed, in the upper third
 function mapTopPlace(box = whTabNow() === 'wh' ? whS.el && whS.el.querySelector('.wh-box') : itm.box){
   if(!box || !box.offsetWidth) return;
+  legPlace(box);
   const intel = box === itm.box, q = box.getBoundingClientRect(), R = (x) => { const e = box.querySelector(x) || (intel && x === '.it-head' ? document.querySelector('#intelPanel .it-head') : null); if(!e || !e.offsetWidth) return null; const r = e.getBoundingClientRect(); return [r.left - q.left, r.top - q.top, r.right - q.left, r.bottom - q.top]; };
   let a = 0; const b = q.width, H = q.height - (intel ? itFeedCover() : 0);
   if(intel) a = itMapFree()[0]; else { const p = R('.wh-pnl:not([hidden])'); if(p && b - p[2] > 260) a = p[2]; }
@@ -39208,6 +39219,7 @@ function whPanels(){
   const rt = has && S.open === 'rt', rp = S.el.querySelector('#whPnRt'), rb = rail.querySelector('[data-wh-rp="rt"]');   // 062 (R7): one panel open at a time
   if(rp.hidden === rt) rp.hidden = !rt;
   if(rb.getAttribute('aria-pressed') !== String(rt)) rb.setAttribute('aria-pressed', String(rt));
+  legPlace(S.el.querySelector('.wh-box'));
   if(rt){ const b = rp.querySelector('[data-pnb="rt"]'), html = whRtHtml();
     if(S.pn.rt !== html && !(b.contains(document.activeElement) && document.activeElement.matches(WH_TYPING))){ S.pn.rt = html; whRtState().hov = null; b.innerHTML = whRtHtml(); } }
   if(!on) return;   // 056: System's body is written only while it shows (LESSON #120); opening clears S.pn, so it is written then

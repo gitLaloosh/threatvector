@@ -214,6 +214,20 @@ def s_feed(b, html):
     for tab, q in (('intel', '#intelPanel'), ('wh', '#whPanel')):
         pg.evaluate("(t) => switchTab(t)", tab); pg.wait_for_timeout(120); h = pg.is_visible(f'{q} .it-map-leg'); pg.click(f'{q} [data-it-lg]'); g = pg.is_visible(f'{q} .it-map-leg'); pg.click(f'{q} [data-it-lg]')
         if h or not g or pg.is_visible(f'{q} .it-map-leg'): out.append(f'{tab}: the legend behind its button')
+    # the open legend beside an open panel, above the Feed, clear of the overview map, whichever was opened first (the hand test: it lay over Routes)
+    hit = lambda a, c: bool(a and c and a[0] < c[2] - 1 and c[0] < a[2] - 1 and a[1] < c[3] - 1 and c[1] < a[3] - 1)
+    for w in (1920, 1300, 1000):
+        ctx, pg = start(b, html, w, 911, errs); pg.click('#intelPanel [data-it-lg]')
+        for a in (None, '[data-it-ny]', '.it-map-fcur', '.it-tk', '.it-map-fcur'):
+            if a: pg.click(a); pg.wait_for_timeout(150)
+            L = box(pg, '#intelPanel .it-map-leg'); bad = [s for s in ('#itNearCol', '.it-map-fbtns', '.it-feedcol', '#intelPanel .it-lgb') if pg.is_visible(s) and hit(L, box(pg, s))]
+            if not L or bad: out.append(f'{w} px, Intel, after {a}: the legend over {bad} {L}')
+        pg.evaluate("() => { switchTab('wh'); whAddSys(31000005); whAddSys(30000142); whPaint(true); }"); pg.wait_for_timeout(200); pg.click('#whPanel [data-it-lg]')
+        for k in (None, 'rt', 'sum'):
+            if k: pg.click(f'[data-wh-rp="{k}"]'); pg.wait_for_timeout(150)
+            L = box(pg, '#whPanel .it-map-leg'); bad = [s for s in ('#whPnRt', '#whPnSum', '.wh-mini', '#whPanel .it-lgb') if pg.is_visible(s) and hit(L, box(pg, s))]
+            if not L or bad or (k and not pg.is_visible('#whPnRt' if k == 'rt' else '#whPnSum')): out.append(f'{w} px, Wormholes, {k} open: the legend over {bad} {L}')
+        ctx.close()
     # Paths to you: its own zoom buttons and the top line clear of the gear, the info button and the label; a phone shows only Fit
     for w in (1280, 390):
         ctx, pg = start(b, html, w, 800, errs); pg.evaluate("itMapFilterSet('paths')"); pg.wait_for_timeout(300); Z = [box(pg, f'[data-pt-z="{k}"]') for k in ('in', 'out', 'fit')]
@@ -314,6 +328,7 @@ MUTANTS = [
     ('no label', "function itStHtml(x){ return !x ?", "function itStHtml(x){ return true ?", 'states'),
     ('the budgets cut off at the left', "if(r.left < 6 && getComputedStyle(p)", "if(false && getComputedStyle(p)", 'header'),
     ('the Feed at the left', "Math.max(lo, Math.round((W - fw) / 2))", "lo", 'feed'),
+    ('the legend over the panel', "let x = p ? p.right - q.left + 8 : 8;", "let x = 8;", 'feed'),
     ('the dots never measured', "'#heroTools', '#tabBtnIntel', '#tabBtnWh'", "'#heroTools'", 'header'),
     ('no turns where there is no room', "tt = W - (ph ? 60 : 372) - 8 < 480", "tt = false", 'feed'),
     ('the legend always shown', "open = !l.classList.contains('on')", "open = true", 'feed'),
