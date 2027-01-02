@@ -82,10 +82,20 @@ def s_header(b, html):
         pg.set_viewport_size({'width': w, 'height': 800}); pg.evaluate(DOT, ''); pg.wait_for_timeout(120); pg.evaluate(DOT, 'in'); pg.wait_for_timeout(120); a = pg.evaluate(ROW)
         pg.evaluate("heroRefreshStatus('Words longer than the page now says, to be measured.')"); pg.wait_for_timeout(120); z = pg.evaluate(ROW); pg.evaluate("() => { const e = document.getElementById('cacheStatus'); e.hidden = true; e.textContent = ''; document.querySelector('.build-tag').hidden = false; }")
         if not a['ok'] or not z['ok'] or z['sw'] > 0: out.append(f'{w} px: the tabs\' dots {a["ok"]}, Refresh\'s words {z["ok"]} ({z["cls"]}, {z["sw"]})')
+    ctx.close(); ctx, pg = new(b, html, 1390, 800, errs)   # its own page: the long names above would keep the budgets in the footer
     pg.evaluate("() => { switchTab('fit'); it.on = true; bgPaintNow(); }")
-    for w in (620, 700, 765, 800, 840, 865, 950):
-        pg.set_viewport_size({'width': w, 'height': 800}); pg.wait_for_timeout(200); pg.click('.bg-gauge'); pg.wait_for_timeout(150); B = box(pg, '#bgPop'); pg.keyboard.press('Escape')
-        if not B or B[0] < 0 or B[2] > w or B[1] < 0: out.append(f'{w} px: the lookup budgets open inside the window {B}')
+    BG = "() => { const f = document.getElementById('bgGauge').closest('.site-foot'); return f ? 'footer' : 'header'; }"; seen = set()
+    for names in ('short', 'Some Pilot', 'long'):   # the gauge stands at another place in the row with each (the hand test: 820 px, the dots, the panel cut off at the left)
+        if names == 'long': pg.evaluate(LONG)
+        elif names != 'short': pg.evaluate("(n) => { document.getElementById('profileName').textContent = n; document.getElementById('profileFitV').textContent = 'Thorax'; document.getElementById('profileSw').hidden = false; }", names)
+        for w in [375, 620, 700] + list(range(760, 1400, 35)):
+            pg.set_viewport_size({'width': w, 'height': 800}); pg.wait_for_timeout(150); pg.click('.bg-gauge'); pg.wait_for_timeout(80); B = box(pg, '#bgPop'); seen.add(pg.evaluate(BG)); pg.keyboard.press('Escape')
+            if not B or B[0] < 0 or B[2] > w or B[1] < 0 or B[3] > 800: out.append(f'{w} px, {names} names: the lookup budgets open inside the window {B}')
+    if seen != {'footer', 'header'}: out.append(f'the budgets opened from the header and the footer {seen}')
+    pg.set_viewport_size({'width': 1390, 'height': 800}); pg.wait_for_timeout(200); pg.click('.bg-gauge')
+    for w in (1180, 1000, 900, 820):
+        pg.set_viewport_size({'width': w, 'height': 800}); pg.wait_for_timeout(250); B = box(pg, '#bgPop')
+        if B and (B[0] < 0 or B[2] > w): out.append(f'narrowed to {w} px with the lookup budgets open {B}')
     ctx.close(); return out, errs
 
 LAMP = "(q) => { const e = document.querySelector(q), c = getComputedStyle(e), g = getComputedStyle(e.querySelector('svg')); return [c.backgroundImage, c.boxShadow, c.color, c.height, c.width, g.filter]; }"
@@ -288,6 +298,7 @@ MUTANTS = [
     ('no word when no character is picked', "if(it.on && it.read && !it.me &&", "if(false &&", 'states'),
     ('the label\'s button written again at each age', "const k = x && !itStOpen ?", "const k = false ?", 'states'),
     ('no label', "function itStHtml(x){ return !x ?", "function itStHtml(x){ return true ?", 'states'),
+    ('the budgets cut off at the left', "if(r.left < 6 && getComputedStyle(p)", "if(false && getComputedStyle(p)", 'header'),
     ('the dots never measured', "'#heroTools', '#tabBtnIntel', '#tabBtnWh'", "'#heroTools'", 'header'),
     ('no turns where there is no room', "tt = W - (ph ? 60 : 372) - 8 < 480", "tt = false", 'feed'),
     ('the legend always shown', "open = !l.classList.contains('on')", "open = true", 'feed'),

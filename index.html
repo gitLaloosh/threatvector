@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gc0hNhews23FPUuEBuljNPCE6WLkpzhlozxt5iTOcms='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xdb44MO+5wEcgjVO8GOm7MHfjxn0vHh8K+mfDe4IqCY='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -5518,8 +5518,14 @@ function bgAgeArm(){   // one timeout for when the zKillboard count next goes do
 function bgOpenPanel(){
   const p = document.getElementById('bgPop'), g = document.getElementById('bgGauge');
   bgOpen = true; p.hidden = false; g.setAttribute('aria-expanded', 'true'); bgLastBody = '';
-  bgPanelPaint(); bgTickStart();
+  bgPanelPaint(); bgPlace(); bgTickStart();
   p.querySelector('.x-close').focus({preventScroll: true});
+}
+// 143 (the hand test): the panel hangs from the gauge's right end, which can be anywhere in the row: moved right as far as it takes to be whole in the window.
+function bgPlace(){
+  const p = document.getElementById('bgPop'); if(!bgOpen || !p.getBoundingClientRect) return;
+  p.style.right = ''; const r = p.getBoundingClientRect();
+  if(r.left < 6 && getComputedStyle(p).position !== 'fixed') p.style.right = `${Math.floor(r.left - 6)}px`;
 }
 function bgClosePanel(returnFocus = true){
   const p = document.getElementById('bgPop'), g = document.getElementById('bgGauge');
@@ -43482,7 +43488,7 @@ function tmInit(){
   document.addEventListener('keydown', (ev) => { if(ev.key === 'Escape' && !pn.hidden){ ev.preventDefault(); tmPanel(false); } }, true);
   tabsEl.insertBefore(b, document.getElementById('myShipBar')); tabsEl.insertBefore(pn, document.getElementById('myShipBar'));
   if(typeof MutationObserver === 'function') new MutationObserver(() => tmLayout()).observe(document.getElementById('fleetTabWrap'), {attributes: true, attributeFilter: ['hidden']});
-  if(typeof ResizeObserver === 'function'){ let raf = 0; const ro = new ResizeObserver(() => { if(!raf) raf = requestAnimationFrame(() => { raf = 0; tmLayout(); }); });   // the next frame, as the map's (026)
+  if(typeof ResizeObserver === 'function'){ let raf = 0; const ro = new ResizeObserver(() => { if(!raf) raf = requestAnimationFrame(() => { raf = 0; tmLayout(); bgPlace(); }); });   // the next frame, as the map's (026)
     for(const q of ['.wrap', '#profile', '#bgGauge', '#heroTools', '#tabBtnIntel', '#tabBtnWh']) ro.observe(document.querySelector(q));   // the tabs' dots and Refresh's words too
     const rm = new ResizeObserver(() => mapsFit()); for(const id of ['siteFoot', 'sysStrip']) rm.observe(document.getElementById(id)); }   // 143: both maps end above the footer and start under the strips
   window.addEventListener('resize', mapsFit);
