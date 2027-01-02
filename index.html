@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xdb44MO+5wEcgjVO8GOm7MHfjxn0vHh8K+mfDe4IqCY='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rmGYuxuB7lqw5R3mhRDFoBZzZKT+jNJgVDBPy65/F2s='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -2710,15 +2710,15 @@
   .it-lab i{width:8px; height:8px; box-sizing:border-box; border-radius:50%; background:var(--it-clear);} .it-lab .off i{background:transparent; border:2px solid var(--text-dim);} .it-lab .off, .it-lab .d{color:var(--text-dim);} .it-lab .d{font-weight:400;} .it-lab .d:empty{display:none;} .it-lab button.it-labg{color:var(--cyan); border-color:var(--accent-edge); font-weight:700;}
   .it-labp{position:absolute; left:0; top:38px; z-index:9; width:320px; max-width:calc(100vw - 24px); box-sizing:border-box; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.5); font:400 12.5px/1.5 var(--sans); color:var(--text); white-space:normal;} .it-labp p{margin:0;} .it-labp .wh-kv{margin:0;}
   .it-lab.nb .it-labg{display:none;} .it-lab.nt .it-labw > button{padding:0 10px; font-size:0; gap:0;} .it-lab.nt .it-labw > button .d{display:none;}
-  /* the Feed: one line at the map's foot, its newest row; pressed or pulled up it is a drawer (--it-fh), right of Filters or Near You while one is open (--it-fl) */
-  .it-feedcol{position:absolute; left:var(--it-fl, 46px); right:8px; bottom:8px; z-index:5; max-width:1440px; box-sizing:border-box; display:flex; flex-direction:column; overflow:hidden; background:var(--panel); border:1px solid var(--line); border-radius:6px;} .it-feedcol.op{height:var(--it-fh, 340px); box-shadow:0 -8px 24px rgba(0,0,0,.45);}
+  /* the Feed: one line at the map's foot, its newest row; pressed or pulled up it is a drawer (--it-fh), in the map's middle, clear of Filters or Near You while one is open (--it-fl, --it-fw) */
+  .it-feedcol{position:absolute; left:var(--it-fl, 46px); width:var(--it-fw, calc(100% - 92px)); bottom:8px; z-index:5; box-sizing:border-box; display:flex; flex-direction:column; overflow:hidden; background:var(--panel); border:1px solid var(--line); border-radius:6px;} .it-feedcol.op{height:var(--it-fh, 340px); box-shadow:0 -8px 24px rgba(0,0,0,.45);}
   button.it-tk{flex:none; display:flex; align-items:center; gap:10px; width:100%; min-height:32px; height:32px; padding:0 12px; border:0; border-radius:0; background:transparent; color:var(--text); font:400 12.5px var(--sans); text-align:left; white-space:nowrap; overflow:hidden; touch-action:none;} button.it-tk:hover{background:var(--panel-2);} button.it-tk:focus-visible{outline:2px solid var(--cyan); outline-offset:-2px;}
   .op > button.it-tk{cursor:ns-resize; border-bottom:1px solid var(--line);} .it-tk svg{flex:none;} .it-tk b{color:var(--heading);} .it-tk .d{color:var(--text-dim);} .it-tk .x{margin-left:auto; display:inline-flex; gap:10px; align-items:center;} .it-tk .x svg{transform:rotate(180deg);} .op .it-tk .x svg{transform:none;} .it-tk > span:not(.x){overflow:hidden; text-overflow:ellipsis;}
   .it-tk .ho{color:#f08b7e;} .it-tk .ne{color:#b9c3ca;} .it-tk .fr{color:var(--side-friendly);} .it-tk .clr{color:var(--it-clear);}
   .op > .it-tk::before{content:''; position:absolute; left:50%; top:3px; width:36px; height:4px; margin-left:-18px; border-radius:2px; background:var(--line);}
   button.it-rz{position:absolute; top:4px; right:66px; width:24px; height:24px; min-height:24px; padding:0; display:flex; align-items:center; justify-content:center; border:0; background:transparent; color:var(--text-dim);} button.it-rz:hover{background:var(--panel-2); color:var(--heading);} button.it-rz[hidden]{display:none;}
   .it-fbody{flex:1 1 0; min-height:0; overflow-y:auto; overflow-anchor:none; padding:8px 12px;} .it-feedcol:not(.op) > .it-fbody{display:none;}
-  @media (max-width:599px){ .it-map-box > .it-lab{left:8px;} .it-lab button{height:44px; min-height:44px;} .it-labp{top:50px;} button.it-lgb{width:44px; height:44px; min-height:44px;} .it-map-leg{bottom:58px;} .it-feedcol{left:var(--it-fl, 60px);} button.it-tk{height:44px; min-height:44px; gap:7px; padding:0 8px;} .it-tk .x .d{display:none;} button.it-rz{top:0; right:32px; width:44px; height:44px;} }
+  @media (max-width:599px){ .it-map-box > .it-lab{left:8px;} .it-lab button{height:44px; min-height:44px;} .it-labp{top:50px;} button.it-lgb{width:44px; height:44px; min-height:44px;} .it-map-leg{bottom:58px;} .it-feedcol{left:var(--it-fl, 60px); width:var(--it-fw, calc(100% - 68px));} button.it-tk{height:44px; min-height:44px; gap:7px; padding:0 8px;} .it-tk .x .d{display:none;} button.it-rz{top:0; right:32px; width:44px; height:44px;} }
   .it-map-leg .it-ex{padding:0 4px; border:1.5px solid var(--it-wh); border-radius:3px; font-size:10px; color:var(--it-wh);}   /* 113 (E9) */
   .it-map-leg span{display:inline-flex; align-items:center; gap:5px;} .it-map-leg .sz{gap:4px;}
   .it-map-leg i.ring{display:inline-block; box-sizing:border-box; border:2px solid; border-radius:50%;}
@@ -32492,13 +32492,16 @@ function itFeedOpen(open){
   if(open){ const el = document.getElementById('intelPanel'); itSysWidths(el); const x = el.querySelector('.itx'); if(x) itExFill(x); }   // measured only once it shows
   it.lastHtml = null;
 }
-// where it starts (right of Filters or Near You while one is open) and its height; the match count and the note stand above it
+// where it stands: in the middle of the map (the owner), moved right only as far as Filters or Near You needs while one is open, narrower only when that isn't
+// enough; and its height; the match count and the note stand above it
+const IT_FEED_W = 1440;
 function itFeedPlace(){
   const box = itm.box, top = document.querySelector('#intelPanel .it-top'), c = top && top.querySelector('.it-feedcol'); if(!box || !c || !box.clientWidth) return;
   const ph = itMapPhone(), W = box.clientWidth, tt = W - (ph ? 60 : 372) - 8 < 480, set = (k, v) => { if(top.style.getPropertyValue(k) !== v) top.style.setProperty(k, v); };
   if(top.classList.contains('tt') !== tt){ top.classList.toggle('tt', tt); if(tt && it.set.feedOpen && (itNearShown() || itMapFbShown())){ itFeedOpen(false); return; } }
   const bx = box.getBoundingClientRect(), o = tt ? null : itMapFbShown() ? box.querySelector('.it-map-fbtns') : itNearShown() ? document.getElementById('itNearCol') : null, r = o && o.getBoundingClientRect();
-  set('--it-fl', `${r && r.width ? Math.round(r.right - bx.left + 8) : ph ? 60 : 46}px`); set('--it-fh', `${itFeedH()}px`);
+  const lo = r && r.width ? Math.round(r.right - bx.left + 8) : ph ? 60 : 46, fw = Math.min(IT_FEED_W, W - lo - (r || ph ? 8 : lo));
+  set('--it-fl', `${ph ? lo : Math.max(lo, Math.round((W - fw) / 2))}px`); set('--it-fw', `${fw}px`); set('--it-fh', `${itFeedH()}px`);
   const rz = c.querySelector('.it-rz'); if(rz) rz.hidden = !it.set.feedOpen || !it.set.feedH;
   mapTopPlace();
 }

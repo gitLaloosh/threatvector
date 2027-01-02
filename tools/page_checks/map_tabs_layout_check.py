@@ -192,6 +192,20 @@ def s_feed(b, html):
         pg.wait_for_timeout(150); F, O = box(pg, '.it-feedcol'), box(pg, q)
         if not pg.is_visible(q) or pg.is_visible(other) or (q != '#itFeedList' and O[3] > F[1] and q == '#itNearCol'): out.append(f'760 px: {a} opens {q} alone, above the Feed\'s line {O} {F}')
     ctx.close()
+    # in the map's middle, shut and open; Filters or Near You move it right only as far as they need, then make it narrower
+    ctx, pg = start(b, html, 1920, 911, errs)
+    for w in (2560, 1920, 1500, 1300, 1000):
+        pg.set_viewport_size({'width': w, 'height': 911}); pg.wait_for_timeout(250); M = box(pg, '.it-map-box')
+        for op in (False, True):
+            if pg.evaluate('!!it.set.feedOpen') != op: pg.click('.it-tk'); pg.wait_for_timeout(120)
+            F = box(pg, '.it-feedcol')
+            if abs((F[0] + F[2]) - (M[0] + M[2])) > 2 or F[2] - F[0] > 1441 or F[0] - M[0] < 44: out.append(f'{w} px, {"open" if op else "shut"}: the Feed in the middle of the map {F} {M}')
+        mid, wide = F[0], F[2] - F[0]; pg.click('[data-it-ny]'); pg.wait_for_timeout(200); F, N = box(pg, '.it-feedcol'), box(pg, '#itNearCol')
+        if not N or F[0] < N[2] + 4 or F[2] > M[2] - 6 or abs(F[0] - max(mid, N[2] + 8)) > 3: out.append(f'{w} px: Near You open, the Feed moved only as far as it needs {F} {N}, the middle {mid}')
+        if F[2] - F[0] < wide - 2 and F[2] < M[2] - 12: out.append(f'{w} px: narrower only when there is no room {F} {wide}')
+        pg.click('[data-it-ny]'); pg.wait_for_timeout(200)
+        if abs(box(pg, '.it-feedcol')[0] - mid) > 2: out.append(f'{w} px: Near You shut, back in the middle')
+    ctx.close()
     # a first visit: the example in the drawer; the legend on both maps
     ctx, pg = new(b, html, errs=errs); t = ' '.join(pg.inner_text('.it-tk').split())
     if not t.startswith('EXAMPLE What Intel looks like') or pg.is_visible('.itx'): out.append(f'a first visit: the drawer shut, its line says EXAMPLE {t!r}')
@@ -299,6 +313,7 @@ MUTANTS = [
     ('the label\'s button written again at each age', "const k = x && !itStOpen ?", "const k = false ?", 'states'),
     ('no label', "function itStHtml(x){ return !x ?", "function itStHtml(x){ return true ?", 'states'),
     ('the budgets cut off at the left', "if(r.left < 6 && getComputedStyle(p)", "if(false && getComputedStyle(p)", 'header'),
+    ('the Feed at the left', "Math.max(lo, Math.round((W - fw) / 2))", "lo", 'feed'),
     ('the dots never measured', "'#heroTools', '#tabBtnIntel', '#tabBtnWh'", "'#heroTools'", 'header'),
     ('no turns where there is no room', "tt = W - (ph ? 60 : 372) - 8 < 480", "tt = false", 'feed'),
     ('the legend always shown', "open = !l.classList.contains('on')", "open = true", 'feed'),
@@ -310,7 +325,7 @@ MUTANTS = [
     ('the bar holds every line', "const IT_BAR_MAX = 3;", "const IT_BAR_MAX = 9;", 'states'),
     ('an error shows no bar', "  if(!it.err) return '';\n  return itBarHtml(", "  return '';\n  return itBarHtml(", 'states'),
     ('a redraw loses your place in the Feed', "  itFeedBack(fk0);\n", "", 'feed'),
-    ('the drawer under Near You', "set('--it-fl', `${r && r.width ?", "set('--it-fl', `${false ?", 'feed'),
+    ('the drawer under Near You', "const lo = r && r.width ?", "const lo = false ?", 'feed'),
     ('the name line stays on the colour', "function itMapFnKey(){ return itm.fnH || itm.fnP || ''; }", "function itMapFnKey(){ return itMapEf().colour || 'sec'; }", 'filters'),
     ('no way back to the match before', "(at + d + n) % n;", "(at + 1) % n;", 'filters'),
     ('a sent note never goes', "  if(!N || !N.sent || N.warn ||", "  if(true ||", 'note'),

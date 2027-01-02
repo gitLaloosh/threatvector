@@ -559,8 +559,8 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
     most important first); what only says how things are is the label on the map (`itStState`, `.it-lab`). A new state goes in one of them, never both. The
     bar's one closable line is the browser that can't run Intel (`tvIntelNoFs`); every other strip line goes when its cause does.
   - **Down the left of Intel's map:** Favorites, Filters, Near You (`itMapRailHtml`), Filters and Near You one at a time. **The Feed is a drawer at the map's
-    foot** (`itFeedColHtml`, `itFeedPlace`): its line shows the newest row; pressed or pulled up it opens (`feedOpen`, `feedH`), right of what is open at the
-    left, or taking turns where there is no room (`.it-top.tt`). A redraw keeps the row being read in place (`itFeedKeep`, `itFeedBack`). Centring uses the
+    foot** (`itFeedColHtml`, `itFeedPlace`): its line shows the newest row; pressed or pulled up it opens (`feedOpen`, `feedH`), in the map's middle, moved only as far as what is open at the
+    left needs, or taking turns where there is no room (`.it-top.tt`). A redraw keeps the row being read in place (`itFeedKeep`, `itFeedBack`). Centring uses the
     part above it (`itMapMidY`). The example (017) is in it until something real arrives.
   - **The top centre** (`mapTopPlace`): the match count with an arrow each side (`itMapMtGo`), and under it the note of a send (`plHtml`): a sent one goes by
     itself (`PL_MS`, waiting under the pointer), a problem stays until closed.
