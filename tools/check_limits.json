@@ -31,6 +31,7 @@
   "live_map_filters_check": 2400,
   "ly_distance_check": 600,
   "map_kill_counts_check": 900,
+  "map_tabs_layout_check": 1800,
   "npc_view_check": 1800,
   "outage_check": 1500,
   "region_names_check": 600,

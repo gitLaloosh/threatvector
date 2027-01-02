@@ -49,8 +49,8 @@ def run(b, W):
     check(shown == ['tabIntel', 'tabBtnIntel'], f'{W}: opens on Intel {shown}')
     sw = pg.evaluate('document.documentElement.scrollWidth')
     check(sw <= W, f'{W}: nothing scrolls sideways ({sw})')
-    rb = pg.evaluate("""() => { const b = document.getElementById('refreshCacheBtn'), r = b.getBoundingClientRect(), t = document.querySelector('.build-tag').getBoundingClientRect();
-        return {foot: !!b.closest('#siteFoot'), label: b.getAttribute('aria-label'), w: r.width, h: r.height, beside: r.left - t.right, mid: Math.abs((r.top + r.bottom - t.top - t.bottom) / 2), text: b.textContent.trim()}; }""")
+    rb = pg.evaluate("""() => { const b = document.getElementById('refreshCacheBtn'), r = b.getBoundingClientRect(), t = document.querySelector('.build-tag').getBoundingClientRect(), g = b.querySelector('svg').getBoundingClientRect();   // 143: on a phone the 44 px touch area reaches up, its icon is level with the version
+        return {foot: !!b.closest('#siteFoot'), label: b.getAttribute('aria-label'), w: r.width, h: r.height, beside: r.left - t.right, mid: Math.abs((g.top + g.bottom - t.top - t.bottom) / 2), text: b.textContent.trim()}; }""")
     size = (44, 44) if W < 600 else (22, 22) if rb['foot'] else (26, 26)
     check(rb['label'] == 'Refresh item data' and rb['text'] == '' and abs(rb['w'] - size[0]) < 1 and abs(rb['h'] - size[1]) < 1 and 0 < rb['beside'] < 20 and rb['mid'] < 2 and rb['foot'] == (W < 1400),
           f'{W}: the refresh icon right after the version tag, {size} px, in the {"footer" if W < 1400 else "header"} ({rb})')

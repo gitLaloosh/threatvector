@@ -408,9 +408,9 @@ with sync_playwright() as p:
     check(note.endswith('(INTEL-05)') and 'status 503' in note and still, f'R2Z2 answering 503: INTEL-05, reports carry on ({note!r})')
     SEQ['fail'] = None; pg.evaluate("() => { it.kf.waitUntil = 0; }")
     for _ in range(20):
-        if pg.evaluate("() => !document.querySelector('[data-it-kfnote]')"): break
+        if pg.evaluate("() => !document.querySelector('.it-kfn')"): break
         pg.wait_for_timeout(500)
-    check(pg.evaluate("() => !document.querySelector('[data-it-kfnote]')"), f'R2Z2 back: the note goes {pg.evaluate("() => [it.kf.busy, it.kf.head, it.kf.fails, it.kf.waitUntil - Date.now()]")}')
+    check(pg.evaluate("() => !document.querySelector('.it-kfn')"), f'R2Z2 back: the note goes {pg.evaluate("() => [it.kf.busy, it.kf.head, it.kf.fails, it.kf.waitUntil - Date.now()]")}')
     # v2026.10.29.8: nothing the page may read, sequence.json too (2026-10-29: answers without the permission header): INTEL-06
     # v2026.11.06.1 (build queue 016): from the third read in a row, in the strip under the header; the waits between are skipped here
     STRIP = "() => (document.getElementById('sysStrip') || {}).textContent || ''"
@@ -420,7 +420,7 @@ with sync_playwright() as p:
         if note: break
         pg.evaluate("() => { if(!it.kf.busy){ it.kf.lastGot = Date.now() - 301000; it.kf.seqAt = 0; it.kf.waitUntil = 0; " + CLR + " } }")
         pg.wait_for_timeout(500)
-    check(note.endswith('(INTEL-06)') and "kill feed can't be read" in note and not pg.evaluate("() => !!document.querySelector('[data-it-kfnote]')"),
+    check(note.endswith('(INTEL-06)') and "kill feed can't be read" in note and not pg.evaluate("() => !!document.querySelector('.it-kfn')"),
           f'nothing readable from R2Z2, sequence.json too (CORS): INTEL-06 in the strip, no long note ({note!r})')
     SEQ['fail'] = None; pg.evaluate("() => { it.kf.waitUntil = 0; }")
     for _ in range(20):

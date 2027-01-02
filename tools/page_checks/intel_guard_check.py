@@ -60,7 +60,7 @@ _tail = r'''
     t429 = min((u for u, _, s_ in REQS if u >= t1 and s_ == 429), default=None)
     pg.wait_for_timeout(15000)
     after = [q for u, q, _ in REQS if t429 is not None and u > t429]
-    st = pg.evaluate("() => [JSON.parse(localStorage.getItem('dscanR2Stop') || 'null'), (document.querySelector('[data-it-kfnote]') || {}).textContent || '']")
+    st = pg.evaluate("() => [JSON.parse(localStorage.getItem('dscanR2Stop') || 'null'), (document.querySelector('.it-kfn') || {}).textContent || '']")
     stop, note = st[0] or {}, st[1]
     mins = ((stop.get('until') or 0) / 1000 - time.time()) / 60
     check(t429 is not None and after == [], f'a 429 in the middle of a read-back: nothing more sent in the next 15 s (the queued requests dropped) {after[:5]}')
@@ -111,7 +111,7 @@ _tail = r'''
       const r = await Promise.allSettled(Array.from({length: 8}, () => itR2Fetch('/ephemeral/sequence.json')));
       itKillTurn = keep; it.kf.waitUntil = 0; return [r.filter(x => x.status === 'fulfilled').length, r.filter(x => x.status === 'rejected' && x.reason.r2stop).length, JSON.parse(localStorage.getItem('dscanR2Stop') || 'null')]; }""")
     pg.evaluate("() => { it.kf.waitUntil = 0; }"); pg.wait_for_timeout(2500)
-    note = pg.evaluate("() => (document.querySelector('[data-it-kfnote]') || {}).textContent || ''")
+    note = pg.evaluate("() => (document.querySelector('.it-kfn') || {}).textContent || ''")
     sent = sent_since(t6)
     check(tw[0] == 5 and tw[1] == 3 and (tw[2] or {}).get('why') == 'self' and len(sent) == 5 and 'INTEL-08' in note,
           f'the tripwire, the gate broken on purpose: 5 sent, then the page stops itself for an hour (INTEL-08) {tw[:2]} {len(sent)} {note[:90]!r}')

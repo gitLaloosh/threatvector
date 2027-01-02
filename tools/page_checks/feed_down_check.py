@@ -59,7 +59,7 @@ STATE = """() => ({strip: (document.getElementById('sysStrip') || {}).textConten
   why: (document.querySelector('#itFeedList [data-it-why]') || {}).textContent || '', gauge: (document.getElementById('bgSegs') || {}).textContent || '',
   stop: [...document.querySelectorAll('#bgSegs .bg-seg.stop')].map(x => x.textContent), status: (() => { const d = document.createElement('div'); d.innerHTML = itStatusHtml(); return d.textContent; })() || '',
   mark: itMarkState(), blk: it.kf ? it.kf.blk : -1, busy: it.kf ? it.kf.busy : false, wait: it.kf ? it.kf.waitUntil - Date.now() : 0, head: it.kf ? it.kf.head : null,
-  seq: it.kf ? it.kf.seq : null, kfnote: !!document.querySelector('[data-it-kfnote]'), sw: document.documentElement.scrollWidth, vw: innerWidth})"""
+  seq: it.kf ? it.kf.seq : null, kfnote: !!document.querySelector('.it-kfn'), sw: document.documentElement.scrollWidth, vw: innerWidth})"""
 
 with sync_playwright() as p:
     # the stand-in on this machine: the resolver sends r2z2.zkillboard.com to it, past any proxy this machine has, and Chromium's
