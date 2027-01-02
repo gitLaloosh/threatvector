@@ -174,6 +174,7 @@ def cases(b, html, parts=('work', 'side', 'state', 'mine', 'live', 'map', 'fit')
             if os.environ.get('SHOTS'): pg.screenshot(path=f'{os.environ["SHOTS"]}/{w}_mass.png')
             ev("() => { whPopClose(); SH([P(1, 'A', {name: '<img src=x onerror=\"window.BAD=1\"><b>Mk'})]); MENU('H', 'A', true); }"); pg.wait_for_timeout(60); ok('<img src=x' in see()['s'] and '<b>Mk' in see()['list'] and not ev("window.BAD") and ev("document.querySelectorAll('.wh-strs b b, .wh-strs small b, .wh-strs img[src=x]').length") == 0, 'HTML in a name is text')
         if 'fit' in parts:
+            pg.set_viewport_size({'width': w, 'height': 640}); pg.wait_for_timeout(150)   # 143: the map, and so the panel, is as tall as the window: a short one, so the panel scrolls
             ev("() => { C(" + FOUR + "); SH([P(1, 'A')]); MASS('H', 'A'); }"); ev(RUN, 'fresh'); r = ev("() => { const s = hmPop().querySelector('.hm-sum').getBoundingClientRect(), n = hmPop().querySelector('.hm-steps :is(.hm-now, .hm-ways)').getBoundingClientRect(); return [Math.round(n.top - s.bottom), Math.round(s.height)]; }"); ok(r[0] >= 0, f'a run\'s step card isn\'t under the pinned line: {r}')
             if os.environ.get('SHOTS'): pg.screenshot(path=f'{os.environ["SHOTS"]}/{w}_run.png')
         ctx.close()

@@ -224,7 +224,7 @@ def c10(new_page, need, phone=False):
     need(pg.evaluate("() => document.getElementById('profileSw').hidden") is True, 'nothing saved: no switcher')
     seed(pg, [(MK_A, 'ok', []), (MK_B, 'ok', []), (MK_C, 'login', [])], MK_A); pg.wait_for_timeout(200)
     sw = pg.query_selector('#profileSw'); bx = sw.bounding_box()
-    need(sw.is_visible() and bx['height'] >= 44 and (bx['width'] >= 44 if phone else True), f'the switcher beside the Pilot lamp ({bx})')
+    need(sw.is_visible() and bx['height'] >= 44 and (bx['width'] >= 30 if phone else True), f'the switcher beside the Pilot lamp ({bx})')   # 143: 30 px wide on a phone, so the header keeps one row; still 44 tall
     sw.click(); pg.wait_for_timeout(200)
     first = pg.evaluate("() => document.activeElement && document.activeElement.textContent")
     need(first == '✓ Mk Alpha', f'the first focus on a character, not a tool ({first!r})')

@@ -14,7 +14,7 @@ Loads the real page in Chromium (ESI served from pyfa's SDE, esi_from_sde.py) an
     an outside click close the panel (the list of saved fits: my_ships_check.py);
   * FIT-04 for a line that isn't recognized; MYSHIP-01 when the browser refuses storage, MYSHIP-02 (with FIT-03 inside) when the saved fit no longer
     resolves;
-  * phone (375 px, mobile emulation): the chip above the tabs, the panel as a sheet at the bottom, the switch
+  * phone (375 px, mobile emulation): the chip right of the tabs (143), the panel as a sheet at the bottom, the switch
     two columns wide and sticky, no sideways scrolling. No page errors anywhere.
 """
 import sys, os, re, json
@@ -251,7 +251,7 @@ def phone(b):
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     route_all(pg); pg.goto('file://' + HTML)
     chip, tab = pg.locator('#profile').bounding_box(), pg.locator('.tab-btn').first.bounding_box()   # v.62: the first tab; v2026.11.01.1: the profile
-    check(chip['y'] + chip['height'] <= tab['y'] + 1 and chip['height'] >= 44, f'phone: chip above the tabs, finger-sized ({chip["height"]:.0f}px)')
+    check(abs(chip['y'] + chip['height'] / 2 - tab['y'] - tab['height'] / 2) <= 4 and chip['x'] >= tab['x'] + tab['width'] and chip['height'] >= 44, f'phone: chip right of the tabs on the one row (143; was above them), finger-sized ({chip["height"]:.0f}px)')
     pg.tap('#profileBtn'); pg.wait_for_selector('#profilePanel:not([hidden])')
     box = pg.locator('#profilePanel').bounding_box()
     check(abs(box['y'] + box['height'] - 740) <= 1 and box['x'] <= 1 and box['width'] >= W - 1, f'phone: panel is a sheet at the bottom ({box})')
@@ -261,6 +261,9 @@ def phone(b):
     sw = pg.evaluate('document.documentElement.scrollWidth'); check(sw <= W, f'phone: no sideways scroll with the panel open ({sw})')
     pg.touchscreen.tap(W // 2, 40); pg.wait_for_timeout(150)  # the backdrop, above the sheet
     check(pg.is_hidden('#myShipPanel'), 'phone: tapping the backdrop closes the sheet')
+    check(pg.evaluate("() => document.getElementById('bgPop').hidden || !document.getElementById('bgPop').checkVisibility()"), 'phone: and presses nothing under it (143)')
+    pg.tap('#profileBtn'); pg.wait_for_timeout(200); pg.touchscreen.tap(W // 2, 40); pg.wait_for_timeout(250)   # with no fit yet drawn or with one, a lamp or the tabs lie there
+    check(pg.is_hidden('#profilePanel'), 'phone: the sheet stays shut, whatever lamp lies under the backdrop (143)')
     pg.eval_on_selector('#tabBtnFit', 'b => b.click()'); pg.fill('#fitAnalyzerInput', HECATE); pg.tap('#fitAnalyzerBtn'); pg.wait_for_selector('#fitAnalyzerResults .mys-threat-view .fit-layout')
     sb = [pg.locator(f'#fitAnalyzerResults .mys-sw-btn.{c}').bounding_box() for c in ('is-threat', 'is-mine')]
     check(abs(sb[0]['y'] - sb[1]['y']) < 1 and sb[0]['height'] >= 44, f'phone: scoreboard is two side-by-side buttons ({sb[0]["height"]:.0f}px)')
