@@ -564,7 +564,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
     part above it (`itMapMidY`). The example (017) is in it until something real arrives.
   - **The top centre** (`mapTopPlace`): the match count with an arrow each side (`itMapMtGo`), and under it the note of a send (`plHtml`): a sent one goes by
     itself (`PL_MS`, waiting under the pointer), a problem stays until closed. A sent one is short: a line's third part (`l[2]`) is its short form, the whole text is under Details.
-  - **The system just picked** is marked 30 s or until the next pick (`itMapPing`): anything new that picks a system on Intel's map for the user calls it.
+  - **The system just picked** is marked 30 s or until the next pick (`itMapPing`): anything new that picks a system on Intel's map for the user calls it. A pick keeps no route (the owner; 047 kept one): a press on the system does.
   - The filters' name line follows the pointer or the keyboard focus, then the filter just pressed (`itMapFnKey`). The legend is behind its button on both
     maps (`legBtnHtml`), beside an open panel (`legPlace`); rows with a drawn sample under headings (`legRowHtml`, `legSecHtml`); the Wormholes one draws its samples with the map's own functions (`whLegDraw`): a new mark on either map gets a row. "Map: within" is in Intel's settings. On a phone one finger moves a map and two zoom it, on both.
 - **The Intel tab's layout** (v2026.11.15.3, build queue 052, part 1 of the Project doc roadmap/intel-layout-sov-plan.md; mockup `Claude

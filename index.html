@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8ZT7Bo9waqME5CiHYXcjiBV7mmNz3p8ohV2TvDuNQds='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nFEHrZsPXYOpS7c1tIP/pAf6ySzYMkspqchcVVprwwI='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -4014,7 +4014,7 @@ const CARD_INFO = {
   "[Kills] zKillboard's live feed within the Feed's kill range, no NPC kills. A kill, or a badge in {card:itnear}, opens in the {card:fleet} tab.",
   "[Map] A ring's colour is the standing, its size the gang (solo, 2–10, 11+); ✕ counts kills by who died (friendly, hostile, neutral). Filters (funnel button): one colour (press it again for none), Sov holder, Jumps and Kills (past hour) from ESI: who holds each system (by your standings or one colour per alliance; zoomed in, its logo) and the past hour's jumps or kills; Only filters, any number, all must match (their settings beside them; Distance counts stargate jumps, or light years where a jump drive can land; Region pick: the regions you tick; Sov hubs: sov fights coming up and vulnerable hubs, from ESI; Activity: at least N jumps or kills in the past hour); Paths to you, routes from hostiles in your alert range as a tree. Matches stay bright, the rest dim; rings never fade; the top arrows step through matches. Wormholes: reported, kept 24 h, edited and shared in its list. With no Only filter or ESI colour on, systems past {card:itnear}'s range fade. Set as Home (right-click): a house marks it, hovers count jumps from it, the house button centers on it, its menu shows the route.",
   "[Jumps and your system] Your system comes from your character's Local log, or from EVE with Use my game location on (whichever is newer). Jumps are by stargate. In a wormhole, alerts, {card:itnear}, jump counts and new kills pause. The map's drawn route follows Intel settings → Routes; its jump counts are the shortest by stargate, plus jump bridges you can use with Use jump bridges on the map (green curves, the bridge button hides them; the alert glow and Paths to you stay by stargate).",
-  "[Routes] Intel settings → Routes: Prefer shorter, safer or less secure (with the security penalty, as in EVE), and what to avoid: gate camps, bubbles, reported hostiles, neutrals or ESS, kills, and your avoid list. A flagged system is avoided when any route goes round it, however long; otherwise the route passes the fewest and says which. For shorter routes, turn an avoid option off. The search box finds a system and keeps its route. Add your game's avoided systems here too: EVE doesn't share that list. With Use jump bridges on, routes take only bridge jumps arriving in the ticked zones (zone 1 free by default).",
+  "[Routes] Intel settings → Routes: Prefer shorter, safer or less secure (with the security penalty, as in EVE), and what to avoid: gate camps, bubbles, reported hostiles, neutrals or ESS, kills, and your avoid list. A flagged system is avoided when any route goes round it, however long; otherwise the route passes the fewest and says which. For shorter routes, turn an avoid option off. The search box finds a system; press it on the map to keep its route. Add your game's avoided systems here too: EVE doesn't share that list. With Use jump bridges on, routes take only bridge jumps arriving in the ticked zones (zone 1 free by default).",
   "[Send destination to EVE] Right-click a system (on a phone, press it, then its tooltip's buttons). Threat Vector's route sends every system as a waypoint; EVE's route only the destination, planned by your game. Both need the Waypoints permission (Set my destination in EVE, your profile's Characters tab). Send it while in the game: logged off, EVE drops it. To: picks which of your characters; All online in your system sends EVE's route to each.",
   "[Privacy and tabs] Nothing from your logs leaves the browser except the words looked up on ESI; only wormhole reports and sov lists are kept after you close the page.",
   "[Reloads] Chrome or Edge read the folder once you allow it, and ask again on later visits unless you picked Allow on every visit."
@@ -33352,7 +33352,7 @@ function itMapNames(){   // once; after a failure not again for a minute
 function itMapCenter(draw = true, i = itm.home){
   if(!itm.P || itm.home < 0 || i < 0) return;
   const v = itm.view; v.tx = itMapFreeX() - itm.P[2 * i] * v.k; v.ty = itMapMidY() - itm.P[2 * i + 1] * v.k;   // 052: in the part no panel covers
-  if(draw){ itMapTip(-1); itMapDraw(); }
+  if(draw){ itMapPingOff(i); itMapTip(-1); itMapDraw(); }
 }
 // 143 (the hand test): the system just picked somewhere (the match arrows, a search, a list, Favorites, Home) is marked for IT_MAP_PING_MS or until
 // the next pick: four corner marks that stay and two rings that spread (CSS, opacity and transform only; the marks alone with reduced motion)
@@ -33361,6 +33361,7 @@ function itMapPing(i){
   clearTimeout(itm.pingT); itm.ping = i >= 0 ? i : -1;
   if(i >= 0) itm.pingT = setTimeout(() => { itm.ping = -1; itMapPingPaint(); }, IT_MAP_PING_MS);
 }
+function itMapPingOff(i){ if(itm.ping >= 0 && itm.ping !== i){ itMapPing(-1); itMapPingPaint(); } }   // another system pressed, or ⌖: the mark goes
 function itMapPingPaint(r = itm.pingR || 16){   // its place and size, after every draw
   const e = itm.pg, i = itm.ping, on = i >= 0 && !!itm.Q && !itPtLive(); itm.pingR = r; if(!e) return;
   if(e.hidden === on) e.hidden = !on; if(!on) return;
@@ -33543,6 +33544,7 @@ function itMapWay(i, F){
   return whWay(id, F);
 }
 function itMapHasRoute(i, F){ const W = i < 0 ? null : itMapWay(i, F); return W ? W.hops.length > 0 : i >= 0 && !!itm.D && itm.D[i] > 0; }
+function itMapHeldId(id){ return itm.pinned.has(id) || (itm.ping >= 0 && itGraphGet().ids[itm.ping] === id); }   // pressed or just picked: a phone's tooltip carries its buttons
 function itMapDrop(id){ itm.via.delete(id); if(itm.pinned.delete(id)) itMapClrPaint(); }   // a kept route goes
 function itMapClrPaint(){ const b = itm.el && itm.el.querySelector('.it-map-clr'); if(b) b.hidden = !itm.pinned.size; }
 // build queue 047: Threat Vector's route (Intel settings → Routes); jump numbers stay itm.D's
@@ -34671,7 +34673,7 @@ function itMapTip(i, x, y){
   h += itActTipHtml(i);   // 069: the picked kind's count, when 065's colour of it isn't on
   const dg = itm.Dg ? itm.Dg[i] : d;   // 041: the Feed reads kills by stargate (itJumps), whatever the map counts
   if(!off && dg > itKillRange()) h += `<br><span class="d">past the Feed's kill range (${itKillRange()}): its kills aren’t read</span>`;
-  if(way){ if(!(itRpTouch() && itm.pinned.has(ids[i]) && inJ)) h += itMapWayTipHtml(ids[i], way); if(way.hops.length) h += itMapPressHtml(ids[i]); }
+  if(way){ if(!(itRpTouch() && itMapHeldId(ids[i]) && inJ)) h += itMapWayTipHtml(ids[i], way); if(way.hops.length) h += itMapPressHtml(ids[i]); }
   else if(d > 0){
     const rt = itMapRoute(i).map(([a]) => itSysName(ids[a])).concat(itSysName(ids[itm.home]));
     h += `<br><span class="d">route${escapeHtml(itm.jbKey && !itRpJbOn() ? ' by stargate' : '')}: ${escapeHtml(rt.length > 9 ? [...rt.slice(0, 4), '…', ...rt.slice(-3)].join(' → ') : rt.join(' → '))}</span>${itMapPressHtml(ids[i])}`;
@@ -35946,7 +35948,7 @@ function itMapLight(i){
   if(i >= 0) for(const r of itMapRows(itGraphGet().ids[i])) r.classList.add('it-map-lit');
 }
 function itMapPin(id){
-  const keep = !itm.pinned.has(id);
+  const keep = !itm.pinned.has(id); itMapPingOff(itGraphGet().at.get(id));
   if(!keep) itMapDrop(id); else { itm.pinned.add(id); evsWant(); }
   itMapClrPaint(); if(!itm.el) return;   // 137: Intel's map not drawn yet (this page opened on Wormholes): there when it is
   itRenderLists(); itMapRefresh(true);   // the rows' "Route shown" tag (itMapPinTag)
@@ -36087,7 +36089,7 @@ function itRpTouch(){ return typeof matchMedia === 'function' && (matchMedia('(h
 function itMapWayTipHtml(id, W){ return `<br><span class="d">${escapeHtml('from you: ' + whWayTxt(id, W))}</span>${itRpOldLnHtml(whOldTxt(W.hops))}`; }
 function itRpOldLnHtml(t){ return t ? `<br><span class="it-rp-w">${escapeHtml(t)}</span>` : ''; }
 function itRpWayTipHtml(id, i, W){
-  const av = itRpSet().list.includes(id), act = itRpTouch() && itm.pinned.has(id);
+  const av = itRpSet().list.includes(id), act = itRpTouch() && itMapHeldId(id);
   let h = av ? '<br><span class="d">on your avoid list</span>' : '';
   if(itRpTouch() && !act && !W.hops.length) return {h: h + itRpKeepHtml(i), act: true};   // 139: no way there to keep first
   const w = itInJ() ? [] : W.hops.filter(q => q.flag); if(w.length) h += itRpOldLnHtml(itRpWarnText(w.map(q => `${whName(q.b)} (${q.flag.join(', ')})`)));   // 138: in k-space, as Intel's own route says it
@@ -36111,7 +36113,7 @@ function itRpTipHtml(i){
   if(itRpSet().list.includes(gid)) h += '<br><span class="d">on your avoid list</span>';
   if(d >= 0){
     if(!itRpTouch()) h += '<br><span class="d">right-click: send destination to EVE</span>';
-    else if(itm.pinned.has(gid)){ h += itRpBtnsHtml(i, true); act = true; }
+    else if(itMapHeldId(gid)){ h += itRpBtnsHtml(i, true); act = true; }
   } else if(itRpTouch()){ h += itRpKeepHtml(i); act = true; }   // 139 (F1): a phone, no route from you to keep first
   return {h, act};
 }
@@ -36347,7 +36349,7 @@ async function itRpGo(mode, i, id = 0){
   if(mode === 'tv' && W){ const t = whIsJ(id) ? gid : id; itm.via.add(t); itm.fit = itInJ(); if(!itm.pinned.has(t)) itMapPin(t); else itMapRefresh(true); }   // S9: the drawn route keeps the real destination; into J-space, the entrance
   const legs = mode !== 'tv' ? [gid] : W ? W.legs : path.slice(1).map(x => g.ids[x]), name = itSysName(gid), w = mode !== 'tv' ? [] : W ? W.legHops.filter(h => h.flag).map(h => `${whName(h.b)} (${h.flag.join(', ')})`) : itRpWarn(path);
   const old = W ? whOldTxt(W.hops) : '', via = W ? evsVia(W.hops) : [], more = [...(via.length ? [['evs-c', `By EVE-Scout · ${evsAge()}`, `${whNum(via.length, 'EVE-Scout hole')} on the way`], ...via.map(t => ['', t])] : []), ...(old ? [['it-rp-w', old]] : []), ...(W && W.holes ? [itInJ() ? ['d', `Leave through ${whName(W.start)}, ${whNum(W.holes, 'hole')} away: EVE shows the route once you’re out.`, `Leave through ${whName(W.start)}, ${whNum(W.holes, 'hole')} away`] : ['d', `Your way goes ${W.into0} here and comes out at ${whName(W.start)}, ${whNum(W.holes, 'hole')} away; until then EVE shows the way by gates.`, `Through the wormhole here, out at ${whName(W.start)}`]] : []),
-    ...(W && gid !== id ? [['d', `${whName(gid)} is your way ${W.into}, toward ${whName(id)}.${whIsJ(id) ? '' : ' Send it again once you’re in, for the rest.'}`, `On the way to ${whName(id)}`]] : [])];   // S6, S10
+    ...(W && gid !== id ? [['d', `${whName(gid)} is your way ${W.into}, toward ${whName(id)}.${whIsJ(id) ? '' : ' Send it again once you’re in, for the rest.'}`, whIsJ(id) ? `On the way to ${whName(id)}` : `Send it again once you’re in, to go on to ${whName(id)}`]] : [])];   // S6, S10
   if(mode === 'tv' && it.on && itInJ()) more.push(['d', 'New kills aren’t read in a wormhole, so a new camp may not be avoided.']);   // 113 (E5)
   const who = ids.filter(id => !stopOf(id)), many = ids.length > 1;
   let done = 0, err = null, n = 0;
@@ -37024,7 +37026,7 @@ function itRpPick(id){
   itRp.sel = i; itMapPing(i);
   const v = itm.view, gp = itMapGatePx(); if(gp < IT_RP_PICK_GATE) v.k = Math.min(itm.kMax, v.k * IT_RP_PICK_GATE / Math.max(1e-6, gp));
   v.tx = itMapFreeX() - itm.P[2 * i] * v.k; v.ty = itMapMidY() - itm.P[2 * i + 1] * v.k;   // 052: in the part no panel covers
-  if(itMapHasRoute(i) && !itm.pinned.has(id)) itMapPin(id); else itMapDraw();
+  itMapDraw();   // 143 (the owner): a pick shows the system and keeps no route (047 kept one); a press on it on the map does
   itMapTip(i, itm.Q[2 * i], itm.Q[2 * i + 1]);
 }
 // ---- Intel settings → Routes (after "Range and alerts")
@@ -37100,7 +37102,7 @@ function itMapBind(){
     if(i !== itm.hover || bj !== itm.hoverJb){ itm.hover = i; itm.hoverJb = bj; itMapLight(i); itMapDraw(); } if(bj >= 0) itMapJbTip(bj, x, y); else itMapTip(i, x, y); });
   cv.addEventListener('mouseleave', (e) => { if(e.relatedTarget && itm.tip.contains(e.relatedTarget)) return;   // 047: into the phone tooltip's buttons
     if(itm.hover !== -1 || itm.hoverJb >= 0){ itm.hover = -1; itm.hoverJb = -1; itMapLight(-1); itMapDraw(); } itMapTip(-1); });
-  cv.addEventListener('click', (e) => { if(itm.justDragged){ itm.justDragged = false; return; } const [x, y] = local(e), i = itMapPick(x, y);
+  cv.addEventListener('click', (e) => { if(itm.justDragged){ itm.justDragged = false; return; } const [x, y] = local(e), i = itMapPick(x, y); if(i >= 0) itMapPingOff(i);
     if(i < 0){ const bj = itMapPickBridge(x, y, itRpTouch()); if(bj !== itm.hoverJb){ itm.hoverJb = bj; itMapDraw(); } if(bj >= 0){ itMapJbTip(bj, x, y); return; } }   // 057: a press on a bridge line (a phone)
     if(!itMapHasRoute(i)){ itMapTip(i, x, y); return; } itMapPin(itGraphGet().ids[i]); itMapTip(i, x, y); });
   // 047 (the owner): its menu; no system under the

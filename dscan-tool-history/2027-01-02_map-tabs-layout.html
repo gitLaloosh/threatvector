@@ -24,13 +24,13 @@ code{background:#f0f0f0; padding:2px 5px; border-radius:3px; font-size:0.92em;}
 <li><b>The Feed is a drawer</b> at the map's foot: one line with the newest row; a press or a drag opens it, its height and whether it is open are remembered, a small arrow puts the height back. New rows keep the one being read in place. On a first visit the example is in it.</li>
 <li><b>The amber bar</b> under the header holds Intel's problems, three lines at most, on both map tabs; the label on the map says how things are. Every old line above the map has one of the two places.</li>
 <li><b>The match count</b> is at the top centre with an arrow each side, back and on. <b>The note of a send</b> is an announcement under it: a star for each jump, a light that runs along them once; a sent one goes by itself, a problem stays.</li>
-<li>The filters' name line follows the filter you point at. The legend is behind a button on both maps, beside an open panel; the Wormholes one shows the map's own drawings by section (it said "? type not set"; it is the ship size), Intel's the same way: systems, reports, lines. A system just picked (the match arrows, a search, a list, Favorites, Home) is marked for 30 s or until the next one. A k-space system's menu on the Wormholes map has Show on the Intel map. A sent note is short, the rest under Details. "Map: within" is in the settings. On a phone one finger moves the map.</li>
+<li>The filters' name line follows the filter you point at. The legend is behind a button on both maps, beside an open panel; the Wormholes one shows the map's own drawings by section (it said "? type not set"; it is the ship size), Intel's the same way: systems, reports, lines. A system just picked (the match arrows, a search, a list, Favorites, Home) is marked for 30 s or until the next one. A pick no longer keeps its route on the map; a press on the system does. A k-space system's menu on the Wormholes map has Show on the Intel map. A sent note is short, the rest under Details. "Map: within" is in the settings. On a phone one finger moves the map.</li>
 <li>A map laid out again for another size keeps what was in its middle and its zoom (<code>itMapHold</code>); before, a resize went back to the start view.</li>
 </ul>
 <h2>Kept in the browser</h2>
 <p>New in <code>dscanIntel</code>: <code>feedOpen</code>, <code>feedH</code>. New key <code>tvIntelNoFs</code> ("1": the browser line closed). An older page ignores all three; this page reads what an older one wrote.</p>
 <h2>Checks</h2>
-<p>New <code>map_tabs_layout_check.py</code> with 32 mutants. About 60 checks follow the new places: the power key's <code>aria-checked</code>, the label's details, the Feed's drawer, Filters behind a button.</p>
+<p>New <code>map_tabs_layout_check.py</code> with 33 mutants. About 60 checks follow the new places: the power key's <code>aria-checked</code>, the label's details, the Feed's drawer, Filters behind a button.</p>
 <h2>Lesson for future models</h2>
 <p>#214: a size that never changed starts to change.</p>
 </body>

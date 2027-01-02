@@ -290,7 +290,15 @@ def s_filters(b, html):
     g0 = pg.evaluate(PG); i0 = pg.evaluate("itm.mt.list[itm.mtStep]"); pg.evaluate("() => { itMapZoom(itm.W / 2 + 90, itm.H / 2, 1.7); itm.view.tx += 60; itMapDraw(); }"); g1 = pg.evaluate(PG)
     pg.click('[data-it-mts="1"]'); g2 = pg.evaluate(PG); pg.evaluate("() => { const g = itGraphGet(); itRpPick(g.ids[itm.home]); }"); g3 = pg.evaluate(PG); ho = pg.evaluate('itm.home')
     if not (g0[0] and g0[1] == i0 and g0[2] < 2 and g1[0] and g1[1] == i0 and g1[2] < 2 and g2[0] and g2[1] != i0 and g2[2] < 2 and g3[0] and g3[1] == ho and g3[2] < 2): out.append(f'the system just picked is marked, one at a time {g0} {g1} {g2} {g3} {i0} {ho}')
-    pg.evaluate("() => { const T = setTimeout; window.setTimeout = (f, ms, ...a) => T(f, ms === IT_MAP_PING_MS ? 300 : ms, ...a); }"); pg.click('[data-it-mts="1"]'); pg.wait_for_timeout(700); g4 = pg.evaluate(PG)
+    # another system pressed on the map, or ⌖: the mark goes; a press on the marked one leaves it
+    XY = "(i) => { const r = itm.cv.getBoundingClientRect(); return [r.left + itm.Q[2 * i], r.top + itm.Q[2 * i + 1]]; }"; res = []
+    for how in ('same', 'other', 'me'):
+        t = pg.evaluate("() => { const g = itGraphGet(), i = itm.mt.list[0]; itRpPick(g.ids[i]); itMapTip(-1); const X = (j) => itm.Q[2 * j], Y = (j) => itm.Q[2 * j + 1]; let o = -1; for(let j = 0; j < itm.D.length; j++) if(j !== i && j !== itm.home && itm.D[j] > 0 && X(j) > 420 && X(j) < itm.W - 420 && Y(j) > 120 && Y(j) < itm.H - 120 && Math.hypot(X(j) - X(i), Y(j) - Y(i)) > 30){ o = j; break; } return [i, o]; }")
+        if how == 'me': pg.click('[data-im-z="me"]')
+        else: pg.mouse.click(*pg.evaluate(XY, t[how == 'other']))
+        pg.wait_for_timeout(80); res.append(pg.evaluate(PG)[0])
+    if res != [True, False, False]: out.append(f'the mark stays on its own system\'s press and goes with another\'s or the crosshair {res}')
+    pg.evaluate("() => { itm.pinned.clear(); const T = setTimeout; window.setTimeout = (f, ms, ...a) => T(f, ms === IT_MAP_PING_MS ? 300 : ms, ...a); }"); pg.click('[data-it-mts="1"]'); pg.wait_for_timeout(700); g4 = pg.evaluate(PG)
     if g4[0] or pg.evaluate('IT_MAP_PING_MS') != 30000: out.append(f'the mark goes after 30 s {g4}')
     while pg.evaluate('itm.mtStep') != n - 2: pg.click('[data-it-mts="1"]')
     s1 = pg.evaluate(mt); p = pg.evaluate("() => { const i = itm.mt.list[itm.mtStep], v = itm.view; return [v.tx + itm.P[2 * i] * v.k, itMapFreeX()]; }")
@@ -370,6 +378,7 @@ MUTANTS = [
     ('the whole text in a sent note', "lines.map(brief ? plBriefHtml : plLineHtml)", "lines.map(plLineHtml)", 'note'),
     ('the system picked not marked', "v = itm.view; itMapPing(i); v.tx", "v = itm.view; v.tx", 'filters'),
     ('Show on the Intel map does nothing', "if(k === 'show'){ whMenuClose(false); sysShow(Number(n)); return; }", "if(k === 'show'){ whMenuClose(false); return; }", 'feed'),
+    ('the mark left when another system is pressed', "itm.ping >= 0 && itm.ping !== i", "false", 'filters'),
     ('the dots never measured', "'#heroTools', '#tabBtnIntel', '#tabBtnWh'", "'#heroTools'", 'header'),
     ('no turns where there is no room', "tt = W - (ph ? 60 : 372) - 8 < 480", "tt = false", 'feed'),
     ('the legend always shown', "open = !l.classList.contains('on')", "open = true", 'feed'),

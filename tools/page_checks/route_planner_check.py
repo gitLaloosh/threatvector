@@ -18,7 +18,7 @@ address (http://localhost:8000/) with intel_check.py's made-up folder and Intel.
     to send it while in the game (047's hand test);
   * the EVE tab's switch off: nothing sent even with the permission held, the note's Turn it on (047's hand test);
   * the search box: drawn as the site's one text field (the --bg fill, 4px corners); suggestions (names starting with the text first), the keyboard (arrows, Enter, Esc), a pick centres the map on the
-    system, zooms in, keeps its route and opens its tooltip; Shift+F10 in the box opens the menu;
+    system, zooms in and opens its tooltip, keeping no route (143); Shift+F10 in the box opens the menu;
   * the right-click menu: the system's name, the three items, Set as Home, Open in the System Analyzer (112), the focus on the first, arrows, Esc and a press outside close it, the items off
     for your own system; Avoid this system adds it to the list (and Stop avoiding takes it off), the route then goes round it;
   * a phone (390 px): a pressed system's tooltip carries the three buttons, 44 px each, and takes presses; no sideways scroll;
@@ -167,8 +167,8 @@ def cases(b, html, phone=True):
     pg.keyboard.press('ArrowDown')
     if pg.evaluate("document.querySelector('.it-rp-search input').getAttribute('aria-activedescendant')") != 'itRpo0': out.append('ArrowDown should mark the first suggestion')
     pg.keyboard.press('Enter'); pg.wait_for_timeout(250)
-    k = pg.evaluate("(id) => [itRp.sel === itGraphGet().at.get(id), itm.pinned.has(id), !itm.tip.hidden, itMapGatePx() >= 40 - 0.01, Math.abs(itm.Q[2 * itRp.sel] - itm.W / 2) < 2, document.querySelector('#itRpSug').hidden]", d['id'])
-    if not all(k): out.append(f'a pick: selected, route kept, tooltip open, zoomed in, centred, list closed: {k}')
+    k = pg.evaluate("(id) => [itRp.sel === itGraphGet().at.get(id), !itm.pinned.has(id), !itm.tip.hidden, itMapGatePx() >= 40 - 0.01, Math.abs(itm.Q[2 * itRp.sel] - itm.W / 2) < 2, document.querySelector('#itRpSug').hidden]", d['id'])
+    if not all(k): out.append(f'a pick: selected, no route kept (143, the owner), tooltip open, zoomed in, centred, list closed: {k}')
     pg.keyboard.press('Shift+F10'); pg.wait_for_timeout(150)
     if not pg.evaluate("!!itRp.menu"): out.append('Shift+F10 in the search box should open the menu')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
@@ -383,6 +383,7 @@ MUTANTS = [
     ('107: a 401 stops every character', "if(cid === sel) itRp.stop = 'SSO-08'; else itRp.cstop.set(cid, 'SSO-08');", "itRp.stop = 'SSO-08';"),
     ("107: Threat Vector's route for All online", "if(t === 'all') return 'one destination each: EVE plans every route';", "if(t === 'all') return '';"),
     ('107: a logged-off character offered', "const L = chLiveOf(c.id), off = !chDt() && !!L && L.on === false;", "const L = chLiveOf(c.id), off = false;"),
+    ("a pick keeps its route (143)", "  itMapDraw();   // 143 (the owner): a pick shows", "  if(!itm.pinned.has(id)) itMapPin(id);   // 143 (the owner): a pick shows"),
     ("the game's avoidance list not said (047, the hand test)", ", ['d', IT_RP_GAME_AVOID]];", "];"),
     ('sent while known logged off (047, the hand test)', "  if(onl === false && !force){", "  if(false){"),
     ('sending with the switch off (047, the hand test)', "  if(!itRpSendOn()){ itRpNote({off: true}); return; }", "  if(false){ itRpNote({off: true}); return; }"),
