@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zYmqqZbe5rV/ksqwX//D05xtJxHNcbJLBM548RWBltY='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JDKsI87O7t6l6gSWTjRpMHYnqQEagD8GNhyITbJAB6E='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -2721,8 +2721,10 @@
   @media (max-width:599px){ .it-map-box > .it-lab{left:8px;} .it-lab button{height:44px; min-height:44px;} .it-labp{top:50px;} button.it-lgb{width:44px; height:44px; min-height:44px;} .it-map-leg{bottom:58px;} .it-feedcol{left:var(--it-fl, 60px); width:var(--it-fw, calc(100% - 68px));} button.it-tk{height:44px; min-height:44px; gap:7px; padding:0 8px;} .it-tk .x .d{display:none;} button.it-rz{top:0; right:32px; width:44px; height:44px;} }
   .it-map-leg .it-ex{padding:0 4px; border:1.5px solid var(--it-wh); border-radius:3px; font-size:10px; color:var(--it-wh);}   /* 113 (E9) */
   .it-map-leg span{display:inline-flex; align-items:center; gap:5px;} .it-map-leg .sz{gap:4px;}
+  .it-map-leg .wh-lkc{flex:1 1 100%; margin-top:6px;} .it-map-leg .wh-lk.it-ho{display:flex; gap:8px;} .it-map-leg .it-mkl{color:var(--amber); font-weight:800;} .it-map-leg .it-mkl + span{display:block;}
+  .it-map-leg i.gt{width:30px; height:0; border-top:1.5px solid var(--text-dim);} .it-map-leg i.gt.x{border-top-style:dotted; border-top-width:2px;} .it-map-leg i.gt.jb{border-color:var(--it-bridge);} .it-map-leg i.fd{width:9px; height:9px; border-radius:50%; background:var(--heading); opacity:.45;} .it-map-leg i.fd.ft{opacity:.22;}
   .it-map-leg i.ring{display:inline-block; box-sizing:border-box; border:2px solid; border-radius:50%;}
-  .it-map-leg i.ln{display:inline-block; width:14px; height:3px; border-radius:2px; background:var(--danger);}
+  .it-map-leg i.ln{display:inline-block; width:30px; height:3px; border-radius:2px; background:var(--danger);} .it-map-leg i.ln.ds{background:repeating-linear-gradient(90deg, var(--danger) 0 6px, transparent 6px 10px);}
   .it-map-leg i.trk{display:inline-block; box-sizing:border-box; width:10px; height:10px; margin:0 2px; border:2px solid var(--cyan); transform:rotate(45deg);}   /* 110 */
   .it-map-leg i.dot{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--amber); opacity:.5;}
   /* build queue 039 (roadmap/map-look-plan.md): the filter bar, bottom centre inside the map like the game's; its name line fades (one
@@ -3253,7 +3255,7 @@
   .wh-box{position:relative; overflow:hidden; outline:none; border:1px solid var(--line); border-radius:6px; background:var(--bg); min-height:var(--whH, 320px);}   /* 051: the empty map as tall as the full one (the owner) */
   .wh-box canvas{display:block; touch-action:none; cursor:grab;} .wh-box canvas[hidden]{display:none;}
   .wh-topl{position:absolute; top:8px; left:8px; right:300px; display:flex; gap:8px; align-items:center; pointer-events:none; z-index:3;}
-  .wh-box > .wh-leg2{bottom:46px; font-size:12px;} .wh-box > .wh-leg2.on{display:block;} .wh-lkc{column-width:200px; column-gap:22px;} .wh-leg2 section{break-inside:avoid; margin:0 0 10px;} .wh-leg2 h4{margin:0 0 4px; font:600 12px var(--sans); color:var(--heading);}
+  .wh-box > .wh-leg2{bottom:46px; font-size:12px;} .wh-box > .wh-leg2.on{display:block;} .wh-lkc{column-width:200px; column-gap:22px;} .wh-lkc section{break-inside:avoid; margin:0 0 10px;} .wh-lkc h4{margin:0 0 4px; font:600 12px var(--sans); color:var(--heading);}
   .wh-lk{display:flex; align-items:center; gap:8px; min-height:22px; line-height:1.25;} .wh-lk > span:first-child{flex:none; display:flex; gap:3px; align-items:center; min-width:46px;}
   .wh-ctl{position:absolute; top:8px; right:8px; z-index:4; display:flex; gap:6px; align-items:center;}
   .wh-ctl .wh-zoom{position:static;} .wh-ctl button.it-map-clr{position:static; display:inline-flex; align-items:center; gap:5px;} .wh-ctl button.wh-tb svg{display:block; flex:none;}
@@ -32934,7 +32936,7 @@ function legPlace(box){
   const mn = intel ? null : R(box.querySelector('.wh-mini:not([hidden])')), f = intel ? R(document.querySelector('#intelPanel .it-feedcol')) : null, end = mn ? mn.left - q.left - 8 : q.width - 8;
   let x = p ? p.right - q.left + 8 : 8; const by = end - x >= 240; if(!by) x = 8;
   let y = p && by && !f ? 8 : ph ? 58 : 46; if(f && q.bottom - f.top + 8 < q.height - 170) y = Math.max(y, q.bottom - f.top + 8);
-  for(const [k, v] of [['left', `${Math.round(x)}px`], ['bottom', `${Math.round(y)}px`], ['width', `${Math.round(Math.min(intel ? 460 : 980, (by ? end : q.width - 8) - x))}px`], ['maxHeight', `${Math.round(q.height - y - 54)}px`]]) if(l.style[k] !== v) l.style[k] = v;
+  for(const [k, v] of [['left', `${Math.round(x)}px`], ['bottom', `${Math.round(y)}px`], ['width', `${Math.round(Math.min(intel ? 760 : 980, (by ? end : q.width - 8) - x))}px`], ['maxHeight', `${Math.round(q.height - y - 54)}px`]]) if(l.style[k] !== v) l.style[k] = v;
 }
 function mtArrowHtml(d, t){ return `<button type="button" data-it-mts="${Number(d)}" title="${escapeHtml(t)}" aria-label="${escapeHtml(t)}"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${escapeHtml(d < 0 ? 'M10 3L5 8l5 5' : 'M6 3l5 5-5 5')}"/></svg></button>`; }
 function itMapPhone(){ return typeof matchMedia === 'function' && matchMedia('(max-width: 599px)').matches; }
@@ -34331,18 +34333,34 @@ function itMapOnlyHtml(){
   if(o.act) p.push(itActOnlyText());   // 069: last, as in the column
   return `<b>Only</b> <b>${Number(n)} match</b> · ${escapeHtml(p.join(' · '))}`;
 }
+// 143 (the hand test): the legend's rows, one thing each, under headings; both maps' legends are built from these two
+function legRowHtml(picHtml, t, cls = ''){ return `<div class="wh-lk ${escapeHtml(cls)}"><span>${picHtml()}</span>${escapeHtml(t)}</div>`; }
+function legSecHtml(h, rowsHtml){ return `<section><h4>${escapeHtml(h)}</h4>${rowsHtml()}</section>`; }
+function legRingHtml(col, r){ return `<i class="ring" style="width:${Number(r) * 2}px;height:${Number(r) * 2}px;border-color:${escapeHtml(col)}"></i>`; }
+const IT_LEG_PIN = '<svg class="pin" width="11" height="15" viewBox="-1 -1 16 22" aria-hidden="true"><path d="M7 20C5.5 16 0 12 0 7a7 7 0 0 1 14 0c0 5-5.5 9-7 13z" fill="#fff" stroke="#0c1014" stroke-width="2"/><circle cx="7" cy="7" r="2.6" fill="#0c1014"/></svg>';
+function itMapLegSysHtml(off, you){
+  return legSecHtml('Systems', () => (you ? legRowHtml(() => IT_LEG_PIN, 'you') : '') + itHoLegHtml() + (itm.trk && itm.trk.size ? legRowHtml(() => '<i class="trk"></i>', 'your tracked characters') : '') + legRowHtml(() => legRingHtml('var(--it-wh)', 6), 'wormhole (WH)')
+    + (!you && itInJ() ? legRowHtml(() => '<b class="it-ex">EXIT</b>', 'where your chain comes out') : '') + (it.on && you ? legRowHtml(() => '<i class="dot"></i>', `within your alert range (${it.set.range})`) : '') + (you ? itMapFadeLegHtml() : ''));
+}
+function itMapLegRepHtml(off){
+  if(off) return '';
+  const kb = `Kills here within "forget reports after" (${Number(it.set.forget)} min), by who died: friendlies lost, hostiles killed, neutrals killed`;   // 066
+  return legSecHtml('Reports', () => legRowHtml(() => legRingHtml('var(--danger)', 6), 'hostile') + legRowHtml(() => legRingHtml('#b9c3ca', 6), 'neutral') + legRowHtml(() => legRingHtml('var(--side-friendly)', 6), 'friendly')
+    + `<div class="wh-lk"><span>${legRingHtml('#9aa6ae', 4)}${legRingHtml('#9aa6ae', 6)}${legRingHtml('#9aa6ae', 8.5)}</span>solo, 2–10, 11+ pilots</div><div class="wh-lk" title="${escapeHtml(kb)}"><span class="it-mkl">✕</span><span>killed: <i class="it-mkb f">friendly</i> <i class="it-mkb h">hostile</i> <i class="it-mkb n">neutral</i></span></div>`);
+}
+function itMapLegLnHtml(off, you){
+  return legSecHtml('Lines', () => legRowHtml(() => '<i class="gt"></i>', 'stargate') + legRowHtml(() => '<i class="gt x"></i>', 'stargate to another region') + (itBridgeOn() && !itJbHidden() ? legRowHtml(() => '<i class="gt jb"></i>', 'jump bridge') : '')
+    + (you ? legRowHtml(() => '<i class="ln ds"></i>', 'route to you, while you point') + legRowHtml(() => '<i class="ln"></i>', 'route you kept (a press)') : '') + (itHoIdx() >= 0 && itHo.route && you ? legRowHtml(() => '<i class="ln it-ho-ln"></i>', 'route to Home (kept)') : ''));
+}
 function itMapLegend(){
-  const leg = itm.el.querySelector('.it-map-leg'), off = itOffCard(), you = !itm.noYou, ring = (col, r) => `<i class="ring" style="width:${r * 2}px;height:${r * 2}px;border-color:${col}"></i>`;
+  const leg = itm.el.querySelector('.it-map-leg'), off = itOffCard(), you = !itm.noYou;
   // 110: only what the map can draw now: nothing of Intel's on the card with Intel off, nothing counted from you with no system of yours
-  const h = `<div class="it-map-fl" title="${escapeHtml(itMapFLegTitle())}">${itMapFLegHtml()}</div>${itMapOnlyLineHtml()}` + (you ? `<span><svg class="pin" width="11" height="15" viewBox="-1 -1 16 22" aria-hidden="true"><path d="M7 20C5.5 16 0 12 0 7a7 7 0 0 1 14 0c0 5-5.5 9-7 13z" fill="#fff" stroke="#0c1014" stroke-width="2"/><circle cx="7" cy="7" r="2.6" fill="#0c1014"/></svg>you</span>` : '') + (off ? '' : `<span>${ring('var(--danger)', 6)}hostile</span><span>${ring('#b9c3ca', 6)}neutral</span><span>${ring('var(--side-friendly)', 6)}friendly</span><span class="sz">${ring('#9aa6ae', 4)}solo ${ring('#9aa6ae', 6)}2–10 ${ring('#9aa6ae', 8.5)}11+</span>`) + IT_WH_LEG_HTML
-    + (you ? '<span><i class="ln"></i>route to you (dashed: hover; solid: kept)</span>' : itInJ() ? '<span><b class="it-ex">EXIT</b> where your chain comes out</span>' : '') + itHoLegHtml() + (itm.trk && itm.trk.size ? '<span><i class="trk"></i>your tracked characters</span>' : '')
-    + (it.on && you ? `<span><i class="dot"></i>within your alert range (${it.set.range})</span>` : '') + (you ? itMapFadeLegHtml() : '')
-    + (off ? '' : `<span title="${escapeHtml(`Kills here within "forget reports after" (${Number(it.set.forget)} min), by who died: friendlies lost, hostiles killed, neutrals killed`)}">✕ kills by who died: <i class="it-mkb f">friendly</i> <i class="it-mkb h">hostile</i> <i class="it-mkb n">neutral</i></span>`);   // 066
+  const h = `<div class="it-map-fl" title="${escapeHtml(itMapFLegTitle())}">${itMapFLegHtml()}</div>${itMapOnlyLineHtml()}<div class="wh-lkc">${itMapLegSysHtml(off, you)}${itMapLegRepHtml(off)}${itMapLegLnHtml(off, you)}</div>`;
   if(leg._h !== h){ leg.innerHTML = h; leg._h = h; itMapHvKey = ''; if(itm.P && itm.home >= 0) itMapHvPaint(); }   // 065 (Q10): no faded / faint entries for the three live colours
 }
 // the legend's faded / faint entries; none with Sov holder, Jumps or Kills (past hour) on (065, Q10)
-function itMapFadeNyHtml(){ return itOffCard() ? '' : `<span>faded: past ${escapeHtml(cardName('itnear'))} (${Number(itNearReach())})</span>`; }   // 110
-function itMapFadeLegHtml(){ return itMapNoFade() ? '' : `${itMapFadeNyHtml()}<span>faint: past ${escapeHtml(cardName('itmap'))}: within (${Number(itMapReach())})</span>`; }
+function itMapFadeNyHtml(){ return itOffCard() ? '' : legRowHtml(() => '<i class="fd"></i>', `faded: past ${cardName('itnear')} (${itNearReach()})`); }   // 110
+function itMapFadeLegHtml(){ return itMapNoFade() ? '' : `${itMapFadeNyHtml()}${legRowHtml(() => '<i class="fd ft"></i>', `faint: past ${cardName('itmap')}: within (${itMapReach()})`)}`; }
 // 065: with Sov holder on, a line under the legend's first: the five holders with the most systems in view, with their logos and counts; worked
 // out again only when the view, the read or the settings change (LESSON #120)
 let itMapHvKey = '';
@@ -34649,7 +34667,6 @@ function itMapTip(i, x, y){
 // keeps its form and an older page ignores it: {v: 1, rep: {<system id>: {id, t, who, drifter, src: 'intel' | 'you'}}, gone: {<system id>: t},
 // keepH}. Who reported it is kept (DLA 2.3(c), the owner), in this browser only, never sent anywhere.
 // `gone`: removed by hand, so the same line (or an older one, read again after a reload) can't bring it back; a newer one can.
-const IT_WH_LEG_HTML = '<span><i class="ring" style="width:12px;height:12px;border-color:var(--it-wh)"></i>wormhole (WH)</span>';   // the map's legend
 const IT_WH_KEY = 'tvWormholes', IT_WH_KEEP = [1, 2, 4, 8, 12, 24, 48], IT_WH_MAX_H = 48, IT_WH_MAX = 500;
 const IT_WH_LIST_ICON = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.5 4.5h9M6.5 9h9M6.5 13.5h9"/><circle cx="3" cy="4.5" r=".9" fill="currentColor"/><circle cx="3" cy="9" r=".9" fill="currentColor"/><circle cx="3" cy="13.5" r=".9" fill="currentColor"/></svg>';
 let itWhSt = null, itWhAside = false, itWhColC = null;   // itWhAside: inside the Intel example's sandbox (an empty store, never saved)
@@ -36420,7 +36437,7 @@ function itHoBtnPaint(){
   if(b.title !== t){ b.title = t; b.setAttribute('aria-label', t); }
 }
 // the legend's entries while a Home is set (the owner), and the route's line while it's shown
-function itHoLegHtml(){ return itHoIdx() < 0 ? '' : `<span class="it-ho">${IT_HO_ICON}${escapeHtml(`Home (${itHoName()})`)}</span>` + (itHo.route && !itm.noYou ? '<span><i class="ln it-ho-ln"></i>route to Home (kept)</span>' : ''); }
+function itHoLegHtml(){ return itHoIdx() < 0 ? '' : legRowHtml(() => IT_HO_ICON, `Home (${itHoName()})`, 'it-ho'); }
 // the house on the canvas: above Home's dot (zoomed in, above its circle); when you're in Home, left of your pin. Its box is kept so no name
 // goes over it (itMapLabels)
 function itHoDraw(c, X, Y, big, r){
@@ -38096,15 +38113,14 @@ function whLocArm(){
 // 143 (the hand test): the legend shows the map's own drawings (whLegDraw runs the map's functions on small canvases), never words alone
 function whLegendKeyHtml(){
   const cv = (k, w = 20, h = 20) => `<canvas class="wh-legi" data-wh-leg="${escapeHtml(k)}" width="${Number(w) * 2}" height="${Number(h) * 2}" style="width:${Number(w)}px;height:${Number(h)}px" aria-hidden="true"></canvas>`;
-  const rowHtml = (pic, t) => ['<div class="wh-lk"><span>', pic, '</span>', escapeHtml(t), '</div>'].join('')   /* pic and x: this function's own markup, no outside text */, lnHtml = (k, t) => rowHtml(cv('ln:' + k, 46, 16), t), ggHtml = (k, t) => rowHtml(cv('gg:' + k, 28, 28), t);
-  const secHtml = (h, x) => ['<section><h4>', escapeHtml(h), '</h4>', x, '</section>'].join('');
-  return secHtml('Systems', rowHtml(cv('me', 30, 18), 'You, and who’s with you') + rowHtml(cv('pil', 30, 18), 'Other pilots') + rowHtml(cv('br', 30, 20), 'Selected')
-      + rowHtml(whLegClsHtml(), 'Class') + rowHtml('<span class="wh-sc it-sn s6">HS</span> <span class="wh-sc it-sn s3">LS</span> <span class="wh-sc it-sn s0">NS</span>', 'Static leads to')
-      + rowHtml(cv('bar', 30, 18), 'K-space, by security') + rowHtml(cv('barsp', 30, 18), 'Thera, Drifter, shattered') + rowHtml(cv('bm', 30, 18), 'More holes bookmarked') + rowHtml(cv('lock', 16, 18), 'Locked') + rowHtml(cv('evs', 34, 18), 'EVE-Scout: Thera, Turnur'))
-    + secHtml('Status', WH_ST.map(([k, l]) => rowHtml(cv('st:' + k), l)).join('')) + secHtml('Effect', Object.values(WH_EFF).map(e => rowHtml(cv('eff:' + e), e)).join(''))
-    + secHtml('Connection: time left', lnHtml('lt2d', 'Over a day, or not set') + lnHtml('lt1d', 'Under a day') + lnHtml('lt4h5', 'Under 4.5 hours') + lnHtml('lt1h', 'Under an hour') + lnHtml('gone', 'Probably gone'))
-    + secHtml('Connection: mass and size', lnHtml('lt2d:reduced', 'Reduced') + lnHtml('lt2d:critical', 'Critical') + lnHtml('size', 'Thicker: bigger ships') + lnHtml('path', 'The way from Home'))
-    + secHtml('The circle on it', ggHtml('20', 'Ring: time left') + ggHtml('12', 'Under 16 hours') + ggHtml('3', 'Under 4.5 hours') + ggHtml('', '? = ship size not set') + ggHtml('20::xl', 'Biggest ship: S, M, L, XL') + ggHtml('20:critical:large', 'Center: reduced or critical') + ggHtml('20::large:dr', 'Drifter hole'));
+  const cvRowHtml = (k, w, h, t) => legRowHtml(() => cv(k, w, h), t), lnHtml = (k, t) => cvRowHtml('ln:' + k, 46, 16, t), ggHtml = (k, t) => cvRowHtml('gg:' + k, 28, 28, t);
+  return legSecHtml('Systems', () => cvRowHtml('me', 30, 18, 'You, and who’s with you') + cvRowHtml('pil', 30, 18, 'Other pilots') + cvRowHtml('br', 30, 20, 'Selected')
+      + legRowHtml(whLegClsHtml, 'Class') + legRowHtml(() => '<span class="wh-sc it-sn s6">HS</span> <span class="wh-sc it-sn s3">LS</span> <span class="wh-sc it-sn s0">NS</span>', 'Static leads to')
+      + cvRowHtml('bar', 30, 18, 'K-space, by security') + cvRowHtml('barsp', 30, 18, 'Thera, Drifter, shattered') + cvRowHtml('bm', 30, 18, 'More holes bookmarked') + cvRowHtml('lock', 16, 18, 'Locked') + cvRowHtml('evs', 34, 18, 'EVE-Scout: Thera, Turnur'))
+    + legSecHtml('Status', () => WH_ST.map(([k, l]) => cvRowHtml('st:' + k, 20, 20, l)).join('')) + legSecHtml('Effect', () => Object.values(WH_EFF).map(e => cvRowHtml('eff:' + e, 20, 20, e)).join(''))
+    + legSecHtml('Connection: time left', () => lnHtml('lt2d', 'Over a day, or not set') + lnHtml('lt1d', 'Under a day') + lnHtml('lt4h5', 'Under 4.5 hours') + lnHtml('lt1h', 'Under an hour') + lnHtml('gone', 'Probably gone'))
+    + legSecHtml('Connection: mass and size', () => lnHtml('lt2d:reduced', 'Reduced') + lnHtml('lt2d:critical', 'Critical') + lnHtml('size', 'Thicker: bigger ships') + lnHtml('path', 'The way from Home'))
+    + legSecHtml('The circle on it', () => ggHtml('20', 'Ring: time left') + ggHtml('12', 'Under 16 hours') + ggHtml('3', 'Under 4.5 hours') + ggHtml('', '? = ship size not set') + ggHtml('20::xl', 'Biggest ship: S, M, L, XL') + ggHtml('20:critical:large', 'Center: reduced or critical') + ggHtml('20::large:dr', 'Drifter hole'));
 }
 function whLegDraw(root){
   const C = whCols(), font = getComputedStyle(document.body).fontFamily;

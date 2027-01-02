@@ -220,6 +220,8 @@ def s_feed(b, html):
         ctx, pg = start(b, html, w, 911, errs); pg.click('#intelPanel [data-it-lg]')
         for a in (None, '[data-it-ny]', '.it-map-fcur', '.it-tk', '.it-map-fcur'):
             if a: pg.click(a); pg.wait_for_timeout(150)
+            T = pg.evaluate("() => { const l = document.querySelector('#intelPanel .it-map-leg'), H = [...l.querySelectorAll('h4')]; return [H.map(h => h.textContent).join(), H.every(h => parseFloat(getComputedStyle(h).marginTop) === 0), [...l.querySelectorAll('.wh-lk > span:first-child')].every(s => s.firstElementChild ? s.firstElementChild.getBoundingClientRect().width > 3 : s.textContent === '✕'), l.scrollWidth - l.clientWidth]; }")
+            if T[:3] != ['Systems,Reports,Lines', True, True] or T[3] > 1: out.append(f'{w} px: Intel\'s legend, a drawn sample in each row under its headings {T}')
             L = box(pg, '#intelPanel .it-map-leg'); bad = [s for s in ('#itNearCol', '.it-map-fbtns', '.it-feedcol', '#intelPanel .it-lgb') if pg.is_visible(s) and hit(L, box(pg, s))]
             if not L or bad: out.append(f'{w} px, Intel, after {a}: the legend over {bad} {L}')
         # ... and the Wormholes legend shows the map's own drawings, each in its colour, whole on the screen or scrolled

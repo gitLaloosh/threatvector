@@ -90,7 +90,7 @@ _tail = r'''
       const c = itm.cv.getContext('2d'), dpr = window.devicePixelRatio || 1, px = me ? c.getImageData(Math.round((me[1] + 1.5) * dpr), Math.round((me[2] + 1.5) * dpr), 1, 1).data : [];
       return [itm.rep.size, !!me, me && me[1] >= 0 && me[3] <= itm.W && me[2] >= 0 && me[4] <= itm.H, over, [...px]]; }""")
     check(lab[0] >= 30 and lab[1] and lab[2] and lab[3] == 0 and white(lab[4]), f'{lab[0]} reported systems around you: the YOU chip placed inside the map on white, no other name over the pin {lab}')
-    leg = pg.evaluate("() => { const s = document.querySelector('.it-map-leg > span'); return [!!s.querySelector('svg.pin'), s.textContent.trim()]; }")
+    leg = pg.evaluate("() => { const s = document.querySelector('.it-map-leg .wh-lk'); return [!!s.querySelector('svg.pin'), s.textContent.trim()]; }")
     check(leg == [True, 'you'], f'the legend\'s first entry: the pin, "you" {leg}')
     # ---- center on me ----
     k1 = pg.evaluate('itm.view.k'); pg.click('[data-im-z="in"]'); pg.click('[data-im-z="in"]'); tick(pg, 150)

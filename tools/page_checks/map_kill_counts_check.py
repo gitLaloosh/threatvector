@@ -13,7 +13,7 @@ own Near You path (itNearAdd), as the mockup did. Checks:
     neutral, each in its colour (--side-friendly, #f08b7e, the neutral ring grey #b9c3ca; friendly and neutral at least 15 points of lightness apart),
     a standing with none left out; the label boxes of two labelled systems don't overlap;
   * the hover: "✕ 10 kills here: 3 friendlies lost, 5 hostiles killed, 2 neutrals killed", each part in its colour class; one kill says "kill";
-  * the legend: "✕ kills by who died: friendly hostile neutral", its hover naming "forget reports after";
+  * the legend: "✕ killed: friendly hostile neutral", its hover naming "forget reports after";
   * Near You's badges for the same system say the same counts (unchanged);
   * the map's key changes when who died changes with the same total (a re-work of sides), and not on a redraw alone;
   * 390 px: the label and legend drawn, no sideways scroll;
@@ -129,8 +129,8 @@ def cases(b, html, parts=('kb', 'label', 'tip', 'legend', 'near', 'key', 'phone'
         if norm(cs) != '#b9c3ca': out.append(f'the hover\'s neutral colour: {cs}')
         pg.evaluate("itMapTip(-1)")
     if 'legend' in parts:
-        L = pg.evaluate("() => { const leg = itm.el.querySelector('.it-map-leg'), s = [...leg.querySelectorAll('span')].find(x => x.textContent.startsWith('✕')); return s ? [s.textContent.replace(/\\s+/g, ' ').trim(), s.title, [...s.querySelectorAll('.it-mkb')].map(i => getComputedStyle(i).fontStyle)] : null; }")
-        if not L or L[0] != '✕ kills by who died: friendly hostile neutral': out.append(f'the legend entry: {L}')
+        L = pg.evaluate("() => { const leg = itm.el.querySelector('.it-map-leg'), s = [...leg.querySelectorAll('.wh-lk')].find(x => x.textContent.startsWith('✕')); return s ? [s.textContent.replace(/\\s+/g, ' ').trim(), s.title, [...s.querySelectorAll('.it-mkb')].map(i => getComputedStyle(i).fontStyle)] : null; }")
+        if not L or L[0] != '✕killed: friendly hostile neutral': out.append(f'the legend entry: {L}')
         elif 'forget reports after' not in L[1] or 'friendlies lost, hostiles killed, neutrals killed' not in L[1] or set(L[2]) != {'normal'}: out.append(f'the legend\'s hover and words: {L}')
     if 'near' in parts:
         N = pg.evaluate("(id) => { const st = it.near.get(id); return itKillBadges(st.kills.filter(x => x.t >= Date.now() - it.set.forget * 60000), id).replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' '); }", A)
@@ -148,7 +148,7 @@ def cases(b, html, parts=('kb', 'label', 'tip', 'legend', 'near', 'key', 'phone'
             P = pg.evaluate(PIECES, near[0])
             ts = [p[0] for p in (P['pcs'] if P else [])]
             if '✕' not in ts: out.append(f'390: no kill label: {ts}')
-        L = pg.evaluate("() => !![...itm.el.querySelectorAll('.it-map-leg span')].find(x => x.textContent.startsWith('✕ kills by who died'))")
+        L = pg.evaluate("() => !![...itm.el.querySelectorAll('.it-map-leg .wh-lk')].find(x => x.textContent.startsWith('✕killed:'))")
         if not L: out.append('390: the legend entry')
         if not pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"): out.append('390: the page scrolls sideways')
         ctx.close()

@@ -53,7 +53,7 @@ Measured on the rebuilt mockup, on main 731643c. The final mockup shows all of i
 - **B1 The map is the tab:** no card frame, title or hint line. Both maps start and end at the same place, and neither tab scrolls.
 - **B2 Left column:** Favorites, Filters, Near You (a radar icon; its count and amber as today). Filters and Near You take turns. "On the fence": keep the filter column's own code untouched, so showing it always is one line.
 - **B3 Top:** the search box, then the state label; at the right zoom, gear, info. Their panels open inside the map.
-- **B4 Legend** behind a button at the bottom left, on both maps, shut by default. From the hand test ([stated] "as far as legends go, this sucks."): the Wormholes one shows the map's own drawings by section (systems, status, effect, connections, the circle); both open beside an open panel, never over it.
+- **B4 Legend** behind a button at the bottom left, on both maps, shut by default. From the hand test ([stated] "as far as legends go, this sucks."): the Wormholes one shows the map's own drawings by section (systems, status, effect, connections, the circle), Intel's the same way (systems, reports, lines); both open beside an open panel, never over it.
 - **B5 The Feed's ticker and drawer** at the map's foot: shut, the newest row in one line and the count; a press or a drag upwards opens it, 140 px to the map less 60, default 340, a reset arrow while it isn't the default; open or shut and the height kept in `dscanIntel` (`feedOpen`, `feedH`). New rows keep what you are reading in place.
 - **B6 The lines above the map** (each state has one place):
 
