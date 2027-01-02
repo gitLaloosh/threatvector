@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YC9jR4fqYs4Vnrk1bYS710+xWpsAfDbMDRDp2dMBH88='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Gy5gRpD5fcLF1WTA8eJWH4S3iw8BtPoaXkL9E5/CiLo='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -41033,7 +41033,7 @@ const HM_HIC_TIP = 'the HIC finishes: out with ZPMEs on, in hot, again until itâ
 // the sheet takes New Run's type (an open run's hole) whenever that has changed since it last did; a type picked on the sheet stays until then. A phone's
 // sheet starts under the page's top line while that is on the screen
 function hmSheetSync(p){
-  const H = hmState(), c = H.pl ? H.pl.H.code : H.ty || '', g = document.getElementById('bgGauge');
+  const H = hmState(), c = H.pl ? H.pl.H.code : H.ty || '', g = document.getElementById('profile');   // 143: the header's one row (the budgets moved to the footer)
   if(H.qf !== c){ H.qf = c; H.qt = c; H.tpOpen = undefined; }
   p.style.setProperty('--hmTop', Math.round(Math.max(8, Math.min(96, g ? g.getBoundingClientRect().bottom + 6 : 8))) + 'px');
 }
