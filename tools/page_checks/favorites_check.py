@@ -213,7 +213,7 @@ def cases(b, html, parts=ALL, phone=False):
         tab('intel'); setl([]); inp = '.it-rp-search input'
         def typed(): pg.fill(inp, 'mk fa'); pg.focus(inp); ev("() => document.querySelector('.it-rp-search input').dispatchEvent(new Event('input'))"); nap(100)
         typed(); v = ev("() => JSON.stringify(itm.view)"); more('.it-rp-search li[data-sys-pick]'); m = ev(MENU); nap(300)
-        q = ev("() => { const u = document.querySelector('.it-rp-search ul'), a = u.getBoundingClientRect(), b = itRp.menu.getBoundingClientRect(), l = u.querySelector('li.on'); return [!u.hidden, !!l && l.dataset.sysPick === String(itGraphGet().ids[itRp.menuI]), b.left >= a.right || a.width > 320]; }")
+        q = ev("() => { if(!itRp.menu) return []; const u = document.querySelector('.it-rp-search ul'), a = u.getBoundingClientRect(), b = itRp.menu.getBoundingClientRect(), l = u.querySelector('li.on'); return [!u.hidden, !!l && l.dataset.sysPick === String(itGraphGet().ids[itRp.menuI]), b.left >= a.right || a.width > 320]; }")
         if q != [True] * 3: bad(f'143: the suggestions stay beside their menu, the row lit: {q}')
         r = [ev("() => JSON.stringify(itm.view)") == v, pg.input_value(inp), ev("() => itm.pinned.size")]
         if not m or m['nm'] != 'Mk Far' or m['ctx'] or r != [True, 'mk fa', 0]: bad(f"a suggestion's menu, the map still, the text kept: {m} {r}")

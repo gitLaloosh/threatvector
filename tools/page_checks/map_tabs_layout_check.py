@@ -311,6 +311,9 @@ def s_filters(b, html):
     if seen != [*range(n), 0, n - 1, n - 2]: out.append(f'next {n + 1} times, then back twice: round both ways {seen}')
     # the system just picked is marked: on it, zoomed in or dragged too, until the next pick or 30 s (the hand test)
     PG = "() => { const e = document.querySelector('.it-map-ping'), r = e.getBoundingClientRect(), c = itm.cv.getBoundingClientRect(), i = itm.ping; return [!e.hidden, i, i >= 0 ? Math.hypot(r.left + r.width / 2 - c.left - itm.Q[2 * i], r.top + r.height / 2 - c.top - itm.Q[2 * i + 1]) : -1, r.width]; }"
+    # its name on the map at every zoom, once (the map's own name under the circle steps aside), and gone with the mark
+    nm = pg.evaluate("() => { const n = itGraphGet().ids.length, rs = [], v = {...itm.view}, i = itm.ping, k = (j) => itm.labels.filter(l => l[0] === j).length + (itm.nameBoxes || []).filter(b => Math.abs((b[0] + b[2]) / 2 - itm.Q[2 * j]) < 1 && b[1] > itm.Q[2 * j + 1] && b[1] < itm.Q[2 * j + 1] + 60).length; let q = -1; for(let j = 0; j < n; j++) if(j !== itm.home && !itm.rep.has(j) && !itm.wh.mark.has(j) && itm.D[j] > 2){ q = j; break; } itRpPick(itGraphGet().ids[q]); itMapTip(-1); for(const z of [.3, 1, 30]){ itMapZoom(itm.Q[2 * q], itm.Q[2 * q + 1], z); itMapDraw(); rs.push([itm.stage, k(q)]); } itMapPingOff(-2); rs.push([itm.stage, k(q)]); itMapZoom(itm.Q[2 * q], itm.Q[2 * q + 1], .1); itMapDraw(); itMapPing(q); itMapRefresh(); const on = k(q); itMapPingOff(-2); rs.push([on, k(q)]); itm.view = v; itMapPing(i); itMapDraw(); return rs; }")
+    if [x[1] for x in nm[:4]] != [1] * 4 or nm[2][0] != 2 or nm[0][0] == 2 or nm[4] != [1, 0]: out.append(f'the system just picked is named once at every zoom, and its name goes with the mark {nm}')
     g0 = pg.evaluate(PG); i0 = pg.evaluate("itm.mt.list[itm.mtStep]"); pg.evaluate("() => { itMapZoom(itm.W / 2 + 90, itm.H / 2, 1.7); itm.view.tx += 60; itMapDraw(); }"); g1 = pg.evaluate(PG)
     pg.click('[data-it-mts="1"]'); g2 = pg.evaluate(PG); pg.evaluate("() => { const g = itGraphGet(); itRpPick(g.ids[itm.home]); }"); g3 = pg.evaluate(PG); ho = pg.evaluate('itm.home')
     if not (g0[0] and g0[1] == i0 and g0[2] < 2 and g1[0] and g1[1] == i0 and g1[2] < 2 and g2[0] and g2[1] != i0 and g2[2] < 2 and g3[0] and g3[1] == ho and g3[2] < 2): out.append(f'the system just picked is marked, one at a time {g0} {g1} {g2} {g3} {i0} {ho}')
@@ -402,6 +405,8 @@ MUTANTS = [
     ('the whole text in a sent note', "lines.map(brief ? plBriefHtml : plLineHtml)", "lines.map(plLineHtml)", 'note'),
     ('the system picked not marked', "v = itm.view; itMapPing(i); v.tx", "v = itm.view; v.tx", 'filters'),
     ('Show on the Intel map does nothing', "if(k === 'show'){ whMenuClose(false); sysShow(Number(n)); return; }", "if(k === 'show'){ whMenuClose(false); return; }", 'feed'),
+    ('the picked system not named', "for(const i of new Set([pk, focus]))", "for(const i of new Set([focus]))", 'filters'),
+    ('its name left after the mark', "itMapPing(-1); itMapPingPaint(); itMapRefresh(); }", "itMapPing(-1); itMapPingPaint(); }", 'filters'),
     ('the mark left when another system is pressed', "itm.ping >= 0 && itm.ping !== i", "false", 'filters'),
     ('no line beside the left-hand buttons', "const b = at(e); if(b) rlShow(b); else if(rl.b) rlHide(); });", "const b = null; if(b) rlShow(b); });", 'filters'),
     ('the dots never measured', "'#heroTools', '#tabBtnIntel', '#tabBtnWh'", "'#heroTools'", 'header'),

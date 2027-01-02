@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v3NIE2p47j4jL6AbdleTHxKO+nNEmSbBaSRTvadelPA='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TxONtM8WI7kLH09k8QOyWUzBA7b+5MUFLU97oywrt0c='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -33372,7 +33372,7 @@ function itMapRefresh(force){
 function itMapKey(){
   const fq = itFlSys(), trk = [...itm.trk || []].map(([i, e]) => `${i}:${itMapTrkText(e)}:${e.on ? 1 : 0}`).join(',');   // 110
   // 066: who died, not only the total (a re-work of sides, itSidesRework, can change it with the same total)
-  return [...itm.rep].map(([i, r]) => `${i}:${r.side}:${r.n}:${r.kb ? `${r.kb.f}.${r.kb.h}.${r.kb.n}` : r.kills}`).join(',') + `|${[...itm.pinned].join(',')}|${it.set.range}|${itNearReach()}|${fq || ''}|${itSysNamesReady()}|${itMapWhKey(itMapWh())}|sov:${sovMapKey()}|st:${itMapStKey()}|rp:${itRp.key}|jb:${itm.jbKey || ''}|lv:${itMapLvKey()}|ho:${itHoKey()}|hub:${itMapHubOn() ? itHubKey() : ''}|act:${itMapActOn() ? itActKey() : ''}|off:${itOffCard() ? 1 : 0}${it.on ? 1 : 0}|trk:${trk}|way:${itWayOn() || itm.via.size ? `${whRtFind(whState().last).n || 0}.${[...itm.via].join(',')}` : ''}|es:${evsMarks().join()}`;   // 138: EVE-Scout's exits
+  return [...itm.rep].map(([i, r]) => `${i}:${r.side}:${r.n}:${r.kb ? `${r.kb.f}.${r.kb.h}.${r.kb.n}` : r.kills}`).join(',') + `|${[...itm.pinned].join(',')}|${it.set.range}|${itNearReach()}|${fq || ''}|${itSysNamesReady()}|${itMapWhKey(itMapWh())}|sov:${sovMapKey()}|st:${itMapStKey()}|rp:${itRp.key}|jb:${itm.jbKey || ''}|lv:${itMapLvKey()}|ho:${itHoKey()}|hub:${itMapHubOn() ? itHubKey() : ''}|act:${itMapActOn() ? itActKey() : ''}|off:${itOffCard() ? 1 : 0}${it.on ? 1 : 0}|trk:${trk}|pg:${itm.ping}|way:${itWayOn() || itm.via.size ? `${whRtFind(whState().last).n || 0}.${[...itm.via].join(',')}` : ''}|es:${evsMarks().join()}`;   // 138: EVE-Scout's exits
      // 137: the way through the chain   // 069: Activity's read   // 068: Sov hubs' reads and the minute   // 058: the stack   // 065: the live colour's read   // 047: Threat Vector's route   // 041: the bridges counted
 }
 // 110: the greyed controls follow Intel and your system: painted again only when what they need changed, and the panel of one that needs
@@ -33392,13 +33392,13 @@ function itMapCenter(draw = true, i = itm.home){
   if(draw){ itMapPingOff(i); itMapTip(-1); itMapDraw(); }
 }
 // 143 (the hand test): the system just picked somewhere (the match arrows, a search, a list, Favorites, Home) is marked for IT_MAP_PING_MS or until
-// the next pick: four corner marks that stay and two rings that spread (CSS, opacity and transform only; the marks alone with reduced motion)
+// the next pick, its name above it at every zoom (itMapLabels; the key has it, so the name goes with the mark): four corner marks that stay and two rings that spread (CSS, opacity and transform only; the marks alone with reduced motion)
 const IT_MAP_PING_MS = 30000;
 function itMapPing(i){
   clearTimeout(itm.pingT); itm.ping = i >= 0 ? i : -1;
-  if(i >= 0) itm.pingT = setTimeout(() => { itm.ping = -1; itMapPingPaint(); }, IT_MAP_PING_MS);
+  if(i >= 0) itm.pingT = setTimeout(() => { itm.ping = -1; itMapPingPaint(); itMapRefresh(); }, IT_MAP_PING_MS);
 }
-function itMapPingOff(i){ if(itm.ping >= 0 && itm.ping !== i){ itMapPing(-1); itMapPingPaint(); } }   // another system pressed, or ⌖: the mark goes
+function itMapPingOff(i){ if(itm.ping >= 0 && itm.ping !== i){ itMapPing(-1); itMapPingPaint(); itMapRefresh(); } }   // another system pressed, or ⌖: the mark goes
 function itMapPingPaint(r = itm.pingR || 16){   // its place and size, after every draw
   const e = itm.pg, i = itm.ping, on = i >= 0 && !!itm.Q && !itPtLive(); itm.pingR = r; if(!e) return;
   if(e.hidden === on) e.hidden = !on; if(!on) return;
@@ -34153,6 +34153,7 @@ function itMapDraw(){
     c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
     const ids = gr.ids, tf = `700 ${Math.round(r * 0.75)}px system-ui, sans-serif`, nf = '600 10px system-ui, sans-serif', taken = new Set([you, ...itm.rep.keys(), ...onRoute]);
     if(focus >= 0) taken.add(focus);
+    if(itm.ping >= 0) taken.add(itm.ping);   // 143: named above its mark instead
     for(let i = 0; i < n; i++){
       if(!seen(i)) continue;
       const x = X(i), y = Y(i), a = alpha(i), hit = !!(mt && mt.m[i]) && i !== you;
@@ -34301,8 +34302,9 @@ function itMapLabels(c, focus, onRoute, C, cr = 0){   // cr: the circles' radius
   if(you >= 0) add(pin);
   c.textBaseline = 'middle';
   const wOf = (p) => { c.font = p.font; return c.measureText(p.t).width + (p.bg ? 8 : 0); };
+  const pk = itm.ping, pr = (itm.pingR || 16) + 2, hot = (i) => i === focus || i === pk;   // 143: the system just picked: cyan and always named, above its mark (else below or beside it)
   const put = (i, pieces, force, pref, clear) => {   // clear (110): forced, but off the labels already placed where it can
-    const w = pieces.reduce((s, p) => s + wOf(p) + 4, -4), h = 14, x = Q[2 * i], y = Q[2 * i + 1], o = cr ? cr + (WH.mark.has(i) ? 8 : 4) : mk(i) ? 10 : 7, spots = pref ? pref(w) : [];
+    const w = pieces.reduce((s, p) => s + wOf(p) + 4, -4), h = 14, x = Q[2 * i], y = Q[2 * i + 1], o = cr ? cr + (WH.mark.has(i) ? 8 : 4) : mk(i) ? 10 : 7, spots = pref ? pref(w) : i === pk ? [[x - w / 2, y - pr - h], [x - w / 2, y + pr], [x + pr, y - 7], [x - pr - w, y - 7]] : [];
     for(const m of (whS ? [0, 12, 24] : [0, 12])) spots.push([x + o + m, y - 16 - m / 2], [x + o + m, y + 2 + m / 2], [x - o - w - m, y - 16 - m / 2], [x - o - w - m, y + 2 + m / 2], [x - w / 2, y - 26 - m], [x - w / 2, y + 12 + m], [x + o + 2 + m, y - 7], [x - o - 2 - w - m, y - 7]);
     if(x < 0 || y < 0 || x > W || y > H) return;   // v2026.11.04.1: a system moved out of view isn't named (its name was pinned to the edge, piled up with others); you: the "You" arrow
     const inside = ([sx, sy]) => sx >= 2 && sx + w <= W - 2 && sy >= 2 && sy + h <= H - 2;
@@ -34334,18 +34336,18 @@ function itMapLabels(c, focus, onRoute, C, cr = 0){   // cr: the circles' radius
   if(you >= 0) put(you, [{t: `YOU · ${nm(you)}`, bg: '#fff', col: '#0c1014', font: '700 11px system-ui, sans-serif'}, ...(itm.rep.has(you) ? tags(itm.rep.get(you)) : []), ...whTag(you), ...hubTag(you)], true,
     (w) => [[hx + 11, hy - 26], [hx - 11 - w, hy - 26], [hx - w / 2, hy - 47], [hx + 11, hy - 7], [hx - 11 - w, hy - 7], [hx - w / 2, hy + 10]]);
   const order = [...itm.rep.keys()].filter(i => i !== you).sort((a, b) => a === focus ? -1 : b === focus ? 1 : D[a] - D[b]);
-  for(const i of order) put(i, [{t: nm(i), col: i === focus ? C.cyan : '#d7dee3', font: F}, ...tags(itm.rep.get(i)), ...whTag(i), ...hubTag(i)], true);
+  for(const i of order) put(i, [{t: nm(i), col: hot(i) ? C.cyan : '#d7dee3', font: F}, ...tags(itm.rep.get(i)), ...whTag(i), ...hubTag(i)], true);
   // 110: your tracked characters' names, under their diamonds where there's room; always named, so you can tell who is where zoomed out too
   for(const [i, e] of itm.trk || []){ const o = cr ? cr + 4 : 7; put(i, [{t: itMapTrkText(e), col: C.cyan, font: F}], true, (w) => [[Q[2 * i] - w / 2, Q[2 * i + 1] + o + 2], [Q[2 * i] - w / 2, Q[2 * i + 1] - o - 16], [Q[2 * i] + o + 4, Q[2 * i + 1] - 7], [Q[2 * i] - o - 4 - w, Q[2 * i + 1] - 7]], true); }
   // 068 (H4): a fight with no report or wormhole: its name and tag where there's room, soonest first (a wormhole's label carries it below)
-  if(HT) for(const i of [...HT.keys()].filter(i => i !== you && !itm.rep.has(i) && !WH.mark.has(i)).sort((a, b) => HT.get(a).at - HT.get(b).at)) put(i, [{t: nm(i), col: i === focus ? C.cyan : '#d7dee3', font: F}, ...hubTag(i)], i === focus);
+  if(HT) for(const i of [...HT.keys()].filter(i => i !== you && !itm.rep.has(i) && !WH.mark.has(i)).sort((a, b) => HT.get(a).at - HT.get(b).at)) put(i, [{t: nm(i), col: hot(i) ? C.cyan : '#d7dee3', font: F}, ...hubTag(i)], hot(i));
   // 040: a wormhole with no other report. A live one is a report: named, always. With Wormholes on (058) the matching kept ones nearest
   // first, only where there's room (at the galaxy's zoom there can be hundreds); inside "Map: within" with the name too, else the pill alone
   const whOnly = [...WH.mark.keys()].filter(i => i !== you && !itm.rep.has(i)).sort((a, b) => (D[a] < 0 ? 1e4 : D[a]) - (D[b] < 0 ? 1e4 : D[b]));
-  for(const i of whOnly){ const live = !!(WH.live && WH.live.has(i)), named = live || (D[i] >= 0 && D[i] <= itm.reach);
-    const n0 = itm.labels.length; put(i, [...(named || HT && HT.has(i) ? [{t: nm(i), col: i === focus ? C.cyan : '#d7dee3', font: F}] : []), ...whTag(i), ...hubTag(i)], (live && !itMapWhBoldAt(i)) || i === focus); if(itMapWhBoldAt(i) && itm.labels.length === n0) put(i, whTag(i), false); }
-  if(focus >= 0 && focus !== you && !dst.has(focus) && !itm.rep.has(focus) && !WH.mark.has(focus) && !(HT && HT.has(focus))) put(focus, [{t: nm(focus), col: C.cyan, font: F}], true);   // 039: any system, past the reach too
-  for(const i of onRoute) if(i !== you && i !== focus && !dst.has(i) && !itm.rep.has(i) && !WH.mark.has(i)) put(i, [{t: nm(i), col: '#6f7c86', font: '10px system-ui, sans-serif'}], false);
+  for(const i of whOnly){ const live = !!(WH.live && WH.live.has(i)), named = live || i === pk || (D[i] >= 0 && D[i] <= itm.reach);
+    const n0 = itm.labels.length; put(i, [...(named || HT && HT.has(i) ? [{t: nm(i), col: hot(i) ? C.cyan : '#d7dee3', font: F}] : []), ...whTag(i), ...hubTag(i)], (live && !itMapWhBoldAt(i)) || hot(i)); if(itMapWhBoldAt(i) && itm.labels.length === n0) put(i, whTag(i), false); }
+  for(const i of new Set([pk, focus])) if(i >= 0 && i !== you && !dst.has(i) && !itm.rep.has(i) && !WH.mark.has(i) && !(HT && HT.has(i))) put(i, [{t: nm(i), col: C.cyan, font: F}], true);   // 039: any system, past the reach too
+  for(const i of onRoute) if(i !== you && !hot(i) && !dst.has(i) && !itm.rep.has(i) && !WH.mark.has(i)) put(i, [{t: nm(i), col: '#6f7c86', font: '10px system-ui, sans-serif'}], false);
 }
 // 039: the filter's own line in the legend, first and always one line (the same height for every filter, so Near You, as tall as the map's
 // column beside it, doesn't move when the filter changes: the build review, LESSON #113)
