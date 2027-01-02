@@ -326,7 +326,7 @@ MUTANTS = [
     ('the map\'s key without the wormholes', "|${itMapWhKey(itMapWh())}|sov:", "|sov:", ('key',)),   # 047, 053: Threat Vector's route's and the sov lists' keys follow it
     ('hand-added ones shown as live reports', "if(w.src === 'intel' && w.t >= fresh", "if(w.t >= fresh", ('list',)),
     ('045\'s step-back of the other reports back (058 Q7)', "c.lineWidth = big ? 2.5 : 2.2; c.globalAlpha = 0.95;", "c.lineWidth = big ? 2.5 : 2.2; c.globalAlpha = itMapWhOn() && !itm.wh.kept.has(i) ? 0.2 : 0.95;", ('stand',)),
-    ('045: wormhole labels forced over others', "(live && !itMapWhBoldAt(i)) || i === focus); if(itMapWhBoldAt(i)", "true); if(itMapWhBoldAt(i)", ('stand',)),
+    ('045: wormhole labels forced over others', "(live && !itMapWhBoldAt(i)) || hot(i)); if(itMapWhBoldAt(i)", "true); if(itMapWhBoldAt(i)", ('stand',)),
     ('045: a hole 40 minutes old pulses', "IT_MAP_WH_FRESH_MS = 30 * 60000", "IT_MAP_WH_FRESH_MS = 50 * 60000", ('stand',)),
     ('the match chip with nothing on (058)', "const mt = itm.mt && !itPtLive() ? itm.mt : null;", "const mt = !itPtLive() ? (itm.mt || {list: [], m: []}) : null;", ('stand',)),
     ('the words not intel keywords', "  wh: 'wormhole', wormhole: 'wormhole', wormholes: 'wormhole', drifter: 'drifter', drifters: 'drifter'};", "};", ('take',)),
