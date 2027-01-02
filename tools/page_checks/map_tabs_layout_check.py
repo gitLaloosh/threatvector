@@ -253,6 +253,13 @@ def s_filters(b, html):
     for k, nm in (('kills', 'Kills from Intel'), ('region', 'Region'), ('wh', 'Wormholes')):
         pg.hover(f'[data-im-f="{k}"]'); pg.wait_for_timeout(450); f = pg.evaluate(FN); y, x = at(k)
         if not (f['t'].startswith(nm) and abs(f['m'] - y) < 2 and f['l'] > x) or pg.get_attribute(f'[data-im-f="{k}"]', 'title') or not pg.get_attribute(f'[data-im-f="{k}"]', 'aria-description'): out.append(f'hovering {k}: the line beside it, no second tooltip {f} {y}')
+    # the name line and the way to it belong to the filter: nothing of the map behind is pointed at or pressed, a press on the name is the filter's (the hand test)
+    pg.hover('[data-im-f="kills"]'); pg.wait_for_timeout(400); y, x = at('kills'); f = box(pg, '.it-map-fn')
+    for q in [x + 12, x + 34, f[0] + 5, (f[0] + f[2]) / 2, f[2] - 5]:
+        pg.mouse.move(q, y); pg.wait_for_timeout(60); h = pg.evaluate("([x, y]) => [document.elementFromPoint(x, y).tagName, itm.hover, document.querySelector('.it-map-fn').textContent.startsWith('Kills from Intel')]", [q, y])
+        if h[0] == 'CANVAS' or h[1] not in (-1, None) or not h[2]: out.append(f'the pointer at {q:.0f}, on the filter\'s name or the way to it: not on the map behind {h}')
+    o0 = pg.evaluate("[!!itMapSt().only.kills, itm.pinned.size]"); pg.mouse.click((f[0] + f[2]) / 2, y); pg.wait_for_timeout(100); o1 = pg.evaluate("[!!itMapSt().only.kills, itm.pinned.size]"); pg.mouse.click((f[0] + f[2]) / 2, y)
+    if o1 != [not o0[0], o0[1]]: out.append(f'a press on the name: the filter, not the map {o0} {o1}')
     pg.click('[data-im-f="reports"]'); pg.mouse.move(1200, 500); pg.wait_for_timeout(450); f = pg.evaluate(FN)
     if not f['t'].startswith('Intel reports') or abs(f['m'] - at('reports')[0]) > 2: out.append(f'pressed: the one just pressed {f}')
     pg.wait_for_timeout(pg.evaluate('IT_MAP_NAME_MS') + 400); f = pg.evaluate(FN)
@@ -302,6 +309,14 @@ def s_note(b, html):
     if not pg.evaluate(NOTE): out.append('the pointer on it: it waits')
     pg.mouse.move(900, 700); pg.wait_for_timeout(8200)
     if pg.evaluate(NOTE): out.append('a sent one goes by itself')
+    # short: what needs you and each line's short form; the whole text under Details, which then stays (the hand test)
+    pg.evaluate("() => { itRp.at = ''; itRpNote({t: 'Route sent', sent: true, n: 10, head: 'Turnur, 10 jumps', lines: [['d', 'A long line about the exit.', 'Leave by the exit'], ['it-rp-w', 'A camp on the way'], ['d', 'A long line about waypoints.']]}); }"); pg.wait_for_timeout(300)
+    T = lambda: pg.inner_text('.it-map-box > .it-rp-note'); a = T(); h0 = box(pg, '.it-map-box > .it-rp-note')
+    if 'Leave by the exit' not in a or 'A camp on the way' not in a or 'A long line' in a or h0[3] - h0[1] > 175: out.append(f'a sent note is short {a!r} {h0}')
+    pg.click('[data-it-rp-more]'); pg.mouse.move(900, 700); z = T()
+    if z.count('A long line') != 2 or 'Leave by the exit' in z or 'A camp on the way' not in z or pg.get_attribute('[data-it-rp-more]', 'aria-expanded') != 'true': out.append(f'Details: the whole text {z!r}')
+    pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(8600)
+    if not pg.evaluate(NOTE): out.append('with Details open it stays')
     pg.evaluate("() => { itRp.at = ''; itRpNote({offline: true, mode: 'eve', i: 1, id: 0}); }"); pg.wait_for_timeout(9800); n = pg.evaluate(NOTE)
     if not (n and n['t'] == 'Not sent' and n['warn'] and pg.is_visible('.it-rp-note [data-it-rp-force]')): out.append(f'a problem stays, amber, with its button {n}')
     pg.click('.it-map-box > .it-rp-note .x-close'); pg.wait_for_timeout(60)
@@ -337,6 +352,8 @@ MUTANTS = [
     ('the Feed at the left', "Math.max(lo, Math.round((W - fw) / 2))", "lo", 'feed'),
     ('the legend over the panel', "let x = p ? p.right - q.left + 8 : 8;", "let x = 8;", 'feed'),
     ('the legend\'s samples not drawn', "if(open && l.matches('.wh-leg2')) whLegDraw(l);", "", 'feed'),
+    ('the name line let through to the map', ".it-map-fb.named .it-map-fn{pointer-events:auto; cursor:pointer;}", "", 'filters'),
+    ('the whole text in a sent note', "lines.map(brief ? plBriefHtml : plLineHtml)", "lines.map(plLineHtml)", 'note'),
     ('the dots never measured', "'#heroTools', '#tabBtnIntel', '#tabBtnWh'", "'#heroTools'", 'header'),
     ('no turns where there is no room', "tt = W - (ph ? 60 : 372) - 8 < 480", "tt = false", 'feed'),
     ('the legend always shown', "open = !l.classList.contains('on')", "open = true", 'feed'),

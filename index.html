@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JDKsI87O7t6l6gSWTjRpMHYnqQEagD8GNhyITbJAB6E='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5Kd8sOUcmlJyvyN4Yu71SyJ4JS6TGM9emPu0OlPYrbo='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -2684,8 +2684,9 @@
   @keyframes plIn{from{opacity:0; transform:translateX(-50%) scaleX(.55);} to{opacity:1; transform:translateX(-50%) scaleX(1);}} @keyframes plL{from{transform:translateX(70px); opacity:0;} to{transform:none; opacity:1;}} @keyframes plR{from{transform:translateX(-70px) scaleX(-1); opacity:0;} to{transform:scaleX(-1); opacity:1;}}
   @keyframes plF{from{opacity:0;} to{opacity:1;}} @keyframes plOut{to{opacity:0;}} @keyframes plGo{from{transform:translateX(0); opacity:1;} 90%{opacity:1;} to{transform:translateX(200px); opacity:0;}}
   .it-rp-note.go{animation:plIn .35s cubic-bezier(.2,.8,.2,1) both;} .go > .pl-arc{animation:plL .5s .1s cubic-bezier(.2,.8,.2,1) both;} .go > .pl-arc.r{animation-name:plR;} .go > .pl-t{animation:plF .35s .3s both;} .go > .pl-s, .go > .d, .go > .pl-r, .go > .it-rp-nb{animation:plF .4s .5s both;} .go .pl-go{animation:plGo 1.1s .7s ease-in-out both;}
+  .it-rp-note:not(.more) .pl-x, .it-rp-note.more .pl-k{display:none;} .it-rp-note button.pl-mb{margin-top:6px; min-height:24px; padding:2px 10px; border:0; background:transparent; color:var(--text-dim); font:12px var(--sans); text-decoration:underline; text-underline-offset:3px;} .it-rp-note button.pl-mb:hover{color:var(--heading);}
   .it-rp-note.bye{animation:plOut .5s both;}
-  @media (max-width:599px){ .it-rp-note{padding:12px 44px 10px;} .pl-t{font-size:12.5px; letter-spacing:.14em; margin-right:-.14em;} .pl-arc{width:36px;} .it-rp-note button.x-close{width:44px; height:44px; right:0; top:0;} .it-rp-nb button{min-height:44px;} }
+  @media (max-width:599px){ .it-rp-note{padding:12px 44px 10px;} .pl-t{font-size:12.5px; letter-spacing:.14em; margin-right:-.14em;} .pl-arc{width:36px;} .it-rp-note button.x-close{width:44px; height:44px; right:0; top:0;} .it-rp-nb button, .it-rp-note button.pl-mb{min-height:44px;} }
   @media (prefers-reduced-motion:reduce){ .it-rp-note, .it-rp-note *{animation:none !important;} }
   .it-rp-box .it-rp-pref{display:flex; flex-wrap:wrap; gap:4px 12px;} .it-rp-avk{margin-top:6px; color:var(--text-dim); font-size:12px;}
   .it-rp-pen{display:flex; align-items:center; gap:8px;} .it-rp-pen input[type=range]{flex:0 1 160px; min-width:80px;} .it-rp-pen output{min-width:3ch; font-weight:600;}
@@ -2735,7 +2736,8 @@
      the panel buttons, level with the filter that is on (placed by itMapCtlPlace), hidden while a filter's panel is open (.pop) */
   .it-map-fb{position:absolute; left:44px; top:46px; z-index:6; display:flex; flex-direction:column; align-items:flex-start; gap:4px; pointer-events:none;} .it-map-box.nomap > :not(.it-map-msg){display:none !important;} .it-top:has(.it-map-box.nomap) .it-nearcol{display:none !important;}   /* and Near You (no jumps to count; its panel is moved into the map's wrapper on a phone) */   /* 064: no map, only its message (no filters, search, zoom or rail over it; the canvas's [hidden] lost to display:block, so an old map stayed under the message) */
   .it-map-box.pop .it-map-fn{visibility:hidden;}
-  .it-map-fbtns{pointer-events:auto;} .it-map-fb:not(.open){display:none;}
+  .it-map-fbtns{pointer-events:auto; position:relative; z-index:1;} .it-map-fb.named .it-map-fn{pointer-events:auto; cursor:pointer;} .it-map-fb.named .it-map-fn::before{content:''; position:absolute; top:0; bottom:0; right:100%; width:44px;}   /* 143 (the hand test): the name line and the space to it belong to the filter */
+  .it-map-fb:not(.open){display:none;}
   .it-map-fn{position:absolute; left:0; top:0; width:max-content; max-width:340px; box-sizing:border-box; transform:translateY(-50%); padding:3px 8px; border:1px solid var(--line); border-left:3px solid var(--cyan); border-radius:4px; background:rgba(12,16,20,.9); font:400 11.5px/1.35 var(--sans); color:var(--text-dim); text-align:left; opacity:0; transition:opacity .3s;}
   .it-map-fn.under{transform:none;}
   .it-map-fn b{color:var(--heading); font-weight:700;}
@@ -4080,7 +4082,7 @@ const CARD_INFO = {
   "[What's kept] The chain, labels, notes, signatures, layout and list, on Threat Vector's server until an Admin deletes it (bookmarks: 24 hours); Remove all can be undone until the next one."
  ],
  "whmap#scout": [
-  "The wormholes EVE-Scout's volunteers scan from Thera and Turnur, public and read-only. Turn on EVE-Scout's holes and routes on both maps may use them. Right-click a system to send it to EVE or add its hole to your map. On your maps a T marks a system with one of these holes: lilac to Thera, gold to Turnur.",
+  "The wormholes EVE-Scout's volunteers scan from Thera and Turnur, public and read-only. With \"Use EVE-Scout holes in route mapping\" on, routes on both maps may take them. Right-click a system to send it to EVE or add its hole to your map. On your maps a T marks a system with one of these holes: lilac to Thera, gold to Turnur.",
   "[Which holes] Routes skip a hole your ship doesn't fit (a size not known counts as small) and one with under an hour left; under 4 hours it's flagged. Your ship filters only these holes, not your chain's.",
   "[How sure] Times are estimates and mass isn't known, so a hole can close early. The list can run 15 minutes behind. The page asks for it only when you use it or a system is added or entered, at most once in 5 minutes.",
   "[Your jumps] They go on the map you had open before this one. A jump that matches a listed hole gets its signature IDs, type, size and time where yours are empty.",
@@ -4456,7 +4458,7 @@ const ERROR_CODES = {
   "title": "The chat logs folder can't be read",
   "where": "{card:intel} tab",
   "trigger": "The browser didn't allow reading the chosen folder (Allow not pressed after a restart), took a one-time permission back (Chrome may, while the tab is in the background), or the folder was moved or deleted while watching.",
-  "check": "Press Allow reading (or the power button at the top) and choose Allow on every visit in Chrome's box, so it isn't asked again; or choose the folder again under the gear.",
+  "check": "Press Allow reading (or the power button at the top) and choose Allow on every visit in Chrome's box, so it isn't asked again; or choose the folder again in Intel's settings.",
   "why": "",
   "since": "2026-10-28 (v2026.10.14.96)",
   "doc": "2026-10-28_intel-feed.html"
@@ -30181,7 +30183,7 @@ async function itTick(){
   }catch(e){
     if(e && e.code) it.err = withCode(e.message, e.code);
     else if(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') && it.dir){ it.perm = 'prompt'; it.err = itPermLostText(); itLostSound(); }   // v2026.11.08.2 (025)
-    else if(e && (e.name === 'NotAllowedError' || e.name === 'NotFoundError' || e.name === 'SecurityError')){ it.err = withCode(`The page can't read “${it.dirName}” any more (${e.name === 'NotFoundError' ? 'the folder was moved or deleted' : 'the browser took back its permission'}). Choose the folder again under the gear.`, 'INTEL-02'); itLostSound(); itStop(); }
+    else if(e && (e.name === 'NotAllowedError' || e.name === 'NotFoundError' || e.name === 'SecurityError')){ it.err = withCode(`The page can't read “${it.dirName}” any more (${e.name === 'NotFoundError' ? 'the folder was moved or deleted' : 'the browser took back its permission'}). Choose the folder again in Intel’s settings.`, 'INTEL-02'); itLostSound(); itStop(); }
     else { it.err = withCode(`Intel stopped reading: ${e && e.message || e}`, 'APP-01'); }
   }finally{
     it.busy = false;
@@ -31073,7 +31075,7 @@ async function itStart(move){   // move (v2026.11.08.3, 026): Move Intel to this
     if(p !== 'granted' && it.dir.requestPermission) p = await it.dir.requestPermission({mode: 'read'});
     it.perm = p;   // v2026.11.08.2 (025)
     if(p !== 'granted'){ it.err = withCode(`The browser didn't allow reading “${it.dirName}”. Press the power button again and choose Allow on every visit (or Allow this time).`, 'INTEL-02'); itRender(); return; }
-  }catch(e){ it.err = withCode(`The page can't read “${it.dirName}” (${e.message}). Choose the folder again under the gear.`, 'INTEL-02'); itRender(); return; }
+  }catch(e){ it.err = withCode(`The page can't read “${it.dirName}” (${e.message}). Choose the folder again in Intel’s settings.`, 'INTEL-02'); itRender(); return; }
   // v2026.11.08.3 (build queue 026): one tab runs Intel. The switch asks only for a free lock; Move Intel to this tab takes it over.
   if(!(await itLockTake(!!move))){ it.other = true; it.lockWhy = ''; itLockPost({ask: true}); itRender(true); return; }
   if(it.on){ itLockFree(); return; }   // started meanwhile (a second press)
@@ -31088,7 +31090,7 @@ async function itStart(move){   // move (v2026.11.08.3, 026): Move Intel to this
   const gen = it.gen;   // v2026.11.08.3 (026): stopped meanwhile (moved to another tab, or the switch): nothing more starts
   try{ await itLoadNames(); }catch(e){ if(gen !== it.gen) return; it.err = withCode(e.message, e.code || 'INTEL-03'); itStop(); return; }
   if(gen !== it.gen) return;
-  try{ it.lastScan = Date.now(); await itScan(); }catch(e){ if(gen !== it.gen) return; it.err = withCode(`The page can't read “${it.dirName}” (${e.message}). Choose the folder again under the gear.`, 'INTEL-02'); itStop(); return; }
+  try{ it.lastScan = Date.now(); await itScan(); }catch(e){ if(gen !== it.gen) return; it.err = withCode(`The page can't read “${it.dirName}” (${e.message}). Choose the folder again in Intel’s settings.`, 'INTEL-02'); itStop(); return; }
   if(gen !== it.gen) return;
   itTickerStart();
   chTrkPump();   // 029: the tab running Intel asks whether you're online, on its tick
@@ -32428,7 +32430,7 @@ function itExPlace(f){
   if(kl) at(4, kl, kl.getBoundingClientRect().width + 16, 7); else at(4, null);   // the mockup's place: just past the badge's right end
 }
 function itSwTitle(){   // the power key's hover
-  if(it.on) return `Turn Intel off, for the whole site (${it.set.channels.length ? `watching ${it.set.channels.length} intel channel${it.set.channels.length === 1 ? '' : 's'}, named under the gear` : 'watching no channel yet'})`;
+  if(it.on) return `Turn Intel off, for the whole site (${it.set.channels.length ? `watching ${it.set.channels.length} intel channel${it.set.channels.length === 1 ? '' : 's'}, named in Intel’s settings` : 'watching no channel yet'})`;
   if(it.other || it.lockWhy === 'away') return 'Intel is running in another tab: run it in this tab instead';
   if(!it.dir) return 'Set up Intel: choose the Chatlogs folder (1), then tick an intel channel (2)';
   if(!it.set.channels.length) return 'Set up Intel: tick an intel channel in its settings (2)';
@@ -32454,7 +32456,7 @@ function itLogChatHtml(){ return itReady() ? '' : '<div class="it-sub">In EVE: S
 // the map and Near You's panel in it, for the running card and the card with Intel off
 function itMapTopHtml(){
   return `<div class="it-top${itOnHtml(itNearShown(), 'ny-open')}"><div class="it-mapwrap"><div id="itMapSlot"></div>
-        <div class="it-nearcol" id="itNearCol"><div class="it-h"><h3>${escapeHtml(cardName('itnear'))}</h3><span class="ctx" data-it-nearctx title="${escapeHtml(itMySys() ? `Systems within ${itNearReach()} jumps (under the gear); farther reports are in the ${cardName('itfeed')}` : '')}">${escapeHtml(itNearCtx())}</span></div><div id="itNearList">${itNearListHtml()}</div><div class="it-more" hidden></div></div>
+        <div class="it-nearcol" id="itNearCol"><div class="it-h"><h3>${escapeHtml(cardName('itnear'))}</h3><span class="ctx" data-it-nearctx title="${escapeHtml(itMySys() ? `Systems within ${itNearReach()} jumps (set in Intel’s settings); farther reports are in the ${cardName('itfeed')}` : '')}">${escapeHtml(itNearCtx())}</span></div><div id="itNearList">${itNearListHtml()}</div><div class="it-more" hidden></div></div>
         ${itFeedColHtml()}</div></div>`;
 }
 // ---- 143: the Feed at the map's foot: one line, its newest row; pressed or pulled up, a drawer with the filters and the list (the owner: the wheel zooms the map,
@@ -33031,9 +33033,11 @@ function itMapFnPaint(fb){
 }
 function itMapFnTitles(fb){ const pop = itm.box.classList.contains('pop'); for(const b of fb.querySelectorAll('[data-im-f], .it-map-pb')){ if(b.title){ b.setAttribute('aria-description', b.title); if(!pop) b.removeAttribute('title'); } else if(pop && b.getAttribute('aria-description')) b.title = b.getAttribute('aria-description'); } }
 function itMapFnBind(el){
-  const key = (t) => { const w = t && t.closest && t.closest('.it-map-fb [data-im-f], .it-map-fb .it-map-fw'), b = w && (w.matches('[data-im-f]') ? w : w.querySelector('[data-im-f]')); return b ? b.dataset.imF : ''; };
+  const key = (t) => { if(t && t.closest && t.closest('.it-map-fn')) return itMapFnKey(); const w = t && t.closest && t.closest('.it-map-fb [data-im-f], .it-map-fb .it-map-fw'), b = w && (w.matches('[data-im-f]') ? w : w.querySelector('[data-im-f]')); return b ? b.dataset.imF : ''; };
   const set = (k) => { if((itm.fnH || '') === k) return; itm.fnH = k; if(k) itm.fnP = ''; const fb = el.querySelector('.it-map-fb'); itMapFnPaint(fb); itMapCtlPlace(); };
   el.addEventListener('pointerover', (e) => { if(e.pointerType !== 'touch') set(key(e.target)); }); el.addEventListener('pointerleave', () => set(''));
+  el.addEventListener('mousedown', (e) => { if(e.target.closest('.it-map-fn')) e.preventDefault(); });   // the focus stays, or the line would go before the click
+  el.addEventListener('click', (e) => { if(!e.target.closest('.it-map-fn')) return; const b = [...el.querySelectorAll('.it-map-fb [data-im-f]')].find(x => x.dataset.imF === itMapFnKey()); if(b) b.click(); });   // its name pressed: the filter
   el.addEventListener('focusin', (e) => set(e.target.matches(':focus-visible') ? key(e.target) : itm.fnH || '')); el.addEventListener('focusout', (e) => { if(!key(e.relatedTarget)) set(''); });
 }
 function itMapFbarPaint(changed){
@@ -36246,7 +36250,10 @@ function plStarHtml(i, m){ return `<circle cx="${Number(10 + 200 * i / m)}" cy="
 function plStarRowHtml(m){ let h = ''; for(let i = 0; i < m; i++) h += plStarHtml(i, m); return h; }
 function plStarsHtml(n){ return !n ? '' : `<svg class="pl-r" viewBox="0 0 220 14" aria-hidden="true"><path d="M10 7H210" stroke="var(--pc)" stroke-width="1" opacity=".4"/>${plStarRowHtml(Math.min(10, n))}<path d="M210 1.5l1.7 3.8 3.8 1.7-3.8 1.7-1.7 3.8-1.7-3.8-3.8-1.7 3.8-1.7z" fill="var(--heading)"/><circle class="pl-go" cx="10" cy="7" r="3.2" fill="var(--heading)"/></svg>`; }   // a star a jump, 10 at most; one light runs along once
 function plLineHtml([cls, x]){ return `<div class="d ${escapeHtml(cls)}">${escapeHtml(x)}</div>`; }
-function plHtml(t, sub, n, lines){ return plArcHtml('l') + plArcHtml('r') + `<div class="pl-t">${escapeHtml(t)}</div><div class="pl-s">${escapeHtml(sub)}</div>` + plStarsHtml(Number(n)) + lines.map(plLineHtml).join(''); }
+// 143 (the hand test): a sent note is short: the star line, what needs you (amber) and each line's own short form (l[2]); the full lines open under Details
+function plBriefHtml(l){ return l[0] === 'it-rp-w' ? plLineHtml(l) : (l[2] ? plLineHtml(['d pl-k', l[2]]) : '') + plLineHtml([l[0] + ' pl-x', l[1]]); }
+function plMoreHtml(lines){ return lines.some(l => l[0] !== 'it-rp-w') ? '<button type="button" class="pl-mb" data-it-rp-more aria-expanded="false">Details</button>' : ''; }
+function plHtml(t, sub, n, lines, brief = false){ return plArcHtml('l') + plArcHtml('r') + `<div class="pl-t">${escapeHtml(t)}</div><div class="pl-s">${escapeHtml(sub)}</div>` + plStarsHtml(Number(n)) + lines.map(brief ? plBriefHtml : plLineHtml).join('') + (brief ? plMoreHtml(lines) : ''); }
 function itRpNoteBtnHtml(n){
   if(n.offline) return `<div class="it-rp-nb"><button type="button" class="mys-primary" data-it-rp-force="${escapeHtml(n.mode === 'tv' ? 'tv' : 'eve')}" data-it-rp-i="${Number(n.i)}" data-it-rp-id="${Number(n.id || 0)}">Retry</button></div>`;
   if(n.off) return '<div class="it-rp-nb"><button type="button" class="mys-primary" data-it-rp-on>Turn it on</button></div>';
@@ -36257,7 +36264,7 @@ function itRpNoteHtml(){
   const a = n.offline ? ['You’re logged off in EVE.', `${IT_RP_OFF_NOTE} Log in to the game, then press Send destination to EVE again.`]
     : n.off ? ['Set my destination in EVE is off.', 'Turn it on to send destinations to EVE (your login already has the permission). Then press Send destination to EVE again.']
     : n.ask ? ['Setting your destination needs your EVE login with the Waypoints permission.', `One trip to EVE: it asks for Waypoints${sso.who ? '' : ' and logs you in'}. Then press Send destination to EVE again.`] : null;
-  return (a ? plHtml('Not sent', a[0], 0, [['d', a[1]]]) : plHtml(n.t || (n.warn ? 'Not sent' : 'Destination'), n.head || '', n.n || 0, n.lines || [])) + itRpNoteBtnHtml(n);
+  return (a ? plHtml('Not sent', a[0], 0, [['d', a[1]]]) : plHtml(n.t || (n.warn ? 'Not sent' : 'Destination'), n.head || '', n.n || 0, n.lines || [], !!n.sent)) + itRpNoteBtnHtml(n);
 }
 // a sent one goes by itself after PL_MS (2 s more a line past the second), not while the pointer or the focus is on it; a problem stays until it is closed
 const PL_MS = 7000;
@@ -36268,7 +36275,7 @@ function itRpNotePaint(){
   const N = itRp.note; let el = box.querySelector(':scope > .it-rp-note');
   if(!N){ if(el) el.hidden = true; itRp.noteK = ''; return; }
   if(!el){ el = document.createElement('div'); el.className = 'it-rp-note'; el.setAttribute('role', 'status'); if(itRp.at === 'pg'){ el.classList.add('it-rp-pg'); el.addEventListener('click', itRpClick); } el.addEventListener('animationend', (e) => { if(e.animationName === 'plGo') e.currentTarget.classList.remove('go'); }); for(const ev of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) el.addEventListener(ev, itRpNoteArm); box.appendChild(el); }
-  const warn = !!(N.warn || N.offline || N.off || N.ask); el.classList.toggle('warn', warn); el.classList.remove('bye');
+  const warn = !!(N.warn || N.offline || N.off || N.ask); el.classList.toggle('warn', warn); el.classList.toggle('more', !!N.more); el.classList.remove('bye');
   el.innerHTML = `${itRpNoteHtml()}<button type="button" class="x-close" data-it-rp-nx aria-label="Close" title="Close">×</button>`;
   el.hidden = false;
   if(!itRp.prog){ el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); } else el.classList.remove('go');   // played once; the progress of a send in the same plate, still
@@ -36277,8 +36284,8 @@ function itRpNotePaint(){
 }
 function itRpNoteArm(e){
   const el = e.currentTarget, N = itRp.note; clearTimeout(itRp.noteT); el.classList.remove('bye');
-  if(!N || !N.sent || N.warn || e.type === 'pointerenter' || e.type === 'focusin' || (e.type !== 'pointerleave' && el.matches(':hover')) || (e.type !== 'focusout' && el.contains(document.activeElement)) || el.contains(e.relatedTarget)) return;
-  itRp.noteT = setTimeout(() => { el.classList.remove('go'); el.classList.add('bye'); itRp.noteT = setTimeout(() => { if(itRp.note === N) itRpNote(null); }, 500); }, PL_MS + 2000 * Math.max(0, (N.lines || []).length - 2));
+  if(!N || !N.sent || N.warn || N.more || e.type === 'pointerenter' || e.type === 'focusin' || (e.type !== 'pointerleave' && el.matches(':hover')) || (e.type !== 'focusout' && el.contains(document.activeElement)) || el.contains(e.relatedTarget)) return;
+  itRp.noteT = setTimeout(() => { el.classList.remove('go'); el.classList.add('bye'); itRp.noteT = setTimeout(() => { if(itRp.note === N) itRpNote(null); }, 500); }, PL_MS + 2000 * Math.max(0, (N.lines || []).filter(l => l[2]).length - 2));
 }
 function itRpAtNow(){ const t = whTabNow(); return t === 'wh' ? 'wh' : t === 'intel' ? 'it' : 'pg'; }
 function itRpNote(n){ itRp.note = n; itRpNotePaint(); }
@@ -36289,6 +36296,7 @@ function itRpClick(e){
   if(go){ e.preventDefault(); if(!go.disabled) itRpGo(go.dataset.itRpGo, Number(go.dataset.itRpI || -1), Number(go.dataset.itRpId || 0)); return true; }
   if(to){ e.preventDefault(); if(!to.disabled) itRpToPress(to); return true; }   // 107: Send to
   if(q('[data-it-rp-nx]')){ itRpNote(null); return true; }
+  { const mb = q('[data-it-rp-more]'); if(mb){ const N = itRp.note, el = mb.closest('.it-rp-note'); if(N){ N.more = !N.more; el.classList.toggle('more', N.more); mb.setAttribute('aria-expanded', String(N.more)); mb.textContent = N.more ? 'Less' : 'Details'; if(itRp.at !== 'pg') mapTopPlace(el.parentNode); } return true; } }
   if(fb){ itRpNote(null); itRp.force = true; itRpGo(fb.dataset.itRpForce, Number(fb.dataset.itRpI), Number(fb.dataset.itRpId || 0)); return true; }
   if(q('[data-it-rp-on]')){ itRpSendSave(true); renderSidePanel(); itRpNote({head: 'Set my destination in EVE is on: press Send destination to EVE again.', lines: []}); return true; }
   if(q('[data-it-rp-eve]')){ itRpSendSave(true); itRpNote(null); ssoStart(ssoWant(), 'wp'); return true; }
@@ -36321,8 +36329,8 @@ async function itRpGo(mode, i, id = 0){
   if(mode === 'tv' && !W){ itRpUpdate(); path = itRpPath(i); if(!path) return; itm.via.delete(gid); if(!itm.pinned.has(gid)) itMapPin(gid); }
   if(mode === 'tv' && W){ const t = whIsJ(id) ? gid : id; itm.via.add(t); itm.fit = itInJ(); if(!itm.pinned.has(t)) itMapPin(t); else itMapRefresh(true); }   // S9: the drawn route keeps the real destination; into J-space, the entrance
   const legs = mode !== 'tv' ? [gid] : W ? W.legs : path.slice(1).map(x => g.ids[x]), name = itSysName(gid), w = mode !== 'tv' ? [] : W ? W.legHops.filter(h => h.flag).map(h => `${whName(h.b)} (${h.flag.join(', ')})`) : itRpWarn(path);
-  const old = W ? whOldTxt(W.hops) : '', via = W ? evsVia(W.hops) : [], more = [...(via.length ? [['evs-c', `By EVE-Scout · ${evsAge()}`], ...via.map(t => ['', t])] : []), ...(old ? [['it-rp-w', old]] : []), ...(W && W.holes ? [['d', itInJ() ? `Leave through ${whName(W.start)}, ${whNum(W.holes, 'hole')} away: EVE shows the route once you’re out.` : `Your way goes ${W.into0} here and comes out at ${whName(W.start)}, ${whNum(W.holes, 'hole')} away; until then EVE shows the way by gates.`]] : []),
-    ...(W && gid !== id ? [['d', `${whName(gid)} is your way ${W.into}, toward ${whName(id)}.${whIsJ(id) ? '' : ' Send it again once you’re in, for the rest.'}`]] : [])];   // S6, S10
+  const old = W ? whOldTxt(W.hops) : '', via = W ? evsVia(W.hops) : [], more = [...(via.length ? [['evs-c', `By EVE-Scout · ${evsAge()}`, `${whNum(via.length, 'EVE-Scout hole')} on the way`], ...via.map(t => ['', t])] : []), ...(old ? [['it-rp-w', old]] : []), ...(W && W.holes ? [itInJ() ? ['d', `Leave through ${whName(W.start)}, ${whNum(W.holes, 'hole')} away: EVE shows the route once you’re out.`, `Leave through ${whName(W.start)}, ${whNum(W.holes, 'hole')} away`] : ['d', `Your way goes ${W.into0} here and comes out at ${whName(W.start)}, ${whNum(W.holes, 'hole')} away; until then EVE shows the way by gates.`, `Through the wormhole here, out at ${whName(W.start)}`]] : []),
+    ...(W && gid !== id ? [['d', `${whName(gid)} is your way ${W.into}, toward ${whName(id)}.${whIsJ(id) ? '' : ' Send it again once you’re in, for the rest.'}`, `On the way to ${whName(id)}`]] : [])];   // S6, S10
   if(mode === 'tv' && it.on && itInJ()) more.push(['d', 'New kills aren’t read in a wormhole, so a new camp may not be avoided.']);   // 113 (E5)
   const who = ids.filter(id => !stopOf(id)), many = ids.length > 1;
   let done = 0, err = null, n = 0;
@@ -36358,8 +36366,8 @@ async function itRpGo(mode, i, id = 0){
     const lines = mode === 'eve' ? [...more, ['d', "EVE plans the route with your game's autopilot settings."]]
       : [...more, ...(w.length ? [['it-rp-w', itRpWarnText(w)]] : []), ['d', 'Every system is a waypoint: with Disable Autopilot at Each Waypoint on, the autopilot stops at each.'], ['d', IT_RP_GAME_AVOID]];
     const nj = mode !== 'tv' ? 0 : W ? W.legHops.filter(h => h.kind === 'bridge').length : itRpJbOn() ? itRpJbSteps(path).length : 0;   // 057 (D6): the game routes between two waypoints a bridge apart itself
-    if(nj) lines.push(['d', `Your route takes ${nj} jump bridge${nj === 1 ? '' : 's'}: EVE uses them only with Include Jump Bridges in Route on (EVE's route settings).`]);
-    if(onl !== true) lines.push(['d', IT_RP_OFF_NOTE]);   // not known to be in the game (or sent anyway): EVE says OK either way
+    if(nj) lines.push(['d', `Your route takes ${nj} jump bridge${nj === 1 ? '' : 's'}: EVE uses them only with Include Jump Bridges in Route on (EVE's route settings).`, `Takes ${nj} jump bridge${nj === 1 ? '' : 's'}: needs Include Jump Bridges in Route`]);
+    if(onl !== true) lines.push(['d', IT_RP_OFF_NOTE, "It counts only while you're in the game"]);   // not known to be in the game (or sent anyway): EVE says OK either way
     itRpNote({t: mode === 'eve' ? 'Destination set' : 'Route sent', sent: true, n: mode === 'eve' ? (W || itMapYou() < 0 ? 1 : Math.max(1, itm.D ? itm.D[i] : 1)) : legs.length, head: mode === 'eve' ? `${name}${whose}` : `${name}${whose}, ${legs.length} jump${legs.length === 1 ? '' : 's'}`, lines, warn: w.length > 0 || !!old});
     return;
   }
@@ -36793,7 +36801,7 @@ function evsTipHtml(id){   // Intel's hover on a system their list names
   return `<br><span class="evs-c">${escapeHtml(t)}</span> <span class="d">${escapeHtml(`${L.length > 1 ? '' : `${evsSizeTxt(h)}, ${evsLeftTxt(h)}${evsFits(h) ? '' : ', too small for your ship'} · `}EVE-Scout, ${evsAge()}`)}</span>`;
 }
 function evsShipHtml(){ return `<label class="evs-ship">Your ship <select data-evs="ship" aria-label="Your ship: routes skip EVE-Scout’s holes it doesn’t fit">${whOptsHtml(EVS_SHIPS.map((t, k) => [k, t]), evs.ship)}</select></label>`; }
-function evsSwHtml(){ return `<label class="mys-use" title="Routes on both maps may go through EVE-Scout’s Thera and Turnur holes. Off: only gates, your bridges and your own map."><input type="checkbox" class="mys-sw" role="switch" data-evs="on"${itOnHtml(evs.on, 'checked')}> EVE-Scout’s holes</label>`; }
+function evsSwHtml(){ return `<label class="mys-use" title="Routes on both maps may go through EVE-Scout’s Thera and Turnur holes. Off: only gates, your bridges and your own map."><input type="checkbox" class="mys-sw" role="switch" data-evs="on"${itOnHtml(evs.on, 'checked')}> Use EVE-Scout holes in route mapping</label>`; }
 function evsRowHtml(){ return `<div class="wh-rt-top evs-row">${evsSwHtml()}${evsRowMoreHtml()}</div>`; }   // the Routes panel's
 function evsRowMoreHtml(){ return evs.on ? `${evsShipHtml()}<span class="wh-note">${escapeHtml(evs.err ? `${evsTrouble()} ${evs.at ? evsAtTxt() : ''}`.trim() : evsAge())}</span>` : ''; }
 function evsBoxHtml(){ return `<div class="it-rp-avk">wormholes</div><label><input type="checkbox" data-evs="on"${itOnHtml(evs.on, 'checked')}> EVE-Scout’s Thera and Turnur holes</label>${evsShipHtml()}<div class="c" data-evs-t>${escapeHtml(evsBoxTxt())}</div>`; }   // Intel settings → Routes
@@ -39793,7 +39801,7 @@ function whRtFind(from){
   const key = JSON.stringify([!!st.sys[from], pref, pen, st.links.map(l => [l.a, l.b, whLifeNow(l.life, l.lt), l.mass, l.size, whEnd(l, l.a), whEnd(l, l.b)]), whLifeKey(st.links), evsRtKey(st), evs.at, [...flags].map(([i, w]) => i + ':' + w.join('+')), jo ? Z.used : 0]);
   const was = R.finds.get(from); if(was && was.key === key) return was;
   const G = whRtGraph(); if(!G) return {err: 'The map isn’t ready yet.'};
-  const src = G.idx(from); if(src === undefined) return {err: `${whName(from)} isn’t on ${evs.front ? evsBaseName() : 'the wormhole map you have open'}.${!evs.on && evsLive().some(h => h.h === from || h.f === from) ? ' Turn on EVE-Scout’s holes to route through theirs.' : ''}`};
+  const src = G.idx(from); if(src === undefined) return {err: `${whName(from)} isn’t on ${evs.front ? evsBaseName() : 'the wormhole map you have open'}.${!evs.on && evsLive().some(h => h.h === from || h.f === from) ? ' Turn on “Use EVE-Scout holes in route mapping” to route through theirs.' : ''}`};
   const p = Math.exp(0.15 * pen), nb = whRtNb(G, jo);
   const Q = itRpSearch(G.N, src, nb, (y) => y < G.n ? itRpCost(G.T, y, pref, p) : pref === 'Shorter' ? 1 : 2 * p, (x) => x < G.n && flags.has(x));   // R2: J-space as nullsec
   const kindOf = (x, y) => x < G.n && y < G.n && G.T.adj[x].includes(y) ? 'gate' : jo && x < G.n && (jo.get(x) || []).includes(y) ? 'bridge' : 'hole';

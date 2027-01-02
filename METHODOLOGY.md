@@ -805,7 +805,7 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
 - **EVE-Scout's holes** (v2026.12.31.2, build queue 138): EVE-Scout's volunteers publish the wormholes out of Thera and Turnur. The page reads that list
   straight from them, only when you use it or a system is added to your map or entered, and at most once in 5 minutes; the request carries nothing about you. The list can itself run 15 minutes behind,
   so "3 min ago" is when the page asked. An entry missing a field the page needs, or naming a system it doesn't know, is left out.
-  With EVE-Scout's holes on (Routes, Intel settings → Routes, or their map's panel; off at first), routes on both maps search gates, the bridges you can use,
+  With "Use EVE-Scout holes in route mapping" on (Routes, Intel settings → Routes, or their map's panel; off at first), routes on both maps search gates, the bridges you can use,
   your chain and these holes together. A hole your ship doesn't fit is skipped (small: frigates and destroyers; medium: up to battlecruisers; large: up to
   battleships; extra large: freighters; capital; a size not known counts as small), and so is one with under an hour left, since their times can run an hour
   long. The same connection on your own map wins. Mass isn't in the list. Jump counts, alerts and Near You don't use them, and they never count as a

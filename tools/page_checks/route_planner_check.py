@@ -269,7 +269,7 @@ def cases(b, html, phone=True):
     if len(WREQ) != 1 or WREQ[0]['m'] != 'POST' or WREQ[0]['q'] != {'add_to_beginning': 'false', 'clear_other_waypoints': 'true', 'destination_id': str(d['id'])}:
         out.append(f"EVE's route: one POST clearing the others: {[(w['m'], w['q']) for w in WREQ]}")
     elif WREQ[0]['h'].get('authorization') != 'Bearer madeUpAccessToken' or WREQ[0]['h'].get('x-compatibility-date') != COMPAT: out.append('the waypoint request should carry the token and X-Compatibility-Date')
-    if not pg.inner_text('.it-rp-note').lower().startswith('destination set') or 'autopilot settings' not in pg.inner_text('.it-rp-note'): out.append(f"EVE's route: the note {pg.inner_text('.it-rp-note')!r}")
+    if not pg.inner_text('.it-rp-note').lower().startswith('destination set') or 'autopilot settings' not in pg.text_content('.it-rp-note'): out.append(f"EVE's route: the note {pg.inner_text('.it-rp-note')!r}")
     # the owner's hand test: logged off in the game ESI still answers 204 and the game drops the destination
     if "while you're in the game" not in pg.inner_text('.it-rp-note'): out.append(f"online not known: the note should say to send it while in the game: {pg.inner_text('.it-rp-note')!r}")
     pg.evaluate("() => { window.__onShown = ssoOnShown; window.__onl = false; ssoOnShown = () => window.__onl; }")
@@ -295,7 +295,7 @@ def cases(b, html, phone=True):
     if 'Still setting this destination' not in busy: out.append(f'a press while sending should be refused, the line kept: {busy!r}')
     nt = ' '.join(pg.inner_text('.it-rp-note').lower().split())
     if not nt.startswith(f'route sent {nm.lower()}') or f'{len(path)} jump' not in nt: out.append(f"Threat Vector's route: the note {pg.inner_text('.it-rp-note')!r}")
-    if "can't read your game's avoidance list" not in pg.inner_text('.it-rp-note'): out.append(f"Threat Vector's route: the note should say it can't read the game's avoidance list (the hand test): {pg.inner_text('.it-rp-note')!r}")
+    if "can't read your game's avoidance list" not in pg.text_content('.it-rp-note'): out.append(f"Threat Vector's route: the note should say it can't read the game's avoidance list (the hand test): {pg.inner_text('.it-rp-note')!r}")
     # a failure stops the rest; 403 and 401
     if len(path) >= 3:
         wreset(fail_at=2, fail=500); go('tv', d['i']); pg.wait_for_function("!itRp.busy", timeout=15000)
