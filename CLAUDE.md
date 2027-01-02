@@ -691,7 +691,7 @@ stub DOM (LESSON #36). Check: `tools/page_checks/my_ship_check.py`.
   bigger (1.6 px zoomed out, a quarter zoomed in), the rest `IT_MAP_DIM`, no distance fade on dots (Q5, Q6); only the colour colours a dot (Q3:
   Kills and Wormholes don't); soft colour (`itMapMix`: 45% toward the background zoomed out, a 38% tinted disc zoomed in), a match in full
   (`itMapColRaw`); hostile and neutral rings, the alert glow (half size zoomed out) and your pin never fade (Q7). The legend's second line
-  (`itMapOnlyHtml`: "Only N match · …", the count first); the match chip (`button.it-map-mt`, `itMapMtPaint` / `itMapMtNext`, rule A) steps
+  (`itMapOnlyHtml`: "Only N match · …", the count first); the match chip (`button.it-map-mt`, `itMapMtPaint` / `itMapMtGo`, rule A) steps
   nearest first in the part no panel covers. Security everywhere on the map from one function, `itMapSecT` (tenths; LESSON #170; `tools/check_sec_shown.py`):
   since build queue 063 (roadmap/security-shown-plan.md) the table's own tenth, `INTEL_MAP.secT`, which `tools/jump_table_update.py` works out from
   CCP's unrounded value (nearest tenth, above 0.0 and below 0.05 shows 0.1; a halfway value from `SEC_CHECKED_IN_GAME`, else the nearest and named

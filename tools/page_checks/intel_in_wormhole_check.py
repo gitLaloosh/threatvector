@@ -131,7 +131,7 @@ MUTANTS = [
     ('a saved Distance empties the Feed', "  if(f.dist && !itInJ()) L", "  if(f.dist) L", ('main',)),
     ('Distance still pressable', "${itOnHtml(jw && k !== 'types', 'disabled')}", "", ('main',)),
     ('the lamp says Clear', "  if(itInJ()) return 'jsp';", "", ('main',)),
-    ('no line', "  if(itInJ() && it.on) return {c: ''", "  if(false) return {c: ''", ('main',)),
+    ('no line', "  if(itInJ() && it.on && !it.err) return {c: ''", "  if(false) return {c: ''", ('main',)),
     ('the feed called down', "!it.on || !it.kf || itInJ() || (it.kf.blk", "!it.on || !it.kf || (it.kf.blk", ('main',)),
     ('Location off', "my || (itInJ() && it.me && it.me.sys) ? `${whName(my || whS.last)}", "my ? `${whName(my)}", ('main',)),
     ('no EXIT', "for(const [i, old] of exits) put(", "for(const [i, old] of []) put(", ('main',)),

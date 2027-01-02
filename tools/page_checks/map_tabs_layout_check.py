@@ -80,10 +80,12 @@ def s_header(b, html):
     DOT = "(s) => { document.getElementById('tabBtnIntel').dataset.s = s; document.getElementById('tabBtnWh').dataset.s = s; }"
     for w in range(1900, 1000, -60):
         pg.set_viewport_size({'width': w, 'height': 800}); pg.evaluate(DOT, ''); pg.wait_for_timeout(120); pg.evaluate(DOT, 'in'); pg.wait_for_timeout(120); a = pg.evaluate(ROW)
-        pg.evaluate("heroRefreshStatus('Cleared — next analysis will re-fetch from ESI.')"); pg.wait_for_timeout(120); z = pg.evaluate(ROW); pg.evaluate("() => { const e = document.getElementById('cacheStatus'); e.hidden = true; e.textContent = ''; document.querySelector('.build-tag').hidden = false; }")
+        pg.evaluate("heroRefreshStatus('Words longer than the page now says, to be measured.')"); pg.wait_for_timeout(120); z = pg.evaluate(ROW); pg.evaluate("() => { const e = document.getElementById('cacheStatus'); e.hidden = true; e.textContent = ''; document.querySelector('.build-tag').hidden = false; }")
         if not a['ok'] or not z['ok'] or z['sw'] > 0: out.append(f'{w} px: the tabs\' dots {a["ok"]}, Refresh\'s words {z["ok"]} ({z["cls"]}, {z["sw"]})')
-    pg.set_viewport_size({'width': 700, 'height': 800}); pg.evaluate("switchTab('fit')"); pg.wait_for_timeout(200); pg.click('.bg-gauge'); pg.wait_for_timeout(150); B = box(pg, '#bgPop')
-    if not B or B[0] < 0 or B[2] > 700 or B[1] < 0: out.append(f'700 px: the lookup budgets open inside the window {B}')
+    pg.evaluate("() => { switchTab('fit'); it.on = true; bgPaintNow(); }")
+    for w in (620, 700, 765, 800, 840, 865, 950):
+        pg.set_viewport_size({'width': w, 'height': 800}); pg.wait_for_timeout(200); pg.click('.bg-gauge'); pg.wait_for_timeout(150); B = box(pg, '#bgPop'); pg.keyboard.press('Escape')
+        if not B or B[0] < 0 or B[2] > w or B[1] < 0: out.append(f'{w} px: the lookup budgets open inside the window {B}')
     ctx.close(); return out, errs
 
 LAMP = "(q) => { const e = document.querySelector(q), c = getComputedStyle(e), g = getComputedStyle(e.querySelector('svg')); return [c.backgroundImage, c.boxShadow, c.color, c.height, c.width, g.filter]; }"
@@ -272,8 +274,8 @@ def s_phone(b, html):
     for i in range(1, 6): t('touchMove', [(x - 20 - 8 * i, y), (x + 20 + 8 * i, y)])
     t('touchEnd', []); pg.wait_for_timeout(150); w = pg.evaluate(V)
     if not w[2] > v[2] * 1.5: out.append(f'two fingers zoom it {v} -> {w}')
-    sm = pg.evaluate("() => [...document.querySelectorAll('#intelPanel .it-map-rail button, #intelPanel .it-head .it-gear, #intelPanel .it-head summary, .it-map-zoom button, .it-lgb, .it-lab button, .it-tk')].filter(e => e.checkVisibility() && e.offsetWidth).map(e => [e.className || e.title, e.offsetWidth, e.offsetHeight]).filter(r => Math.min(r[1], r[2]) < 42)")
-    if sm: out.append(f'controls under 42 px {sm}')
+    sm = pg.evaluate("() => [...document.querySelectorAll('#intelPanel .it-map-rail button, #intelPanel .it-head .it-gear, #intelPanel .it-head summary, .it-map-zoom button, .it-lgb, .it-lab button, .it-tk, .site-foot .hero-refresh')].filter(e => e.checkVisibility() && e.offsetWidth).map(e => [e.className || e.title, e.offsetWidth, e.offsetHeight]).filter(r => Math.min(r[1], r[2]) < 44)")
+    if sm: out.append(f'controls under 44 px {sm}')
     pg.tap('.it-map-fcur'); pg.wait_for_timeout(150); pg.tap('[data-im-f="wh"]'); pg.wait_for_timeout(300)
     if pg.evaluate('itMapFbShown()') or not pg.evaluate("itMapSt().only.wh"): out.append('a phone: a filter pressed is on and the column shuts')
     ctx.close(); return out, errs
@@ -291,6 +293,8 @@ MUTANTS = [
     ('the legend always shown', "open = !l.classList.contains('on')", "open = true", 'feed'),
     ('a note shown under the pointer goes', "type: 'shown'", "type: 'pointerleave'", 'note'),
     ('the suggestions under the buttons', ".it-rp-search{position:absolute; left:8px; top:8px; z-index:7;", ".it-rp-search{position:absolute; left:8px; top:8px; z-index:4;", 'filters'),
+    ('no word of the lines left out', "(L.length > IT_BAR_MAX ?", "(false ?", 'states'),
+    ('the closed browser line comes back', "localStorage.setItem(IT_NOFS_KEY, '1')", "localStorage.getItem(IT_NOFS_KEY)", 'key'),
     ('the maps ignore the footer', "- 12 - (f ? f.getBoundingClientRect().height : 0)))", "- 12))", 'states'),
     ('the bar holds every line', "const IT_BAR_MAX = 3;", "const IT_BAR_MAX = 9;", 'states'),
     ('an error shows no bar', "  if(!it.err) return '';\n  return itBarHtml(", "  return '';\n  return itBarHtml(", 'states'),
