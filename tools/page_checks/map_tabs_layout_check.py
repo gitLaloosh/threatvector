@@ -218,11 +218,12 @@ def s_feed(b, html):
     hit = lambda a, c: bool(a and c and a[0] < c[2] - 1 and c[0] < a[2] - 1 and a[1] < c[3] - 1 and c[1] < a[3] - 1)
     for w in (1920, 1300, 1000):
         ctx, pg = start(b, html, w, 911, errs); pg.click('#intelPanel [data-it-lg]')
-        for a in (None, '[data-it-ny]', '.it-map-fcur', '.it-tk', '.it-map-fcur'):
+        for a in (None, '[data-it-ny]', '.it-map-fcur', '[data-it-whl]', '.it-tk', '.it-map-fcur'):
+            if a == '[data-it-whl]': pg.hover('[data-im-f="wh"]')
             if a: pg.click(a); pg.wait_for_timeout(150)
             T = pg.evaluate("() => { const l = document.querySelector('#intelPanel .it-map-leg'), H = [...l.querySelectorAll('h4')]; return [H.map(h => h.textContent).join(), H.every(h => parseFloat(getComputedStyle(h).marginTop) === 0), [...l.querySelectorAll('.wh-lk > span:first-child')].every(s => s.firstElementChild ? s.firstElementChild.getBoundingClientRect().width > 3 : s.textContent === '✕'), l.scrollWidth - l.clientWidth]; }")
             if T[:3] != ['Systems,Reports,Lines', True, True] or T[3] > 1: out.append(f'{w} px: Intel\'s legend, a drawn sample in each row under its headings {T}')
-            L = box(pg, '#intelPanel .it-map-leg'); bad = [s for s in ('#itNearCol', '.it-map-fbtns', '.it-feedcol', '#intelPanel .it-lgb') if pg.is_visible(s) and hit(L, box(pg, s))]
+            L = box(pg, '#intelPanel .it-map-leg'); bad = [s for s in ('#itNearCol', '.it-map-fbtns', '.it-feedcol', '.it-whp', '#intelPanel .it-lgb') if pg.is_visible(s) and hit(L, box(pg, s))]
             if not L or bad: out.append(f'{w} px, Intel, after {a}: the legend over {bad} {L}')
         # ... and the Wormholes legend shows the map's own drawings, each in its colour, whole on the screen or scrolled
         pg.evaluate("() => { switchTab('wh'); whAddSys(31000005); whAddSys(30000142); whPaint(true); }"); pg.wait_for_timeout(200); pg.click('#whPanel [data-it-lg]')
@@ -241,6 +242,13 @@ def s_feed(b, html):
             pg.click('.wh-smenu [data-wh-m="show"]'); pg.wait_for_timeout(250); q = pg.evaluate("[TL.front, itm.ping === itGraphGet().at.get(30000142), document.querySelector('.it-map-ping').hidden]")
             if q != ['intel', True, False]: out.append(f'{w} px: Show on the Intel map: there, marked {q}')
         ctx.close()
+    # a phone: no room beside Near You, so the legend lies over it, all of it to be read; a pick's buttons stay while its tooltip is open
+    ctx, pg = start(b, html, 390, 780, errs); pg.evaluate("() => { it.set.feedOpen = false; itNearToggle(true); }"); pg.wait_for_timeout(200); pg.click('#intelPanel [data-it-lg]'); pg.wait_for_timeout(100)
+    q = pg.evaluate("() => { const l = document.querySelector('#intelPanel .it-map-leg'), r = l.getBoundingClientRect(); return [[.1, .5, .9].map(f => l.contains(document.elementFromPoint(r.left + r.width * f, r.top + r.height / 2))), r.width > 300]; }")
+    if q != [[True] * 3, True]: out.append(f'390 px: the legend over Near You {q}')
+    pg.click('#intelPanel [data-it-lg]'); n = pg.evaluate("() => { itNearToggle(false); const g = itGraphGet(), T = itMapTable(), i = T.adj[itm.home][0], k = () => itm.tip.querySelectorAll('[data-it-rp-go]').length; itRpPick(g.ids[i]); const a = k(); itMapPing(-1); itMapTip(...itm.tipAt); const z = k(); itMapTip(-1); itMapTip(i, 50, 50); return [a, z, k()]; }")
+    if not (n[0] and n[1] == n[0] and n[2] == 0): out.append(f'390 px: a picked system\'s send buttons stay while its tooltip is open, whatever the mark does {n}')
+    ctx.close()
     # Paths to you: its own zoom buttons and the top line clear of the gear, the info button and the label; a phone shows only Fit
     for w in (1280, 390):
         ctx, pg = start(b, html, w, 800, errs); pg.evaluate("itMapFilterSet('paths')"); pg.wait_for_timeout(300); Z = [box(pg, f'[data-pt-z="{k}"]') for k in ('in', 'out', 'fit')]
@@ -272,6 +280,22 @@ def s_filters(b, html):
     if f['t']: out.append(f'then it goes {f}')
     pg.focus('[data-im-f="sec"]'); pg.keyboard.press('Tab'); pg.keyboard.press('Shift+Tab'); pg.wait_for_timeout(450); f = pg.evaluate(FN)
     if not f['t'].startswith('Security'): out.append(f'by keyboard {f}')
+    # the left-hand buttons on both maps: a line beside the one pointed at or reached by keys, no second tooltip, none once its panel is open
+    RL = "() => { const e = document.querySelector('.rl-n'), r = e && !e.hidden && e.getBoundingClientRect(); return r ? [e.innerText, r.left, (r.top + r.bottom) / 2] : null; }"; pg.evaluate("itMapFbarOpen(false)")
+    for tab, L in (('intel', (('#intelPanel [data-fv-btn]', 'Favorites '), ('.it-map-fcur', 'Filters '), ('[data-it-ny]', 'Near You '), ('#intelPanel .it-lgb', 'Legend '))), ('wh', (('#whPanel [data-fv-btn]', 'Favorites '), ('[data-wh-rp="sum"]', 'System '), ('[data-wh-rp="rt"]', 'Routes ')))):
+        pg.evaluate("(t) => { switchTab(t); if(t === 'wh'){ whAddSys(30000142); whPaint(true); } }", tab); pg.wait_for_timeout(200)
+        for q, nm in ((('.it-map-zoom [data-im-z="in"]', 'Zoom in '), ('#intelPanel .it-head .it-gear', 'Intel settings'), ('#intelPanel .it-head summary.info-btn', 'How ')) if tab == 'intel' else (('[data-wh-z="sel"]', 'Select a group '), ('.wh-ctl [data-wh-pop="mass"]', 'Mass work out'), ('.wh-gear', 'Wormholes settings'))):   # the top row's: under the button, inside the map
+            pg.hover(q); pg.wait_for_timeout(60); r, B, M = pg.evaluate("() => { const e = document.querySelector('.rl-n'), r = e && !e.hidden && e.getBoundingClientRect(); return r ? [e.innerText, r.left, r.top, r.right] : null; }"), box(pg, q), box(pg, '#intelPanel .it-map-box' if tab == 'intel' else '.wh-box')
+            if not r or not r[0].startswith(nm) or not (B[3] < r[2] < B[3] + 14) or r[1] < M[0] or r[3] > M[2] or pg.get_attribute(q, 'title'): out.append(f'{tab}: pointing at {q}: {r} {B}')
+            pg.mouse.move(1000, 450); pg.wait_for_timeout(60)
+        for q, nm in L:
+            pg.hover(q); pg.wait_for_timeout(60); r, B = pg.evaluate(RL), box(pg, q); t = pg.get_attribute(q, 'title')
+            if not r or not r[0].startswith(nm) or r[1] < B[2] or abs(r[2] - (B[1] + B[3]) / 2) > 2 or t: out.append(f'{tab}: pointing at {q}: {r} {B} {t!r}')
+            pg.mouse.move(1000, 450); pg.wait_for_timeout(60)
+            if pg.evaluate(RL) or not pg.get_attribute(q, 'title'): out.append(f'{tab}: {q}: gone once the pointer leaves, its title back')
+    pg.hover('[data-wh-rp="rt"]'); pg.click('[data-wh-rp="rt"]'); pg.mouse.move(1000, 450); pg.hover('[data-wh-rp="rt"]'); pg.wait_for_timeout(60)
+    if pg.evaluate(RL): out.append('none on a button whose panel is open')
+    pg.click('[data-wh-rp="rt"]'); pg.evaluate("() => { switchTab('intel'); itMapFbarOpen(true); }"); pg.mouse.move(1000, 450)
     b0 = pg.evaluate("() => { const b = document.querySelector('.it-map-fcur'); return [b.getAttribute('aria-pressed'), (b.querySelector('.it-map-fbd') || {}).textContent, b.title]; }")
     if b0[0] != 'true' or b0[1] != '1' or '1 Only filter on' not in b0[2]: out.append(f'the Filters button: pressed, how many Only filters are on {b0}')
     # the search box's suggestions lie over the left column's buttons, not under them
@@ -298,7 +322,7 @@ def s_filters(b, html):
         else: pg.mouse.click(*pg.evaluate(XY, t[how == 'other']))
         pg.wait_for_timeout(80); res.append(pg.evaluate(PG)[0])
     if res != [True, False, False]: out.append(f'the mark stays on its own system\'s press and goes with another\'s or the crosshair {res}')
-    pg.evaluate("() => { itm.pinned.clear(); const T = setTimeout; window.setTimeout = (f, ms, ...a) => T(f, ms === IT_MAP_PING_MS ? 300 : ms, ...a); }"); pg.click('[data-it-mts="1"]'); pg.wait_for_timeout(700); g4 = pg.evaluate(PG)
+    pg.evaluate("() => { itm.pinned.clear(); itMapClrPaint(); const T = setTimeout; window.setTimeout = (f, ms, ...a) => T(f, ms === IT_MAP_PING_MS ? 300 : ms, ...a); }"); pg.click('[data-it-mts="1"]'); pg.wait_for_timeout(700); g4 = pg.evaluate(PG)
     if g4[0] or pg.evaluate('IT_MAP_PING_MS') != 30000: out.append(f'the mark goes after 30 s {g4}')
     while pg.evaluate('itm.mtStep') != n - 2: pg.click('[data-it-mts="1"]')
     s1 = pg.evaluate(mt); p = pg.evaluate("() => { const i = itm.mt.list[itm.mtStep], v = itm.view; return [v.tx + itm.P[2 * i] * v.k, itMapFreeX()]; }")
@@ -379,6 +403,7 @@ MUTANTS = [
     ('the system picked not marked', "v = itm.view; itMapPing(i); v.tx", "v = itm.view; v.tx", 'filters'),
     ('Show on the Intel map does nothing', "if(k === 'show'){ whMenuClose(false); sysShow(Number(n)); return; }", "if(k === 'show'){ whMenuClose(false); return; }", 'feed'),
     ('the mark left when another system is pressed', "itm.ping >= 0 && itm.ping !== i", "false", 'filters'),
+    ('no line beside the left-hand buttons', "const b = at(e); if(b) rlShow(b); else if(rl.b) rlHide(); });", "const b = null; if(b) rlShow(b); });", 'filters'),
     ('the dots never measured', "'#heroTools', '#tabBtnIntel', '#tabBtnWh'", "'#heroTools'", 'header'),
     ('no turns where there is no room', "tt = W - (ph ? 60 : 372) - 8 < 480", "tt = false", 'feed'),
     ('the legend always shown', "open = !l.classList.contains('on')", "open = true", 'feed'),

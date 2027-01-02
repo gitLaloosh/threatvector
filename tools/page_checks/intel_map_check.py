@@ -12,8 +12,8 @@ alert range, can't be greater than feed range") and one stepper for all four ran
   * the map holds exactly the systems within its reach by gate jumps (the Feed's 10), counted here independently;
   * made-up reports: a solo hostile, a small gang, a fleet, a neutral pair, a clear system: each one's ring in its standing's
     colour and its gang's size (pixels read off the canvas), the clear one without a ring;
-  * a Near You row hovered: its system's route drawn (shortest by gates, as long as its jumps); pressed: kept, "Route shown" on its
-    rows in Near You and the Feed; pressed again: gone; "Hide all routes";
+  * a Near You row hovered: its system ringed, no route; pressed: centered and marked, no route (143, the owner); a route kept: "Route shown" on its
+    rows in Near You and the Feed; "Hide all routes";
   * a system hovered on the map: the tooltip (name, jumps, route) and its rows lit; pressed: kept; a drag moves the map and keeps
     nothing; the wheel zooms it and the page doesn't scroll; a system's name in a row filters the Feed and keeps no route;
   * drawn only on a change: nothing for 12 s with nothing new; a new report: drawn; the Pilot tab in front: not drawn, back: drawn;
@@ -93,15 +93,19 @@ _tail = r'''
     # ---- a Near You row: hover, press ----
     pg.mouse.move(5, 5); tick(pg, 200); d0 = pg.evaluate('() => itm.draws')
     pg.hover('#itNearList .it-nb[data-it-sys="%d"] .age' % SYSID[SB]); tick(pg, 200)
-    hv = pg.evaluate("() => [itm.rowHover >= 0 ? itSysName(itGraphGet().ids[itm.rowHover]) : '', itm.draws, itMapRoute(itm.rowHover).length]")
-    check(hv[0] == SB and hv[1] > d0 and hv[2] == D0[SYSID[SB]], f'a Near You row hovered: its system\'s route drawn, as long as its jumps ({D0[SYSID[SB]]}) {hv}')
+    rt = "() => { const o = itMapRoute; let n = 0; itMapRoute = (...a) => { n++; return o(...a); }; itMapDraw(); itMapRoute = o; return n; }"   # routes drawn in one draw
+    hv = pg.evaluate("() => [itm.rowHover >= 0 ? itSysName(itGraphGet().ids[itm.rowHover]) : '', itm.draws, itMapRoute(itm.rowHover).length]"); nr = pg.evaluate(rt)
+    check(hv[0] == SB and hv[1] > d0 and hv[2] == D0[SYSID[SB]] and nr == 0, f'a Near You row hovered: its system ringed, no route drawn {hv} {nr}')
     pg.click('#itNearList .it-nb[data-it-sys="%d"] .age' % SYSID[SB]); tick(pg, 300)
+    pk = pg.evaluate("(id) => { const i = itGraphGet().at.get(id); return [itm.ping === i, itm.pinned.size, Math.abs(itm.Q[2 * i] - itMapFreeX()) < 2, itm.tip.hidden]; }", SYSID[SB]); nr = pg.evaluate(rt)
+    check(pk == [True, 0, True, True] and nr == 0, f'pressed: centered and marked, no route {pk} {nr}')
+    pg.evaluate('(id) => itMapPin(id)', SYSID[SB]); tick(pg, 300)
     pn = pg.evaluate("""(id) => [[...itm.pinned], [...document.querySelectorAll('#itNearList .it-nb')].filter(r => r.querySelector('.it-map-rtag')).map(r => Number(r.dataset.itSys)),
       [...document.querySelectorAll('#itFeedList .it-fd')].filter(r => r.querySelector('.it-map-rtag')).map(r => r.querySelector('[data-it-fsys]').dataset.itFsys), !document.querySelector('.it-map-clr').hidden]""", SYSID[SB])
-    check(pn[0] == [SYSID[SB]] and pn[1] == [SYSID[SB]] and pn[2] and set(pn[2]) == {SB} and pn[3], f'pressed: the route kept, "Route shown" on its rows in Near You and the Feed, "Hide all routes" shown {pn}')
-    pg.click('#itNearList .it-nb[data-it-sys="%d"] .age' % SYSID[SB]); tick(pg, 300)
+    check(pn[0] == [SYSID[SB]] and pn[1] == [SYSID[SB]] and pn[2] and set(pn[2]) == {SB} and pn[3], f'a route kept: "Route shown" on its rows in Near You and the Feed, "Hide all routes" shown {pn}')
+    pg.evaluate('(id) => itMapPin(id)', SYSID[SB]); tick(pg, 300)
     pn2 = pg.evaluate("() => [itm.pinned.size, document.querySelectorAll('.it-map-rtag').length]")
-    check(pn2 == [0, 0], f'pressed again: gone {pn2}')
+    check(pn2 == [0, 0], f'and let go: gone {pn2}')
     # ---- the map itself: hover, press, drag, wheel ----
     POS = "(name) => { const i = itGraphGet().at.get(it.names.byLower.get(name.toLowerCase())), r = itm.cv.getBoundingClientRect(); return [r.left + itm.Q[2 * i], r.top + itm.Q[2 * i + 1]]; }"
     x, y = pg.evaluate(POS, SC); pg.mouse.move(x, y); tick(pg, 200)

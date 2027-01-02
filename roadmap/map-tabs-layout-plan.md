@@ -79,6 +79,15 @@ Measured on the rebuilt mockup, on main 731643c. The final mockup shows all of i
 
 **Not here:** Intel running on kills alone is `camps-and-chain-kills-plan.md`'s.
 
+## 4b. Decided in the hand test (2027-01-01; newest, wins over the above)
+- The Feed stands in the map's middle and gives way to what is open at the left. Budgets panel always whole in the window.
+- Both legends drawn with the maps' own marks, by heading, beside an open panel. A sent note is short, the rest under Details.
+- The system just picked is marked 30 s or until the next pick, one at a time. A pick keeps no route; a press on the map does.
+- A Feed or Near You row rings its system on hover, no route; a press centers and marks it, no route.
+- Wormholes: Show on the Intel map in a k-space system's menu; "Use EVE-Scout holes in route mapping"; Routes' heading and Shortest at the left.
+- The left-hand and top-right map buttons and the legend's have a name line on hover. The filters' name line doesn't let the pointer through to the map.
+- The map search's suggestions stay while the menu of one of them is open.
+
 ## 5. Checks
 New `map_tabs_layout_check.py`, a mutant for each rule. Stored data, both ways: new fields in `dscanIntel` and one new key; an older page ignores them.
 

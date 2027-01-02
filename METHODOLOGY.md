@@ -563,8 +563,9 @@ a system name in a dossier, a right-click on a system's name in Intel, or a `#sy
   the standing (hostile red, neutral grey, friendly blue), its size the gang (solo, 2–10, 11 or more); ✕ counts its
   kills by who died (build queue 066): after the amber ✕, friendlies lost (blue), hostiles killed (red) and neutrals killed (grey), in
   that order, a standing with none left out, within "forget reports after" (a victim whose side isn't known counts as neutral, as in
-  Near You's badges); the hover says it in words. Hover a system, or a row in Near You or the Feed, for its route to you; press it to keep the route (past the
-  map's reach too). Drag or one
+  Near You's badges); the hover says it in words. Hover a system for its route to you; press it to keep the route (past the
+  map's reach too). A row in Near You or the Feed rings its system while you hover it; a press centers the map on it. A system picked from a row, the search,
+  the match arrows, Favorites or Home is marked for 30 seconds or until the next pick; a pick draws no route. Drag or one
   finger moves it, the wheel or a pinch zooms it (over the map the wheel zooms instead of scrolling the page). The filters
   open from the funnel button at the map's left; a filter with a panel (Wormholes' list, Sov upgrades) has its own button beside it, and one such panel is open at a time. Near You
   is a panel inside the map, behind the radar button at the left (its count turns amber when a system is in

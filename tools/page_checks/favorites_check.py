@@ -212,7 +212,10 @@ def cases(b, html, parts=ALL, phone=False):
     if 'search' in parts:
         tab('intel'); setl([]); inp = '.it-rp-search input'
         def typed(): pg.fill(inp, 'mk fa'); pg.focus(inp); ev("() => document.querySelector('.it-rp-search input').dispatchEvent(new Event('input'))"); nap(100)
-        typed(); v = ev("() => JSON.stringify(itm.view)"); more('.it-rp-search li[data-sys-pick]'); m = ev(MENU); r = [ev("() => JSON.stringify(itm.view)") == v, pg.input_value(inp), ev("() => itm.pinned.size")]
+        typed(); v = ev("() => JSON.stringify(itm.view)"); more('.it-rp-search li[data-sys-pick]'); m = ev(MENU); nap(300)
+        q = ev("() => { const u = document.querySelector('.it-rp-search ul'), a = u.getBoundingClientRect(), b = itRp.menu.getBoundingClientRect(), l = u.querySelector('li.on'); return [!u.hidden, !!l && l.dataset.sysPick === String(itGraphGet().ids[itRp.menuI]), b.left >= a.right || a.width > 320]; }")
+        if q != [True] * 3: bad(f'143: the suggestions stay beside their menu, the row lit: {q}')
+        r = [ev("() => JSON.stringify(itm.view)") == v, pg.input_value(inp), ev("() => itm.pinned.size")]
         if not m or m['nm'] != 'Mk Far' or m['ctx'] or r != [True, 'mk fa', 0]: bad(f"a suggestion's menu, the map still, the text kept: {m} {r}")
         pg.keyboard.press('Escape'); nap(250); r = ev("() => [!document.querySelector('.it-rp-search ul').hidden, document.activeElement.matches('.it-rp-search input'), !!itRp.menu]")
         if r != [True, True, False]: bad(f'Esc goes back to the suggestions: {r}')
@@ -314,6 +317,7 @@ MUTANTS = [
     ('a row has no menu', "'button[data-sys-go], .fv-r[data-fv-r], .it-rp-search", "'button[data-sys-go], .it-rp-search", ('menu',)),
     ("Home's item not Intel's", "itHoAct(home ? 'off' : 'set', id)", "itHoAct('off', id)", ('menu',)),
     ('a right-click picks a suggestion', "if(e.button !== 0 || e.ctrlKey){ e.preventDefault(); return; }", "", ('search',)),
+    ('the suggestions gone under their menu (143)', "!(o.held && o.held())", "true", ('search',)),
     ('Shift+F10 on the last pick', "if(li){ e.preventDefault(); const r = li.getBoundingClientRect(); sysMenuAt(li, r.left + 20, r.bottom); return; }", "", ('search',)),
     ('Send on before the place is known', "const no = live ? itHereWhy() : '',", "const no = '',", ('here',)),
     ('EVE never asked', "(whTabNow() === 'intel' || itHere.on)", "whTabNow() === 'intel'", ('here',)),
