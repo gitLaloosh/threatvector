@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nq69FouAixjUeNe8nISOnTmsUHmL2lkyi4Ywcm+5qeQ='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8ZT7Bo9waqME5CiHYXcjiBV7mmNz3p8ohV2TvDuNQds='; style-src 'unsafe-inline'; img-src 'self' https://images.evetech.net data: blob:; connect-src 'self' https://api.eve-scout.com https://esi.evetech.net https://login.eveonline.com https://r2z2.zkillboard.com https://zkillboard.com https://threatvector-maps-test.threatvector.workers.dev wss://threatvector-maps-test.threatvector.workers.dev https://threatvector-maps.threatvector.workers.dev wss://threatvector-maps.threatvector.workers.dev; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -2703,7 +2703,7 @@
     .it-rp-list li{min-height:44px;} .it-rp-list li button, .it-rp-add button, .it-rp-add input{min-height:44px;}
   }
   /* 143: the legend, a panel over the map (rule B) behind its button at the bottom left, on both maps; shut until pressed */
-  .it-map-leg{position:absolute; left:8px; bottom:46px; z-index:9; display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; width:min(460px, calc(100% - 16px)); max-height:calc(100% - 100px); overflow-y:auto; box-sizing:border-box; padding:10px 12px; background:var(--panel); border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.5); font:400 11.5px var(--sans); color:var(--text-dim);} .it-map-leg:not(.on){display:none;}
+  .it-map-leg{position:absolute; left:8px; bottom:46px; z-index:6; display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; width:min(460px, calc(100% - 16px)); max-height:calc(100% - 100px); overflow-y:auto; box-sizing:border-box; padding:10px 12px; background:var(--panel); border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.5); font:400 11.5px var(--sans); color:var(--text-dim);} .it-map-leg:not(.on){display:none;}
   button.it-lgb{position:absolute; left:8px; bottom:8px; z-index:5; display:flex; align-items:center; justify-content:center; width:30px; height:30px; min-height:30px; padding:0; border:1px solid var(--line); border-radius:4px; background:rgba(18,23,28,.9); color:var(--text);} button.it-lgb:hover{border-color:color-mix(in srgb, var(--cyan) 55%, transparent);} button.it-lgb[aria-expanded="true"]{background:var(--tag-on); color:var(--heading);}
   /* the state label, on both maps: a dot and a few words, the details behind a press; the one button that fixes it */
   .it-lab{display:inline-flex; gap:6px; pointer-events:auto;} .it-lab:empty{display:none;} .it-map-box > .it-lab{position:absolute; left:226px; top:8px; z-index:5;} .it-lab > .it-labw{position:relative; display:inline-flex;}
@@ -3417,7 +3417,7 @@
   /* 062 (R5): the Routes panel. A row on --panel-2 (rule B's rows); the strip is new on purpose (nothing on the page draws a route as squares), its colours
      the page's security classes (.it-sn) and --it-wh; a jump through a hole round, a flagged system underlined (not colour alone) */
   .evs-c{color:var(--it-wh);} .evs-via b{color:var(--it-wh);} .evs-ship{font:12px var(--sans); display:inline-flex; align-items:center; gap:6px;} .evs-ship select{width:auto; max-width:100%;} .evs-sec{display:flex; flex-direction:column; gap:8px;} .evs-l{display:flex; flex-direction:column; gap:6px; padding:2px 8px 6px; font-size:12px;} .wh-pnb .evs-l{padding:0 0 6px;} .wh-topl .wh-whob.evs-pill{padding:0 10px;}   /* 138: EVE-Scout */
-  .wh-rt-top{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px;} .wh-rt-top label.mys-use{margin-left:auto;} .wh-rt-top.evs-row label.mys-use{margin-left:0;}
+  .wh-rt-top{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px;} .wh-rt-h{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px;} .wh-rt-h button{margin-left:auto; align-self:center;}
   .wh-rt-list{display:flex; flex-direction:column; gap:2px; position:relative;}
   .wh-rt-row{padding:5px 6px; border-radius:4px; background:var(--panel-2);}
   .wh-rt-l1{display:flex; align-items:center; gap:6px; min-height:24px; font-size:12px;} .wh-rt-sec{font:600 11px var(--mono, monospace); min-width:26px;}
@@ -3427,7 +3427,7 @@
   .wh-rt-q{width:10px; height:10px; border-radius:2px; background:currentColor; box-sizing:border-box;} .wh-rt-q.j{color:var(--it-wh);} .wh-rt-q.hole{border-radius:50%;}
   .wh-rt-q.fl{box-shadow:0 2px 0 var(--amber);} .wh-rt-strip.hov .wh-rt-q:not(.on){opacity:.3;} .wh-rt-q:focus-visible{outline:2px solid var(--cyan); outline-offset:1px;}
   @media (max-width:599px){ .wh-rt-l1{flex-wrap:wrap;} .wh-rt-strip{min-height:44px; align-content:center; gap:3px;} .wh-rt-q{width:14px; height:14px;}
-    .wh-rt-top button, .wh-rt-top label.mys-use, .wh-rt-l1 .wh-n{min-height:44px;} .wh-rt-l1 button.it-sigx{margin:0;} .wh-rt-l1 button.sh-ico{width:44px; height:44px;} }
+    .wh-rt-h button, .wh-rt-top label.mys-use, .wh-rt-l1 .wh-n{min-height:44px;} .wh-rt-l1 button.it-sigx{margin:0;} .wh-rt-l1 button.sh-ico{width:44px; height:44px;} }
   .wh-kv{display:grid; grid-template-columns:max-content minmax(0, 1fr); gap:2px 8px; font:12px var(--sans);} .wh-kv > span{color:var(--text-dim);} .wh-kv > b{font-weight:600; color:var(--text);} .wh-kv > b.good{color:var(--it-clear);} .wh-kv > b.bad{color:#f08b7e;}
   .wh-kv.wh-bmk{margin-top:6px;} .wh-bmk .wh-sc, .wh-cnw .wh-kv .wh-sc{font-size:11px;}   /* 111: bookmarks in the hover card, chips in a row of text */
   .wh-sub{font:700 11px var(--sans); text-transform:uppercase; letter-spacing:.5px; color:var(--text-dim); margin-top:2px;}
@@ -38220,7 +38220,7 @@ function whRailHtml(){   // 056: one map control per working panel at the map's 
   return `<div class="it-map-rail wh-rail" role="toolbar" aria-label="Map panels">${fvOpenHtml('wh')}<button type="button" data-wh-rp="sum" aria-controls="whPnSum" aria-pressed="false" title="System (press to show the panel)" aria-label="System (press to show the panel)">${WH_SYS_ICON}</button>`
     + `<button type="button" data-wh-rp="rt" aria-controls="whPnRt" aria-pressed="false" title="Routes (press to show the panel)" aria-label="Routes (press to show the panel)">${WH_RT_ICON}</button></div>`   // 062 (R7)
     + `<section class="wh-pnl" id="whPnSum" aria-label="System" hidden><h3>System</h3><div class="wh-pnb" data-pnb="sum"></div></section>`
-    + `<section class="wh-pnl" id="whPnRt" aria-label="Routes" hidden><h3>Routes</h3><div class="wh-pnb" data-pnb="rt"></div></section>`;
+    + `<section class="wh-pnl" id="whPnRt" aria-label="Routes" hidden><div class="wh-pnb" data-pnb="rt"></div></section>`;
 }
 function whPnRead(){ try{ const o = JSON.parse(localStorage.getItem(WH_PN_KEY) || 'null'); return o && o.v === 1 && (o.open === 'sum' || o.open === 'rt') ? o.open : ''; }catch(e){ return ''; } }   // 062: 'rt' (an older page reads it as shut)
 function whPnSet(open){   // the rail's buttons, a paste (System) and the menu's Pin route / Routes from here (Routes); never a click on a system (137)
@@ -39930,9 +39930,9 @@ function whRtFromHtml(from, me){ return from === undefined || from === null ? 'n
 function whRtAvoidTxt(s){ const a = [['camp', 'camps'], ['bub', 'bubbles'], ['host', 'hostiles'], ['kill', 'kills'], ['mine', 'your avoid list']].filter(([k]) => s[k]).map(([, w]) => w); return a.length ? `avoiding ${a.join(', ')}` : 'avoiding nothing'; }
 function whRtHtml(){
   const R = whRtState(), res = whRtRows(), me = whS.last, s = itRpSet();
-  let o = `<div class="wh-rt-top"><span class="wh-note">From ${whRtFromHtml(res.from, me)}</span>`
-    + (R.from !== null && R.from !== me ? '<button type="button" data-wh-rt-me>From where you are</button>' : '')
-    + `<label class="mys-use" title="On: the fewest jumps for every row. Off: your preference in Intel ⚙ → Routes."><input type="checkbox" class="mys-sw" role="switch" data-wh-rt-short${itOnHtml(R.short, 'checked')}> Shortest</label></div>${evsRowHtml()}`
+  let o = `<div class="wh-rt-h"><h3>Routes</h3><span class="wh-note">from ${whRtFromHtml(res.from, me)}</span>`
+    + (R.from !== null && R.from !== me ? '<button type="button" data-wh-rt-me>From where you are</button>' : '') + '</div>'
+    + `<div class="wh-rt-top"><label class="mys-use" title="On: the fewest jumps for every row. Off: your preference in Intel ⚙ → Routes."><input type="checkbox" class="mys-sw" role="switch" data-wh-rt-short${itOnHtml(R.short, 'checked')}> Shortest</label></div>${evsRowHtml()}`
     + `<form class="it-rp-add" data-wh-rt-pin autocomplete="off"><span class="sys-cb" data-scope="all"><input type="text" name="sys" placeholder="Pin a system, e.g. Jita or J123456" aria-label="Pin a system" maxlength="40" spellcheck="false"${SYS_CB_ATTRS}>${SYS_CB_UL}</span><button type="submit">Pin</button></form>`
     + `<div class="it-rp-msg" role="status">${escapeHtml(R.msg)}</div>`;
   if(res.err) return o + `<div class="wh-note" role="status">${escapeHtml(res.err)}</div>`;
